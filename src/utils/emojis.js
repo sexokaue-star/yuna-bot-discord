@@ -2,8 +2,11 @@
 // Diferente dos emojis de servidor, os emojis da aplicação pertencem à
 // própria Yuna: funcionam em qualquer servidor onde ela está, sem precisar
 // criar nada por servidor e sem permissão de gerenciar emojis.
-// O bot cria os que faltam sozinho quando liga (ensureAppEmojis) e o mapa
-// fica em data/app-emojis.json. Sem emoji personalizado, usa o emoji padrão.
+// O bot cria os que faltam sozinho quando liga (ensureAppEmojis) e, se o
+// arquivo do emoji mudar, atualiza a imagem dele (comparando o hash).
+// O mapa fica em data/app-emojis.json e os hashes em data/app-emoji-hashes.json.
+// Sem emoji personalizado, usa o emoji padrão.
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { Routes } = require('discord.js');
@@ -36,6 +39,15 @@ function setAppEmojiMap(map) {
   return map;
 }
 
+function getAppEmojiHashes() {
+  return read('app-emoji-hashes.json');
+}
+
+function setAppEmojiHashes(map) {
+  write('app-emoji-hashes.json', map);
+  return map;
+}
+
 // Texto do emoji para usar dentro de mensagens: "<a:yuna_status_on:123...>" ou o fallback
 function emojiText(key) {
   const def = EMOJIS[key];
@@ -54,16 +66,18 @@ function emojiOption(key) {
   return { id: m[2], name: m[1], animated: custom.startsWith('<a:') };
 }
 
-// Garante que os emojis da aplicação existem (cria os que faltam).
+// Garante que os emojis da aplicação existem (cria os que faltam) e que a
+// imagem de cada um está igual ao arquivo (atualiza quando o arquivo muda).
 // Roda quando a Yuna liga; se falhar, só registra o erro e segue com os fallbacks.
 async function ensureAppEmojis(client) {
   const appId = client.application.id;
   const mapa = getAppEmojiMap();
+  const hashes = getAppEmojiHashes();
   let existentes = [];
   try {
     // A lista de emojis da aplicação vem dentro de { items: [...] }
     const res = await client.rest.get(Routes.applicationEmojis(appId));
-      existentes = res.items ?? [];
+    existentes = res.items ?? [];
   } catch (err) {
     console.error('❌ Não consegui listar os emojis da Yuna:', err.message);
     return mapa;
@@ -73,20 +87,36 @@ async function ensureAppEmojis(client) {
     if (key) mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
   }
   for (const [key, def] of Object.entries(EMOJIS)) {
-    if (mapa[key]) continue;
     const nome = def.file.replace('.gif', '');
+    const buf = fs.readFileSync(emojiFilePath(key));
+    const atual = crypto.createHash('sha256').update(buf).digest('hex');
+    const img = `data:image/gif;base64,${buf.toString('base64')}`;
+    if (mapa[key]) {
+      if (hashes[key] === atual) continue;
+      const m = mapa[key].match(/^<a?:(\w+):(\d+)>$/);
+      if (!m) continue;
+      try {
+        await client.rest.patch(Routes.applicationEmoji(appId, m[2]), { body: { image: img } });
+        hashes[key] = atual;
+        console.log(`🔄 Emoji da Yuna atualizado: ${nome}`);
+      } catch (err) {
+        console.error(`❌ Não consegui atualizar o emoji ${nome}:`, err.message);
+      }
+      continue;
+    }
     try {
-      const buf = fs.readFileSync(emojiFilePath(key));
       const e = await client.rest.post(Routes.applicationEmojis(appId), {
-        body: { name: nome, image: `data:image/gif;base64,${buf.toString('base64')}` },
+        body: { name: nome, image: img },
       });
       mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
+      hashes[key] = atual;
       console.log(`✨ Emoji da Yuna criado: ${nome}`);
     } catch (err) {
       console.error(`❌ Não consegui criar o emoji ${nome}:`, err.message);
     }
   }
   setAppEmojiMap(mapa);
+  setAppEmojiHashes(hashes);
   console.log(`😀 Emojis da Yuna prontos: ${Object.keys(mapa).length}/${Object.keys(EMOJIS).length}`);
   return mapa;
 }
