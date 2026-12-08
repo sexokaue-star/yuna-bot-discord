@@ -1,5 +1,6 @@
 // Evento: bot pronto e logado — define o status (presence) da Yuna.
 const { ActivityType, Events } = require('discord.js');
+const { ensureAppEmojis } = require('../utils/emojis');
 
 // Status que giram de tempos em tempos (letras normais, nada em CAPS)
 const STATUS = [
@@ -12,8 +13,15 @@ const STATUS = [
 module.exports = {
   name: Events.ClientReady,
   once: true,
-  execute(client) {
+  async execute(client) {
     console.log(`✅ Logado como ${client.user.tag} — ${client.guilds.cache.size} servidor(es)`);
+
+    // Cria os emojis da Yuna (da aplicação) que ainda faltam
+    try {
+      await ensureAppEmojis(client);
+    } catch (err) {
+      console.error('❌ Erro ao preparar os emojis da Yuna:', err.message);
+    }
 
     let i = 0;
     const trocarStatus = () => {
