@@ -11,8 +11,6 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 
-const COR = 0x8b5cf6;
-
 const CATEGORIAS = {
   geral: {
     label: 'Geral',
@@ -69,7 +67,8 @@ function textoComandos(client, categoria) {
 
 function containerAjuda(client, categoria = null, usuario = null) {
   const avatar = client.user.displayAvatarURL({ size: 128 });
-  const container = new ContainerBuilder().setAccentColor(COR);
+  // Sem cor de destaque: container limpo, no estilo dos bots famosos.
+  const container = new ContainerBuilder();
 
   container.addSectionComponents(
     new SectionBuilder()
