@@ -1,9 +1,12 @@
-// Sistema de emojis personalizados da Yuna.
-// Cada emoji é um GIF animado com o rosto da Yuna + um selo que dá o sentido.
-// Os emojis vivem no servidor (criados com /configurar emojis ou pelo script
-// scripts/setup-emojis.js) e o mapa por servidor fica em data/emojis.json.
-// Sem emoji personalizado, usa o emoji padrão (fallback).
+// Sistema de emojis personalizados da Yuna — emojis DA APLICAÇÃO.
+// Diferente dos emojis de servidor, os emojis da aplicação pertencem à
+// própria Yuna: funcionam em qualquer servidor onde ela está, sem precisar
+// criar nada por servidor e sem permissão de gerenciar emojis.
+// O bot cria os que faltam sozinho quando liga (ensureAppEmojis) e o mapa
+// fica em data/app-emojis.json. Sem emoji personalizado, usa o emoji padrão.
+const fs = require('fs');
 const path = require('path');
+const { Routes } = require('discord.js');
 const { read, write } = require('../database/db');
 
 const EMOJIS = {
@@ -19,44 +22,71 @@ const EMOJIS = {
   loading: { file: 'yuna_loading.gif', fallback: '⏳', animated: true },
 };
 
-// Emojis já criados em servidores conhecidos: { guildId: { chave: '<a:nome:id>' } }
-// Preenchido pelo script scripts/setup-emojis.js (o Render apaga data/ a cada
-// deploy, então o padrão gravado aqui sobrevive).
-const DEFAULTS = {};
-
 // Caminho dos arquivos GIF (vão junto no repositório, em assets/emojis/)
 function emojiFilePath(key) {
   return path.join(__dirname, '..', '..', 'assets', 'emojis', EMOJIS[key].file);
 }
 
-function getEmojiMap(guildId) {
-  const all = read('emojis.json');
-  return { ...(DEFAULTS[guildId] ?? {}), ...(all[guildId] ?? {}) };
+function getAppEmojiMap() {
+  return read('app-emojis.json');
 }
 
-function setEmojiMap(guildId, map) {
-  const all = read('emojis.json');
-  all[guildId] = { ...(all[guildId] ?? {}), ...map };
-  write('emojis.json', all);
-  return all[guildId];
+function setAppEmojiMap(map) {
+  write('app-emojis.json', map);
+  return map;
 }
 
 // Texto do emoji para usar dentro de mensagens: "<a:yuna_status_on:123...>" ou o fallback
-function emojiText(guildId, key) {
+function emojiText(key) {
   const def = EMOJIS[key];
   if (!def) return '';
-  return getEmojiMap(guildId)[key] ?? def.fallback;
+  return getAppEmojiMap()[key] ?? def.fallback;
 }
 
 // Emoji para opção de select menu: objeto { id, name, animated } ou string unicode
-function emojiOption(guildId, key) {
+function emojiOption(key) {
   const def = EMOJIS[key];
   if (!def) return undefined;
-  const custom = getEmojiMap(guildId)[key];
+  const custom = getAppEmojiMap()[key];
   if (!custom) return def.fallback;
   const m = custom.match(/^<a?:(\w+):(\d+)>$/);
   if (!m) return def.fallback;
   return { id: m[2], name: m[1], animated: custom.startsWith('<a:') };
 }
 
-module.exports = { EMOJIS, DEFAULTS, emojiFilePath, getEmojiMap, setEmojiMap, emojiText, emojiOption };
+// Garante que os emojis da aplicação existem (cria os que faltam).
+// Roda quando a Yuna liga; se falhar, só registra o erro e segue com os fallbacks.
+async function ensureAppEmojis(client) {
+  const appId = client.application.id;
+  const mapa = getAppEmojiMap();
+  let existentes = [];
+  try {
+    existentes = await client.rest.get(Routes.applicationEmojis(appId));
+  } catch (err) {
+    console.error('❌ Não consegui listar os emojis da Yuna:', err.message);
+    return mapa;
+  }
+  for (const e of existentes) {
+    const key = Object.keys(EMOJIS).find((k) => EMOJIS[k].file.replace('.gif', '') === e.name);
+    if (key) mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
+  }
+  for (const [key, def] of Object.entries(EMOJIS)) {
+    if (mapa[key]) continue;
+    const nome = def.file.replace('.gif', '');
+    try {
+      const buf = fs.readFileSync(emojiFilePath(key));
+      const e = await client.rest.post(Routes.applicationEmojis(appId), {
+        body: { name: nome, image: `data:image/gif;base64,${buf.toString('base64')}` },
+      });
+      mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
+      console.log(`✨ Emoji da Yuna criado: ${nome}`);
+    } catch (err) {
+      console.error(`❌ Não consegui criar o emoji ${nome}:`, err.message);
+    }
+  }
+  setAppEmojiMap(mapa);
+  console.log(`😀 Emojis da Yuna prontos: ${Object.keys(mapa).length}/${Object.keys(EMOJIS).length}`);
+  return mapa;
+}
+
+module.exports = { EMOJIS, emojiFilePath, getAppEmojiMap, setAppEmojiMap, emojiText, emojiOption, ensureAppEmojis };
