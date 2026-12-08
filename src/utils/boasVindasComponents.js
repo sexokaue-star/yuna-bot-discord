@@ -35,7 +35,7 @@ function containerConfigBoasVindas(guild) {
   const canal = canalId ? `<#${canalId}>` : 'não definido';
   const ligado = isWelcomeEnabled(guild.id);
   const status = ligado ? 'Ligado' : 'Desligado';
-  const emojiStatus = emojiText(guild.id, ligado ? 'status_on' : 'status_off');
+  const emojiStatus = emojiText(ligado ? 'status_on' : 'status_off');
   const mensagem = getWelcomeMessage(guild.id);
   const icone = guild.iconURL({ size: 128 });
   const container = new ContainerBuilder();
@@ -72,32 +72,32 @@ function containerConfigBoasVindas(guild) {
             .setLabel('Canal')
             .setValue('canal')
             .setDescription('Escolher onde a Yuna dá boas-vindas')
-            .setEmoji(emojiOption(guild.id, 'canal')),
+            .setEmoji(emojiOption('canal')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Mensagem')
             .setValue('mensagem')
             .setDescription('Escrever a mensagem de boas-vindas')
-            .setEmoji(emojiOption(guild.id, 'msg')),
+            .setEmoji(emojiOption('msg')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Formato')
             .setValue('formato')
             .setDescription('Container, embed ou texto simples')
-            .setEmoji(emojiOption(guild.id, 'formato')),
+            .setEmoji(emojiOption('formato')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Apagar depois')
             .setValue('apagar')
             .setDescription('Apagar a mensagem depois de um tempo')
-            .setEmoji(emojiOption(guild.id, 'apagar')),
+            .setEmoji(emojiOption('apagar')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Ligar / Desligar')
             .setValue('toggle')
             .setDescription('Ativar ou desativar as boas-vindas')
-            .setEmoji(emojiOption(guild.id, 'toggle')),
+            .setEmoji(emojiOption('toggle')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Testar')
             .setValue('testar')
             .setDescription('Enviar uma prévia no canal configurado')
-            .setEmoji(emojiOption(guild.id, 'testar')),
+            .setEmoji(emojiOption('testar')),
         ),
     ),
   );
