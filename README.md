@@ -55,15 +55,39 @@ npm start        # liga o bot
 ├── .env            # seus segredos (nunca compartilhe!)
 ├── .env.example    # modelo do .env
 ├── package.json
+├── data/           # banco de dados (JSON, criado sozinho)
+│   ├── levels.json    # XP e níveis
+│   ├── economia.json  # moedas
+│   └── config.json    # config por servidor
 └── src/
-    ├── index.js              # cliente, eventos, botões, menu, modal
+    ├── index.js              # cliente, carrega comandos e eventos
     ├── deploy-commands.js    # registra os slash commands
-    └── commands/             # um arquivo por comando
+    ├── commands/             # um arquivo por comando, por pasta
+    │   ├── geral/            # ping, ajuda, avatar, userinfo, servidor, enquete, sugerir
+    │   ├── moderacao/        # limpar, kick, ban, configurar
+    │   ├── economia/         # saldo, daily, trabalhar, apostar, transferir, top
+    │   └── niveis/           # rank, leaderboard
+    ├── events/               # um arquivo por evento
+    │   ├── ready.js              # bot logado
+    │   ├── messageCreate.js      # XP por mensagem
+    │   ├── guildMemberAdd.js     # boas-vindas
+    │   └── interactionCreate.js  # slash, botões, modal, menus
+    ├── database/             # banco de dados
+    │   ├── db.js             # ler/escrever JSON
+    │   ├── levels.js         # XP e níveis
+    │   ├── economy.js        # moedas
+    │   └── config.js         # config por servidor
+    └── utils/
+        └── embeds.js         # botões e menus reutilizáveis
 ```
 
 ## Adicionar um comando novo
 
-Crie um arquivo em `src/commands/nome.js` seguindo o modelo de `ping.js`, depois rode `npm run deploy` de novo.
+Crie um arquivo em `src/commands/<categoria>/nome.js` seguindo o modelo de `ping.js`, depois rode `npm run deploy` de novo.
+
+## Adicionar um evento novo
+
+Crie um arquivo em `src/events/nome.js` exportando `{ name, once, execute }` — o `index.js` carrega sozinho.
 
 ## ⚠️ Segurança
 
