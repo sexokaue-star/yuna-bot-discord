@@ -1,11 +1,11 @@
 // Evento: bot pronto e logado — define o status (presence) da Yuna.
 const { ActivityType, Events } = require('discord.js');
 
-// Status que giram de tempos em tempos
+// Status que giram de tempos em tempos (letras normais, nada em CAPS)
 const STATUS = [
   { name: '🎮 /ajuda', type: ActivityType.Playing },
-  { name: '💬 Me mencione!', type: ActivityType.Listening },
-  { name: '🌟 Yuna Bot', type: ActivityType.Playing },
+  { name: '💬 me mencione!', type: ActivityType.Listening },
+  { name: '🌟 shard 1 de 1', type: ActivityType.Playing },
   { name: '👥 nos servidores', type: ActivityType.Watching },
 ];
 
