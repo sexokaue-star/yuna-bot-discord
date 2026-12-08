@@ -1,4 +1,4 @@
-const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
+const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js'); const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -10,6 +10,6 @@ module.exports = {
     const qtd = interaction.options.getInteger('quantidade');
     await interaction.deferReply({ ephemeral: true });
     const apagadas = await interaction.channel.bulkDelete(qtd, true);
-    await interaction.editReply(`🧹 Apaguei **${apagadas.size}** mensagens.`);
+    await interaction.editReply(`${emojiText('vassoura')} Apaguei **${apagadas.size}** mensagens.`);
   },
 };
