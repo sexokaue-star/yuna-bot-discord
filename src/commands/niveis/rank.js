@@ -1,5 +1,5 @@
 const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
-const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
+const { getPerfil, xpParaProximoNivel } = require('../../database/levels'); const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -12,7 +12,7 @@ module.exports = {
     const necessario = xpParaProximoNivel(p.nivel);
     const barra = '▰'.repeat(Math.round((p.xp / necessario) * 10)) + '▱'.repeat(10 - Math.round((p.xp / necessario) * 10));
     const embed = new EmbedBuilder()
-      .setTitle(`🏆 Rank de ${user.tag}`)
+      .setTitle(`${emojiText('trofeu')} Rank de ${user.tag}`)
       .setThumbnail(user.displayAvatarURL())
       .addFields(
         { name: 'Nível', value: String(p.nivel), inline: true },
