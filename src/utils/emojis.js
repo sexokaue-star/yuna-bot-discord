@@ -60,13 +60,13 @@ async function ensureAppEmojis(client) {
   const appId = client.application.id;
   const mapa = getAppEmojiMap();
   let existentes = [];
-  try
+  try {
     // A lista de emojis da aplicação vem dentro de { items: [...] }
     const res = await client.rest.get(Routes.applicationEmojis(appId));
-  existentes = res.items ?? [];
+      existentes = res.items ?? [];
   } catch (err) {
     console.error('❌ Não consegui listar os emojis da Yuna:', err.message);
-          return mapa;
+    return mapa;
   }
   for (const e of existentes) {
     const key = Object.keys(EMOJIS).find((k) => EMOJIS[k].file.replace('.gif', '') === e.name);
