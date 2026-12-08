@@ -1,0 +1,26 @@
+name: Unzip bot
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: |
+          unzip -o yuna-bot-replit.zip
+          if [ ! -f package.json ]; then
+            dir=$(find . -name package.json -not -path './node_modules/*' | head -n1 | xargs -r dirname)
+            if [ -n "$dir" ] && [ "$dir" != "." ]; then
+              cp -a "$dir"/. .
+            fi
+          fi
+          rm -f yuna-bot-replit.zip
+          rm -f .env
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract bot project files" || echo "nothing to commit"
+          git push
