@@ -5,7 +5,7 @@ module.exports = {
   data: new SlashCommandBuilder().setName('ajuda').setDescription('Lista todos os comandos do bot'),
   async execute(interaction) {
     await interaction.reply({
-      components: [containerAjuda(interaction.client)],
+      components: [containerAjuda(interaction.client, null, interaction.user)],
       flags: MessageFlags.IsComponentsV2,
     });
   },
