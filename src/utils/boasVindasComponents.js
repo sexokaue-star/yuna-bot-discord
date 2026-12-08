@@ -249,8 +249,9 @@ async function enviarBoasVindas(canal, member) {
     msg = await canal.send({ content: `<@${member.id}>\n${texto}` });
   } else {
     msg = await canal.send({
-      content: `<@${member.id}>`,
-      components: [containerBoasVindas(member, texto)],
+      // Components V2 não aceita o campo "content" junto — a menção vai dentro do container, como texto, que também marca a pessoa.
+      components: [containerBoasVindas(member, `<@${member.id}>
+${texto}`)],
       flags: MessageFlags.IsComponentsV2,
     });
   }
