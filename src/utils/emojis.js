@@ -23,6 +23,34 @@ const EMOJIS = {
   testar: { file: 'yuna_testar.gif', fallback: '🧪', animated: true },
   coracao: { file: 'yuna_coracao.gif', fallback: '💜', animated: true },
   loading: { file: 'yuna_loading.gif', fallback: '⏳', animated: true },
+  ola: { file: 'yuna_ola.gif', fallback: '👋', animated: true },
+  moeda: { file: 'yuna_moeda.gif', fallback: '🪙', animated: true },
+  trofeu: { file: 'yuna_trofeu.gif', fallback: '🏆', animated: true },
+  medalha_ouro: { file: 'yuna_medalha_ouro.gif', fallback: '🥇', animated: true },
+  medalha_prata: { file: 'yuna_medalha_prata.gif', fallback: '🥈', animated: true },
+  medalha_bronze: { file: 'yuna_medalha_bronze.gif', fallback: '🥉', animated: true },
+  presente: { file: 'yuna_presente.gif', fallback: '🎁', animated: true },
+  festa: { file: 'yuna_festa.gif', fallback: '🎉', animated: true },
+  estrela: { file: 'yuna_estrela.gif', fallback: '⭐', animated: true },
+  escudo: { file: 'yuna_escudo.gif', fallback: '🛡️', animated: true },
+  lista: { file: 'yuna_lista.gif', fallback: '📋', animated: true },
+  robo: { file: 'yuna_robo.gif', fallback: '🤖', animated: true },
+  lampada: { file: 'yuna_lampada.gif', fallback: '💡', animated: true },
+  megafone: { file: 'yuna_megafone.gif', fallback: '📢', animated: true },
+  grafico: { file: 'yuna_grafico.gif', fallback: '📊', animated: true },
+  raquete: { file: 'yuna_raquete.gif', fallback: '🏓', animated: true },
+  martelo: { file: 'yuna_martelo.gif', fallback: '🔨', animated: true },
+  bota: { file: 'yuna_bota.gif', fallback: '👢', animated: true },
+  vassoura: { file: 'yuna_vassoura.gif', fallback: '🧹', animated: true },
+  maleta: { file: 'yuna_maleta.gif', fallback: '💼', animated: true },
+  controle: { file: 'yuna_controle.gif', fallback: '🎮', animated: true },
+  sorriso: { file: 'yuna_sorriso.gif', fallback: '😄', animated: true },
+  brilho: { file: 'yuna_brilho.gif', fallback: '✨', animated: true },
+  caixa: { file: 'yuna_caixa.gif', fallback: '📦', animated: true },
+  quadro: { file: 'yuna_quadro.gif', fallback: '🖼️', animated: true },
+  alfinete: { file: 'yuna_alfinete.gif', fallback: '📌', animated: true },
+  num1: { file: 'yuna_num1.gif', fallback: '1️⃣', animated: true },
+  num2: { file: 'yuna_num2.gif', fallback: '2️⃣', animated: true },
 };
 
 // Caminho dos arquivos GIF (vão junto no repositório, em assets/emojis/)
@@ -100,7 +128,18 @@ async function ensureAppEmojis(client) {
         hashes[key] = atual;
         console.log(`🔄 Emoji da Yuna atualizado: ${nome}`);
       } catch (err) {
-        console.error(`❌ Não consegui atualizar o emoji ${nome}:`, err.message);
+        // O PATCH do Discord às vezes devolve 500 — apaga e cria de novo
+        try {
+          await client.rest.delete(Routes.applicationEmoji(appId, m[2]));
+          const e = await client.rest.post(Routes.applicationEmojis(appId), {
+            body: { name: nome, image: img },
+          });
+          mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
+          hashes[key] = atual;
+          console.log(`🔄 Emoji da Yuna recriado: ${nome}`);
+        } catch (err2) {
+          console.error(`❌ Não consegui atualizar o emoji ${nome}:`, err2.message);
+        }
       }
       continue;
     }
