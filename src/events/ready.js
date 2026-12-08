@@ -13,7 +13,7 @@ module.exports = {
   name: Events.ClientReady,
   once: true,
   execute(client) {
-    console.log(`✅ Logado como ${client.user.tag}`);
+    console.log(`✅ Logado como ${client.user.tag} — ${client.guilds.cache.size} servidor(es)`);
 
     let i = 0;
     const trocarStatus = () => {
