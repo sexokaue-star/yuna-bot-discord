@@ -9,30 +9,30 @@ const {
   StringSelectMenuOptionBuilder,
   TextDisplayBuilder,
   ThumbnailBuilder,
-} = require('discord.js');
+} = require('discord.js'); const { emojiText, emojiOption } = require('./emojis');
 
 const CATEGORIAS = {
   geral: {
     label: 'Geral',
-    emoji: '📋',
+    emoji: 'lista',
     descricao: 'Comandos do dia a dia',
     comandos: ['ajuda', 'avatar', 'enquete', 'ping', 'servidor', 'sugerir', 'userinfo'],
   },
   moderacao: {
     label: 'Moderação',
-    emoji: '🛡️',
+    emoji: 'escudo',
     descricao: 'Ferramentas para a staff',
     comandos: ['ban', 'configurar', 'kick', 'limpar'],
   },
   economia: {
     label: 'Economia',
-    emoji: '💰',
+    emoji: 'moeda',
     descricao: 'Moedas, daily e apostas',
     comandos: ['apostar', 'daily', 'saldo', 'top', 'trabalhar', 'transferir'],
   },
   niveis: {
     label: 'Níveis',
-    emoji: '⭐',
+    emoji: 'estrela',
     descricao: 'XP, rank e leaderboard',
     comandos: ['leaderboard', 'rank'],
   },
@@ -48,7 +48,7 @@ function menuCategorias(selecionada) {
           .setLabel(cat.label)
           .setValue(valor)
           .setDescription(cat.descricao)
-          .setEmoji(cat.emoji)
+          .setEmoji(emojiOption(cat.emoji))
           .setDefault(valor === selecionada),
       ),
     );
@@ -56,7 +56,7 @@ function menuCategorias(selecionada) {
 }
 
 function textoComandos(client, categoria) {
-  return CATEGORIAS[categoria].comandos
+  const texto = CATEGORIAS[categoria].comandos
     .map((nome) => {
       const cmd = client.commands.get(nome);
       return cmd ? `**/${cmd.data.name}** — ${cmd.data.description}` : null;
@@ -73,10 +73,10 @@ function containerAjuda(client, categoria = null, usuario = null) {
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('# 🤖 Ajuda da Yuna'),
+        new TextDisplayBuilder().setContent(`# ${emojiText('robo')} Ajuda da Yuna`),
         new TextDisplayBuilder().setContent(
           categoria
-            ? `**${CATEGORIAS[categoria].emoji} ${CATEGORIAS[categoria].label}** — ${CATEGORIAS[categoria].descricao}`
+            ? `**${emojiText(CATEGORIAS[categoria].emoji)} ${CATEGORIAS[categoria].label}** — ${CATEGORIAS[categoria].descricao}`
             : 'Escolhe uma categoria no menu abaixo pra ver os comandos.',
         ),
       )
@@ -92,7 +92,7 @@ function containerAjuda(client, categoria = null, usuario = null) {
   } else {
     const resumo = Object.entries(CATEGORIAS)
       .map(
-        ([, cat]) => `${cat.emoji} **${cat.label}** — ${cat.comandos.length} comandos`,
+        ([, cat]) => `${emojiText(cat.emoji)} **${cat.label}** — ${cat.comandos.length} comandos`,
       )
       .join('\n');
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(resumo));
@@ -107,7 +107,7 @@ function containerAjuda(client, categoria = null, usuario = null) {
   });
   const quem = usuario ? ` • por ${usuario.displayName ?? usuario.username}` : '';
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`-# Feito com discord.js v14 • ${hora}${quem} 💜`),
+    new TextDisplayBuilder().setContent(`-# Feito com discord.js v14 • ${hora}${quem} ${emojiText('coracao')}`),
   );
 
   return container;
