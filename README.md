@@ -1,0 +1,71 @@
+# 🤖 Bot de Discord — discord.js v14
+
+Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e moderação.
+
+## Comandos
+
+| Comando | O que faz |
+| --- | --- |
+| `/ping` | Latência do bot |
+| `/ajuda` | Lista todos os comandos |
+| `/avatar [usuário]` | Avatar de um usuário |
+| `/userinfo [usuário]` | Informações de um usuário |
+| `/servidor` | Informações do servidor |
+| `/limpar <quantidade>` | Apaga mensagens (moderação) |
+| `/kick <usuário> [motivo]` | Expulsa um membro (moderação) |
+| `/ban <usuário> [motivo]` | Bane um membro (moderação) |
+| `/enquete <pergunta> <opção1> <opção2>` | Enquete com reações |
+| `/sugerir` | Abre formulário de sugestão (modal) |
+| `/rank [usuário]` | Nível, XP e progresso |
+| `/leaderboard` | Top 10 por nível/XP |
+| `/saldo [usuário]` | Moedas de um usuário |
+| `/daily` | Resgata 100 moedas por dia |
+| `/trabalhar` | Ganha 50–150 moedas (1x por hora) |
+| `/apostar <valor>` | 50% de chance de dobrar as moedas |
+| `/transferir <usuário> <valor>` | Envia moedas pra outro usuário |
+| `/top` | Top 10 mais ricos |
+| `/configurar boas-vindas <canal>` | Define o canal de boas-vindas (admin) |
+
+**Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
+
+**Boas-vindas:** quando alguém entra, o bot manda um embed no canal do sistema ou no canal definido com `/configurar boas-vindas`.
+
+**Economia:** moedas salvas em `data/economia.json`, níveis em `data/levels.json`. Pra zerar tudo, é só apagar os arquivos da pasta `data/` com o bot desligado.
+
+Também tem: botão de sugestão, menu de cargos (select menu) e embeds — tudo em `src/index.js`.
+
+## Como rodar
+
+1. Crie o bot no [Portal de Desenvolvedor do Discord](https://discord.com/developers/applications) → **New Application** → **Bot** → **Reset Token** (copie o token) → ative as intents **Server Members** e **Message Content**.
+2. Copie o **Application ID** (CLIENT_ID) e o **ID do servidor** (GUILD_ID — ative o Modo Desenvolvedor no Discord, clique com o botão direito no servidor → Copiar ID).
+3. Convide o bot: no portal → **OAuth2 → URL Generator** → marque `bot` + `applications.commands` e as permissões que quiser → abra o link gerado.
+4. Preencha o `.env` com `DISCORD_TOKEN`, `CLIENT_ID` e `GUILD_ID`.
+5. Instale e rode:
+
+```bash
+npm install
+npm run deploy   # registra os slash commands (com GUILD_ID aparece na hora)
+npm start        # liga o bot
+```
+
+## Estrutura
+
+```
+.
+├── .env            # seus segredos (nunca compartilhe!)
+├── .env.example    # modelo do .env
+├── package.json
+└── src/
+    ├── index.js              # cliente, eventos, botões, menu, modal
+    ├── deploy-commands.js    # registra os slash commands
+    └── commands/             # um arquivo por comando
+```
+
+## Adicionar um comando novo
+
+Crie um arquivo em `src/commands/nome.js` seguindo o modelo de `ping.js`, depois rode `npm run deploy` de novo.
+
+## ⚠️ Segurança
+
+- Nunca mande o token no chat nem suba o `.env` pro GitHub (já está no `.gitignore`).
+- Se o token vazar, gere um novo no portal (**Reset Token**).
