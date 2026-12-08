@@ -26,7 +26,7 @@ function montarMensagemBoasVindas(member) {
     .replaceAll('{usuario}', `<@${member.id}>`)
     .replaceAll('{nome}', member.user.username)
     .replaceAll('{servidor}', member.guild.name)
-    .replaceAll('{membros}', String(member.guild.memberCount)); .replaceAll('👋', emojiText('ola'));
+    .replaceAll('{membros}', String(member.guild.memberCount)).replaceAll('👋', emojiText('ola'));
 }
 
 // Painel de configuração (efêmero — só quem deu o comando vê)
