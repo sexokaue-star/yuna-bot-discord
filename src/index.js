@@ -49,6 +49,11 @@ if (!process.env.DISCORD_TOKEN) {
   console.error('❌ Faltou o DISCORD_TOKEN no .env');
   process.exit(1);
 }
+
+// Anti-crash: um erro inesperado não derruba o bot.
+process.on('unhandledRejection', (err) => console.error('❌ Erro não tratado:', err));
+process.on('uncaughtException', (err) => console.error('❌ Exceção não capturada:', err));
+
 client.login(process.env.DISCORD_TOKEN);
 
 // Servidor HTTP mínimo: o Render (Web Service) exige uma porta aberta,
