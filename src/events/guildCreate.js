@@ -1,5 +1,5 @@
 // Evento: Yuna entrou em um servidor novo.
-const { Events } = require('discord.js');
+const { Events } = require('discord.js'); const { emojiText } = require('../utils/emojis');
 
 module.exports = {
   name: Events.GuildCreate,
@@ -9,7 +9,7 @@ module.exports = {
     if (canal?.isTextBased()) {
       await canal
         .send(
-          'Olá! 👋 Eu sou a **Yuna**! Digita `/ajuda` pra ver tudo que eu faço: níveis, economia, moderação e muito mais!',
+          `Olá! ${emojiText('ola')} Eu sou a **Yuna**! Digita `/ajuda` pra ver tudo que eu faço: níveis, economia, moderação e muito mais!`,
         )
         .catch(() => {});
     }
