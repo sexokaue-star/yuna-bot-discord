@@ -62,8 +62,7 @@ function textoComandos(client, categoria) {
       return cmd ? `**/${cmd.data.name}** — ${cmd.data.description}` : null;
     })
     .filter(Boolean)
-    .join('
-'); return texto || 'Nenhum comando nesta categoria.'; }
+    .join('\n'); return texto || 'Nenhum comando nesta categoria.'; }
 
 function containerAjuda(client, categoria = null, usuario = null) {
   const avatar = client.user.displayAvatarURL({ size: 128 });
