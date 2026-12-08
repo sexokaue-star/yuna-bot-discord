@@ -18,7 +18,8 @@ if (!token || !appId) {
 
 (async () => {
   const rest = new REST({ version: '10' }).setToken(token);
-  const existentes = await rest.get(Routes.applicationEmojis(appId));
+  const res = await rest.get(Routes.applicationEmojis(appId));
+  const existentes = res.items ?? [];
   const porNome = new Map(existentes.map((e) => [e.name, e]));
   const resultado = {};
   for (const [key, def] of Object.entries(EMOJIS)) {
