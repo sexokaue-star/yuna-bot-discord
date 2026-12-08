@@ -1,4 +1,4 @@
-const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
+const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js'); const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -11,9 +11,9 @@ module.exports = {
     const user = interaction.options.getUser('usuario');
     const motivo = interaction.options.getString('motivo') ?? 'Sem motivo';
     const member = interaction.guild.members.cache.get(user.id);
-    if (!member) return interaction.reply({ content: '❌ Usuário não está no servidor.', ephemeral: true });
-    if (!member.kickable) return interaction.reply({ content: '❌ Não consigo expulsar esse membro.', ephemeral: true });
+    if (!member) return interaction.reply({ content: `${emojiText('status_off')} Usuário não está no servidor.`, ephemeral: true });
+    if (!member.kickable) return interaction.reply({ content: `${emojiText('status_off')} Não consigo expulsar esse membro.`, ephemeral: true });
     await member.kick(motivo);
-    await interaction.reply(`👢 ${user.tag} foi expulso. Motivo: ${motivo}`);
+    await interaction.reply(`${emojiText('bota')} ${user.tag} foi expulso. Motivo: ${motivo}`);
   },
 };
