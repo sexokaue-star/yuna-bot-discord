@@ -27,7 +27,7 @@ const {
   containerEscolherApagar,
   enviarBoasVindas,
   montarMensagemBoasVindas,
-} = require('../utils/boasVindasComponents');
+} = require('../utils/boasVindasComponents'); const { emojiText } = require('../utils/emojis');
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -59,7 +59,7 @@ module.exports = {
       if (interaction.isModalSubmit() && interaction.customId === 'modal_sugestao') {
         const texto = interaction.fields.getTextInputValue('texto_sugestao');
         const embed = new EmbedBuilder()
-          .setTitle('💡 Nova sugestão')
+          .setTitle(`${emojiText('lampada')} Nova sugestão`)
           .setDescription(texto)
           .setColor(0x8b5cf6)
           .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() })
@@ -104,7 +104,7 @@ module.exports = {
             .setTitle('Mensagem de boas-vindas');
           const input = new TextInputBuilder()
             .setCustomId('texto_boasvindas')
-            .setLabel('Mensagem (use {usuario} {nome} {servidor} {membros})')
+            .setLabel('Mensagem de boas-vindas')
             .setStyle(TextInputStyle.Paragraph)
             .setRequired(true)
             .setMaxLength(1000)
@@ -140,7 +140,7 @@ module.exports = {
           const canal = canalId ? interaction.guild.channels.cache.get(canalId) : null;
           if (!canal?.isTextBased()) {
             await interaction.reply({
-              content: '❌ Escolhe o canal primeiro no menu.',
+              content: `${emojiText('status_off')} Escolhe o canal primeiro no menu.`,
               ephemeral: true,
             });
             return;
@@ -209,8 +209,8 @@ module.exports = {
         return;
       }
     } catch (err) {
-      console.error(err);
-      const msg = { content: '❌ Deu erro aqui, tenta de novo.', ephemeral: true };
+      console.error('Erro na interação:', err.code ?? '', err.message, err.errors ? JSON.stringify(err.errors) : '');
+      const msg = { content: `${emojiText('status_off')} Deu erro aqui, tenta de novo.`, ephemeral: true };
       if (interaction.replied || interaction.deferred) await interaction.followUp(msg);
       else await interaction.reply(msg);
     }
