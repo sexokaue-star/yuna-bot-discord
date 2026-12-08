@@ -1,25 +1,12 @@
-// Xodó Bot — discord.js v14
-// Slash commands + botões + menus + modal + embeds + moderação.
+// Yuna — discord.js v14
+// Comandos em src/commands/<categoria>/, eventos em src/events/,
+// banco de dados (JSON) em src/database/.
 // Rode: npm install && npm run deploy && npm start
 require('dotenv').config();
 
 const fs = require('node:fs');
 const path = require('node:path');
-const {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  Client,
-  Collection,
-  EmbedBuilder,
-  Events,
-  GatewayIntentBits,
-  ModalBuilder,
-  StringSelectMenuBuilder,
-  StringSelectMenuOptionBuilder,
-  TextInputBuilder,
-  TextInputStyle,
-} = require('discord.js');
+const { Client, Collection, GatewayIntentBits } = require('discord.js');
 
 const client = new Client({
   intents: [
@@ -32,121 +19,29 @@ const client = new Client({
 
 client.commands = new Collection();
 
-// Carrega todos os comandos de src/commands/*.js
-const commandsPath = path.join(__dirname, 'commands');
-for (const file of fs.readdirSync(commandsPath).filter((f) => f.endsWith('.js'))) {
-  const command = require(path.join(commandsPath, file));
-  if (command.data && command.execute) client.commands.set(command.data.name, command);
-}
-
-client.once(Events.ClientReady, (c) => {
-  console.log(`✅ Logado como ${c.user.tag}`);
-});
-
-// ---- XP por mensagem (níveis) ----
-client.on(Events.MessageCreate, async (message) => {
-  if (message.author.bot || !message.guild) return;
-  const { addXp } = require('./utils/xp');
-  const res = addXp(message.author.id);
-  if (res?.subiu) {
-    await message.channel.send(
-      `🎉 Parabéns <@${message.author.id}>! Você subiu para o **nível ${res.perfil.nivel}**!`,
-    );
+// Carrega todos os comandos, por categoria (src/commands/*/*.js)
+function carregarComandos(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) carregarComandos(full);
+    else if (entry.name.endsWith('.js')) {
+      const command = require(full);
+      if (command.data && command.execute) client.commands.set(command.data.name, command);
+    }
   }
-});
+}
+carregarComandos(path.join(__dirname, 'commands'));
+console.log(`📦 ${client.commands.size} comandos carregados`);
 
-// ---- Boas-vindas ----
-client.on(Events.GuildMemberAdd, async (member) => {
-  const { read } = require('./utils/db');
-  const config = read('config.json')[member.guild.id] ?? {};
-  const canalId = config.welcomeChannelId ?? member.guild.systemChannelId;
-  const canal = canalId ? member.guild.channels.cache.get(canalId) : null;
-  if (!canal || !canal.isTextBased()) return;
-  const embed = new EmbedBuilder()
-    .setTitle(`👋 Bem-vindo(a), ${member.user.username}!`)
-    .setDescription(`Seja bem-vindo(a) ao **${member.guild.name}**! Você é o membro nº **${member.guild.memberCount}**.`)
-    .setThumbnail(member.user.displayAvatarURL())
-    .setColor(0x8b5cf6)
-    .setTimestamp();
-  await canal.send({ content: `<@${member.id}>`, embeds: [embed] });
-});
-
-client.on(Events.InteractionCreate, async (interaction) => {
-  try {
-    // ---- Slash commands ----
-    if (interaction.isChatInputCommand()) {
-      const command = client.commands.get(interaction.commandName);
-      if (!command) return;
-      await command.execute(interaction);
-      return;
-    }
-
-    // ---- Botão: abrir modal de sugestão ----
-    if (interaction.isButton() && interaction.customId === 'abrir_sugestao') {
-      const modal = new ModalBuilder()
-        .setCustomId('modal_sugestao')
-        .setTitle('Enviar sugestão');
-      const input = new TextInputBuilder()
-        .setCustomId('texto_sugestao')
-        .setLabel('Sua sugestão')
-        .setStyle(TextInputStyle.Paragraph)
-        .setRequired(true)
-        .setMaxLength(500);
-      modal.addComponents(new ActionRowBuilder().addComponents(input));
-      await interaction.showModal(modal);
-      return;
-    }
-
-    // ---- Modal enviado ----
-    if (interaction.isModalSubmit() && interaction.customId === 'modal_sugestao') {
-      const texto = interaction.fields.getTextInputValue('texto_sugestao');
-      const embed = new EmbedBuilder()
-        .setTitle('💡 Nova sugestão')
-        .setDescription(texto)
-        .setColor(0x8b5cf6)
-        .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() })
-        .setTimestamp();
-      await interaction.reply({ embeds: [embed] });
-      return;
-    }
-
-    // ---- Menu de cargos (select menu) ----
-    if (interaction.isStringSelectMenu() && interaction.customId === 'menu_cargos') {
-      const escolhido = interaction.values[0];
-      await interaction.reply({
-        content: `Você escolheu: **${escolhido}** (ligue isso a um cargo real no seu servidor)`,
-        ephemeral: true,
-      });
-    }
-  } catch (err) {
-    console.error(err);
-    const msg = { content: '❌ Deu erro aqui, tenta de novo.', ephemeral: true };
-    if (interaction.replied || interaction.deferred) await interaction.followUp(msg);
-    else await interaction.reply(msg);
-  }
-});
-
-// Exemplo de botão + menu prontos (reutilizáveis em qualquer comando)
-function botoesExemplo() {
-  return new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('abrir_sugestao').setLabel('💡 Sugerir').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('site').setLabel('Site').setStyle(ButtonStyle.Link).setURL('https://discord.com'),
-  );
+// Carrega todos os eventos (src/events/*.js)
+const eventsPath = path.join(__dirname, 'events');
+for (const file of fs.readdirSync(eventsPath).filter((f) => f.endsWith('.js'))) {
+  const event = require(path.join(eventsPath, file));
+  if (event.once) client.once(event.name, (...args) => event.execute(...args));
+  else client.on(event.name, (...args) => event.execute(...args));
 }
 
-function menuCargosExemplo() {
-  return new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder()
-      .setCustomId('menu_cargos')
-      .setPlaceholder('Escolha um cargo')
-      .addOptions(
-        new StringSelectMenuOptionBuilder().setLabel('Anúncios').setValue('Anúncios').setEmoji('📢'),
-        new StringSelectMenuOptionBuilder().setLabel('Eventos').setValue('Eventos').setEmoji('🎉'),
-        new StringSelectMenuOptionBuilder().setLabel('Jogos').setValue('Jogos').setEmoji('🎮'),
-      ),
-  );
-}
-
+const { botoesExemplo, menuCargosExemplo } = require('./utils/embeds');
 client.botoesExemplo = botoesExemplo;
 client.menuCargosExemplo = menuCargosExemplo;
 
@@ -155,3 +50,14 @@ if (!process.env.DISCORD_TOKEN) {
   process.exit(1);
 }
 client.login(process.env.DISCORD_TOKEN);
+
+// Servidor HTTP mínimo: o Render (Web Service) exige uma porta aberta,
+// senão ele derruba o serviço. O bot em si não precisa disso.
+const http = require('node:http');
+const PORT = process.env.PORT || 3000;
+http
+  .createServer((req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Yuna online 💜');
+  })
+  .listen(PORT, () => console.log(`🌐 HTTP na porta ${PORT}`));

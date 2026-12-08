@@ -7,10 +7,18 @@ const path = require('node:path');
 const { REST, Routes } = require('discord.js');
 
 const commands = [];
-const commandsPath = path.join(__dirname, 'commands');
-for (const file of fs.readdirSync(commandsPath).filter((f) => f.endsWith('.js'))) {
-  commands.push(require(path.join(commandsPath, file)).data.toJSON());
+
+// Lê os comandos por categoria (src/commands/*/*.js)
+function carregarComandos(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) carregarComandos(full);
+    else if (entry.name.endsWith('.js')) {
+      commands.push(require(full).data.toJSON());
+    }
+  }
 }
+carregarComandos(path.join(__dirname, 'commands'));
 
 const rest = new REST().setToken(process.env.DISCORD_TOKEN);
 
