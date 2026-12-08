@@ -1,38 +1,18 @@
 # Gera os emojis animados da Yuna (GIF 128x128, fundo transparente).
-# A base é o rosto da Yuna (avatar do bot) em círculo, com um selo
-# animado no canto que dá o sentido de cada emoji.
+# Cada emoji tem o SENTIDO do que ele representa, no estilo da Yuna (roxo).
+# Nenhum usa o rosto dela — só ícones normais, grandes e legíveis.
 # Uso: python3 scripts/gerar-emojis.py
 import math
 import os
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw
 
 BASE = os.path.dirname(__file__)
 OUT = os.path.join(BASE, '..', 'assets', 'emojis')
 os.makedirs(OUT, exist_ok=True)
 S = 128
 C = S // 2
-
-try:
-    FONT_Z = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 26)
-except OSError:
-    FONT_Z = ImageFont.load_default()
-
-
-def load_face():
-    # Recorte focado no rosto da Yuna (cabelo + rosto), em círculo.
-    im = Image.open(os.path.join(OUT, 'yuna-face.png')).convert('RGBA')
-    im = im.crop((48, 15, 208, 175)).resize((112, 112), Image.LANCZOS)
-    mask = Image.new('L', (112, 112), 0)
-    ImageDraw.Draw(mask).ellipse([0, 0, 111, 111], fill=255)
-    out = Image.new('RGBA', (112, 112), (0, 0, 0, 0))
-    out.paste(im, (0, 0), mask)
-    return out
-
-
-FACE = load_face()
-FACE_CINZA = ImageOps.grayscale(FACE).convert('RGBA')
-alpha = FACE_CINZA.split()[3].point(lambda a: int(a * 0.75))
-FACE_CINZA.putalpha(alpha)
+ROXO = (139, 92, 246)
+ESCURO = (43, 45, 49)
 
 
 def new_frame():
@@ -48,184 +28,192 @@ def save(name, frames, duration=90):
     print(name, len(frames), 'frames ->', os.path.getsize(path), 'bytes')
 
 
-def paste_face(img, face=FACE, dx=0, dy=0):
-    x = (S - face.width) // 2 + dx
-    y = (S - face.height) // 2 + dy
-    img.paste(face, (x, y), face)
-
-
-def badge(img, draw_fn, bx=96, by=96, r=24):
-    d = ImageDraw.Draw(img)
-    d.ellipse([bx - r, by - r, bx + r, by + r], fill=(255, 255, 255, 255),
-              outline=(120, 120, 140, 255), width=3)
-    draw_fn(d, bx, by, r)
-
-
-def icone_paleta(d, bx, by, r):
-    for (x, y, cor) in [(bx - 6, by - 5, (255, 90, 90)), (bx + 5, by - 6, (90, 180, 255)),
-                        (bx + 7, by + 5, (255, 210, 80)), (bx - 5, by + 6, (90, 220, 130))]:
-        d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=cor + (255,))
-
-
-def icone_relogio(d, bx, by, r, ang=0):
-    d.ellipse([bx - 12, by - 12, bx + 12, by + 12], fill=(255, 255, 255, 255),
-              outline=(43, 45, 49, 255), width=2)
-    a = math.radians(ang)
-    d.line([bx, by, bx + 8 * math.sin(a), by - 8 * math.cos(a)],
-           fill=(139, 92, 246, 255), width=2)
-    d.line([bx, by, bx + 5 * math.sin(a - 1.4), by - 5 * math.cos(a - 1.4)],
-           fill=(43, 45, 49, 255), width=2)
-
-
-def icone_frasco(d, bx, by, r):
-    d.polygon([(bx - 3, by - 11), (bx + 3, by - 11), (bx + 11, by + 10),
-               (bx - 11, by + 10)], fill=(255, 255, 255, 255),
-              outline=(120, 120, 140, 255))
-    d.polygon([(bx - 2, by - 2), (bx + 2, by - 2), (bx + 8, by + 8),
-               (bx - 8, by + 8)], fill=(139, 92, 246, 255))
-    d.rectangle([bx - 5, by - 14, bx + 5, by - 11], fill=(139, 92, 246, 255))
-
-
 def status_on():
+    # Bolinha verde pulsando com um "certo" branco (ligado)
     frames = []
     for i in range(12):
         t = i / 12
         img, d = new_frame()
-        r = 56 + 3 * math.sin(t * math.pi * 2)
+        r = 46 + 6 * math.sin(t * math.pi * 2)
         glow = 70 + int(60 * math.sin(t * math.pi * 2))
-        d.ellipse([C - r - 4, C - r - 4, C + r + 4, C + r + 4],
+        d.ellipse([C - r - 6, C - r - 6, C + r + 6, C + r + 6],
                   outline=(34, 197, 94, glow), width=5)
-        paste_face(img)
-        d.ellipse([C - 58, C - 58, C + 58, C + 58],
-                  outline=(34, 197, 94, 255), width=4)
+        d.ellipse([C - r, C - r, C + r, C + r], fill=(34, 197, 94, 255))
+        d.line([C - 24, C + 2, C - 8, C + 18], fill=(255, 255, 255, 255), width=10)
+        d.line([C - 8, C + 18, C + 26, C - 18], fill=(255, 255, 255, 255), width=10)
         frames.append(img)
     return frames
 
 
 def status_off():
+    # Bolinha vermelha pulsando com um "x" branco (desligado)
     frames = []
     for i in range(12):
         t = i / 12
         img, d = new_frame()
-        paste_face(img, FACE_CINZA)
-        d.ellipse([C - 58, C - 58, C + 58, C + 58],
-                  outline=(239, 68, 68, 255), width=4)
-        for j in range(3):
-            ph = (t + j / 3) % 1
-            y = 30 - int(ph * 26)
-            x = 96 + j * 4 - int(ph * 6)
-            a = int(230 * (1 - ph))
-            camada = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-            cd = ImageDraw.Draw(camada)
-            cd.text((x, y), 'Z', font=FONT_Z, fill=(120, 120, 160, a))
-            img.paste(camada, (0, 0), camada)
+        r = 46 + 6 * math.sin(t * math.pi * 2)
+        glow = 70 + int(60 * math.sin(t * math.pi * 2))
+        d.ellipse([C - r - 6, C - r - 6, C + r + 6, C + r + 6],
+                  outline=(239, 68, 68, glow), width=5)
+        d.ellipse([C - r, C - r, C + r, C + r], fill=(239, 68, 68, 255))
+        d.line([C - 20, C - 20, C + 20, C + 20], fill=(255, 255, 255, 255), width=10)
+        d.line([C - 20, C + 20, C + 20, C - 20], fill=(255, 255, 255, 255), width=10)
         frames.append(img)
     return frames
 
 
-def com_selo(animar_selo, face_anim=None, n=10):
+def loading():
+    # Arco roxo girando (carregando)
     frames = []
-    for i in range(n):
-        t = i / n
+    for i in range(12):
+        t = i / 12
         img, d = new_frame()
-        if face_anim:
-            img = face_anim(img, t)
-        else:
-            paste_face(img)
-        badge(img, lambda dd, bx, by, r: animar_selo(dd, bx, by, r, t))
+        d.arc([C - 48, C - 48, C + 48, C + 48], start=t * 360,
+              end=t * 360 + 270, fill=ROXO + (255,), width=14)
+        d.ellipse([C - 8, C - 8, C + 8, C + 8], fill=ROXO + (255,))
         frames.append(img)
     return frames
 
 
 def canal():
-    def selo(d, bx, by, r, t):
+    frames = []
+    for i in range(10):
+        t = i / 10
+        img, d = new_frame()
+        ang = 8 * math.sin(t * math.pi * 2)
+        x2 = C + 30 * math.sin(math.radians(ang))
+        x3 = C - 30 * math.sin(math.radians(ang))
+        d.line([C, 32, x2, 6], fill=ESCURO + (255,), width=6)
+        d.line([C, 32, x3, 6], fill=ESCURO + (255,), width=6)
+        d.ellipse([x2 - 6, 0, x2 + 6, 12], fill=(255, 90, 90, 255))
+        d.ellipse([x3 - 6, 0, x3 + 6, 12], fill=(255, 90, 90, 255))
+        d.rounded_rectangle([8, 30, 120, 100], radius=14, fill=ESCURO + (255,))
         brilho = 150 + int(80 * math.sin(t * math.pi * 2))
-        d.rounded_rectangle([bx - 13, by - 10, bx + 13, by + 8], radius=4,
-                            fill=(43, 45, 49, 255))
-        d.rounded_rectangle([bx - 10, by - 7, bx + 10, by + 2], radius=3,
-                            fill=(80, brilho, 255, 255))
-        d.rectangle([bx - 6, by + 8, bx - 3, by + 12], fill=(43, 45, 49, 255))
-        d.rectangle([bx + 3, by + 8, bx + 6, by + 12], fill=(43, 45, 49, 255))
-    return com_selo(selo)
+        d.rounded_rectangle([16, 38, 112, 84], radius=10,
+                            fill=(ROXO[0], brilho, 255, 255))
+        d.line([16, 61, 112, 61], fill=(255, 255, 255, 90), width=4)
+        d.rectangle([32, 100, 44, 112], fill=ESCURO + (255,))
+        d.rectangle([84, 100, 96, 112], fill=ESCURO + (255,))
+        frames.append(img)
+    return frames
 
 
 def msg():
-    def selo(d, bx, by, r, t):
-        dy = int(3 * math.sin(t * math.pi * 2))
-        d.ellipse([bx - r, by - r + dy, bx + r, by + r + dy],
-                  fill=(255, 255, 255, 255), outline=(120, 120, 140, 255), width=3)
-        d.rounded_rectangle([bx - 13, by - 11 + dy, bx + 13, by + 7 + dy], radius=6,
-                            fill=(139, 92, 246, 255))
-        d.polygon([(bx - 7, by + 6 + dy), (bx - 11, by + 14 + dy), (bx + 1, by + 6 + dy)],
-                  fill=(139, 92, 246, 255))
-        for x in (bx - 7, bx, bx + 7):
-            d.ellipse([x - 2, by - 4 + dy, x + 2, by + dy], fill=(255, 255, 255, 255))
-    return com_selo(selo)
+    frames = []
+    for i in range(10):
+        t = i / 10
+        img, d = new_frame()
+        y0 = int(5 * math.sin(t * math.pi * 2))
+        d.rounded_rectangle([12, 24 + y0, 116, 88 + y0], radius=22,
+                            fill=ROXO + (255,))
+        d.polygon([(34, 86 + y0), (26, 114 + y0), (58, 86 + y0)],
+                  fill=ROXO + (255,))
+        for j, x in enumerate((38, 64, 90)):
+            dy = -8 if (i // 2 + j) % 3 == 0 else 0
+            d.ellipse([x - 8, 48 + y0 + dy - 8, x + 8, 48 + y0 + dy + 8],
+                      fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
 
 
 def formato():
-    def face_anim(img, t):
-        rot = 5 * math.sin(t * math.pi * 2)
-        base = Image.new('RGBA', (S, S), (0, 0, 0, 0))
-        paste_face(base)
-        base = base.rotate(rot, resample=Image.BICUBIC, center=(C, C))
-        img.paste(base, (0, 0), base)
-        return img
-    return com_selo(lambda d, bx, by, r, t: icone_paleta(d, bx, by, r), face_anim, n=12)
-
-
-def apagar():
-    def selo(d, bx, by, r, t):
-        icone_relogio(d, bx, by, r, ang=t * 360)
-    return com_selo(selo, n=12)
-
-
-def toggle():
-    def selo(d, bx, by, r, t):
-        f = 0.5 + 0.5 * math.sin(t * math.pi * 2)
-        rr = r + int(3 * f)
-        cor = (139 + int(70 * f), 92 + int(90 * f), 246)
-        d.ellipse([bx - rr, by - rr, bx + rr, by + rr],
-                  outline=cor, width=4)
-        d.ellipse([bx - r, by - r, bx + r, by + r],
-                  outline=(120, 120, 140, 255), width=3)
-        d.arc([bx - 10, by - 10, bx + 10, by + 10], start=45, end=315,
-              fill=cor, width=4)
-        d.line([bx, by - 11, bx, by + 1], fill=cor, width=4)
-    return com_selo(selo, n=12)
-
-
-def testar():
-    def selo(d, bx, by, r, t):
-        icone_frasco(d, bx, by, r)
-        for j in range(2):
-            ph = (t + j / 2) % 1
-            y = by + 6 - int(ph * 8)
-            x = bx - 3 + j * 6
-            d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(255, 255, 255, 220))
-    return com_selo(selo, n=12)
-
-
-def coracao():
-    def selo(d, bx, by, r, t):
-        s = 1 + 0.28 * math.sin(t * math.pi * 2)
-        d.ellipse([bx - 10 * s, by - 8 * s, bx - 1 * s, by + 1 * s],
-                  fill=(236, 72, 153, 255))
-        d.ellipse([bx + 1 * s, by - 8 * s, bx + 10 * s, by + 1 * s],
-                  fill=(236, 72, 153, 255))
-        d.polygon([(bx - 9 * s, by - 2), (bx + 9 * s, by - 2), (bx, by + 11 * s)],
-                  fill=(236, 72, 153, 255))
-    return com_selo(selo, n=12)
-
-
-def loading():
     frames = []
     for i in range(12):
         t = i / 12
         img, d = new_frame()
-        paste_face(img)
-        d.arc([C - 60, C - 60, C + 60, C + 60], start=t * 360,
-              end=t * 360 + 250, fill=(139, 92, 246, 255), width=5)
+        base = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(base)
+        bd.ellipse([10, 10, 118, 118], fill=(255, 255, 255, 255),
+                   outline=ESCURO + (255,), width=4)
+        for (x, y, cor) in [(46, 44, (255, 90, 90)), (84, 40, (90, 180, 255)),
+                            (94, 76, (255, 210, 80)), (52, 84, (90, 220, 130))]:
+            bd.ellipse([x - 14, y - 14, x + 14, y + 14], fill=cor + (255,))
+        bd.ellipse([56, 92, 84, 120], fill=(230, 230, 240, 255),
+                   outline=ESCURO + (255,), width=3)
+        rot = 6 * math.sin(t * math.pi * 2)
+        base = base.rotate(rot, resample=Image.BICUBIC, center=(C, C))
+        img.paste(base, (0, 0), base)
+        frames.append(img)
+    return frames
+
+
+def apagar():
+    frames = []
+    for i in range(12):
+        t = i / 12
+        img, d = new_frame()
+        d.ellipse([12, 12, 116, 116], fill=(255, 255, 255, 255),
+                  outline=ESCURO + (255,), width=6)
+        for k in range(12):
+            a = math.radians(k * 30)
+            x1 = C + 40 * math.sin(a)
+            y1 = C - 40 * math.cos(a)
+            x2 = C + 47 * math.sin(a)
+            y2 = C - 47 * math.cos(a)
+            d.line([x1, y1, x2, y2], fill=ESCURO + (255,), width=4)
+        a = t * math.pi * 2
+        d.line([C, C, C + 34 * math.sin(a), C - 34 * math.cos(a)],
+               fill=ROXO + (255,), width=6)
+        d.line([C, C, C + 22 * math.sin(a - 1.2), C - 22 * math.cos(a - 1.2)],
+               fill=ESCURO + (255,), width=6)
+        d.ellipse([C - 6, C - 6, C + 6, C + 6], fill=ROXO + (255,))
+        frames.append(img)
+    return frames
+
+
+def toggle():
+    frames = []
+    for i in range(12):
+        t = i / 12
+        img, d = new_frame()
+        f = 0.5 + 0.5 * math.sin(t * math.pi * 2)
+        cor = (ROXO[0] + int(60 * f), ROXO[1] + int(80 * f), 246)
+        r = 46 + int(4 * f)
+        d.ellipse([C - r, C - r, C + r, C + r], outline=cor + (255,), width=6)
+        d.arc([C - 32, C - 32, C + 32, C + 32], start=45, end=315,
+              fill=cor + (255,), width=12)
+        d.line([C, 26, C, 64], fill=cor + (255,), width=12)
+        d.ellipse([C - 6, 20, C + 6, 32], fill=cor + (255,))
+        frames.append(img)
+    return frames
+
+
+def testar():
+    frames = []
+    for i in range(12):
+        t = i / 12
+        img, d = new_frame()
+        d.rectangle([52, 12, 76, 54], fill=(255, 255, 255, 255),
+                    outline=ESCURO + (255,), width=4)
+        d.polygon([(52, 54), (76, 54), (108, 112), (20, 112)],
+                  fill=(255, 255, 255, 255), outline=ESCURO + (255,))
+        d.polygon([(54, 68), (74, 68), (98, 108), (30, 108)],
+                  fill=ROXO + (255,))
+        for j in range(3):
+            ph = (t + j / 3) % 1
+            y = 104 - int(ph * 34)
+            x = 50 + 12 * j
+            r = 5 - int(2 * ph)
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 255, 255, 220))
+        d.rectangle([48, 6, 80, 16], fill=ROXO + (255,))
+        frames.append(img)
+    return frames
+
+
+def coracao():
+    frames = []
+    for i in range(12):
+        t = i / 12
+        s = 1 + 0.15 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        base = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(base)
+        bd.ellipse([24, 30, 64, 70], fill=(236, 72, 153, 255))
+        bd.ellipse([64, 30, 104, 70], fill=(236, 72, 153, 255))
+        bd.polygon([(26, 52), (102, 52), (64, 110)], fill=(236, 72, 153, 255))
+        base = base.resize((int(S * s), int(S * s)), Image.LANCZOS)
+        off = (S - base.width) // 2
+        img.paste(base, (off, off), base)
         frames.append(img)
     return frames
 
