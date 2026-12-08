@@ -15,6 +15,7 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const { getWelcomeChannelId, getWelcomeMessage, isWelcomeEnabled, getWelcomeFormato, getWelcomeApagarEm } = require('../database/config');
+const { emojiText, emojiOption } = require('./emojis');
 
 const NOME_FORMATO = { container: 'Container', embed: 'Embed', texto: 'Texto simples' };
 const NOME_APAGAR = { 0: 'Nunca', 10: '10 segundos', 30: '30 segundos', 60: '1 minuto', 300: '5 minutos' };
@@ -32,7 +33,9 @@ function montarMensagemBoasVindas(member) {
 function containerConfigBoasVindas(guild) {
   const canalId = getWelcomeChannelId(guild.id);
   const canal = canalId ? `<#${canalId}>` : 'não definido';
-  const status = isWelcomeEnabled(guild.id) ? '🟢 Ligado' : '🔴 Desligado';
+  const ligado = isWelcomeEnabled(guild.id);
+  const status = ligado ? 'Ligado' : 'Desligado';
+  const emojiStatus = emojiText(guild.id, ligado ? 'status_on' : 'status_off');
   const mensagem = getWelcomeMessage(guild.id);
   const icone = guild.iconURL({ size: 128 });
   const container = new ContainerBuilder();
@@ -55,7 +58,7 @@ function containerConfigBoasVindas(guild) {
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `**Status:** ${status}\n**Canal:** ${canal}\n**Formato:** ${NOME_FORMATO[getWelcomeFormato(guild.id)]}\n**Apagar após:** ${NOME_APAGAR[getWelcomeApagarEm(guild.id)] ?? 'Nunca'}\n**Mensagem:**\n${mensagem}`,
+      `**Status:** ${emojiStatus} ${status}\n**Canal:** ${canal}\n**Formato:** ${NOME_FORMATO[getWelcomeFormato(guild.id)]}\n**Apagar após:** ${NOME_APAGAR[getWelcomeApagarEm(guild.id)] ?? 'Nunca'}\n**Mensagem:**\n${mensagem}`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -69,32 +72,32 @@ function containerConfigBoasVindas(guild) {
             .setLabel('Canal')
             .setValue('canal')
             .setDescription('Escolher onde a Yuna dá boas-vindas')
-            .setEmoji('📺'),
+            .setEmoji(emojiOption(guild.id, 'canal')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Mensagem')
             .setValue('mensagem')
             .setDescription('Escrever a mensagem de boas-vindas')
-            .setEmoji('💬'),
+            .setEmoji(emojiOption(guild.id, 'msg')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Formato')
             .setValue('formato')
             .setDescription('Container, embed ou texto simples')
-            .setEmoji('🎨'),
+            .setEmoji(emojiOption(guild.id, 'formato')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Apagar depois')
             .setValue('apagar')
             .setDescription('Apagar a mensagem depois de um tempo')
-            .setEmoji('⏱️'),
+            .setEmoji(emojiOption(guild.id, 'apagar')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Ligar / Desligar')
             .setValue('toggle')
             .setDescription('Ativar ou desativar as boas-vindas')
-            .setEmoji('🔛'),
+            .setEmoji(emojiOption(guild.id, 'toggle')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Testar')
             .setValue('testar')
             .setDescription('Enviar uma prévia no canal configurado')
-            .setEmoji('🧪'),
+            .setEmoji(emojiOption(guild.id, 'testar')),
         ),
     ),
   );
