@@ -26,7 +26,7 @@ function montarMensagemBoasVindas(member) {
     .replaceAll('{usuario}', `<@${member.id}>`)
     .replaceAll('{nome}', member.user.username)
     .replaceAll('{servidor}', member.guild.name)
-    .replaceAll('{membros}', String(member.guild.memberCount));
+    .replaceAll('{membros}', String(member.guild.memberCount)); .replaceAll('👋', emojiText('ola'));
 }
 
 // Painel de configuração (efêmero — só quem deu o comando vê)
@@ -44,14 +44,14 @@ function containerConfigBoasVindas(guild) {
     container.addSectionComponents(
       new SectionBuilder()
         .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent('# 👋 Boas-vindas'),
+          new TextDisplayBuilder().setContent(`# ${emojiText('ola')} Boas-vindas`),
           new TextDisplayBuilder().setContent('Configure as boas-vindas deste servidor.'),
         )
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(icone)),
     );
   } else {
     container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent('# 👋 Boas-vindas'),
+      new TextDisplayBuilder().setContent(`# ${emojiText('ola')} Boas-vindas`),
       new TextDisplayBuilder().setContent('Configure as boas-vindas deste servidor.'),
     );
   }
@@ -113,7 +113,7 @@ function containerConfigBoasVindas(guild) {
 function containerEscolherCanal() {
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('# 📺 Escolher canal'),
+    new TextDisplayBuilder().setContent(`# ${emojiText('canal')} Escolher canal`),
     new TextDisplayBuilder().setContent('Seleciona abaixo o canal onde a Yuna vai dar boas-vindas.'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -154,7 +154,7 @@ function containerEscolherFormato(guild) {
   const atual = getWelcomeFormato(guild.id);
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('# 🎨 Formato da mensagem'),
+    new TextDisplayBuilder().setContent(`# ${emojiText('formato')} Formato da mensagem`),
     new TextDisplayBuilder().setContent('Como a mensagem de boas-vindas vai aparecer no canal?'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -168,19 +168,19 @@ function containerEscolherFormato(guild) {
             .setLabel('Container')
             .setValue('container')
             .setDescription('Caixinha moderna do Components V2')
-            .setEmoji('📦')
+            .setEmoji(emojiOption('caixa'))
             .setDefault(atual === 'container'),
           new StringSelectMenuOptionBuilder()
             .setLabel('Embed')
             .setValue('embed')
             .setDescription('Embed clássico do Discord')
-            .setEmoji('🖼️')
+            .setEmoji(emojiOption('quadro'))
             .setDefault(atual === 'embed'),
           new StringSelectMenuOptionBuilder()
             .setLabel('Texto simples')
             .setValue('texto')
             .setDescription('Só o texto, sem caixinha nem embed')
-            .setEmoji('💬')
+            .setEmoji(emojiOption('msg'))
             .setDefault(atual === 'texto'),
         ),
     ),
@@ -201,7 +201,7 @@ function containerEscolherApagar(guild) {
   const atual = getWelcomeApagarEm(guild.id);
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('# ⏱️ Apagar depois'),
+    new TextDisplayBuilder().setContent(`# ${emojiText('apagar')} Apagar depois`),
     new TextDisplayBuilder().setContent('A mensagem de boas-vindas some sozinha depois de um tempo?'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -216,7 +216,7 @@ function containerEscolherApagar(guild) {
               .setLabel(nome === 'Nunca' ? 'Nunca apagar' : `Apagar após ${nome.toLowerCase()}`)
               .setValue(segundos)
               .setDescription(nome === 'Nunca' ? 'A mensagem fica no canal' : `Some após ${nome.toLowerCase()}`)
-              .setEmoji(nome === 'Nunca' ? '📌' : '⏱️')
+              .setEmoji(emojiOption(nome === 'Nunca' ? 'alfinete' : 'apagar'))
               .setDefault(Number(segundos) === atual),
           ),
     ),
