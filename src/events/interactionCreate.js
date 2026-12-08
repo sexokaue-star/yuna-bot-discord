@@ -3,10 +3,12 @@ const {
   ActionRowBuilder,
   EmbedBuilder,
   Events,
+  MessageFlags,
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
 } = require('discord.js');
+const { containerAjuda } = require('../utils/ajudaComponents');
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -44,6 +46,16 @@ module.exports = {
           .setAuthor({ name: interaction.user.tag, iconURL: interaction.user.displayAvatarURL() })
           .setTimestamp();
         await interaction.reply({ embeds: [embed] });
+        return;
+      }
+
+      // ---- Menu de categorias do /ajuda (Components V2) ----
+      if (interaction.isStringSelectMenu() && interaction.customId === 'menu_ajuda') {
+        const categoria = interaction.values[0];
+        await interaction.update({
+          components: [containerAjuda(interaction.client, categoria, interaction.user)],
+          flags: MessageFlags.IsComponentsV2,
+        });
         return;
       }
 
