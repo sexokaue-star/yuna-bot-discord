@@ -1,17 +1,21 @@
 // /userinfo estilo Zany: container com as informações do usuário,
 // menu "Mais informações" e seletor para ver outros membros.
+// Antes de mostrar, a Yuna responde com um carregamento e depois edita.
 const {
   ActionRowBuilder,
   ContainerBuilder,
+  Routes,
   SectionBuilder,
   SeparatorBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
   TextDisplayBuilder,
   ThumbnailBuilder,
+  UserFlagsBitField,
   UserSelectMenuBuilder,
 } = require('discord.js');
 const { emojiText, emojiOption } = require('./emojis');
+const { getPerfil, registrarVisualizacao } = require('../database/userinfo');
 
 const INSIGNIAS = {
   Staff: 'Equipe do Discord',
@@ -30,6 +34,8 @@ const INSIGNIAS = {
   ActiveDeveloper: 'Desenvolvedor Ativo',
 };
 
+const NITRO = { 1: 'Nitro Classic', 2: 'Nitro', 3: 'Nitro Basic' };
+
 function horaRecife() {
   return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Recife' });
 }
@@ -39,10 +45,71 @@ function dataLonga(timestamp) {
   return `<t:${s}:F> (<t:${s}:R>)`;
 }
 
-function containerUserinfo(user, member, executor, views) {
-  const insignias = (user.flags?.toArray() ?? [])
-    .map((f) => INSIGNIAS[f] ?? f)
-    .join(', ') || 'Nenhuma';
+function dataRelativa(iso) {
+  return `<t:${Math.floor(new Date(iso).getTime() / 1000)}:R>`;
+}
+
+// Carregamento que aparece antes do resultado (que nem o do Zany).
+function containerCarregando(nome) {
+  const container = new ContainerBuilder();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `${emojiText('loading')} Carregando informações${nome ? ` de **${nome}**` : ''}...`,
+    ),
+  );
+  return container;
+}
+
+// Busca os dados brutos do usuário (flags, Nitro, banner, decoração)
+// direto na API — o objeto do Discord que vem no comando nem sempre
+// traz esses campos, e era por isso que as insígnias ficavam vazias.
+async function montarInsignias(client, user, member) {
+  let raw = null;
+  try {
+    raw = await client.rest.get(Routes.user(user.id));
+  } catch {
+    raw = null;
+  }
+  const flags = (raw?.flags != null
+    ? new UserFlagsBitField(raw.flags).toArray()
+    : (user.flags?.toArray() ?? [])
+  ).filter((f) => f !== 'None'); // o bitfield sempre inclui 'None' (valor 0)
+  const lista = flags.map((f) => INSIGNIAS[f] ?? f);
+  if (user.bot) lista.unshift('Bot');
+  if (NITRO[raw?.premium_type]) lista.push(NITRO[raw.premium_type]);
+  if (raw?.avatar_decoration_data?.asset) lista.push('Decoração de avatar');
+  if (member?.premiumSinceTimestamp) lista.push('Impulsionando o servidor');
+  return { texto: lista.join(', ') || 'Nenhuma', raw };
+}
+
+// Aviso de perfil incompleto, no estilo do Zany: o Discord não mostra
+// para bots os dados privados do perfil (bio, pronomes, conexões).
+// Mostra só quando a Yuna não consegue ver quase nada do perfil.
+function avisoPerfil(raw, perfil) {
+  const temNitro = (raw?.premium_type ?? 0) > 0;
+  const temBanner = !!raw?.banner;
+  const temCor = raw?.accent_color != null;
+  if (temNitro || temBanner || temCor) return null;
+  const ultimoVisto = perfil.ultimoVisto ? ` — dados da última vez que vi esse perfil ${dataRelativa(perfil.ultimoVisto)}` : '';
+  return `⚠️ Algumas informações do perfil podem não aparecer: **bio**, **pronomes**, **conexões** e **cores** são dados privados que o Discord não mostra para bots. Estou mostrando o que consegui ver agora${ultimoVisto}.`;
+}
+
+// Monta o container completo de um usuário (busca, registra a
+// visualização e devolve o container pronto).
+async function montarContainerUserinfo(client, guild, userId, executor) {
+  const user = await client.users.fetch(userId).catch(() => null);
+  if (!user) return null;
+  await user.fetch().catch(() => {});
+  const member = guild.members.cache.get(userId)
+    ?? await guild.members.fetch(userId).catch(() => null);
+  const { texto: insignias, raw } = await montarInsignias(client, user, member);
+  const bannerUrl = user.bannerURL?.({ size: 512 }) ?? null;
+  const perfil = registrarVisualizacao(user, member, executor, bannerUrl);
+  const aviso = avisoPerfil(raw, perfil);
+  return containerUserinfo(user, member, executor, perfil.views, insignias, aviso);
+}
+
+function containerUserinfo(user, member, executor, views, insignias, aviso) {
   const cargos = member
     ? member.roles.cache.filter((r) => r.id !== member.guild.id).map((r) => r.toString()).join(' ') || 'Nenhum'
     : '—';
@@ -65,6 +132,9 @@ function containerUserinfo(user, member, executor, views) {
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(user.displayAvatarURL({ size: 128 }))),
   );
+  if (aviso) {
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(aviso));
+  }
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
@@ -103,6 +173,31 @@ function containerUserinfo(user, member, executor, views) {
             .setValue('icones')
             .setDescription('Avatares que a Yuna já viu')
             .setEmoji(emojiOption('robo')),
+          new StringSelectMenuOptionBuilder()
+            .setLabel('Banners antigos')
+            .setValue('banners')
+            .setDescription('Banners que a Yuna já viu')
+            .setEmoji(emojiOption('quadro')),
+          new StringSelectMenuOptionBuilder()
+            .setLabel('Últimas mensagens')
+            .setValue('mensagens')
+            .setDescription('Últimas mensagens que a Yuna viu')
+            .setEmoji(emojiOption('msg')),
+          new StringSelectMenuOptionBuilder()
+            .setLabel('Última call')
+            .setValue('call')
+            .setDescription('Última call que a Yuna viu')
+            .setEmoji(emojiOption('megafone')),
+          new StringSelectMenuOptionBuilder()
+            .setLabel('Servidores')
+            .setValue('servidores')
+            .setDescription('Servidores em comum com a Yuna')
+            .setEmoji(emojiOption('escudo')),
+          new StringSelectMenuOptionBuilder()
+            .setLabel('Histórico de visualizações')
+            .setValue('historico')
+            .setDescription('Quem já viu esse perfil')
+            .setEmoji(emojiOption('lista')),
         ),
     ),
   );
@@ -121,4 +216,13 @@ function containerUserinfo(user, member, executor, views) {
   return container;
 }
 
-module.exports = { containerUserinfo, dataLonga, horaRecife };
+module.exports = {
+  containerUserinfo,
+  containerCarregando,
+  montarContainerUserinfo,
+  montarInsignias,
+  avisoPerfil,
+  dataLonga,
+  dataRelativa,
+  horaRecife,
+};
