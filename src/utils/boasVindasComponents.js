@@ -58,7 +58,7 @@ function containerConfigBoasVindas(guild) {
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `**Status:** ${emojiStatus} ${status}\n**Canal:** ${canal}\n**Formato:** ${NOME_FORMATO[getWelcomeFormato(guild.id)]}\n**Apagar após:** ${NOME_APAGAR[getWelcomeApagarEm(guild.id)] ?? 'Nunca'}\n**Mensagem:**\n${mensagem}`,
+      `**Status:** ${emojiStatus} ${status}\n**Canal:** ${emojiText('canal')} ${canal}\n**Formato:** ${emojiText('formato')} ${NOME_FORMATO[getWelcomeFormato(guild.id)]}\n**Apagar após:** ${emojiText('apagar')} ${NOME_APAGAR[getWelcomeApagarEm(guild.id)] ?? 'Nunca'}\n**Mensagem:** ${emojiText('msg')}\n${mensagem}`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
