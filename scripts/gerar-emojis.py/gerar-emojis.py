@@ -29,35 +29,33 @@ def save(name, frames, duration=90):
 
 
 def status_on():
-    # Bolinha verde pulsando com um "certo" branco (ligado)
+    # "Certo" verde, sem fundo nenhum, pulsando
     frames = []
     for i in range(12):
         t = i / 12
+        s = 1 + 0.12 * math.sin(t * math.pi * 2)
         img, d = new_frame()
-        r = 46 + 6 * math.sin(t * math.pi * 2)
-        glow = 70 + int(60 * math.sin(t * math.pi * 2))
-        d.ellipse([C - r - 6, C - r - 6, C + r + 6, C + r + 6],
-                  outline=(34, 197, 94, glow), width=5)
-        d.ellipse([C - r, C - r, C + r, C + r], fill=(34, 197, 94, 255))
-        d.line([C - 24, C + 2, C - 8, C + 18], fill=(255, 255, 255, 255), width=10)
-        d.line([C - 8, C + 18, C + 26, C - 18], fill=(255, 255, 255, 255), width=10)
+        pts = [(28, 66), (54, 92), (102, 34)]
+        pts = [(C + (x - C) * s, C + (y - C) * s) for (x, y) in pts]
+        d.line([pts[0], pts[1]], fill=(34, 197, 94, 255), width=int(16 * s))
+        d.line([pts[1], pts[2]], fill=(34, 197, 94, 255), width=int(16 * s))
         frames.append(img)
     return frames
 
 
 def status_off():
-    # Bolinha vermelha pulsando com um "x" branco (desligado)
+    # "X" vermelho, sem fundo nenhum, pulsando
     frames = []
     for i in range(12):
         t = i / 12
+        s = 1 + 0.12 * math.sin(t * math.pi * 2)
         img, d = new_frame()
-        r = 46 + 6 * math.sin(t * math.pi * 2)
-        glow = 70 + int(60 * math.sin(t * math.pi * 2))
-        d.ellipse([C - r - 6, C - r - 6, C + r + 6, C + r + 6],
-                  outline=(239, 68, 68, glow), width=5)
-        d.ellipse([C - r, C - r, C + r, C + r], fill=(239, 68, 68, 255))
-        d.line([C - 20, C - 20, C + 20, C + 20], fill=(255, 255, 255, 255), width=10)
-        d.line([C - 20, C + 20, C + 20, C - 20], fill=(255, 255, 255, 255), width=10)
+        p1 = (C + (36 - C) * s, C + (36 - C) * s)
+        p2 = (C + (92 - C) * s, C + (92 - C) * s)
+        p3 = (C + (36 - C) * s, C + (92 - C) * s)
+        p4 = (C + (92 - C) * s, C + (36 - C) * s)
+        d.line([p1, p2], fill=(239, 68, 68, 255), width=int(16 * s))
+        d.line([p3, p4], fill=(239, 68, 68, 255), width=int(16 * s))
         frames.append(img)
     return frames
 
