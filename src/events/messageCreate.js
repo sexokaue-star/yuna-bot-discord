@@ -1,6 +1,8 @@
 // Evento: XP por mensagem (níveis) + resposta quando mencionam a Yuna.
 const { Events } = require('discord.js');
-const { addXp } = require('../database/levels'); const { emojiText } = require('../utils/emojis');
+const { addXp } = require('../database/levels');
+const { registrarMensagem } = require('../database/userinfo');
+const { emojiText } = require('../utils/emojis');
 
 // Respostas quando alguém menciona @Yuna no chat
 function respostasMencao() { return [
@@ -22,6 +24,12 @@ module.exports = {
       await message.reply(resposta);
     }
 
+    // Registra a mensagem para o /userinfo (últimas mensagens)
+    registrarMensagem(message.author.id, {
+      conteudo: message.content,
+      canalId: message.channelId,
+      canalNome: message.channel?.name ?? 'DM',
+    });
     // XP por mensagem
     const res = addXp(message.author.id);
     if (res?.subiu) {
