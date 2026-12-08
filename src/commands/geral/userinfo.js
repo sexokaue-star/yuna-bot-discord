@@ -1,6 +1,5 @@
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { containerUserinfo } = require('../../utils/userinfoComponents');
-const { registrarVisualizacao } = require('../../database/userinfo');
+const { containerCarregando, montarContainerUserinfo } = require('../../utils/userinfoComponents');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -9,12 +8,23 @@ module.exports = {
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
-    await user.fetch().catch(() => {});
-    const member = interaction.guild.members.cache.get(user.id)
-      ?? await interaction.guild.members.fetch(user.id).catch(() => null);
-    const perfil = registrarVisualizacao(user, member);
+    // Mostra o carregamento primeiro e edita com o resultado (que nem o Zany)
     await interaction.reply({
-      components: [containerUserinfo(user, member, interaction.user, perfil.views)],
+      components: [containerCarregando(user.username)],
+      flags: MessageFlags.IsComponentsV2,
+    });
+    const container = await montarContainerUserinfo(
+      interaction.client,
+      interaction.guild,
+      user.id,
+      interaction.user,
+    );
+    if (!container) {
+      await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
+      return;
+    }
+    await interaction.editReply({
+      components: [container],
       flags: MessageFlags.IsComponentsV2,
     });
   },
