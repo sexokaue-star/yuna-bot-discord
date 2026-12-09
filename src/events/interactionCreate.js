@@ -281,7 +281,8 @@ module.exports = {
       // ---- /userinfo: ver outro membro ----
       if (interaction.isUserSelectMenu() && interaction.customId === 'select_userinfo_membro') {
         const userId = interaction.values[0];
-        const user = await interaction.client.users.fetch(userId).catch(() => null);
+        const resolvido = interaction.users?.get(userId) ?? null;
+        const user = resolvido ?? await interaction.client.users.fetch(userId).catch(() => null);
         if (!user) {
           await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, ephemeral: true });
           return;
@@ -295,7 +296,8 @@ module.exports = {
           interaction.guild,
           userId,
           interaction.user,
-        );
+          resolvido,
+          
         if (!container) {
           await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
           return;
