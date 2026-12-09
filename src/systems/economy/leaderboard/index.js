@@ -13,6 +13,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { createCanvas } = require('@napi-rs/canvas');
 const { formatarNumero, paginaRanking, POR_PAGINA } = require('../../../utils/ranking');
 const { todasCarteiras, formatar } = require('../../../database/economy');
+const { emojiOption } = require('../../../utils/emojis');
 const {
   YUNA_ARTE,
   CORES,
@@ -21,6 +22,7 @@ const {
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
+  desenharMoeda,
 } = require('../../../utils/canvasBase');
 
 const { ROXO, VIOLETA, FUNDO, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO, PRATA, BRONZE } = CORES;
@@ -42,18 +44,18 @@ function botoesTop(pagina, totalPaginas) {
     new ButtonBuilder()
       .setCustomId(`btn_top_pag:${pagina - 1}`)
       .setLabel('Anterior')
-      .setEmoji('◀️')
+      .setEmoji(emojiOption('seta_esq'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina <= 1),
     new ButtonBuilder()
       .setCustomId(`btn_top_atualizar:${pagina}`)
       .setLabel('Atualizar')
-      .setEmoji('🔄')
+      .setEmoji(emojiOption('atualizar'))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`btn_top_pag:${pagina + 1}`)
       .setLabel('Próximo')
-      .setEmoji('▶️')
+      .setEmoji(emojiOption('seta_dir'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina >= totalPaginas),
   );
@@ -209,7 +211,8 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.fillText('MOEDAS', 952, y + 38);
       ctx.fillStyle = BRANCO;
       ctx.font = '700 32px Yuna';
-      ctx.fillText(`${formatar(l.moedas)} 🪙`, 952, y + 76);
+      ctx.fillText(formatar(l.moedas), 924, y + 76);
+      desenharMoeda(ctx, 941, y + 65, 11);
     }
 
     // Linhas compactas: 4º ao 10º.
@@ -244,7 +247,8 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.fillStyle = BRANCO;
       ctx.font = '700 26px Yuna';
       ctx.textAlign = 'right';
-      ctx.fillText(`${formatar(l.moedas)} 🪙`, 952, y + 43);
+      ctx.fillText(formatar(l.moedas), 928, y + 43);
+      desenharMoeda(ctx, 943, y + 34, 9);
     }
   }
 
