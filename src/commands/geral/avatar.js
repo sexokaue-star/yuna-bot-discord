@@ -4,7 +4,7 @@ const { containerAvatar } = require('../../utils/userinfoComponents');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('avatar')
-    .setDescription('Mostra o avatar de um usuário')
+    .setDescription('🖼️ Veja o avatar de um usuário')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
