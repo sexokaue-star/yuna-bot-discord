@@ -1,8 +1,9 @@
-// /leaderboard em Components V2, com paginação (10 por página).
-// Se o V2 falhar por qualquer motivo, cai para uma lista em texto
+// /leaderboard em imagem PNG, com paginação (10 por página).
+// Os botões abaixo da imagem geram uma nova imagem a cada página.
+// Se a imagem falhar por qualquer motivo, cai para uma lista em texto
 // (só leitura do ranking + cache) em vez de mostrar erro.
-const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { montarLeaderboard } = require('../../utils/leaderboardComponents');
+const { AttachmentBuilder, SlashCommandBuilder } = require('discord.js');
+const { montarLeaderboardImagem, botoesLeaderboard } = require('../../utils/leaderboardCard');
 const { rankingDoServidor, formatarNumero, responderErro } = require('../../utils/ranking');
 
 module.exports = {
@@ -16,10 +17,13 @@ module.exports = {
     }
     await interaction.deferReply();
     try {
-      const { container } = await montarLeaderboard(interaction.client, interaction.guild, 1, interaction.user);
-      await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+      const { buffer, pagina, totalPaginas, total } = await montarLeaderboardImagem(interaction.client, interaction.guild, 1);
+      const anexo = new AttachmentBuilder(buffer, { name: 'leaderboard-p1.png' });
+      const payload = { files: [anexo] };
+      if (total > 0) payload.components = [botoesLeaderboard(pagina, totalPaginas)];
+      await interaction.editReply(payload);
     } catch (err) {
-      console.error('[leaderboard] V2 falhou, usando texto:', err.message);
+      console.error('[leaderboard] Imagem falhou, usando texto:', err.message);
       try {
         const linhas = rankingDoServidor([...interaction.guild.members.cache.keys()]);
         const texto = linhas.length === 0
