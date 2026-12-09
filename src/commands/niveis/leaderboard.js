@@ -25,7 +25,7 @@ module.exports = {
     } catch (err) {
       console.error('[leaderboard] Imagem falhou, usando texto:', err.message);
       try {
-        const linhas = rankingDoServidor([...interaction.guild.members.cache.keys()]);
+        const linhas = rankingDoServidor(interaction.guild.id, [...interaction.guild.members.cache.keys()]);
         const texto = linhas.length === 0
           ? 'Ninguém tem XP ainda neste servidor. Fala alguma coisa no chat!'
           : linhas.slice(0, 10)
