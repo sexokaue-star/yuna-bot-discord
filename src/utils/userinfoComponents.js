@@ -302,9 +302,9 @@ function embedUserinfo(user, member, executor, views, insignias) {
     .setDescription(
       `${emojiText('mencao')} **Menção:** <@${user.id}>\n`
       + `${emojiText('usuario')} **Tag**\n\`\`\`\n${user.username}\n\`\`\`\n`
-          + `${emojiText('id')} **ID**\n\`\`\`\n${user.id}\n\`\`\`\`
-      + `${emojiText('brilho')} **Insígnias**\n${insigniasParaEmbed(insignias)}\n
-                + `${emojiText('calendario')} **Conta criada em**\n${dataPorExtenso(user.createdTimestamp)} (${duracaoAte(user.createdTimestamp)}`
+      + `${emojiText('id')} **ID**\n\`\`\`\n${user.id}\n\`\`\`\n`
+      + `${emojiText('brilho')} **Insígnias**\n${insigniasParaEmbed(insignias)}\n`
+      + `${emojiText('calendario')} **Conta criada em**\n${dataPorExtenso(user.createdTimestamp)} (${duracaoAte(user.createdTimestamp)})`
       // Sem membro (fora do servidor ou comando na DM), a linha nem aparece:
           // não faz sentido mostrar "Entrou no servidor em —".
   + (member?.joinedTimestamp
