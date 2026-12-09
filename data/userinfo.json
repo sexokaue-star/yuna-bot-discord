@@ -83,5 +83,21 @@
     ],
     "ultimaCall": null,
     "ultimoVisto": "2026-12-09T11:10:26.003Z"
+  },
+  "1016610121763262485": {
+    "views": 0,
+    "nomes": [],
+    "avatares": [],
+    "banners": [],
+    "mensagens": [
+      {
+        "conteudo": "",
+        "canalId": "1524237067570384898",
+        "canalNome": "egg-spawns",
+        "em": "2026-12-09T16:44:37.468Z"
+      }
+    ],
+    "historico": [],
+    "ultimaCall": null
   }
 }
