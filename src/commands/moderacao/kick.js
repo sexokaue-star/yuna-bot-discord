@@ -3,7 +3,7 @@ const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js'); cons
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('kick')
-    .setDescription('Expulsa um membro (só moderação)')
+    .setDescription('👢 Expulse um membro do servidor')
     .addUserOption((o) => o.setName('usuario').setDescription('Quem expulsar').setRequired(true))
     .addStringOption((o) => o.setName('motivo').setDescription('Motivo'))
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
