@@ -65,7 +65,7 @@ module.exports = {
             return;
           }
           const info = getDailyInfo(userId);
-          const remindAt = (info.ultimo || Date.now()) + DAILY_COOLDOWNMS;
+          const remindAt = (info.ultimo || Date.now()) + DAILY_COOLDOWN_MS;
           setLembrete(userId, remindAt);
           await interaction.reply({ content: '⏰ Lembrete definido! Te aviso por DM quando seu daily estiver disponível.', ephemeral: true });
           return;
