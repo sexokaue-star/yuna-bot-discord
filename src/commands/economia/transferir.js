@@ -1,66 +1,22 @@
 // /transferir (Yuna Pay): envia moedas para outro membro do servidor.
-// Nada é debitado aqui — o comando só abre o painel de confirmação
-// (efêmero, só o remetente vê). O pagamento acontece no botão
+// Nada é debitado aqui — o comando só abre o cartão de confirmação
+// em PNG (efêmero, só o remetente vê). O pagamento acontece no botão
 // Confirmar (yunapayInteractions.js), com o saldo validado de novo e
-// o débito+crédito atômicos. O painel expira em 5 minutos.
+// o débito+crédito atômicos. O cartão expira em 5 minutos.
 const {
   ActionRowBuilder,
+  AttachmentBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ContainerBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   MessageFlags,
-  SectionBuilder,
-  SeparatorBuilder,
   SlashCommandBuilder,
-  TextDisplayBuilder,
-  ThumbnailBuilder,
 } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
 const { validarTransferencia, mensagemMotivo, criarRascunho, RASCUNHO_TTL_MS } = require('../../systems/yunapay/transferencias');
+const { gerarCartaoConfirmacao } = require('../../systems/yunapay/recibo');
 const { emojiText } = require('../../utils/emojis');
-
-
-function containerConfirmacao({ remetente, destinatario, valor, taxa, saldoAntes }) {
-  const total = valor + taxa;
-  const container = new ContainerBuilder();
-  // Cabeçalho sem miniatura: o avatar do remetente aparece só na seção
-  // "De" (antes aparecia duas vezes no painel). Título menor (##) com
-  // o emoji personalizado da Yuna com dinheiro no lugar do 💸.
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`## ${emojiText('dinheiro')} Yuna Pay`),
-    new TextDisplayBuilder().setContent('-# Confirme a transferência abaixo. Nada foi debitado ainda.'),
-  );
-  container.addSeparatorComponents(new SeparatorBuilder());
-  container.addSectionComponents(
-    new SectionBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`${emojiText('usuario')} **De**`),
-        new TextDisplayBuilder().setContent(`${remetente}`),
-      )
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(remetente.displayAvatarURL({ size: 128 }))),
-  );
-  container.addSectionComponents(
-    new SectionBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`${emojiText('usuario')} **Para**`),
-        new TextDisplayBuilder().setContent(`${destinatario}`),
-      )
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(destinatario.displayAvatarURL({ size: 128 }))),
-  );
-  container.addSeparatorComponents(new SeparatorBuilder());
-  const linhas = [
-    `${emojiText('moeda')} **Valor:** ${formatar(valor)} moedas`,
-  ];
-  if (taxa > 0) linhas.push(`${emojiText('moeda')} **Taxa:** ${formatar(taxa)} moedas`);
-  linhas.push(`${emojiText('maleta')} **Saldo anterior:** ${formatar(saldoAntes)} moedas`);
-  linhas.push(`${emojiText('maleta')} **Saldo após o envio:** **${formatar(saldoAntes - total)}** moedas`);
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
-  container.addSeparatorComponents(new SeparatorBuilder());
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`-# Só você pode confirmar ou cancelar • Expira em ${Math.round(RASCUNHO_TTL_MS / 60000)} minutos`),
-  );
-  return container;
-}
 
 function botoesConfirmacao(guildId, draftId) {
   return new ActionRowBuilder().addComponents(
@@ -127,19 +83,45 @@ module.exports = {
       descricao,
     });
     const saldoAntes = getCarteira(interaction.user.id).moedas;
-    await interaction.reply({
+    const total = valor + validacao.taxa;
+
+    // Defer primeiro: gerar o cartão carrega os avatares e pode
+    // passar dos 3s do comando.
+    await interaction.deferReply({ ephemeral: true });
+    let buffer;
+    try {
+      buffer = await gerarCartaoConfirmacao({
+        avatarYunaURL: interaction.client.user.displayAvatarURL({ size: 128 }),
+        remetente: {
+          nome: interaction.user.displayName ?? interaction.user.username,
+          avatarURL: interaction.user.displayAvatarURL({ size: 128 }),
+        },
+        destinatario: {
+          nome: membroDestino.displayName ?? destino.username,
+          avatarURL: destino.displayAvatarURL({ size: 128 }),
+        },
+        valor,
+        taxa: validacao.taxa,
+        saldoAntes,
+        saldoDepois: saldoAntes - total,
+        id: draft.id,
+        expiraMinutos: Math.round(RASCUNHO_TTL_MS / 60000),
+      });
+    } catch {
+      // Sem cartão, o rascunho expira sozinho — avisa e não trava.
+      await interaction.editReply({ content: '❌ Não consegui montar o cartão de confirmação. Tenta de novo com /transferir.' }).catch(() => {});
+      return;
+    }
+    const nomeArquivo = `cartao-${draft.id}.png`;
+    await interaction.editReply({
+      files: [new AttachmentBuilder(buffer, { name: nomeArquivo })],
       components: [
-        containerConfirmacao({
-          remetente: interaction.user,
-          destinatario: destino,
-          valor,
-          taxa: validacao.taxa,
-          saldoAntes,
-        }),
+        new MediaGalleryBuilder().addItems(
+          new MediaGalleryItemBuilder().setURL(`attachment://${nomeArquivo}`),
+        ),
         botoesConfirmacao(interaction.guild.id, draft.id),
       ],
       flags: MessageFlags.IsComponentsV2,
-      ephemeral: true,
     });
   },
 };
