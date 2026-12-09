@@ -5,6 +5,7 @@
 const { AttachmentBuilder, SlashCommandBuilder } = require('discord.js');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../../utils/leaderboardCard');
 const { rankingDoServidor, formatarNumero, responderErro } = require('../../utils/ranking');
+const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -32,7 +33,7 @@ module.exports = {
             .map((p, i) => `#${i + 1} <@${p.userId}> — nível **${p.nivel}** (${formatarNumero(p.totalXp)} XP)`)
             .join('\n');
         await interaction.editReply({
-          content: `👑 **Leaderboard — ${interaction.guild.name}**\n${texto}`,
+          content: `${emojiText('coroa')} **Leaderboard — ${interaction.guild.name}**\n${texto}`,
           components: [],
           embeds: [],
         });
