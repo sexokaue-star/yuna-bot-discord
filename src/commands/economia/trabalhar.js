@@ -31,20 +31,20 @@ const {
   tempoRestante,
 } = require('../../systems/jobs/rewards');
 const store = require('../../systems/jobs/store');
+const { iconeProfissao } = require('../../systems/jobs/professions');
 const { emojiText } = require('../../utils/emojis');
 
-const ROXO = 0x8b5cf6;
 const DURACAO_TURNO_MS = Number(process.env.YUNA_TRABALHO_MS) || 8000;
 const XP_POR_TURNO = 10;
 
 const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function containerTrabalhando(interaction, cfg, gifNome) {
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const container = new ContainerBuilder();
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`# ${cfg.icone} ${cfg.nome}`),
+        new TextDisplayBuilder().setContent(`# ${iconeProfissao(cfg)} ${cfg.nome}`),
         new TextDisplayBuilder().setContent(`${interaction.user} está trabalhando...`),
       )
       .setThumbnailAccessory(
@@ -68,11 +68,11 @@ function containerTrabalhando(interaction, cfg, gifNome) {
 
 function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiuNivel, nivel) {
   const agora = Math.floor(Date.now() / 1000);
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const container = new ContainerBuilder();
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`# ${cfg.icone} ${cfg.nome}`),
+        new TextDisplayBuilder().setContent(`# ${iconeProfissao(cfg)} ${cfg.nome}`),
         new TextDisplayBuilder().setContent(`${interaction.user} ${cenario} e ganhou **${formatar(resultado.recompensa)} moedas**!`),
       )
       .setThumbnailAccessory(
@@ -98,7 +98,7 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `-# Próximo turno em ${tempoRestante(resultado.cooldownSegundos * 1000)} • Troque de profissão com /trabalhos`,
+      `-# ${emojiText('relogio')} Próximo turno em ${tempoRestante(resultado.cooldownSegundos * 1000)} • Troque de profissão com /trabalhos`,
     ),
   );
   return container;
@@ -125,7 +125,7 @@ module.exports = {
     }
     if (!estado.pode && estado.motivo === 'cooldown') {
       await interaction.editReply(
-        `${emojiText('maleta')} Você já trabalhou! Descanse **${tempoRestante(estado.faltaMs)}** e volte depois.`,
+        `${emojiText('maleta')} Você já trabalhou! Descanse **${tempoRestante(estado.faltaMs)}** ${emojiText('relogio')} e volte depois.`,
       );
       return;
     }
@@ -178,7 +178,7 @@ module.exports = {
       // A mensagem não editou, mas o pagamento já foi feito: avisa por
       // follow-up em texto para o resultado não se perder.
       await interaction.followUp({
-        content: `${cfg.icone} Você ${cenario} e ganhou **${formatar(resultado.recompensa)} moedas**! Saldo atual: **${formatar(resultado.saldoDepois)} moedas**.`,
+        content: `${iconeProfissao(cfg)} Você ${cenario} e ganhou **${formatar(resultado.recompensa)} moedas** ${emojiText('moeda')}! Saldo atual: **${formatar(resultado.saldoDepois)} moedas**.`,
       }).catch(() => {});
     }
   },
