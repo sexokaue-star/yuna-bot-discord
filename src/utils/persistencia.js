@@ -18,7 +18,7 @@ const ARQUIVOS = [
   { local: 'levels.json', repo: 'data/levels.json', rotulo: 'níveis', msg: 'Backup dos níveis (XP)' },
   { local: 'economia.json', repo: 'data/economia.json', rotulo: 'economia', msg: 'Backup da economia (moedas)' },
   { local: 'daily.json', repo: 'data/daily.json', rotulo: 'daily', msg: 'Backup do daily' },
-  { local: 'eco-cooldown.json', repo: 'data/eco-cooldown.json', rotulo: 'eco-cooldown', msg: 'Backup dos cooldowns da economia' },
+  { local: 'eco-cooldown.json', repo: 'data/eco-cooldown.json', rotulo: 'eco-cooldown', msg: 'Backup dos cooldowns de economia' },
   { local: 'xp-cooldown.json', repo: 'data/xp-cooldown.json', rotulo: 'xp-cooldown', msg: 'Backup dos cooldowns de XP' },
   { local: 'userinfo.json', repo: 'data/userinfo.json', rotulo: 'userinfo', msg: 'Backup do histórico do /userinfo' },
   { local: 'jobs.json', repo: 'data/jobs.json', rotulo: 'trabalhos', msg: 'Backup dos trabalhos (profissões)' },
@@ -79,37 +79,22 @@ async function restaurar() {
 function iniciar() {
   if (timer) return;
   timer = setInterval(flushEnfileirado, INTERVALO_MS);
-  timer.unref?.();
-  console.log('[persistencia] Backup automático iniciado (a cada 60s).');
+  if (typeof timer.unref === 'function') timer.unref();
+  if (!desligarInstalado) {
+    desligarInstalado = true;
+    const desligar = async () => {
+      console.log('💾 Salvando antes de desligar...');
+      try {
+        await Promise.race([
+          flush(),
+          new Promise((resolve) => setTimeout(resolve, LIMITE_DESLIGAR_MS)),
+        ]);
+      } catch {}
+      process.exit(0);
+    };
+    process.once('SIGTERM', desligar);
+    process.once('SIGINT', desligar);
+  }
 }
 
-// Envio final ao desligar. O timeout evita que o processo trave
-// se o GitHub estiver lento (o Render mata o processo depois).
-async function flushFinal() {
-  if (sujos.size === 0) return;
-  console.log('[persistencia] Enviando backup final antes de desligar...');
-  const timeout = new Promise((resolve) => setTimeout(resolve, LIMITE_DESLIGAR_MS));
-  await Promise.race([flush(), timeout]);
-  console.log('[persistencia] Backup final concluído.');
-}
-
-function instalarDesligamento() {
-  if (desligarInstalado) return;
-  desligarInstalado = true;
-  const aoDesligar = () => {
-    flushFinal().finally(() => process.exit(0));
-  };
-  process.once('SIGTERM', aoDesligar);
-  process.once('SIGINT', aoDesligar);
-}
-
-module.exports = {
-  ARQUIVOS,
-  marcarSujo,
-  listarSujos,
-  flush,
-  flushEnfileirado,
-  restaurar,
-  iniciar,
-  instalarDesligamento,
-};
+module.exports = { ARQUIVOS, marcarSujo, listarSujos, flush, flushEnfileirado, restaurar, iniciar };
