@@ -32,7 +32,9 @@ function addXp(userId) {
   const ganho = Math.floor(Math.random() * (XP_MAX - XP_MIN + 1)) + XP_MIN;
   perfil.xp += ganho;
   perfil.totalXp += ganho;
-  perfil.mensagens += 1;
+  // Mensagens NÃO são contadas aqui: o XP tem cooldown de 60s, mas
+  // o contador de mensagens conta TODA mensagem (ver contarMensagem).
+
   let subiu = false;
   while (perfil.xp >= xpParaProximoNivel(perfil.nivel)) {
     perfil.xp -= xpParaProximoNivel(perfil.nivel);
@@ -41,6 +43,16 @@ function addXp(userId) {
   }
   savePerfil(userId, perfil);
   return { perfil, ganho, subiu };
+}
+
+// Conta TODA mensagem do usuário, sem cooldown: o contador do /rank
+// mostra quantas mensagens a pessoa mandou de verdade, não só as que
+// deram XP (o XP continua com 60s de cooldown em addXp).
+function contarMensagem(userId) {
+  const perfil = getPerfil(userId);
+  perfil.mensagens += 1;
+  savePerfil(userId, perfil);
+  return perfil;
 }
 
 function ranking(limit = 10) {
@@ -66,4 +78,4 @@ function addXpQuantidade(userId, quantidade) {
   return { perfil, ganho: quantidade, subiu };
 }
 
-module.exports = { xpParaProximoNivel, getPerfil, addXp, addXpQuantidade, ranking };
+module.exports = { xpParaProximoNivel, getPerfil, addXp, addXpQuantidade, contarMensagem, ranking };
