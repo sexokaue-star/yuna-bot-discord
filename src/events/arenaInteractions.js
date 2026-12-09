@@ -27,7 +27,6 @@ const {
   Events,
   MessageFlags,
   ModalBuilder,
-  SectionBuilder,
   SeparatorBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
@@ -102,12 +101,11 @@ function containerPergunta(duelo, nomes) {
     ? `🔥 DESEMPATE — Pergunta ${idx + 1}`
     : `Pergunta ${idx + 1} de ${duelo.perguntas.length}`;
   const container = new ContainerBuilder();
-  container.addSectionComponents(
-    new SectionBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`# ⚔️ Duelo na Arena`),
-        new TextDisplayBuilder().setContent(`${cat.icone} ${cat.nome} • ${dif.nome} • ${titulo}`),
-      ),
+  // Sem Section aqui: Section SEMPRE precisa de accessory (miniatura ou
+  // botão) e a pergunta não tem imagem — o toJSON quebra sem accessory.
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ⚔️ Duelo na Arena`),
+    new TextDisplayBuilder().setContent(`${cat.icone} ${cat.nome} • ${dif.nome} • ${titulo}`),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
@@ -916,4 +914,5 @@ module.exports = {
       }
     }
   },
+  containerPergunta,
 };
