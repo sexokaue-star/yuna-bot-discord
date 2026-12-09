@@ -1,8 +1,7 @@
 const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 
-
 module.exports = {
-  data: new SlashCommandBuilder().setName('servidor').setDescription('Mostra informações do servidor'),
+  data: new SlashCommandBuilder().setName('servidor').setDescription('🏠 Informações do servidor'),
   async execute(interaction) {
     const g = interaction.guild;
     const embed = new EmbedBuilder()
