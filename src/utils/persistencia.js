@@ -22,6 +22,9 @@ const ARQUIVOS = [
   { local: 'xp-cooldown.json', repo: 'data/xp-cooldown.json', rotulo: 'xp-cooldown', msg: 'Backup dos cooldowns de XP' },
   { local: 'userinfo.json', repo: 'data/userinfo.json', rotulo: 'userinfo', msg: 'Backup do histórico do /userinfo' },
   { local: 'jobs.json', repo: 'data/jobs.json', rotulo: 'trabalhos', msg: 'Backup dos trabalhos (profissões)' },
+  { local: 'yunapay.json', repo: 'data/yunapay.json', rotulo: 'yunapay', msg: 'Backup do Yuna Pay (transferências e solicitações)' },
+  { local: 'yunapay-config.json', repo: 'data/yunapay-config.json', rotulo: 'yunapay-config', msg: 'Backup dos limites do Yuna Pay' },
+  { local: 'arena.json', repo: 'data/arena.json', rotulo: 'arena', msg: 'Backup da Arena (duelos, campeonatos, ranking)' },
 ];
 const INTERVALO_MS = 60_000;
 const LIMITE_DESLIGAR_MS = 20_000;
@@ -76,6 +79,7 @@ async function restaurar() {
   }
 }
 
+// Liga o backup automático: envio a cada 60s + envio final ao desligar.
 function iniciar() {
   if (timer) return;
   timer = setInterval(flushEnfileirado, INTERVALO_MS);
@@ -83,11 +87,11 @@ function iniciar() {
   if (!desligarInstalado) {
     desligarInstalado = true;
     const desligar = async () => {
-      console.log('💾 Salvando antes de desligar...');
+      console.log('💾 Salvando dados antes de desligar...');
       try {
         await Promise.race([
           flush(),
-          new Promise((resolve) => setTimeout(resolve, LIMITE_DESLIGAR_MS)),
+          new Promise((r) => setTimeout(r, LIMITE_DESLIGAR_MS)),
         ]);
       } catch {}
       process.exit(0);

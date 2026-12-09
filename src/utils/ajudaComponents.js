@@ -20,7 +20,6 @@ const {
 } = require('discord.js');
 const { emojiText, emojiOption } = require('./emojis');
 
-const ROXO = 0x8b5cf6;
 
 // Categoria de cada comando. O resto (nome, descrição, exemplo) é puxado
 // ao vivo de client.commands — comando novo sem entrada aqui cai em Geral
@@ -40,11 +39,13 @@ const CATEGORIA_DO_COMANDO = {
   apostar: 'economia',
   daily: 'economia',
   depositar: 'economia',
+  extrato: 'economia',
   sacar: 'economia',
   saldo: 'economia',
+  solicitar: 'economia',
   top: 'economia',
   trabalhar: 'economia',
-trabalhos: 'economia',
+  trabalhos: 'economia',
   transferir: 'economia',
   leaderboard: 'niveis',
   rank: 'niveis',
@@ -74,11 +75,13 @@ const EXEMPLOS = {
   configurar: '/configurar boas-vindas',
   kick: '/kick usuario:@alguém motivo:Spam',
   clear: '/clear quantidade:10',
-  apostar: '/apostar valor:100',
+  apostar: '/apostar',
   daily: '/daily',
   depositar: '/depositar valor:500',
+  extrato: '/extrato',
   sacar: '/sacar valor:500',
   saldo: '/saldo usuario:@Yuna',
+  solicitar: '/solicitar usuario:@Yuna valor:100',
   top: '/top',
   trabalhar: '/trabalhar',
   trabalhos: '/trabalhos',
@@ -156,7 +159,7 @@ function rodapeAjuda(usuario) {
 
 function containerAjuda(client, categoria = null, usuario = null) {
   const avatar = client.user.displayAvatarURL({ size: 128 });
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const container = new ContainerBuilder();
 
   if (!categoria) {
     const total = client.commands.size;
