@@ -8,6 +8,7 @@ const {
   TextInputStyle,
 } = require('discord.js');
 const { CATEGORIAS, containerAjuda } = require('../utils/ajudaComponents');
+const { montarLeaderboard } = require('../utils/leaderboardComponents');
 const {
   getWelcomeChannelId,
   getWelcomeMessage,
@@ -72,7 +73,25 @@ module.exports = {
         }
         
 
-        // ---- /userinfo: botões V2 (Ver avatar / Atualizar) ----
+        // ---- /leaderboard: paginação e atualização ----
+// A página viaja no customId (btn_lb_pag:2, btn_lb_atualizar:1);
+// montarLeaderboard corrige a página para dentro dos limites e
+// remonta o container com os dados atuais do ranking.
+if (acao === 'btn_lb_pag' || acao === 'btn_lb_atualizar') {
+  if (!interaction.guild) return;
+  const pagina = Number(resto[0]) || 1;
+  await interaction.deferUpdate().catch(() => {});
+  try {
+    const { container } = await montarLeaderboard(interaction.client, interaction.guild, pagina, interaction.user);
+    await interaction.editReply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+  } catch (err) {
+    console.error('[leaderboard] Não consegui atualizar o ranking:', err.message);
+    await interaction.editReply({ content: 'Não consegui atualizar o ranking, tenta de novo.', components: [] }).catch(() => {});
+  }
+  return;
+}
+
+// ---- /userinfo: botões V2 (Ver avatar / Atualizar) ----
         // Botão antigo (mensagens antigas ainda têm ele) — usa o mesmo container do Avatar
         if (acao === 'btn_userinfo_avatar') {
           const userId = resto[0];
