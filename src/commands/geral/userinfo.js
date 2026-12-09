@@ -18,6 +18,7 @@ module.exports = {
       interaction.guild,
       user.id,
       interaction.user,
+      user,
     );
     if (!container) {
       await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
