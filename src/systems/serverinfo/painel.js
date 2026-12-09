@@ -1,6 +1,7 @@
-// Painel do /serverinfo V2 (Components V2): painel premium compacto —
-// cabeçalho com ícone + indicador de ativo + descrição, cartões de
-// estatísticas em duas colunas, seção de informações com proprietário
+// Painel do /serverinfo V3 (Components V2): painel premium compacto —
+// cabeçalho com nome + status na mesma linha (nunca "Ativo" órfão) e
+// descrição em texto pequeno, cartões de estatísticas em duas colunas
+// (data curta :d, sem quebra), seção de informações com proprietário
 // (avatar) + Copiar ID, banner inteligente (só aparece se existir) e
 // navegação entre visão geral, membros, canais, cargos e segurança.
 // customId dos botões: serverinfo:<view>:<guildId>:<executorId> — só o
@@ -100,10 +101,13 @@ function cartao(icone, valor, rotulo) {
 // segunda coluna começar sempre no mesmo ponto. O preenchimento é
 // calculado pelo comprimento VISÍVEL (sem markdown, sem o markup do
 // emoji e sem o markup do timestamp), não pelo tamanho da string.
+// Alvo 22 (não 24): a linha mais longa — "0 Impulsionamentos" + data —
+// precisa caber na largura de um celular sem quebrar ("Criado em" caía
+// para a linha de baixo com alvo 24 + data por extenso).
 function celulaEsq(icone, valor, rotulo, visivel = null) {
   const raw = cartao(icone, valor, rotulo);
   const vis = 2 + 1 + String(visivel ?? valor).length + 1 + rotulo.length;
-  return raw + ' '.repeat(Math.max(2, 24 - vis));
+  return raw + ' '.repeat(Math.max(2, 22 - vis));
 }
 
 function linhaBotoesNav(view, guildId, executorId) {
@@ -117,7 +121,12 @@ function linhaBotoesNav(view, guildId, executorId) {
     botao('membros', 'Membros', 'usuario'),
     botao('canais', 'Canais', 'canal'),
     botao('cargos', 'Cargos', 'lista'),
-    botao('seguranca', 'Segurança', 'escudo'),
+    // Segurança usa 'cadeado', não 'escudo': o custom yuna_escudo está no
+    // mapa e o GIF é saudável, mas ao vivo o botão renderizava SEM ícone
+    // nenhum (nem o fallback 🛡️) — entrada do mapa ao vivo não resolvida
+    // no botão. O cadeado é novo (criado na varredura, GIF verificado
+    // quadro a quadro) e o fallback 🔒 é visível em qualquer estado do mapa.
+    botao('seguranca', 'Segurança', 'cadeado'),
   );
 }
 
@@ -134,7 +143,11 @@ function cartoesEstatisticas(guild) {
     celulaEsq(emojiText('lista'), formatarNumero(guild.roles.cache.size), 'Cargos')
       + cartao(emojiText('sorriso'), formatarNumero(guild.emojis.cache.size), 'Emojis'),
     celulaEsq(emojiText('trofeu'), boosts == null ? '—' : formatarNumero(boosts), 'Impulsionamentos')
-      + cartao(emojiText('calendario'), `<t:${criado}:D>`, 'Criado em'),
+      // Data curta numérica (:d → 07/07/2026): o formato :D renderizava a
+      // data por extenso no idioma do cliente ("7 July 2026") e era longo
+      // demais — "Criado em" quebrava para a linha de baixo. :d é curto e
+      // independente de idioma; o rótulo continua "Criado em".
+      + cartao(emojiText('calendario'), `<t:${criado}:d>`, 'Criado em'),
   ];
   return `## ${emojiText('grafico')} Estatísticas\n${linhas.join('\n')}`;
 }
@@ -223,22 +236,21 @@ function containerServerinfoPainel({ guild, owner = null, view = 'geral', execut
   const icone = guild.iconURL?.({ size: 128 }) ?? null;
   const descricao = guild.description ?? null;
 
-  // Cabeçalho: ícone + nome em destaque + indicador de ativo + descrição
-  // (só se existir). Sem ícone: TextDisplay direto, sem Section.
-  const linhaAtivo = `${emojiText('status_on')} Ativo${descricao ? `\n${descricao}` : ''}`;
+  // Cabeçalho: nome + status na MESMA linha (o "✓ Ativo" sozinho numa
+  // linha era um órfão no meio do nada quando não havia ícone nem
+  // descrição) + descrição em texto pequeno (só se existir). Sem ícone:
+  // TextDisplay direto, sem Section.
+  const titulo = `# ${guild.name} • ${emojiText('status_on')} Ativo`;
+  const cabecalho = [new TextDisplayBuilder().setContent(titulo)];
+  if (descricao) cabecalho.push(new TextDisplayBuilder().setContent(`-# ${descricao}`));
   if (icone) {
     container.addSectionComponents(
       new SectionBuilder()
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent(`# ${guild.name}`),
-          new TextDisplayBuilder().setContent(linhaAtivo),
-        )
+        .addTextDisplayComponents(...cabecalho)
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(icone)),
     );
   } else {
-    container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`# ${guild.name}\n${linhaAtivo}`),
-    );
+    container.addTextDisplayComponents(...cabecalho);
   }
   container.addSeparatorComponents(new SeparatorBuilder());
 
@@ -312,7 +324,7 @@ function containerServerinfoPainel({ guild, owner = null, view = 'geral', execut
     );
   } else {
     container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`## ${emojiText('escudo')} Segurança\n${viewSeguranca(guild).join('\n')}`),
+      new TextDisplayBuilder().setContent(`## ${emojiText('cadeado')} Segurança\n${viewSeguranca(guild).join('\n')}`),
     );
   }
 
