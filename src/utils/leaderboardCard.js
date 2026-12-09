@@ -3,8 +3,8 @@
 // os 3 primeiros, linhas compactas do 4º ao 10º, botões do Discord
 // abaixo da imagem (Anterior / Atualizar / Próximo) que geram uma
 // nova imagem a cada mudança de página.
-// Dados reais do banco (levels.json), ranking do servidor (filtrado
-// pelos membros — ninguém de outro servidor aparece). Os avatares são
+// Dados reais do banco (levels.json por servidor), ranking só deste
+// servidor — ninguém de outro servidor aparece. Os avatares são
 // os reais; se um não carregar, usa a inicial; se a arte da Yuna
 // falhar, o cabeçalho segue sem ela.
 // Helpers de desenho em src/utils/canvasBase.js (compartilhado com o
@@ -248,7 +248,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
 // comando e os botões saberem em qual página ficaram.
 async function montarLeaderboardImagem(client, guild, paginaPedida) {
   const ids = await idsMembrosDoServidor(guild);
-  const entradas = rankingDoServidor(ids);
+  const entradas = rankingDoServidor(guild.id, ids);
   const { itens, pagina, totalPaginas, total } = paginaRanking(entradas, paginaPedida, POR_PAGINA);
   const inicio = (pagina - 1) * POR_PAGINA;
   const linhas = await Promise.all(itens.map(async (p, i) => {
