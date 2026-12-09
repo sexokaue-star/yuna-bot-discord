@@ -27,7 +27,7 @@ const { emojiText, emojiOption } = require('./emojis');
 const CATEGORIA_DO_COMANDO = {
   ajuda: 'sistema',
   ping: 'sistema',
-  servidor: 'geral',
+  serverinfo: 'geral',
   sugerir: 'geral',
   enquete: 'diversao',
   avatar: 'utilidades',
@@ -66,7 +66,7 @@ const CATEGORIAS = {
 const EXEMPLOS = {
   ajuda: '/ajuda',
   ping: '/ping',
-  servidor: '/servidor',
+  serverinfo: '/serverinfo',
   sugerir: '/sugerir',
   enquete: '/enquete pergunta:Qual o melhor jogo? opcao1:Minecraft opcao2:Roblox',
   avatar: '/avatar usuario:@Yuna',
