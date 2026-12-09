@@ -65,7 +65,7 @@ module.exports = {
     const valor = bonus ? Math.round(DAILY_VALOR * 1.05) : DAILY_VALOR;
     const total = addMoedas(user.id, valor);
     const xpGanho = Math.floor(Math.random() * (XP_MAX - XP_MIN + 1)) + XP_MIN;
-    const { perfil, subiu } = addXpQuantidade(user.id, xpGanho);
+    const { perfil, subiu } = addXpQuantidade(interaction.guildId, user.id, xpGanho);
     const faltamBonus = bonus ? 0 : DIAS_PARA_BONUS - (sequencia % DIAS_PARA_BONUS);
 
     const container = new ContainerBuilder()
