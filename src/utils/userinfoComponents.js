@@ -1,4 +1,4 @@
-// /userinfo estilo Zany: container com as informações do usuário,
+// /userinfo estilo Zany: embed com as informações do usuário,
 // menu "Mais informações" e seletor para ver outros membros.
 // Antes de mostrar, a Yuna responde com um carregamento e depois edita.
 const {
@@ -6,15 +6,13 @@ const {
   ButtonBuilder,
   ButtonStyle,
   ContainerBuilder,
+  EmbedBuilder,
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
   Routes,
-  SectionBuilder,
-  SeparatorBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuOptionBuilder,
   TextDisplayBuilder,
-  ThumbnailBuilder,
   UserFlagsBitField,
   UserSelectMenuBuilder,
 } = require('discord.js');
@@ -72,25 +70,86 @@ const INSIGNIAS_PERFIL = {
   'Certified Moderator': 'Moderador Certificado',
 };
 
+// Insígnia (nome em pt-BR) -> emoji da Yuna (arte oficial do Discord).
+// Sem emoji: mostra o nome.
+const BADGE_EMOJI = {
+  'Equipe do Discord': 'badge_staff',
+  'Parceiro do Discord': 'badge_partner',
+  HypeSquad: 'badge_hypesquad',
+  'HypeSquad Events': 'badge_hypesquad',
+  'Caçador de Bugs': 'badge_bughunter1',
+  'Caçador de Bugs (nível 2)': 'badge_bughunter2',
+  Bravery: 'badge_bravery',
+  'HypeSquad Bravery': 'badge_bravery',
+  Brilliance: 'badge_brilliance',
+  'HypeSquad Brilliance': 'badge_brilliance',
+  Balance: 'badge_balance',
+  'HypeSquad Balance': 'badge_balance',
+  'Apoiador Inicial': 'badge_early_supporter',
+  'Desenvolvedor Verificado': 'badge_verified_developer',
+  'Moderador Certificado': 'badge_certified_moderator',
+  'Desenvolvedor Ativo': 'badge_active_developer',
+  Nitro: 'badge_nitro',
+  'Nitro Classic': 'badge_nitro',
+  'Nitro Basic': 'badge_nitro',
+};
+
 function nomeInsigniaPerfil(b) {
   return INSIGNIAS_PERFIL[b.id] ?? INSIGNIAS_PERFIL[b.description] ?? b.description ?? b.id ?? null;
 }
 
-function horaRecife() {
-  return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Recife' });
+function insigniasParaEmbed(lista) {
+  if (!lista.length) return 'Nenhuma';
+  return lista.map((n) => (BADGE_EMOJI[n] ? emojiText(BADGE_EMOJI[n]) : n)).join(' ');
 }
 
-function dataLonga(timestamp) {
-  const s = Math.floor(timestamp / 1000);
-  return `<t:${s}:F> (<t:${s}:R>)`;
+// Datas no fuso de Recife, no formato do Zany:
+// "27 de maio de 2021, às 11:48 (5 anos 6 meses 12 dias)"
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+function dataRecife(timestamp) {
+  const s = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Recife', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(timestamp));
+  const [ano, mes, dia] = s.split('-').map(Number);
+  return { ano, mes, dia };
 }
 
-function dataRelativa(iso) {
-  return `<t:${Math.floor(new Date(iso).getTime() / 1000)}:R>`;
+function dataPorExtenso(timestamp) {
+  const { ano, mes, dia } = dataRecife(timestamp);
+  const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Recife', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(timestamp));
+  return `${dia} de ${MESES[mes - 1]} de ${ano}, às ${hora}`;
+}
+
+function duracaoAte(timestamp) {
+  const de = dataRecife(timestamp);
+  const ate = dataRecife(Date.now());
+  let anos = ate.ano - de.ano;
+  let meses = ate.mes - de.mes;
+  let dias = ate.dia - de.dia;
+  if (dias < 0) {
+    meses -= 1;
+    dias += new Date(ate.ano, ate.mes - 1, 0).getDate();
+  }
+  if (meses < 0) { anos -= 1; meses += 12; }
+  const partes = [];
+  if (anos > 0) partes.push(`${anos} ${anos === 1 ? 'ano' : 'anos'}`);
+  if (meses > 0) partes.push(`${meses} ${meses === 1 ? 'mês' : 'meses'}`);
+  if (dias > 0 || partes.length === 0) partes.push(`${dias} ${dias === 1 ? 'dia' : 'dias'}`);
+  return partes.join(' ');
+}
+
+// "Hoje às 23:24" / "Ontem às 23:24" / "09/12/2026 às 23:24"
+function quando(timestamp) {
+  const hoje = dataRecife(Date.now());
+  const ontem = dataRecife(Date.now() - 24 * 60 * 60 * 1000);
+  const dia = dataRecife(timestamp);
+  const hora = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Recife', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(timestamp));
+  if (dia.ano === hoje.ano && dia.mes === hoje.mes && dia.dia === hoje.dia) return `Hoje às ${hora}`;
+  if (dia.ano === ontem.ano && dia.mes === ontem.mes && dia.dia === ontem.dia) return `Ontem às ${hora}`;
+  return `${String(dia.dia).padStart(2, '0')}/${String(dia.mes).padStart(2, '0')}/${dia.ano} às ${hora}`;
 }
 
 // Container V2 do avatar: imagem grande + botão para baixar.
-// Usado pela opção Avatar do /userinfo, pelo botão antigo e pelo /avatar.
+// Usado pelo /avatar.
 function containerAvatar(user) {
   const url = user.displayAvatarURL({ size: 1024 });
   const container = new ContainerBuilder();
@@ -114,20 +173,33 @@ function containerAvatar(user) {
   return container;
 }
 
-// Carregamento que aparece antes do resultado (que nem o do Zany).
-function containerCarregando(nome) {
-  const container = new ContainerBuilder();
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      `${emojiText('loading')} Carregando informações${nome ? ` de **${nome}**` : ''}...`,
-    ),
+// Avatar como embed (opção Avatar do /userinfo e botão antigo).
+function embedAvatar(user) {
+  const url = user.displayAvatarURL({ size: 1024 });
+  const embed = new EmbedBuilder()
+    .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
+    .setTitle(`${emojiText('quadro')} Avatar de ${user.username}`)
+    .setImage(url)
+    .setColor(0x8b5cf6);
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setLabel('Baixar avatar')
+      .setStyle(ButtonStyle.Link)
+      .setURL(url)
+      .setEmoji(emojiOption('quadro')),
   );
-  return container;
+  return { embed, components: [row] };
+}
+
+// Carregamento que aparece antes do resultado (que nem o do Zany).
+function embedCarregando(nome) {
+  return new EmbedBuilder()
+    .setDescription(`${emojiText('loading')} Carregando informações${nome ? ` de **${nome}**` : ''}...`)
+    .setColor(0x8b5cf6);
 }
 
 // Busca os dados brutos do usuário (flags, Nitro, banner, decoração)
 // direto na API — o objeto do Discord que vem no comando nem sempre
-
 // traz esses campos, e era por isso que as insígnias ficavam vazias.
 // Também tenta o endpoint de perfil, que traz as insígnias que aparecem
 // no "Suas insígnias" (Desenvolvedor Ativo, Apoiador Inicial, Nitro...).
@@ -146,7 +218,7 @@ async function montarInsignias(client, user, member, flagsExtras) {
   } catch {
     profile = null;
   }
-    // As insígnias podem vir de vários lugares — a API direta
+  // As insígnias podem vir de vários lugares — a API direta
   // (GET /users/{id}) devolve `flags` e `public_flags` zerados para
   // bots, então juntamos todas as fontes: as flags que vieram
   // resolvidas na interação, o usuário do membro (payload do servidor)
@@ -159,27 +231,18 @@ async function montarInsignias(client, user, member, flagsExtras) {
     apiFlags: raw?.flags != null ? new UserFlagsBitField(raw.flags).toArray() : null,
   };
   console.log(`[userinfo] ${user.username}: perfil=${profile ? `${profile.badges?.length ?? 0} insígnias` : 'indisponível'}, flags resolvidas=${JSON.stringify(fontes.resolvidas)} membro=${JSON.stringify(fontes.membro)} usuario=${JSON.stringify(fontes.usuario)} apiPublic=${JSON.stringify(fontes.apiPublic)}`);
-   
-   
-   
-
-   
   const lista = [];
-    for (const b of profile?.badges ?? []) {
+  for (const b of profile?.badges ?? []) {
     const nome = nomeInsigniaPerfil(b);
     if (nome && !lista.includes(nome)) lista.push(nome);
   }
-      const flags = [...new Set([
+  const flags = [...new Set([
     ...(fontes.resolvidas ?? []),
     ...(fontes.membro ?? []),
     ...(fontes.usuario ?? []),
     ...(fontes.apiPublic ?? []),
     ...(fontes.apiFlags ?? []),
   ])].filter((f) => f !== 'None'); // o bitfield sempre inclui 'None' (valor 0)
-       
-   
-     
- 
   for (const f of flags) {
     const nome = INSIGNIAS[f] ?? f;
     if (!lista.includes(nome)) lista.push(nome);
@@ -188,73 +251,60 @@ async function montarInsignias(client, user, member, flagsExtras) {
   if (NITRO[raw?.premium_type] && !lista.includes(NITRO[raw.premium_type])) lista.push(NITRO[raw.premium_type]);
   if (raw?.avatar_decoration_data?.asset && !lista.includes('Decoração de avatar')) lista.push('Decoração de avatar');
   if (member?.premiumSinceTimestamp && !lista.includes('Impulsionando o servidor')) lista.push('Impulsionando o servidor');
-  return { texto: lista.join(', ') || 'Nenhuma', raw, profileOk: !!profile };
+  return { texto: lista.join(', ') || 'Nenhuma', lista, raw, profileOk: !!profile };
 }
 
-// Aviso de perfil incompleto, no estilo do Zany: o Discord não mostra
+// Aviso de perfil privado, no estilo do Zany: o Discord não mostra
 // para bots os dados privados do perfil (bio, pronomes, conexões).
 // Mostra quando a Yuna não conseguiu ver o perfil (privado ou bloqueado
-// para bots) e não vê quase nada dele.
-function avisoPerfil(raw, perfil, profileOk) {
+// para bots). Vai como texto da mensagem, acima do embed.
+function avisoPerfil(perfil, profileOk) {
   if (profileOk) return null;
-  const temNitro = (raw?.premium_type ?? 0) > 0;
-  const temBanner = !!raw?.banner;
-  const temCor = raw?.accent_color != null;
-  if (temNitro || temBanner || temCor) return null;
-  const ultimoVisto = perfil.ultimoVisto ? ` — dados da última vez que vi esse perfil ${dataRelativa(perfil.ultimoVisto)}` : '';
-  return `⚠️ Algumas informações do perfil podem não aparecer: **bio**, **pronomes**, **conexões** e **cores** são dados privados que o Discord não mostra para bots. Estou mostrando o que consegui ver agora${ultimoVisto}.`;
+  const ultimo = perfil.ultimoVisto
+    ? ` — há ${duracaoAte(new Date(perfil.ultimoVisto).getTime())}`
+    : '';
+  return `${emojiText('aviso')} Este usuário privou o perfil no Discord. Informações privadas como **bio**, **pronomes**, **insígnias de perfil**, **Nitro/Boost**, **conexões** e **cores** podem não aparecer ou ficar incompletas.\n${emojiText('msg')} Como o perfil está **privado** no Discord, estou exibindo os dados da última vez que foi detectado **público**${ultimo}. Algumas informações podem estar desatualizadas.`;
 }
 
-// Monta o container completo de um usuário (busca, registra a
-// visualização e devolve o container pronto).
-async function montarContainerUserinfo(client, guild, userId, executor, usuarioResolvido) {
+// Monta o embed completo de um usuário (busca, registra a
+// visualização e devolve embed + linhas de componentes).
+// usuarioResolvido é o usuário como veio na interação (slash command
+// ou menu) — as flags dele vêm no payload; se buscar de novo pela API,
+// as flags voltam zeradas e se perdem, então elas são guardadas antes.
+async function montarEmbedUserinfo(client, guild, userId, executor, usuarioResolvido) {
   const user = usuarioResolvido ?? await client.users.fetch(userId).catch(() => null);
-    const flagsResolvidas = usuarioResolvido?.flags?.toArray?.() ?? null;
   if (!user) return null;
+  const flagsResolvidas = usuarioResolvido?.flags?.toArray?.() ?? null;
   await user.fetch().catch(() => {});
   const member = guild.members.cache.get(userId)
     ?? await guild.members.fetch(userId).catch(() => null);
-  const { texto: insignias, raw, profileOk } = await montarInsignias(client, user, member, flagsResolvidas);
+  const { lista: insignias, profileOk } = await montarInsignias(client, user, member, flagsResolvidas);
   const bannerUrl = user.bannerURL?.({ size: 512 }) ?? null;
   const perfil = registrarVisualizacao(user, member, executor, bannerUrl);
-  const aviso = avisoPerfil(raw, perfil, profileOk);
-  return containerUserinfo(user, member, executor, perfil.views, insignias, aviso);
+  const aviso = avisoPerfil(perfil, profileOk);
+  const embed = embedUserinfo(user, member, executor, perfil.views, insignias);
+  return { aviso, embed, components: linhasUserinfo(user) };
 }
 
-function containerUserinfo(user, member, executor, views, insignias, aviso) {
-  const cargos = member
-    ? member.roles.cache.filter((r) => r.id !== member.guild.id).map((r) => r.toString()).join(' ') || 'Nenhum'
-    : '—';
-  const boost = member?.premiumSinceTimestamp
-    ? `Sim, desde ${dataLonga(member.premiumSinceTimestamp)}`
-    : 'Não';
-  const corCargo = member?.displayHexColor && member.displayHexColor !== '#000000'
-    ? member.displayHexColor
-    : '—';
-  const corPerfil = user.accentColor ? `#${user.accentColor.toString(16).padStart(6, '0')}` : '—';
+function embedUserinfo(user, member, executor, views, insignias) {
+  const embed = new EmbedBuilder()
+    .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
+    .setThumbnail(user.displayAvatarURL({ size: 256 }))
+    .setDescription(
+      `${emojiText('mencao')} **Menção:** <@${user.id}>\n`
+      + `${emojiText('usuario')} **Tag**\n\`\`\`\n${user.username}\n\`\`\`\n`
+      + `${emojiText('id')} **ID**\n\`\`\`\n${user.id}\n\`\`\`\n`
+      + `${emojiText('brilho')} **Insígnias**\n${insigniasParaEmbed(insignias)}\n`
+      + `${emojiText('calendario')} **Conta criada em**\n${dataPorExtenso(user.createdTimestamp)} (${duracaoAte(user.createdTimestamp)})\n`
+      + `${emojiText('calendario_mais')} **Entrou no servidor em**\n${member ? `${dataPorExtenso(member.joinedTimestamp)} (${duracaoAte(member.joinedTimestamp)})` : '—'}`,
+    )
+    .setFooter({ text: `Comando executado por: ${executor.username} | Visualizações: ${views} | ${quando(Date.now())}`, iconURL: executor.displayAvatarURL() })
+    .setColor(0x8b5cf6);
+  return embed;
+}
 
-  const container = new ContainerBuilder();
-  container.addSectionComponents(
-    new SectionBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`# ${emojiText('lista')} ${user.username}`),
-        new TextDisplayBuilder().setContent(
-          `**Tag:** ${user.username}\n**Menção:** <@${user.id}>\n**ID:** ${user.id}`,
-        ),
-      )
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(user.displayAvatarURL({ size: 128 }))),
-  );
-  if (aviso) {
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(aviso));
-  }
-  container.addSeparatorComponents(new SeparatorBuilder());
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      `**${emojiText('estrela')} Insígnias:** ${insignias}\n**${emojiText('alfinete')} Conta criada em:** ${dataLonga(user.createdTimestamp)}\n**${emojiText('ola')} Entrou no servidor em:** ${member ? dataLonga(member.joinedTimestamp) : '—'}\n**${emojiText('escudo')} Cargos:** ${cargos}\n**${emojiText('brilho')} Boost:** ${boost}\n**${emojiText('quadro')} Cor do perfil:** ${corPerfil} • **Cor do cargo:** ${corCargo}`,
-    ),
-  );
-  container.addSeparatorComponents(new SeparatorBuilder());
-  container.addActionRowComponents(
+function linhasUserinfo(user) {
+  return [
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(`menu_userinfo_mais:${user.id}`)
@@ -312,15 +362,11 @@ function containerUserinfo(user, member, executor, views, insignias, aviso) {
             .setEmoji(emojiOption('lista')),
         ),
     ),
-  );
-  container.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new UserSelectMenuBuilder()
         .setCustomId('select_userinfo_membro')
         .setPlaceholder('Ver informações de outros membros no servidor.'),
     ),
-  );
-  container.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId(`btn_userinfo_atualizar:${user.id}`)
@@ -333,23 +379,17 @@ function containerUserinfo(user, member, executor, views, insignias, aviso) {
         .setURL(user.displayAvatarURL({ size: 1024 }))
         .setEmoji(emojiOption('quadro')),
     ),
-  );
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      `-# Comando executado por: ${executor.username} | Visualizações: ${views} | Hoje às ${horaRecife()}`,
-    ),
-  );
-  return container;
+  ];
 }
 
 module.exports = {
-  containerUserinfo,
-  containerCarregando,
   containerAvatar,
-  montarContainerUserinfo,
+  embedAvatar,
+  embedCarregando,
+  montarEmbedUserinfo,
   montarInsignias,
   avisoPerfil,
-  dataLonga,
-  dataRelativa,
-  horaRecife,
+  dataPorExtenso,
+  duracaoAte,
+  quando,
 };
