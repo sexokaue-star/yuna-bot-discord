@@ -9,20 +9,20 @@
 // - sortearPerguntas embaralha as opções de cada pergunta sorteada,
 //   então a posição final da correta muda a cada duelo.
 const CATEGORIAS = [
-  { id: 'geral', nome: 'Conhecimentos gerais', icone: '🌍' },
-  { id: 'matematica', nome: 'Matemática', icone: '🔢' },
-  { id: 'historia', nome: 'História', icone: '📜' },
-  { id: 'geografia', nome: 'Geografia', icone: '🗺️' },
-  { id: 'ciencias', nome: 'Ciências', icone: '🔬' },
-  { id: 'tecnologia', nome: 'Tecnologia', icone: '💻' },
-  { id: 'cultura', nome: 'Cultura pop', icone: '🎬' },
-  { id: 'portugues', nome: 'Português', icone: '📖' },
+  { id: 'geral', nome: 'Conhecimentos gerais', icone: 'mundo' },
+  { id: 'matematica', nome: 'Matemática', icone: 'matematica' },
+  { id: 'historia', nome: 'História', icone: 'historia' },
+  { id: 'geografia', nome: 'Geografia', icone: 'geografia' },
+  { id: 'ciencias', nome: 'Ciências', icone: 'ciencias' },
+  { id: 'tecnologia', nome: 'Tecnologia', icone: 'tecnologia' },
+  { id: 'cultura', nome: 'Cultura pop', icone: 'cultura' },
+  { id: 'portugues', nome: 'Português', icone: 'portugues' },
 ];
 
 const DIFICULDADES = [
-  { id: 'facil', nome: 'Fácil', icone: '🟢' },
-  { id: 'medio', nome: 'Médio', icone: '🟡' },
-  { id: 'dificil', nome: 'Difícil', icone: '🔴' },
+  { id: 'facil', nome: 'Fácil', icone: 'ponto_verde' },
+  { id: 'medio', nome: 'Médio', icone: 'ponto_amarelo' },
+  { id: 'dificil', nome: 'Difícil', icone: 'ponto_vermelho' },
 ];
 
 // { p: pergunta, o: [4 opções], c: índice da correta }

@@ -9,37 +9,37 @@ const CONQUISTAS = [
     id: 'primeira_vitoria',
     nome: 'Primeira Vitória',
     descricao: 'Vença seu primeiro duelo na Arena.',
-    icone: '🏆',
+    icone: 'trofeu',
   },
   {
     id: 'vitorias_10',
     nome: 'Veterano da Arena',
     descricao: 'Vença 10 duelos.',
-    icone: '🥇',
+    icone: 'medalha_ouro',
   },
   {
     id: 'vitorias_50',
     nome: 'Lenda da Arena',
     descricao: 'Vença 50 duelos.',
-    icone: '👑',
+    icone: 'coroa',
   },
   {
     id: 'campeao',
     nome: 'Campeão',
     descricao: 'Vença um campeonato.',
-    icone: '🏅',
+    icone: 'medalha',
   },
   {
     id: 'sequencia_5',
     nome: 'Em Chamas',
     descricao: 'Vença 5 duelos seguidos.',
-    icone: '🔥',
+    icone: 'fogo',
   },
   {
     id: 'especialista_geral',
     nome: 'Especialista em Conhecimentos Gerais',
     descricao: 'Acerte 20 perguntas de Conhecimentos gerais.',
-    icone: '🧠',
+    icone: 'cerebro',
   },
 ];
 

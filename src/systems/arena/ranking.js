@@ -11,6 +11,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { createCanvas } = require('@napi-rs/canvas');
 const { formatarNumero, paginaRanking, POR_PAGINA } = require('../../utils/ranking');
+const { emojiOption } = require('../../utils/emojis');
 const store = require('./store');
 const {
   YUNA_ARTE,
@@ -20,6 +21,7 @@ const {
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
+  desenharEstrela,
 } = require('../../utils/canvasBase');
 
 const { ROXO, VIOLETA, FUNDO, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO, PRATA, BRONZE } = CORES;
@@ -41,18 +43,18 @@ function botoesArenaRanking(pagina, totalPaginas) {
     new ButtonBuilder()
       .setCustomId(`btn_arena_rank_pag:${pagina - 1}`)
       .setLabel('Anterior')
-      .setEmoji('◀️')
+      .setEmoji(emojiOption('seta_esq'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina <= 1),
     new ButtonBuilder()
       .setCustomId(`btn_arena_rank_atualizar:${pagina}`)
       .setLabel('Atualizar')
-      .setEmoji('🔄')
+      .setEmoji(emojiOption('atualizar'))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`btn_arena_rank_pag:${pagina + 1}`)
       .setLabel('Próximo')
-      .setEmoji('▶️')
+      .setEmoji(emojiOption('seta_dir'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina >= totalPaginas),
   );
@@ -296,7 +298,9 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
       ctx.fillStyle = OURO;
       ctx.font = '700 22px Yuna';
       ctx.textAlign = 'right';
-      ctx.fillText('🏆 VENCEDOR', 952, y + 104);
+      const larguraRotulo = ctx.measureText('VENCEDOR').width;
+      desenharEstrela(ctx, 952 - larguraRotulo - 17, y + 104 - 7, 10);
+      ctx.fillText('VENCEDOR', 952, y + 104);
     }
   }
 
