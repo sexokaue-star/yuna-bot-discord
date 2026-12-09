@@ -1,17 +1,19 @@
 // Evento: XP por mensagem (níveis) + resposta quando mencionam a Yuna.
 const { Events } = require('discord.js');
-const { addXp } = require('../database/levels');
+const { addXp, contarMensagem } = require('../database/levels');
 const { registrarMensagem } = require('../database/userinfo');
 const { emojiText } = require('../utils/emojis');
 
 // Respostas quando alguém menciona @Yuna no chat
-function respostasMencao() { return [
-  `Oi! ${emojiText('ola')} Eu sou a **Yuna**! Quer ver o que eu faço? Digita \`/ajuda\`!`,
-  `Oii! ${emojiText('sorriso')} Você me chamou? Usa \`/ajuda\` pra ver meus comandos!`,
-  `Eae! ${emojiText('brilho')} Sou a Yuna — digita \`/ajuda\` e descobre tudo que eu sei fazer!`,
-  `Oi, oi! ${emojiText('ola')} Tá precisando de mim? \`/ajuda\` mostra meus comandos!`,
-  `Fala comigo! ${emojiText('coracao')} Sou a Yuna — \`/rank\` mostra seu nível, \`/saldo\` suas moedas!`,
-]; }
+function respostasMencao() {
+  return [
+    `Oi! ${emojiText('ola')} Eu sou a **Yuna**! Quer ver o que eu faço? Digita \`/ajuda\`!`,
+    `Oii! ${emojiText('sorriso')} Você me chamou? Usa \`/ajuda\` pra ver meus comandos!`,
+    `Eae! ${emojiText('brilho')} Sou a Yuna — digita \`/ajuda\` e descobre tudo que eu sei fazer!`,
+    `Oi, oi! ${emojiText('ola')} Tá precisando de mim? \`/ajuda\` mostra meus comandos!`,
+    `Fala comigo! ${emojiText('coracao')} Sou a Yuna — \`/rank\` mostra seu nível, \`/saldo\` suas moedas!`,
+  ];
+}
 
 module.exports = {
   name: Events.MessageCreate,
@@ -20,7 +22,8 @@ module.exports = {
 
     // Responde quando mencionam a Yuna
     if (message.mentions.has(message.client.user)) {
-      const respostas = respostasMencao(); const resposta = respostas[Math.floor(Math.random() * respostas.length)];
+      const respostas = respostasMencao();
+      const resposta = respostas[Math.floor(Math.random() * respostas.length)];
       await message.reply(resposta);
     }
 
@@ -30,7 +33,9 @@ module.exports = {
       canalId: message.channelId,
       canalNome: message.channel?.name ?? 'DM',
     });
-    // XP por mensagem
+
+    // Conta TODA mensagem (sem cooldown) e dá XP (com cooldown de 60s).
+    contarMensagem(message.author.id);
     const res = addXp(message.author.id);
     if (res?.subiu) {
       await message.channel.send(
