@@ -3,7 +3,7 @@ const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js'); cons
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('limpar')
-    .setDescription('Apaga mensagens do canal (só moderação)')
+    .setDescription('🧹 Apague mensagens do canal')
     .addIntegerOption((o) => o.setName('quantidade').setDescription('1 a 100 mensagens').setRequired(true).setMinValue(1).setMaxValue(100))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
   async execute(interaction) {
