@@ -276,6 +276,26 @@ def moeda():
     return frames
 
 
+def banco():
+    # Prédio de banco roxo (frontão + colunas + base), com leve balanço
+    frames = []
+    for i in range(12):
+        t = i / 12
+        dy = 2 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        y0 = 28 + dy
+        d.polygon([(C, y0), (C - 44, y0 + 26), (C + 44, y0 + 26)], fill=ROXO + (255,))
+        d.ellipse([C - 9, y0 + 8, C + 9, y0 + 26], fill=(245, 179, 1, 255))
+        d.rectangle([C - 48, y0 + 26, C + 48, y0 + 36], fill=ROXO + (255,))
+        for dx in [-36, -12, 12, 36]:
+            d.rectangle([C + dx - 6, y0 + 42, C + dx + 6, y0 + 78], fill=ROXO + (255,))
+        d.rectangle([C - 48, y0 + 78, C + 48, y0 + 88], fill=ROXO + (255,))
+        d.rectangle([C - 54, y0 + 88, C + 54, y0 + 96], fill=ROXO + (255,))
+        frames.append(img)
+    return frames
+
+
+
 def trofeu():
     frames = []
     for i in range(12):
@@ -901,3 +921,4 @@ def engrenagem():
 
 
 save('yuna_engrenagem', engrenagem())
+save('yuna_banco', banco())
