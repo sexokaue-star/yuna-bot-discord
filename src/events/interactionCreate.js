@@ -1,10 +1,14 @@
 // Evento: slash commands, botões, modais e menus.
 const {
   ActionRowBuilder,
+  ContainerBuilder,
   EmbedBuilder,
   Events,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   MessageFlags,
   ModalBuilder,
+  TextDisplayBuilder,
   TextInputBuilder,
   TextInputStyle,
 } = require('discord.js');
@@ -101,6 +105,55 @@ module.exports = {
           await interaction.update({ components: [containerConfigBoasVindas(interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
           return;
         }
+
+        // ---- /userinfo: botões V2 (Ver avatar / Atualizar) ----
+        if (acao === 'btn_userinfo_avatar') {
+          const userId = resto[0];
+          const user = await interaction.client.users.fetch(userId).catch(() => null);
+          if (!user) {
+            await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, ephemeral: true });
+            return;
+          }
+          const container = new ContainerBuilder();
+          container.addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(`# ${emojiText('quadro')} Avatar de ${user.username}`),
+          );
+          container.addMediaGalleryComponents(
+            new MediaGalleryBuilder().addItems(
+              new MediaGalleryItemBuilder().setURL(user.displayAvatarURL({ size: 1024 })),
+            ),
+          );
+          await interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2, ephemeral: true });
+          return;
+        }
+
+        if (acao === 'btn_userinfo_atualizar') {
+          const userId = resto[0];
+          const user = await interaction.client.users.fetch(userId).catch(() => null);
+          if (!user) {
+            await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, ephemeral: true });
+            return;
+          }
+          await interaction.update({
+            components: [containerCarregando(user.username)],
+            flags: MessageFlags.IsComponentsV2,
+          });
+          const container = await montarContainerUserinfo(
+            interaction.client,
+            interaction.guild,
+            userId,
+            interaction.user,
+          );
+          if (!container) {
+            await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
+            return;
+          }
+          await interaction.editReply({
+            components: [container],
+            flags: MessageFlags.IsComponentsV2,
+          });
+          return;
+        }
         return;
       }
 
@@ -134,7 +187,9 @@ module.exports = {
           await interaction.update({ components: [containerConfigBoasVindas(interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
           return;
         }
-        return;
+        // Não retorna aqui: outros menus (como o do /userinfo) caem
+        // nos handlers abaixo. Antes havia um `return` solto que
+        // engolia todos os menus e o Discord mostrava "A interação falhou".
       }
 
       // ---- /userinfo: menu "Mais informações" ----
