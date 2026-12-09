@@ -1,6 +1,8 @@
 // Lembretes do daily: o usuário aperta "Definir lembrete" e a Yuna
-// avisa por DM quando o daily dele estiver disponível de novo.
-// Fica em src/data/lembretes.json: { userId: { remindAt } }.
+// avisa NO CANAL onde ele apertou o botão quando o daily dele estiver
+// disponível de novo (mencionando ele). Sem canal salvo (lembrete antigo
+// ou comando usado na DM), cai para DM como antes.
+// Fica em src/data/lembretes.json: { userId: { remindAt, channelId } }.
 //
 // O disco do Render é temporário: cada deploy apagava o lembretes.json
 // e o lembrete sumia sem avisar ninguém — foi por isso que o botão
@@ -82,9 +84,9 @@ function temLembrete(userId) {
   return !!getLembretes()[userId];
 }
 
-function setLembrete(userId, remindAt) {
+function setLembrete(userId, remindAt, channelId = null) {
   const all = getLembretes();
-  all[userId] = { remindAt };
+  all[userId] = { remindAt, channelId };
   write('lembretes.json', all);
   salvarNoGitHub();
 }
@@ -96,16 +98,29 @@ function removerLembrete(userId) {
   salvarNoGitHub();
 }
 
-// Verifica os lembretes vencidos e avisa por DM (chamado a cada minuto).
-// Mensagem normal, só o usuário vê (é DM), texto pequeno com -#.
+// Verifica os lembretes vencidos e avisa no canal onde o botão foi
+// apertado (chamado a cada minuto). Mensagem normal, texto pequeno
+// com -#, mencionando o usuário. Se não der para mandar no canal
+// (sem permissão, canal apagado), registra o erro e não tenta DM.
+// Só usa DM quando não há canal salvo (lembrete de antes da mudança).
 async function verificarLembretes(client) {
   const agora = Date.now();
   for (const [userId, l] of Object.entries(getLembretes())) {
     if (agora < l.remindAt) continue;
     removerLembrete(userId);
+    const texto = `-# ${emojiText('alarme')} <@${userId}> Seu **daily** já está disponível!\n-# Use /daily para coletar sua recompensa. 💜`;
+    if (l.channelId) {
+      try {
+        const canal = await client.channels.fetch(l.channelId);
+        await canal.send(texto);
+      } catch (err) {
+        console.error(`[lembrete] Não consegui avisar ${userId} no canal ${l.channelId}:`, err.message);
+      }
+      continue;
+    }
     try {
       const user = await client.users.fetch(userId);
-      await user.send(`-# ${emojiText('alarme')} Seu **daily** já está disponível!\n-# Use /daily para coletar sua recompensa. 💜`);
+      await user.send(texto.replace(`<@${userId}> `, ''));
     } catch (err) {
       console.error(`[lembrete] Não consegui avisar ${userId} por DM:`, err.message);
     }
