@@ -154,7 +154,7 @@ function containerAvatar(user) {
   const url = user.displayAvatarURL({ size: 1024 });
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`# ${emojiText('quadro')} Avatar de ${user.username}`),
+    new TextDisplayBuilder().setContent('-# ' + emojiText('avatar') + ' Avatar de ' + user.username),
   );
   container.addMediaGalleryComponents(
     new MediaGalleryBuilder().addItems(
@@ -263,7 +263,7 @@ function avisoPerfil(perfil, profileOk) {
   const ultimo = perfil.ultimoVisto
     ? ` — há ${duracaoAte(new Date(perfil.ultimoVisto).getTime())}`
     : '';
-  return `${emojiText('aviso')} Este usuário privou o perfil no Discord. Informações privadas como **bio**, **pronomes**, **insígnias de perfil**, **Nitro/Boost**, **conexões** e **cores** podem não aparecer ou ficar incompletas.\n${emojiText('msg')} Como o perfil está **privado** no Discord, estou exibindo os dados da última vez que foi detectado **público**${ultimo}. Algumas informações podem estar desatualizadas.`;
+  return `-# ${emojiText('aviso')} Este usuário privou o perfil no Discord. Informações privadas como **bio**, **pronomes**, **insígnias de perfil**, **Nitro/Boost**, **conexões** e **cores** podem não aparecer ou ficar incompletas.\n-# ${emojiText('msg')} Como o perfil está **privado** no Discord, estou exibindo os dados da última vez que foi detectado **público**${ultimo}. Algumas informações podem estar desatualizadas.`;
 }
 
 // Monta o embed completo de um usuário (busca, registra a
