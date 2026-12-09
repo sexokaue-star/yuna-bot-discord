@@ -23,19 +23,18 @@ const { emojiText } = require('../../utils/emojis');
 function containerConfirmacao({ remetente, destinatario, valor, taxa, saldoAntes }) {
   const total = valor + taxa;
   const container = new ContainerBuilder();
-  container.addSectionComponents(
-    new SectionBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('# 💸 Yuna Pay'),
-        new TextDisplayBuilder().setContent('Confirme a transferência abaixo. Nada foi debitado ainda.'),
-      )
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(remetente.displayAvatarURL({ size: 128 }))),
+  // Cabeçalho sem miniatura: o avatar do remetente aparece só na seção
+  // "De" (antes aparecia duas vezes no painel). Título menor (##) com
+  // o emoji personalizado da Yuna com dinheiro no lugar do 💸.
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`## ${emojiText('dinheiro')} Yuna Pay`),
+    new TextDisplayBuilder().setContent('-# Confirme a transferência abaixo. Nada foi debitado ainda.'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('**De**'),
+        new TextDisplayBuilder().setContent(`${emojiText('usuario')} **De**`),
         new TextDisplayBuilder().setContent(`${remetente}`),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(remetente.displayAvatarURL({ size: 128 }))),
@@ -43,18 +42,18 @@ function containerConfirmacao({ remetente, destinatario, valor, taxa, saldoAntes
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('**Para**'),
+        new TextDisplayBuilder().setContent(`${emojiText('usuario')} **Para**`),
         new TextDisplayBuilder().setContent(`${destinatario}`),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(destinatario.displayAvatarURL({ size: 128 }))),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
   const linhas = [
-    `**Valor:** ${formatar(valor)} moedas ${emojiText('moeda')}`,
+    `${emojiText('moeda')} **Valor:** ${formatar(valor)} moedas`,
   ];
-  if (taxa > 0) linhas.push(`**Taxa:** ${formatar(taxa)} moedas`);
-  linhas.push(`**Saldo anterior:** ${formatar(saldoAntes)} moedas`);
-  linhas.push(`**Saldo após o envio:** **${formatar(saldoAntes - total)}** moedas`);
+  if (taxa > 0) linhas.push(`${emojiText('moeda')} **Taxa:** ${formatar(taxa)} moedas`);
+  linhas.push(`${emojiText('maleta')} **Saldo anterior:** ${formatar(saldoAntes)} moedas`);
+  linhas.push(`${emojiText('maleta')} **Saldo após o envio:** **${formatar(saldoAntes - total)}** moedas`);
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
