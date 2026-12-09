@@ -1,6 +1,11 @@
-const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+// /saldo em imagem, que nem o Zany. Se a imagem falhar por qualquer
+// motivo, volta para o embed antigo em vez de quebrar o comando.
+const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
+// O require do saldoCard é preguiçoso (dentro do try): se o
+// @napi-rs/canvas não instalar no Render, o comando usa o embed
+// em vez de derrubar o bot inteiro no carregamento.
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -10,16 +15,24 @@ module.exports = {
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
     const c = getCarteira(user.id);
-    const embed = new EmbedBuilder()
-      .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
-      .setTitle(`${emojiText('moeda')} Saldo de ${user.tag}`)
-      .setThumbnail(user.displayAvatarURL())
-      .setDescription(
-        `**Carteira:** ${formatar(c.moedas)} moedas\n`
-        + `**Banco:** ${formatar(c.banco)} moedas\n`
-        + `**Total:** ${formatar(c.moedas + c.banco)} moedas`,
-      )
-      .setColor(0x8b5cf6);
-    await interaction.reply({ embeds: [embed] });
+    try {
+      const { gerarCardSaldo } = require('../../utils/saldoCard');
+      const buffer = await gerarCardSaldo(user, c);
+      const anexo = new AttachmentBuilder(buffer, { name: 'saldo.png' });
+      await interaction.reply({ files: [anexo] });
+    } catch (err) {
+      console.error('[saldo] Não consegui gerar a imagem, usando embed:', err.message);
+      const embed = new EmbedBuilder()
+        .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
+        .setTitle(`${emojiText('moeda')} Saldo de ${user.tag}`)
+        .setThumbnail(user.displayAvatarURL())
+        .setDescription(
+          `**Carteira:** ${formatar(c.moedas)} moedas\n`
+          + `**Banco:** ${formatar(c.banco)} moedas\n`
+          + `**Total:** ${formatar(c.moedas + c.banco)} moedas`,
+        )
+        .setColor(0x8b5cf6);
+      await interaction.reply({ embeds: [embed] });
+    }
   },
 };
