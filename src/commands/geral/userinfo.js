@@ -16,6 +16,9 @@ module.exports = {
       user.id,
       interaction.user,
       user,
+      // O membro resolvido na interação já traz a data de entrada;
+      // sem opção, é o próprio executor (interaction.member).
+      interaction.options.getMember('usuario') ?? interaction.member ?? undefined,
     );
     if (!res) {
       await interaction.editReply({ content: 'Não achei esse usuário.', embeds: [] });
