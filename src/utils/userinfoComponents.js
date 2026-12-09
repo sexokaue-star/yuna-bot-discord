@@ -310,7 +310,7 @@ function embedUserinfo(user, member, executor, views, insignias) {
   + (member?.joinedTimestamp
               ? `\n${emojiText('calendario_mais')} **Entrou no servidor em**\n${dataPorExtenso(member.joinedTimestamp)} (${duracaoAte(member.joinedTimestamp)})` 
               : ''),
-  `
+    )
     .setFooter({ text: `Comando executado por: ${executor.username} | Visualizações: ${views} | ${quando(Date.now())}`, iconURL: executor.displayAvatarURL() })
     .setColor(0x8b5cf6)
   return embed;
