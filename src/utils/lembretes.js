@@ -68,7 +68,7 @@ async function verificarLembretes(client) {
   for (const [userId, l] of Object.entries(getLembretes())) {
     if (agora < l.remindAt) continue;
     removerLembrete(userId);
-    const texto = `-# ${emojiText('alarme')} <@${userId}> Seu **daily** já está disponível!\n-# Use /daily para coletar sua recompensa. 💜`;
+    const texto = `-# ${emojiText('alarme')} <@${userId}> Seu **daily** já está disponível!\n-# Use /daily para coletar sua recompensa. ${emojiText('coracao')}`;
     if (l.channelId) {
       try {
         const canal = await client.channels.fetch(l.channelId);

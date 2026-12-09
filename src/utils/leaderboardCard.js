@@ -12,6 +12,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { createCanvas } = require('@napi-rs/canvas');
 const { formatarNumero } = require('./ranking');
+const { emojiOption } = require('./emojis');
 const {
   POR_PAGINA,
   rankingDoServidor,
@@ -47,18 +48,18 @@ function botoesLeaderboard(pagina, totalPaginas) {
     new ButtonBuilder()
       .setCustomId(`btn_lb_pag:${pagina - 1}`)
       .setLabel('Anterior')
-      .setEmoji('◀️')
+      .setEmoji(emojiOption('seta_esq'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina <= 1),
     new ButtonBuilder()
       .setCustomId(`btn_lb_atualizar:${pagina}`)
       .setLabel('Atualizar')
-      .setEmoji('🔄')
+      .setEmoji(emojiOption('atualizar'))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`btn_lb_pag:${pagina + 1}`)
       .setLabel('Próximo')
-      .setEmoji('▶️')
+      .setEmoji(emojiOption('seta_dir'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina >= totalPaginas),
   );

@@ -95,6 +95,48 @@ function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = CORES.ROXO) {
   ctx.restore();
 }
 
+// Moedinha desenhada (mesmo estilo do recibo do Yuna Pay): a fonte Yuna
+// não tem o glifo 🪙, então o emoji renderizaria como quadrado vazio.
+function desenharMoeda(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = CORES.OURO;
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, r * 0.12);
+  ctx.strokeStyle = '#b45309';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(180, 83, 9, 0.7)';
+  ctx.lineWidth = Math.max(1.5, r * 0.08);
+  ctx.stroke();
+  ctx.fillStyle = '#92400e';
+  ctx.font = `700 ${Math.round(r * 0.95)}px Yuna`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Y', cx, cy + r * 0.04);
+  ctx.restore();
+}
+
+// Estrela de 5 pontas (mesmo motivo do troféu: a fonte não tem 🏆).
+function desenharEstrela(ctx, cx, cy, r, cor = CORES.OURO) {
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const ang = (Math.PI / 5) * i - Math.PI / 2;
+    const raio = i % 2 === 0 ? r : r * 0.45;
+    const x = cx + Math.cos(ang) * raio;
+    const y = cy + Math.sin(ang) * raio;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = cor;
+  ctx.fill();
+  ctx.restore();
+}
+
 module.exports = {
   YUNA_ARTE,
   CORES,
@@ -103,4 +145,6 @@ module.exports = {
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
+  desenharMoeda,
+  desenharEstrela,
 };
