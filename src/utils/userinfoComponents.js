@@ -6,6 +6,8 @@ const {
   ButtonBuilder,
   ButtonStyle,
   ContainerBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   Routes,
   SectionBuilder,
   SeparatorBuilder,
@@ -85,6 +87,31 @@ function dataLonga(timestamp) {
 
 function dataRelativa(iso) {
   return `<t:${Math.floor(new Date(iso).getTime() / 1000)}:R>`;
+}
+
+// Container V2 do avatar: imagem grande + botão para baixar.
+// Usado pela opção Avatar do /userinfo, pelo botão antigo e pelo /avatar.
+function containerAvatar(user) {
+  const url = user.displayAvatarURL({ size: 1024 });
+  const container = new ContainerBuilder();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('quadro')} Avatar de ${user.username}`),
+  );
+  container.addMediaGalleryComponents(
+    new MediaGalleryBuilder().addItems(
+      new MediaGalleryItemBuilder().setURL(url),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setLabel('Baixar avatar')
+        .setStyle(ButtonStyle.Link)
+        .setURL(url)
+        .setEmoji(emojiOption('quadro')),
+    ),
+  );
+  return container;
 }
 
 // Carregamento que aparece antes do resultado (que nem o do Zany).
@@ -272,15 +299,15 @@ function containerUserinfo(user, member, executor, views, insignias, aviso) {
   container.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
-        .setCustomId(`btn_userinfo_avatar:${user.id}`)
-        .setLabel('Ver avatar')
-        .setStyle(ButtonStyle.Primary)
-        .setEmoji(emojiOption('quadro')),
-      new ButtonBuilder()
         .setCustomId(`btn_userinfo_atualizar:${user.id}`)
         .setLabel('Atualizar')
         .setStyle(ButtonStyle.Secondary)
         .setEmoji(emojiOption('brilho')),
+      new ButtonBuilder()
+        .setLabel('Baixar avatar')
+        .setStyle(ButtonStyle.Link)
+        .setURL(user.displayAvatarURL({ size: 1024 }))
+        .setEmoji(emojiOption('quadro')),
     ),
   );
   container.addTextDisplayComponents(
@@ -294,6 +321,7 @@ function containerUserinfo(user, member, executor, views, insignias, aviso) {
 module.exports = {
   containerUserinfo,
   containerCarregando,
+  containerAvatar,
   montarContainerUserinfo,
   montarInsignias,
   avisoPerfil,
