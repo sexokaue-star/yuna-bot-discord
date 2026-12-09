@@ -1,5 +1,6 @@
-const { SlashCommandBuilder } = require('discord.js');
-const { addMoedas, getCarteira } = require('../../database/economy'); const { emojiText } = require('../../utils/emojis');
+const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { addMoedas, formatar, getCarteira } = require('../../database/economy');
+const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -18,10 +19,15 @@ module.exports = {
     }
     const carteira = getCarteira(interaction.user.id);
     if (carteira.moedas < valor) {
-      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${carteira.moedas} moedas**.`, ephemeral: true });
+      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${formatar(carteira.moedas)} moedas**.`, ephemeral: true });
     }
     addMoedas(interaction.user.id, -valor);
     const saldoDestino = addMoedas(destino.id, valor);
-    await interaction.reply(`${emojiText('moeda')} Você enviou **${valor} moedas** para ${destino}. Saldo dele agora: **${saldoDestino} moedas**.`);
+    const embed = new EmbedBuilder()
+      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
+      .setTitle(`${emojiText('moeda')} Transferência`)
+      .setDescription(`Você enviou **${formatar(valor)} moedas** para ${destino}.\n\nSaldo dele agora: **${formatar(saldoDestino)} moedas**.`)
+      .setColor(0x8b5cf6);
+    await interaction.reply({ embeds: [embed] });
   },
 };
