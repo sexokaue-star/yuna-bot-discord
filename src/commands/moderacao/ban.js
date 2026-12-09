@@ -3,7 +3,7 @@ const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js'); cons
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('ban')
-    .setDescription('Bane um membro (só moderação)')
+    .setDescription('🔨 Bana um membro do servidor')
     .addUserOption((o) => o.setName('usuario').setDescription('Quem banir').setRequired(true))
     .addStringOption((o) => o.setName('motivo').setDescription('Motivo'))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
