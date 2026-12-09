@@ -34,9 +34,11 @@ module.exports = {
       canalNome: message.channel?.name ?? 'DM',
     });
 
-    // Conta TODA mensagem (sem cooldown) e dá XP (com cooldown de 60s).
-    contarMensagem(message.author.id);
-    const res = addXp(message.author.id);
+    // Conta TODA mensagem (sem cooldown) e dá XP (com cooldown de 60s),
+    // tudo por servidor: o XP de um servidor não aparece no outro.
+    contarMensagem(message.guild.id, message.author.id);
+    const res = addXp(message.guild.id, message.author.id);
+
     if (res?.subiu) {
       await message.channel.send(
         `${emojiText('festa')} Parabéns <@${message.author.id}>! Você subiu para o **nível ${res.perfil.nivel}**!`,
