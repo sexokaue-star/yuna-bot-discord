@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "kakskkdjdjajakkdke",
-        "canalId": "1524237067570384898",
-        "canalNome": "egg-spawns",
-        "em": "2026-12-09T06:31:42.764Z"
-      },
-      {
         "conteudo": "ansnhdjdjxkkcjxjajshdhjdj",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
@@ -32,6 +26,12 @@
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
         "em": "2026-12-09T06:31:46.840Z"
+      },
+      {
+        "conteudo": "<@1389241731077111961>",
+        "canalId": "1524237067570384898",
+        "canalNome": "egg-spawns",
+        "em": "2026-12-09T11:09:24.873Z"
       }
     ],
     "historico": [
