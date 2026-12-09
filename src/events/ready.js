@@ -5,6 +5,7 @@ const { ActivityType, Events } = require('discord.js');
 const { ensureAppEmojis } = require('../utils/emojis');
 const { baixarDoGitHub } = require('../database/config');
 const { baixarDoGitHub: baixarLembretesDoGitHub, verificarLembretes } = require('../utils/lembretes');
+const { restaurar: restaurarDados, iniciar: iniciarBackup } = require('../utils/persistencia');
 
 // Status que giram de tempos em tempos (letras normais, nada em CAPS)
 const STATUS = [
@@ -26,6 +27,12 @@ module.exports = {
 
     // Restaura os lembretes do daily salvos no GitHub (mesmo motivo)
     await baixarLembretesDoGitHub().catch(() => {});
+
+    // Restaura níveis, moedas, daily e demais dados salvos no GitHub
+    // (mesmo motivo: o disco do Render é apagado a cada deploy) e
+    // liga o backup automático (envio a cada 60s + ao desligar).
+    await restaurarDados().catch(() => {});
+    iniciarBackup();
 
     // Cria os emojis da Yuna (da aplicação) que ainda faltam
     try {
@@ -63,8 +70,5 @@ module.exports = {
       }
     };
     setInterval(() => { trocarAvatar().catch(() => {}); }, 60 * 60 * 1000);
-
-    // Avisa no canal quem pediu lembrete do daily (verifica a cada minuto)
-    setInterval(() => { verificarLembretes(client).catch(() => {}); }, 60_000);
   },
 };
