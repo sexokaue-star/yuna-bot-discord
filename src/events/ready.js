@@ -2,6 +2,7 @@
 const { ActivityType, Events } = require('discord.js');
 const { ensureAppEmojis } = require('../utils/emojis');
 const { baixarDoGitHub } = require('../database/config');
+const { verificarLembretes  } = require('../utils/lembretes');
 
 // Status que giram de tempos em tempos (letras normais, nada em CAPS)
 const STATUS = [
@@ -36,5 +37,8 @@ module.exports = {
     trocarStatus();
     // Troca o status a cada 30 segundos
     setInterval(trocarStatus, 30_000);
+
+    // Avisa por DM quem pediu lembrete do daily (verifica a cada minuto)
+    setInterval(() => { verificarLembretes(client).catch(() => {}); }, 60_000);
   },
 };
