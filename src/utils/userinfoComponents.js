@@ -36,6 +36,42 @@ const INSIGNIAS = {
 
 const NITRO = { 1: 'Nitro Classic', 2: 'Nitro', 3: 'Nitro Basic' };
 
+// Insígnias do perfil (as que aparecem no "Suas insígnias" do Discord).
+// Vêm do endpoint de perfil; o mapa cobre o id e a descrição em inglês.
+const INSIGNIAS_PERFIL = {
+  active_developer: 'Desenvolvedor Ativo',
+  early_supporter: 'Apoiador Inicial',
+  hypesquad_bravery: 'HypeSquad Bravery',
+  hypesquad_brilliance: 'HypeSquad Brilliance',
+  hypesquad_balance: 'HypeSquad Balance',
+  hypesquad: 'HypeSquad Events',
+  bug_hunter_level_1: 'Caçador de Bugs',
+  bug_hunter_level_2: 'Caçador de Bugs (nível 2)',
+  staff: 'Equipe do Discord',
+  partner: 'Parceiro do Discord',
+  verified_bot_developer: 'Desenvolvedor Verificado',
+  moderator_programs_alumni: 'Moderador Certificado',
+  nitro: 'Nitro',
+  'Nitro Subscriber': 'Nitro',
+  'Active Developer': 'Desenvolvedor Ativo',
+  'Early Supporter': 'Apoiador Inicial',
+  'HypeSquad Bravery': 'HypeSquad Bravery',
+  'HypeSquad Brilliance': 'HypeSquad Brilliance',
+  'HypeSquad Balance': 'HypeSquad Balance',
+  'HypeSquad Events': 'HypeSquad Events',
+  'Bug Hunter Level 1': 'Caçador de Bugs',
+  'Bug Hunter Level 2': 'Caçador de Bugs (nível 2)',
+  'Discord Employee': 'Equipe do Discord',
+  'Partnered Server Owner': 'Parceiro do Discord',
+  'Verified Bot Developer': 'Desenvolvedor Verificado',
+  'Moderator Programs Alumni': 'Moderador Certificado',
+  'Certified Moderator': 'Moderador Certificado',
+};
+
+function nomeInsigniaPerfil(b) {
+  return INSIGNIAS_PERFIL[b.id] ?? INSIGNIAS_PERFIL[b.description] ?? b.description ?? b.id ?? null;
+}
+
 function horaRecife() {
   return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Recife' });
 }
@@ -63,6 +99,10 @@ function containerCarregando(nome) {
 // Busca os dados brutos do usuário (flags, Nitro, banner, decoração)
 // direto na API — o objeto do Discord que vem no comando nem sempre
 // traz esses campos, e era por isso que as insígnias ficavam vazias.
+// Também tenta o endpoint de perfil, que traz as insígnias que aparecem
+// no "Suas insígnias" (Desenvolvedor Ativo, Apoiador Inicial, Nitro...).
+// Se o perfil estiver privado ou o Discord bloquear o acesso para bots,
+// volta para as flags clássicas.
 async function montarInsignias(client, user, member) {
   let raw = null;
   try {
@@ -70,22 +110,38 @@ async function montarInsignias(client, user, member) {
   } catch {
     raw = null;
   }
+  let profile = null;
+  try {
+    profile = await client.rest.get(`/users/${user.id}/profile`);
+  } catch {
+    profile = null;
+  }
+  const lista = [];
+  for (const b of profile?.badges ?? []) {
+    const nome = nomeInsigniaPerfil(b);
+    if (nome && !lista.includes(nome)) lista.push(nome);
+  }
   const flags = (raw?.flags != null
     ? new UserFlagsBitField(raw.flags).toArray()
     : (user.flags?.toArray() ?? [])
   ).filter((f) => f !== 'None'); // o bitfield sempre inclui 'None' (valor 0)
-  const lista = flags.map((f) => INSIGNIAS[f] ?? f);
-  if (user.bot) lista.unshift('Bot');
-  if (NITRO[raw?.premium_type]) lista.push(NITRO[raw.premium_type]);
-  if (raw?.avatar_decoration_data?.asset) lista.push('Decoração de avatar');
-  if (member?.premiumSinceTimestamp) lista.push('Impulsionando o servidor');
-  return { texto: lista.join(', ') || 'Nenhuma', raw };
+  for (const f of flags) {
+    const nome = INSIGNIAS[f] ?? f;
+    if (!lista.includes(nome)) lista.push(nome);
+  }
+  if (user.bot && !lista.includes('Bot')) lista.unshift('Bot');
+  if (NITRO[raw?.premium_type] && !lista.includes(NITRO[raw.premium_type])) lista.push(NITRO[raw.premium_type]);
+  if (raw?.avatar_decoration_data?.asset && !lista.includes('Decoração de avatar')) lista.push('Decoração de avatar');
+  if (member?.premiumSinceTimestamp && !lista.includes('Impulsionando o servidor')) lista.push('Impulsionando o servidor');
+  return { texto: lista.join(', ') || 'Nenhuma', raw, profileOk: !!profile };
 }
 
 // Aviso de perfil incompleto, no estilo do Zany: o Discord não mostra
 // para bots os dados privados do perfil (bio, pronomes, conexões).
-// Mostra só quando a Yuna não consegue ver quase nada do perfil.
-function avisoPerfil(raw, perfil) {
+// Mostra quando a Yuna não conseguiu ver o perfil (privado ou bloqueado
+// para bots) e não vê quase nada dele.
+function avisoPerfil(raw, perfil, profileOk) {
+  if (profileOk) return null;
   const temNitro = (raw?.premium_type ?? 0) > 0;
   const temBanner = !!raw?.banner;
   const temCor = raw?.accent_color != null;
@@ -102,10 +158,10 @@ async function montarContainerUserinfo(client, guild, userId, executor) {
   await user.fetch().catch(() => {});
   const member = guild.members.cache.get(userId)
     ?? await guild.members.fetch(userId).catch(() => null);
-  const { texto: insignias, raw } = await montarInsignias(client, user, member);
+  const { texto: insignias, raw, profileOk } = await montarInsignias(client, user, member);
   const bannerUrl = user.bannerURL?.({ size: 512 }) ?? null;
   const perfil = registrarVisualizacao(user, member, executor, bannerUrl);
-  const aviso = avisoPerfil(raw, perfil);
+  const aviso = avisoPerfil(raw, perfil, profileOk);
   return containerUserinfo(user, member, executor, perfil.views, insignias, aviso);
 }
 
