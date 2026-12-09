@@ -9,7 +9,7 @@ const TRABALHO_COOLDOWN_MS = 60 * 60 * 1000;
 
 function getCarteira(userId) {
   const carteiras = read('economia.json');
-  return carteiras[userId] ?? { moedas: 0 };
+  return { moedas: 0, banco: 0, ...(carteiras[userId] ?? {}) };
 }
 
 function saveCarteira(userId, carteira) {
@@ -18,11 +18,38 @@ function saveCarteira(userId, carteira) {
   write('economia.json', carteiras);
 }
 
+// Formata valores como o Zany: 1350 vira "1.35K", 2500000 vira "2.50M"
+function formatar(valor) {
+  if (valor >= 1_000_000) return `${(valor / 1_000_000).toFixed(2)}M`;
+  if (valor >= 1000) return `${(valor / 1000).toFixed(2)}K`;
+  return String(valor);
+}
+
 function addMoedas(userId, valor) {
   const c = getCarteira(userId);
   c.moedas += valor;
   saveCarteira(userId, c);
   return c.moedas;
+}
+
+// Banco: moedas guardadas (não entram nas apostas nem nas transferências)
+function addBanco(userId, valor) {
+  const c = getCarteira(userId);
+  c.banco += valor;
+  saveCarteira(userId, c);
+  return c.banco;
+}
+
+// Sequência do daily: { ultimo, sequencia }. Fica em daily.json.
+function getDailyInfo(userId) {
+  const all = read('daily.json');
+  return all[userId] ?? { ultimo: 0, sequencia: 0 };
+}
+
+function setDailyInfo(userId, info) {
+  const all = read('daily.json');
+  all[userId] = info;
+  write('daily.json', all);
 }
 
 function getCooldown(tipo, userId) {
@@ -39,7 +66,7 @@ function setCooldown(tipo, userId) {
 function tempoRestante(ms) {
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  return h > 0 ? `${h}h ${m}min` : `${m}min`;
+  return h > 0 ? `${h}h${m}min` : `${m}min`;
 }
 
 function rankingMoedas(limit = 10) {
@@ -58,6 +85,10 @@ module.exports = {
   TRABALHO_COOLDOWN_MS,
   getCarteira,
   addMoedas,
+  addBanco,
+  formatar,
+  getDailyInfo,
+  setDailyInfo,
   getCooldown,
   setCooldown,
   tempoRestante,
