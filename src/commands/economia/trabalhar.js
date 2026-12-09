@@ -1,5 +1,6 @@
-const { SlashCommandBuilder } = require('discord.js');
-const { TRABALHO_MIN, TRABALHO_MAX, TRABALHO_COOLDOWN_MS, addMoedas, getCooldown, setCooldown, tempoRestante } = require('../../database/economy'); const { emojiText } = require('../../utils/emojis');
+const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { TRABALHO_MIN, TRABALHO_MAX, TRABALHO_COOLDOWN_MS, addMoedas, formatar, getCooldown, setCooldown, tempoRestante } = require('../../database/economy');
+const { emojiText } = require('../../utils/emojis');
 
 const TRABALHOS = [
   'entregou pedidos de delivery',
@@ -16,12 +17,22 @@ module.exports = {
     const ultimo = getCooldown('trabalhar', interaction.user.id);
     const falta = TRABALHO_COOLDOWN_MS - (Date.now() - ultimo);
     if (falta > 0) {
-      return interaction.reply({ content: `${emojiText('apagar')} Você já trabalhou! Descanse **${tempoRestante(falta)}** e volte depois.`, ephemeral: true });
+      const embed = new EmbedBuilder()
+        .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
+        .setTitle(`${emojiText('maleta')} Trabalho`)
+        .setDescription(`Você já trabalhou! Descanse **${tempoRestante(falta)}** e volte depois.`)
+        .setColor(0x8b5cf6);
+      return interaction.reply({ embeds: [embed], ephemeral: true });
     }
     const ganho = Math.floor(Math.random() * (TRABALHO_MAX - TRABALHO_MIN + 1)) + TRABALHO_MIN;
     const trabalho = TRABALHOS[Math.floor(Math.random() * TRABALHOS.length)];
     const total = addMoedas(interaction.user.id, ganho);
     setCooldown('trabalhar', interaction.user.id);
-    await interaction.reply(`${emojiText('maleta')} Você ${trabalho} e ganhou **${ganho} moedas**! Saldo atual: **${total} moedas**.`);
+    const embed = new EmbedBuilder()
+      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
+      .setTitle(`${emojiText('maleta')} Trabalho`)
+      .setDescription(`Você ${trabalho} e ganhou **${formatar(ganho)} moedas**!\n\nSaldo atual: **${formatar(total)} moedas**.`)
+      .setColor(0x8b5cf6);
+    await interaction.reply({ embeds: [embed] });
   },
 };
