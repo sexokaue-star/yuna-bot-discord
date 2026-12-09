@@ -127,6 +127,7 @@ function containerCarregando(nome) {
 
 // Busca os dados brutos do usuário (flags, Nitro, banner, decoração)
 // direto na API — o objeto do Discord que vem no comando nem sempre
+
 // traz esses campos, e era por isso que as insígnias ficavam vazias.
 // Também tenta o endpoint de perfil, que traz as insígnias que aparecem
 // no "Suas insígnias" (Desenvolvedor Ativo, Apoiador Inicial, Nitro...).
@@ -147,14 +148,18 @@ async function montarInsignias(client, user, member) {
   }
   // Log de diagnóstico: diz se o Discord liberou o perfil e quantas
   // insígnias vieram, e quantas flags o usuário tem.
-  console.log(`[userinfo] ${user.username}: perfil=${profile ? `${profile.badges?.length ?? 0} insígnias` : 'indisponível'}, flags=${raw?.flags ?? '?'}`);
+  // Atenção: para outros usuários a API devolve as flags em
+  // `public_flags` — `flags` vem zerado para bots.
+
+  console.log(`[userinfo] ${user.username}: perfil=${profile ? `${profile.badges?.length ?? 0} insígnias` : 'indisponível'}, public_flags=${raw?.public_flags ?? '?'}`);
   const lista = [];
-  for (const b of profile?.badges ?? []) {
+    for (const b of profile?.badges ?? []) {
     const nome = nomeInsigniaPerfil(b);
     if (nome && !lista.includes(nome)) lista.push(nome);
   }
-  const flags = (raw?.flags != null
-    ? new UserFlagsBitField(raw.flags).toArray()
+    const valorFlags = raw?.public_flags ?? raw?.flags ?? null;
+      const flags = (valorFlags != null
+  ? new UserFlagsBitField(valorFlags).toArray()
     : (user.flags?.toArray() ?? [])
   ).filter((f) => f !== 'None'); // o bitfield sempre inclui 'None' (valor 0)
   for (const f of flags) {
