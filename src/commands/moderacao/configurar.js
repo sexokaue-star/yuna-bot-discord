@@ -1,6 +1,7 @@
 const { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
 const { containerConfigBoasVindas } = require('../../utils/boasVindasComponents');
 const { getLimites, setLimites } = require('../../systems/yunapay/limites');
+const { emojiText } = require('../../utils/emojis');
 
 // Textos de erro por motivo de validação do setLimites.
 const MOTIVOS = {
@@ -69,13 +70,13 @@ module.exports = {
       const resultado = setLimites(interaction.guild.id, { [campo]: valor });
       if (!resultado.ok) {
         await interaction.reply({
-          content: `❌ ${MOTIVOS[resultado.motivo] ?? 'Valor inválido.'}\n\n-# Limites atuais:\n${formatarLimites(getLimites(interaction.guild.id))}`,
+          content: `${emojiText('status_off')} ${MOTIVOS[resultado.motivo] ?? 'Valor inválido.'}\n\n-# Limites atuais:\n${formatarLimites(getLimites(interaction.guild.id))}`,
           ephemeral: true,
         });
         return;
       }
       await interaction.reply({
-        content: `✅ Limites do Yuna Pay atualizados:\n${formatarLimites(resultado.limites)}`,
+        content: `${emojiText('status_on')} Limites do Yuna Pay atualizados:\n${formatarLimites(resultado.limites)}`,
         ephemeral: true,
       });
     }
