@@ -1,10 +1,12 @@
 const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 
+
 module.exports = {
   data: new SlashCommandBuilder().setName('servidor').setDescription('Mostra informações do servidor'),
   async execute(interaction) {
     const g = interaction.guild;
     const embed = new EmbedBuilder()
+      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
       .setTitle(g.name)
       .setThumbnail(g.iconURL())
       .addFields(
