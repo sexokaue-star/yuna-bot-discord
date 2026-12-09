@@ -4,9 +4,9 @@ const { containerConfigBoasVindas } = require('../../utils/boasVindasComponents'
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('configurar')
-    .setDescription('Configurações do servidor (só admin)')
+    .setDescription('⚙️ Configure o servidor e as boas-vindas')
     .addSubcommand((s) =>
-      s.setName('boas-vindas').setDescription('Abrir o painel de boas-vindas (só você vê)'),
+      s.setName('boas-vindas').setDescription('👋 Abrir o painel de boas-vindas (só você vê)'),
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   async execute(interaction) {
