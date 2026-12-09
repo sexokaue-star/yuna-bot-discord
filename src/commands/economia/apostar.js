@@ -5,7 +5,7 @@ const { emojiText } = require('../../utils/emojis');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('apostar')
-    .setDescription('Aposte moedas: 50% de chance de dobrar')
+    .setDescription('🎲 Aposte moedas e tente dobrar')
     .addIntegerOption((o) => o.setName('valor').setDescription('Quantas moedas apostar').setRequired(true).setMinValue(1)),
   async execute(interaction) {
     const valor = interaction.options.getInteger('valor');
