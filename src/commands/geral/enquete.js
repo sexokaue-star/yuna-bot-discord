@@ -12,10 +12,10 @@ module.exports = {
     const op1 = interaction.options.getString('opcao1');
     const op2 = interaction.options.getString('opcao2');
     const embed = new EmbedBuilder()
+      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
       .setTitle(`${emojiText('grafico')} ${pergunta}`)
       .setDescription(`${emojiText('num1')} ${op1}\n${emojiText('num2')} ${op2}`)
-      .setColor(0x8b5cf6)
-      .setFooter({ text: `Enquete criada por ${interaction.user.tag}` });
+      .setColor(0x8b5cf6);
     const msg = await interaction.reply({ embeds: [embed], fetchReply: true });
     await msg.react(emojiText('num1'));
     await msg.react(emojiText('num2'));
