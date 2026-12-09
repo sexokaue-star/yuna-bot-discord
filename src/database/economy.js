@@ -35,7 +35,7 @@ function addMoedas(userId, valor) {
 // Banco: moedas guardadas (não entram nas apostas nem nas transferências)
 function addBanco(userId, valor) {
   const c = getCarteira(userId);
-  c.banco += valor;
+  c.banco = (c.banco || 0) + valor;
   saveCarteira(userId, c);
   return c.banco;
 }
@@ -77,6 +77,11 @@ function rankingMoedas(limit = 10) {
     .slice(0, limit);
 }
 
+// Todas as carteiras (para o ranking de riqueza por servidor).
+function todasCarteiras() {
+  return read('economia.json');
+}
+
 module.exports = {
   DAILY_VALOR,
   TRABALHO_MIN,
@@ -93,4 +98,5 @@ module.exports = {
   setCooldown,
   tempoRestante,
   rankingMoedas,
+  todasCarteiras,
 };
