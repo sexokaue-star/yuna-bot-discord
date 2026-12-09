@@ -24,7 +24,10 @@ async function baixarDoGitHub() {
   if (fs.existsSync(caminhoLocal())) return false;
   try {
     const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${CONFIG_PATH}`);
-    if (!res.ok) return false;
+    if (!res.ok) {
+      console.log(`[config] Backup no GitHub não encontrado (HTTP ${res.status}) — começando sem configurações salvas.`);
+      return false;
+    }
     const texto = await res.text();
     JSON.parse(texto);
     fs.writeFileSync(caminhoLocal(), texto);
@@ -38,7 +41,10 @@ async function baixarDoGitHub() {
 // Envia a config atual para o GitHub (em fila, para não conflitar).
 async function enviarParaGitHub() {
   const token = process.env.GITHUB_TOKEN;
-  if (!token) return;
+  if (!token) {
+    console.error('[config] GITHUB_TOKEN não configurado — a config não será salva no GitHub e some a cada deploy.');
+    return;
+  }
   if (!fs.existsSync(caminhoLocal())) return;
   const conteudo = fs.readFileSync(caminhoLocal(), 'utf8');
   try {
@@ -57,6 +63,7 @@ async function enviarParaGitHub() {
       body: JSON.stringify(body),
     });
     if (!res.ok) console.error('Não consegui salvar a config no GitHub:', res.status);
+    else console.log('📤 Configurações de boas-vindas salvas no GitHub.');
   } catch (err) {
     console.error('Não consegui salvar a config no GitHub:', err.message);
   }
@@ -73,6 +80,7 @@ function setConfig(guildId, patch) {
   const all = read('config.json');
   all[guildId] = { ...getConfig(guildId), ...patch };
   write('config.json', all);
+  console.log(`[config] ${guildId}: salvo ${Object.keys(patch).join(', ')}`);
   pushChain = pushChain.then(enviarParaGitHub).catch(() => {});
   return all[guildId];
 }
