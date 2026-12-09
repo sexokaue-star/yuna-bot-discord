@@ -9,14 +9,16 @@
 // "não funcionava". Por isso a Yuna também guarda uma cópia no GitHub
 // (data/lembretes.json no repositório): ao ligar, se não houver nada
 // salvo localmente, ela baixa a cópia; a cada mudança, envia a atualizada.
-const fs = require('node:fs');
 const path = require('node:path');
 const { read, write } = require('../database/db');
 const { emojiText } = require('./emojis');
+const {
+  baixarDoGitHub: baixarGitHub,
+  enviarParaGitHub: enviarGitHub,
+  enfileirarEnvio,
+} = require('./github');
 
-const REPO = 'sexokaue-star/yuna-bot-discord';
 const LEMBRETES_PATH = 'data/lembretes.json';
-let pushChain = Promise.resolve();
 
 function caminhoLocal() {
   return path.join(__dirname, '..', 'data', 'lembretes.json');
@@ -24,56 +26,14 @@ function caminhoLocal() {
 
 // Baixa os lembretes do GitHub quando não há nenhum salvo localmente.
 async function baixarDoGitHub() {
-  if (fs.existsSync(caminhoLocal())) return false;
-  try {
-    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${LEMBRETES_PATH}`);
-    if (!res.ok) {
-      console.log(`[lembrete] Backup no GitHub não encontrado (HTTP ${res.status}) — começando sem lembretes.`);
-      return false;
-    }
-    const texto = await res.text();
-    JSON.parse(texto);
-    fs.writeFileSync(caminhoLocal(), texto);
-    console.log('📥 Lembretes do daily restaurados do GitHub.');
-    return true;
-  } catch {
-    return false;
-  }
+  return baixarGitHub(caminhoLocal(), LEMBRETES_PATH, 'lembrete');
 }
 
 // Envia os lembretes atuais para o GitHub (em fila, para não conflitar).
-async function enviarParaGitHub() {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) {
-    console.error('[lembrete] GITHUB_TOKEN não configurado — o lembrete não será salvo no GitHub e some a cada deploy.');
-    return;
-  }
-  if (!fs.existsSync(caminhoLocal())) return;
-  const conteudo = fs.readFileSync(caminhoLocal(), 'utf8');
-  try {
-    const atual = await fetch(`https://api.github.com/repos/${REPO}/contents/${LEMBRETES_PATH}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-    });
-    const dados = atual.ok ? await atual.json() : null;
-    const body = {
-      message: 'Atualiza lembretes do daily',
-      content: Buffer.from(conteudo).toString('base64'),
-    };
-    if (dados?.sha) body.sha = dados.sha;
-    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${LEMBRETES_PATH}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) console.error('Não consegui salvar o lembrete no GitHub:', res.status);
-    else console.log('📤 Lembretes do daily salvos no GitHub.');
-  } catch (err) {
-    console.error('Não consegui salvar o lembrete no GitHub:', err.message);
-  }
-}
-
 function salvarNoGitHub() {
-  pushChain = pushChain.then(enviarParaGitHub).catch(() => {});
+  enfileirarEnvio(async () => {
+    await enviarGitHub(caminhoLocal(), LEMBRETES_PATH, 'Atualiza lembretes do daily', 'lembrete');
+  });
 }
 
 function getLembretes() {
