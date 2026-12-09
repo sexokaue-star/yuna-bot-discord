@@ -33,7 +33,6 @@ function addXp(userId) {
   perfil.xp += ganho;
   perfil.totalXp += ganho;
   perfil.mensagens += 1;
-
   let subiu = false;
   while (perfil.xp >= xpParaProximoNivel(perfil.nivel)) {
     perfil.xp -= xpParaProximoNivel(perfil.nivel);
@@ -52,4 +51,19 @@ function ranking(limit = 10) {
     .slice(0, limit);
 }
 
-module.exports = { xpParaProximoNivel, getPerfil, addXp, ranking };
+// Soma XP direto (ex.: recompensa do daily), com subida de nível.
+function addXpQuantidade(userId, quantidade) {
+  const perfil = getPerfil(userId);
+  perfil.xp += quantidade;
+  perfil.totalXp += quantidade;
+  let subiu = false;
+  while (perfil.xp >= xpParaProximoNivel(perfil.nivel)) {
+    perfil.xp -= xpParaProximoNivel(perfil.nivel);
+    perfil.nivel += 1;
+    subiu = true;
+  }
+  savePerfil(userId, perfil);
+  return { perfil, ganho: quantidade, subiu };
+}
+
+module.exports = { xpParaProximoNivel, getPerfil, addXp, addXpQuantidade, ranking };
