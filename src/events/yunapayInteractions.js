@@ -31,7 +31,8 @@ const {
   removerRascunho,
 } = require('../systems/yunapay/transferencias');
 const { montarRecibo } = require('../systems/yunapay/recibo');
-const { containerExtrato, botoesExtrato } = require('../commands/economia/extrato');
+const { containerExtrato, containerDetalhes } = require('../commands/economia/extrato');
+const { emojiText } = require('../utils/emojis');
 
 // Container V2 com um texto só — para editar mensagens V2.
 function containerTexto(texto) {
@@ -51,7 +52,7 @@ async function editarTextoV2(interaction, texto) {
 // Avisa o destinatário de uma transferência concluída: DM com valor e
 // novo saldo. Se a DM falhar, aviso discreto no canal, SEM o valor.
 async function notificarDestinatario(client, interaction, { remetenteId, destinatarioId, valor, saldoDestino }) {
-  const texto = `💸 **Yuna Pay:** <@${remetenteId}> te enviou **${formatar(valor)} moedas**! Seu saldo agora é **${formatar(saldoDestino)} moedas**.`;
+  const texto = `${emojiText('dinheiro')} **Yuna Pay:** <@${remetenteId}> te enviou **${formatar(valor)} moedas**! Seu saldo agora é **${formatar(saldoDestino)} moedas**.`;
   try {
     const user = await client.users.fetch(destinatarioId);
     await user.send({ content: texto });
@@ -101,8 +102,8 @@ module.exports = {
           if (tx) {
             await interaction.deferUpdate().catch(() => {});
             const guild = interaction.guild ?? await interaction.client.guilds.fetch(guildId).catch(() => null);
-            if (guild) await mostrarRecibo(interaction, guild, tx, '✅ Transferência já concluída!');
-            else await editarTextoV2(interaction, '✅ Transferência já concluída!');
+            if (guild) await mostrarRecibo(interaction, guild, tx, `${emojiText('status_on')} Transferência já concluída!`);
+            else await editarTextoV2(interaction, `${emojiText('status_on')} Transferência já concluída!`);
             return;
           }
           await interaction.reply({ content: 'Essa confirmação expirou. Faz a transferência de novo com /transferir.', ephemeral: true });
@@ -118,18 +119,18 @@ module.exports = {
           const tx = store.buscarTransacao(guildId, draftId);
           if (tx) {
             const guild = interaction.guild ?? await interaction.client.guilds.fetch(guildId).catch(() => null);
-            if (guild) await mostrarRecibo(interaction, guild, tx, '✅ Transferência já concluída!');
-            else await editarTextoV2(interaction, '✅ Transferência já concluída!');
+            if (guild) await mostrarRecibo(interaction, guild, tx, `${emojiText('status_on')} Transferência já concluída!`);
+            else await editarTextoV2(interaction, `${emojiText('status_on')} Transferência já concluída!`);
             return;
           }
-          await editarTextoV2(interaction, `❌ ${mensagemMotivo(res.motivo, res)}`);
+          await editarTextoV2(interaction, `${emojiText('status_off')} ${mensagemMotivo(res.motivo, res)}`);
           return;
         }
         const guild = interaction.guild ?? await interaction.client.guilds.fetch(guildId).catch(() => null);
         if (guild) {
-          await mostrarRecibo(interaction, guild, res.transacao, res.duplicado ? '✅ Transferência já concluída!' : '✅ Transferência concluída!');
+          await mostrarRecibo(interaction, guild, res.transacao, res.duplicado ? `${emojiText('status_on')} Transferência já concluída!` : `${emojiText('status_on')} Transferência concluída!`);
         } else {
-          await editarTextoV2(interaction, res.duplicado ? '✅ Transferência já concluída!' : '✅ Transferência concluída!');
+          await editarTextoV2(interaction, res.duplicado ? `${emojiText('status_on')} Transferência já concluída!` : `${emojiText('status_on')} Transferência concluída!`);
         }
         if (!res.duplicado) {
           await notificarDestinatario(interaction.client, interaction, {
@@ -169,17 +170,94 @@ module.exports = {
       }
 
       // ---- /extrato: paginação e atualização ----
+      // O customId carrega o executor (quem abriu o extrato): só ele
+      // navega. Sem executor no customId (mensagem anterior ao
+      // redesign), aceita — a mensagem é efêmera e só o executor a vê.
       if (acao === 'btn_yp_pag' || acao === 'btn_yp_atualizar') {
         if (!interaction.guild) return;
         const pagina = Number(resto[0]) || 1;
         const tipo = resto[1] ?? 'todas';
         const periodo = resto[2] ?? 'tudo';
-        const { container, pagina: paginaFinal, totalPaginas, total } = containerExtrato(
+        const executorId = resto[3] ?? null;
+        if (executorId && interaction.user.id !== executorId) {
+          await interaction.reply({ content: 'Só quem abriu esse extrato pode navegar nele.', ephemeral: true });
+          return;
+        }
+        const { components } = containerExtrato(
           interaction.client, interaction.guild.id, interaction.user, { tipo, periodo, pagina },
         );
-        const components = [container];
-        if (total > 0) components.push(botoesExtrato(paginaFinal, totalPaginas, tipo, periodo));
         await interaction.update({ components, flags: MessageFlags.IsComponentsV2 });
+        return;
+      }
+
+      // ---- /extrato: filtro de tipo / período (volta para a página 1) ----
+      if (acao === 'btn_yp_ftipo' || acao === 'btn_yp_fperiodo') {
+        if (!interaction.guild) return;
+        const tipo = resto[0] ?? 'todas';
+        const periodo = resto[1] ?? 'tudo';
+        const executorId = resto[2] ?? null;
+        if (executorId && interaction.user.id !== executorId) {
+          await interaction.reply({ content: 'Só quem abriu esse extrato pode mudar os filtros.', ephemeral: true });
+          return;
+        }
+        const { components } = containerExtrato(
+          interaction.client, interaction.guild.id, interaction.user, { tipo, periodo, pagina: 1 },
+        );
+        await interaction.update({ components, flags: MessageFlags.IsComponentsV2 });
+        return;
+      }
+
+      // ---- /extrato: detalhes de uma transação ----
+      if (acao === 'btn_yp_detalhe') {
+        if (!interaction.guild) return;
+        const txId = resto[0];
+        const tipo = resto[1] ?? 'todas';
+        const periodo = resto[2] ?? 'tudo';
+        const pagina = Number(resto[3]) || 1;
+        const executorId = resto[4] ?? null;
+        if (executorId && interaction.user.id !== executorId) {
+          await interaction.reply({ content: 'Só quem abriu esse extrato pode ver os detalhes.', ephemeral: true });
+          return;
+        }
+        const tx = store.buscarTransacao(interaction.guild.id, txId);
+        if (!tx || (tx.remetenteId !== interaction.user.id && tx.destinatarioId !== interaction.user.id)) {
+          await interaction.reply({ content: 'Não achei essa transferência no seu extrato.', ephemeral: true });
+          return;
+        }
+        const container = containerDetalhes(interaction.client, interaction.guild.id, interaction.user, tx, { tipo, periodo, pagina });
+        await interaction.update({ components: [container], flags: MessageFlags.IsComponentsV2 });
+        return;
+      }
+
+      // ---- /extrato: voltar da tela de detalhes para a lista ----
+      if (acao === 'btn_yp_voltar') {
+        if (!interaction.guild) return;
+        const tipo = resto[0] ?? 'todas';
+        const periodo = resto[1] ?? 'tudo';
+        const pagina = Number(resto[2]) || 1;
+        const executorId = resto[3] ?? null;
+        if (executorId && interaction.user.id !== executorId) {
+          await interaction.reply({ content: 'Só quem abriu esse extrato pode navegar nele.', ephemeral: true });
+          return;
+        }
+        const { components } = containerExtrato(
+          interaction.client, interaction.guild.id, interaction.user, { tipo, periodo, pagina },
+        );
+        await interaction.update({ components, flags: MessageFlags.IsComponentsV2 });
+        return;
+      }
+
+      // ---- /extrato: copiar o ID da transação ----
+      // Responde em efêmero com o ID em bloco de código (o Discord não
+      // deixa o bot escrever na área de transferência do usuário).
+      if (acao === 'btn_yp_copiarid') {
+        if (!interaction.guild) return;
+        const tx = store.buscarTransacao(interaction.guild.id, resto[0]);
+        if (!tx || (tx.remetenteId !== interaction.user.id && tx.destinatarioId !== interaction.user.id)) {
+          await interaction.reply({ content: 'Não achei essa transferência no seu extrato.', ephemeral: true });
+          return;
+        }
+        await interaction.reply({ content: `\`${tx.id}\``, ephemeral: true });
         return;
       }
 
@@ -201,9 +279,9 @@ module.exports = {
         if (res.ok) {
           const guild = interaction.guild ?? await interaction.client.guilds.fetch(guildId).catch(() => null);
           if (guild) {
-            await mostrarRecibo(interaction, guild, res.transacao, res.duplicado ? '✅ Solicitação já aceita — transferência concluída!' : '✅ Solicitação aceita — transferência concluída!');
+            await mostrarRecibo(interaction, guild, res.transacao, res.duplicado ? `${emojiText('status_on')} Solicitação já aceita — transferência concluída!` : `${emojiText('status_on')} Solicitação aceita — transferência concluída!`);
           } else {
-            await editarTextoV2(interaction, res.duplicado ? '✅ Solicitação já aceita!' : '✅ Solicitação aceita — transferência concluída!');
+            await editarTextoV2(interaction, res.duplicado ? `${emojiText('status_on')} Solicitação já aceita!` : `${emojiText('status_on')} Solicitação aceita — transferência concluída!`);
           }
           if (!res.duplicado) {
             await notificarDestinatario(interaction.client, interaction, {
@@ -218,10 +296,10 @@ module.exports = {
         if (res.motivo === 'saldo-insuficiente') {
           // Segue pendente: avisa em efêmero e mantém os botões para
           // tentar de novo depois de ganhar mais moedas.
-          await interaction.followUp({ content: `❌ Saldo insuficiente no momento — você tem **${formatar(res.saldo ?? 0)} moedas**. A solicitação continua pendente, tente de novo depois.`, ephemeral: true }).catch(() => {});
+          await interaction.followUp({ content: `${emojiText('status_off')} Saldo insuficiente no momento — você tem **${formatar(res.saldo ?? 0)} moedas**. A solicitação continua pendente, tente de novo depois.`, ephemeral: true }).catch(() => {});
           return;
         }
-        await editarTextoV2(interaction, `❌ ${mensagemMotivo(res.motivo, res)}`);
+        await editarTextoV2(interaction, `${emojiText('status_off')} ${mensagemMotivo(res.motivo, res)}`);
         return;
       }
 
@@ -241,13 +319,13 @@ module.exports = {
         await interaction.deferUpdate().catch(() => {});
         const res = recusarSolicitacao(guildId, solId);
         if (!res.ok) {
-          await editarTextoV2(interaction, `❌ ${mensagemMotivo(res.motivo, res)}`);
+          await editarTextoV2(interaction, `${emojiText('status_off')} ${mensagemMotivo(res.motivo, res)}`);
           return;
         }
         await editarTextoV2(interaction, 'Solicitação recusada.');
         try {
           const solicitante = await interaction.client.users.fetch(sol.solicitanteId);
-          await solicitante.send({ content: `💸 **Yuna Pay:** <@${sol.destinatarioId}> recusou sua solicitação de **${formatar(sol.valor)} moedas**.` });
+          await solicitante.send({ content: `${emojiText('dinheiro')} **Yuna Pay:** <@${sol.destinatarioId}> recusou sua solicitação de **${formatar(sol.valor)} moedas**.` });
         } catch {}
         return;
       }
@@ -257,11 +335,11 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação (yunapay):', err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: '❌ Ocorreu um erro ao executar essa interação.', ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
       } else {
         // Já deferida: o usuário está esperando — avisa em efêmero em
         // vez de deixar o botão sem resposta.
-        await interaction.followUp({ content: '❌ Ocorreu um erro ao executar essa interação.', ephemeral: true }).catch(() => {});
+        await interaction.followUp({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
       }
     }
   },
