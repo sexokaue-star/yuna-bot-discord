@@ -3,11 +3,17 @@
 // sistema de XP existente (src/database/levels.js) — nada de XP novo
 // aqui, só a consulta. Um usuário novo está no nível 1, então a
 // primeira profissão (nível 0) está sempre liberada.
+// `emoji` é o nome do emoji PERSONALIZADO da Yuna para a profissão
+// (ver src/utils/emojis.js); quando não há um óbvio (ex.: cozinheiro),
+// fica null e a exibição usa o `icone` unicode da profissão.
+const { emojiText } = require('../../../utils/emojis');
+
 const PROFISSOES = [
   {
     id: 'organizador',
     nome: 'Organizador de Estoque',
     icone: '📦',
+    emoji: 'caixa',
     descricao: 'Organiza caixas, conta o estoque e deixa tudo no lugar.',
     nivelMin: 0,
     recompensaMin: 50,
@@ -24,6 +30,7 @@ const PROFISSOES = [
     id: 'atendente',
     nome: 'Atendente',
     icone: '🛎️',
+    emoji: 'ola',
     descricao: 'Atende os clientes, anota pedidos e resolve dúvidas.',
     nivelMin: 5,
     recompensaMin: 80,
@@ -40,6 +47,7 @@ const PROFISSOES = [
     id: 'cozinheiro',
     nome: 'Cozinheiro',
     icone: '👨‍🍳',
+    emoji: null,
     descricao: 'Prepara os pratos do dia na cozinha do servidor.',
     nivelMin: 10,
     recompensaMin: 120,
@@ -56,6 +64,7 @@ const PROFISSOES = [
     id: 'mecanico',
     nome: 'Mecânico',
     icone: '🔧',
+    emoji: 'martelo',
     descricao: 'Conserta veículos e deixa tudo funcionando.',
     nivelMin: 15,
     recompensaMin: 180,
@@ -72,6 +81,7 @@ const PROFISSOES = [
     id: 'programador',
     nome: 'Programador',
     icone: '💻',
+    emoji: 'robo',
     descricao: 'Escreve código, corrige bugs e lança novidades.',
     nivelMin: 20,
     recompensaMin: 250,
@@ -88,6 +98,7 @@ const PROFISSOES = [
     id: 'gerente',
     nome: 'Gerente',
     icone: '📊',
+    emoji: 'grafico',
     descricao: 'Comanda a equipe, organiza as metas e fecha o mês.',
     nivelMin: 30,
     recompensaMin: 350,
@@ -104,6 +115,7 @@ const PROFISSOES = [
     id: 'empresario',
     nome: 'Empresário',
     icone: '👔',
+    emoji: 'maleta',
     descricao: 'Administra a empresa, fecha negócios e expande o império.',
     nivelMin: 50,
     recompensaMin: 500,
@@ -120,6 +132,13 @@ const PROFISSOES = [
 
 function getProfissao(id) {
   return PROFISSOES.find((p) => p.id === id) ?? null;
+}
+
+// Ícone de exibição da profissão: o emoji personalizado da Yuna
+// quando a profissão tem um (`emoji`), senão o unicode (`icone`).
+// Sem o emoji registrado, emojiText devolve o fallback unicode.
+function iconeProfissao(p) {
+  return p?.emoji ? emojiText(p.emoji) : p?.icone ?? '';
 }
 
 function listarProfissoes() {
@@ -142,4 +161,4 @@ function profissoesParaNivel(guildId, nivel) {
   });
 }
 
-module.exports = { PROFISSOES, getProfissao, listarProfissoes, configEfetiva, profissoesParaNivel };
+module.exports = { PROFISSOES, getProfissao, iconeProfissao, listarProfissoes, configEfetiva, profissoesParaNivel };
