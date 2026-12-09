@@ -1,6 +1,80 @@
-const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+// /sacar (YUNA BANK): tira moedas do banco para a carteira.
+// Interface premium em Components V2: cabeçalho YUNA BANK, cartão de
+// destaque com o valor sacado e os dois saldos atualizados lado a lado.
+// A lógica econômica NÃO mudou: getCarteira → banco < valor? erro
+// efêmero sem alterar nada → addBanco(-valor) → addMoedas(+valor) →
+// relê os saldos. Valores inválidos já são barrados pelo minValue(1)
+// do comando (e por uma guarda extra aqui).
+// REGRA CRÍTICA: Section SEMPRE precisa de accessory (miniatura ou
+// botão) — o cabeçalho só usa Section quando há avatar do usuário;
+// sem avatar, usa TextDisplay direto (o toJSON do Section quebra
+// sem accessory).
+const {
+  ContainerBuilder,
+  MessageFlags,
+  SectionBuilder,
+  SeparatorBuilder,
+  SlashCommandBuilder,
+  TextDisplayBuilder,
+  ThumbnailBuilder,
+} = require('discord.js');
 const { addBanco, addMoedas, formatar, getCarteira } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
+
+const ROXO = 0x8b5cf6;
+
+// Um "cartão": ícone + valor em destaque + legenda pequena (mesmo
+// padrão do /serverinfo V2).
+function cartao(icone, valor, rotulo) {
+  return `${icone} **${valor}** ${rotulo}`;
+}
+
+// Célula da coluna esquerda: igual ao cartão, com preenchimento para a
+// segunda coluna começar sempre no mesmo ponto. O preenchimento é
+// calculado pelo comprimento VISÍVEL (sem o markup do emoji), não pelo
+// tamanho da string.
+function celulaEsq(icone, valor, rotulo) {
+  const raw = cartao(icone, valor, rotulo);
+  const vis = 2 + 1 + String(valor).length + 1 + rotulo.length;
+  return raw + ' '.repeat(Math.max(2, 24 - vis));
+}
+
+function containerSacar({ usuario, valor, carteira, banco }) {
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const avatar = usuario.displayAvatarURL?.({ size: 128 }) ?? null;
+
+  // Cabeçalho YUNA BANK: ícone de banco + operação concluída.
+  const cabecalho = [
+    new TextDisplayBuilder().setContent(`# ${emojiText('banco')} YUNA BANK`),
+    new TextDisplayBuilder().setContent(`${emojiText('status_on')} Saque concluído`),
+  ];
+  if (avatar) {
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(...cabecalho)
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar)),
+    );
+  } else {
+    container.addTextDisplayComponents(...cabecalho);
+  }
+  container.addSeparatorComponents(new SeparatorBuilder());
+
+  // Cartão de destaque: valor sacado (dinâmico) + confirmação.
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`## ${emojiText('moeda')} +${formatar(valor)} moedas`),
+    new TextDisplayBuilder().setContent('Saque realizado com sucesso!'),
+  );
+  container.addSeparatorComponents(new SeparatorBuilder());
+
+  // Saldos atualizados, lado a lado.
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      celulaEsq(emojiText('maleta'), `${formatar(carteira)} moedas`, 'Carteira')
+      + cartao(emojiText('banco'), `${formatar(banco)} moedas`, 'Banco'),
+    ),
+  );
+  return container;
+}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -9,6 +83,9 @@ module.exports = {
     .addIntegerOption((o) => o.setName('valor').setDescription('Quantas moedas sacar').setRequired(true).setMinValue(1)),
   async execute(interaction) {
     const valor = interaction.options.getInteger('valor');
+    if (!Number.isInteger(valor) || valor < 1) {
+      return interaction.reply({ content: `${emojiText('status_off')} O valor precisa ser um número inteiro maior que zero.`, ephemeral: true });
+    }
     const carteira = getCarteira(interaction.user.id);
     if (carteira.banco < valor) {
       return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${formatar(carteira.banco)} moedas** no banco.`, ephemeral: true });
@@ -16,15 +93,10 @@ module.exports = {
     addBanco(interaction.user.id, -valor);
     const total = addMoedas(interaction.user.id, valor);
     const atual = getCarteira(interaction.user.id);
-    const embed = new EmbedBuilder()
-      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
-      .setTitle(`${emojiText('caixa')} Banco`)
-      .setDescription(
-        `Você sacou **${formatar(valor)} moedas** do banco!\n\n`
-        + `**Carteira:** ${formatar(total)} moedas\n`
-        + `**Banco:** ${formatar(atual.banco)} moedas`,
-      )
-      .setColor(0x8b5cf6);
-    await interaction.reply({ embeds: [embed] });
+    await interaction.reply({
+      components: [containerSacar({ usuario: interaction.user, valor, carteira: total, banco: atual.banco })],
+      flags: MessageFlags.IsComponentsV2,
+    });
   },
+  containerSacar,
 };
