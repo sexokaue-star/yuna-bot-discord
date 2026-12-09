@@ -133,7 +133,7 @@ function containerCarregando(nome) {
 // no "Suas insígnias" (Desenvolvedor Ativo, Apoiador Inicial, Nitro...).
 // Se o perfil estiver privado ou o Discord bloquear o acesso para bots,
 // volta para as flags clássicas.
-async function montarInsignias(client, user, member) {
+async function montarInsignias(client, user, member, flagsExtras) {
   let raw = null;
   try {
     raw = await client.rest.get(Routes.user(user.id));
@@ -146,22 +146,40 @@ async function montarInsignias(client, user, member) {
   } catch {
     profile = null;
   }
-  // Log de diagnóstico: diz se o Discord liberou o perfil e quantas
-  // insígnias vieram, e quantas flags o usuário tem.
-  // Atenção: para outros usuários a API devolve as flags em
-  // `public_flags` — `flags` vem zerado para bots.
+    // As insígnias podem vir de vários lugares — a API direta
+  // (GET /users/{id}) devolve `flags` e `public_flags` zerados para
+  // bots, então juntamos todas as fontes: as flags que vieram
+  // resolvidas na interação, o usuário do membro (payload do servidor)
+  // e a API direta. O log mostra cada fonte para diagnosticar.
+  const fontes = {
+    resolvidas: flagsExtras ?? null,
+    membro: member?.user?.flags?.toArray?.() ?? null,
+    usuario: user.flags?.toArray?.() ?? null,
+    apiPublic: raw?.public_flags != null ? new UserFlagsBitField(raw.public_flags).toArray() : null,
+    apiFlags: raw?.flags != null ? new UserFlagsBitField(raw.flags).toArray() : null,
+  };
+  console.log(`[userinfo] ${user.username}: perfil=${profile ? `${profile.badges?.length ?? 0} insígnias` : 'indisponível'}, flags resolvidas=${JSON.stringify(fontes.resolvidas)} membro=${JSON.stringify(fontes.membro)} usuario=${JSON.stringify(fontes.usuario)} apiPublic=${JSON.stringify(fontes.apiPublic)}`);
+   
+   
+   
 
-  console.log(`[userinfo] ${user.username}: perfil=${profile ? `${profile.badges?.length ?? 0} insígnias` : 'indisponível'}, public_flags=${raw?.public_flags ?? '?'}`);
+   
   const lista = [];
     for (const b of profile?.badges ?? []) {
     const nome = nomeInsigniaPerfil(b);
     if (nome && !lista.includes(nome)) lista.push(nome);
   }
-    const valorFlags = raw?.public_flags ?? raw?.flags ?? null;
-      const flags = (valorFlags != null
-  ? new UserFlagsBitField(valorFlags).toArray()
-    : (user.flags?.toArray() ?? [])
-  ).filter((f) => f !== 'None'); // o bitfield sempre inclui 'None' (valor 0)
+      const flags = [...new Set([
+    ...(fontes.resolvidas ?? []),
+    ...(fontes.membro ?? []),
+    ...(fontes.usuario ?? []),
+    ...(fontes.apiPublic ?? []),
+    ...(fontes.apiFlags ?? []),
+  ])].filter((f) => f !== 'None'); // o bitfield sempre inclui 'None' (valor 0)
+       
+   
+     
+ 
   for (const f of flags) {
     const nome = INSIGNIAS[f] ?? f;
     if (!lista.includes(nome)) lista.push(nome);
@@ -189,13 +207,14 @@ function avisoPerfil(raw, perfil, profileOk) {
 
 // Monta o container completo de um usuário (busca, registra a
 // visualização e devolve o container pronto).
-async function montarContainerUserinfo(client, guild, userId, executor) {
-  const user = await client.users.fetch(userId).catch(() => null);
+async function montarContainerUserinfo(client, guild, userId, executor, usuarioResolvido) {
+  const user = usuarioResolvido ?? await client.users.fetch(userId).catch(() => null);
+    const flagsResolvidas = usuarioResolvido?.flags?.toArray?.() ?? null;
   if (!user) return null;
   await user.fetch().catch(() => {});
   const member = guild.members.cache.get(userId)
     ?? await guild.members.fetch(userId).catch(() => null);
-  const { texto: insignias, raw, profileOk } = await montarInsignias(client, user, member);
+  const { texto: insignias, raw, profileOk } = await montarInsignias(client, user, member, flagsResolvidas);
   const bannerUrl = user.bannerURL?.({ size: 512 }) ?? null;
   const perfil = registrarVisualizacao(user, member, executor, bannerUrl);
   const aviso = avisoPerfil(raw, perfil, profileOk);
