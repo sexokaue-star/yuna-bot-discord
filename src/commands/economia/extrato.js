@@ -1,8 +1,20 @@
 // /extrato: extrato do Yuna Pay neste servidor (efêmero — informação
-// financeira não aparece em canal público). Mostra transferências
-// enviadas e recebidas, com valores, datas e IDs, 10 por página, com
-// filtros por período e por tipo. Os builders são exportados para o
-// handler dos botões de paginação (yunapayInteractions.js).
+// financeira não aparece em canal público). Painel financeiro premium
+// em Components V2, no padrão YUNA BANK/YUNA PAY:
+//  - Cartão 1: cabeçalho YUNA PAY + resumo (enviado, recebido,
+//    transações, saldo atual) + filtros interativos de tipo e período.
+//  - Cartão 2: histórico com UM cartão (Section) por transação — valor
+//    em destaque, entrada/saída, outro usuário, data e hora, status —
+//    cada um com botão Detalhes; rodapé com a página e paginação.
+// A tela de detalhes (containerDetalhes) mostra o ID em bloco de
+// código + botão Copiar ID (o Discord não deixa o bot escrever na
+// área de transferência do usuário) e botão Voltar ao extrato.
+// Os builders são exportados para o handler dos botões
+// (yunapayInteractions.js).
+// REGRA CRÍTICA: Section SEMPRE precisa de accessory (miniatura ou
+// botão) — o cabeçalho só usa Section quando há avatar da Yuna; sem
+// avatar, usa TextDisplay direto (o toJSON do Section quebra sem
+// accessory). Cada Section de transação sempre tem o botão Detalhes.
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -15,10 +27,16 @@ const {
   TextDisplayBuilder,
   ThumbnailBuilder,
 } = require('discord.js');
-const { formatar } = require('../../database/economy');
+const { formatar, getCarteira } = require('../../database/economy');
 const store = require('../../systems/yunapay/store');
-const { paginaRanking, POR_PAGINA } = require('../../utils/ranking');
+const { paginaRanking } = require('../../utils/ranking');
+const { emojiText, emojiOption } = require('../../utils/emojis');
 
+const ROXO = 0x8b5cf6;
+// 5 por página: cada transação é uma Section com botão Detalhes, e o
+// contêiner do histórico tem no máximo 10 componentes (5 Sections +
+// separador + rodapé + paginação).
+const POR_PAGINA_EXTRATO = 5;
 
 const PERIODOS = {
   hoje: { rotulo: 'Hoje', ms: 'hoje' },
@@ -57,64 +75,221 @@ function filtrarExtrato(guildId, userId, { tipo = 'todas', periodo = 'tudo', ago
   return store.listarTransacoes(guildId, userId, { tipo, periodoMs: periodoMs(periodo, agora), agora });
 }
 
-function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tudo', pagina = 1 } = {}) {
-  const entradas = filtrarExtrato(guildId, user.id, { tipo, periodo });
-  const { itens, pagina: paginaFinal, totalPaginas, total } = paginaRanking(entradas, pagina, POR_PAGINA);
-  const enviado = entradas.filter((t) => t.remetenteId === user.id).reduce((s, t) => s + t.valor, 0);
-  const recebido = entradas.filter((t) => t.destinatarioId === user.id).reduce((s, t) => s + t.valor, 0);
-
-  const container = new ContainerBuilder();
-  container.addSectionComponents(
-    new SectionBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('# 💸 Extrato — Yuna Pay'),
-        new TextDisplayBuilder().setContent(`${TIPOS[tipo] ?? 'Todas'} • ${PERIODOS[periodo]?.rotulo ?? 'Tudo'} • ${total} ${total === 1 ? 'transferência' : 'transferências'}`),
-      )
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(client.user.displayAvatarURL({ size: 128 }))),
-  );
-  container.addSeparatorComponents(new SeparatorBuilder());
-
-  if (itens.length === 0) {
-    container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent('Nenhuma transferência nesse período. Use /transferir pra começar!'),
-    );
-  } else {
-    const linhas = itens.map((t) => {
-      const enviou = t.remetenteId === user.id;
-      const seta = enviou ? '↑' : '↓';
-      const outro = enviou ? t.destinatarioId : t.remetenteId;
-      const papel = enviou ? 'para' : 'de';
-      const data = `<t:${Math.floor(t.data / 1000)}:d>`;
-      const taxaTxt = t.taxa > 0 ? ` (taxa ${formatar(t.taxa)})` : '';
-      return `${seta} **${formatar(t.valor)} moedas** — ${papel} <@${outro}> — ${data}${taxaTxt}\n-# ID: ${t.id}${t.descricao ? ` • ${t.descricao}` : ''}`;
-    });
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
-  }
-
-  container.addSeparatorComponents(new SeparatorBuilder());
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`-# Página ${paginaFinal} de ${totalPaginas} • Enviado: ${formatar(enviado)} • Recebido: ${formatar(recebido)}`),
-  );
-  return { container, pagina: paginaFinal, totalPaginas, total };
+// Um "cartão": ícone + valor em destaque + legenda pequena (mesmo
+// padrão do /serverinfo V2 e do /sacar).
+function cartao(icone, valor, rotulo) {
+  return `${icone} **${valor}** ${rotulo}`;
 }
 
-function botoesExtrato(pagina, totalPaginas, tipo, periodo) {
+// Célula da coluna esquerda: igual ao cartão, com preenchimento para a
+// segunda coluna começar sempre no mesmo ponto. O preenchimento é
+// calculado pelo comprimento VISÍVEL (sem o markup do emoji), não pelo
+// tamanho da string.
+function celulaEsq(icone, valor, rotulo) {
+  const raw = cartao(icone, valor, rotulo);
+  const vis = 2 + 1 + String(valor).length + 1 + rotulo.length;
+  return raw + ' '.repeat(Math.max(2, 24 - vis));
+}
+
+// Cabeçalho YUNA PAY: título + subtítulo, com a miniatura da Yuna
+// quando há avatar; sem avatar, TextDisplay direto (Section sem
+// accessory quebra o toJSON).
+function adicionarCabecalho(container, client, subtitulo) {
+  const avatar = client?.user?.displayAvatarURL?.({ size: 128 }) ?? null;
+  const textos = [
+    new TextDisplayBuilder().setContent(`# ${emojiText('dinheiro')} YUNA PAY`),
+    new TextDisplayBuilder().setContent(subtitulo),
+  ];
+  if (avatar) {
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(...textos)
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar)),
+    );
+  } else {
+    container.addTextDisplayComponents(...textos);
+  }
+}
+
+// Filtro de tipo: o ativo fica em destaque (Primary); trocar o filtro
+// volta para a página 1.
+function botoesFiltroTipo(tipo, periodo, executorId) {
+  const botao = (valor, rotulo) => new ButtonBuilder()
+    .setCustomId(`btn_yp_ftipo:${valor}:${periodo}:${executorId}`)
+    .setLabel(rotulo)
+    .setStyle(valor === tipo ? ButtonStyle.Primary : ButtonStyle.Secondary);
+  return new ActionRowBuilder().addComponents(
+    botao('todas', 'Todas'),
+    botao('enviadas', 'Enviadas'),
+    botao('recebidas', 'Recebidas'),
+  );
+}
+
+// Filtro de período: o ativo fica em destaque (Primary); trocar o
+// filtro volta para a página 1.
+function botoesFiltroPeriodo(tipo, periodo, executorId) {
+  const botao = (valor, rotulo) => new ButtonBuilder()
+    .setCustomId(`btn_yp_fperiodo:${tipo}:${valor}:${executorId}`)
+    .setLabel(rotulo)
+    .setStyle(valor === periodo ? ButtonStyle.Primary : ButtonStyle.Secondary);
+  return new ActionRowBuilder().addComponents(
+    botao('hoje', 'Hoje'),
+    botao('7dias', '7 dias'),
+    botao('30dias', '30 dias'),
+    botao('tudo', 'Tudo'),
+  );
+}
+
+// Um cartão de transação: valor em destaque com sinal de entrada
+// (verde, +) ou saída (vermelho, -), outro usuário, data e hora,
+// status e extras (taxa, descrição). O botão Detalhes é o accessory
+// da Section — e é ele que garante que a Section sempre tem accessory.
+function secaoTransacao(t, userId, { tipo, periodo, pagina, executorId }) {
+  const enviou = t.remetenteId === userId;
+  const outro = enviou ? t.destinatarioId : t.remetenteId;
+  const sinal = enviou ? '-' : '+';
+  const icone = enviou ? emojiText('ponto_vermelho') : emojiText('ponto_verde');
+  const verbo = enviou ? 'Enviado para' : 'Recebido de';
+  const data = `<t:${Math.floor(t.data / 1000)}:f>`;
+  const extras = [];
+  if (t.taxa > 0) extras.push(`taxa ${formatar(t.taxa)}`);
+  if (t.descricao) extras.push(String(t.descricao).slice(0, 80));
+  const linha2 = `-# ${data} • Concluída${extras.length ? ` • ${extras.join(' • ')}` : ''}`;
+  return new SectionBuilder()
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`${icone} **${sinal}${formatar(t.valor)} moedas** — ${verbo} <@${outro}>`),
+      new TextDisplayBuilder().setContent(linha2),
+    )
+    .setButtonAccessory(
+      new ButtonBuilder()
+        .setCustomId(`btn_yp_detalhe:${t.id}:${tipo}:${periodo}:${pagina}:${executorId}`)
+        .setLabel('Detalhes')
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(emojiOption('id')),
+    );
+}
+
+function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tudo', pagina = 1 } = {}) {
+  const entradas = filtrarExtrato(guildId, user.id, { tipo, periodo });
+  const { itens, pagina: paginaFinal, totalPaginas, total } = paginaRanking(entradas, pagina, POR_PAGINA_EXTRATO);
+  const enviado = entradas.filter((t) => t.remetenteId === user.id).reduce((s, t) => s + t.valor, 0);
+  const recebido = entradas.filter((t) => t.destinatarioId === user.id).reduce((s, t) => s + t.valor, 0);
+  const carteira = getCarteira(user.id);
+  const saldoAtual = carteira.moedas + carteira.banco;
+  const executorId = user.id;
+
+  // ---- Cartão 1: cabeçalho + resumo + filtros ----
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  adicionarCabecalho(
+    container,
+    client,
+    `Extrato financeiro\n-# ${TIPOS[tipo] ?? 'Todas'} • ${PERIODOS[periodo]?.rotulo ?? 'Tudo'}`,
+  );
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `## ${emojiText('grafico')} Resumo\n`
+      + `${celulaEsq(emojiText('dinheiro'), `${formatar(enviado)} moedas`, 'Enviado')}${cartao(emojiText('moeda'), `${formatar(recebido)} moedas`, 'Recebido')}\n`
+      + `${celulaEsq(emojiText('lista'), String(total), 'Transações')}${cartao(emojiText('maleta'), `${formatar(saldoAtual)} moedas`, 'Saldo atual')}`,
+    ),
+  );
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addActionRowComponents(botoesFiltroTipo(tipo, periodo, executorId));
+  container.addActionRowComponents(botoesFiltroPeriodo(tipo, periodo, executorId));
+
+  // ---- Cartão 2: histórico + rodapé + paginação ----
+  const containerLista = new ContainerBuilder().setAccentColor(ROXO);
+  if (itens.length === 0) {
+    containerLista.addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`## ${emojiText('lista')} Histórico\nNenhuma transferência nesse período. Use /transferir pra começar!`),
+    );
+  } else {
+    for (const t of itens) {
+      containerLista.addSectionComponents(
+        secaoTransacao(t, user.id, { tipo, periodo, pagina: paginaFinal, executorId }),
+      );
+    }
+  }
+  containerLista.addSeparatorComponents(new SeparatorBuilder());
+  containerLista.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`-# Página ${paginaFinal} de ${totalPaginas} • ${total} ${total === 1 ? 'transferência' : 'transferências'}`),
+  );
+  if (total > 0) {
+    containerLista.addActionRowComponents(botoesExtrato(paginaFinal, totalPaginas, tipo, periodo, executorId));
+  }
+
+  return {
+    components: [container, containerLista],
+    container,
+    containerLista,
+    pagina: paginaFinal,
+    totalPaginas,
+    total,
+  };
+}
+
+// Tela de detalhes de uma transação: valor em destaque, de/para,
+// data e hora, status, taxa e descrição (só quando existem) e o ID
+// em bloco de código — fácil de copiar no celular. Botões: Copiar ID
+// (responde em efêmero com o ID em bloco de código, no padrão do
+// /serverinfo) e Voltar ao extrato (mesmo filtro e página).
+function containerDetalhes(client, guildId, user, tx, { tipo = 'todas', periodo = 'tudo', pagina = 1 } = {}) {
+  const enviou = tx.remetenteId === user.id;
+  const outro = enviou ? tx.destinatarioId : tx.remetenteId;
+  const sinal = enviou ? '-' : '+';
+  const icone = enviou ? emojiText('ponto_vermelho') : emojiText('ponto_verde');
+  const verbo = enviou ? 'Enviado para' : 'Recebido de';
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  adicionarCabecalho(container, client, 'Detalhes da transferência');
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`## ${icone} ${sinal}${formatar(tx.valor)} moedas`),
+    new TextDisplayBuilder().setContent(`${verbo} <@${outro}>`),
+  );
+  const linhas = [
+    `**Data:** <t:${Math.floor(tx.data / 1000)}:f>`,
+    '**Status:** Concluída',
+  ];
+  if (tx.taxa > 0) linhas.push(`**Taxa:** ${formatar(tx.taxa)} moedas`);
+  if (tx.descricao) linhas.push(`**Descrição:** ${tx.descricao}`);
+  linhas.push(`**ID:**\n\`${tx.id}\``);
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_yp_copiarid:${tx.id}`)
+        .setLabel('Copiar ID')
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(emojiOption('id')),
+      new ButtonBuilder()
+        .setCustomId(`btn_yp_voltar:${tipo}:${periodo}:${pagina}:${user.id}`)
+        .setLabel('Voltar ao extrato')
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(emojiOption('seta_esq')),
+    ),
+  );
+  return container;
+}
+
+function botoesExtrato(pagina, totalPaginas, tipo, periodo, executorId = '') {
+  const sufixo = executorId ? `:${executorId}` : '';
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId(`btn_yp_pag:${pagina - 1}:${tipo}:${periodo}`)
+      .setCustomId(`btn_yp_pag:${pagina - 1}:${tipo}:${periodo}${sufixo}`)
       .setLabel('Anterior')
-      .setEmoji('◀️')
+      .setEmoji(emojiOption('seta_esq'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina <= 1),
     new ButtonBuilder()
-      .setCustomId(`btn_yp_atualizar:${pagina}:${tipo}:${periodo}`)
+      .setCustomId(`btn_yp_atualizar:${pagina}:${tipo}:${periodo}${sufixo}`)
       .setLabel('Atualizar')
-      .setEmoji('🔄')
+      .setEmoji(emojiOption('atualizar'))
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
-      .setCustomId(`btn_yp_pag:${pagina + 1}:${tipo}:${periodo}`)
+      .setCustomId(`btn_yp_pag:${pagina + 1}:${tipo}:${periodo}${sufixo}`)
       .setLabel('Próximo')
-      .setEmoji('▶️')
+      .setEmoji(emojiOption('seta_dir'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(pagina >= totalPaginas),
   );
@@ -149,15 +324,17 @@ module.exports = {
     }
     const tipo = interaction.options.getString('tipo') ?? 'todas';
     const periodo = interaction.options.getString('periodo') ?? 'tudo';
-    const { container, pagina, totalPaginas, total } = containerExtrato(
+    const { components } = containerExtrato(
       interaction.client, interaction.guild.id, interaction.user, { tipo, periodo, pagina: 1 },
     );
-    const components = [container];
-    if (total > 0) components.push(botoesExtrato(pagina, totalPaginas, tipo, periodo));
     await interaction.reply({ components, flags: MessageFlags.IsComponentsV2, ephemeral: true });
   },
+  POR_PAGINA_EXTRATO,
   containerExtrato,
+  containerDetalhes,
   botoesExtrato,
+  botoesFiltroTipo,
+  botoesFiltroPeriodo,
   filtrarExtrato,
   periodoMs,
   inicioDoDiaRecife,
