@@ -4,81 +4,24 @@
 // DejaVuSans-Bold que vai no repositório (assets/fonts/).
 // Se o avatar não carregar, desenha um círculo roxo com a inicial.
 // Se a arte da Yuna não carregar, o cabeçalho segue só com o nome.
-const path = require('node:path');
-const { createCanvas, GlobalFonts, loadImage } = require('@napi-rs/canvas');
+// Helpers de desenho em src/utils/canvasBase.js (compartilhado com o
+// cartão do /leaderboard).
+const { createCanvas } = require('@napi-rs/canvas');
 const { formatarNumero } = require('./ranking');
+const {
+  YUNA_ARTE,
+  CORES,
+  rr,
+  ajustarFonte,
+  carregarImagem,
+  carregarImagemComTimeout,
+  desenharAvatar,
+} = require('./canvasBase');
 
-const FONTE = path.join(__dirname, '..', '..', 'assets', 'fonts', 'DejaVuSans-Bold.ttf');
-try {
-  GlobalFonts.registerFromPath(FONTE, 'Yuna');
-} catch {
-  // Sem a fonte do repo, o canvas usa a fonte padrão do sistema.
-}
-
-const YUNA_ARTE = path.join(__dirname, '..', '..', 'assets', 'avatars', 'yuna1.png');
+const { ROXO, VIOLETA, FUNDO, CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 
 const W = 1000;
 const H = 780;
-const ROXO = '#8b5cf6';
-const VIOLETA = '#7c3aed';
-const FUNDO = '#0e0e13';
-const CAIXA = '#1a1a22';
-const CINZA_TEXTO = '#9ca3af';
-const CINZA_ESCURO = '#6b7280';
-const BRANCO = '#ffffff';
-
-function rr(ctx, x, y, w, h, r) {
-  const [tl, tr, br, bl] = Array.isArray(r) ? r : [r, r, r, r];
-  ctx.beginPath();
-  ctx.moveTo(x + tl, y);
-  ctx.lineTo(x + w - tr, y);
-  ctx.arcTo(x + w, y, x + w, y + tr, tr);
-  ctx.lineTo(x + w, y + h - br);
-  ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
-  ctx.lineTo(x + bl, y + h);
-  ctx.arcTo(x, y + h, x, y + h - bl, bl);
-  ctx.lineTo(x, y + tl);
-  ctx.arcTo(x, y, x + tl, y, tl);
-  ctx.closePath();
-}
-
-// Encolhe a fonte até o texto caber em maxW; devolve o tamanho usado.
-function ajustarFonte(ctx, texto, maxW, tamanho) {
-  let t = tamanho;
-  ctx.font = `700 ${t}px Yuna`;
-  while (t > 20 && ctx.measureText(texto).width > maxW) {
-    t -= 2;
-    ctx.font = `700 ${t}px Yuna`;
-  }
-  return t;
-}
-
-async function carregarImagem(fonte) {
-  try {
-    return await loadImage(fonte);
-  } catch {
-    return null;
-  }
-}
-
-function desenharAvatar(ctx, img, cx, cy, r, nome) {
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.clip();
-  if (img) {
-    ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
-  } else {
-    ctx.fillStyle = ROXO;
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-    ctx.fillStyle = BRANCO;
-    ctx.font = '700 90px Yuna';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText((nome?.[0] ?? '?').toUpperCase(), cx, cy + 4);
-  }
-  ctx.restore();
-}
 
 // perfil: { xp, nivel, totalXp, mensagens } — dados reais do levels.js.
 // necessario: XP para o próximo nível. posicao: posição no ranking do
@@ -145,13 +88,12 @@ async function gerarCardRank(user, perfil, necessario, posicao) {
   ctx.beginPath();
   ctx.arc(acx, acy, ar + 6, 0, Math.PI * 2);
   ctx.stroke();
-  const avatarImg = await (async () => {
-    try {
-      return await loadImage(user.displayAvatarURL({ extension: 'png', size: 256 }));
-    } catch {
-      return null;
-    }
-  })();
+  let avatarImg = null;
+  try {
+    avatarImg = await carregarImagemComTimeout(user.displayAvatarURL({ extension: 'png', size: 256 }));
+  } catch {
+    avatarImg = null;
+  }
   desenharAvatar(ctx, avatarImg, acx, acy, ar, user.username);
 
   // Nome + identificação, à direita do avatar.
