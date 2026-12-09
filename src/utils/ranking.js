@@ -47,6 +47,22 @@ function posicaoDoUsuario(userId, idsMembros, perfis = carregarPerfis()) {
   return idx === -1 ? null : idx + 1;
 }
 
+// IDs dos membros do servidor SEM pedir a lista inteira ao gateway:
+// guild.members.fetch() sem argumento usa RequestGuildMembers e pode
+// travar ou estourar o tempo (foi o que quebrou o /leaderboard).
+// Aqui usamos o cache (preenchido na conexão) e confirmamos por REST,
+// um por um, só quem tem XP e não está no cache.
+async function idsMembrosDoServidor(guild) {
+  const ids = new Set(guild.members.cache.keys());
+  const perfis = carregarPerfis();
+  for (const userId of Object.keys(perfis)) {
+    if (ids.has(userId)) continue;
+    const membro = await guild.members.fetch(userId).catch(() => null);
+    if (membro) ids.add(userId);
+  }
+  return [...ids];
+}
+
 function formatarNumero(n) {
   return Number(n ?? 0).toLocaleString('pt-BR');
 }
@@ -74,6 +90,7 @@ module.exports = {
   rankingDoServidor,
   paginaRanking,
   posicaoDoUsuario,
+  idsMembrosDoServidor,
   formatarNumero,
   responderErro,
 };
