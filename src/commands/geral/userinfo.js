@@ -1,5 +1,5 @@
-const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { containerCarregando, montarContainerUserinfo } = require('../../utils/userinfoComponents');
+const { SlashCommandBuilder } = require('discord.js');
+const { embedCarregando, montarEmbedUserinfo } = require('../../utils/userinfoComponents');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -9,24 +9,22 @@ module.exports = {
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
     // Mostra o carregamento primeiro e edita com o resultado (que nem o Zany)
-    await interaction.reply({
-      components: [containerCarregando(user.username)],
-      flags: MessageFlags.IsComponentsV2,
-    });
-    const container = await montarContainerUserinfo(
+    await interaction.reply({ embeds: [embedCarregando(user.username)] });
+    const res = await montarEmbedUserinfo(
       interaction.client,
       interaction.guild,
       user.id,
       interaction.user,
       user,
     );
-    if (!container) {
-      await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
+    if (!res) {
+      await interaction.editReply({ content: 'Não achei esse usuário.', embeds: [] });
       return;
     }
     await interaction.editReply({
-      components: [container],
-      flags: MessageFlags.IsComponentsV2,
+      content: res.aviso ?? undefined,
+      embeds: [res.embed],
+      components: res.components,
     });
   },
 };
