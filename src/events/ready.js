@@ -3,9 +3,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { ActivityType, Events } = require('discord.js');
 const { ensureAppEmojis } = require('../utils/emojis');
-const { baixarDoGitHub } = require('../database/config');
-const { baixarDoGitHub: baixarLembretesDoGitHub, verificarLembretes } = require('../utils/lembretes');
-const { restaurar: restaurarDados, iniciar: iniciarBackup } = require('../utils/persistencia');
+const { verificarLembretes } = require('../utils/lembretes');
+const { iniciar: iniciarBackup } = require('../utils/persistencia');
 
 // Status que giram de tempos em tempos (letras normais, nada em CAPS)
 const STATUS = [
@@ -21,17 +20,9 @@ module.exports = {
   async execute(client) {
     console.log(`✅ Logado como ${client.user.tag} — ${client.guilds.cache.size} servidor(es)`);
 
-    // Restaura as configurações de boas-vindas salvas no GitHub
-    // (o disco do Render é apagado a cada deploy)
-    await baixarDoGitHub().catch(() => {});
-
-    // Restaura os lembretes do daily salvos no GitHub (mesmo motivo)
-    await baixarLembretesDoGitHub().catch(() => {});
-
-    // Restaura níveis, moedas, daily e demais dados salvos no GitHub
-    // (mesmo motivo: o disco do Render é apagado a cada deploy) e
+    // Os dados (config, lembretes, níveis, economia...) já foram
+    // restaurados do GitHub antes do login (em index.js). Aqui só
     // liga o backup automático (envio a cada 60s + ao desligar).
-    await restaurarDados().catch(() => {});
     iniciarBackup();
 
     // Cria os emojis da Yuna (da aplicação) que ainda faltam
