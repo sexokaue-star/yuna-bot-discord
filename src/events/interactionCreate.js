@@ -7,7 +7,7 @@ const {
   TextInputBuilder,
   TextInputStyle,
 } = require('discord.js');
-const { containerAjuda } = require('../utils/ajudaComponents');
+const { CATEGORIAS, containerAjuda } = require('../utils/ajudaComponents');
 const {
   getWelcomeChannelId,
   getWelcomeMessage,
@@ -98,7 +98,28 @@ module.exports = {
           await interaction.editReply({ content: res.aviso ?? undefined, embeds: [res.embed], components: res.components, });
           return;
         }
-        return;
+        
+        // ---- /ajuda: botões Voltar / Atualizar / Fechar ----
+        if (acao === 'btn_ajuda_voltar') {
+          await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user)], flags: MessageFlags.IsComponentsV2 });
+          return;
+        }
+        if (acao === 'btn_ajuda_atualizar') {
+          const vista = resto[0] === 'menu' ? null : resto[0];
+          if (vista && !CATEGORIAS[vista]) {
+            await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user)], flags: MessageFlags.IsComponentsV2 });
+            return;
+          }
+          await interaction.update({ components: [containerAjuda(interaction.client, vista, interaction.user)], flags: MessageFlags.IsComponentsV2 });
+          return;
+        }
+        if (acao === 'btn_ajuda_fechar') {
+          await interaction.deferUpdate().catch(() => {});
+          await interaction.message.delete().catch(async () => {
+            await interaction.editReply({ content: '-# Painel de ajuda fechado.', components: [] }).catch(() => {});
+          });
+          return;
+        }
       }
 
       // ---- Modais do painel de boas-vindas ----
@@ -109,10 +130,11 @@ module.exports = {
           await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
           return;
         }
+    return;
         return;
       }
 
-      // ---- Boas-vindas: menu principal do painel ----
+            /* ---- /ajuda: trocar de categoria ---- O menu antigo não tinha handler e não fazia nada; o customId foi mantido, então painéis antigos voltam a funcionar. */ if (interaction.isStringSelectMenu() && interaction.customId === 'menu_ajuda') { const valor = interaction.values[0]; if (!CATEGORIAS[valor]) return; await interaction.update({ components: [containerAjuda(interaction.client, valor, interaction.user)], flags: MessageFlags.IsComponentsV2 }); return; } /* ---- Boas-vindas: menu principal do painel ---- */
       // O painel usa o customId 'menu_config_boasvindas' com os valores
       // canal, mensagem, formato, apagar, toggle e testar.
       if (interaction.isStringSelectMenu() && interaction.customId === 'menu_config_boasvindas') {
@@ -301,7 +323,7 @@ module.exports = {
         return;
       }
     } catch (err) {
-      console.error('❌ Erro na interação:', err);
+      /* Interação expirada (10062): o usuário clicou tarde demais e não há como responder — só ignora, sem erro no chat. */ if (err?.code === 10062) return; console.error('❌ Erro na interação:', err);
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({ content: '❌ Ocorreu um erro ao executar essa interação.', ephemeral: true }).catch(() => {});
       }
