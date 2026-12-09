@@ -34,7 +34,7 @@ module.exports = {
       }
       console.error('❌ Erro na interação (avatar):', err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: '❌ Ocorreu um erro ao executar essa interação.', ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
       }
     }
   },

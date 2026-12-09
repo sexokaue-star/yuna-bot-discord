@@ -40,7 +40,7 @@ const campeonatos = require('../systems/arena/campeonatos');
 const perguntas = require('../systems/arena/perguntas');
 const store = require('../systems/arena/store');
 const { gerarImagemResultado, montarArenaRankingImagem, botoesArenaRanking } = require('../systems/arena/ranking');
-const { emojiText } = require('../utils/emojis');
+const { emojiText, emojiOption } = require('../utils/emojis');
 
 const LETRAS = ['A', 'B', 'C', 'D'];
 
@@ -95,17 +95,17 @@ function containerPergunta(duelo, nomes) {
   const dif = perguntas.getDificuldade(duelo.dificuldade);
   const [a, b] = duelos.jogadoresDoDuelo(duelo);
   const resp = duelo.respostas[idx] ?? {};
-  const estadoA = resp[a] ? '✅ respondeu' : '⏳ aguardando';
-  const estadoB = resp[b] ? '✅ respondeu' : '⏳ aguardando';
+  const estadoA = resp[a] ? `${emojiText('status_on')} respondeu` : `${emojiText('loading')} aguardando`;
+  const estadoB = resp[b] ? `${emojiText('status_on')} respondeu` : `${emojiText('loading')} aguardando`;
   const titulo = pergunta.desempate
-    ? `🔥 DESEMPATE — Pergunta ${idx + 1}`
+    ? `${emojiText('fogo')} DESEMPATE — Pergunta ${idx + 1}`
     : `Pergunta ${idx + 1} de ${duelo.perguntas.length}`;
   const container = new ContainerBuilder();
   // Sem Section aqui: Section SEMPRE precisa de accessory (miniatura ou
   // botão) e a pergunta não tem imagem — o toJSON quebra sem accessory.
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`# ⚔️ Duelo na Arena`),
-    new TextDisplayBuilder().setContent(`${cat.icone} ${cat.nome} • ${dif.nome} • ${titulo}`),
+    new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Duelo na Arena`),
+    new TextDisplayBuilder().setContent(`${emojiText(cat.icone)} ${cat.nome} • ${dif.nome} • ${titulo}`),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
@@ -196,21 +196,21 @@ async function montarResultado(client, guild, resultado) {
   const anexo = new AttachmentBuilder(buffer, { name: `arena-resultado-${duelo.id}.png` });
   const linhas = [];
   if (resultado.vencedor === 'empate') {
-    linhas.push('🤝 **Empate!** Os dois ganharam +25 XP.');
+    linhas.push(`${emojiText('trofeu')} **Empate!** Os dois ganharam +25 XP.`);
   } else {
     const nomeVencedor = resultado.vencedor === a ? jogadorA.nome : jogadorB.nome;
-    linhas.push(`🏆 **${nomeVencedor}** venceu o duelo! (+50 XP)`);
+    linhas.push(`${emojiText('trofeu')} **${nomeVencedor}** venceu o duelo! (+50 XP)`);
   }
   for (const [userId, lista] of Object.entries(resultado.conquistasNovas)) {
     for (const c of lista) {
-      linhas.push(`🎖️ <@${userId}> desbloqueou **${c.nome}**!`);
+      linhas.push(`${emojiText(c.icone)} <@${userId}> desbloqueou **${c.nome}**!`);
     }
   }
   const components = [];
   if (!duelo.campeonatoId) {
     components.push(
       new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`arena_revanche:${duelo.id}`).setLabel('Revanche').setEmoji('⚔️').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`arena_revanche:${duelo.id}`).setLabel('Revanche').setEmoji(emojiOption('espada')).setStyle(ButtonStyle.Primary),
       ),
     );
   }
@@ -284,9 +284,9 @@ async function aposFinalizar(client, guild, resultado) {
   if (reg.campeao) {
     const nomeCampeao = await nomeDe(guild, client, reg.campeao);
     const canal = await client.channels.fetch(reg.camp.canalId).catch(() => null);
-    const linhas = [`👑 **${nomeCampeao}** é o campeão do campeonato **${reg.camp.nome}**! (+200 XP)`];
+    const linhas = [`${emojiText('coroa')} **${nomeCampeao}** é o campeão do campeonato **${reg.camp.nome}**! (+200 XP)`];
     for (const c of reg.conquistasNovas ?? []) {
-      linhas.push(`🎖️ <@${reg.campeao}> desbloqueou **${c.nome}**!`);
+      linhas.push(`${emojiText(c.icone)} <@${reg.campeao}> desbloqueou **${c.nome}**!`);
     }
     if (canal?.isTextBased()) {
       await canal.send({ content: linhas.join('\n') }).catch(() => {});
@@ -313,7 +313,7 @@ function containerCampDetalhe(guild, camp) {
         ? `Finalizado — campeão: ${nomesDaLista(guild, [camp.campeao])[0]}`
         : 'Finalizado';
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`# 👑 ${camp.nome}`),
+    new TextDisplayBuilder().setContent(`# ${emojiText('coroa')} ${camp.nome}`),
     new TextDisplayBuilder().setContent(`${estadoTxt} • Criado por <@${camp.criadorId}>`),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -350,8 +350,8 @@ function linhasCamp(guild, camp) {
   if (camp.estado === 'inscricao') {
     linhas.push(
       new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId(`arena_camp_inscrever:${camp.id}`).setLabel('Inscrever-se').setEmoji('✅').setStyle(ButtonStyle.Success),
-        new ButtonBuilder().setCustomId(`arena_camp_iniciar:${camp.id}`).setLabel('Iniciar').setEmoji('▶️').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId(`arena_camp_inscrever:${camp.id}`).setLabel('Inscrever-se').setEmoji(emojiOption('status_on')).setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId(`arena_camp_iniciar:${camp.id}`).setLabel('Iniciar').setEmoji(emojiOption('seta_dir')).setStyle(ButtonStyle.Primary),
       ),
     );
   }
@@ -375,7 +375,7 @@ function linhasCamp(guild, camp) {
             ),
         ),
         new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId(`arena_camp_jogar:${camp.id}`).setLabel('Iniciar partida').setEmoji('⚔️').setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId(`arena_camp_jogar:${camp.id}`).setLabel('Iniciar partida').setEmoji(emojiOption('espada')).setStyle(ButtonStyle.Primary),
         ),
       );
     }
@@ -400,7 +400,7 @@ async function anunciarConquistas(client, canalId, conquistasNovas) {
   const linhas = [];
   for (const [userId, lista] of Object.entries(conquistasNovas)) {
     for (const c of lista) {
-      linhas.push(`🎖️ <@${userId}> desbloqueou **${c.nome}**!`);
+      linhas.push(`${emojiText(c.icone)} <@${userId}> desbloqueou **${c.nome}**!`);
     }
   }
   if (linhas.length === 0) return;
@@ -579,7 +579,7 @@ module.exports = {
           }
           const container = new ContainerBuilder();
           container.addTextDisplayComponents(
-            new TextDisplayBuilder().setContent('# ⚔️ Desafio recusado'),
+            new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Desafio recusado`),
             new TextDisplayBuilder().setContent(`<@${res.duelo.desafiado}> recusou o desafio de <@${res.duelo.desafiante}>.`),
           );
           await interaction.update({ components: [container], flags: MessageFlags.IsComponentsV2, embeds: [], files: [] });
@@ -610,8 +610,8 @@ module.exports = {
           const pergunta = dueloAtual.perguntas[perguntaIdx];
           await interaction.followUp({
             content: res.correta
-              ? '✅ Você acertou!'
-              : `❌ Errado! A certa era: **${pergunta.o[pergunta.c]}**`,
+              ? `${emojiText('status_on')} Você acertou!`
+              : `${emojiText('status_off')} Errado! A certa era: **${pergunta.o[pergunta.c]}**`,
             ephemeral: true,
           }).catch(() => {});
           // Guarda de corrida: se a pergunta já avançou (o outro
@@ -740,7 +740,7 @@ module.exports = {
                 components: [containerCampDetalhe(interaction.guild, inicio.camp), ...linhasCamp(interaction.guild, inicio.camp)],
                 flags: MessageFlags.IsComponentsV2,
               });
-              await interaction.followUp({ content: `👑 O campeonato **${camp.nome}** lotou e começou! ${camp.rodadas[0].nome} definida — escolham a partida no menu e joguem!`, ephemeral: false }).catch(() => {});
+              await interaction.followUp({ content: `${emojiText('coroa')} O campeonato **${camp.nome}** lotou e começou! ${camp.rodadas[0].nome} definida — escolham a partida no menu e joguem!`, ephemeral: false }).catch(() => {});
               return;
             }
           }
@@ -910,7 +910,7 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação (arena):', err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: '❌ Ocorreu um erro ao executar essa interação.', ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
       }
     }
   },

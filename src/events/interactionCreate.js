@@ -71,13 +71,13 @@ module.exports = {
           const { DAILY_COOLDOWN_MS, getDailyInfo } = require('../database/economy');
           const { temLembrete, setLembrete } = require('../utils/lembretes');
           if (temLembrete(userId)) {
-            await interaction.reply({ content: '⏰ Você já tem um lembrete definido! Te aviso aqui neste canal quando o daily estiver disponível.', ephemeral: true });
+            await interaction.reply({ content: `${emojiText('alarme')} Você já tem um lembrete definido! Te aviso aqui neste canal quando o daily estiver disponível.`, ephemeral: true });
             return;
           }
           const info = getDailyInfo(userId);
           const remindAt = (info.ultimo || Date.now()) + DAILY_COOLDOWN_MS;
           setLembrete(userId, remindAt, interaction.channelId);
-          await interaction.reply({ content: '⏰ Lembrete definido! Te aviso aqui neste canal quando seu daily estiver disponível.', ephemeral: true });
+          await interaction.reply({ content: `${emojiText('alarme')} Lembrete definido! Te aviso aqui neste canal quando seu daily estiver disponível.`, ephemeral: true });
           return;
         }
 
@@ -242,7 +242,7 @@ module.exports = {
           const enviado = await enviarBoasVindas(canal, interaction.member).catch(() => null);
           await interaction.reply({
             content: enviado
-              ? `${emojiText('check')} Mensagem de teste enviada no canal de boas-vindas!`
+              ? `${emojiText('status_on')} Mensagem de teste enviada no canal de boas-vindas!`
               : `${emojiText('status_off')} Não consegui enviar: o canal de boas-vindas não está configurado (ou não tenho permissão nele).`,
             ephemeral: true,
           });
@@ -404,7 +404,7 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação:', err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: '❌ Ocorreu um erro ao executar essa interação.', ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
       }
     }
   },
