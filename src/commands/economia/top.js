@@ -1,21 +1,48 @@
-const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
-const { formatar, rankingMoedas } = require('../../database/economy');
+// /top em imagem PNG, com paginação (10 por página).
+// Os botões abaixo da imagem geram uma nova imagem a cada página.
+// Se a imagem falhar por qualquer motivo, cai para uma lista em texto
+// (só leitura do ranking + cache) em vez de mostrar erro.
+const { AttachmentBuilder, SlashCommandBuilder } = require('discord.js');
+const { montarTopImagem, botoesTop } = require('../../systems/economy/leaderboard');
+const { rankingRiquezaDoServidor } = require('../../systems/economy/leaderboard');
+const { formatar } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
+const { responderErro } = require('../../utils/ranking');
 
 module.exports = {
   data: new SlashCommandBuilder().setName('top').setDescription('💰 Top 10 membros mais ricos'),
   async execute(interaction) {
-    const top = rankingMoedas(10);
-    if (top.length === 0) return interaction.reply(`Ninguém tem moedas ainda. Use \`/daily\` pra começar! ${emojiText('moeda')}`);
-    const linhas = top.map((p, i) => {
-      const medalha = [emojiText('medalha_ouro'), emojiText('medalha_prata'), emojiText('medalha_bronze')][i] ?? `${i + 1}.`;
-      return `${medalha} <@${p.userId}> — **${formatar(p.moedas)} moedas**`;
-    });
-    const embed = new EmbedBuilder()
-      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
-      .setTitle(`${emojiText('moeda')} Top mais ricos`)
-      .setDescription(linhas.join('\n'))
-      .setColor(0x8b5cf6);
-    await interaction.reply({ embeds: [embed] });
+    if (!interaction.guild) {
+      await interaction.reply({ content: 'O top só funciona dentro de um servidor.', ephemeral: true });
+      return;
+    }
+    await interaction.deferReply();
+    try {
+      const { buffer, pagina, totalPaginas, total } = await montarTopImagem(interaction.client, interaction.guild, 1);
+      const anexo = new AttachmentBuilder(buffer, { name: 'top-p1.png' });
+      const payload = { files: [anexo] };
+      if (total > 0) payload.components = [botoesTop(pagina, totalPaginas)];
+      await interaction.editReply(payload);
+    } catch (err) {
+      console.error('[top] Imagem falhou, usando texto:', err.message);
+      try {
+        const entradas = await rankingRiquezaDoServidor(interaction.guild);
+        const texto = entradas.length === 0
+          ? `Ninguém tem moedas ainda. Use \`/daily\` pra começar! ${emojiText('moeda')}`
+          : entradas.slice(0, 10)
+            .map((p, i) => {
+              const medalha = [emojiText('medalha_ouro'), emojiText('medalha_prata'), emojiText('medalha_bronze')][i] ?? `${i + 1}.`;
+              return `${medalha} <@${p.userId}> — **${formatar(p.moedas)} moedas**`;
+            })
+            .join('\n');
+        await interaction.editReply({
+          content: `${emojiText('moeda')} **Top mais ricos — ${interaction.guild.name}**\n${texto}`,
+          components: [],
+          embeds: [],
+        });
+      } catch (err2) {
+        await responderErro(interaction, err2, 'top');
+      }
+    }
   },
 };
