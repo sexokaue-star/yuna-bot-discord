@@ -24,7 +24,7 @@ const EMOJIS = {
   coracao: { file: 'yuna_coracao.gif', fallback: '💜', animated: true },
   loading: { file: 'yuna_loading.gif', fallback: '⏳', animated: true },
   ola: { file: 'yuna_ola.gif', fallback: '👋', animated: true },
-  moeda: { file: 'yuna_moeda.gif', fallback: '🪙', animated: true },
+  moeda: { file: 'yuna_moeda.gif', fallback: '🪙', animated: true },  banco: { file: 'yuna_banco.gif', fallback: '🏦', animated: true },
   trofeu: { file: 'yuna_trofeu.gif', fallback: '🏆', animated: true },
   medalha_ouro: { file: 'yuna_medalha_ouro.gif', fallback: '🥇', animated: true },
   medalha_prata: { file: 'yuna_medalha_prata.gif', fallback: '🥈', animated: true },
