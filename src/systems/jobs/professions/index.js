@@ -47,7 +47,7 @@ const PROFISSOES = [
     id: 'cozinheiro',
     nome: 'Cozinheiro',
     icone: '👨‍🍳',
-    emoji: null,
+    emoji: 'cozinheiro',
     descricao: 'Prepara os pratos do dia na cozinha do servidor.',
     nivelMin: 10,
     recompensaMin: 120,
