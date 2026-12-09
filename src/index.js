@@ -54,7 +54,19 @@ if (!process.env.DISCORD_TOKEN) {
 process.on('unhandledRejection', (err) => console.error('❌ Erro não tratado:', err));
 process.on('uncaughtException', (err) => console.error('❌ Exceção não capturada:', err));
 
-client.login(process.env.DISCORD_TOKEN);
+// Restaura os dados salvos no GitHub ANTES de logar: nenhuma mensagem
+// ou comando pode chegar antes e criar arquivos vazios que impediriam
+// a restauração (o disco do Render começa vazio a cada deploy).
+const { baixarDoGitHub } = require('./database/config');
+const { baixarDoGitHub: baixarLembretesDoGitHub } = require('./utils/lembretes');
+const { restaurar: restaurarDados } = require('./utils/persistencia');
+
+(async () => {
+  await baixarDoGitHub().catch(() => {});
+  await baixarLembretesDoGitHub().catch(() => {});
+  await restaurarDados().catch(() => {});
+  await client.login(process.env.DISCORD_TOKEN);
+})();
 
 // Servidor HTTP mínimo: o Render (Web Service) exige uma porta aberta,
 // senão ele derruba o serviço. O bot em si não precisa disso.
