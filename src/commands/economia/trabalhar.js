@@ -124,9 +124,13 @@ module.exports = {
       return;
     }
     if (!estado.pode && estado.motivo === 'cooldown') {
-      await interaction.editReply(
-        `${emojiText('maleta')} Você já trabalhou! Descanse **${tempoRestante(estado.faltaMs)}** ${emojiText('relogio')} e volte depois.`,
-      );
+      // O aviso de cooldown é só para quem usou o comando: apaga a
+      // resposta pública do defer e manda efêmero.
+      try { await interaction.deleteReply(); } catch { /* já apagada */ }
+      await interaction.followUp({
+        content: `${emojiText('maleta')} Você já trabalhou! Descanse **${tempoRestante(estado.faltaMs)}** ${emojiText('relogio')} e volte depois.`,
+        ephemeral: true,
+      });
       return;
     }
 
