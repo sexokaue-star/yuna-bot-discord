@@ -1,18 +1,11 @@
 // Evento: bot pronto e logado — define o status (presence) da Yuna.
 const fs = require('node:fs');
 const path = require('node:path');
-const { ActivityType, Events } = require('discord.js');
+const { Events } = require('discord.js');
 const { ensureAppEmojis } = require('../utils/emojis');
 const { verificarLembretes } = require('../utils/lembretes');
 const { iniciar: iniciarBackup } = require('../utils/persistencia');
-
-// Status que giram de tempos em tempos (letras normais, nada em CAPS)
-const STATUS = [
-  { name: '🎮 /ajuda', type: ActivityType.Playing },
-  { name: '💬 me mencione!', type: ActivityType.Listening },
-  { name: '🌟 shard 1 de 1', type: ActivityType.Playing },
-  { name: '👥 nos servidores', type: ActivityType.Watching },
-];
+const { iniciarPresenca } = require('../systems/presenca');
 
 module.exports = {
   name: Events.ClientReady,
@@ -32,15 +25,10 @@ module.exports = {
       console.error('❌ Erro ao preparar os emojis da Yuna:', err.message);
     }
 
-    let i = 0;
-    const trocarStatus = () => {
-      const s = STATUS[i % STATUS.length];
-      i += 1;
-      client.user.setPresence({ activities: [{ name: s.name, type: s.type }], status: 'online' });
-    };
-    trocarStatus();
-    // Troca o status a cada 30 segundos
-    setInterval(trocarStatus, 30_000);
+    // Status rotativo da Yuna (config em src/systems/presenca/).
+    // A rotação é aleatória, sem repetir o anterior, e só existe um
+    // intervalo por processo — o módulo guarda isso sozinho.
+    iniciarPresenca(client);
 
     // Troca o avatar da Yuna a cada 1 hora, girando entre as 4 artes.
     // A cada minuto é impossível: o Discord só permite 2 trocas de
@@ -61,5 +49,8 @@ module.exports = {
       }
     };
     setInterval(() => { trocarAvatar().catch(() => {}); }, 60 * 60 * 1000);
+
+    // Avisa no canal quem pediu lembrete do daily (verifica a cada minuto)
+    setInterval(() => { verificarLembretes(client).catch(() => {}); }, 60_000);
   },
 };
