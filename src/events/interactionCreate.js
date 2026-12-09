@@ -297,6 +297,7 @@ module.exports = {
           userId,
           interaction.user,
           resolvido,
+        );
           
         if (!container) {
           await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
