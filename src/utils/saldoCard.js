@@ -1,5 +1,5 @@
 // Card de saldo em imagem, estilo Zany: avatar redondo, nome em pílula,
-// linhas Carteira / Banco / Total com ícone no chip roxo.
+// linhas Carteira / Banco / Total com emoji personalizado da Yuna no chip.
 // Usa @napi-rs/canvas com a fonte DejaVuSans-Bold que vai no repositório
 // (assets/fonts/), então funciona no Render sem instalar fonte no sistema.
 // Se o avatar não carregar, desenha um círculo roxo com a inicial.
@@ -15,6 +15,7 @@ try {
 }
 
 const ROXO = '#8b5cf6';
+const CHIP = '#ede9fe'; // lilás claro — os emojis roxos/dourados aparecem nele
 const CINZA = '#e8e8e8';
 const PILULA = '#ececec';
 const PRETO = '#111111';
@@ -128,6 +129,18 @@ function desenharTotal(ctx, cx, cy) {
   ctx.fillText('$', cx + 20, cy - 28);
 }
 
+const EMOJI_DIR = path.join(__dirname, '..', '..', 'assets', 'emojis');
+
+// Carrega o GIF do emoji personalizado (primeiro frame). Se falhar,
+// devolve null e o card usa o ícone desenhado à mão como fallback.
+async function carregarEmoji(arquivo) {
+  try {
+    return await loadImage(path.join(EMOJI_DIR, arquivo));
+  } catch {
+    return null;
+  }
+}
+
 async function gerarCardSaldo(user, carteira) {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
@@ -193,9 +206,9 @@ async function gerarCardSaldo(user, carteira) {
   ctx.fill();
 
   const linhas = [
-    { rotulo: 'Carteira', valor: carteira.moedas, icone: desenharCarteira },
-    { rotulo: 'Banco', valor: carteira.banco, icone: desenharBanco },
-    { rotulo: 'Total', valor: carteira.moedas + carteira.banco, icone: desenharTotal },
+    { rotulo: 'Carteira', valor: carteira.moedas, emoji: await carregarEmoji('yuna_maleta.gif'), icone: desenharCarteira },
+    { rotulo: 'Banco', valor: carteira.banco, emoji: await carregarEmoji('yuna_banco.gif'), icone: desenharBanco },
+    { rotulo: 'Total', valor: carteira.moedas + carteira.banco, emoji: await carregarEmoji('yuna_moeda.gif'), icone: desenharTotal },
   ];
   const innerX = contX + 26;
   const innerW = contW - 52;
@@ -204,11 +217,16 @@ async function gerarCardSaldo(user, carteira) {
     ctx.fillStyle = '#ffffff';
     rr(ctx, innerX, y, innerW, rowH, 44);
     ctx.fill();
-    // Chip roxo, só o lado esquerdo arredondado
-    ctx.fillStyle = ROXO;
+    // Chip lilás claro, só o lado esquerdo arredondado
+    ctx.fillStyle = CHIP;
     rr(ctx, innerX, y, 190, rowH, [44, 0, 0, 44]);
     ctx.fill();
-    linha.icone(ctx, innerX + 95, y + rowH / 2);
+    // Emoji personalizado da Yuna no chip; sem ele, o ícone desenhado.
+    if (linha.emoji) {
+      ctx.drawImage(linha.emoji, innerX + 40, y + 20, 110, 110);
+    } else {
+      linha.icone(ctx, innerX + 95, y + rowH / 2);
+    }
     // Textos
     const tx = innerX + 225;
     ctx.fillStyle = PRETO;
