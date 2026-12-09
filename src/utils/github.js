@@ -1,0 +1,82 @@
+// Backup no GitHub: baixa e envia arquivos JSON do repositório.
+// O disco do Render é temporário (cada deploy/spin-down apaga tudo),
+// então os dados da Yuna vivem também no GitHub (pasta data/ do repo).
+// Usa o token GITHUB_TOKEN do Render (só Contents leitura/escrita
+// neste repositório). Envios vão numa fila única para não conflitar
+// no SHA do arquivo. Nada aqui derruba o bot se falhar: só registra.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const REPO = 'sexokaue-star/yuna-bot-discord';
+let pushChain = Promise.resolve();
+
+function temToken() {
+  return !!process.env.GITHUB_TOKEN;
+}
+
+// Baixa o arquivo do GitHub quando não existe localmente.
+// Devolve true se restaurou, false se já existia ou não achou.
+async function baixarDoGitHub(caminhoLocal, caminhoRepo, rotulo) {
+  if (fs.existsSync(caminhoLocal)) return false;
+  try {
+    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${caminhoRepo}`);
+    if (!res.ok) {
+      console.log(`[${rotulo}] Backup no GitHub não encontrado (HTTP ${res.status}) — começando do zero.`);
+      return false;
+    }
+    const texto = await res.text();
+    JSON.parse(texto);
+    fs.mkdirSync(path.dirname(caminhoLocal), { recursive: true });
+    fs.writeFileSync(caminhoLocal, texto);
+    console.log(`📥 [${rotulo}] restaurado do GitHub.`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Envia o arquivo local para o GitHub (cria ou atualiza).
+// Devolve true se salvou, false se não tinha token, não existia
+// localmente ou o GitHub recusou.
+async function enviarParaGitHub(caminhoLocal, caminhoRepo, mensagemCommit, rotulo) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) {
+    console.error(`[${rotulo}] GITHUB_TOKEN não configurado — não será salvo no GitHub e some a cada deploy.`);
+    return false;
+  }
+  if (!fs.existsSync(caminhoLocal)) return false;
+  const conteudo = fs.readFileSync(caminhoLocal, 'utf8');
+  try {
+    const atual = await fetch(`https://api.github.com/repos/${REPO}/contents/${caminhoRepo}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+    });
+    const dados = atual.ok ? await atual.json() : null;
+    const body = {
+      message: mensagemCommit,
+      content: Buffer.from(conteudo).toString('base64'),
+    };
+    if (dados?.sha) body.sha = dados.sha;
+    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${caminhoRepo}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      console.error(`[${rotulo}] Não consegui salvar no GitHub: HTTP ${res.status}`);
+      return false;
+    }
+    console.log(`📤 [${rotulo}] salvo no GitHub.`);
+    return true;
+  } catch (err) {
+    console.error(`[${rotulo}] Não consegui salvar no GitHub:`, err.message);
+    return false;
+  }
+}
+
+// Enfileira um envio (ou qualquer função async) para rodar em série.
+function enfileirarEnvio(fn) {
+  pushChain = pushChain.then(fn).catch(() => {});
+  return pushChain;
+}
+
+module.exports = { temToken, baixarDoGitHub, enviarParaGitHub, enfileirarEnvio };
