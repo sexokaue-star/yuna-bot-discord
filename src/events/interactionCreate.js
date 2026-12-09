@@ -27,7 +27,7 @@ const {
   enviarBoasVindas,
   montarMensagemBoasVindas,
 } = require('../utils/boasVindasComponents');
-const { containerAvatar, containerCarregando, montarContainerUserinfo } = require('../utils/userinfoComponents');
+const { embedAvatar, embedCarregando, montarEmbedUserinfo } = require('../utils/userinfoComponents');
 const { getPerfil } = require('../database/userinfo');
 const { emojiText } = require('../utils/emojis');
 
@@ -81,7 +81,7 @@ module.exports = {
             await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, ephemeral: true });
             return;
           }
-          await interaction.reply({ components: [containerAvatar(user)], flags: MessageFlags.IsComponentsV2, ephemeral: true });
+          const { embed, components } = embedAvatar(user); await interaction.reply({ embeds: [embed], components, ephemeral: true });
           return;
         }
 
@@ -92,24 +92,10 @@ module.exports = {
             await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, ephemeral: true });
             return;
           }
-          await interaction.update({
-            components: [containerCarregando(user.username)],
-            flags: MessageFlags.IsComponentsV2,
-          });
-          const container = await montarContainerUserinfo(
-            interaction.client,
-            interaction.guild,
-            userId,
-            interaction.user,
-          );
-          if (!container) {
-            await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
-            return;
-          }
-          await interaction.editReply({
-            components: [container],
-            flags: MessageFlags.IsComponentsV2,
-          });
+          await interaction.update({ embeds: [embedCarregando(user.username)], components: [], });
+          const res = await montarEmbedUserinfo(interaction.client, interaction.guild, userId, interaction.user);
+          if (!res) { await interaction.editReply({ content: 'Não achei esse usuário.', embeds: [], components: [] }); return; }
+          await interaction.editReply({ content: res.aviso ?? undefined, embeds: [res.embed], components: res.components, });
           return;
         }
         return;
@@ -221,7 +207,7 @@ module.exports = {
         const perfil = getPerfil(userId);
 
         if (escolha === 'avatar') {
-          await interaction.reply({ components: [containerAvatar(user)], flags: MessageFlags.IsComponentsV2, ephemeral: true });
+          const { embed, components } = embedAvatar(user); await interaction.reply({ embeds: [embed], components, ephemeral: true });
           return;
         }
         if (escolha === 'tag') {
@@ -307,26 +293,11 @@ module.exports = {
           await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, ephemeral: true });
           return;
         }
-        await interaction.update({
-          components: [containerCarregando(user.username)],
-          flags: MessageFlags.IsComponentsV2,
-        });
-        const container = await montarContainerUserinfo(
-          interaction.client,
-          interaction.guild,
-          userId,
-          interaction.user,
-          resolvido,
-        );
+        await interaction.update({ embeds: [embedCarregando(user.username)], components: [], });
+        const res = await montarEmbedUserinfo(interaction.client, interaction.guild, userId, interaction.user, resolvido);
           
-        if (!container) {
-          await interaction.editReply({ content: 'Não achei esse usuário.', components: [] });
-          return;
-        }
-        await interaction.editReply({
-          components: [container],
-          flags: MessageFlags.IsComponentsV2,
-        });
+        if (!res) { await interaction.editReply({ content: 'Não achei esse usuário.', embeds: [], components: [] }); return; }
+        await interaction.editReply({ content: res.aviso ?? undefined, embeds: [res.embed], components: res.components, });
         return;
       }
     } catch (err) {
