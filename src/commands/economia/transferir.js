@@ -5,7 +5,7 @@ const { emojiText } = require('../../utils/emojis');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('transferir')
-    .setDescription('Transfere moedas para outro usuário')
+    .setDescription('💸 Transfira moedas para alguém')
     .addUserOption((o) => o.setName('usuario').setDescription('Para quem enviar').setRequired(true))
     .addIntegerOption((o) => o.setName('valor').setDescription('Quantas moedas').setRequired(true).setMinValue(1)),
   async execute(interaction) {
