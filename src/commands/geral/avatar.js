@@ -5,6 +5,7 @@
 // quando o usuário troca de view (src/events/avatarInteractions.js).
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { containerAvatarPainel } = require('../../systems/avatar/painel');
+const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -28,7 +29,7 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('[avatar] Não consegui responder:', err.message);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: '❌ Não consegui mostrar esse avatar, tenta de novo.', ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Não consegui mostrar esse avatar, tenta de novo.`, ephemeral: true }).catch(() => {});
       }
     }
   },
