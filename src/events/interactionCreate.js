@@ -51,6 +51,26 @@ module.exports = {
           await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
           return;
         }
+// ---- /daily: botão "Definir lembrete" (avisa por DM quando liberar) ----
+        if (acao === 'btn_daily_lembrete') {
+          const userId = resto[0];
+          if (interaction.user.id !== userId) {
+            await interaction.reply({ content: 'Esse lembrete é de outra pessoa.', ephemeral: true });
+            return;
+          }
+          const { DAILY_COOLDOWN_MS, getDailyInfo } = require('../database/economy');
+          const { temLembrete, setLembrete } = require('../utils/lembretes');
+          if (temLembrete(userId)) {
+            await interaction.reply({ content: '⏰ Você já tem um lembrete definido! Te aviso por DM quando o daily estiver disponível.', ephemeral: true });
+            return;
+          }
+          const info = getDailyInfo(userId);
+          const remindAt = (info.ultimo || Date.now()) + DAILY_COOLDOWNMS;
+          setLembrete(userId, remindAt);
+          await interaction.reply({ content: '⏰ Lembrete definido! Te aviso por DM quando seu daily estiver disponível.', ephemeral: true });
+          return;
+        }
+        
 
         // ---- /userinfo: botões V2 (Ver avatar / Atualizar) ----
         // Botão antigo (mensagens antigas ainda têm ele) — usa o mesmo container do Avatar
