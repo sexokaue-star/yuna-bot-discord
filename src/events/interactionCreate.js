@@ -39,7 +39,7 @@ module.exports = {
       if (interaction.isChatInputCommand()) {
         const command = interaction.client.commands.get(interaction.commandName);
         if (!command) return;
-        await command.execute(interaction);
+        const { emCooldown } = require('../utils/cooldowns'); const espera = emCooldown(interaction.user.id, interaction.commandName); if (espera > 0) { await interaction.reply({ content: '-# ' + emojiText('relogio') + ' Calma! Espera **' + espera + 's** para usar o comando de novo.', ephemeral: true }); return; } await command.execute(interaction);
         return;
       }
 
