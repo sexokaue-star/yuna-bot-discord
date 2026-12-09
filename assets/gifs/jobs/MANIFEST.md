@@ -1,67 +1,79 @@
 # GIFs de profissões — Yuna
 
-GIFs animados reais, verificados com PIL (contagem de frames por `seek`,
-todos com `n_frames > 1`). Baixados do Tenor (media.tenor.com) a partir de
-páginas de busca públicas, sem login. Tamanho máximo por arquivo: 5 MB.
+Artes próprias da Yuna, geradas a partir da arte de referência do bot
+(`assets/avatars/yuna1.png`): versão bonequinho/chibi fofa da Yuna
+(cabelo roxo longo, olhos roxos grandes, moletom roxo) trabalhando em
+cada profissão. Paleta roxo/preto, fundo lavanda limpo. **Nenhum GIF da
+internet, nenhuma marca d'água.** As 7 artes originais (1600x1600 PNG)
+estão guardadas em `assets/gifs/jobs/_origem/<profissao>.png`.
+
+Cada GIF tem 12 frames (480x480, ~90 ms/frame, loop infinito), montado
+com Python PIL a partir da arte da profissão, em 3 variantes de
+movimento — `-1` zoom-in suave, `-2` pan lateral, `-3` balanço suave.
+Verificados com PIL (cabeçalho GIF89a, `n_frames = 12`) e com o
+carregador do bot (`src/systems/jobs/gifs/index.js`: 3 GIFs válidos por
+profissão, `escolherGif` sorteando). Tamanho máximo por arquivo: 1,5 MB
+(limite do bot: 8 MB).
+
 Uso: `/trabalhar` escolhe um GIF aleatório da pasta da profissão do usuário.
 
-## organizador — Personagem organizando caixas / estoque / armazém
+## organizador — Yuna chibi de prancheta entre prateleiras com caixas
 
-| Arquivo | Tamanho | Dimensões | Frames | Origem |
+| Arquivo | Tamanho | Dimensões | Frames | Animação |
 |---|---|---|---|---|
-| `organizador-1.gif` | 329 KB | 220x162 | 35 | https://media1.tenor.com/m/Kb2ejcNxy8sAAAAC/funny-laugh.gif |
-| `organizador-2.gif` | 670 KB | 220x182 | 42 | https://media.tenor.com/tym5nEDf2sUAAAAM/barney-and-friends-bj.gif |
-| `organizador-3.gif` | 357 KB | 165x128 | 43 | https://media.tenor.com/wRMYxmAF11YAAAAM/packing-packers.gif |
+| `organizador-1.gif` | 1335 KB | 480x480 | 12 | zoom-in |
+| `organizador-2.gif` | 1379 KB | 480x480 | 12 | pan lateral |
+| `organizador-3.gif` | 1429 KB | 480x480 | 12 | balanço suave |
 
-## atendente — Personagem atendendo clientes / garçom / recepção
+## atendente — Yuna chibi de avental roxo servindo café no balcão
 
-| Arquivo | Tamanho | Dimensões | Frames | Origem |
+| Arquivo | Tamanho | Dimensões | Frames | Animação |
 |---|---|---|---|---|
-| `atendente-1.gif` | 263 KB | 220x146 | 19 | https://media.tenor.com/X6B2Gjbx5foAAAAM/serving-servingplate.gif |
-| `atendente-2.gif` | 375 KB | 220x220 | 23 | https://media.tenor.com/VgtjfPUoYhgAAAAM/food-hungry.gif |
-| `atendente-3.gif` | 135 KB | 220x135 | 14 | https://media.tenor.com/pL8eNTmPl4IAAAAM/waiter-fast-paced.gif |
+| `atendente-1.gif` | 1279 KB | 480x480 | 12 | zoom-in |
+| `atendente-2.gif` | 1361 KB | 480x480 | 12 | pan lateral |
+| `atendente-3.gif` | 1351 KB | 480x480 | 12 | balanço suave |
 
-## cozinheiro — Personagem cozinhando / chef preparando comida
+## cozinheiro — Yuna chibi de chapéu de chef mexendo a panela
 
-| Arquivo | Tamanho | Dimensões | Frames | Origem |
+| Arquivo | Tamanho | Dimensões | Frames | Animação |
 |---|---|---|---|---|
-| `cozinheiro-1.gif` | 395 KB | 165x165 | 45 | https://media.tenor.com/VVUrgwTNgl4AAAAM/cooking-chef.gif |
-| `cozinheiro-2.gif` | 456 KB | 220x220 | 57 | https://media.tenor.com/gK7uWyd2gi4AAAAM/chef-pwaty-cooking-pwaty.gif |
-| `cozinheiro-3.gif` | 605 KB | 165x197 | 64 | https://media.tenor.com/2l4PgqenAJ4AAAAM/yes-chef-chef.gif |
+| `cozinheiro-1.gif` | 1246 KB | 480x480 | 12 | zoom-in |
+| `cozinheiro-2.gif` | 1261 KB | 480x480 | 12 | pan lateral |
+| `cozinheiro-3.gif` | 1300 KB | 480x480 | 12 | balanço suave |
 
-## mecanico — Personagem consertando carro / oficina mecânica
+## mecanico — Yuna chibi de macacão consertando o carrinho roxo
 
-| Arquivo | Tamanho | Dimensões | Frames | Origem |
+| Arquivo | Tamanho | Dimensões | Frames | Animação |
 |---|---|---|---|---|
-| `mecanico-1.gif` | 1305 KB | 165x165 | 91 | https://media.tenor.com/QfBsO_tmuNoAAAAM/smiley-emoji-mechanic.gif |
-| `mecanico-2.gif` | 430 KB | 220x124 | 63 | https://media.tenor.com/rfXXqHsPdMoAAAAM/olivia-benson-mechanic-mariska-hargitay-mechanic.gif |
-| `mecanico-3.gif` | 59 KB | 220x124 | 39 | https://media.tenor.com/ps5P1qMStZ0AAAAM/lunch-break-rich-rebuilds.gif |
+| `mecanico-1.gif` | 1406 KB | 480x480 | 12 | zoom-in |
+| `mecanico-2.gif` | 1392 KB | 480x480 | 12 | pan lateral |
+| `mecanico-3.gif` | 1465 KB | 480x480 | 12 | balanço suave |
 
-## programador — Personagem programando / digitando no computador
+## programador — Yuna chibi de fone digitando no notebook com código
 
-| Arquivo | Tamanho | Dimensões | Frames | Origem |
+| Arquivo | Tamanho | Dimensões | Frames | Animação |
 |---|---|---|---|---|
-| `programador-1.gif` | 55 KB | 220x158 | 49 | https://media.tenor.com/uFBqNTxykkYAAAAM/big-screen-screen.gif |
-| `programador-2.gif` | 698 KB | 220x123 | 60 | https://media.tenor.com/x7FrMk4q10IAAAAM/hacker-reality-colored-keyboard.gif |
-| `programador-3.gif` | 415 KB | 220x220 | 20 | https://media.tenor.com/sSg5RrfqCjEAAAAM/hacker-hackerman.gif |
+| `programador-1.gif` | 1406 KB | 480x480 | 12 | zoom-in |
+| `programador-2.gif` | 1423 KB | 480x480 | 12 | pan lateral |
+| `programador-3.gif` | 1455 KB | 480x480 | 12 | balanço suave |
 
-## gerente — Personagem trabalhando em escritório / reunião / planilhas
+## gerente — Yuna chibi de blazer com tablet apontando o gráfico
 
-| Arquivo | Tamanho | Dimensões | Frames | Origem |
+| Arquivo | Tamanho | Dimensões | Frames | Animação |
 |---|---|---|---|---|
-| `gerente-1.gif` | 44 KB | 220x126 | 15 | https://media.tenor.com/GF9H_d15MD8AAAAM/meeting-office-space.gif |
-| `gerente-2.gif` | 20 KB | 220x146 | 10 | https://media.tenor.com/dXS-i-NHRZkAAAAM/no-meeting-skiped-metting.gif |
-| `gerente-3.gif` | 183 KB | 220x124 | 40 | https://media.tenor.com/y-KbEoQMXBgAAAAM/vagrant-queen-syfy.gif |
+| `gerente-1.gif` | 1127 KB | 480x480 | 12 | zoom-in |
+| `gerente-2.gif` | 1197 KB | 480x480 | 12 | pan lateral |
+| `gerente-3.gif` | 1189 KB | 480x480 | 12 | balanço suave |
 
-## empresario — Personagem de terno administrando empresa / reunião de negócios
+## empresario — Yuna chibi de terno apertando a mão do parceiro
 
-| Arquivo | Tamanho | Dimensões | Frames | Origem |
+| Arquivo | Tamanho | Dimensões | Frames | Animação |
 |---|---|---|---|---|
-| `empresario-1.gif` | 1428 KB | 498x269 | 20 | https://media1.tenor.com/m/YhHTlO9yKsUAAAAC/businessmen-handshake-handshake.gif |
-| `empresario-2.gif` | 38 KB | 220x111 | 21 | https://media.tenor.com/NZTtXv7KvOwAAAAM/handshake-shake.gif |
-| `empresario-3.gif` | 519 KB | 220x220 | 34 | https://media.tenor.com/oX3616uoXqkAAAAM/deal-emily-hampshire.gif |
+| `empresario-1.gif` | 1412 KB | 480x480 | 12 | zoom-in |
+| `empresario-2.gif` | 1425 KB | 480x480 | 12 | pan lateral |
+| `empresario-3.gif` | 1470 KB | 480x480 | 12 | balanço suave |
 
-**Total: 21 arquivos** — 3 por profissão, 7 profissões.
+**Total: 21 arquivos** — 3 por profissão, 7 profissões (~28 MB no total).
 
-Observação: a API do Giphy com a chave beta pública retornou 403 para todas
-as buscas (provável bloqueio da chave/IP), por isso todas as fontes são do Tenor.
+Substituem os GIFs antigos do Tenor (removidos em 2026-12-09), que tinham
+origens diversas e 2 arquivos com pequenas marcas d'água de origem.
