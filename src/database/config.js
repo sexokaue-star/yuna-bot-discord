@@ -7,13 +7,16 @@
 // config local, ela baixa a cópia do GitHub; a cada mudança, ela envia
 // a config atualizada para o GitHub (precisa da variável GITHUB_TOKEN
 // no Render, um token só com acesso de escrita nesse repositório).
-const fs = require('node:fs');
+// O envio/baixa usa o módulo compartilhado src/utils/github.js.
 const path = require('node:path');
 const { read, write } = require('./db');
+const {
+  baixarDoGitHub: baixarGitHub,
+  enviarParaGitHub: enviarGitHub,
+  enfileirarEnvio,
+} = require('../utils/github');
 
-const REPO = 'sexokaue-star/yuna-bot-discord';
 const CONFIG_PATH = 'data/config.json';
-let pushChain = Promise.resolve();
 
 function caminhoLocal() {
   return path.join(__dirname, '..', 'data', 'config.json');
@@ -21,52 +24,14 @@ function caminhoLocal() {
 
 // Baixa a config do GitHub quando não há nenhuma salva localmente.
 async function baixarDoGitHub() {
-  if (fs.existsSync(caminhoLocal())) return false;
-  try {
-    const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${CONFIG_PATH}`);
-    if (!res.ok) {
-      console.log(`[config] Backup no GitHub não encontrado (HTTP ${res.status}) — começando sem configurações salvas.`);
-      return false;
-    }
-    const texto = await res.text();
-    JSON.parse(texto);
-    fs.writeFileSync(caminhoLocal(), texto);
-    console.log('📥 Configurações de boas-vindas restauradas do GitHub.');
-    return true;
-  } catch {
-    return false;
-  }
+  return baixarGitHub(caminhoLocal(), CONFIG_PATH, 'config');
 }
 
 // Envia a config atual para o GitHub (em fila, para não conflitar).
-async function enviarParaGitHub() {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) {
-    console.error('[config] GITHUB_TOKEN não configurado — a config não será salva no GitHub e some a cada deploy.');
-    return;
-  }
-  if (!fs.existsSync(caminhoLocal())) return;
-  const conteudo = fs.readFileSync(caminhoLocal(), 'utf8');
-  try {
-    const atual = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-    });
-    const dados = atual.ok ? await atual.json() : null;
-    const body = {
-      message: 'Atualiza configurações de boas-vindas',
-      content: Buffer.from(conteudo).toString('base64'),
-    };
-    if (dados?.sha) body.sha = dados.sha;
-    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${CONFIG_PATH}`, {
-      method: 'PUT',
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) console.error('Não consegui salvar a config no GitHub:', res.status);
-    else console.log('📤 Configurações de boas-vindas salvas no GitHub.');
-  } catch (err) {
-    console.error('Não consegui salvar a config no GitHub:', err.message);
-  }
+function salvarNoGitHub() {
+  enfileirarEnvio(async () => {
+    await enviarGitHub(caminhoLocal(), CONFIG_PATH, 'Atualiza configurações de boas-vindas', 'config');
+  });
 }
 
 const MENSAGEM_PADRAO = '👋 Bem-vindo(a), {usuario}! Você é o membro nº {membros} do **{servidor}**!';
@@ -81,7 +46,7 @@ function setConfig(guildId, patch) {
   all[guildId] = { ...getConfig(guildId), ...patch };
   write('config.json', all);
   console.log(`[config] ${guildId}: salvo ${Object.keys(patch).join(', ')}`);
-  pushChain = pushChain.then(enviarParaGitHub).catch(() => {});
+  salvarNoGitHub();
   return all[guildId];
 }
 
