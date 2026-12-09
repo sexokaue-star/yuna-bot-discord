@@ -1,28 +1,20 @@
 // Consultas do ranking de níveis + tratamento centralizado de erros.
-// O XP continua no mesmo sistema (src/database/levels.js, levels.json
-// global por usuário). Como o arquivo não guarda guildId, o ranking
-// "do servidor" é a lista global filtrada pelos membros do servidor:
-// ninguém de outro servidor aparece, e a posição é a posição dentro
-// deste servidor. Os valores de XP/nivel/mensagens não mudam.
-const { read } = require('../database/db');
+// O XP é POR SERVIDOR (src/database/levels.js, levels.json por guildId):
+// cada servidor tem seu próprio ranking; ninguém de outro servidor
+// aparece, e a posição é a posição dentro deste servidor.
+// Os valores de XP/nivel/mensagens não mudam.
+const { getPerfisDoServidor } = require('../database/levels');
 
 const POR_PAGINA = 10;
 
-function carregarPerfis() {
-  return read('levels.json');
-}
-
-// Todos os perfis ordenados por XP total (maior primeiro).
-function rankingGlobal(perfis = carregarPerfis()) {
-  return Object.entries(perfis)
-    .map(([userId, p]) => ({ userId, ...p }))
-    .sort((a, b) => b.totalXp - a.totalXp);
-}
-
-// Ranking só com quem é membro deste servidor (idsMembros = array de IDs).
-function rankingDoServidor(idsMembros, perfis = carregarPerfis()) {
+// Ranking de um servidor, só com quem é membro dele
+// (idsMembros = array de IDs). Ordenado por XP total, maior primeiro.
+function rankingDoServidor(guildId, idsMembros) {
   const membros = new Set(idsMembros);
-  return rankingGlobal(perfis).filter((p) => membros.has(p.userId));
+  return Object.entries(getPerfisDoServidor(guildId))
+    .map(([userId, p]) => ({ userId, ...p }))
+    .sort((a, b) => b.totalXp - a.totalXp)
+    .filter((p) => membros.has(p.userId));
 }
 
 // Uma página do ranking, com a página corrigida para dentro dos limites.
@@ -41,8 +33,8 @@ function paginaRanking(entradas, pagina, porPagina = POR_PAGINA) {
 
 // Posição (1 = primeiro) do usuário no ranking do servidor, ou null
 // quando ele não tem XP ou não é membro deste servidor.
-function posicaoDoUsuario(userId, idsMembros, perfis = carregarPerfis()) {
-  const lista = rankingDoServidor(idsMembros, perfis);
+function posicaoDoUsuario(guildId, userId, idsMembros) {
+  const lista = rankingDoServidor(guildId, idsMembros);
   const idx = lista.findIndex((p) => p.userId === userId);
   return idx === -1 ? null : idx + 1;
 }
@@ -54,7 +46,7 @@ function posicaoDoUsuario(userId, idsMembros, perfis = carregarPerfis()) {
 // um por um, só quem tem XP e não está no cache.
 async function idsMembrosDoServidor(guild) {
   const ids = new Set(guild.members.cache.keys());
-  const perfis = carregarPerfis();
+  const perfis = getPerfisDoServidor(guild.id);
   for (const userId of Object.keys(perfis)) {
     if (ids.has(userId)) continue;
     const membro = await guild.members.fetch(userId).catch(() => null);
@@ -85,8 +77,6 @@ async function responderErro(interaction, err, contexto) {
 
 module.exports = {
   POR_PAGINA,
-  carregarPerfis,
-  rankingGlobal,
   rankingDoServidor,
   paginaRanking,
   posicaoDoUsuario,
