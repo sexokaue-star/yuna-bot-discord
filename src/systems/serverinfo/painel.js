@@ -1,9 +1,14 @@
-// Painel do /serverinfo (Components V2): visão geral, membros, canais,
-// cargos e segurança do servidor, no MESMO painel, sem mensagens
-// duplicadas. Identidade visual: roxo como cor principal (acento do
-// contêiner), cinza escuro/preto no resto. Mobile-first.
+// Painel do /serverinfo V2 (Components V2): painel premium compacto —
+// cabeçalho com ícone + indicador de ativo + descrição, cartões de
+// estatísticas em duas colunas, seção de informações com proprietário
+// (avatar) + Copiar ID, banner inteligente (só aparece se existir) e
+// navegação entre visão geral, membros, canais, cargos e segurança.
 // customId dos botões: serverinfo:<view>:<guildId>:<executorId> — só o
-// executor navega; qualquer outra pessoa recebe um aviso efêmero.
+// executor navega; o botão Copiar ID funciona para quem clicar.
+// REGRA CRÍTICA: Section SEMPRE precisa de accessory (miniatura ou
+// botão) — o toJSON do Section quebra sem accessory. Sem ícone, o
+// cabeçalho usa TextDisplay direto; sem avatar do dono, a linha do
+// proprietário também usa TextDisplay direto.
 // REGRA DE HONESTIDADE: só números reais da API. memberCount é o total
 // real; contagens do cache (membros por cargo) só aparecem quando o
 // cache de membros está completo — senão, são omitidas, nunca
@@ -32,12 +37,13 @@ const ROXO = 0x8b5cf6;
 
 const VIEWS_VALIDAS = new Set(['geral', 'membros', 'canais', 'cargos', 'seguranca']);
 
+// Valores curtos: o painel V2 é compacto, sem frases longas.
 const VERIFICACAO = {
-  [GuildVerificationLevel.None]: 'Nenhuma — qualquer conta pode falar',
-  [GuildVerificationLevel.Low]: 'Baixa — conta com e-mail verificado',
-  [GuildVerificationLevel.Medium]: 'Média — conta registrada há mais de 5 minutos',
-  [GuildVerificationLevel.High]: 'Alta — membro há mais de 10 minutos',
-  [GuildVerificationLevel.VeryHigh]: 'Muito alta — telefone verificado',
+  [GuildVerificationLevel.None]: 'Nenhuma',
+  [GuildVerificationLevel.Low]: 'Baixa',
+  [GuildVerificationLevel.Medium]: 'Média',
+  [GuildVerificationLevel.High]: 'Alta',
+  [GuildVerificationLevel.VeryHigh]: 'Muito alta',
 };
 
 const FILTRO_CONTEUDO = {
@@ -85,6 +91,21 @@ function formatarNumero(n) {
   return Number(n ?? 0).toLocaleString('pt-BR');
 }
 
+// Um "cartão": ícone + valor em destaque + legenda pequena.
+function cartao(icone, valor, rotulo) {
+  return `${icone} **${valor}** ${rotulo}`;
+}
+
+// Célula da coluna esquerda: igual ao cartão, com preenchimento para a
+// segunda coluna começar sempre no mesmo ponto. O preenchimento é
+// calculado pelo comprimento VISÍVEL (sem markdown, sem o markup do
+// emoji e sem o markup do timestamp), não pelo tamanho da string.
+function celulaEsq(icone, valor, rotulo, visivel = null) {
+  const raw = cartao(icone, valor, rotulo);
+  const vis = 2 + 1 + String(visivel ?? valor).length + 1 + rotulo.length;
+  return raw + ' '.repeat(Math.max(2, 24 - vis));
+}
+
 function linhaBotoesNav(view, guildId, executorId) {
   const botao = (v, rotulo, emoji) => new ButtonBuilder()
     .setCustomId(`serverinfo:${v}:${guildId}:${executorId}`)
@@ -102,39 +123,30 @@ function linhaBotoesNav(view, guildId, executorId) {
 
 // ---- Views ----
 
-function viewGeral(guild, owner) {
-  const linhas = [];
-  const criado = Math.floor(guild.createdTimestamp / 1000);
-  linhas.push(`${emojiText('id')} **ID**\n\`\`\`\n${guild.id}\n\`\`\``);
-  if (owner) {
-    linhas.push(`${emojiText('coracao')} **Proprietário:** ${owner} (${owner.user?.username ?? owner.id})`);
-  } else {
-    linhas.push(`${emojiText('coracao')} **Proprietário:** <@${guild.ownerId}>`);
-  }
-  linhas.push(`${emojiText('calendario')} **Criado em:** <t:${criado}:D> (<t:${criado}:R>)`);
-  linhas.push(`${emojiText('escudo')} **Verificação:** ${VERIFICACAO[guild.verificationLevel] ?? 'Indisponível'}`);
-  linhas.push(`${emojiText('trofeu')} **Impulsionamento:** ${TIER_BOOST[guild.premiumTier] ?? 'Indisponível'}`);
-  return linhas;
-}
-
-function blocoEstatisticas(guild) {
+// Cartões de estatísticas em duas colunas. A data de criação aparece
+// SÓ aqui — não se repete em nenhuma outra seção do painel.
+function cartoesEstatisticas(guild) {
   const boosts = guild.premiumSubscriptionCount;
-  return [
-    `${emojiText('usuario')} **Membros:** ${formatarNumero(guild.memberCount)}`,
-    `${emojiText('canal')} **Canais:** ${formatarNumero(guild.channels.cache.size)}`,
-    `${emojiText('lista')} **Cargos:** ${formatarNumero(guild.roles.cache.size)}`,
-    `${emojiText('sorriso')} **Emojis:** ${formatarNumero(guild.emojis.cache.size)}`,
-    `${emojiText('trofeu')} **Boosts:** ${boosts == null ? 'indisponível' : formatarNumero(boosts)}`,
-  ].join('\n');
+  const criado = Math.floor(guild.createdTimestamp / 1000);
+  const linhas = [
+    celulaEsq(emojiText('usuario'), formatarNumero(guild.memberCount), 'Membros')
+      + cartao(emojiText('canal'), formatarNumero(guild.channels.cache.size), 'Canais'),
+    celulaEsq(emojiText('lista'), formatarNumero(guild.roles.cache.size), 'Cargos')
+      + cartao(emojiText('sorriso'), formatarNumero(guild.emojis.cache.size), 'Emojis'),
+    celulaEsq(emojiText('trofeu'), boosts == null ? '—' : formatarNumero(boosts), 'Impulsionamentos')
+      + cartao(emojiText('calendario'), `<t:${criado}:D>`, 'Criado em'),
+  ];
+  return `## ${emojiText('grafico')} Estatísticas\n${linhas.join('\n')}`;
 }
 
 function viewMembros(guild) {
   const linhas = [
-    `${emojiText('usuario')} **Total de membros:** ${formatarNumero(guild.memberCount)}`,
+    celulaEsq(emojiText('usuario'), formatarNumero(guild.memberCount), 'Membros')
+      + (guild.maxMembers ? cartao(emojiText('grafico'), formatarNumero(guild.maxMembers), 'Limite máximo') : ''),
+    '',
+    '-# Contagens detalhadas (online, bots) exigem uma varredura completa dos membros e não são exibidas aqui.',
   ];
-  if (guild.maxMembers) linhas.push(`${emojiText('grafico')} **Limite máximo:** ${formatarNumero(guild.maxMembers)}`);
-  linhas.push(`\n-# Contagens detalhadas (online, bots) exigem uma varredura completa dos membros e não são exibidas aqui.`);
-  return linhas;
+  return linhas.join('\n');
 }
 
 function viewCanais(guild) {
@@ -144,15 +156,19 @@ function viewCanais(guild) {
     const rotulo = TIPO_CANAL[c.type] ?? 'Outro';
     porTipo.set(rotulo, (porTipo.get(rotulo) ?? 0) + 1);
   }
-  const linhas = [`${emojiText('canal')} **Total:** ${formatarNumero(canais.length)} canais`];
-  for (const [rotulo, qtd] of [...porTipo.entries()].sort((a, b) => b[1] - a[1])) {
-    linhas.push(`• **${rotulo}:** ${formatarNumero(qtd)}`);
+  const tipos = [...porTipo.entries()].sort((a, b) => b[1] - a[1]);
+  const linhas = [`**Total:** ${formatarNumero(canais.length)} canais`];
+  for (let i = 0; i < tipos.length; i += 2) {
+    const esq = tipos[i];
+    const dir = tipos[i + 1];
+    let linha = celulaEsq(emojiText('canal'), formatarNumero(esq[1]), esq[0]);
+    if (dir) linha += cartao(emojiText('canal'), formatarNumero(dir[1]), dir[0]);
+    linhas.push(linha);
   }
   // Distribuição por categoria-pai.
   const categorias = canais.filter((c) => c.type === ChannelType.GuildCategory);
   if (categorias.length > 0) {
-    linhas.push('');
-    linhas.push(`${emojiText('lista')} **Por categoria:**`);
+    linhas.push('', '**Por categoria:**');
     for (const cat of categorias) {
       const filhos = canais.filter((c) => c.parentId === cat.id).length;
       linhas.push(`• **${cat.name}:** ${formatarNumero(filhos)}`);
@@ -160,7 +176,7 @@ function viewCanais(guild) {
     const semCategoria = canais.filter((c) => c.type !== ChannelType.GuildCategory && !c.parentId).length;
     if (semCategoria > 0) linhas.push(`• **Sem categoria:** ${formatarNumero(semCategoria)}`);
   }
-  return linhas;
+  return linhas.join('\n');
 }
 
 function cacheMembrosCompleto(guild) {
@@ -172,32 +188,31 @@ function viewCargos(guild) {
   const cargos = [...guild.roles.cache.values()]
     .filter((r) => r.id !== guild.id) // fora o @everyone
     .sort((a, b) => b.position - a.position);
-  const linhas = [`${emojiText('lista')} **Total:** ${formatarNumero(guild.roles.cache.size)} cargos`];
+  const linhas = [`**Total:** ${formatarNumero(guild.roles.cache.size)} cargos`];
   const completo = cacheMembrosCompleto(guild);
   const top = cargos.slice(0, 10);
   if (top.length === 0) {
     linhas.push('-# Nenhum cargo além do @everyone.');
-    return linhas;
+    return linhas.join('\n');
   }
-  linhas.push('');
-  linhas.push(`${emojiText('estrela')} **Principais cargos:**`);
+  linhas.push('', '**Principais cargos:**');
   for (const cargo of top) {
     const hex = corHex(cargo.color);
     const membros = completo && cargo.members ? ` — ${formatarNumero(cargo.members.size)} membros` : '';
     linhas.push(`• **${cargo.name}**${hex ? ` (\`${hex}\`)` : ''}${membros}`);
   }
   if (cargos.length > 10) linhas.push(`-# ...e mais ${formatarNumero(cargos.length - 10)} cargos.`);
-  if (!completo) linhas.push(`\n-# Contagem de membros por cargo omitida: o cache de membros está incompleto.`);
-  return linhas;
+  if (!completo) linhas.push('\n-# Contagem de membros por cargo omitida: o cache de membros está incompleto.');
+  return linhas.join('\n');
 }
 
 function viewSeguranca(guild) {
   return [
-    `${emojiText('escudo')} **Nível de verificação:** ${VERIFICACAO[guild.verificationLevel] ?? 'Indisponível'}`,
-    `${emojiText('aviso')} **Filtro de conteúdo explícito:** ${FILTRO_CONTEUDO[guild.explicitContentFilter] ?? 'Indisponível'}`,
+    `${emojiText('escudo')} **Verificação:** ${VERIFICACAO[guild.verificationLevel] ?? 'Indisponível'}`,
+    `${emojiText('aviso')} **Filtro de conteúdo:** ${FILTRO_CONTEUDO[guild.explicitContentFilter] ?? 'Indisponível'}`,
     `${emojiText('engrenagem')} **MFA (2FA):** ${MFA[guild.mfaLevel] ?? 'Indisponível'}`,
-    `${emojiText('aviso')} **Nível NSFW:** ${NSFW[guild.nsfwLevel] ?? 'Indisponível'}`,
-    `${emojiText('trofeu')} **Tier de boost:** ${TIER_BOOST[guild.premiumTier] ?? 'Indisponível'}`,
+    `${emojiText('aviso')} **NSFW:** ${NSFW[guild.nsfwLevel] ?? 'Indisponível'}`,
+    `${emojiText('trofeu')} **Impulsionamento:** ${TIER_BOOST[guild.premiumTier] ?? 'Indisponível'}`,
   ];
 }
 
@@ -206,28 +221,29 @@ function viewSeguranca(guild) {
 function containerServerinfoPainel({ guild, owner = null, view = 'geral', executorId }) {
   const container = new ContainerBuilder().setAccentColor(ROXO);
   const icone = guild.iconURL?.({ size: 128 }) ?? null;
+  const descricao = guild.description ?? null;
 
-  // Cabeçalho: ícone + nome e ID do servidor.
-  // Section SEMPRE precisa de accessory (miniatura ou botão): o toJSON
-  // do Section quebra sem accessory. Sem ícone, usa TextDisplay direto.
-  const cabecalho = [
-    new TextDisplayBuilder().setContent(`# ${guild.name}`),
-    new TextDisplayBuilder().setContent(
-      `${emojiText('quadro')} **Informações do servidor**\n${emojiText('id')} **ID:** \`${guild.id}\``,
-    ),
-  ];
+  // Cabeçalho: ícone + nome em destaque + indicador de ativo + descrição
+  // (só se existir). Sem ícone: TextDisplay direto, sem Section.
+  const linhaAtivo = `${emojiText('status_on')} Ativo${descricao ? `\n${descricao}` : ''}`;
   if (icone) {
     container.addSectionComponents(
       new SectionBuilder()
-        .addTextDisplayComponents(...cabecalho)
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(`# ${guild.name}`),
+          new TextDisplayBuilder().setContent(linhaAtivo),
+        )
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(icone)),
     );
   } else {
-    container.addTextDisplayComponents(...cabecalho);
+    container.addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`# ${guild.name}\n${linhaAtivo}`),
+    );
   }
   container.addSeparatorComponents(new SeparatorBuilder());
 
   if (view === 'geral') {
+    // Banner inteligente: só aparece se o servidor tiver banner.
     const banner = guild.bannerURL?.({ size: 1024 }) ?? null;
     if (banner) {
       container.addMediaGalleryComponents(
@@ -235,29 +251,64 @@ function containerServerinfoPainel({ guild, owner = null, view = 'geral', execut
           new MediaGalleryItemBuilder().setURL(banner),
         ),
       );
-      container.addSeparatorComponents(new SeparatorBuilder());
+    }
+    container.addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(cartoesEstatisticas(guild)),
+    );
+    container.addSeparatorComponents(new SeparatorBuilder());
+
+    // Proprietário com avatar (avatar de usuário sempre existe, então a
+    // Section é segura aqui). Sem dono/avatar: TextDisplay direto.
+    const avatarDono = owner?.user?.displayAvatarURL?.({ size: 128 }) ?? null;
+    if (avatarDono) {
+      container.addSectionComponents(
+        new SectionBuilder()
+          .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(
+              `${emojiText('usuario')} **Proprietário**\n${owner} · ${owner.user?.username ?? owner.id}`,
+            ),
+          )
+          .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarDono)),
+      );
     } else {
       container.addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('-# Este servidor não tem banner.'),
+        new TextDisplayBuilder().setContent(
+          owner
+            ? `${emojiText('usuario')} **Proprietário:** ${owner} · ${owner.user?.username ?? owner.id}`
+            : `${emojiText('usuario')} **Proprietário:** <@${guild.ownerId}>`,
+        ),
       );
-      container.addSeparatorComponents(new SeparatorBuilder());
     }
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(viewGeral(guild, owner).join('\n')));
-    container.addSeparatorComponents(new SeparatorBuilder());
-    container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`## ${emojiText('grafico')} Estatísticas\n${blocoEstatisticas(guild)}`),
+
+    // ID + verificação + tier, com botão Copiar ID.
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(`${emojiText('id')} **ID do servidor**\n\`${guild.id}\``),
+          new TextDisplayBuilder().setContent(
+            `${emojiText('escudo')} **Verificação:** ${VERIFICACAO[guild.verificationLevel] ?? 'Indisponível'}\n`
+            + `${emojiText('trofeu')} **Impulsionamento:** ${TIER_BOOST[guild.premiumTier] ?? 'Indisponível'}`,
+          ),
+        )
+        .setButtonAccessory(
+          new ButtonBuilder()
+            .setCustomId(`serverinfo:copiar:${guild.id}:${executorId}`)
+            .setLabel('Copiar ID')
+            .setStyle(ButtonStyle.Secondary)
+            .setEmoji(emojiOption('id')),
+        ),
     );
   } else if (view === 'membros') {
     container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`## ${emojiText('usuario')} Membros\n${viewMembros(guild).join('\n')}`),
+      new TextDisplayBuilder().setContent(`## ${emojiText('usuario')} Membros\n${viewMembros(guild)}`),
     );
   } else if (view === 'canais') {
     container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`## ${emojiText('canal')} Canais\n${viewCanais(guild).join('\n')}`),
+      new TextDisplayBuilder().setContent(`## ${emojiText('canal')} Canais\n${viewCanais(guild)}`),
     );
   } else if (view === 'cargos') {
     container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`## ${emojiText('lista')} Cargos\n${viewCargos(guild).join('\n')}`),
+      new TextDisplayBuilder().setContent(`## ${emojiText('lista')} Cargos\n${viewCargos(guild)}`),
     );
   } else {
     container.addTextDisplayComponents(
@@ -282,10 +333,11 @@ module.exports = {
   VIEWS_VALIDAS,
   corHex,
   formatarNumero,
+  cartao,
+  celulaEsq,
+  cartoesEstatisticas,
   containerServerinfoPainel,
   resolverDadosServerinfo,
-  viewGeral,
-  blocoEstatisticas,
   viewMembros,
   viewCanais,
   viewCargos,
