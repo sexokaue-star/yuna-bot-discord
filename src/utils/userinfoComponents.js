@@ -271,13 +271,22 @@ function avisoPerfil(perfil, profileOk) {
 // usuarioResolvido é o usuário como veio na interação (slash command
 // ou menu) — as flags dele vêm no payload; se buscar de novo pela API,
 // as flags voltam zeradas e se perdem, então elas são guardadas antes.
-async function montarEmbedUserinfo(client, guild, userId, executor, usuarioResolvido) {
+// membroResolvido é o membro como veio na interação — ele já traz a 
+// data de entrada no servidor, sem depender do cache ou de uma busca 
+// na API; sem ele, a data some quando essa busca falha. Sem membro 
+// (usuário fora do servidor ou comando na DM), o campo "Entrou no 
+// servidor em" nem aparece no embed.
+async function montarEmbedUserinfo(client, guild, userId, executor, usuarioResolvido, membroResolvido) {
   const user = usuarioResolvido ?? await client.users.fetch(userId).catch(() => null);
   if (!user) return null;
   const flagsResolvidas = usuarioResolvido?.flags?.toArray?.() ?? null;
   await user.fetch().catch(() => {});
-  const member = guild.members.cache.get(userId)
-    ?? await guild.members.fetch(userId).catch(() => null);
+  const member = membroResolvido    
+      ?? guild?.members.cache.get(userId)
+    ?? await guild?.members.fetch(userId).catch((err) => {
+      console.log(`[userinfo] ${user.username}: não consegui buscar o membro (${err?.message ?? err})`);
+      return null;
+      });
   const { lista: insignias, profileOk } = await montarInsignias(client, user, member, flagsResolvidas);
   const bannerUrl = user.bannerURL?.({ size: 512 }) ?? null;
   const perfil = registrarVisualizacao(user, member, executor, bannerUrl);
@@ -289,17 +298,21 @@ async function montarEmbedUserinfo(client, guild, userId, executor, usuarioResol
 function embedUserinfo(user, member, executor, views, insignias) {
   const embed = new EmbedBuilder()
     .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
-    .setThumbnail(user.displayAvatarURL({ size: 256 }))
+    .setThumbnail(user.displayAvatarURL({ size: 256 `
     .setDescription(
       `${emojiText('mencao')} **Menção:** <@${user.id}>\n`
       + `${emojiText('usuario')} **Tag**\n\`\`\`\n${user.username}\n\`\`\`\n`
-      + `${emojiText('id')} **ID**\n\`\`\`\n${user.id}\n\`\`\`\n`
-      + `${emojiText('brilho')} **Insígnias**\n${insigniasParaEmbed(insignias)}\n`
-      + `${emojiText('calendario')} **Conta criada em**\n${dataPorExtenso(user.createdTimestamp)} (${duracaoAte(user.createdTimestamp)})\n`
-      + `${emojiText('calendario_mais')} **Entrou no servidor em**\n${member ? `${dataPorExtenso(member.joinedTimestamp)} (${duracaoAte(member.joinedTimestamp)})` : '—'}`,
-    )
+          + `${emojiText('id')} **ID**\n\`\`\`\n${user.id}\n\`\`\`\`
+      + `${emojiText('brilho')} **Insígnias**\n${insigniasParaEmbed(insignias)}\n
+                + `${emojiText('calendario')} **Conta criada em**\n${dataPorExtenso(user.createdTimestamp)} (${duracaoAte(user.createdTimestamp)}`
+      // Sem membro (fora do servidor ou comando na DM), a linha nem aparece:
+          // não faz sentido mostrar "Entrou no servidor em —".
+  + (member?.joinedTimestamp
+              ? `\n${emojiText('calendario_mais')} **Entrou no servidor em**\n${dataPorExtenso(member.joinedTimestamp)} (${duracaoAte(member.joinedTimestamp)})` 
+              : ''),
+  `
     .setFooter({ text: `Comando executado por: ${executor.username} | Visualizações: ${views} | ${quando(Date.now())}`, iconURL: executor.displayAvatarURL() })
-    .setColor(0x8b5cf6);
+    .setColor(0x8b5cf`
   return embed;
 }
 
