@@ -3,7 +3,7 @@ const { EmbedBuilder, SlashCommandBuilder } = require('discord.js'); const { emo
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('enquete')
-    .setDescription('Cria uma enquete com reações')
+    .setDescription('📊 Crie uma enquete com reações')
     .addStringOption((o) => o.setName('pergunta').setDescription('A pergunta da enquete').setRequired(true))
     .addStringOption((o) => o.setName('opcao1').setDescription('Primeira opção').setRequired(true))
     .addStringOption((o) => o.setName('opcao2').setDescription('Segunda opção').setRequired(true)),
