@@ -31,13 +31,9 @@ const XP_MAX = 25;
 const JANELA_SEQUENCIA_MS = 48 * 60 * 60 * 1000; // 2 dias para manter a sequência
 const DIAS_PARA_BONUS = 3; // a cada 3 dias de sequência, +5% de bônus
 
-function cabecalho(user) {
-  return new SectionBuilder()
-    .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`**${user.username}**`),
-      new TextDisplayBuilder().setContent('## 📅 Daily'),
-    )
-    .setThumbnailAccessory(new ThumbnailBuilder().setURL(user.displayAvatarURL({ size: 128 })));
+// Cabeçalho pequeno: emoji da Yuna + "Daily", sem foto do usuário.
+function cabecalhoDaily() {
+  return new TextDisplayBuilder().setContent(`-# ${emojiText('calendario')} **Daily**`);
 }
 
 module.exports = {
@@ -51,8 +47,8 @@ module.exports = {
 
     if (falta > 0) {
       const container = new ContainerBuilder()
-        .addSectionComponents(cabecalho(user))
         .addTextDisplayComponents(
+          cabecalhoDaily(),
           new TextDisplayBuilder().setContent(`Você já coletou sua recompensa diária! Volta em **${tempoRestante(falta)}**.`),
         );
       return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2, ephemeral: true });
@@ -73,7 +69,7 @@ module.exports = {
     const faltamBonus = bonus ? 0 : DIAS_PARA_BONUS - (sequencia % DIAS_PARA_BONUS);
 
     const container = new ContainerBuilder()
-      .addSectionComponents(cabecalho(user))
+      .addTextDisplayComponents(cabecalhoDaily())
       .addSeparatorComponents(new SeparatorBuilder().setDivider(false))
       .addSectionComponents(
         new SectionBuilder()
@@ -81,8 +77,8 @@ module.exports = {
             new TextDisplayBuilder().setContent('Você coletou sua **recompensa diária** com sucesso!'),
             new TextDisplayBuilder().setContent(
               `${emojiText('trofeu')} **Recompensas:**\n`
-              + `• ➕ **+${formatar(valor)}** ${emojiText('moeda')}${bonus ? ' *(inclui +5% de bônus de sequência!)*' : ''}\n`
-              + `• ⭐ **+${xpGanho}XP**`,
+              + `• ${emojiText('mais')} **+${formatar(valor)}** ${emojiText('moeda')}${bonus ? ' *(inclui +5% de bônus de sequência!)*' : ''}\n`
+              + `• ${emojiText('estrela')} **+${xpGanho}XP**`,
             ),
             new TextDisplayBuilder().setContent(
               `Você pode ver seu **saldo** utilizando o comando /saldo.\n`
@@ -94,8 +90,8 @@ module.exports = {
       .addSeparatorComponents(new SeparatorBuilder().setDivider(false))
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
-          `• 📅 **${sequencia === 1 ? 'Sequência iniciada!' : `Sequência de ${sequencia} dias!`}** Volte no prazo para não perdê-la.\n`
-          + `○ 🎯 ${bonus ? '**Bônus de +5% aplicado!**' : `Faltam **${faltamBonus} ${faltamBonus === 1 ? 'dia' : 'dias'}** para o bônus de +5%`} | ⏱️ Resgate até em 2 dias para manter`
+          `• ${emojiText('calendario')} **${sequencia === 1 ? 'Sequência iniciada!' : `Sequência de ${sequencia} dias!`}** Volte no prazo para não perdê-la.\n`
+          + `○ ${emojiText('alvo')} ${bonus ? '**Bônus de +5% aplicado!**' : `Faltam **${faltamBonus} ${faltamBonus === 1 ? 'dia' : 'dias'}** para o bônus de +5%`} | ${emojiText('relogio')} Resgate até em 2 dias para manter`
           + (subiu ? `\n\n🎉 Você subiu para o **nível ${perfil.nivel}**!` : ''),
         ),
         new TextDisplayBuilder().setContent('-# Guarde seus coins comigo: use /depositar'),
@@ -106,7 +102,7 @@ module.exports = {
             .setCustomId(`btn_daily_lembrete:${user.id}`)
             .setLabel('Definir lembrete')
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji('⏰'),
+            .setEmoji(emojiText('alarme')),
         ),
       );
 
