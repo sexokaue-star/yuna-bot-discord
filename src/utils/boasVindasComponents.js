@@ -240,6 +240,7 @@ async function enviarBoasVindas(canal, member) {
   let msg;
   if (formato === 'embed') {
     const embed = new EmbedBuilder()
+      .setAuthor({ name: member.user.username, iconURL: member.user.displayAvatarURL()})
       .setDescription(texto)
       .setThumbnail(member.user.displayAvatarURL())
       .setColor(0x2b2d31)
