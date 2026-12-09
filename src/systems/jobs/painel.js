@@ -40,8 +40,8 @@ function containerTrabalhos(client, guildId, user) {
   const linhas = profissoes.map((p) => {
     const ehAtual = p.id === atual;
     const estado = p.desbloqueada
-      ? '🔓 Desbloqueada'
-      : `🔒 Bloqueada — faltam ${p.faltam} ${p.faltam === 1 ? 'nível' : 'níveis'}`;
+      ? `${emojiText('cadeado_aberto')} Desbloqueada`
+      : `${emojiText('cadeado')} Bloqueada — faltam ${p.faltam} ${p.faltam === 1 ? 'nível' : 'níveis'}`;
     const marca = ehAtual ? ` ${emojiText('estrela')} **(sua profissão)**` : '';
     return `${iconeProfissao(p)} **${p.nome}**${marca}\n-# ${p.descricao}\n-# Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} moedas • ${estado}`;
   });
@@ -63,7 +63,7 @@ function menuTrabalhos(guildId, userId) {
     .addOptions(
       profissoes.map((p) =>
         new StringSelectMenuOptionBuilder()
-          .setLabel(`${p.desbloqueada ? '' : '🔒 '}${p.nome}${p.id === atual ? ' — Atual' : ''}`)
+          .setLabel(`${p.nome}${p.id === atual ? ' — Atual' : ''}`)
           .setValue(p.id)
           .setDescription(
             p.desbloqueada
