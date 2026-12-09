@@ -12,6 +12,7 @@ module.exports = {
     const necessario = xpParaProximoNivel(p.nivel);
     const barra = '▰'.repeat(Math.round((p.xp / necessario) * 10)) + '▱'.repeat(10 - Math.round((p.xp / necessario) * 10));
     const embed = new EmbedBuilder()
+      .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
       .setTitle(`${emojiText('trofeu')} Rank de ${user.tag}`)
       .setThumbnail(user.displayAvatarURL())
       .addFields(
