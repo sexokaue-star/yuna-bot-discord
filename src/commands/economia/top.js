@@ -3,7 +3,7 @@ const { formatar, rankingMoedas } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('top').setDescription('Top 10 membros mais ricos'),
+  data: new SlashCommandBuilder().setName('top').setDescription('💰 Top 10 membros mais ricos'),
   async execute(interaction) {
     const top = rankingMoedas(10);
     if (top.length === 0) return interaction.reply(`Ninguém tem moedas ainda. Use \`/daily\` pra começar! ${emojiText('moeda')}`);
