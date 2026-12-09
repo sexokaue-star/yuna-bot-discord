@@ -35,7 +35,7 @@ function addMoedas(userId, valor) {
 // Banco: moedas guardadas (não entram nas apostas nem nas transferências)
 function addBanco(userId, valor) {
   const c = getCarteira(userId);
-  c.banco = (c.banco || 0) + valor;
+  c.banco += valor;
   saveCarteira(userId, c);
   return c.banco;
 }
