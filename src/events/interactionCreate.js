@@ -51,7 +51,7 @@ module.exports = {
           await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
           return;
         }
-// ---- /daily: botão "Definir lembrete" (avisa por DM quando liberar) ----
+// ---- /daily: botão "Definir lembrete" (avisa no canal quando liberar) ----
         if (acao === 'btn_daily_lembrete') {
           const userId = resto[0];
           if (interaction.user.id !== userId) {
@@ -61,13 +61,13 @@ module.exports = {
           const { DAILY_COOLDOWN_MS, getDailyInfo } = require('../database/economy');
           const { temLembrete, setLembrete } = require('../utils/lembretes');
           if (temLembrete(userId)) {
-            await interaction.reply({ content: '⏰ Você já tem um lembrete definido! Te aviso por DM quando o daily estiver disponível.', ephemeral: true });
+            await interaction.reply({ content: '⏰ Você já tem um lembrete definido! Te aviso aqui neste canal quando o daily estiver disponível.', ephemeral: true });
             return;
           }
           const info = getDailyInfo(userId);
           const remindAt = (info.ultimo || Date.now()) + DAILY_COOLDOWN_MS;
-          setLembrete(userId, remindAt);
-          await interaction.reply({ content: '⏰ Lembrete definido! Te aviso por DM quando seu daily estiver disponível.', ephemeral: true });
+          setLembrete(userId, remindAt, interaction.channelId);
+          await interaction.reply({ content: '⏰ Lembrete definido! Te aviso aqui neste canal quando seu daily estiver disponível.', ephemeral: true });
           return;
         }
         
