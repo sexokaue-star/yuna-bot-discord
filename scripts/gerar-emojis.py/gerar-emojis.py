@@ -276,6 +276,7 @@ def moeda():
     return frames
 
 
+
 def banco():
     # Prédio de banco roxo (frontão + colunas + base), com leve balanço
     frames = []
@@ -293,8 +294,6 @@ def banco():
         d.rectangle([C - 54, y0 + 88, C + 54, y0 + 96], fill=ROXO + (255,))
         frames.append(img)
     return frames
-
-
 
 def trofeu():
     frames = []
@@ -834,6 +833,39 @@ def aviso():
     return frames
 
 
+def avatar():
+    # Silhueta de pessoa (cabeça + ombros) num círculo roxo, pulsando
+    frames = []
+    for i in range(10):
+        t = i / 10
+        s = 1 + 0.06 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        r = int(52 * s)
+        d.ellipse([C - r, C - r, C + r, C + r], fill=ROXO + (255,))
+        d.ellipse([C - 17, C - 30, C + 17, C + 4], fill=(255, 255, 255, 255))
+        d.pieslice([C - 34, C + 2, C + 34, C + 70], start=180, end=360, fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
+
+
+def engrenagem():
+    # Engrenagem roxa girando (8 dentes, gira 1 dente por ciclo)
+    frames = []
+    for i in range(12):
+        t = i / 12
+        rot = t * math.pi * 2 / 8
+        img, d = new_frame()
+        pts = []
+        for k in range(16):
+            ang = rot + k * math.pi / 8
+            r = 52 if k % 2 == 0 else 38
+            pts.append((C + r * math.cos(ang), C + r * math.sin(ang)))
+        d.polygon(pts, fill=ROXO + (255,))
+        d.ellipse([C - 18, C - 18, C + 18, C + 18], fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
+
+
 save('yuna_status_on', status_on())
 save('yuna_status_off', status_off())
 save('yuna_canal', canal())
@@ -882,43 +914,364 @@ save('yuna_usuario', usuario())
 save('yuna_id', cartao_id())
 save('yuna_calendario_mais', calendario_mais())
 save('yuna_aviso', aviso())
-print('feito!')
-
-
-def avatar():
-    # Silhueta de pessoa (cabeça + ombros) num círculo roxo, pulsando
-    frames = []
-    for i in range(10):
-        t = i / 10
-        s = 1 + 0.06 * math.sin(t * math.pi * 2)
-        img, d = new_frame()
-        r = int(52 * s)
-        d.ellipse([C - r, C - r, C + r, C + r], fill=ROXO + (255,))
-        d.ellipse([C - 17, C - 30, C + 17, C + 4], fill=(255, 255, 255, 255))
-        d.pieslice([C - 34, C + 2, C + 34, C + 70], start=180, end=360, fill=(255, 255, 255, 255))
-        frames.append(img)
-    return frames
-
 save('yuna_avatar', avatar())
+save('yuna_engrenagem', engrenagem())
+save('yuna_banco', banco())
 
 
-def engrenagem():
-    # Engrenagem roxa girando (8 dentes, gira 1 dente por ciclo)
+def espada():
+    # Espada diagonal, guarda dourada — balanço leve
     frames = []
     for i in range(12):
         t = i / 12
-        rot = t * math.pi * 2 / 8
+        ang = -45 + 4 * math.sin(t * math.pi * 2)
+        base = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(base)
+        bd.polygon([(C - 7, 18), (C + 7, 18), (C + 4, 78), (C - 4, 78)], fill=(226, 232, 240, 255))
+        bd.polygon([(C - 7, 18), (C + 7, 18), (C, 6)], fill=(241, 245, 249, 255))
+        bd.line([(C, 18), (C, 78)], fill=(148, 163, 184, 255), width=2)
+        bd.rounded_rectangle([C - 20, 78, C + 20, 88], radius=4, fill=(245, 158, 11, 255))
+        bd.rounded_rectangle([C - 5, 88, C + 5, 106], radius=4, fill=(43, 45, 49, 255))
+        bd.ellipse([C - 7, 104, C + 7, 118], fill=(245, 158, 11, 255))
+        base = base.rotate(ang, resample=Image.BICUBIC, center=(C, C))
         img, d = new_frame()
-        pts = []
-        for k in range(16):
-            ang = rot + k * math.pi / 8
-            r = 52 if k % 2 == 0 else 38
-            pts.append((C + r * math.cos(ang), C + r * math.sin(ang)))
-        d.polygon(pts, fill=ROXO + (255,))
-        d.ellipse([C - 18, C - 18, C + 18, C + 18], fill=(255, 255, 255, 255))
+        img.paste(base, (0, 0), base)
         frames.append(img)
     return frames
 
 
-save('yuna_engrenagem', engrenagem())
-save('yuna_banco', banco())
+def coroa():
+    # Coroa dourada com joias
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.polygon([(30, 100 + y0), (30, 62 + y0), (44, 78 + y0), (64, 40 + y0), (84, 78 + y0), (98, 62 + y0), (98, 100 + y0)], fill=(245, 158, 11, 255))
+        d.rectangle([30, 96 + y0, 98, 106 + y0], fill=(180, 120, 10, 255))
+        for (x, y) in [(30, 58), (64, 36), (98, 58)]:
+            d.ellipse([x - 6, y + y0 - 6, x + 6, y + y0 + 6], fill=(245, 158, 11, 255), outline=(255, 255, 255, 255), width=2)
+        for x in (46, 64, 82):
+            d.ellipse([x - 4, 84 + y0, x + 4, 92 + y0], fill=(239, 68, 68, 255))
+        frames.append(img)
+    return frames
+
+
+def fogo():
+    # Chama laranja/amarela, tremeluzindo
+    frames = []
+    for i in range(12):
+        t = i / 12
+        h = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.polygon([(64, 10 + h), (88, 48), (92, 82), (78, 110), (50, 110), (36, 82), (40, 48)], fill=(249, 115, 22, 255))
+        d.polygon([(64, 36 + h), (80, 62), (82, 88), (70, 108), (58, 108), (46, 88), (48, 62)], fill=(250, 204, 21, 255))
+        d.ellipse([54, 80, 74, 108], fill=(254, 240, 138, 255))
+        frames.append(img)
+    return frames
+
+
+def cerebro():
+    # Cérebro rosa com sulcos
+    frames = []
+    for i in range(12):
+        t = i / 12
+        s = 1 + 0.06 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        r = int(42 * s)
+        d.ellipse([C - r, C - r - 4, C + r, C + r - 4], fill=(244, 114, 182, 255), outline=(190, 60, 130, 255), width=3)
+        d.arc([C - 30, C - 28, C - 2, C, ], start=0, end=180, fill=(190, 60, 130, 255), width=4)
+        d.arc([C + 4, C - 24, C + 30, C + 4], start=180, end=360, fill=(190, 60, 130, 255), width=4)
+        d.arc([C - 28, C + 4, C, C + 28], start=90, end=270, fill=(190, 60, 130, 255), width=4)
+        d.arc([C + 4, C + 8, C + 30, C + 30], start=270, end=90, fill=(190, 60, 130, 255), width=4)
+        d.line([C, C - 40, C, C + 36], fill=(190, 60, 130, 255), width=4)
+        frames.append(img)
+    return frames
+
+
+def medalha_generica():
+    # Medalha genérica: fita roxa + círculo dourado com estrela
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(4 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.polygon([(44, 8), (58, 8), (64, 40), (50, 40)], fill=(139, 92, 246, 255))
+        d.polygon([(84, 8), (70, 8), (64, 40), (78, 40)], fill=(124, 58, 237, 255))
+        d.ellipse([C - 38, 34 + y0, C + 38, 110 + y0], fill=(245, 158, 11, 255), outline=(255, 255, 255, 255), width=4)
+        d.polygon(star_points(C, 72 + y0, 16, 7), fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
+
+
+def cadeado():
+    # Cadeado fechado roxo
+    frames = []
+    for i in range(12):
+        t = i / 12
+        s = 1 + 0.06 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        d.arc([40, 18, 88, 66], start=180, end=360, fill=(180, 190, 200, 255), width=10)
+        d.rounded_rectangle([30, 58, 98, 108], radius=12, fill=ROXO + (255,))
+        d.ellipse([C - 8, 72, C + 8, 88], fill=(255, 255, 255, 255))
+        d.rounded_rectangle([C - 3, 84, C + 3, 98], radius=2, fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
+
+
+def cadeado_aberto():
+    # Cadeado aberto roxo (arco solto)
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.arc([40, 10 + y0, 88, 58 + y0], start=180, end=330, fill=(180, 190, 200, 255), width=10)
+        d.rounded_rectangle([30, 58, 98, 108], radius=12, fill=ROXO + (255,))
+        d.ellipse([C - 8, 72, C + 8, 88], fill=(255, 255, 255, 255))
+        d.rounded_rectangle([C - 3, 84, C + 3, 98], radius=2, fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
+
+
+def seta_esq():
+    # Seta para a esquerda roxa, deslizando
+    frames = []
+    for i in range(8):
+        t = i / 8
+        x0 = int(6 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.line([(88 + x0, 26), (50 + x0, 64), (88 + x0, 102)], fill=ROXO + (255,), width=16, joint='curve')
+        frames.append(img)
+    return frames
+
+
+def seta_dir():
+    # Seta para a direita roxa, deslizando
+    frames = []
+    for i in range(8):
+        t = i / 8
+        x0 = int(6 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.line([(40 + x0, 26), (78 + x0, 64), (40 + x0, 102)], fill=ROXO + (255,), width=16, joint='curve')
+        frames.append(img)
+    return frames
+
+
+def atualizar():
+    # Setas circulares girando (atualizar)
+    frames = []
+    for i in range(12):
+        t = i / 12
+        base = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(base)
+        bd.arc([22, 22, 106, 106], start=20, end=160, fill=ROXO + (255,), width=12)
+        bd.arc([22, 22, 106, 106], start=200, end=340, fill=ROXO + (255,), width=12)
+        bd.polygon([(96, 26), (112, 44), (88, 52)], fill=ROXO + (255,))
+        bd.polygon([(32, 102), (16, 84), (40, 76)], fill=ROXO + (255,))
+        base = base.rotate(-t * 360, resample=Image.BICUBIC, center=(C, C))
+        img, d = new_frame()
+        img.paste(base, (0, 0), base)
+        frames.append(img)
+    return frames
+
+
+def cozinheiro():
+    # Chapéu de chef branco
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.ellipse([28, 24 + y0, 60, 58 + y0], fill=(255, 255, 255, 255), outline=(200, 200, 200, 255), width=2)
+        d.ellipse([48, 14 + y0, 80, 50 + y0], fill=(255, 255, 255, 255), outline=(200, 200, 200, 255), width=2)
+        d.ellipse([68, 24 + y0, 100, 58 + y0], fill=(255, 255, 255, 255), outline=(200, 200, 200, 255), width=2)
+        d.rounded_rectangle([32, 52 + y0, 96, 100 + y0], radius=10, fill=(255, 255, 255, 255), outline=(200, 200, 200, 255), width=2)
+        d.line([32, 68 + y0, 96, 68 + y0], fill=(220, 220, 220, 255), width=3)
+        frames.append(img)
+    return frames
+
+
+def mundo():
+    # Globo terrestre (categorias gerais)
+    frames = []
+    for i in range(12):
+        t = i / 12
+        img, d = new_frame()
+        d.ellipse([18, 18, 110, 110], fill=(59, 130, 246, 255), outline=(255, 255, 255, 255), width=3)
+        d.ellipse([34, 34, 62, 58], fill=(34, 197, 94, 255))
+        d.ellipse([66, 60, 96, 92], fill=(34, 197, 94, 255))
+        d.ellipse([40, 74, 58, 94], fill=(34, 197, 94, 255))
+        d.arc([18, 18, 110, 110], start=300, end=60, fill=(255, 255, 255, 255), width=3)
+        frames.append(img)
+    return frames
+
+
+def matematica():
+    # Círculo roxo com "123"
+    frames = []
+    for i in range(10):
+        t = i / 10
+        s = 1 + 0.1 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        r = int(46 * s)
+        d.ellipse([C - r, C - r, C + r, C + r], fill=ROXO + (255,), outline=(255, 255, 255, 255), width=4)
+        f = load_font(34)
+        d.text((C, C), '123', font=f, fill=(255, 255, 255, 255), anchor='mm')
+        frames.append(img)
+    return frames
+
+
+def historia():
+    # Pergaminho enrolado
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.rounded_rectangle([16, 44 + y0, 112, 84 + y0], radius=10, fill=(253, 230, 180, 255), outline=(200, 170, 120, 255), width=2)
+        d.ellipse([10, 40 + y0, 34, 88 + y0], fill=(230, 200, 140, 255), outline=(180, 150, 100, 255), width=2)
+        d.ellipse([94, 40 + y0, 118, 88 + y0], fill=(230, 200, 140, 255), outline=(180, 150, 100, 255), width=2)
+        for yy in (54, 64, 74):
+            d.line([40, yy + y0, 88, yy + y0], fill=(180, 150, 100, 255), width=3)
+        frames.append(img)
+    return frames
+
+
+def geografia():
+    # Mapa dobrado com pino
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.rounded_rectangle([18, 22 + y0, 110, 106 + y0], radius=10, fill=(253, 240, 210, 255), outline=(200, 170, 120, 255), width=2)
+        d.line([50, 22 + y0, 50, 106 + y0], fill=(220, 190, 140, 255), width=3)
+        d.line([82, 22 + y0, 82, 106 + y0], fill=(220, 190, 140, 255), width=3)
+        d.ellipse([30, 36 + y0, 46, 52 + y0], fill=(34, 197, 94, 255))
+        d.ellipse([88, 66 + y0, 102, 84 + y0], fill=(34, 197, 94, 255))
+        d.line([(26, 88 + y0), (48, 74 + y0), (66, 86 + y0), (90, 68 + y0)], fill=(59, 130, 246, 255), width=4)
+        d.ellipse([60, 30 + y0, 72, 42 + y0], fill=(239, 68, 68, 255))
+        d.polygon([(60, 42 + y0), (72, 42 + y0), (66, 52 + y0)], fill=(239, 68, 68, 255))
+        frames.append(img)
+    return frames
+
+
+def ciencias():
+    # Frasco de laboratório com líquido verde
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.rectangle([56, 18 + y0, 72, 52 + y0], fill=(226, 232, 240, 255), outline=(100, 116, 139, 255), width=3)
+        d.polygon([(56, 52 + y0), (72, 52 + y0), (98, 106 + y0), (30, 106 + y0)], fill=(226, 232, 240, 255), outline=(100, 116, 139, 255))
+        d.polygon([(48, 76 + y0), (80, 76 + y0), (92, 100 + y0), (36, 100 + y0)], fill=(34, 197, 94, 255))
+        d.ellipse([58, 60 + y0, 66, 68 + y0], fill=(255, 255, 255, 200))
+        d.ellipse([68, 68 + y0, 74, 74 + y0], fill=(255, 255, 255, 200))
+        frames.append(img)
+    return frames
+
+
+def tecnologia():
+    # Notebook roxo
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.rounded_rectangle([26, 26 + y0, 102, 82 + y0], radius=8, fill=(43, 45, 49, 255))
+        d.rounded_rectangle([32, 32 + y0, 96, 76 + y0], radius=6, fill=ROXO + (255,))
+        d.line([40, 46 + y0, 88, 46 + y0], fill=(255, 255, 255, 255), width=4)
+        d.line([40, 58 + y0, 74, 58 + y0], fill=(255, 255, 255, 160), width=4)
+        d.polygon([(14, 88 + y0), (114, 88 + y0), (122, 102 + y0), (6, 102 + y0)], fill=(100, 116, 139, 255))
+        frames.append(img)
+    return frames
+
+
+def cultura():
+    # Claquete de cinema
+    frames = []
+    for i in range(12):
+        t = i / 12
+        ang = 3 * math.sin(t * math.pi * 2)
+        base = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(base)
+        bd.rounded_rectangle([20, 44, 108, 100], radius=8, fill=(71, 85, 105, 255), outline=(255, 255, 255, 255), width=2)
+        bd.polygon([(20, 44), (108, 44), (108, 60), (20, 60)], fill=(255, 255, 255, 255))
+        for x in range(20, 108, 18):
+            bd.polygon([(x, 44), (x + 9, 44), (x + 18, 60), (x + 9, 60)], fill=ROXO + (255,))
+        bd.ellipse([58, 68, 70, 80], fill=(255, 255, 255, 255))
+        base = base.rotate(ang, resample=Image.BICUBIC, center=(C, C))
+        img, d = new_frame()
+        img.paste(base, (0, 0), base)
+        frames.append(img)
+    return frames
+
+
+def portugues():
+    # Livro aberto
+    frames = []
+    for i in range(12):
+        t = i / 12
+        y0 = int(3 * math.sin(t * math.pi * 2))
+        img, d = new_frame()
+        d.polygon([(18, 44 + y0), (64, 34 + y0), (64, 98 + y0), (18, 108 + y0)], fill=(124, 58, 237, 255))
+        d.polygon([(110, 44 + y0), (64, 34 + y0), (64, 98 + y0), (110, 108 + y0)], fill=(139, 92, 246, 255))
+        d.polygon([(24, 48 + y0), (60, 40 + y0), (60, 94 + y0), (24, 102 + y0)], fill=(255, 255, 255, 255))
+        d.polygon([(104, 48 + y0), (68, 40 + y0), (68, 94 + y0), (104, 102 + y0)], fill=(245, 245, 245, 255))
+        for yy in (56, 66, 76):
+            d.line([(30, yy + y0), (54, yy - 4 + y0)], fill=(180, 180, 180, 255), width=2)
+            d.line([(74, yy - 4 + y0), (98, yy + y0)], fill=(180, 180, 180, 255), width=2)
+        frames.append(img)
+    return frames
+
+
+def ponto(cor):
+    # Bolinha colorida (dificuldade)
+    frames = []
+    for i in range(8):
+        t = i / 8
+        s = 1 + 0.12 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        r = int(40 * s)
+        d.ellipse([C - r, C - r, C + r, C + r], fill=cor + (255,), outline=(255, 255, 255, 255), width=4)
+        frames.append(img)
+    return frames
+
+
+def ponto_verde():
+    return ponto((34, 197, 94))
+
+
+def ponto_amarelo():
+    return ponto((250, 204, 21))
+
+
+def ponto_vermelho():
+    return ponto((239, 68, 68))
+
+
+save('yuna_espada', espada())
+save('yuna_coroa', coroa())
+save('yuna_fogo', fogo())
+save('yuna_cerebro', cerebro())
+save('yuna_medalha', medalha_generica())
+save('yuna_cadeado', cadeado())
+save('yuna_cadeado_aberto', cadeado_aberto())
+save('yuna_seta_esq', seta_esq())
+save('yuna_seta_dir', seta_dir())
+save('yuna_atualizar', atualizar())
+save('yuna_cozinheiro', cozinheiro())
+save('yuna_mundo', mundo())
+save('yuna_matematica', matematica())
+save('yuna_historia', historia())
+save('yuna_geografia', geografia())
+save('yuna_ciencias', ciencias())
+save('yuna_tecnologia', tecnologia())
+save('yuna_cultura', cultura())
+save('yuna_portugues', portugues())
+save('yuna_ponto_verde', ponto_verde())
+save('yuna_ponto_amarelo', ponto_amarelo())
+save('yuna_ponto_vermelho', ponto_vermelho())
+print('feito!')
