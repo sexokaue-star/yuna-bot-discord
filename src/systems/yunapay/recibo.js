@@ -1,7 +1,8 @@
-// Recibo da transferência em PNG (Yuna Pay): comprovante premium com
-// logo, ID único, remetente e destinatário (nome + avatar), valor,
-// data/hora, status e servidor. Preto/cinza/roxo, mesmo padrão visual
-// do /leaderboard e do /top (canvasBase + fonte Yuna).
+// Recibo e cartão de confirmação do Yuna Pay em PNG (premium, preto/
+// cinza/roxo, mesmo padrão visual do /leaderboard e do /top —
+// canvasBase + fonte Yuna). O recibo é o comprovante pós-pagamento
+// (pílula verde "CONCLUÍDA"); o cartão de confirmação é o painel
+// pré-pagamento (pílula âmbar "AGUARDANDO CONFIRMAÇÃO", saldos).
 // Se um avatar não carregar, usa a inicial; se a arte da Yuna falhar,
 // o cabeçalho segue sem ela.
 const { createCanvas } = require('@napi-rs/canvas');
@@ -16,8 +17,10 @@ const {
   desenharAvatar,
 } = require('../../utils/canvasBase');
 
-const { ROXO, VIOLETA, FUNDO, CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
+const { ROXO, VIOLETA, FUNDO, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO } = CORES;
 const VERDE = '#22c55e';
+const AMBAR = '#f59e0b';
+const AMBAR_ESCURO = '#451a03';
 
 const W = 1000;
 const H = 680;
@@ -34,14 +37,8 @@ function formatarDataHora(ts) {
   }).format(new Date(ts));
 }
 
-// dados: { guildNome, avatarYunaURL,
-//   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
-//   valor, taxa, descricao, data, id }
-async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, valor, taxa = 0, descricao = '', data, id }) {
-  const canvas = createCanvas(W, H);
-  const ctx = canvas.getContext('2d');
-
-  // Fundo quase preto + brilhos roxos discretos.
+// Fundo quase preto + brilhos roxos discretos + borda roxa fina.
+function pintarFundo(ctx) {
   ctx.fillStyle = FUNDO;
   ctx.fillRect(0, 0, W, H);
   let brilho = ctx.createRadialGradient(920, 40, 0, 920, 40, 520);
@@ -54,17 +51,16 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
   brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
   ctx.fillStyle = brilho;
   ctx.fillRect(0, 0, W, H);
-
-  // Borda roxa fina.
   ctx.strokeStyle = 'rgba(139, 92, 246, 0.45)';
   ctx.lineWidth = 3;
   rr(ctx, 10, 10, W - 20, H - 20, 36);
   ctx.stroke();
+}
 
-  // Cabeçalho: arte da Yuna + "YUNA PAY"; pílula CONCLUÍDA à direita.
-  const yunaImg = avatarYunaURL
-    ? await carregarImagemComTimeout(avatarYunaURL)
-    : await carregarImagem(YUNA_ARTE);
+// Cabeçalho: arte da Yuna + "YUNA PAY" + subtítulo + pílula de
+// estado à direita (cor e texto variam: verde/concluída, âmbar/
+// aguardando).
+function desenharCabecalho(ctx, { yunaImg, subtitulo, pillTexto, pillCor, pillTextoCor }) {
   let tituloX = 56;
   if (yunaImg) {
     desenharAvatar(ctx, yunaImg, 74, 64, 30, 'Y');
@@ -77,24 +73,20 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
   ctx.fillText('YUNA PAY', tituloX, 60);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 24px Yuna';
-  ctx.fillText('Comprovante de transferência', tituloX, 98);
-  const rotulo = '✓ CONCLUÍDA';
+  ctx.fillText(subtitulo, tituloX, 98);
   ctx.font = '700 26px Yuna';
-  const larguraPill = ctx.measureText(rotulo).width + 44;
-  ctx.fillStyle = VERDE;
+  const larguraPill = ctx.measureText(pillTexto).width + 44;
+  ctx.fillStyle = pillCor;
   rr(ctx, W - 56 - larguraPill, 36, larguraPill, 54, 27);
   ctx.fill();
-  ctx.fillStyle = '#06281a';
+  ctx.fillStyle = pillTextoCor;
   ctx.textAlign = 'center';
-  ctx.fillText(rotulo, W - 56 - larguraPill / 2, 73);
+  ctx.fillText(pillTexto, W - 56 - larguraPill / 2, 73);
+}
 
-  // Avatares em paralelo (falha vira inicial).
-  const [imgRem, imgDest] = await Promise.all([
-    carregarImagemComTimeout(remetente.avatarURL),
-    carregarImagemComTimeout(destinatario.avatarURL),
-  ]);
-
-  // De: remetente.
+// Bloco De → Para (esquerda): avatar + nome do remetente, seta,
+// avatar + nome do destinatário. Começa em y = HEADER_H.
+function desenharDePara(ctx, imgRem, nomeRem, imgDest, nomeDest) {
   let y = HEADER_H;
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 20px Yuna';
@@ -105,11 +97,11 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
   ctx.beginPath();
   ctx.arc(96, y + 64, 34, 0, Math.PI * 2);
   ctx.stroke();
-  desenharAvatar(ctx, imgRem, 96, y + 64, 30, remetente.nome);
-  const nomeRemTamanho = ajustarFonte(ctx, remetente.nome, 620, 32);
+  desenharAvatar(ctx, imgRem, 96, y + 64, 30, nomeRem);
+  const nomeRemTamanho = ajustarFonte(ctx, nomeRem, 480, 32);
   ctx.fillStyle = BRANCO;
   ctx.font = `700 ${nomeRemTamanho}px Yuna`;
-  ctx.fillText(remetente.nome, 148, y + 75);
+  ctx.fillText(nomeRem, 148, y + 75);
 
   // Seta entre os dois.
   y += 118;
@@ -129,21 +121,49 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
   ctx.beginPath();
   ctx.arc(96, y + 64, 34, 0, Math.PI * 2);
   ctx.stroke();
-  desenharAvatar(ctx, imgDest, 96, y + 64, 30, destinatario.nome);
-  const nomeDestTamanho = ajustarFonte(ctx, destinatario.nome, 620, 32);
+  desenharAvatar(ctx, imgDest, 96, y + 64, 30, nomeDest);
+  const nomeDestTamanho = ajustarFonte(ctx, nomeDest, 480, 32);
   ctx.fillStyle = BRANCO;
   ctx.font = `700 ${nomeDestTamanho}px Yuna`;
-  ctx.fillText(destinatario.nome, 148, y + 75);
+  ctx.fillText(nomeDest, 148, y + 75);
+}
 
-  // Valor em destaque (direita, alinhado com as duas linhas).
-  const valorTexto = `${formatar(valor)} 🪙`;
+// Moedinha dourada da Yuna (desenhada — o glifo 🪙 não existe na
+// fonte do canvas e renderizava como quadrado vazio).
+function desenharMoeda(ctx, cx, cy, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = OURO;
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, r * 0.12);
+  ctx.strokeStyle = '#b45309';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(180, 83, 9, 0.7)';
+  ctx.lineWidth = Math.max(1.5, r * 0.08);
+  ctx.stroke();
+  ctx.fillStyle = '#92400e';
+  ctx.font = `700 ${Math.round(r * 0.95)}px Yuna`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Y', cx, cy + r * 0.04);
+  ctx.restore();
+}
+
+// Valor em destaque à direita (rótulo + número grande + moeda).
+// `rotulo` é "VALOR ENVIADO" no recibo e "VALOR" no cartão.
+function desenharValorDireita(ctx, { rotulo, valor, taxa = 0 }) {
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 20px Yuna';
   ctx.textAlign = 'right';
-  ctx.fillText('VALOR ENVIADO', 944, HEADER_H + 44);
+  ctx.fillText(rotulo, 944, HEADER_H + 44);
+  const valorTexto = formatar(valor);
   ctx.fillStyle = BRANCO;
   ctx.font = '700 44px Yuna';
-  ctx.fillText(valorTexto, 944, HEADER_H + 96);
+  ctx.fillText(valorTexto, 944 - 44, HEADER_H + 96);
+  desenharMoeda(ctx, 944 - 16, HEADER_H + 96 - 16, 16);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 24px Yuna';
   ctx.fillText('moedas', 944, HEADER_H + 132);
@@ -152,9 +172,10 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
     ctx.font = '700 22px Yuna';
     ctx.fillText(`Taxa: ${formatar(taxa)} moedas`, 944, HEADER_H + 168);
   }
+}
 
-  // Caixa de detalhes.
-  const caixaY = HEADER_H + 300;
+// Caixa de detalhes (rótulo à esquerda, valor à direita).
+function desenharCaixaDetalhes(ctx, caixaY, detalhes) {
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   rr(ctx, 48, caixaY, 904, 150, 24);
   ctx.fill();
@@ -162,12 +183,6 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
   ctx.lineWidth = 2;
   rr(ctx, 48, caixaY, 904, 150, 24);
   ctx.stroke();
-  const detalhes = [
-    ['ID da transação', id],
-    ['Data e hora', formatarDataHora(data)],
-    ['Servidor', guildNome],
-  ];
-  if (descricao) detalhes.push(['Descrição', descricao]);
   detalhes.forEach(([rotuloLinha, valorLinha], i) => {
     const ly = caixaY + 36 + i * 34;
     ctx.fillStyle = CINZA_TEXTO;
@@ -181,12 +196,97 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
     ctx.textAlign = 'right';
     ctx.fillText(textoValor, 924, ly);
   });
+}
+
+// dados: { guildNome, avatarYunaURL,
+//   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
+//   valor, taxa, descricao, data, id }
+async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, valor, taxa = 0, descricao = '', data, id }) {
+  const canvas = createCanvas(W, H);
+  const ctx = canvas.getContext('2d');
+  pintarFundo(ctx);
+
+  const yunaImg = avatarYunaURL
+    ? await carregarImagemComTimeout(avatarYunaURL)
+    : await carregarImagem(YUNA_ARTE);
+  desenharCabecalho(ctx, {
+    yunaImg,
+    subtitulo: 'Comprovante de transferência',
+    pillTexto: '✓ CONCLUÍDA',
+    pillCor: VERDE,
+    pillTextoCor: '#06281a',
+  });
+
+  // Avatares em paralelo (falha vira inicial).
+  const [imgRem, imgDest] = await Promise.all([
+    carregarImagemComTimeout(remetente.avatarURL),
+    carregarImagemComTimeout(destinatario.avatarURL),
+  ]);
+  desenharDePara(ctx, imgRem, remetente.nome, imgDest, destinatario.nome);
+  desenharValorDireita(ctx, { rotulo: 'VALOR ENVIADO', valor, taxa });
+
+  // Caixa de detalhes.
+  const detalhes = [
+    ['ID da transação', id],
+    ['Data e hora', formatarDataHora(data)],
+    ['Servidor', guildNome],
+  ];
+  if (descricao) detalhes.push(['Descrição', descricao]);
+  desenharCaixaDetalhes(ctx, HEADER_H + 300, detalhes);
 
   // Rodapé.
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 22px Yuna';
   ctx.textAlign = 'center';
   ctx.fillText(`Yuna Pay  •  ${id}`, W / 2, H - 26);
+
+  return canvas.encode('png');
+}
+
+// Cartão de confirmação (pré-pagamento): mesmo padrão visual do
+// recibo, mas com pílula âmbar "AGUARDANDO CONFIRMAÇÃO", valor em
+// destaque, caixa com os saldos e rodapé com a expiração + ID.
+// dados: { guildNome, avatarYunaURL,
+//   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
+//   valor, taxa, saldoAntes, saldoDepois, id, expiraMinutos }
+async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, valor, taxa = 0, saldoAntes, saldoDepois, id, expiraMinutos = 5 }) {
+  const canvas = createCanvas(W, H);
+  const ctx = canvas.getContext('2d');
+  pintarFundo(ctx);
+
+  const yunaImg = avatarYunaURL
+    ? await carregarImagemComTimeout(avatarYunaURL)
+    : await carregarImagem(YUNA_ARTE);
+  desenharCabecalho(ctx, {
+    yunaImg,
+    subtitulo: 'Confirme a transferência',
+    pillTexto: 'AGUARDANDO CONFIRMAÇÃO',
+    pillCor: AMBAR,
+    pillTextoCor: AMBAR_ESCURO,
+  });
+
+  // Avatares em paralelo (falha vira inicial).
+  const [imgRem, imgDest] = await Promise.all([
+    carregarImagemComTimeout(remetente.avatarURL),
+    carregarImagemComTimeout(destinatario.avatarURL),
+  ]);
+  desenharDePara(ctx, imgRem, remetente.nome, imgDest, destinatario.nome);
+  desenharValorDireita(ctx, { rotulo: 'VALOR', valor, taxa: 0 });
+
+  // Caixa de saldos (taxa só aparece se for maior que zero).
+  const detalhes = [
+    ['Saldo anterior', `${formatar(saldoAntes)} moedas`],
+  ];
+  if (taxa > 0) detalhes.push(['Taxa', `${formatar(taxa)} moedas`]);
+  detalhes.push(['Saldo após o envio', `${formatar(saldoDepois)} moedas`]);
+  desenharCaixaDetalhes(ctx, HEADER_H + 300, detalhes);
+
+  // Rodapé: expiração + ID da transação.
+  ctx.fillStyle = CINZA_ESCURO;
+  ctx.font = '700 22px Yuna';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Só você pode confirmar ou cancelar  •  Expira em ${expiraMinutos} minutos`, W / 2, H - 54);
+  ctx.fillText(`Yuna Pay  •  ${id}`, W / 2, H - 24);
 
   return canvas.encode('png');
 }
@@ -239,4 +339,4 @@ async function montarRecibo(client, guild, transacao) {
   return { buffer, transacao };
 }
 
-module.exports = { gerarRecibo, montarRecibo };
+module.exports = { gerarRecibo, montarRecibo, gerarCartaoConfirmacao };
