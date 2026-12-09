@@ -3,6 +3,8 @@
 // Antes de mostrar, a Yuna responde com um carregamento e depois edita.
 const {
   ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
   ContainerBuilder,
   Routes,
   SectionBuilder,
@@ -116,6 +118,9 @@ async function montarInsignias(client, user, member) {
   } catch {
     profile = null;
   }
+  // Log de diagnóstico: diz se o Discord liberou o perfil e quantas
+  // insígnias vieram, e quantas flags o usuário tem.
+  console.log(`[userinfo] ${user.username}: perfil=${profile ? `${profile.badges?.length ?? 0} insígnias` : 'indisponível'}, flags=${raw?.flags ?? '?'}`);
   const lista = [];
   for (const b of profile?.badges ?? []) {
     const nome = nomeInsigniaPerfil(b);
@@ -262,6 +267,20 @@ function containerUserinfo(user, member, executor, views, insignias, aviso) {
       new UserSelectMenuBuilder()
         .setCustomId('select_userinfo_membro')
         .setPlaceholder('Ver informações de outros membros no servidor.'),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_userinfo_avatar:${user.id}`)
+        .setLabel('Ver avatar')
+        .setStyle(ButtonStyle.Primary)
+        .setEmoji(emojiOption('quadro')),
+      new ButtonBuilder()
+        .setCustomId(`btn_userinfo_atualizar:${user.id}`)
+        .setLabel('Atualizar')
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(emojiOption('brilho')),
     ),
   );
   container.addTextDisplayComponents(
