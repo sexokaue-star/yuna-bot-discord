@@ -34,7 +34,7 @@ const store = require('../../systems/arena/store');
 const conquistas = require('../../systems/arena/conquistas');
 const { montarArenaRankingImagem, botoesArenaRanking } = require('../../systems/arena/ranking');
 const { responderErro } = require('../../utils/ranking');
-const { emojiText } = require('../../utils/emojis');
+const { emojiText, emojiOption } = require('../../utils/emojis');
 
 
 function containerHub(client) {
@@ -43,7 +43,7 @@ function containerHub(client) {
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('# ⚔️ Yuna Arena'),
+        new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Yuna Arena`),
         new TextDisplayBuilder().setContent('Duelos de conhecimento, campeonatos e ranking — só habilidade, sem apostas.'),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar)),
@@ -51,10 +51,10 @@ function containerHub(client) {
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      '**⚔️ Desafiar** — duelo de 5 perguntas contra um membro\n'
-      + '**🏆 Ranking** — os melhores do servidor por pontos\n'
-      + '**👑 Campeonatos** — mata-mata com inscrições e final\n'
-      + '**🎖️ Conquistas** — suas medalhas na Arena',
+      `**${emojiText('espada')} Desafiar** — duelo de 5 perguntas contra um membro\n`
+      + `**${emojiText('trofeu')} Ranking** — os melhores do servidor por pontos\n`
+      + `**${emojiText('coroa')} Campeonatos** — mata-mata com inscrições e final\n`
+      + `**${emojiText('medalha')} Conquistas** — suas medalhas na Arena`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -66,10 +66,10 @@ function containerHub(client) {
 
 function botoesHub() {
   return new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('arena_hub_desafiar').setLabel('Desafiar').setEmoji('⚔️').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('arena_hub_ranking').setLabel('Ranking').setEmoji('🏆').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId('arena_hub_camp').setLabel('Campeonatos').setEmoji('👑').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId('arena_hub_conquistas').setLabel('Conquistas').setEmoji('🎖️').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId('arena_hub_desafiar').setLabel('Desafiar').setEmoji(emojiOption('espada')).setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('arena_hub_ranking').setLabel('Ranking').setEmoji(emojiOption('trofeu')).setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId('arena_hub_camp').setLabel('Campeonatos').setEmoji(emojiOption('coroa')).setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId('arena_hub_conquistas').setLabel('Conquistas').setEmoji(emojiOption('medalha')).setStyle(ButtonStyle.Secondary),
   );
 }
 
@@ -78,7 +78,7 @@ function containerDesafioSetup(rascunho) {
   const dif = perguntas.getDificuldade(rascunho.dificuldade);
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('# ⚔️ Novo desafio'),
+    new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Novo desafio`),
     new TextDisplayBuilder().setContent(
       `Escolhe o adversário, a categoria e a dificuldade, e envia o desafio.\n-# Categoria: **${cat.nome}** • Dificuldade: **${dif.nome}** • 5 perguntas • 20s por pergunta`,
     ),
@@ -104,7 +104,7 @@ function menuCategoria(categoriaAtual) {
           new StringSelectMenuOptionBuilder()
             .setLabel(c.nome)
             .setValue(c.id)
-            .setEmoji(c.icone)
+            .setEmoji(emojiOption(c.icone))
             .setDefault(c.id === categoriaAtual),
         ),
       ),
@@ -121,7 +121,7 @@ function menuDificuldade(dificuldadeAtual) {
           new StringSelectMenuOptionBuilder()
             .setLabel(d.nome)
             .setValue(d.id)
-            .setEmoji(d.icone)
+            .setEmoji(emojiOption(d.icone))
             .setDefault(d.id === dificuldadeAtual),
         ),
       ),
@@ -130,14 +130,14 @@ function menuDificuldade(dificuldadeAtual) {
 
 function botaoEnviarDesafio() {
   return new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('arena_enviar_desafio').setLabel('Enviar desafio').setEmoji('⚔️').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('arena_enviar_desafio').setLabel('Enviar desafio').setEmoji(emojiOption('espada')).setStyle(ButtonStyle.Primary),
   );
 }
 
 function containerConvite({ desafianteNome, desafiadoNome, categoriaNome, dificuldadeNome }) {
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('# ⚔️ Desafio na Arena!'),
+    new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Desafio na Arena!`),
     new TextDisplayBuilder().setContent(
       `**${desafianteNome}** desafiou **${desafiadoNome}** para um duelo!\n`
       + `**${categoriaNome}** • ${dificuldadeNome} • 5 perguntas • 20s por pergunta`,
@@ -152,8 +152,8 @@ function containerConvite({ desafianteNome, desafiadoNome, categoriaNome, dificu
 
 function botoesConvite(dueloId) {
   return new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(`arena_duelo_aceitar:${dueloId}`).setLabel('Aceitar').setEmoji('✅').setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId(`arena_duelo_recusar:${dueloId}`).setLabel('Recusar').setEmoji('❌').setStyle(ButtonStyle.Danger),
+    new ButtonBuilder().setCustomId(`arena_duelo_aceitar:${dueloId}`).setLabel('Aceitar').setEmoji(emojiOption('status_on')).setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId(`arena_duelo_recusar:${dueloId}`).setLabel('Recusar').setEmoji(emojiOption('status_off')).setStyle(ButtonStyle.Danger),
   );
 }
 
@@ -161,7 +161,7 @@ function containerCampeonatos(guildId) {
   const { abertos, emAndamento, recentes } = campeonatos.listarCampeonatos(guildId);
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('# 👑 Campeonatos da Arena'),
+    new TextDisplayBuilder().setContent(`# ${emojiText('coroa')} Campeonatos da Arena`),
     new TextDisplayBuilder().setContent('Mata-mata por servidor: inscreva-se, vença as partidas e seja o campeão (+200 XP).'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -189,7 +189,7 @@ function containerCampeonatos(guildId) {
 
 function botoesCampeonatos() {
   return new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('arena_camp_criar').setLabel('Criar campeonato').setEmoji('👑').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('arena_camp_criar').setLabel('Criar campeonato').setEmoji(emojiOption('coroa')).setStyle(ButtonStyle.Primary),
   );
 }
 
@@ -197,15 +197,15 @@ function containerConquistas(guildId, userId, nomeAlvo) {
   const perfil = store.getUsuario(guildId, userId);
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`# 🎖️ Conquistas de ${nomeAlvo}`),
+    new TextDisplayBuilder().setContent(`# ${emojiText('medalha')} Conquistas de ${nomeAlvo}`),
     new TextDisplayBuilder().setContent(`${perfil.conquistas.length} de ${conquistas.CONQUISTAS.length} medalhas desbloqueadas.`),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
   const linhas = conquistas.CONQUISTAS.map((c) => {
     const tem = perfil.conquistas.includes(c.id);
     return tem
-      ? `${c.icone} **${c.nome}** — ${c.descricao}`
-      : `🔒 **${c.nome}** — ${c.descricao}`;
+      ? `${emojiText(c.icone)} **${c.nome}** — ${c.descricao}`
+      : `${emojiText('cadeado')} **${c.nome}** — ${c.descricao}`;
   });
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());

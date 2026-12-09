@@ -16,19 +16,19 @@ const {
 const { formatar, getCarteira } = require('../../database/economy');
 const { validarTransferencia, mensagemMotivo, criarRascunho, RASCUNHO_TTL_MS } = require('../../systems/yunapay/transferencias');
 const { gerarCartaoConfirmacao } = require('../../systems/yunapay/recibo');
-const { emojiText } = require('../../utils/emojis');
+const { emojiText, emojiOption } = require('../../utils/emojis');
 
 function botoesConfirmacao(guildId, draftId) {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId(`btn_yp_confirmar:${guildId}:${draftId}`)
       .setLabel('Confirmar transferência')
-      .setEmoji('✅')
+      .setEmoji(emojiOption('status_on'))
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId(`btn_yp_cancelar:${guildId}:${draftId}`)
       .setLabel('Cancelar')
-      .setEmoji('❌')
+      .setEmoji(emojiOption('status_off'))
       .setStyle(ButtonStyle.Danger),
   );
 }
@@ -109,7 +109,7 @@ module.exports = {
       });
     } catch {
       // Sem cartão, o rascunho expira sozinho — avisa e não trava.
-      await interaction.editReply({ content: '❌ Não consegui montar o cartão de confirmação. Tenta de novo com /transferir.' }).catch(() => {});
+      await interaction.editReply({ content: `${emojiText('status_off')} Não consegui montar o cartão de confirmação. Tenta de novo com /transferir.` }).catch(() => {});
       return;
     }
     const nomeArquivo = `cartao-${draft.id}.png`;

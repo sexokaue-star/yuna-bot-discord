@@ -119,7 +119,7 @@ module.exports = {
     const estado = podeTrabalhar(guildId, userId);
     if (!estado.pode && estado.motivo === 'nivel') {
       await interaction.editReply(
-        `🔒 Sua profissão **${estado.profissao.nome}** agora exige nível **${estado.nivelMin}** e você está no nível **${estado.nivel}**. Escolha outra profissão em /trabalhos.`,
+        `${emojiText('cadeado')} Sua profissão **${estado.profissao.nome}** agora exige nível **${estado.nivelMin}** e você está no nível **${estado.nivel}**. Escolha outra profissão em /trabalhos.`,
       );
       return;
     }

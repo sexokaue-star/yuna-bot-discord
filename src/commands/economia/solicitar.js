@@ -18,7 +18,7 @@ const {
 const { formatar } = require('../../database/economy');
 const { criarSolicitacao, SOLICITACAO_TTL_MS } = require('../../systems/yunapay/transferencias');
 const { getLimites } = require('../../systems/yunapay/limites');
-const { emojiText } = require('../../utils/emojis');
+const { emojiText, emojiOption } = require('../../utils/emojis');
 
 
 function containerSolicitacao({ solicitante, valor, motivo }) {
@@ -26,7 +26,7 @@ function containerSolicitacao({ solicitante, valor, motivo }) {
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('# 💸 Solicitação de moedas — Yuna Pay'),
+        new TextDisplayBuilder().setContent(`# ${emojiText('dinheiro')} Solicitação de moedas — Yuna Pay`),
         new TextDisplayBuilder().setContent(`${solicitante} pediu **${formatar(valor)} moedas** pra você.`),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(solicitante.displayAvatarURL({ size: 128 }))),
@@ -47,12 +47,12 @@ function botoesSolicitacao(guildId, solicitacaoId) {
     new ButtonBuilder()
       .setCustomId(`btn_yp_solicitar_aceitar:${guildId}:${solicitacaoId}`)
       .setLabel('Aceitar')
-      .setEmoji('✅')
+      .setEmoji(emojiOption('status_on'))
       .setStyle(ButtonStyle.Success),
     new ButtonBuilder()
       .setCustomId(`btn_yp_solicitar_recusar:${guildId}:${solicitacaoId}`)
       .setLabel('Recusar')
-      .setEmoji('❌')
+      .setEmoji(emojiOption('status_off'))
       .setStyle(ButtonStyle.Danger),
   );
 }

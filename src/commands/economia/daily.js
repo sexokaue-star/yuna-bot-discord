@@ -92,7 +92,7 @@ module.exports = {
         new TextDisplayBuilder().setContent(
           `• ${emojiText('calendario')} **${sequencia === 1 ? 'Sequência iniciada!' : `Sequência de ${sequencia} dias!`}** Volte no prazo para não perdê-la.\n`
           + `○ ${emojiText('alvo')} ${bonus ? '**Bônus de +5% aplicado!**' : `Faltam **${faltamBonus} ${faltamBonus === 1 ? 'dia' : 'dias'}** para o bônus de +5%`} | ${emojiText('relogio')} Resgate até em 2 dias para manter`
-          + (subiu ? `\n\n🎉 Você subiu para o **nível ${perfil.nivel}**!` : ''),
+          + (subiu ? `\n\n${emojiText('festa')} Você subiu para o **nível ${perfil.nivel}**!` : ''),
         ),
         new TextDisplayBuilder().setContent('-# Guarde seus coins comigo: use /depositar'),
       )
