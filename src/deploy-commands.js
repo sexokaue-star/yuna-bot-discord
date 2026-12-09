@@ -35,4 +35,19 @@ const rest = new REST().setToken(process.env.DISCORD_TOKEN);
   } catch (err) {
     console.error('❌ Erro ao registrar:', err);
   }
+  // Sem GUILD_ID os comandos são globais; se o servidor de testes ainda
+  // tiver os comandos antigos registrados só nele, o Discord mostra cada
+  // comando duas vezes. Limpa os comandos desse servidor (só os globais
+  // ficam). Com GUILD_ID de volta, este passo é pulado.
+  if (!process.env.GUILD_ID) {
+    try {
+      await rest.put(
+        Routes.applicationGuildCommands(process.env.CLIENT_ID, '1524237066655760435'),
+        { body: [] },
+      );
+      console.log('🧹 Comandos do servidor de testes removidos (só os globais ficam).');
+    } catch (err) {
+      console.error('❌ Não consegui limpar os comandos do servidor:', err.message);
+    }
+  }
 })();
