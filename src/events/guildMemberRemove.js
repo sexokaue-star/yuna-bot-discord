@@ -1,6 +1,7 @@
 // Evento: despedida quando alguém sai do servidor.
 const { EmbedBuilder, Events } = require('discord.js');
-const { getWelcomeChannelId } = require('../database/config'); const { emojiText } = require('../utils/emojis');
+const { getWelcomeChannelId } = require('../database/config');
+const { emojiText } = require('../utils/emojis');
 
 module.exports = {
   name: Events.GuildMemberRemove,
@@ -9,6 +10,7 @@ module.exports = {
     const canal = canalId ? member.guild.channels.cache.get(canalId) : null;
     if (!canal || !canal.isTextBased()) return;
     const embed = new EmbedBuilder()
+      .setAuthor({ name: member.user.username, iconURL: member.user.displayAvatarURL() })
       .setTitle(`${emojiText('ola')} ${member.user.username} saiu do servidor`)
       .setDescription(`Agora somos **${member.guild.memberCount}** membros. Até mais!`)
       .setThumbnail(member.user.displayAvatarURL())
