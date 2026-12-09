@@ -863,3 +863,20 @@ save('yuna_id', cartao_id())
 save('yuna_calendario_mais', calendario_mais())
 save('yuna_aviso', aviso())
 print('feito!')
+
+
+def avatar():
+    # Silhueta de pessoa (cabeça + ombros) num círculo roxo, pulsando
+    frames = []
+    for i in range(10):
+        t = i / 10
+        s = 1 + 0.06 * math.sin(t * math.pi * 2)
+        img, d = new_frame()
+        r = int(52 * s)
+        d.ellipse([C - r, C - r, C + r, C + r], fill=ROXO + (255,))
+        d.ellipse([C - 17, C - 30, C + 17, C + 4], fill=(255, 255, 255, 255))
+        d.pieslice([C - 34, C + 2, C + 34, C + 70], start=180, end=360, fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
+
+save('yuna_avatar', avatar())
