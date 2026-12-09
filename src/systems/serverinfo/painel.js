@@ -1,5 +1,5 @@
 // Painel do /serverinfo V3 (Components V2): painel premium compacto —
-// cabeçalho com nome + status na mesma linha (nunca "Ativo" órfão) e
+// cabeçalho com nome em título menor (##, sem "Ativo" e sem emoji) e
 // descrição em texto pequeno, cartões de estatísticas em duas colunas
 // (data curta :d, sem quebra), seção de informações com proprietário
 // (avatar) + Copiar ID, banner inteligente (só aparece se existir) e
@@ -236,11 +236,10 @@ function containerServerinfoPainel({ guild, owner = null, view = 'geral', execut
   const icone = guild.iconURL?.({ size: 128 }) ?? null;
   const descricao = guild.description ?? null;
 
-  // Cabeçalho: nome + status na MESMA linha (o "✓ Ativo" sozinho numa
-  // linha era um órfão no meio do nada quando não havia ícone nem
-  // descrição) + descrição em texto pequeno (só se existir). Sem ícone:
+  // Cabeçalho: nome em título menor (##, sem "Ativo" e sem emoji de
+  // status) + descrição em texto pequeno (só se existir). Sem ícone:
   // TextDisplay direto, sem Section.
-  const titulo = `# ${guild.name} • ${emojiText('status_on')} Ativo`;
+  const titulo = `## ${guild.name}`;
   const cabecalho = [new TextDisplayBuilder().setContent(titulo)];
   if (descricao) cabecalho.push(new TextDisplayBuilder().setContent(`-# ${descricao}`));
   if (icone) {
