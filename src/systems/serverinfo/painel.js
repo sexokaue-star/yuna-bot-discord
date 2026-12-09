@@ -208,15 +208,23 @@ function containerServerinfoPainel({ guild, owner = null, view = 'geral', execut
   const icone = guild.iconURL?.({ size: 128 }) ?? null;
 
   // Cabeçalho: ícone + nome e ID do servidor.
-  const secao = new SectionBuilder()
-    .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`# ${guild.name}`),
-      new TextDisplayBuilder().setContent(
-        `${emojiText('quadro')} **Informações do servidor**\n${emojiText('id')} **ID:** \`${guild.id}\``,
-      ),
+  // Section SEMPRE precisa de accessory (miniatura ou botão): o toJSON
+  // do Section quebra sem accessory. Sem ícone, usa TextDisplay direto.
+  const cabecalho = [
+    new TextDisplayBuilder().setContent(`# ${guild.name}`),
+    new TextDisplayBuilder().setContent(
+      `${emojiText('quadro')} **Informações do servidor**\n${emojiText('id')} **ID:** \`${guild.id}\``,
+    ),
+  ];
+  if (icone) {
+    container.addSectionComponents(
+      new SectionBuilder()
+        .addTextDisplayComponents(...cabecalho)
+        .setThumbnailAccessory(new ThumbnailBuilder().setURL(icone)),
     );
-  if (icone) secao.setThumbnailAccessory(new ThumbnailBuilder().setURL(icone));
-  container.addSectionComponents(secao);
+  } else {
+    container.addTextDisplayComponents(...cabecalho);
+  }
   container.addSeparatorComponents(new SeparatorBuilder());
 
   if (view === 'geral') {
