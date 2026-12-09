@@ -1,5 +1,6 @@
-const { SlashCommandBuilder } = require('discord.js');
-const { addMoedas, getCarteira } = require('../../database/economy'); const { emojiText } = require('../../utils/emojis');
+const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { addMoedas, formatar, getCarteira } = require('../../database/economy');
+const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -10,14 +11,19 @@ module.exports = {
     const valor = interaction.options.getInteger('valor');
     const carteira = getCarteira(interaction.user.id);
     if (carteira.moedas < valor) {
-      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${carteira.moedas} moedas**.`, ephemeral: true });
+      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${formatar(carteira.moedas)} moedas**.`, ephemeral: true });
     }
     const ganhou = Math.random() < 0.5;
     const total = addMoedas(interaction.user.id, ganhou ? valor : -valor);
-    await interaction.reply(
-      ganhou
-        ? `${emojiText('festa')} Você ganhou a aposta! **+${valor} moedas**. Saldo: **${total} moedas**.`
-        : `${emojiText('moeda')} Você perdeu a aposta! **-${valor} moedas**. Saldo: **${total} moedas**.`,
-    );
+    const embed = new EmbedBuilder()
+      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
+      .setTitle(ganhou ? `${emojiText('festa')} Você ganhou a aposta!` : `${emojiText('moeda')} Você perdeu a aposta!`)
+      .setDescription(
+        ganhou
+          ? `**+${formatar(valor)} moedas**\n\nSaldo: **${formatar(total)} moedas**.`
+          : `**-${formatar(valor)} moedas**\n\nSaldo: **${formatar(total)} moedas**.`,
+      )
+      .setColor(0x8b5cf6);
+    await interaction.reply({ embeds: [embed] });
   },
 };
