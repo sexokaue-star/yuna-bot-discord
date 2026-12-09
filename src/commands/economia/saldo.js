@@ -10,7 +10,7 @@ const { emojiText } = require('../../utils/emojis');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('saldo')
-    .setDescription('Mostra suas moedas (ou de outro usuário)')
+    .setDescription('🪙 Veja suas moedas em um card')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
