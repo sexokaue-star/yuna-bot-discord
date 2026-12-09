@@ -1,38 +1,185 @@
-const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
-const { TRABALHO_MIN, TRABALHO_MAX, TRABALHO_COOLDOWN_MS, addMoedas, formatar, getCooldown, setCooldown, tempoRestante } = require('../../database/economy');
+// /trabalhar reformulado (sistema de profissões RPG):
+// trabalha na profissão escolhida em /trabalhos (padrão: Organizador
+// de Estoque), mostra um GIF animado da profissão enquanto o turno
+// rola e depois apresenta o resultado com o que ganhou, o saldo antes
+// e depois e o horário. O trabalho também dá +10 XP no servidor.
+// - Nível mínimo e cooldown consultados no banco (por servidor).
+// - Cooldown: 1h compartilhado entre as profissões.
+// - O pagamento é idempotente pelo ID da interação: se a mesma
+//   interação for processada duas vezes, só paga uma.
+// YUNA_TRABALHO_MS existe só para os testes encurtarem o turno.
+const {
+  AttachmentBuilder,
+  ContainerBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
+  MessageFlags,
+  SectionBuilder,
+  SeparatorBuilder,
+  SlashCommandBuilder,
+  TextDisplayBuilder,
+  ThumbnailBuilder,
+} = require('discord.js');
+const { formatar } = require('../../database/economy');
+const { addXpQuantidade } = require('../../database/levels');
+const { escolherGif } = require('../../systems/jobs/gifs');
+const {
+  cenarioAleatorio,
+  pagarTrabalho,
+  podeTrabalhar,
+  recompensaAleatoria,
+  tempoRestante,
+} = require('../../systems/jobs/rewards');
+const store = require('../../systems/jobs/store');
 const { emojiText } = require('../../utils/emojis');
 
-const TRABALHOS = [
-  'entregou pedidos de delivery',
-  'ajudou na loja do servidor',
-  'fez um freela de design',
-  'lavou os pratos da cantina',
-  'entregou encomendas de bicicleta',
-  'organizou o estoque',
-];
+const ROXO = 0x8b5cf6;
+const DURACAO_TURNO_MS = Number(process.env.YUNA_TRABALHO_MS) || 8000;
+const XP_POR_TURNO = 10;
+
+const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function containerTrabalhando(interaction, cfg, gifNome) {
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  container.addSectionComponents(
+    new SectionBuilder()
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(`# ${cfg.icone} ${cfg.nome}`),
+        new TextDisplayBuilder().setContent(`${interaction.user} está trabalhando...`),
+      )
+      .setThumbnailAccessory(
+        new ThumbnailBuilder().setURL(interaction.user.displayAvatarURL({ size: 128 })),
+      ),
+  );
+  if (gifNome) {
+    container.addSeparatorComponents(new SeparatorBuilder());
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder().setURL(`attachment://${gifNome}`),
+      ),
+    );
+  }
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`-# O turno dura alguns segundos, aguenta aí ${emojiText('relogio')}`),
+  );
+  return container;
+}
+
+function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiuNivel, nivel) {
+  const agora = Math.floor(Date.now() / 1000);
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  container.addSectionComponents(
+    new SectionBuilder()
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(`# ${cfg.icone} ${cfg.nome}`),
+        new TextDisplayBuilder().setContent(`${interaction.user} ${cenario} e ganhou **${formatar(resultado.recompensa)} moedas**!`),
+      )
+      .setThumbnailAccessory(
+        new ThumbnailBuilder().setURL(interaction.user.displayAvatarURL({ size: 128 })),
+      ),
+  );
+  if (gifNome) {
+    container.addSeparatorComponents(new SeparatorBuilder());
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder().setURL(`attachment://${gifNome}`),
+      ),
+    );
+  }
+  container.addSeparatorComponents(new SeparatorBuilder());
+  const linhas = [
+    `**Recompensa:** ${formatar(resultado.recompensa)} moedas ${emojiText('moeda')}`,
+    `**Saldo:** ${formatar(resultado.saldoAntes)} → **${formatar(resultado.saldoDepois)}** moedas`,
+    `**Concluído às:** <t:${agora}:T>`,
+  ];
+  if (subiuNivel) linhas.push(`**Você subiu para o nível ${nivel}!** ${emojiText('estrela')}`);
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `-# Próximo turno em ${tempoRestante(resultado.cooldownSegundos * 1000)} • Troque de profissão com /trabalhos`,
+    ),
+  );
+  return container;
+}
 
 module.exports = {
   data: new SlashCommandBuilder().setName('trabalhar').setDescription('💼 Trabalhe e ganhe moedas'),
   async execute(interaction) {
-    const ultimo = getCooldown('trabalhar', interaction.user.id);
-    const falta = TRABALHO_COOLDOWN_MS - (Date.now() - ultimo);
-    if (falta > 0) {
-      const embed = new EmbedBuilder()
-        .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
-        .setTitle(`${emojiText('maleta')} Trabalho`)
-        .setDescription(`Você já trabalhou! Descanse **${tempoRestante(falta)}** e volte depois.`)
-        .setColor(0x8b5cf6);
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+    if (!interaction.guild) {
+      await interaction.reply({ content: 'O trabalho só funciona dentro de um servidor.', ephemeral: true });
+      return;
     }
-    const ganho = Math.floor(Math.random() * (TRABALHO_MAX - TRABALHO_MIN + 1)) + TRABALHO_MIN;
-    const trabalho = TRABALHOS[Math.floor(Math.random() * TRABALHOS.length)];
-    const total = addMoedas(interaction.user.id, ganho);
-    setCooldown('trabalhar', interaction.user.id);
-    const embed = new EmbedBuilder()
-      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
-      .setTitle(`${emojiText('maleta')} Trabalho`)
-      .setDescription(`Você ${trabalho} e ganhou **${formatar(ganho)} moedas**!\n\nSaldo atual: **${formatar(total)} moedas**.`)
-      .setColor(0x8b5cf6);
-    await interaction.reply({ embeds: [embed] });
+    await interaction.deferReply();
+
+    const guildId = interaction.guild.id;
+    const userId = interaction.user.id;
+
+    const estado = podeTrabalhar(guildId, userId);
+    if (!estado.pode && estado.motivo === 'nivel') {
+      await interaction.editReply(
+        `🔒 Sua profissão **${estado.profissao.nome}** agora exige nível **${estado.nivelMin}** e você está no nível **${estado.nivel}**. Escolha outra profissão em /trabalhos.`,
+      );
+      return;
+    }
+    if (!estado.pode && estado.motivo === 'cooldown') {
+      await interaction.editReply(
+        `${emojiText('maleta')} Você já trabalhou! Descanse **${tempoRestante(estado.faltaMs)}** e volte depois.`,
+      );
+      return;
+    }
+
+    const cfg = estado.profissao;
+    const cenario = cenarioAleatorio(cfg);
+    const registro = store.getRegistroOuNovo(guildId, userId);
+    const gif = escolherGif(cfg.id, registro.ultimoGif);
+    if (gif) {
+      registro.ultimoGif = gif.nome;
+      store.saveRegistro(guildId, userId, registro);
+    }
+
+    const anexo = gif ? new AttachmentBuilder(gif.caminho, { name: gif.nome }) : null;
+    try {
+      await interaction.editReply({
+        components: [containerTrabalhando(interaction, cfg, gif?.nome)],
+        files: anexo ? [anexo] : [],
+        flags: MessageFlags.IsComponentsV2,
+      });
+    } catch {
+      // Sem GIF (arquivo sumiu no meio do caminho): segue sem imagem.
+      await interaction.editReply({
+        components: [containerTrabalhando(interaction, cfg, null)],
+        files: [],
+        flags: MessageFlags.IsComponentsV2,
+      });
+    }
+
+    await esperar(DURACAO_TURNO_MS);
+
+    const recompensa = recompensaAleatoria(cfg);
+    const resultado = pagarTrabalho({
+      guildId,
+      userId,
+      profissaoId: cfg.id,
+      recompensa,
+      interactionId: interaction.id,
+    });
+    const xp = addXpQuantidade(guildId, userId, XP_POR_TURNO);
+
+    const anexoResultado = gif ? new AttachmentBuilder(gif.caminho, { name: gif.nome }) : null;
+    try {
+      await interaction.editReply({
+        components: [containerResultado(interaction, cfg, cenario, gif?.nome, resultado, xp.subiu, xp.perfil.nivel)],
+        files: anexoResultado ? [anexoResultado] : [],
+        flags: MessageFlags.IsComponentsV2,
+      });
+    } catch {
+      // A mensagem não editou, mas o pagamento já foi feito: avisa por
+      // follow-up em texto para o resultado não se perder.
+      await interaction.followUp({
+        content: `${cfg.icone} Você ${cenario} e ganhou **${formatar(resultado.recompensa)} moedas**! Saldo atual: **${formatar(resultado.saldoDepois)} moedas**.`,
+      }).catch(() => {});
+    }
   },
 };
