@@ -298,7 +298,7 @@ async function montarEmbedUserinfo(client, guild, userId, executor, usuarioResol
 function embedUserinfo(user, member, executor, views, insignias) {
   const embed = new EmbedBuilder()
     .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
-    .setThumbnail(user.displayAvatarURL({ size: 256 `
+    .setThumbnail(user.displayAvatarURL({ size: 256 }))
     .setDescription(
       `${emojiText('mencao')} **Menção:** <@${user.id}>\n`
       + `${emojiText('usuario')} **Tag**\n\`\`\`\n${user.username}\n\`\`\`\n`
@@ -312,7 +312,7 @@ function embedUserinfo(user, member, executor, views, insignias) {
               : ''),
   `
     .setFooter({ text: `Comando executado por: ${executor.username} | Visualizações: ${views} | ${quando(Date.now())}`, iconURL: executor.displayAvatarURL() })
-    .setColor(0x8b5cf`
+    .setColor(0x8b5cf6)
   return embed;
 }
 
