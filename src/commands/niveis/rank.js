@@ -3,7 +3,7 @@
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
 const { emojiText } = require('../../utils/emojis');
-const { posicaoDoUsuario, rankingGlobal, responderErro } = require('../../utils/ranking');
+const { posicaoDoUsuario, rankingGlobal, idsMembrosDoServidor, responderErro } = require('../../utils/ranking');
 // O require do rankCard é preguiçoso (dentro do try): se o
 // @napi-rs/canvas não instalar no Render, o comando usa o embed
 // em vez de derrubar o bot inteiro no carregamento.
@@ -20,8 +20,7 @@ module.exports = {
     let posicao = null;
     try {
       if (interaction.guild) {
-        const membros = await interaction.guild.members.fetch();
-        posicao = posicaoDoUsuario(user.id, [...membros.keys()]);
+        posicao = posicaoDoUsuario(user.id, await idsMembrosDoServidor(interaction.guild));
       } else {
         const idx = rankingGlobal().findIndex((e) => e.userId === user.id);
         posicao = idx === -1 ? null : idx + 1;
