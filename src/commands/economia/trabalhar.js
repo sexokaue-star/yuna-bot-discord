@@ -12,7 +12,7 @@ const TRABALHOS = [
 ];
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('trabalhar').setDescription('Trabalhe e ganhe moedas (1x por hora)'),
+  data: new SlashCommandBuilder().setName('trabalhar').setDescription('💼 Trabalhe e ganhe moedas'),
   async execute(interaction) {
     const ultimo = getCooldown('trabalhar', interaction.user.id);
     const falta = TRABALHO_COOLDOWN_MS - (Date.now() - ultimo);
