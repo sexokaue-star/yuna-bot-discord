@@ -19,6 +19,12 @@ function read(name, fallback = {}) {
 
 function write(name, data) {
   fs.writeFileSync(file(name), JSON.stringify(data, null, 2));
+  // Marca para backup no GitHub (persistência): só os arquivos da
+  // lista em persistencia.js são enviados; os demais (ex.:
+  // app-emojis.json, config.json, lembretes.json) têm outro dono.
+  try {
+    require('../utils/persistencia').marcarSujo(name);
+  } catch {}
 }
 
 module.exports = { read, write };
