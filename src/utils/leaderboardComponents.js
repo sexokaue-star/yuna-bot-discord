@@ -20,6 +20,7 @@ const {
   POR_PAGINA,
   rankingDoServidor,
   paginaRanking,
+  idsMembrosDoServidor,
   formatarNumero,
 } = require('./ranking');
 
@@ -109,8 +110,7 @@ function containerLeaderboard(client, guild, linhas, pagina, totalPaginas, total
 // e devolve o container pronto. Devolve também a página final (corrigida)
 // para o handler saber em qual página ficou.
 async function montarLeaderboard(client, guild, paginaPedida, usuario) {
-  const membros = await guild.members.fetch();
-  const ids = [...membros.keys()];
+  const ids = await idsMembrosDoServidor(guild);
   const entradas = rankingDoServidor(ids);
   const { itens, pagina, totalPaginas, total } = paginaRanking(entradas, paginaPedida, POR_PAGINA);
   const inicio = (pagina - 1) * POR_PAGINA;
@@ -118,7 +118,8 @@ async function montarLeaderboard(client, guild, paginaPedida, usuario) {
     let nome = p.userId;
     let avatarURL = null;
     try {
-      const membro = membros.get(p.userId);
+      const membro = guild.members.cache.get(p.userId)
+        ?? await guild.members.fetch(p.userId).catch(() => null);
       if (membro) {
         nome = membro.displayName ?? membro.user.username;
         avatarURL = membro.user.displayAvatarURL({ size: 128 });
