@@ -5,6 +5,7 @@
 // o resto. O handler antigo faz o mesmo com os dele — não há conflito.
 const { AttachmentBuilder, Events, MessageFlags } = require('discord.js');
 const { containerTrabalhos, menuTrabalhos } = require('../systems/jobs/painel');
+const { iconeProfissao } = require('../systems/jobs/professions');
 const { escolherProfissao } = require('../systems/jobs/rewards');
 const { montarTopImagem, botoesTop } = require('../systems/economy/leaderboard');
 
@@ -19,7 +20,7 @@ module.exports = {
         const res = escolherProfissao(interaction.guild.id, interaction.user.id, profissaoId);
         if (!res.ok && res.motivo === 'nivel') {
           await interaction.reply({
-            content: `🔒 **${res.profissao.nome}** exige nível **${res.nivelMin}** — faltam **${res.faltam} ${res.faltam === 1 ? 'nível' : 'níveis'}** (você está no nível ${res.nivel}). Continue ganhando XP no servidor!`,
+            content: `🔒 ${iconeProfissao(res.profissao)} **${res.profissao.nome}** exige nível **${res.nivelMin}** — faltam **${res.faltam} ${res.faltam === 1 ? 'nível' : 'níveis'}** (você está no nível ${res.nivel}). Continue ganhando XP no servidor!`,
             ephemeral: true,
           });
           return;
