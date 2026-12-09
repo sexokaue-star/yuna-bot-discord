@@ -8,9 +8,10 @@ module.exports = {
     if (top.length === 0) return interaction.reply(`Ninguém tem XP ainda. Fala alguma coisa no chat! ${emojiText('msg')}`);
     const linhas = top.map((p, i) => {
       const medalha = [emojiText('medalha_ouro'), emojiText('medalha_prata'), emojiText('medalha_bronze')][i] ?? `${i + 1}.`;
-      return `${medalha} <@${p.userId}> — nível **${p.nivel}** (${p.totalXp} XP)`;
+      return `${medalha} <@${p.userId}> — nível **${p.nivel}** (${p.totalXp}XP)`;
     });
     const embed = new EmbedBuilder()
+      .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
       .setTitle(`${emojiText('trofeu')} Leaderboard de níveis`)
       .setDescription(linhas.join('\n'))
       .setColor(0x8b5cf6);
