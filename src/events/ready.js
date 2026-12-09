@@ -64,7 +64,7 @@ module.exports = {
     };
     setInterval(() => { trocarAvatar().catch(() => {}); }, 60 * 60 * 1000);
 
-    // Avisa por DM quem pediu lembrete do daily (verifica a cada minuto)
+    // Avisa no canal quem pediu lembrete do daily (verifica a cada minuto)
     setInterval(() => { verificarLembretes(client).catch(() => {}); }, 60_000);
   },
 };
