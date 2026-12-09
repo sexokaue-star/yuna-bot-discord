@@ -14,8 +14,9 @@ const {
 } = require('discord.js');
 const { getPerfil } = require('../../database/levels');
 const { formatar } = require('../../database/economy');
-const { profissoesParaNivel } = require('./professions');
+const { profissoesParaNivel, iconeProfissao } = require('./professions');
 const { getProfissaoDoUsuario } = require('./rewards');
+const { emojiText, emojiOption } = require('../../utils/emojis');
 
 const ROXO = 0x8b5cf6;
 
@@ -29,7 +30,7 @@ function containerTrabalhos(client, guildId, user) {
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent('# 💼 Profissões'),
+        new TextDisplayBuilder().setContent(`# ${emojiText('maleta')} Profissões`),
         new TextDisplayBuilder().setContent('Escolhe uma profissão para trabalhar. Profissões melhores pagam mais — mas exigem nível.'),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar)),
@@ -41,8 +42,8 @@ function containerTrabalhos(client, guildId, user) {
     const estado = p.desbloqueada
       ? '🔓 Desbloqueada'
       : `🔒 Bloqueada — faltam ${p.faltam} ${p.faltam === 1 ? 'nível' : 'níveis'}`;
-    const marca = ehAtual ? ' ⭐ **(sua profissão)**' : '';
-    return `${p.icone} **${p.nome}**${marca}\n-# ${p.descricao}\n-# Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} moedas • ${estado}`;
+    const marca = ehAtual ? ` ${emojiText('estrela')} **(sua profissão)**` : '';
+    return `${iconeProfissao(p)} **${p.nome}**${marca}\n-# ${p.descricao}\n-# Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} moedas • ${estado}`;
   });
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -69,7 +70,7 @@ function menuTrabalhos(guildId, userId) {
               ? `Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} moedas`
               : `Nível ${p.nivelMin} • faltam ${p.faltam} níveis`,
           )
-          .setEmoji(p.icone)
+          .setEmoji(p.emoji ? emojiOption(p.emoji) : p.icone)
           .setDefault(p.id === atual),
       ),
     );
