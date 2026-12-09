@@ -880,3 +880,24 @@ def avatar():
     return frames
 
 save('yuna_avatar', avatar())
+
+
+def engrenagem():
+    # Engrenagem roxa girando (8 dentes, gira 1 dente por ciclo)
+    frames = []
+    for i in range(12):
+        t = i / 12
+        rot = t * math.pi * 2 / 8
+        img, d = new_frame()
+        pts = []
+        for k in range(16):
+            ang = rot + k * math.pi / 8
+            r = 52 if k % 2 == 0 else 38
+            pts.append((C + r * math.cos(ang), C + r * math.sin(ang)))
+        d.polygon(pts, fill=ROXO + (255,))
+        d.ellipse([C - 18, C - 18, C + 18, C + 18], fill=(255, 255, 255, 255))
+        frames.append(img)
+    return frames
+
+
+save('yuna_engrenagem', engrenagem())
