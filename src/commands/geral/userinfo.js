@@ -4,7 +4,7 @@ const { embedCarregando, montarEmbedUserinfo } = require('../../utils/userinfoCo
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('userinfo')
-    .setDescription('Mostra informações de um usuário')
+    .setDescription('👤 Informações completas de um usuário')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
