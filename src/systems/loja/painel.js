@@ -16,6 +16,7 @@ const { formatar, getCarteira } = require('../../database/economy');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
 const { getLojaUser } = require('./store');
+const { PRECO_BANNER } = require('./banner');
 
 const ROXO = 0x8b5cf6;
 
@@ -107,6 +108,41 @@ function containerConfirmarCompra(userId, tema, ts) {
   return container;
 }
 
+// Confirmação do banner personalizado: dimensões, tamanho, preço e
+// saldo antes/depois. `ts` é o carimbo de criação (expira em 5 min).
+function containerConfirmarBanner(userId, info, ts) {
+  const carteira = getCarteira(userId);
+  const tamanho = info.bytes >= 1024 * 1024
+    ? `${(info.bytes / (1024 * 1024)).toFixed(2)} MB`
+    : `${Math.max(1, Math.round(info.bytes / 1024))} KB`;
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('quadro')} Confirmar banner`),
+    new TextDisplayBuilder().setContent(
+      `Imagem reconhecida: **${info.largura}×${info.altura}** (${tamanho})\n`
+      + `Preço: **${formatar(PRECO_BANNER)} moedas**\n`
+      + `Sua carteira: **${formatar(carteira.moedas)} moedas** → **${formatar(carteira.moedas - PRECO_BANNER)} moedas**\n`
+      + `-# O banner vai para o topo do seu /perfil, no lugar do banner do tema. Expira em 5 minutos. O saldo e o cooldown são conferidos de novo na hora de confirmar.`
+      + (info.aviso ? `\n-# ${info.aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_banner_confirmar:${userId}:${ts}`)
+        .setLabel('Confirmar banner')
+        .setEmoji(emojiOption('status_on'))
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId('btn_banner_cancelar')
+        .setLabel('Cancelar')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Danger),
+    ),
+  );
+  return container;
+}
+
 // Mensagem simples em container V2 (para editar mensagens V2 sem o
 // campo `content`, que o Discord proíbe — erro 50035).
 function containerTexto(texto) {
@@ -123,13 +159,20 @@ function containerInventario(userId) {
   const temas = listarTemas();
   const equipado = temas.find((t) => t.id === dados.equippedTheme) ?? temas[0];
   const possuidos = temas.filter((t) => t.id === 'padrao' || dados.owned.includes(t.id));
+  const banner = dados.customBanner;
+  const statusBanner = !banner
+    ? 'nenhum (o /perfil usa o banner do tema)'
+    : banner.ativo
+      ? 'ativo no seu /perfil'
+      : 'salvo, mas desativado (dá pra usar de novo de graça)';
   const container = new ContainerBuilder().setAccentColor(ROXO);
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('caixa')} Seu inventário`),
     new TextDisplayBuilder().setContent(
       `Tema equipado: **${equipado.nome}**\n`
       + `Yuna no fundo dos cartões: **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
-      + `Bio: ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}`,
+      + `Bio: ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
+      + `Banner personalizado: **${statusBanner}**`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -181,7 +224,30 @@ function containerInventario(userId) {
         .setDisabled(!dados.bio),
     ),
   );
+  // Linha do banner: definir (mostra como usar o /banner), remover
+  // (grátis, volta ao tema) e usar o banner já salvo (grátis).
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('btn_inv_banner_definir')
+        .setLabel('Definir banner')
+        .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_banner_remover')
+        .setLabel('Remover banner')
+        .setEmoji(emojiOption('apagar'))
+        .setStyle(ButtonStyle.Danger)
+        .setDisabled(!banner?.ativo),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_banner_usar')
+        .setLabel('Usar meu banner')
+        .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(!banner || banner.ativo),
+    ),
+  );
   return container;
 }
 
-module.exports = { containerLoja, containerConfirmarCompra, containerTexto, containerInventario };
+module.exports = { containerLoja, containerConfirmarCompra, containerConfirmarBanner, containerTexto, containerInventario };

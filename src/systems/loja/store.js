@@ -2,7 +2,12 @@
 // GLOBAL (a economia é global, então o cosmético também é).
 // Arquivo src/data/loja.json:
 // { userId: { owned: [themeIds], equippedTheme: id | 'padrao',
-//             mostrarYuna: true, bio: string | null } }
+//             mostrarYuna: true, bio: string | null,
+//             customBanner: { url, tipo, updatedAt, ativo } | null,
+//             lastBannerChange: number | null } }
+// O banner personalizado só aparece no /perfil (o resto dos cartões
+// continua no tema). Remover desativa (ativo: false) sem apagar o
+// arquivo — reaplicar depois é grátis e não entra no cooldown.
 // Backup no GitHub igual aos outros dados (persistencia.js, a cada
 // 60s + restore antes do login). Compra só com a CARTEIRA (nunca o
 // banco, igual a transferências/apostas): débito e posse acontecem
@@ -16,7 +21,7 @@ const BIO_MAX = 100;
 const BIO_PROIBIDO = ['@everyone', '@here', 'http://', 'https://', 'discord.gg', 'www.'];
 
 function padraoUsuario() {
-  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null };
+  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null };
 }
 
 function getLojaUser(userId) {
@@ -26,6 +31,11 @@ function getLojaUser(userId) {
   base.owned = Array.isArray(d.owned) ? [...new Set(d.owned)] : [];
   if (typeof base.mostrarYuna !== 'boolean') base.mostrarYuna = true;
   if (typeof base.bio !== 'string') base.bio = null;
+  const b = d.customBanner;
+  base.customBanner = (b && typeof b === 'object' && typeof b.url === 'string')
+    ? { url: b.url, tipo: typeof b.tipo === 'string' ? b.tipo : 'png', updatedAt: typeof b.updatedAt === 'number' ? b.updatedAt : null, ativo: b.ativo !== false }
+    : null;
+  base.lastBannerChange = typeof d.lastBannerChange === 'number' ? d.lastBannerChange : null;
   return base;
 }
 
