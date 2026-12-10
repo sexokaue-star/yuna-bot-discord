@@ -15,6 +15,7 @@
 const crypto = require('node:crypto');
 const { read, write } = require('../../database/db');
 const { getCarteira, formatar } = require('../../database/economy');
+const { nomeMoeda } = require('../../database/config');
 const store = require('./store');
 const { getLimites, calcularTaxa } = require('./limites');
 
@@ -52,35 +53,36 @@ function resumoDiario(guildId, userId, agora = Date.now()) {
 // confirmação. Devolve { ok, taxa, limites, saldo } ou
 // { ok: false, motivo, ... }.
 function validarTransferencia({ guildId, remetenteId, destinatarioId, valor, ehBot = false, agora = Date.now() }) {
-  if (remetenteId === destinatarioId) return { ok: false, motivo: 'si-mesmo' };
-  if (ehBot) return { ok: false, motivo: 'bot' };
-  if (!Number.isInteger(valor) || valor < 1) return { ok: false, motivo: 'valor-invalido' };
+  if (remetenteId === destinatarioId) return { ok: false, motivo: 'si-mesmo', guildId };
+  if (ehBot) return { ok: false, motivo: 'bot', guildId };
+  if (!Number.isInteger(valor) || valor < 1) return { ok: false, motivo: 'valor-invalido', guildId };
   const lim = getLimites(guildId);
-  if (valor < lim.minimo) return { ok: false, motivo: 'abaixo-minimo', limites: lim };
-  if (valor > lim.maximo) return { ok: false, motivo: 'acima-maximo', limites: lim };
+  if (valor < lim.minimo) return { ok: false, motivo: 'abaixo-minimo', limites: lim, guildId };
+  if (valor > lim.maximo) return { ok: false, motivo: 'acima-maximo', limites: lim, guildId };
   const taxa = calcularTaxa(valor, lim.taxa);
   const resumo = resumoDiario(guildId, remetenteId, agora);
   if (lim.limiteDiario > 0 && resumo.total + valor > lim.limiteDiario) {
-    return { ok: false, motivo: 'limite-diario', limites: lim, resumo, taxa };
+    return { ok: false, motivo: 'limite-diario', limites: lim, resumo, taxa, guildId };
   }
   if (lim.maxTransferenciasDia > 0 && resumo.qtd >= lim.maxTransferenciasDia) {
-    return { ok: false, motivo: 'max-transferencias-dia', limites: lim, resumo, taxa };
+    return { ok: false, motivo: 'max-transferencias-dia', limites: lim, resumo, taxa, guildId };
   }
   const saldo = getCarteira(remetenteId).moedas;
-  if (saldo < valor + taxa) return { ok: false, motivo: 'saldo-insuficiente', saldo, taxa, limites: lim };
-  return { ok: true, taxa, limites: lim, saldo };
+  if (saldo < valor + taxa) return { ok: false, motivo: 'saldo-insuficiente', saldo, taxa, limites: lim, guildId };
+  return { ok: true, taxa, limites: lim, saldo, guildId };
 }
 
 function mensagemMotivo(motivo, ctx = {}) {
+  const nome = nomeMoeda(ctx.guildId);
   switch (motivo) {
     case 'si-mesmo': return 'Você não pode transferir pra você mesmo.';
     case 'bot': return 'Não dá pra transferir pra bot.';
     case 'valor-invalido': return 'O valor precisa ser um número inteiro maior que zero.';
-    case 'abaixo-minimo': return `O valor mínimo por transferência neste servidor é **${formatar(ctx.limites?.minimo ?? 1)} moedas**.`;
-    case 'acima-maximo': return `O valor máximo por transferência neste servidor é **${formatar(ctx.limites?.maximo ?? 0)} moedas**.`;
-    case 'limite-diario': return `Você já enviou **${formatar(ctx.resumo?.total ?? 0)} moedas** hoje e o limite diário é **${formatar(ctx.limites?.limiteDiario ?? 0)} moedas**.`;
+    case 'abaixo-minimo': return `O valor mínimo por transferência neste servidor é **${formatar(ctx.limites?.minimo ?? 1)} ${nome}**.`;
+    case 'acima-maximo': return `O valor máximo por transferência neste servidor é **${formatar(ctx.limites?.maximo ?? 0)} ${nome}**.`;
+    case 'limite-diario': return `Você já enviou **${formatar(ctx.resumo?.total ?? 0)} ${nome}** hoje e o limite diário é **${formatar(ctx.limites?.limiteDiario ?? 0)} ${nome}**.`;
     case 'max-transferencias-dia': return `Você já fez **${ctx.resumo?.qtd ?? 0} transferências** hoje e o limite é **${ctx.limites?.maxTransferenciasDia ?? 0}** por dia.`;
-    case 'saldo-insuficiente': return `Saldo insuficiente: você tem **${formatar(ctx.saldo ?? 0)} moedas**.`;
+    case 'saldo-insuficiente': return `Saldo insuficiente: você tem **${formatar(ctx.saldo ?? 0)} ${nome}**.`;
     case 'expirado': return 'Essa confirmação expirou. Faz a transferência de novo com /transferir.';
     case 'nao-encontrada': return 'Não achei essa transferência ou solicitação.';
     case 'recusada': return 'Essa solicitação já foi recusada.';
@@ -116,7 +118,7 @@ function executarPagamento({ guildId, remetenteId, destinatarioId, valor, taxa =
   const rem = { moedas: 0, banco: 0, ...(carteiras[remetenteId] ?? {}) };
   const dest = { moedas: 0, banco: 0, ...(carteiras[destinatarioId] ?? {}) };
   const total = valor + taxa;
-  if (rem.moedas < total) return { ok: false, motivo: 'saldo-insuficiente', saldo: rem.moedas };
+  if (rem.moedas < total) return { ok: false, motivo: 'saldo-insuficiente', saldo: rem.moedas, guildId };
   const saldoAntes = rem.moedas;
   rem.moedas -= total;
   dest.moedas += valor;
@@ -218,7 +220,7 @@ function aceitarSolicitacao(guildId, solicitacaoId, { agora = Date.now() } = {})
     id: gerarIdTransacao(guildId),
     agora,
   });
-  if (!res.ok) return { ok: false, motivo: res.motivo, solicitacao: sol };
+  if (!res.ok) return { ok: false, motivo: res.motivo, solicitacao: sol, guildId };
   store.atualizarSolicitacao(guildId, solicitacaoId, { status: 'aceita', transacaoId: res.transacao.id });
   return { ok: true, transacao: res.transacao, solicitacao: { ...sol, status: 'aceita', transacaoId: res.transacao.id }, saldoAntes: res.saldoAntes, saldoDepois: res.saldoDepois, saldoDestino: res.saldoDestino };
 }

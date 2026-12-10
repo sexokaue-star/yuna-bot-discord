@@ -7,6 +7,7 @@
 // o cabeçalho segue sem ela.
 const { createCanvas } = require('@napi-rs/canvas');
 const { formatar } = require('../../database/economy');
+const { nomeMoeda } = require('../../database/config');
 const {
   YUNA_ARTE,
   CORES,
@@ -162,7 +163,8 @@ function desenharMoeda(ctx, cx, cy, r) {
 
 // Valor em destaque à direita (rótulo + número grande + moeda).
 // `rotulo` é "VALOR ENVIADO" no recibo e "VALOR" no cartão.
-function desenharValorDireita(ctx, { rotulo, valor, taxa = 0 }) {
+// `nome` é o nome da moeda do servidor (padrão "moedas").
+function desenharValorDireita(ctx, { rotulo, valor, taxa = 0, nome = 'moedas' }) {
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 20px Yuna';
   ctx.textAlign = 'right';
@@ -174,11 +176,11 @@ function desenharValorDireita(ctx, { rotulo, valor, taxa = 0 }) {
   desenharMoeda(ctx, 944 - 16, HEADER_H + 96 - 16, 16);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 24px Yuna';
-  ctx.fillText('moedas', 944, HEADER_H + 132);
+  ctx.fillText(nome, 944, HEADER_H + 132);
   if (taxa > 0) {
     ctx.fillStyle = CINZA_TEXTO;
     ctx.font = '700 22px Yuna';
-    ctx.fillText(`Taxa: ${formatar(taxa)} moedas`, 944, HEADER_H + 168);
+    ctx.fillText(`Taxa: ${formatar(taxa)} ${nome}`, 944, HEADER_H + 168);
   }
 }
 
@@ -208,11 +210,11 @@ function desenharCaixaDetalhes(ctx, caixaY, detalhes) {
 
 // dados: { guildNome, avatarYunaURL,
 //   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
-//   valor, taxa, descricao, data, id, tema, mostrarYuna }
+//   valor, taxa, descricao, data, id, tema, mostrarYuna, nomeMoeda }
 // `tema`/`mostrarYuna` são da Loja (opcionais — sem eles, o recibo
 // fica no visual clássico). Sem a arte da Yuna, o cabeçalho segue
-// só com o título.
-async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, valor, taxa = 0, descricao = '', data, id, tema = null, mostrarYuna = true }) {
+// só com o título. `nomeMoeda` é o nome da moeda do servidor.
+async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, valor, taxa = 0, descricao = '', data, id, tema = null, mostrarYuna = true, nomeMoeda: nome = 'moedas' }) {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
   pintarFundo(ctx, W, H, tema);
@@ -236,7 +238,7 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
     carregarImagemComTimeout(destinatario.avatarURL),
   ]);
   desenharDePara(ctx, imgRem, remetente.nome, imgDest, destinatario.nome);
-  desenharValorDireita(ctx, { rotulo: 'VALOR ENVIADO', valor, taxa });
+  desenharValorDireita(ctx, { rotulo: 'VALOR ENVIADO', valor, taxa, nome });
 
   // Caixa de detalhes.
   const detalhes = [
@@ -261,8 +263,8 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
 // destaque, caixa com os saldos e rodapé com a expiração + ID.
 // dados: { guildNome, avatarYunaURL,
 //   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
-//   valor, taxa, saldoAntes, saldoDepois, id, expiraMinutos, tema, mostrarYuna }
-async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, valor, taxa = 0, saldoAntes, saldoDepois, id, expiraMinutos = 5, tema = null, mostrarYuna = true }) {
+//   valor, taxa, saldoAntes, saldoDepois, id, expiraMinutos, tema, mostrarYuna, nomeMoeda }
+async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, valor, taxa = 0, saldoAntes, saldoDepois, id, expiraMinutos = 5, tema = null, mostrarYuna = true, nomeMoeda: nome = 'moedas' }) {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
   pintarFundo(ctx, W, H, tema);
@@ -286,14 +288,14 @@ async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, 
     carregarImagemComTimeout(destinatario.avatarURL),
   ]);
   desenharDePara(ctx, imgRem, remetente.nome, imgDest, destinatario.nome);
-  desenharValorDireita(ctx, { rotulo: 'VALOR', valor, taxa: 0 });
+  desenharValorDireita(ctx, { rotulo: 'VALOR', valor, taxa: 0, nome });
 
   // Caixa de saldos (taxa só aparece se for maior que zero).
   const detalhes = [
-    ['Saldo anterior', `${formatar(saldoAntes)} moedas`],
+    ['Saldo anterior', `${formatar(saldoAntes)} ${nome}`],
   ];
-  if (taxa > 0) detalhes.push(['Taxa', `${formatar(taxa)} moedas`]);
-  detalhes.push(['Saldo após o envio', `${formatar(saldoDepois)} moedas`]);
+  if (taxa > 0) detalhes.push(['Taxa', `${formatar(taxa)} ${nome}`]);
+  detalhes.push(['Saldo após o envio', `${formatar(saldoDepois)} ${nome}`]);
   desenharCaixaDetalhes(ctx, HEADER_H + 300, detalhes);
 
   // Rodapé: expiração + ID da transação.
@@ -354,6 +356,7 @@ async function montarRecibo(client, guild, transacao) {
     id: transacao.id,
     tema: visual.tema,
     mostrarYuna: visual.mostrarYuna,
+    nomeMoeda: nomeMoeda(transacao.guildId),
   });
   return { buffer, transacao };
 }
