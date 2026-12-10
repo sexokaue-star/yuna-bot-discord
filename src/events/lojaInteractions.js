@@ -5,8 +5,10 @@
 // dele (menu_loja_*, btn_loja_*, btn_inv_*, btn_banner_* e os modais
 // modal_inv_bio/modal_banner_url) e ignora o resto.
 // O hub: o select menu no topo (menu_loja:<executor>) troca entre
-// as seções Comprar temas / Meu inventário / Banner personalizado,
-// com edit na mesma mensagem. Só o executor navega.
+// as seções Comprar temas / Meu inventário / Banner personalizado /
+// Cor de fundo, com edit na mesma mensagem. Só o executor navega.
+// A cor de fundo do /perfil é grátis (cooldown de 5 min) e usa o
+// select menu_corfundo:<executor>.
 // A compra passa por confirmação: o botão Comprar mostra o painel
 // de confirmação (com o preço e o saldo antes/depois); o Confirmar
 // revalida o saldo e executa a compra num bloco síncrono — se a
@@ -46,6 +48,7 @@ const {
   setMostrarYuna,
   setBio,
   removerBio,
+  setCorFundo,
 } = require('../systems/loja/store');
 const {
   PRECO_BANNER,
@@ -68,6 +71,7 @@ const {
   containerTexto,
   containerTextoComVoltar,
   containerHubAviso,
+  nomeCorFundo,
 } = require('../systems/loja/painel');
 
 const CONFIRMAR_TTL_MS = 5 * 60 * 1000;
@@ -223,6 +227,42 @@ module.exports = {
         await interaction.update({
           components: [containerLojaHub(ownerId, secao)],
           flags: MessageFlags.IsComponentsV2,
+        }).catch(() => {});
+        return;
+      }
+
+      // ---- Select menu da cor de fundo do /perfil (só o executor) ----
+      // Trocar é grátis, cooldown de 5 min; voltar ao padrão do tema
+      // é grátis e não entra no cooldown. Aplica na hora e confirma
+      // com uma mensagem efêmera mostrando a cor.
+      if (interaction.isStringSelectMenu() && interaction.customId.startsWith('menu_corfundo:')) {
+        const ownerId = interaction.customId.split(':')[1];
+        if (interaction.user.id !== ownerId) {
+          await interaction.reply({ content: 'Essa loja é de outra pessoa.', ephemeral: true }).catch(() => {});
+          return;
+        }
+        const corId = interaction.values[0];
+        const res = setCorFundo(ownerId, corId);
+        if (!res.ok && res.motivo === 'cooldown') {
+          await interaction.update({
+            components: [containerLojaHub(ownerId, 'corfundo',
+              `${emojiText('relogio')} Calma! Você só pode trocar a cor do fundo de novo em **${formatarTempoRestante(res.faltaMs)}**. Voltar ao padrão do tema é grátis — escolhe "Padrão do tema" no menu.`)],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+        if (!res.ok) {
+          await interaction.reply({ content: `${emojiText('status_off')} Essa cor não existe.`, ephemeral: true }).catch(() => {});
+          return;
+        }
+        await interaction.update({
+          components: [containerLojaHub(ownerId, 'corfundo')],
+          flags: MessageFlags.IsComponentsV2,
+        }).catch(() => {});
+        const nome = res.cor ? nomeCorFundo(res.cor.hex) : 'Padrão do tema';
+        await interaction.followUp({
+          content: `${emojiText('status_on')} Cor do fundo do seu /perfil: **${nome}**! Roda o /perfil pra ver.`,
+          ephemeral: true,
         }).catch(() => {});
         return;
       }
