@@ -19,12 +19,6 @@
         "conteudo": "k",
         "canalId": "1561342537635995688",
         "canalNome": "alert-disconnect",
-        "em": "2026-12-09T12:05:12.829Z"
-      },
-      {
-        "conteudo": "k",
-        "canalId": "1561342537635995688",
-        "canalNome": "alert-disconnect",
         "em": "2026-12-09T12:05:16.559Z"
       },
       {
@@ -32,6 +26,12 @@
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
         "em": "2026-12-09T14:10:51.198Z"
+      },
+      {
+        "conteudo": "",
+        "canalId": "1524237067570384898",
+        "canalNome": "egg-spawns",
+        "em": "2026-12-10T09:46:56.574Z"
       }
     ],
     "historico": [
