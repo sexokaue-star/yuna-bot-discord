@@ -16,6 +16,7 @@ const {
   carregarImagemComTimeout,
   desenharAvatar,
 } = require('../../utils/canvasBase');
+const { getVisualUsuario } = require('../loja/store');
 
 const { ROXO, VIOLETA, FUNDO, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO } = CORES;
 const VERDE = '#22c55e';
@@ -37,23 +38,27 @@ function formatarDataHora(ts) {
   }).format(new Date(ts));
 }
 
-// Fundo quase preto + brilhos roxos discretos + borda roxa fina.
-// `w`/`h` são opcionais: o recibo e o YUNA BANK usam 1000×680, mas
-// outros cartões (ex.: /saldo) passam as suas dimensões.
-function pintarFundo(ctx, w = W, h = H) {
-  ctx.fillStyle = FUNDO;
+// Fundo quase preto + brilhos + borda fina. `w`/`h` são opcionais: o
+// recibo e o YUNA BANK usam 1000×680, mas outros cartões (ex.:
+// /saldo) passam as suas dimensões. `tema` é opcional (Loja da Yuna):
+// sem ele, o fundo é o roxo clássico; com ele, fundo, brilhos e
+// borda seguem o tema equipado. As nuvens do Céu Roxo NÃO vão no
+// fundo — elas só vivem no banner do /perfil (desenharBannerTema):
+// no fundo inteiro elas viram borrões por cima do conteúdo.
+function pintarFundo(ctx, w = W, h = H, tema = null) {
+  ctx.fillStyle = tema?.fundo ?? FUNDO;
   ctx.fillRect(0, 0, w, h);
   let brilho = ctx.createRadialGradient(w - 80, 40, 0, w - 80, 40, 520);
-  brilho.addColorStop(0, 'rgba(139, 92, 246, 0.30)');
+  brilho.addColorStop(0, tema?.brilho1 ?? 'rgba(139, 92, 246, 0.30)');
   brilho.addColorStop(1, 'rgba(139, 92, 246, 0)');
   ctx.fillStyle = brilho;
   ctx.fillRect(0, 0, w, h);
   brilho = ctx.createRadialGradient(60, h - 40, 0, 60, h - 40, 480);
-  brilho.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
+  brilho.addColorStop(0, tema?.brilho2 ?? 'rgba(124, 58, 237, 0.22)');
   brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
   ctx.fillStyle = brilho;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.45)';
+  ctx.strokeStyle = tema?.borda ?? 'rgba(139, 92, 246, 0.45)';
   ctx.lineWidth = 3;
   rr(ctx, 10, 10, w - 20, h - 20, 36);
   ctx.stroke();
@@ -203,15 +208,20 @@ function desenharCaixaDetalhes(ctx, caixaY, detalhes) {
 
 // dados: { guildNome, avatarYunaURL,
 //   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
-//   valor, taxa, descricao, data, id }
-async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, valor, taxa = 0, descricao = '', data, id }) {
+//   valor, taxa, descricao, data, id, tema, mostrarYuna }
+// `tema`/`mostrarYuna` são da Loja (opcionais — sem eles, o recibo
+// fica no visual clássico). Sem a arte da Yuna, o cabeçalho segue
+// só com o título.
+async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, valor, taxa = 0, descricao = '', data, id, tema = null, mostrarYuna = true }) {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  pintarFundo(ctx);
+  pintarFundo(ctx, W, H, tema);
 
-  const yunaImg = avatarYunaURL
-    ? await carregarImagemComTimeout(avatarYunaURL)
-    : await carregarImagem(YUNA_ARTE);
+  const yunaImg = mostrarYuna
+    ? (avatarYunaURL
+      ? await carregarImagemComTimeout(avatarYunaURL)
+      : await carregarImagem(YUNA_ARTE))
+    : null;
   desenharCabecalho(ctx, {
     yunaImg,
     subtitulo: 'Comprovante de transferência',
@@ -251,15 +261,17 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
 // destaque, caixa com os saldos e rodapé com a expiração + ID.
 // dados: { guildNome, avatarYunaURL,
 //   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
-//   valor, taxa, saldoAntes, saldoDepois, id, expiraMinutos }
-async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, valor, taxa = 0, saldoAntes, saldoDepois, id, expiraMinutos = 5 }) {
+//   valor, taxa, saldoAntes, saldoDepois, id, expiraMinutos, tema, mostrarYuna }
+async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, valor, taxa = 0, saldoAntes, saldoDepois, id, expiraMinutos = 5, tema = null, mostrarYuna = true }) {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  pintarFundo(ctx);
+  pintarFundo(ctx, W, H, tema);
 
-  const yunaImg = avatarYunaURL
-    ? await carregarImagemComTimeout(avatarYunaURL)
-    : await carregarImagem(YUNA_ARTE);
+  const yunaImg = mostrarYuna
+    ? (avatarYunaURL
+      ? await carregarImagemComTimeout(avatarYunaURL)
+      : await carregarImagem(YUNA_ARTE))
+    : null;
   desenharCabecalho(ctx, {
     yunaImg,
     subtitulo: 'Confirme a transferência',
@@ -328,6 +340,8 @@ async function montarRecibo(client, guild, transacao) {
   } catch {
     avatarYunaURL = null;
   }
+  // O recibo é do remetente: fundo e Yuna seguem o tema dele.
+  const visual = getVisualUsuario(transacao.remetenteId);
   const buffer = await gerarRecibo({
     guildNome: guild.name,
     avatarYunaURL,
@@ -338,6 +352,8 @@ async function montarRecibo(client, guild, transacao) {
     descricao: transacao.descricao ?? '',
     data: transacao.data,
     id: transacao.id,
+    tema: visual.tema,
+    mostrarYuna: visual.mostrarYuna,
   });
   return { buffer, transacao };
 }
