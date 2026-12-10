@@ -14,10 +14,22 @@ function temToken() {
   return !!process.env.GITHUB_TOKEN;
 }
 
-// Baixa o arquivo do GitHub quando não existe localmente.
-// Devolve true se restaurou, false se já existia ou não achou.
+// Baixa o arquivo do GitHub quando não existe localmente — ou quando
+// o arquivo local está vazio (`{}`), como o src/data/loja.json que
+// foi enviado ao repo como loja inicial vazia: sem isso, o restore
+// pula o arquivo e o bot perde temas, bio e banner a cada deploy.
+// Arquivo local COM dados nunca é sobrescrito: ele pode ser mais
+// novo que o backup (escrito há menos de 60s, antes do flush).
+// Devolve true se restaurou, false se já existia com dados ou não achou.
 async function baixarDoGitHub(caminhoLocal, caminhoRepo, rotulo) {
-  if (fs.existsSync(caminhoLocal)) return false;
+  if (fs.existsSync(caminhoLocal)) {
+    try {
+      const atual = JSON.parse(fs.readFileSync(caminhoLocal, 'utf8'));
+      if (atual && typeof atual === 'object' && Object.keys(atual).length > 0) return false;
+    } catch {
+      // Arquivo local inválido: restaura do backup.
+    }
+  }
   try {
     const res = await fetch(`https://raw.githubusercontent.com/${REPO}/main/${caminhoRepo}`);
     if (!res.ok) {
