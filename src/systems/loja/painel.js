@@ -1,6 +1,10 @@
-// Painéis V2 da Loja e do Inventário (Components V2, efêmeros).
-// Os botões viajam com o customId (btn_loja_*/btn_inv_*); quem
-// responde é src/events/lojaInteractions.js.
+// Painéis V2 da Loja da Yuna (Components V2, efêmeros).
+// A /loja é o HUB ÚNICO de loja/inventário/banner: um select menu no
+// topo troca entre as seções "Comprar temas", "Meu inventário" e
+// "Banner personalizado" (edit na mesma mensagem). /inventario e
+// /banner não existem mais como comandos — tudo passa por aqui.
+// Os botões viajam com o customId (btn_loja_*/btn_inv_*/btn_banner_*);
+// quem responde é src/events/lojaInteractions.js.
 // REGRA: Section SEMPRE com accessory — aqui só usamos TextDisplays
 // e ActionRows, que não têm esse problema. Container com no máximo
 // 10 componentes.
@@ -10,15 +14,54 @@ const {
   ButtonStyle,
   ContainerBuilder,
   SeparatorBuilder,
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder,
   TextDisplayBuilder,
 } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
 const { getLojaUser } = require('./store');
-const { PRECO_BANNER } = require('./banner');
+const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
 const ROXO = 0x8b5cf6;
+
+// Seções do hub da /loja: o select menu troca entre elas.
+const SECOES_LOJA = {
+  comprar: { label: 'Comprar temas', descricao: 'Temas para os seus cartões', emoji: 'presente' },
+  inventario: { label: 'Meu inventário', descricao: 'Temas, Yuna no fundo e bio', emoji: 'caixa' },
+  banner: { label: 'Banner personalizado', descricao: 'Sua imagem no topo do /perfil', emoji: 'quadro' },
+};
+
+// Select menu do hub. O customId carrega o executor — só ele navega
+// (outro usuário recebe rejeição efêmera no handler).
+function menuLoja(userId, secao) {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(`menu_loja:${userId}`)
+    .setPlaceholder('Escolha uma seção da loja')
+    .addOptions(
+      Object.entries(SECOES_LOJA).map(([valor, s]) =>
+        new StringSelectMenuOptionBuilder()
+          .setLabel(s.label)
+          .setValue(valor)
+          .setDescription(s.descricao)
+          .setEmoji(emojiOption(s.emoji))
+          .setDefault(valor === secao),
+      ),
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// Subtítulo do hub por seção.
+function subtituloSecao(secao, carteira) {
+  if (secao === 'inventario') {
+    return 'O que você já comprou — equipar temas, Yuna no fundo, bio e banner.';
+  }
+  if (secao === 'banner') {
+    return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} moedas** por mudança, cooldown de 1h.`;
+  }
+  return `Temas para os seus cartões — paga com a carteira, fica pra sempre.\nSua carteira: **${formatar(carteira.moedas)} moedas**`;
+}
 
 // Uma linha por tema: nome, preço (ou GRÁTIS), descrição e estado
 // (Equipado / Possui / preço). O botão de cada tema vai na ActionRow.
@@ -53,18 +96,8 @@ function botaoTema(tema, dados) {
     .setStyle(ButtonStyle.Primary);
 }
 
-// /loja: temas, preços, o que já possui/equipou e a carteira.
-function containerLoja(userId) {
-  const dados = getLojaUser(userId);
-  const carteira = getCarteira(userId);
-  const container = new ContainerBuilder().setAccentColor(ROXO);
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Yuna`),
-    new TextDisplayBuilder().setContent(
-      `Temas para os seus cartões — paga com a carteira, fica pra sempre.\nSua carteira: **${formatar(carteira.moedas)} moedas**`,
-    ),
-  );
-  container.addSeparatorComponents(new SeparatorBuilder());
+// Conteúdo da seção "Comprar temas" (lista + botões de compra/equipar).
+function conteudoComprar(container, dados) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       listarTemas().map((t) => linhaTema(t, dados)).join('\n\n'),
@@ -74,7 +107,183 @@ function containerLoja(userId) {
     listarTemas().map((t) => botaoTema(t, dados)),
   );
   container.addActionRowComponents(row);
+}
+
+// Conteúdo da seção "Meu inventário" (status, temas possuídos, Yuna,
+// bio e banner). O botão "Definir banner" abre a seção do banner.
+function conteudoInventario(container, userId, dados) {
+  const temas = listarTemas();
+  const equipado = temas.find((t) => t.id === dados.equippedTheme) ?? temas[0];
+  const possuidos = temas.filter((t) => t.id === 'padrao' || dados.owned.includes(t.id));
+  const banner = dados.customBanner;
+  const statusBanner = !banner
+    ? 'nenhum (o /perfil usa o banner do tema)'
+    : banner.ativo
+      ? 'ativo no seu /perfil'
+      : 'salvo, mas desativado (dá pra usar de novo de graça)';
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `Tema equipado: **${equipado.nome}**\n`
+      + `Yuna no fundo dos cartões: **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
+      + `Bio: ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
+      + `Banner personalizado: **${statusBanner}**`,
+    ),
+  );
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      possuidos.map((t) => `${t.id === dados.equippedTheme ? `${emojiText('status_on')} ` : ''}**${t.nome}**${t.id === dados.equippedTheme ? ' — equipado' : ''}`).join('\n'),
+    ),
+  );
+  // Linha(s) de equipar: um botão por tema possuído (menos o equipado)
+  // + Desequipar. No máximo 5 botões por linha.
+  const botoesEquipar = possuidos
+    .filter((t) => t.id !== dados.equippedTheme)
+    .map((t) => new ButtonBuilder()
+      .setCustomId(`btn_inv_equipar:${t.id}`)
+      .setLabel(`Equipar ${t.nome}`)
+      .setEmoji(emojiOption('quadro'))
+      .setStyle(ButtonStyle.Secondary));
+  botoesEquipar.push(
+    new ButtonBuilder()
+      .setCustomId('btn_inv_desequipar')
+      .setLabel('Desequipar')
+      .setEmoji(emojiOption('status_off'))
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(dados.equippedTheme === 'padrao'),
+  );
+  for (let i = 0; i < botoesEquipar.length; i += 5) {
+    container.addActionRowComponents(
+      new ActionRowBuilder().addComponents(botoesEquipar.slice(i, i + 5)),
+    );
+  }
+  // Linha de ações: Yuna, bio.
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('btn_inv_yuna')
+        .setLabel(dados.mostrarYuna ? 'Tirar a Yuna do fundo' : 'Colocar a Yuna no fundo')
+        .setEmoji(emojiOption('toggle'))
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_bio')
+        .setLabel('Definir bio')
+        .setEmoji(emojiOption('msg'))
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_bio_remover')
+        .setLabel('Remover bio')
+        .setEmoji(emojiOption('apagar'))
+        .setStyle(ButtonStyle.Danger)
+        .setDisabled(!dados.bio),
+    ),
+  );
+  // Linha do banner: abrir a seção do banner, remover (grátis, volta
+  // ao tema) e usar o banner já salvo (grátis).
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('btn_inv_banner_definir')
+        .setLabel('Definir banner')
+        .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_banner_remover')
+        .setLabel('Remover banner')
+        .setEmoji(emojiOption('apagar'))
+        .setStyle(ButtonStyle.Danger)
+        .setDisabled(!banner?.ativo),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_banner_usar')
+        .setLabel('Usar meu banner')
+        .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(!banner || banner.ativo),
+    ),
+  );
+}
+
+// Conteúdo da seção "Banner personalizado": status, preço/cooldown e
+// as 4 ações (enviar imagem, URL, remover, usar o salvo).
+function conteudoBanner(container, userId, dados, carteira) {
+  const banner = dados.customBanner;
+  const statusBanner = !banner
+    ? 'nenhum (o /perfil usa o banner do tema)'
+    : banner.ativo
+      ? 'ativo no seu /perfil'
+      : 'salvo, mas desativado (dá pra usar de novo de graça)';
+  const cooldown = podeDefinir(userId);
+  const linhaCooldown = cooldown.ok
+    ? 'Você pode trocar o banner agora.'
+    : `Troca de novo em: **${formatarTempoRestante(cooldown.faltaMs)}**`;
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `Banner personalizado: **${statusBanner}**\n`
+      + `Preço por mudança: **${formatar(PRECO_BANNER)} moedas** • Cooldown: **1h**\n`
+      + `${linhaCooldown}\n`
+      + `Sua carteira: **${formatar(carteira.moedas)} moedas**`,
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('btn_banner_enviar')
+        .setLabel('Enviar imagem')
+        .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId('btn_banner_url')
+        .setLabel('Usar URL')
+        .setEmoji(emojiOption('mundo'))
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId('btn_banner_remover')
+        .setLabel('Remover banner')
+        .setEmoji(emojiOption('apagar'))
+        .setStyle(ButtonStyle.Danger)
+        .setDisabled(!banner?.ativo),
+      new ButtonBuilder()
+        .setCustomId('btn_banner_usar')
+        .setLabel('Usar meu banner')
+        .setEmoji(emojiOption('atualizar'))
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(!banner || banner.ativo),
+    ),
+  );
+}
+
+// Hub da /loja: título + select menu (sempre visível) + a seção.
+// `secao` é 'comprar' | 'inventario' | 'banner'.
+function containerLojaHub(userId, secao = 'comprar') {
+  const secaoValida = SECOES_LOJA[secao] ? secao : 'comprar';
+  const dados = getLojaUser(userId);
+  const carteira = getCarteira(userId);
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Yuna`),
+    new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira)),
+  );
+  container.addActionRowComponents(menuLoja(userId, secaoValida));
+  container.addSeparatorComponents(new SeparatorBuilder());
+  if (secaoValida === 'inventario') {
+    conteudoInventario(container, userId, dados);
+  } else if (secaoValida === 'banner') {
+    conteudoBanner(container, userId, dados, carteira);
+  } else {
+    conteudoComprar(container, dados);
+  }
   return container;
+}
+
+// /loja: o hub na seção "Comprar temas" (compat: o comando e os
+// testes antigos usam containerLoja).
+function containerLoja(userId) {
+  return containerLojaHub(userId, 'comprar');
+}
+
+// /inventario antigo: o hub na seção "Meu inventário" (compat).
+function containerInventario(userId) {
+  return containerLojaHub(userId, 'inventario');
 }
 
 // Confirmação de compra: preço, saldo antes/depois e os botões.
@@ -151,103 +360,44 @@ function containerTexto(texto) {
   );
 }
 
-// /inventario: o que possui, o tema equipado, o toggle da Yuna e a bio.
-// Botões: equipar cada tema possuído (até 5 por linha), desequipar,
-// ligar/desligar a Yuna, definir bio e remover bio.
-function containerInventario(userId) {
-  const dados = getLojaUser(userId);
-  const temas = listarTemas();
-  const equipado = temas.find((t) => t.id === dados.equippedTheme) ?? temas[0];
-  const possuidos = temas.filter((t) => t.id === 'padrao' || dados.owned.includes(t.id));
-  const banner = dados.customBanner;
-  const statusBanner = !banner
-    ? 'nenhum (o /perfil usa o banner do tema)'
-    : banner.ativo
-      ? 'ativo no seu /perfil'
-      : 'salvo, mas desativado (dá pra usar de novo de graça)';
-  const container = new ContainerBuilder().setAccentColor(ROXO);
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`# ${emojiText('caixa')} Seu inventário`),
-    new TextDisplayBuilder().setContent(
-      `Tema equipado: **${equipado.nome}**\n`
-      + `Yuna no fundo dos cartões: **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
-      + `Bio: ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
-      + `Banner personalizado: **${statusBanner}**`,
-    ),
-  );
-  container.addSeparatorComponents(new SeparatorBuilder());
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      possuidos.map((t) => `${t.id === dados.equippedTheme ? `${emojiText('status_on')} ` : ''}**${t.nome}**${t.id === dados.equippedTheme ? ' — equipado' : ''}`).join('\n'),
-    ),
-  );
-  // Linha(s) de equipar: um botão por tema possuído (menos o equipado)
-  // + Desequipar. No máximo 5 botões por linha.
-  const botoesEquipar = possuidos
-    .filter((t) => t.id !== dados.equippedTheme)
-    .map((t) => new ButtonBuilder()
-      .setCustomId(`btn_inv_equipar:${t.id}`)
-      .setLabel(`Equipar ${t.nome}`)
-      .setEmoji(emojiOption('quadro'))
-      .setStyle(ButtonStyle.Secondary));
-  botoesEquipar.push(
-    new ButtonBuilder()
-      .setCustomId('btn_inv_desequipar')
-      .setLabel('Desequipar')
-      .setEmoji(emojiOption('status_off'))
-      .setStyle(ButtonStyle.Secondary)
-      .setDisabled(dados.equippedTheme === 'padrao'),
-  );
-  for (let i = 0; i < botoesEquipar.length; i += 5) {
-    container.addActionRowComponents(
-      new ActionRowBuilder().addComponents(botoesEquipar.slice(i, i + 5)),
-    );
-  }
-  // Linha de ações: Yuna, bio.
+// Mensagem simples em container V2 com botão "Voltar à loja" — para
+// os estados transitórios do banner (sucesso, cancelado, expirado)
+// não deixarem o usuário sem saída para o hub.
+function containerTextoComVoltar(texto) {
+  const container = containerTexto(texto);
   container.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
-        .setCustomId('btn_inv_yuna')
-        .setLabel(dados.mostrarYuna ? 'Tirar a Yuna do fundo' : 'Colocar a Yuna no fundo')
-        .setEmoji(emojiOption('toggle'))
-        .setStyle(ButtonStyle.Primary),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_bio')
-        .setLabel('Definir bio')
-        .setEmoji(emojiOption('msg'))
+        .setCustomId('btn_loja_voltar')
+        .setLabel('Voltar à loja')
+        .setEmoji(emojiOption('presente'))
         .setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_bio_remover')
-        .setLabel('Remover bio')
-        .setEmoji(emojiOption('apagar'))
-        .setStyle(ButtonStyle.Danger)
-        .setDisabled(!dados.bio),
-    ),
-  );
-  // Linha do banner: definir (mostra como usar o /banner), remover
-  // (grátis, volta ao tema) e usar o banner já salvo (grátis).
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('btn_inv_banner_definir')
-        .setLabel('Definir banner')
-        .setEmoji(emojiOption('quadro'))
-        .setStyle(ButtonStyle.Primary),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_banner_remover')
-        .setLabel('Remover banner')
-        .setEmoji(emojiOption('apagar'))
-        .setStyle(ButtonStyle.Danger)
-        .setDisabled(!banner?.ativo),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_banner_usar')
-        .setLabel('Usar meu banner')
-        .setEmoji(emojiOption('quadro'))
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(!banner || banner.ativo),
     ),
   );
   return container;
 }
 
-module.exports = { containerLoja, containerConfirmarCompra, containerConfirmarBanner, containerTexto, containerInventario };
+// Aviso transitório DENTRO do hub (ex.: instruções do "Enviar
+// imagem", tempo esgotado): o texto + o select menu, para o usuário
+// poder navegar para outra seção sem ficar preso.
+function containerHubAviso(userId, secao, texto) {
+  const container = new ContainerBuilder().setAccentColor(ROXO);
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(texto),
+  );
+  container.addActionRowComponents(menuLoja(userId, secao));
+  return container;
+}
+
+module.exports = {
+  SECOES_LOJA,
+  menuLoja,
+  containerLojaHub,
+  containerLoja,
+  containerConfirmarCompra,
+  containerConfirmarBanner,
+  containerTexto,
+  containerTextoComVoltar,
+  containerHubAviso,
+  containerInventario,
+};
