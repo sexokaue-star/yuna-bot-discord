@@ -4,6 +4,7 @@
 // este só trata os customIds dele (menu_trabalhos, btn_top_*) e ignora
 // o resto. O handler antigo faz o mesmo com os dele — não há conflito.
 const { AttachmentBuilder, Events, MessageFlags } = require('discord.js');
+const { paginaDe } = require('../utils/interacao');
 const { containerTrabalhos, menuTrabalhos } = require('../systems/jobs/painel');
 const { iconeProfissao } = require('../systems/jobs/professions');
 const { escolherProfissao } = require('../systems/jobs/rewards');
@@ -23,12 +24,12 @@ module.exports = {
         if (!res.ok && res.motivo === 'nivel') {
           await interaction.reply({
             content: `${emojiText('cadeado')} ${iconeProfissao(res.profissao)} **${res.profissao.nome}** exige nível **${res.nivelMin}** — faltam **${res.faltam} ${res.faltam === 1 ? 'nível' : 'níveis'}** (você está no nível ${res.nivel}). Continue ganhando XP no servidor!`,
-            ephemeral: true,
+            flags: MessageFlags.Ephemeral,
           });
           return;
         }
         if (!res.ok) {
-          await interaction.reply({ content: 'Não achei essa profissão.', ephemeral: true });
+          await interaction.reply({ content: 'Não achei essa profissão.', flags: MessageFlags.Ephemeral });
           return;
         }
         // Atualiza o painel com a nova profissão atual.
@@ -51,7 +52,7 @@ module.exports = {
         const [acao, ...resto] = interaction.customId.split(':');
         if (acao === 'btn_top_pag' || acao === 'btn_top_atualizar') {
           if (!interaction.guild) return;
-          const pagina = Number(resto[0]) || 1;
+          const pagina = paginaDe(resto);
           await interaction.deferUpdate().catch(() => {});
           try {
             // O ranking é de quem está vendo: fundo e Yuna seguem o
@@ -76,7 +77,7 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação (trabalhos/top):', err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
     }
   },

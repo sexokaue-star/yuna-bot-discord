@@ -25,6 +25,8 @@ const {
   ButtonStyle,
   ContainerBuilder,
   Events,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   MessageFlags,
   ModalBuilder,
   SeparatorBuilder,
@@ -34,6 +36,7 @@ const {
   TextInputBuilder,
   TextInputStyle,
 } = require('discord.js');
+const { rejeitarSe, paginaDe } = require('../utils/interacao');
 const apostar = require('../commands/economia/apostar');
 const duelos = require('../systems/arena/duelos');
 const campeonatos = require('../systems/arena/campeonatos');
@@ -206,7 +209,21 @@ async function montarResultado(client, guild, resultado) {
       linhas.push(`${emojiText(c.icone)} <@${userId}> desbloqueou **${c.nome}**!`);
     }
   }
-  const components = [];
+  // Resultado em Components V2: a mensagem do duelo JÁ é V2, e editar
+  // uma mensagem V2 com `content` ou embed legado dá erro 50035 (o
+  // resultado sumia em silêncio). O texto vai num TextDisplay e o card
+  // PNG numa MediaGallery; o botão Revanche continua numa ActionRow.
+  // Sem acento roxo (regra da Arena).
+  const container = new ContainerBuilder()
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(linhas.join('\n')),
+    )
+    .addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder().setURL(`attachment://arena-resultado-${duelo.id}.png`),
+      ),
+    );
+  const components = [container];
   if (!duelo.campeonatoId) {
     components.push(
       new ActionRowBuilder().addComponents(
@@ -217,8 +234,7 @@ async function montarResultado(client, guild, resultado) {
   return {
     files: [anexo],
     components,
-    content: linhas.join('\n'),
-    embeds: [],
+    flags: MessageFlags.IsComponentsV2,
   };
 }
 
@@ -396,20 +412,6 @@ async function atualizarMensagemCamp(client, guild, camp) {
   }).catch(() => {});
 }
 
-async function anunciarConquistas(client, canalId, conquistasNovas) {
-  const linhas = [];
-  for (const [userId, lista] of Object.entries(conquistasNovas)) {
-    for (const c of lista) {
-      linhas.push(`${emojiText(c.icone)} <@${userId}> desbloqueou **${c.nome}**!`);
-    }
-  }
-  if (linhas.length === 0) return;
-  const canal = await client.channels.fetch(canalId).catch(() => null);
-  if (canal?.isTextBased()) {
-    await canal.send({ content: linhas.join('\n') }).catch(() => {});
-  }
-}
-
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction) {
@@ -462,8 +464,7 @@ module.exports = {
           if (!interaction.guild) return;
           await interaction.reply({
             components: [apostar.containerCampeonatos(interaction.guild.id), apostar.botoesCampeonatos()],
-            flags: MessageFlags.IsComponentsV2,
-            ephemeral: true,
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
           });
           return;
         }
@@ -473,8 +474,7 @@ module.exports = {
           if (!interaction.guild) return;
           await interaction.reply({
             components: [apostar.containerConquistas(interaction.guild.id, interaction.user.id, interaction.user.username)],
-            flags: MessageFlags.IsComponentsV2,
-            ephemeral: true,
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
           });
           return;
         }
@@ -484,20 +484,20 @@ module.exports = {
           if (!interaction.guild) return;
           const r = rascunhoDe(interaction.user.id);
           if (!r.oponente) {
-            await interaction.reply({ content: 'Escolhe o adversário no menu acima antes de enviar.', ephemeral: true });
+            await interaction.reply({ content: 'Escolhe o adversário no menu acima antes de enviar.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (r.oponente === interaction.user.id) {
-            await interaction.reply({ content: 'Você não pode desafiar a si mesmo.', ephemeral: true });
+            await interaction.reply({ content: 'Você não pode desafiar a si mesmo.', flags: MessageFlags.Ephemeral });
             return;
           }
           const membro = await interaction.guild.members.fetch(r.oponente).catch(() => null);
           if (!membro) {
-            await interaction.reply({ content: 'Esse usuário não está neste servidor.', ephemeral: true });
+            await interaction.reply({ content: 'Esse usuário não está neste servidor.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (membro.user.bot) {
-            await interaction.reply({ content: 'Não dá para desafiar um bot.', ephemeral: true });
+            await interaction.reply({ content: 'Não dá para desafiar um bot.', flags: MessageFlags.Ephemeral });
             return;
           }
           const res = duelos.criarDesafio({
@@ -509,18 +509,18 @@ module.exports = {
             dificuldade: r.dificuldade,
           });
           if (!res.ok && res.erro === 'duelo-existente') {
-            await interaction.reply({ content: 'Vocês já têm um duelo ativo. Termine ele antes de desafiar de novo.', ephemeral: true });
+            await interaction.reply({ content: 'Vocês já têm um duelo ativo. Termine ele antes de desafiar de novo.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok) {
-            await interaction.reply({ content: 'Não consegui criar o desafio, tenta de novo.', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui criar o desafio, tenta de novo.', flags: MessageFlags.Ephemeral });
             return;
           }
           const cat = perguntas.getCategoria(r.categoria);
           const dif = perguntas.getDificuldade(r.dificuldade);
           const canal = interaction.channel;
           if (!canal?.isTextBased()) {
-            await interaction.reply({ content: 'Não consegui enviar o desafio neste canal.', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui enviar o desafio neste canal.', flags: MessageFlags.Ephemeral });
             return;
           }
           const msg = await canal.send({
@@ -535,7 +535,7 @@ module.exports = {
           res.duelo.mensagemId = msg.id;
           duelos.salvarDuelo(interaction.guild.id, res.duelo);
           rascunhos.delete(interaction.user.id);
-          await interaction.reply({ content: `Desafio enviado para ${membro.user.username}!`, ephemeral: true });
+          await interaction.reply({ content: `Desafio enviado para ${membro.user.username}!`, flags: MessageFlags.Ephemeral });
           return;
         }
 
@@ -545,15 +545,15 @@ module.exports = {
           const dueloId = resto[0];
           const res = duelos.aceitarDesafio(interaction.guild.id, dueloId, interaction.user.id);
           if (!res.ok && res.erro === 'nao-desafiado') {
-            await interaction.reply({ content: 'Esse desafio não é para você.', ephemeral: true });
+            await interaction.reply({ content: 'Esse desafio não é para você.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok && res.erro === 'expirado') {
-            await interaction.reply({ content: 'O convite expirou.', ephemeral: true });
+            await interaction.reply({ content: 'O convite expirou.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok) {
-            await interaction.reply({ content: 'Não consegui aceitar o desafio (ele já foi respondido ou expirou).', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui aceitar o desafio (ele já foi respondido ou expirou).', flags: MessageFlags.Ephemeral });
             return;
           }
           const duelo = res.duelo;
@@ -570,11 +570,11 @@ module.exports = {
           const dueloId = resto[0];
           const res = duelos.recusarDesafio(interaction.guild.id, dueloId, interaction.user.id);
           if (!res.ok && res.erro === 'nao-desafiado') {
-            await interaction.reply({ content: 'Esse desafio não é para você.', ephemeral: true });
+            await interaction.reply({ content: 'Esse desafio não é para você.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok) {
-            await interaction.reply({ content: 'Não consegui recusar o desafio (ele já foi respondido ou expirou).', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui recusar o desafio (ele já foi respondido ou expirou).', flags: MessageFlags.Ephemeral });
             return;
           }
           const container = new ContainerBuilder();
@@ -594,15 +594,15 @@ module.exports = {
           const opcaoIdx = Number(opcaoTxt);
           const res = duelos.responder(interaction.guild.id, dueloId, interaction.user.id, perguntaIdx, opcaoIdx);
           if (!res.ok && res.erro === 'ja-respondeu') {
-            await interaction.reply({ content: 'Você já respondeu essa pergunta.', ephemeral: true });
+            await interaction.reply({ content: 'Você já respondeu essa pergunta.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok && res.erro === 'nao-jogador') {
-            await interaction.reply({ content: 'Você não está jogando este duelo.', ephemeral: true });
+            await interaction.reply({ content: 'Você não está jogando este duelo.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok) {
-            await interaction.reply({ content: 'Não consegui registrar a resposta (a pergunta já passou ou o duelo acabou).', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui registrar a resposta (a pergunta já passou ou o duelo acabou).', flags: MessageFlags.Ephemeral });
             return;
           }
           await interaction.deferUpdate();
@@ -612,7 +612,7 @@ module.exports = {
             content: res.correta
               ? `${emojiText('status_on')} Você acertou!`
               : `${emojiText('status_off')} Errado! A certa era: **${pergunta.o[pergunta.c]}**`,
-            ephemeral: true,
+            flags: MessageFlags.Ephemeral,
           }).catch(() => {});
           // Guarda de corrida: se a pergunta já avançou (o outro
           // jogador avançou antes), não mexe na mensagem.
@@ -647,13 +647,10 @@ module.exports = {
           const dueloId = resto[0];
           const antigo = duelos.dueloPorId(interaction.guild.id, dueloId);
           if (!antigo) {
-            await interaction.reply({ content: 'Não achei esse duelo.', ephemeral: true });
+            await interaction.reply({ content: 'Não achei esse duelo.', flags: MessageFlags.Ephemeral });
             return;
           }
-          if (!duelos.jogadoresDoDuelo(antigo).includes(interaction.user.id)) {
-            await interaction.reply({ content: 'Só quem jogou pode pedir revanche.', ephemeral: true });
-            return;
-          }
+          if (await rejeitarSe(interaction, !duelos.jogadoresDoDuelo(antigo).includes(interaction.user.id), 'Só quem jogou pode pedir revanche.')) return;
           const outro = antigo.desafiante === interaction.user.id ? antigo.desafiado : antigo.desafiante;
           const res = duelos.criarDesafio({
             guildId: interaction.guild.id,
@@ -664,7 +661,7 @@ module.exports = {
             dificuldade: antigo.dificuldade,
           });
           if (!res.ok) {
-            await interaction.reply({ content: 'Vocês já têm um duelo ativo. Termine ele antes da revanche.', ephemeral: true });
+            await interaction.reply({ content: 'Vocês já têm um duelo ativo. Termine ele antes da revanche.', flags: MessageFlags.Ephemeral });
             return;
           }
           const cat = perguntas.getCategoria(antigo.categoria);
@@ -721,15 +718,15 @@ module.exports = {
           const campId = resto[0];
           const res = campeonatos.inscrever(interaction.guild.id, campId, interaction.user.id);
           if (!res.ok && res.erro === 'ja-inscrito') {
-            await interaction.reply({ content: 'Você já está inscrito neste campeonato.', ephemeral: true });
+            await interaction.reply({ content: 'Você já está inscrito neste campeonato.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok && res.erro === 'lotado') {
-            await interaction.reply({ content: 'Esse campeonato já lotou.', ephemeral: true });
+            await interaction.reply({ content: 'Esse campeonato já lotou.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok) {
-            await interaction.reply({ content: 'Não consegui inscrever você (as inscrições já fecharam).', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui inscrever você (as inscrições já fecharam).', flags: MessageFlags.Ephemeral });
             return;
           }
           const camp = res.camp;
@@ -740,7 +737,7 @@ module.exports = {
                 components: [containerCampDetalhe(interaction.guild, inicio.camp), ...linhasCamp(interaction.guild, inicio.camp)],
                 flags: MessageFlags.IsComponentsV2,
               });
-              await interaction.followUp({ content: `${emojiText('coroa')} O campeonato **${camp.nome}** lotou e começou! ${camp.rodadas[0].nome} definida — escolham a partida no menu e joguem!`, ephemeral: false }).catch(() => {});
+              await interaction.followUp({ content: `${emojiText('coroa')} O campeonato **${camp.nome}** lotou e começou! ${camp.rodadas[0].nome} definida — escolham a partida no menu e joguem!` }).catch(() => {});
               return;
             }
           }
@@ -756,16 +753,13 @@ module.exports = {
           if (!interaction.guild) return;
           const campId = resto[0];
           const res = campeonatos.iniciarCampeonato(interaction.guild.id, campId, interaction.user.id);
-          if (!res.ok && res.erro === 'nao-criador') {
-            await interaction.reply({ content: 'Só quem criou o campeonato pode iniciar.', ephemeral: true });
-            return;
-          }
+          if (await rejeitarSe(interaction, !res.ok && res.erro === 'nao-criador', 'Só quem criou o campeonato pode iniciar.')) return;
           if (!res.ok && res.erro === 'minimo-4') {
-            await interaction.reply({ content: `Faltam inscritos: precisa de no mínimo 4 (agora: ${res.inscritos}).`, ephemeral: true });
+            await interaction.reply({ content: `Faltam inscritos: precisa de no mínimo 4 (agora: ${res.inscritos}).`, flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok) {
-            await interaction.reply({ content: 'Não consegui iniciar o campeonato.', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui iniciar o campeonato.', flags: MessageFlags.Ephemeral });
             return;
           }
           await interaction.update({
@@ -781,20 +775,20 @@ module.exports = {
           const campId = resto[0];
           const sel = partidaSelecionada.get(interaction.user.id);
           if (!sel || sel.campId !== campId) {
-            await interaction.reply({ content: 'Escolhe a partida no menu acima antes de iniciar.', ephemeral: true });
+            await interaction.reply({ content: 'Escolhe a partida no menu acima antes de iniciar.', flags: MessageFlags.Ephemeral });
             return;
           }
           const res = campeonatos.iniciarPartida(interaction.guild.id, campId, sel.confrontoId, interaction.user.id);
           if (!res.ok && res.erro === 'nao-jogador') {
-            await interaction.reply({ content: 'Só os dois jogadores dessa partida podem iniciá-la.', ephemeral: true });
+            await interaction.reply({ content: 'Só os dois jogadores dessa partida podem iniciá-la.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok && res.erro === 'partida-ja-iniciada') {
-            await interaction.reply({ content: 'Essa partida já começou.', ephemeral: true });
+            await interaction.reply({ content: 'Essa partida já começou.', flags: MessageFlags.Ephemeral });
             return;
           }
           if (!res.ok) {
-            await interaction.reply({ content: 'Não consegui iniciar a partida.', ephemeral: true });
+            await interaction.reply({ content: 'Não consegui iniciar a partida.', flags: MessageFlags.Ephemeral });
             return;
           }
           partidaSelecionada.delete(interaction.user.id);
@@ -815,7 +809,7 @@ module.exports = {
         // ---- Ranking da Arena: paginação ----
         if (acao === 'btn_arena_rank_pag' || acao === 'btn_arena_rank_atualizar') {
           if (!interaction.guild) return;
-          const pagina = Number(resto[0]) || 1;
+          const pagina = paginaDe(resto);
           await interaction.deferUpdate().catch(() => {});
           try {
             const { buffer, pagina: paginaFinal, totalPaginas, total } = await montarArenaRankingImagem(interaction.client, interaction.guild, pagina);
@@ -845,11 +839,11 @@ module.exports = {
           canalId: interaction.channelId,
         });
         if (!res.ok && res.erro === 'nome-invalido') {
-          await interaction.reply({ content: 'O nome precisa ter entre 3 e 40 caracteres.', ephemeral: true });
+          await interaction.reply({ content: 'O nome precisa ter entre 3 e 40 caracteres.', flags: MessageFlags.Ephemeral });
           return;
         }
         if (!res.ok) {
-          await interaction.reply({ content: 'O máximo de participantes precisa ser 4, 8 ou 16.', ephemeral: true });
+          await interaction.reply({ content: 'O máximo de participantes precisa ser 4, 8 ou 16.', flags: MessageFlags.Ephemeral });
           return;
         }
         const msg = await interaction.reply({
@@ -910,9 +904,10 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação (arena):', err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
     }
   },
   containerPergunta,
+  montarResultado,
 };

@@ -9,6 +9,7 @@
 // segurar e copiar no celular). O ID já é público no painel, então o
 // botão funciona para quem clicar, não só para o executor.
 const { Events, MessageFlags } = require('discord.js');
+const { rejeitarSeOutro } = require('../utils/interacao');
 const { VIEWS_VALIDAS, containerServerinfoPainel, resolverDadosServerinfo } = require('../systems/serverinfo/painel');
 const { emojiText } = require('../utils/emojis');
 
@@ -25,7 +26,7 @@ module.exports = {
         const idAlvo = interaction.guild?.id ?? guildId;
         await interaction.reply({
           content: `${emojiText('id')} **ID do servidor:**\n\`\`\`\n${idAlvo}\n\`\`\``,
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         });
         return;
       }
@@ -33,12 +34,9 @@ module.exports = {
       // ---- Navegação entre views: só o executor navega ----
       const view = segundo;
       if (!VIEWS_VALIDAS.has(view)) return;
-      if (interaction.user.id !== executorId) {
-        await interaction.reply({ content: 'Só quem usou o /serverinfo pode trocar a visualização.', ephemeral: true });
-        return;
-      }
+      if (await rejeitarSeOutro(interaction, executorId, 'Só quem usou o /serverinfo pode trocar a visualização.')) return;
       if (!interaction.guild) {
-        await interaction.reply({ content: `${emojiText('status_off')} Este painel só existe dentro de um servidor.`, ephemeral: true });
+        await interaction.reply({ content: `${emojiText('status_off')} Este painel só existe dentro de um servidor.`, flags: MessageFlags.Ephemeral });
         return;
       }
       const dados = await resolverDadosServerinfo(interaction.client, interaction.guild);
@@ -49,12 +47,12 @@ module.exports = {
     } catch (err) {
       // Interação expirada (10062): tenta avisar; se não der, silencia.
       if (err?.code === 10062) {
-        await interaction.reply({ content: 'Essa interação expirou — use /serverinfo de novo.', ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: 'Essa interação expirou — use /serverinfo de novo.', flags: MessageFlags.Ephemeral }).catch(() => {});
         return;
       }
       console.error('❌ Erro na interação (serverinfo):', err);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
     }
   },
