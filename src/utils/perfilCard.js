@@ -18,7 +18,7 @@ const {
   YUNA_ARTE,
   CORES,
   rr,
-  ajustarFonte,
+  caberTexto,
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
@@ -88,6 +88,14 @@ function quebrarTexto(ctx, texto, maxW, maxLinhas) {
       break;
     }
     if (linhas.length + 1 >= maxLinhas) {
+      // `atual` é a última linha permitida: ela entra (truncada com
+      // "…" se precisar) em vez de ser descartada — antes, a segunda
+      // linha da bio se perdia e só a primeira aparecia com "…".
+      let ultima = atual;
+      while (ultima.length > 0 && ctx.measureText(`${ultima}…`).width > maxW) {
+        ultima = ultima.slice(0, -1);
+      }
+      linhas.push(`${ultima}…`);
       sobrou = true;
       break;
     }
@@ -105,8 +113,70 @@ function quebrarTexto(ctx, texto, maxW, maxLinhas) {
   return linhas.slice(0, maxLinhas);
 }
 
-// dados: { moedas, banco, nivel, xp, necessario, sequencia, mensagens,
-//   bio, tema, mostrarYuna, bannerUrl }
+// Textos das 4 pílulas de stats, só dados reais. Textos formais e
+// consistentes com o embed de fallback do /perfil: rótulos com
+// inicial maiúscula, sem abreviação ("Nv" virou só o número, o
+// rótulo já diz "Nível") e subtítulos completos ("Carteira + Banco",
+// "Dias de daily", "Neste servidor"). Exportada para os testes
+// conferirem a redação e o tamanho de cada texto.
+function montarPilulas(dados) {
+  return [
+    {
+      rotulo: 'Moedas',
+      valor: formatar((dados.moedas ?? 0) + (dados.banco ?? 0)),
+      sub: 'Carteira + Banco',
+      emojiArquivo: 'yuna_moeda.gif',
+      fallback: 'moeda',
+    },
+    {
+      rotulo: 'Nível',
+      valor: String(dados.nivel ?? 1),
+      sub: `${dados.xp ?? 0} / ${dados.necessario ?? 100} XP`,
+      emojiArquivo: 'yuna_estrela.gif',
+      fallback: 'estrela',
+    },
+    {
+      rotulo: 'Sequência',
+      valor: `${dados.sequencia ?? 0} ${dados.sequencia === 1 ? 'dia' : 'dias'}`,
+      sub: 'Dias de daily',
+      emojiArquivo: 'yuna_fogo.gif',
+      fallback: 'fogo',
+    },
+    {
+      rotulo: 'Mensagens',
+      valor: String(dados.mensagens ?? 0),
+      sub: 'Neste servidor',
+      emojiArquivo: 'yuna_msg.gif',
+      fallback: 'balao',
+    },
+  ];
+}
+
+// Ajusta rótulo + valor para caberem na MESMA linha (inline) dentro
+// de maxW: encolhe o valor primeiro (40→22), depois o rótulo
+// (24→16); se ainda não couber, trunca o valor com "…". Devolve
+// { rotulo, valor, tamanhoRotulo, tamanhoValor }. Exportada para os
+// testes conferirem a linha inline nos piores casos.
+function ajustarLinhaInline(ctx, rotulo, valor, maxW) {
+  const GAP = 10;
+  let tR = 24;
+  let tV = 40;
+  let v = String(valor);
+  const largura = (val) => {
+    ctx.font = `700 ${tR}px Yuna`;
+    const wR = ctx.measureText(rotulo).width;
+    ctx.font = `700 ${tV}px Yuna`;
+    return wR + GAP + ctx.measureText(val).width;
+  };
+  while (largura(v) > maxW && tV > 22) tV -= 2;
+  while (largura(v) > maxW && tR > 16) tR -= 2;
+  if (largura(v) > maxW) {
+    while (v.length > 0 && largura(`${v}…`) > maxW) v = v.slice(0, -1);
+    v = `${v}…`;
+  }
+  return { rotulo, valor: v, tamanhoRotulo: tR, tamanhoValor: tV };
+}
+
 // bannerUrl é o banner personalizado do usuário (quando ativo): se
 // carregar, substitui o banner do tema; se falhar, cai para o tema.
 async function gerarCardPerfil(user, dados) {
@@ -181,10 +251,11 @@ async function gerarCardPerfil(user, dados) {
   ctx.stroke();
   desenharAvatar(ctx, avatarImg, acx, acy, ar, user.username);
 
-  // Pílula com o nome, abaixo do avatar.
-  const nome = user.username;
-  const tamanhoNome = ajustarFonte(ctx, nome, 300, 52);
-  const larguraNome = ctx.measureText(nome).width + 64;
+  // Pílula com o nome, abaixo do avatar. O nome é ajustado (fonte
+  // menor e, se precisar, truncado com "…") para caber em 300px:
+  // a pílula tem no máximo 364px e nunca sai da borda do cartão.
+  const nome = caberTexto(ctx, user.username, 300, 52, 20);
+  const larguraNome = ctx.measureText(nome.texto).width + 64;
   const pillY = acy + ar + 24;
   const pillH = 76;
   ctx.fillStyle = CAIXA;
@@ -195,17 +266,24 @@ async function gerarCardPerfil(user, dados) {
   rr(ctx, acx - larguraNome / 2, pillY, larguraNome, pillH, 38);
   ctx.stroke();
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${tamanhoNome}px Yuna`;
+  ctx.font = `700 ${nome.tamanho}px Yuna`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(nome, acx, pillY + pillH / 2 + 2);
+  ctx.fillText(nome.texto, acx, pillY + pillH / 2 + 2);
 
-  // Tema equipado, discreto, abaixo do nome.
+  // Tema equipado, discreto, abaixo do nome. Baseline 30px abaixo
+  // da pílula (e o painel desce para y=670) para o texto não
+  // encostar na borda do painel de stats.
+  const rotuloTema = caberTexto(
+    ctx,
+    bannerPersonalizado ? 'Banner personalizado' : `Tema: ${tema.nome}`,
+    340, 24, 16,
+  );
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = '700 24px Yuna';
+  ctx.font = `700 ${rotuloTema.tamanho}px Yuna`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(bannerPersonalizado ? 'Banner personalizado' : `Tema: ${tema.nome}`, acx, pillY + pillH + 40);
+  ctx.fillText(rotuloTema.texto, acx, pillY + pillH + 30);
 
   // Bio, à esquerda, abaixo do banner.
   ctx.textAlign = 'left';
@@ -218,10 +296,12 @@ async function gerarCardPerfil(user, dados) {
     bioY += 42;
   }
 
-  // Painel com as 4 pílulas de stats (2×2), só dados reais.
+  // Painel com as 4 pílulas de stats (2×2), só dados reais. O painel
+  // ocupa a largura do cartão (60–940) para rótulo + valor caberem
+  // na mesma linha (inline) com o valor em destaque.
   const panX = 60;
-  const panY = 660;
-  const panW = 580;
+  const panY = 670;
+  const panW = 880;
   const panH = 340;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   rr(ctx, panX, panY, panW, panH, 36);
@@ -231,47 +311,14 @@ async function gerarCardPerfil(user, dados) {
   rr(ctx, panX, panY, panW, panH, 36);
   ctx.stroke();
 
-  const [emojiMoeda, emojiEstrela, emojiFogo, emojiMsg] = await Promise.all([
-    carregarEmoji('yuna_moeda.gif'),
-    carregarEmoji('yuna_estrela.gif'),
-    carregarEmoji('yuna_fogo.gif'),
-    carregarEmoji('yuna_msg.gif'),
-  ]);
-  const pilulas = [
-    {
-      rotulo: 'Moedas',
-      valor: formatar((dados.moedas ?? 0) + (dados.banco ?? 0)),
-      sub: 'carteira + banco',
-      emoji: emojiMoeda,
-      fallback: 'moeda',
-    },
-    {
-      rotulo: 'Nível',
-      valor: `Nv ${dados.nivel ?? 1}`,
-      sub: `${dados.xp ?? 0} / ${dados.necessario ?? 100} XP`,
-      emoji: emojiEstrela,
-      fallback: 'estrela',
-    },
-    {
-      rotulo: 'Sequência',
-      valor: `${dados.sequencia ?? 0} ${dados.sequencia === 1 ? 'dia' : 'dias'}`,
-      sub: 'de daily',
-      emoji: emojiFogo,
-      fallback: 'fogo',
-    },
-    {
-      rotulo: 'Mensagens',
-      valor: String(dados.mensagens ?? 0),
-      sub: 'neste servidor',
-      emoji: emojiMsg,
-      fallback: 'balao',
-    },
-  ];
-  const pilW = 260;
+  const pilulas = montarPilulas(dados);
+  const emojis = await Promise.all(pilulas.map((p) => carregarEmoji(p.emojiArquivo)));
+  pilulas.forEach((p, i) => { p.emoji = emojis[i]; });
   const pilH = 140;
   const gapX = 20;
   const gapY = 20;
   const pad = 20;
+  const pilW = (panW - pad * 2 - gapX) / 2;
   pilulas.forEach((p, i) => {
     const col = i % 2;
     const lin = Math.floor(i / 2);
@@ -280,35 +327,43 @@ async function gerarCardPerfil(user, dados) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
     rr(ctx, x, y, pilW, pilH, 28);
     ctx.fill();
-    // Chip com o ícone, só o lado esquerdo arredondado.
+    // Chip com o ícone, só o lado esquerdo arredondado. O chip é
+    // mais estreito (84px) para o texto ter 152px de largura com
+    // 12px de margem interna até a borda da pílula.
     ctx.fillStyle = hexParaRgba(tema.acento, 0.22);
-    rr(ctx, x, y, 92, pilH, [28, 0, 0, 28]);
+    rr(ctx, x, y, 84, pilH, [28, 0, 0, 28]);
     ctx.fill();
     if (p.emoji) {
-      ctx.drawImage(p.emoji, x + 14, y + 38, 64, 64);
+      ctx.drawImage(p.emoji, x + 12, y + 40, 60, 60);
     } else if (p.fallback === 'moeda') {
-      desenharMoeda(ctx, x + 46, y + pilH / 2, 26);
+      desenharMoeda(ctx, x + 42, y + pilH / 2, 26);
     } else if (p.fallback === 'estrela') {
-      desenharEstrela(ctx, x + 46, y + pilH / 2, 26);
+      desenharEstrela(ctx, x + 42, y + pilH / 2, 26);
     } else if (p.fallback === 'fogo') {
-      desenharEstrela(ctx, x + 46, y + pilH / 2, 26, '#f97316');
+      desenharEstrela(ctx, x + 42, y + pilH / 2, 26, '#f97316');
     } else {
-      desenharBalao(ctx, x + 46, y + pilH / 2, 56);
+      desenharBalao(ctx, x + 42, y + pilH / 2, 56);
     }
-    const tx = x + 108;
-    ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 24px Yuna';
+    // Linha inline: rótulo + valor na mesma linha, com o valor em
+    // destaque na mesma baseline. O subtítulo fica abaixo. Tudo
+    // passa por ajuste de medida para caber dentro da pílula com
+    // 12px de margem interna até a borda.
+    const tx = x + 96;
+    const textoMaxW = pilW - 96 - 12;
+    const linha = ajustarLinhaInline(ctx, p.rotulo, p.valor, textoMaxW);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(p.rotulo, tx, y + 40);
-    const tamanhoValor = ajustarFonte(ctx, p.valor, pilW - 124, 44);
+    ctx.fillStyle = CINZA_TEXTO;
+    ctx.font = `700 ${linha.tamanhoRotulo}px Yuna`;
+    ctx.fillText(linha.rotulo, tx, y + 64);
+    const wRotulo = ctx.measureText(linha.rotulo).width;
     ctx.fillStyle = OURO;
-    ctx.font = `700 ${tamanhoValor}px Yuna`;
-    ctx.fillText(p.valor, tx, y + 92);
+    ctx.font = `700 ${linha.tamanhoValor}px Yuna`;
+    ctx.fillText(linha.valor, tx + wRotulo + 10, y + 64);
+    const sub = caberTexto(ctx, p.sub, textoMaxW, 20, 12);
     ctx.fillStyle = CINZA_ESCURO;
-    const tamanhoSub = ajustarFonte(ctx, p.sub, pilW - 124, 20);
-    ctx.font = `700 ${tamanhoSub}px Yuna`;
-    ctx.fillText(p.sub, tx, y + 122);
+    ctx.font = `700 ${sub.tamanho}px Yuna`;
+    ctx.fillText(sub.texto, tx, y + 118);
   });
 
   // Rodapé discreto.
@@ -320,4 +375,4 @@ async function gerarCardPerfil(user, dados) {
   return canvas.encode('png');
 }
 
-module.exports = { gerarCardPerfil, BIO_PADRAO, W, H };
+module.exports = { gerarCardPerfil, montarPilulas, quebrarTexto, ajustarLinhaInline, BIO_PADRAO, W, H };

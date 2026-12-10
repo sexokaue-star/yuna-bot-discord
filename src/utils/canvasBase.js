@@ -53,6 +53,31 @@ function ajustarFonte(ctx, texto, maxW, tamanho, minimo = 20) {
   return t;
 }
 
+// Igual ao ajustarFonte, mas com rede de segurança: se o texto não
+// couber nem no tamanho mínimo, trunca com "…" até caber. Devolve
+// { texto, tamanho } e deixa ctx.font no tamanho final. O texto
+// devolvido NUNCA é mais largo que maxW — use para todo texto que
+// precisa ficar dentro de um quadrado/pílula (nome, rótulos, valores,
+// subtítulos). O ajustarFonte acima fica como está para os outros
+// geradores, que contam com o mínimo de 20px.
+function caberTexto(ctx, texto, maxW, tamanho, minimo = 12) {
+  let t = tamanho;
+  let txt = String(texto);
+  ctx.font = `700 ${t}px Yuna`;
+  while (t > minimo && ctx.measureText(txt).width > maxW) {
+    t -= 2;
+    ctx.font = `700 ${t}px Yuna`;
+  }
+  if (ctx.measureText(txt).width > maxW) {
+    while (txt.length > 0 && ctx.measureText(`${txt}…`).width > maxW) {
+      txt = txt.slice(0, -1);
+    }
+    txt = `${txt}…`;
+  }
+  ctx.font = `700 ${t}px Yuna`;
+  return { texto: txt, tamanho: t };
+}
+
 async function carregarImagem(fonte) {
   try {
     return await loadImage(fonte);
@@ -170,6 +195,7 @@ module.exports = {
   CORES,
   rr,
   ajustarFonte,
+  caberTexto,
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
