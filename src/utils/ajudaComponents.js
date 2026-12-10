@@ -48,12 +48,10 @@ const CATEGORIA_DO_COMANDO = {
   trabalhos: 'economia',
   transferir: 'economia',
   loja: 'economia',
-  inventario: 'economia',
   leaderboard: 'niveis',
   rank: 'niveis',
   perfil: 'utilidades',
   bio: 'utilidades',
-  banner: 'utilidades',
 };
 
 const CATEGORIAS = {
@@ -92,12 +90,10 @@ const EXEMPLOS = {
   trabalhos: '/trabalhos',
   transferir: '/transferir usuario:@Yuna valor:100',
   loja: '/loja',
-  inventario: '/inventario',
   leaderboard: '/leaderboard',
   rank: '/rank usuario:@Yuna',
   perfil: '/perfil usuario:@Yuna',
   bio: '/bio definir texto:Olá!',
-  banner: '/banner imagem',
 };
 
 function comandosDaCategoria(client, categoria) {
