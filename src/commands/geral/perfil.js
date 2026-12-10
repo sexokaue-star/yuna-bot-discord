@@ -9,6 +9,7 @@ const { formatar, getCarteira, getDailyInfo } = require('../../database/economy'
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
 const { emojiText } = require('../../utils/emojis');
 const { getLojaUser, getVisualUsuario } = require('../../systems/loja/store');
+const { getBannerAtivo } = require('../../systems/loja/banner');
 // O require do perfilCard é preguiçoso (dentro do try): se o
 // @napi-rs/canvas não instalar no Render, o comando usa o embed
 // em vez de derrubar o bot inteiro no carregamento.
@@ -37,6 +38,7 @@ module.exports = {
       bio: loja.bio,
       tema: visual.tema,
       mostrarYuna: visual.mostrarYuna,
+      bannerUrl: getBannerAtivo(user.id),
     };
     await interaction.deferReply();
     try {
