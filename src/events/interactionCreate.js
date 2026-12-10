@@ -32,6 +32,7 @@ const {
 const { embedAvatar, embedCarregando, montarEmbedUserinfo } = require('../utils/userinfoComponents');
 const { getPerfil } = require('../database/userinfo');
 const { emojiText } = require('../utils/emojis');
+const { getVisualUsuario } = require('../systems/loja/store');
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -113,7 +114,10 @@ module.exports = {
           const pagina = Number(resto[0]) || 1;
           await interaction.deferUpdate().catch(() => {});
           try {
-            const { buffer, pagina: paginaFinal, totalPaginas, total } = await montarLeaderboardImagem(interaction.client, interaction.guild, pagina);
+            // O ranking é de quem está vendo: fundo e Yuna seguem o
+            // tema de quem clicou (sem usuário, o visual clássico).
+            const visual = getVisualUsuario(interaction.user?.id);
+            const { buffer, pagina: paginaFinal, totalPaginas, total } = await montarLeaderboardImagem(interaction.client, interaction.guild, pagina, visual);
             const anexo = new AttachmentBuilder(buffer, { name: `leaderboard-p${paginaFinal}.png` });
             const payload = { files: [anexo] };
             if (total > 0) payload.components = [botoesLeaderboard(paginaFinal, totalPaginas)];

@@ -9,6 +9,7 @@ const { iconeProfissao } = require('../systems/jobs/professions');
 const { escolherProfissao } = require('../systems/jobs/rewards');
 const { montarTopImagem, botoesTop } = require('../systems/economy/leaderboard');
 const { emojiText } = require('../utils/emojis');
+const { getVisualUsuario } = require('../systems/loja/store');
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -53,7 +54,10 @@ module.exports = {
           const pagina = Number(resto[0]) || 1;
           await interaction.deferUpdate().catch(() => {});
           try {
-            const { buffer, pagina: paginaFinal, totalPaginas, total } = await montarTopImagem(interaction.client, interaction.guild, pagina);
+            // O ranking é de quem está vendo: fundo e Yuna seguem o
+            // tema de quem clicou (sem usuário, o visual clássico).
+            const visual = getVisualUsuario(interaction.user?.id);
+            const { buffer, pagina: paginaFinal, totalPaginas, total } = await montarTopImagem(interaction.client, interaction.guild, pagina, visual);
             const anexo = new AttachmentBuilder(buffer, { name: `top-p${paginaFinal}.png` });
             const payload = { files: [anexo] };
             if (total > 0) payload.components = [botoesTop(paginaFinal, totalPaginas)];
