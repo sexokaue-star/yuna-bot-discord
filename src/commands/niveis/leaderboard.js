@@ -2,7 +2,7 @@
 // Os botões abaixo da imagem geram uma nova imagem a cada página.
 // Se a imagem falhar por qualquer motivo, cai para uma lista em texto
 // (só leitura do ranking + cache) em vez de mostrar erro.
-const { AttachmentBuilder, SlashCommandBuilder } = require('discord.js');
+const {MessageFlags, AttachmentBuilder, SlashCommandBuilder} = require('discord.js');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../../utils/leaderboardCard');
 const { rankingDoServidor, formatarNumero, responderErro } = require('../../utils/ranking');
 const { emojiText } = require('../../utils/emojis');
@@ -14,7 +14,7 @@ module.exports = {
     .setDescription('👑 Top 10 do servidor por nível e XP'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O leaderboard só funciona dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'O leaderboard só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();

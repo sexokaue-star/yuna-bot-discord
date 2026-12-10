@@ -2,6 +2,7 @@
 // qualquer motivo, volta para o embed antigo em vez de quebrar o comando.
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
+const { getCorPainel } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { posicaoDoUsuario, idsMembrosDoServidor, responderErro } = require('../../utils/ranking');
 const { getVisualUsuario } = require('../../systems/loja/store');
@@ -50,7 +51,7 @@ module.exports = {
           { name: 'Posição', value: posicao ? `#${posicao}` : '—', inline: true },
           { name: 'Progresso', value: barra },
         )
-        .setColor(0x8b5cf6);
+        .setColor(getCorPainel(interaction.guildId));
       try {
         await interaction.editReply({ embeds: [embed] });
       } catch (err2) {
