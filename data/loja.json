@@ -3,6 +3,13 @@
     "owned": [],
     "equippedTheme": "padrao",
     "mostrarYuna": true,
-    "bio": "@vkzsull"
+    "bio": null,
+    "customBanner": {
+      "url": "https://raw.githubusercontent.com/sexokaue-star/yuna-bot-discord/main/assets/banners/847486328383471647.jpg",
+      "tipo": "jpg",
+      "updatedAt": 1796896057703,
+      "ativo": true
+    },
+    "lastBannerChange": 1796896057703
   }
 }
