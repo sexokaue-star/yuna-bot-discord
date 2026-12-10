@@ -1,4 +1,5 @@
-const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js'); const { emojiText } = require('../../utils/emojis');
+const {MessageFlags, PermissionFlagsBits, SlashCommandBuilder} = require('discord.js');
+const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -11,7 +12,7 @@ module.exports = {
     const user = interaction.options.getUser('usuario');
     const motivo = interaction.options.getString('motivo') ?? 'Sem motivo';
     const member = interaction.guild.members.cache.get(user.id);
-    if (member && !member.bannable) return interaction.reply({ content: `${emojiText('status_off')} Não consigo banir esse membro.`, ephemeral: true });
+    if (member && !member.bannable) return interaction.reply({ content: `${emojiText('status_off')} Não consigo banir esse membro.`, flags: MessageFlags.Ephemeral });
     await interaction.guild.members.ban(user.id, { reason: motivo });
     await interaction.reply(`${emojiText('martelo')} ${user.tag} foi banido. Motivo: ${motivo}`);
   },

@@ -1,4 +1,4 @@
-const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
+const {MessageFlags, PermissionFlagsBits, SlashCommandBuilder} = require('discord.js');
 const { emojiText } = require('../../utils/emojis');
 
 // O Discord só apaga 100 mensagens por chamada e só as com menos de
@@ -25,7 +25,7 @@ module.exports = {
   async execute(interaction) {
     const qtd = interaction.options.getInteger('quantidade');
     const alvo = interaction.options.getUser('usuario');
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     const canal = interaction.channel;
     if (!canal || typeof canal.bulkDelete !== 'function') {
