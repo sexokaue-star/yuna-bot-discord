@@ -1,0 +1,65 @@
+// /perfil em imagem PNG, no layout do print de referência (banner
+// do tema, avatar sobrepondo, bio e 4 pílulas de stats). Só dados
+// reais: moedas (carteira+banco), nível + XP do servidor atual
+// (per-server, como o /rank — na DM usa o grupo 'DM'), sequência do
+// daily e mensagens. A Yuna NÃO tem Badges nem Reps — nunca mostra.
+// Se a imagem falhar, volta para o embed com os mesmos dados.
+const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { formatar, getCarteira, getDailyInfo } = require('../../database/economy');
+const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
+const { emojiText } = require('../../utils/emojis');
+const { getLojaUser, getVisualUsuario } = require('../../systems/loja/store');
+// O require do perfilCard é preguiçoso (dentro do try): se o
+// @napi-rs/canvas não instalar no Render, o comando usa o embed
+// em vez de derrubar o bot inteiro no carregamento.
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName('perfil')
+    .setDescription('💜 Seu cartão de perfil: banner, bio, moedas e nível')
+    .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
+  async execute(interaction) {
+    const user = interaction.options.getUser('usuario') ?? interaction.user;
+    const c = getCarteira(user.id);
+    const perfil = getPerfil(interaction.guildId, user.id);
+    const necessario = xpParaProximoNivel(perfil.nivel);
+    const daily = getDailyInfo(user.id);
+    const visual = getVisualUsuario(user.id);
+    const loja = getLojaUser(user.id);
+    const dados = {
+      moedas: c.moedas,
+      banco: c.banco,
+      nivel: perfil.nivel,
+      xp: perfil.xp,
+      necessario,
+      sequencia: daily.sequencia ?? 0,
+      mensagens: perfil.mensagens ?? 0,
+      bio: loja.bio,
+      tema: visual.tema,
+      mostrarYuna: visual.mostrarYuna,
+    };
+    await interaction.deferReply();
+    try {
+      const perfilCard = require('../../utils/perfilCard');
+      const buffer = await perfilCard.gerarCardPerfil(user, dados);
+      const anexo = new AttachmentBuilder(buffer, { name: 'perfil.png' });
+      await interaction.editReply({ files: [anexo] });
+    } catch (err) {
+      console.error('[perfil] Não consegui gerar a imagem, usando embed:', err.message);
+      const embed = new EmbedBuilder()
+        .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
+        .setTitle(`${emojiText('coracao')} Perfil de ${user.tag}`)
+        .setThumbnail(user.displayAvatarURL())
+        .setDescription(dados.bio ?? 'Use /bio para alterar esta frase.')
+        .addFields(
+          { name: 'Moedas', value: `${formatar(c.moedas + c.banco)} (carteira ${formatar(c.moedas)} + banco ${formatar(c.banco)})`, inline: true },
+          { name: 'Nível', value: `${perfil.nivel} (${perfil.xp} / ${necessario} XP)`, inline: true },
+          { name: 'Sequência do daily', value: `${daily.sequencia ?? 0} ${daily.sequencia === 1 ? 'dia' : 'dias'}`, inline: true },
+          { name: 'Mensagens', value: String(perfil.mensagens ?? 0), inline: true },
+          { name: 'Tema', value: visual.tema.nome, inline: true },
+        )
+        .setColor(0x8b5cf6);
+      await interaction.editReply({ embeds: [embed] }).catch(() => {});
+    }
+  },
+};
