@@ -1,4 +1,6 @@
-const { EmbedBuilder, SlashCommandBuilder } = require('discord.js'); const { emojiText } = require('../../utils/emojis');
+const { EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { getCorPainel } = require('../../database/config');
+const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -15,7 +17,7 @@ module.exports = {
       .setAuthor({ name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() })
       .setTitle(`${emojiText('grafico')} ${pergunta}`)
       .setDescription(`${emojiText('num1')} ${op1}\n${emojiText('num2')} ${op2}`)
-      .setColor(0x8b5cf6);
+      .setColor(getCorPainel(interaction.guildId));
     const msg = await interaction.reply({ embeds: [embed], fetchReply: true });
     await msg.react(emojiText('num1'));
     await msg.react(emojiText('num2'));

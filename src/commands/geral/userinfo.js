@@ -9,7 +9,7 @@ module.exports = {
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
     // Mostra o carregamento primeiro e edita com o resultado (que nem o Zany)
-    await interaction.reply({ embeds: [embedCarregando(user.username)] });
+    await interaction.reply({ embeds: [embedCarregando(user.username, interaction.guildId)] });
     const res = await montarEmbedUserinfo(
       interaction.client,
       interaction.guild,

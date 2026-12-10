@@ -10,7 +10,7 @@ module.exports = {
   data: new SlashCommandBuilder().setName('serverinfo').setDescription('🏠 Informações do servidor'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O /serverinfo só funciona dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'O /serverinfo só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     const dados = await resolverDadosServerinfo(interaction.client, interaction.guild);

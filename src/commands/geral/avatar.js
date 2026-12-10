@@ -29,7 +29,7 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('[avatar] Não consegui responder:', err.message);
       if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: `${emojiText('status_off')} Não consegui mostrar esse avatar, tenta de novo.`, ephemeral: true }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Não consegui mostrar esse avatar, tenta de novo.`, flags: MessageFlags.Ephemeral }).catch(() => {});
       }
     }
   },

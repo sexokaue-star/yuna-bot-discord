@@ -7,6 +7,7 @@
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { formatar, getCarteira, getDailyInfo } = require('../../database/economy');
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
+const { nomeMoeda, getCorPainel } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { getLojaUser, getVisualUsuario } = require('../../systems/loja/store');
 const { getBannerAtivo } = require('../../systems/loja/banner');
@@ -17,11 +18,12 @@ const { getBannerAtivo } = require('../../systems/loja/banner');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('perfil')
-    .setDescription('💜 Seu cartão de perfil: banner, bio, moedas e nível')
+    .setDescription('💜 Seu cartão de perfil: banner, bio e nível')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
     const c = getCarteira(user.id);
+    const nome = nomeMoeda(interaction.guildId);
     const perfil = getPerfil(interaction.guildId, user.id);
     const necessario = xpParaProximoNivel(perfil.nivel);
     const daily = getDailyInfo(user.id);
@@ -30,6 +32,7 @@ module.exports = {
     const dados = {
       moedas: c.moedas,
       banco: c.banco,
+      nomeMoeda: nome,
       nivel: perfil.nivel,
       xp: perfil.xp,
       necessario,
@@ -55,13 +58,13 @@ module.exports = {
         .setThumbnail(user.displayAvatarURL())
         .setDescription(dados.bio ?? 'Use /bio para alterar esta frase.')
         .addFields(
-          { name: 'Moedas', value: `${formatar(c.moedas + c.banco)} (carteira ${formatar(c.moedas)} + banco ${formatar(c.banco)})`, inline: true },
+          { name: nome.charAt(0).toUpperCase() + nome.slice(1), value: `${formatar(c.moedas + c.banco)} (carteira ${formatar(c.moedas)} + banco ${formatar(c.banco)})`, inline: true },
           { name: 'Nível', value: `${perfil.nivel} (${perfil.xp} / ${necessario} XP)`, inline: true },
           { name: 'Sequência do daily', value: `${daily.sequencia ?? 0} ${daily.sequencia === 1 ? 'dia' : 'dias'}`, inline: true },
           { name: 'Mensagens', value: String(perfil.mensagens ?? 0), inline: true },
           { name: 'Tema', value: visual.tema.nome, inline: true },
         )
-        .setColor(0x8b5cf6);
+        .setColor(getCorPainel(interaction.guildId));
       await interaction.editReply({ embeds: [embed] }).catch(() => {});
     }
   },

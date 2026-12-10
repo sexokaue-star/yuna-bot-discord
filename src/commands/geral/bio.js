@@ -2,7 +2,7 @@
 // linha só, até 100 caracteres, sem @everyone/@here e sem links
 // (a bio aparece no cartão público do /perfil). Sem bio, o /perfil
 // mostra a frase padrão "Use /bio para alterar esta frase."
-const { SlashCommandBuilder } = require('discord.js');
+const {MessageFlags, SlashCommandBuilder} = require('discord.js');
 const { emojiText } = require('../../utils/emojis');
 const { BIO_MAX, setBio, removerBio } = require('../../systems/loja/store');
 
@@ -27,15 +27,15 @@ module.exports = {
     const sub = interaction.options.getSubcommand();
     if (sub === 'remover') {
       removerBio(interaction.user.id);
-      await interaction.reply({ content: `${emojiText('status_on')} Bio removida! Seu /perfil voltou a mostrar a frase padrão.`, ephemeral: true });
+      await interaction.reply({ content: `${emojiText('status_on')} Bio removida! Seu /perfil voltou a mostrar a frase padrão.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const texto = interaction.options.getString('texto');
     const res = setBio(interaction.user.id, texto);
     if (!res.ok) {
-      await interaction.reply({ content: `${emojiText('status_off')} ${MOTIVOS[res.motivo] ?? 'Não consegui salvar essa bio.'}`, ephemeral: true });
+      await interaction.reply({ content: `${emojiText('status_off')} ${MOTIVOS[res.motivo] ?? 'Não consegui salvar essa bio.'}`, flags: MessageFlags.Ephemeral });
       return;
     }
-    await interaction.reply({ content: `${emojiText('status_on')} Bio definida: “${res.bio}”`, ephemeral: true });
+    await interaction.reply({ content: `${emojiText('status_on')} Bio definida: “${res.bio}”`, flags: MessageFlags.Ephemeral });
   },
 };
