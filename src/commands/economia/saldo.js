@@ -3,6 +3,7 @@
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
+const { getVisualUsuario } = require('../../systems/loja/store');
 // O require do saldoCard é preguiçoso (dentro do try): se o
 // @napi-rs/canvas não instalar no Render, o comando usa o embed
 // em vez de derrubar o bot inteiro no carregamento.
@@ -17,7 +18,8 @@ module.exports = {
     const c = getCarteira(user.id);
     try {
       const { gerarCardSaldo } = require('../../utils/saldoCard');
-      const buffer = await gerarCardSaldo(user, c);
+      const visual = getVisualUsuario(user.id);
+      const buffer = await gerarCardSaldo(user, c, visual);
       const anexo = new AttachmentBuilder(buffer, { name: 'saldo.png' });
       await interaction.reply({ files: [anexo] });
     } catch (err) {

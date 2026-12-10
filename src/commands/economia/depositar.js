@@ -22,6 +22,7 @@ const {
 const { addBanco, addMoedas, formatar, getCarteira } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
 const { responderCartaoBanco } = require('../../systems/economia/cartaoBanco');
+const { getVisualUsuario } = require('../../systems/loja/store');
 
 const ROXO = 0x8b5cf6;
 
@@ -100,12 +101,15 @@ module.exports = {
     // passar dos 3s. Se o cartão falhar, o painel de texto vira
     // fallback (containerDepositar) — a operação já foi concluída.
     await interaction.deferReply();
+    const visual = getVisualUsuario(interaction.user.id);
     await responderCartaoBanco(interaction, {
       operacao: 'deposito',
       valor,
       carteira: atual.moedas,
       banco: atual.banco,
       containerFallback: containerDepositar({ usuario: interaction.user, valor, carteira: atual.moedas, banco: atual.banco }),
+      tema: visual.tema,
+      mostrarYuna: visual.mostrarYuna,
     });
   },
   containerDepositar,

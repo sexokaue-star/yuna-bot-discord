@@ -8,6 +8,7 @@ const { rankingRiquezaDoServidor } = require('../../systems/economy/leaderboard'
 const { formatar } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
 const { responderErro } = require('../../utils/ranking');
+const { getVisualUsuario } = require('../../systems/loja/store');
 
 module.exports = {
   data: new SlashCommandBuilder().setName('top').setDescription('💰 Top 10 membros mais ricos'),
@@ -18,7 +19,8 @@ module.exports = {
     }
     await interaction.deferReply();
     try {
-      const { buffer, pagina, totalPaginas, total } = await montarTopImagem(interaction.client, interaction.guild, 1);
+      const visual = getVisualUsuario(interaction.user.id);
+      const { buffer, pagina, totalPaginas, total } = await montarTopImagem(interaction.client, interaction.guild, 1, visual);
       const anexo = new AttachmentBuilder(buffer, { name: 'top-p1.png' });
       const payload = { files: [anexo] };
       if (total > 0) payload.components = [botoesTop(pagina, totalPaginas)];

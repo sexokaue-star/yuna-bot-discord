@@ -17,6 +17,7 @@ const { formatar, getCarteira } = require('../../database/economy');
 const { validarTransferencia, mensagemMotivo, criarRascunho, RASCUNHO_TTL_MS } = require('../../systems/yunapay/transferencias');
 const { gerarCartaoConfirmacao } = require('../../systems/yunapay/recibo');
 const { emojiText, emojiOption } = require('../../utils/emojis');
+const { getVisualUsuario } = require('../../systems/loja/store');
 
 function botoesConfirmacao(guildId, draftId) {
   return new ActionRowBuilder().addComponents(
@@ -90,6 +91,8 @@ module.exports = {
     await interaction.deferReply({ ephemeral: true });
     let buffer;
     try {
+      // O cartão é do remetente: fundo e Yuna seguem o tema dele.
+      const visual = getVisualUsuario(interaction.user.id);
       buffer = await gerarCartaoConfirmacao({
         avatarYunaURL: interaction.client.user.displayAvatarURL({ size: 128 }),
         remetente: {
@@ -106,6 +109,8 @@ module.exports = {
         saldoDepois: saldoAntes - total,
         id: draft.id,
         expiraMinutos: Math.round(RASCUNHO_TTL_MS / 60000),
+        tema: visual.tema,
+        mostrarYuna: visual.mostrarYuna,
       });
     } catch {
       // Sem cartão, o rascunho expira sozinho — avisa e não trava.
