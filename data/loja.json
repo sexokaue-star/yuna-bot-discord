@@ -10,6 +10,8 @@
       "updatedAt": 1796896057703,
       "ativo": true
     },
-    "lastBannerChange": 1796896057703
+    "lastBannerChange": 1796896057703,
+    "corFundo": "#1a0b2e",
+    "lastCorFundoChange": 1796943983597
   }
 }
