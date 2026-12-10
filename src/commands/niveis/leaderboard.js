@@ -6,6 +6,7 @@ const { AttachmentBuilder, SlashCommandBuilder } = require('discord.js');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../../utils/leaderboardCard');
 const { rankingDoServidor, formatarNumero, responderErro } = require('../../utils/ranking');
 const { emojiText } = require('../../utils/emojis');
+const { getVisualUsuario } = require('../../systems/loja/store');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -18,7 +19,8 @@ module.exports = {
     }
     await interaction.deferReply();
     try {
-      const { buffer, pagina, totalPaginas, total } = await montarLeaderboardImagem(interaction.client, interaction.guild, 1);
+      const visual = getVisualUsuario(interaction.user.id);
+      const { buffer, pagina, totalPaginas, total } = await montarLeaderboardImagem(interaction.client, interaction.guild, 1, visual);
       const anexo = new AttachmentBuilder(buffer, { name: 'leaderboard-p1.png' });
       const payload = { files: [anexo] };
       if (total > 0) payload.components = [botoesLeaderboard(pagina, totalPaginas)];

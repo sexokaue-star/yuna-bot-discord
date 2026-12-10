@@ -4,6 +4,7 @@ const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discor
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
 const { emojiText } = require('../../utils/emojis');
 const { posicaoDoUsuario, idsMembrosDoServidor, responderErro } = require('../../utils/ranking');
+const { getVisualUsuario } = require('../../systems/loja/store');
 // O require do rankCard é preguiçoso (dentro do try): se o
 // @napi-rs/canvas não instalar no Render, o comando usa o embed
 // em vez de derrubar o bot inteiro no carregamento.
@@ -26,10 +27,12 @@ module.exports = {
     } catch {
       posicao = null;
     }
+
     await interaction.deferReply();
     try {
       const { gerarCardRank } = require('../../utils/rankCard');
-      const buffer = await gerarCardRank(user, p, necessario, posicao);
+      const visual = getVisualUsuario(user.id);
+      const buffer = await gerarCardRank(user, p, necessario, posicao, visual);
       const anexo = new AttachmentBuilder(buffer, { name: 'rank.png' });
       await interaction.editReply({ files: [anexo] });
     } catch (err) {
@@ -41,7 +44,7 @@ module.exports = {
         .setThumbnail(user.displayAvatarURL())
         .addFields(
           { name: 'Nível', value: String(p.nivel), inline: true },
-          { name: 'XP', value: `${p.xp}/${necessario}`, inline: true },
+          { name: 'XP', value: `${p.xp} / ${necessario}`, inline: true },
           { name: 'Total de XP', value: String(p.totalXp), inline: true },
           { name: 'Mensagens', value: String(p.mensagens), inline: true },
           { name: 'Posição', value: posicao ? `#${posicao}` : '—', inline: true },
