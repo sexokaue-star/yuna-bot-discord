@@ -38,6 +38,7 @@ module.exports = {
       bio: loja.bio,
       tema: visual.tema,
       mostrarYuna: visual.mostrarYuna,
+      corFundo: visual.corFundo,
       bannerUrl: getBannerAtivo(user.id),
     };
     await interaction.deferReply();
