@@ -14,6 +14,7 @@ const {
 } = require('discord.js');
 const { getPerfil } = require('../../database/levels');
 const { formatar } = require('../../database/economy');
+const { nomeMoeda } = require('../../database/config');
 const { profissoesParaNivel, iconeProfissao } = require('./professions');
 const { getProfissaoDoUsuario } = require('./rewards');
 const { emojiText, emojiOption } = require('../../utils/emojis');
@@ -43,7 +44,7 @@ function containerTrabalhos(client, guildId, user) {
       ? `${emojiText('cadeado_aberto')} Desbloqueada`
       : `${emojiText('cadeado')} Bloqueada — faltam ${p.faltam} ${p.faltam === 1 ? 'nível' : 'níveis'}`;
     const marca = ehAtual ? ` ${emojiText('estrela')} **(sua profissão)**` : '';
-    return `${iconeProfissao(p)} **${p.nome}**${marca}\n-# ${p.descricao}\n-# Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} moedas • ${estado}`;
+    return `${iconeProfissao(p)} **${p.nome}**${marca}\n-# ${p.descricao}\n-# Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} ${nomeMoeda(guildId)} • ${estado}`;
   });
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -67,7 +68,7 @@ function menuTrabalhos(guildId, userId) {
           .setValue(p.id)
           .setDescription(
             p.desbloqueada
-              ? `Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} moedas`
+              ? `Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} ${nomeMoeda(guildId)}`
               : `Nível ${p.nivelMin} • faltam ${p.faltam} níveis`,
           )
           .setEmoji(p.emoji ? emojiOption(p.emoji) : p.icone)
