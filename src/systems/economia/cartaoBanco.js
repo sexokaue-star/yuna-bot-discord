@@ -27,6 +27,7 @@ const {
   desenharCabecalho,
   formatarDataHora,
 } = require('../yunapay/recibo');
+const { getTema } = require('../loja/temas');
 
 const { ROXO, CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 const VERDE = '#22c55e';
@@ -135,16 +136,21 @@ function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY) {
 }
 
 // dados: { operacao: 'saque' | 'deposito', valor, carteira, banco,
-//   avatarYunaURL, usuarioNome, data }
-async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaURL, usuarioNome = '', data = Date.now() }) {
+//   avatarYunaURL, usuarioNome, data, tema, mostrarYuna }
+// `tema`/`mostrarYuna` são da Loja (opcionais — sem eles, o cartão
+// fica no visual clássico).
+async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaURL, usuarioNome = '', data = Date.now(), tema = null, mostrarYuna = true }) {
+  const T = tema ?? getTema('padrao');
   const op = OPERACOES[operacao] ?? OPERACOES.saque;
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  pintarFundo(ctx);
+  pintarFundo(ctx, W, H, T);
 
-  const yunaImg = avatarYunaURL
-    ? await carregarImagemComTimeout(avatarYunaURL)
-    : await carregarImagem(YUNA_ARTE);
+  const yunaImg = mostrarYuna
+    ? (avatarYunaURL
+      ? await carregarImagemComTimeout(avatarYunaURL)
+      : await carregarImagem(YUNA_ARTE))
+    : null;
   desenharCabecalho(ctx, {
     yunaImg,
     titulo: 'YUNA BANK',
@@ -192,7 +198,7 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   rr(ctx, 48, caixaY, 904, caixaH, 24);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.35)';
+  ctx.strokeStyle = T.borda;
   ctx.lineWidth = 2;
   rr(ctx, 48, caixaY, 904, caixaH, 24);
   ctx.stroke();
@@ -227,7 +233,7 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
 // `containerFallback` é o container de texto do comando (sacar ou
 // depositar). Chama o gerador pelo objeto do módulo para os testes
 // poderem simular a falha (stub em gerarCartaoBanco).
-async function responderCartaoBanco(interaction, { operacao, valor, carteira, banco, containerFallback }) {
+async function responderCartaoBanco(interaction, { operacao, valor, carteira, banco, containerFallback, tema = null, mostrarYuna = true }) {
   const nomeArquivo = `yuna-bank-${operacao}-${interaction.user.id}-${Date.now()}.png`;
   let buffer = null;
   try {
@@ -239,6 +245,8 @@ async function responderCartaoBanco(interaction, { operacao, valor, carteira, ba
       avatarYunaURL: interaction.client?.user?.displayAvatarURL?.({ size: 128 }) ?? null,
       usuarioNome: interaction.user.displayName ?? interaction.user.username,
       data: Date.now(),
+      tema,
+      mostrarYuna,
     });
   } catch {
     buffer = null;
