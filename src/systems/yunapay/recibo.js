@@ -57,10 +57,11 @@ function pintarFundo(ctx) {
   ctx.stroke();
 }
 
-// Cabeçalho: arte da Yuna + "YUNA PAY" + subtítulo + pílula de
+// Cabeçalho: arte da Yuna + título + subtítulo + pílula de
 // estado à direita (cor e texto variam: verde/concluída, âmbar/
-// aguardando).
-function desenharCabecalho(ctx, { yunaImg, subtitulo, pillTexto, pillCor, pillTextoCor }) {
+// aguardando). `titulo` é "YUNA PAY" no recibo/cartão de confirmação
+// e "YUNA BANK" no cartão de saque/depósito (cartaoBanco.js).
+function desenharCabecalho(ctx, { yunaImg, titulo = 'YUNA PAY', subtitulo, pillTexto, pillCor, pillTextoCor }) {
   let tituloX = 56;
   if (yunaImg) {
     desenharAvatar(ctx, yunaImg, 74, 64, 30, 'Y');
@@ -70,7 +71,7 @@ function desenharCabecalho(ctx, { yunaImg, subtitulo, pillTexto, pillCor, pillTe
   ctx.font = '700 40px Yuna';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText('YUNA PAY', tituloX, 60);
+  ctx.fillText(titulo, tituloX, 60);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 24px Yuna';
   ctx.fillText(subtitulo, tituloX, 98);
@@ -339,4 +340,14 @@ async function montarRecibo(client, guild, transacao) {
   return { buffer, transacao };
 }
 
-module.exports = { gerarRecibo, montarRecibo, gerarCartaoConfirmacao };
+module.exports = {
+  gerarRecibo,
+  montarRecibo,
+  gerarCartaoConfirmacao,
+  // Helpers reutilizados pelo cartão YUNA BANK (cartaoBanco.js) —
+  // mesmo renderer, sem duplicar o fundo/cabeçalho/caixa.
+  pintarFundo,
+  desenharCabecalho,
+  desenharCaixaDetalhes,
+  formatarDataHora,
+};
