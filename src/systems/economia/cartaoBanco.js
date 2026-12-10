@@ -264,4 +264,4 @@ async function responderCartaoBanco(interaction, { operacao, valor, carteira, ba
   }
 }
 
-module.exports = { gerarCartaoBanco, responderCartaoBanco, W, H };
+module.exports = { gerarCartaoBanco, responderCartaoBanco, desenharCarteira, desenharBanco, W, H };
