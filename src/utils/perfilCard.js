@@ -106,7 +106,9 @@ function quebrarTexto(ctx, texto, maxW, maxLinhas) {
 }
 
 // dados: { moedas, banco, nivel, xp, necessario, sequencia, mensagens,
-//   bio, tema, mostrarYuna }
+//   bio, tema, mostrarYuna, bannerUrl }
+// bannerUrl é o banner personalizado do usuário (quando ativo): se
+// carregar, substitui o banner do tema; se falhar, cai para o tema.
 async function gerarCardPerfil(user, dados) {
   const tema = dados.tema ?? getTema('padrao');
   const mostrarYuna = dados.mostrarYuna !== false;
@@ -116,12 +118,31 @@ async function gerarCardPerfil(user, dados) {
   const ctx = canvas.getContext('2d');
   pintarFundo(ctx, W, H, tema);
 
-  // Banner do tema no topo (gradiente + nuvens quando o tema tem).
+  // Banner no topo: o personalizado do usuário (quando ativo) cobre
+  // a área inteira (cover, com recorte nos cantos); se ele não
+  // carregar, cai para o banner desenhado do tema equipado.
   const banX = 40;
   const banY = 40;
   const banW = W - 80;
   const banH = 360;
-  desenharBannerTema(ctx, tema, banX, banY, banW, banH);
+  let bannerPersonalizado = false;
+  if (typeof dados.bannerUrl === 'string' && dados.bannerUrl) {
+    const imgBanner = await carregarImagemComTimeout(dados.bannerUrl, 5000);
+    if (imgBanner?.width && imgBanner?.height) {
+      bannerPersonalizado = true;
+      ctx.save();
+      rr(ctx, banX, banY, banW, banH, 32);
+      ctx.clip();
+      const escala = Math.max(banW / imgBanner.width, banH / imgBanner.height);
+      const dw = imgBanner.width * escala;
+      const dh = imgBanner.height * escala;
+      ctx.drawImage(imgBanner, banX + (banW - dw) / 2, banY + (banH - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+  }
+  if (!bannerPersonalizado) {
+    desenharBannerTema(ctx, tema, banX, banY, banW, banH);
+  }
   ctx.strokeStyle = tema.borda;
   ctx.lineWidth = 2;
   rr(ctx, banX, banY, banW, banH, 32);
@@ -184,7 +205,7 @@ async function gerarCardPerfil(user, dados) {
   ctx.font = '700 24px Yuna';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(`Tema: ${tema.nome}`, acx, pillY + pillH + 40);
+  ctx.fillText(bannerPersonalizado ? 'Banner personalizado' : `Tema: ${tema.nome}`, acx, pillY + pillH + 40);
 
   // Bio, à esquerda, abaixo do banner.
   ctx.textAlign = 'left';

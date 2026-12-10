@@ -73,10 +73,76 @@ async function enviarParaGitHub(caminhoLocal, caminhoRepo, mensagemCommit, rotul
   }
 }
 
+// Envia um Buffer (ex.: imagem de banner) para o GitHub (cria ou
+// atualiza). Mesma autenticação e mesmo repositório do backup de
+// dados. Devolve true se salvou, false caso contrário.
+async function enviarBufferParaGitHub(buffer, caminhoRepo, mensagemCommit, rotulo) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) {
+    console.error(`[${rotulo}] GITHUB_TOKEN não configurado — o arquivo não será salvo no GitHub.`);
+    return false;
+  }
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) return false;
+  try {
+    const atual = await fetch(`https://api.github.com/repos/${REPO}/contents/${caminhoRepo}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+    });
+    const dados = atual.ok ? await atual.json() : null;
+    const body = {
+      message: mensagemCommit,
+      content: buffer.toString('base64'),
+    };
+    if (dados?.sha) body.sha = dados.sha;
+    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${caminhoRepo}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      console.error(`[${rotulo}] Não consegui salvar no GitHub: HTTP ${res.status}`);
+      return false;
+    }
+    console.log(`📤 [${rotulo}] salvo no GitHub.`);
+    return true;
+  } catch (err) {
+    console.error(`[${rotulo}] Não consegui salvar no GitHub:`, err.message);
+    return false;
+  }
+}
+
+// Apaga um arquivo do GitHub (best-effort: um arquivo antigo que
+// ficar para trás não quebra nada, então falha silenciosa).
+async function apagarDoGitHub(caminhoRepo, rotulo) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return false;
+  try {
+    const atual = await fetch(`https://api.github.com/repos/${REPO}/contents/${caminhoRepo}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+    });
+    if (!atual.ok) return false;
+    const dados = await atual.json();
+    if (!dados?.sha) return false;
+    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${caminhoRepo}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+      body: JSON.stringify({ message: `Remove ${caminhoRepo}`, sha: dados.sha }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+// URL pública (raw) de um arquivo do repositório — é por ela que o
+// gerador do /perfil carrega o banner personalizado.
+function urlRawGitHub(caminhoRepo) {
+  return `https://raw.githubusercontent.com/${REPO}/main/${caminhoRepo}`;
+}
+
 // Enfileira um envio (ou qualquer função async) para rodar em série.
 function enfileirarEnvio(fn) {
   pushChain = pushChain.then(fn).catch(() => {});
   return pushChain;
 }
 
-module.exports = { temToken, baixarDoGitHub, enviarParaGitHub, enfileirarEnvio };
+module.exports = { temToken, baixarDoGitHub, enviarParaGitHub, enviarBufferParaGitHub, apagarDoGitHub, urlRawGitHub, enfileirarEnvio };

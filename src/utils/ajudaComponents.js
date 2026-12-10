@@ -53,6 +53,7 @@ const CATEGORIA_DO_COMANDO = {
   rank: 'niveis',
   perfil: 'utilidades',
   bio: 'utilidades',
+  banner: 'utilidades',
 };
 
 const CATEGORIAS = {
@@ -96,6 +97,7 @@ const EXEMPLOS = {
   rank: '/rank usuario:@Yuna',
   perfil: '/perfil usuario:@Yuna',
   bio: '/bio definir texto:Olá!',
+  banner: '/banner imagem',
 };
 
 function comandosDaCategoria(client, categoria) {
