@@ -39,9 +39,21 @@ const {
   removerBio,
 } = require('../systems/loja/store');
 const {
+  PRECO_BANNER,
+  baixarImagem,
+  validarImagem,
+  enviarBanner,
+  aplicarBannerNovo,
+  consumirPendente,
+  removerBanner,
+  reaplicarBanner,
+  formatarTempoRestante,
+} = require('../systems/loja/banner');
+const {
   containerLoja,
   containerConfirmarCompra,
   containerInventario,
+  containerTexto,
 } = require('../systems/loja/painel');
 
 const CONFIRMAR_TTL_MS = 5 * 60 * 1000;
@@ -217,6 +229,101 @@ module.exports = {
         }
         if (acao === 'btn_inv_bio_remover') {
           removerBio(interaction.user.id);
+          await atualizarInventario(interaction);
+          return;
+        }
+
+        // ---- Banner personalizado (/banner, /inventario) ----
+        // Confirmar: baixa de novo, valida, sobe para o GitHub e só
+        // depois debita (bloco síncrono, revalidando tudo na hora).
+        if (acao === 'btn_banner_confirmar') {
+          const [userId, ts] = resto;
+          if (interaction.user.id !== userId) {
+            await interaction.reply({ content: 'Essa confirmação é de outra pessoa.', ephemeral: true });
+            return;
+          }
+          const pendente = consumirPendente(userId, ts);
+          if (!pendente) {
+            await interaction.update({
+              components: [containerTexto(`${emojiText('relogio')} Essa confirmação expirou. Manda o banner de novo com /banner.`)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          await interaction.deferUpdate().catch(() => {});
+          const falhou = async (texto) => {
+            await interaction.editReply({
+              components: [containerTexto(texto)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+          };
+          const baixado = await baixarImagem(pendente.fonteUrl);
+          if (!baixado.ok) {
+            await falhou(`${emojiText('status_off')} Não consegui baixar a imagem de novo — manda o banner de novo com /banner.`);
+            return;
+          }
+          const valido = validarImagem(baixado.buffer);
+          if (!valido.ok) {
+            await falhou(`${emojiText('status_off')} Essa imagem não vale mais — manda outra com /banner.`);
+            return;
+          }
+          const enviado = await enviarBanner(userId, baixado.buffer, valido.tipo);
+          if (!enviado.ok) {
+            await falhou(`${emojiText('status_off')} Não consegui salvar o banner no GitHub agora — nada foi cobrado. Tenta de novo em um pouco.`);
+            return;
+          }
+          const res = aplicarBannerNovo(userId, enviado.url, valido.tipo);
+          if (!res.ok) {
+            const texto = res.motivo === 'cooldown'
+              ? `${emojiText('relogio')} Calma! Você só pode trocar o banner de novo em **${formatarTempoRestante(res.faltaMs)}**. Nada foi cobrado.`
+              : res.motivo === 'sem_saldo'
+                ? `${emojiText('status_off')} O banner custa **${formatar(res.preco)} moedas** e você só tem **${formatar(res.saldo)}** na carteira. Nada foi cobrado.`
+                : `${emojiText('status_off')} Não consegui aplicar esse banner. Nada foi cobrado.`;
+            await falhou(texto);
+            return;
+          }
+          await interaction.editReply({
+            components: [containerTexto(
+              `${emojiText('status_on')} Banner definido! Ele já está no topo do seu /perfil.\nSua carteira agora tem **${formatar(res.saldoDepois)} moedas**.`,
+            )],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+
+        // Cancelar a confirmação do banner.
+        if (acao === 'btn_banner_cancelar') {
+          await interaction.update({
+            components: [containerTexto('Cancelado — nada foi cobrado e o seu banner continua o mesmo.')],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+
+        // Inventário: como definir o banner (botão não chama slash
+        // command — mostra os três caminhos do /banner).
+        if (acao === 'btn_inv_banner_definir') {
+          await interaction.reply({
+            content: `${emojiText('quadro')} Para definir o banner do /perfil:\n• **/banner imagem** — anexa a imagem direto no comando\n• **/banner url** — usa um link direto da imagem\n• **/banner enviar** — manda a imagem no chat que eu apago depois\n\nCusta **${formatar(PRECO_BANNER)} moedas** por mudança, com cooldown de 1h. Remover é grátis.`,
+            ephemeral: true,
+          }).catch(() => {});
+          return;
+        }
+        if (acao === 'btn_inv_banner_remover') {
+          const res = removerBanner(interaction.user.id);
+          if (!res.ok) {
+            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner personalizado ativo.`, ephemeral: true }).catch(() => {});
+            return;
+          }
+          await atualizarInventario(interaction);
+          return;
+        }
+        if (acao === 'btn_inv_banner_usar') {
+          const res = reaplicarBanner(interaction.user.id);
+          if (!res.ok) {
+            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner salvo para usar.`, ephemeral: true }).catch(() => {});
+            return;
+          }
           await atualizarInventario(interaction);
           return;
         }
