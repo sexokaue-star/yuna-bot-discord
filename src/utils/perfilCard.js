@@ -182,11 +182,19 @@ function ajustarLinhaInline(ctx, rotulo, valor, maxW) {
 async function gerarCardPerfil(user, dados) {
   const tema = dados.tema ?? getTema('padrao');
   const mostrarYuna = dados.mostrarYuna !== false;
+  // Cor de fundo escolhida na loja (só o fundo do cartão, abaixo
+  // do banner): quando definida, só o `fundo` do tema muda — os
+  // brilhos, a borda, os acentos, o banner e as pílulas continuam
+  // os do tema equipado. null = fundo do tema (comportamento atual).
+  const corFundo = typeof dados.corFundo === 'string' && /^#[0-9a-f]{6}$/i.test(dados.corFundo)
+    ? dados.corFundo
+    : null;
+  const temaEfetivo = corFundo ? { ...tema, fundo: corFundo } : tema;
   const bio = typeof dados.bio === 'string' && dados.bio.trim() ? dados.bio.trim() : null;
 
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  pintarFundo(ctx, W, H, tema);
+  pintarFundo(ctx, W, H, temaEfetivo);
 
   // Banner no topo: o personalizado do usuário (quando ativo) cobre
   // a área inteira (cover, com recorte nos cantos); se ele não
