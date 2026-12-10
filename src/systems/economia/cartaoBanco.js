@@ -118,8 +118,9 @@ function desenharBanco(ctx, cx, cy, s) {
 }
 
 // Uma coluna da caixa de saldos: ícone desenhado + rótulo + valor.
-// `icone` é 'carteira' ou 'banco'.
-function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY) {
+// `icone` é 'carteira' ou 'banco'. `nomeMoeda` é o nome da moeda do
+// servidor (padrão "moedas"); o texto encolhe para caber em 380px.
+function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY, nome = 'moedas') {
   const s = 52;
   if (icone === 'carteira') desenharCarteira(ctx, cx, topoY + 26, s);
   else desenharBanco(ctx, cx, topoY + 26, s);
@@ -128,7 +129,7 @@ function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(rotulo, cx, topoY + 92);
-  const textoValor = `${formatar(valor)} moedas`;
+  const textoValor = `${formatar(valor)} ${nome}`;
   const tamanho = ajustarFonte(ctx, textoValor, 380, 36);
   ctx.fillStyle = BRANCO;
   ctx.font = `700 ${tamanho}px Yuna`;
@@ -136,10 +137,11 @@ function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY) {
 }
 
 // dados: { operacao: 'saque' | 'deposito', valor, carteira, banco,
-//   avatarYunaURL, usuarioNome, data, tema, mostrarYuna }
+//   avatarYunaURL, usuarioNome, data, tema, mostrarYuna, nomeMoeda }
 // `tema`/`mostrarYuna` são da Loja (opcionais — sem eles, o cartão
-// fica no visual clássico).
-async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaURL, usuarioNome = '', data = Date.now(), tema = null, mostrarYuna = true }) {
+// fica no visual clássico). `nomeMoeda` é o nome da moeda do servidor
+// (padrão "moedas"); ele aparece no valor em destaque e nos saldos.
+async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaURL, usuarioNome = '', data = Date.now(), tema = null, mostrarYuna = true, nomeMoeda: nome = 'moedas' }) {
   const T = tema ?? getTema('padrao');
   const op = OPERACOES[operacao] ?? OPERACOES.saque;
   const canvas = createCanvas(W, H);
@@ -174,7 +176,8 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   const larguraNumero = ctx.measureText(valorTexto).width;
   const tamanhoMoedas = Math.round(tamanhoValor * 0.55);
   ctx.font = `700 ${tamanhoMoedas}px Yuna`;
-  const larguraMoedas = ctx.measureText(' moedas').width;
+  const textoNome = ` ${nome}`;
+  const larguraMoedas = ctx.measureText(textoNome).width;
   const larguraTotal = 52 + 14 + larguraNumero + larguraMoedas;
   let x = W / 2 - larguraTotal / 2;
   desenharMoeda(ctx, x + 26, 252, 26);
@@ -185,7 +188,7 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   ctx.fillText(valorTexto, x, 274);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = `700 ${tamanhoMoedas}px Yuna`;
-  ctx.fillText(' moedas', x + larguraNumero, 274);
+  ctx.fillText(textoNome, x + larguraNumero, 274);
 
   ctx.fillStyle = BRANCO;
   ctx.font = '700 26px Yuna';
@@ -208,8 +211,8 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   ctx.moveTo(W / 2, caixaY + 22);
   ctx.lineTo(W / 2, caixaY + caixaH - 22);
   ctx.stroke();
-  desenharColunaSaldo(ctx, 48 + 904 / 4, 'carteira', 'CARTEIRA', carteira, caixaY + 14);
-  desenharColunaSaldo(ctx, 48 + (904 * 3) / 4, 'banco', 'BANCO', banco, caixaY + 14);
+  desenharColunaSaldo(ctx, 48 + 904 / 4, 'carteira', 'CARTEIRA', carteira, caixaY + 14, nome);
+  desenharColunaSaldo(ctx, 48 + (904 * 3) / 4, 'banco', 'BANCO', banco, caixaY + 14, nome);
 
   // Rodapé discreto: usuário + data/hora.
   ctx.fillStyle = CINZA_ESCURO;
@@ -233,7 +236,7 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
 // `containerFallback` é o container de texto do comando (sacar ou
 // depositar). Chama o gerador pelo objeto do módulo para os testes
 // poderem simular a falha (stub em gerarCartaoBanco).
-async function responderCartaoBanco(interaction, { operacao, valor, carteira, banco, containerFallback, tema = null, mostrarYuna = true }) {
+async function responderCartaoBanco(interaction, { operacao, valor, carteira, banco, containerFallback, tema = null, mostrarYuna = true, nomeMoeda: nome = 'moedas' }) {
   const nomeArquivo = `yuna-bank-${operacao}-${interaction.user.id}-${Date.now()}.png`;
   let buffer = null;
   try {
@@ -247,6 +250,7 @@ async function responderCartaoBanco(interaction, { operacao, valor, carteira, ba
       data: Date.now(),
       tema,
       mostrarYuna,
+      nomeMoeda: nome,
     });
   } catch {
     buffer = null;
@@ -266,8 +270,8 @@ async function responderCartaoBanco(interaction, { operacao, valor, carteira, ba
     await interaction.editReply(payload);
   } catch {
     await interaction.followUp({
-      content: `${emojiText('status_off')} A operação foi concluída, mas não consegui mostrar o cartão. Seus saldos: carteira **${formatar(carteira)} moedas**, banco **${formatar(banco)} moedas**.`,
-      ephemeral: true,
+      content: `${emojiText('status_off')} A operação foi concluída, mas não consegui mostrar o cartão. Seus saldos: carteira **${formatar(carteira)} ${nome}**, banco **${formatar(banco)} ${nome}**.`,
+      flags: MessageFlags.Ephemeral,
     }).catch(() => {});
   }
 }
