@@ -21,6 +21,7 @@ const {
 } = require('discord.js');
 const { addBanco, addMoedas, formatar, getCarteira } = require('../../database/economy');
 const { emojiText } = require('../../utils/emojis');
+const { responderCartaoBanco } = require('../../systems/economia/cartaoBanco');
 
 const ROXO = 0x8b5cf6;
 
@@ -94,9 +95,17 @@ module.exports = {
     addMoedas(interaction.user.id, -valor);
     addBanco(interaction.user.id, valor);
     const atual = getCarteira(interaction.user.id);
-    await interaction.reply({
-      components: [containerDepositar({ usuario: interaction.user, valor, carteira: atual.moedas, banco: atual.banco })],
-      flags: MessageFlags.IsComponentsV2,
+    // Resposta em cartão PNG (estilo Canva): o painel de texto
+    // quebrava no celular. Defer primeiro — gerar o cartão pode
+    // passar dos 3s. Se o cartão falhar, o painel de texto vira
+    // fallback (containerDepositar) — a operação já foi concluída.
+    await interaction.deferReply();
+    await responderCartaoBanco(interaction, {
+      operacao: 'deposito',
+      valor,
+      carteira: atual.moedas,
+      banco: atual.banco,
+      containerFallback: containerDepositar({ usuario: interaction.user, valor, carteira: atual.moedas, banco: atual.banco }),
     });
   },
   containerDepositar,
