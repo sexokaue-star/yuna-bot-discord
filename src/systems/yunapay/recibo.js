@@ -38,22 +38,24 @@ function formatarDataHora(ts) {
 }
 
 // Fundo quase preto + brilhos roxos discretos + borda roxa fina.
-function pintarFundo(ctx) {
+// `w`/`h` são opcionais: o recibo e o YUNA BANK usam 1000×680, mas
+// outros cartões (ex.: /saldo) passam as suas dimensões.
+function pintarFundo(ctx, w = W, h = H) {
   ctx.fillStyle = FUNDO;
-  ctx.fillRect(0, 0, W, H);
-  let brilho = ctx.createRadialGradient(920, 40, 0, 920, 40, 520);
+  ctx.fillRect(0, 0, w, h);
+  let brilho = ctx.createRadialGradient(w - 80, 40, 0, w - 80, 40, 520);
   brilho.addColorStop(0, 'rgba(139, 92, 246, 0.30)');
   brilho.addColorStop(1, 'rgba(139, 92, 246, 0)');
   ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, W, H);
-  brilho = ctx.createRadialGradient(60, H - 40, 0, 60, H - 40, 480);
+  ctx.fillRect(0, 0, w, h);
+  brilho = ctx.createRadialGradient(60, h - 40, 0, 60, h - 40, 480);
   brilho.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
   brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
   ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = 'rgba(139, 92, 246, 0.45)';
   ctx.lineWidth = 3;
-  rr(ctx, 10, 10, W - 20, H - 20, 36);
+  rr(ctx, 10, 10, w - 20, h - 20, 36);
   ctx.stroke();
 }
 
