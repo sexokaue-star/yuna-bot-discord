@@ -13,6 +13,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { createCanvas } = require('@napi-rs/canvas');
 const { formatarNumero, paginaRanking, POR_PAGINA } = require('../../../utils/ranking');
 const { todasCarteiras, formatar } = require('../../../database/economy');
+const { nomeMoeda } = require('../../../database/config');
 const { emojiOption } = require('../../../utils/emojis');
 const {
   YUNA_ARTE,
@@ -93,7 +94,9 @@ async function rankingRiquezaDoServidor(guild) {
 // avatarYunaURL: URL do avatar do bot (ou null).
 // `tema`/`mostrarYuna` são da Loja (opcionais — o tema é de quem
 // está vendo o ranking; sem eles, o visual clássico).
-async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalPaginas, total, tema = null, mostrarYuna = true }) {
+// `nomeMoeda` é o nome da moeda do servidor (padrão "moedas"): vai
+// no subtítulo, no cabeçalho da coluna do pódio e na mensagem de vazio.
+async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalPaginas, total, tema = null, mostrarYuna = true, nomeMoeda: nome = 'moedas' }) {
   const T = tema ?? getTema('padrao');
   const ROXO = T.acento;
   const VIOLETA = T.acento2;
@@ -144,7 +147,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText('TOP MAIS RICOS', tituloX, 62);
-  const sub = `${guildNome}  •  Top 10 por moedas`;
+  const sub = `${guildNome}  •  Top 10 por ${nome}`;
   const subTamanho = ajustarFonte(ctx, sub, 620, 24);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = `700 ${subTamanho}px Yuna`;
@@ -163,10 +166,12 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
   ctx.fillText(rotulo, W - 56 - larguraPill / 2, 76);
 
   if (n === 0) {
+    const msgVazio = `Ninguém tem ${nome} ainda neste servidor.`;
+    const tamanhoVazio = ajustarFonte(ctx, msgVazio, 900, 30);
     ctx.fillStyle = BRANCO;
-    ctx.font = '700 30px Yuna';
+    ctx.font = `700 ${tamanhoVazio}px Yuna`;
     ctx.textAlign = 'center';
-    ctx.fillText('Ninguém tem moedas ainda neste servidor.', W / 2, HEADER_H + 64);
+    ctx.fillText(msgVazio, W / 2, HEADER_H + 64);
     ctx.fillStyle = CINZA_TEXTO;
     ctx.font = '700 24px Yuna';
     ctx.fillText('Use o /daily pra começar!', W / 2, HEADER_H + 104);
@@ -213,11 +218,14 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.fillStyle = CINZA_TEXTO;
       ctx.font = '700 24px Yuna';
       ctx.fillText('Carteira', 258, y + 82);
-      // Moedas à direita.
+      // Moedas à direita (rótulo = nome da moeda do servidor, em
+      // maiúsculas; encolhe para caber se o nome for longo).
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 18px Yuna';
+      const rotuloMoedas = nome.toUpperCase();
+      const tamanhoRotulo = ajustarFonte(ctx, rotuloMoedas, 220, 18);
+      ctx.font = `700 ${tamanhoRotulo}px Yuna`;
       ctx.textAlign = 'right';
-      ctx.fillText('MOEDAS', 952, y + 38);
+      ctx.fillText(rotuloMoedas, 952, y + 38);
       ctx.fillStyle = BRANCO;
       ctx.font = '700 32px Yuna';
       ctx.fillText(formatar(l.moedas), 924, y + 76);
@@ -319,6 +327,7 @@ async function montarTopImagem(client, guild, paginaPedida, opts = {}) {
     total,
     tema: opts.tema ?? null,
     mostrarYuna: opts.mostrarYuna !== false,
+    nomeMoeda: nomeMoeda(guild.id),
   });
   return { buffer, pagina, totalPaginas, total };
 }
