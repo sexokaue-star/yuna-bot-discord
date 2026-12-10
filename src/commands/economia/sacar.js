@@ -19,11 +19,10 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const { addBanco, addMoedas, formatar, getCarteira } = require('../../database/economy');
+const { getCorPainel, nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { responderCartaoBanco } = require('../../systems/economia/cartaoBanco');
 const { getVisualUsuario } = require('../../systems/loja/store');
-
-const ROXO = 0x8b5cf6;
 
 // Um "cartão": ícone + valor em destaque + legenda pequena (mesmo
 // padrão do /serverinfo V2).
@@ -41,8 +40,10 @@ function celulaEsq(icone, valor, rotulo) {
   return raw + ' '.repeat(Math.max(2, 24 - vis));
 }
 
-function containerSacar({ usuario, valor, carteira, banco }) {
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+function containerSacar({ usuario, valor, carteira, banco, nomeMoeda: nome = 'moedas', guildId = null }) {
+  // Fallback de texto do cartão PNG: acento = cor dos painéis do
+  // servidor (roxo por padrão), nunca roxo fixo.
+  const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
   const avatar = usuario.displayAvatarURL?.({ size: 128 }) ?? null;
 
   // Cabeçalho YUNA BANK: ícone de banco + operação concluída.
@@ -63,7 +64,7 @@ function containerSacar({ usuario, valor, carteira, banco }) {
 
   // Cartão de destaque: valor sacado (dinâmico) + confirmação.
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`## ${emojiText('moeda')} +${formatar(valor)} moedas`),
+    new TextDisplayBuilder().setContent(`## ${emojiText('moeda')} +${formatar(valor)} ${nome}`),
     new TextDisplayBuilder().setContent('Saque realizado com sucesso!'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -71,8 +72,8 @@ function containerSacar({ usuario, valor, carteira, banco }) {
   // Saldos atualizados, lado a lado.
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      celulaEsq(emojiText('maleta'), `${formatar(carteira)} moedas`, 'Carteira')
-      + cartao(emojiText('banco'), `${formatar(banco)} moedas`, 'Banco'),
+      celulaEsq(emojiText('maleta'), `${formatar(carteira)} ${nome}`, 'Carteira')
+      + cartao(emojiText('banco'), `${formatar(banco)} ${nome}`, 'Banco'),
     ),
   );
   return container;
@@ -81,16 +82,17 @@ function containerSacar({ usuario, valor, carteira, banco }) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('sacar')
-    .setDescription('💳 Tire moedas do banco')
-    .addIntegerOption((o) => o.setName('valor').setDescription('Quantas moedas sacar').setRequired(true).setMinValue(1)),
+    .setDescription('💳 Tire do banco')
+    .addIntegerOption((o) => o.setName('valor').setDescription('Quanto sacar').setRequired(true).setMinValue(1)),
   async execute(interaction) {
     const valor = interaction.options.getInteger('valor');
     if (!Number.isInteger(valor) || valor < 1) {
-      return interaction.reply({ content: `${emojiText('status_off')} O valor precisa ser um número inteiro maior que zero.`, ephemeral: true });
+      return interaction.reply({ content: `${emojiText('status_off')} O valor precisa ser um número inteiro maior que zero.`, flags: MessageFlags.Ephemeral });
     }
+    const nome = nomeMoeda(interaction.guildId);
     const carteira = getCarteira(interaction.user.id);
     if (carteira.banco < valor) {
-      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${formatar(carteira.banco)} moedas** no banco.`, ephemeral: true });
+      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${formatar(carteira.banco)} ${nome}** no banco.`, flags: MessageFlags.Ephemeral });
     }
     addBanco(interaction.user.id, -valor);
     const total = addMoedas(interaction.user.id, valor);
@@ -106,9 +108,10 @@ module.exports = {
       valor,
       carteira: total,
       banco: atual.banco,
-      containerFallback: containerSacar({ usuario: interaction.user, valor, carteira: total, banco: atual.banco }),
+      containerFallback: containerSacar({ usuario: interaction.user, valor, carteira: total, banco: atual.banco, nomeMoeda: nome, guildId: interaction.guildId }),
       tema: visual.tema,
       mostrarYuna: visual.mostrarYuna,
+      nomeMoeda: nome,
     });
   },
   containerSacar,

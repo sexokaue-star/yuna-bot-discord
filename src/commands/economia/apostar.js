@@ -34,10 +34,11 @@ const store = require('../../systems/arena/store');
 const conquistas = require('../../systems/arena/conquistas');
 const { montarArenaRankingImagem, botoesArenaRanking } = require('../../systems/arena/ranking');
 const { responderErro } = require('../../utils/ranking');
+const { nomeMoeda } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 
 
-function containerHub(client) {
+function containerHub(client, guildId = null) {
   const avatar = client.user.displayAvatarURL({ size: 128 });
   const container = new ContainerBuilder();
   container.addSectionComponents(
@@ -59,7 +60,7 @@ function containerHub(client) {
   );
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('-# Vencedor do duelo +50 XP • Perdedor +10 XP • Campeão +200 XP • A Arena não usa moedas.'),
+    new TextDisplayBuilder().setContent(`-# Vencedor do duelo +50 XP • Perdedor +10 XP • Campeão +200 XP • A Arena não usa ${nomeMoeda(guildId)}.`),
   );
   return container;
 }
@@ -241,7 +242,7 @@ module.exports = {
     ),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'A Arena só funciona dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'A Arena só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     const sub = interaction.options.getSubcommand(false);
@@ -249,9 +250,8 @@ module.exports = {
     // ---- Hub (sem subcomando) ----
     if (!sub) {
       await interaction.reply({
-        components: [containerHub(interaction.client), botoesHub()],
-        flags: MessageFlags.IsComponentsV2,
-        ephemeral: true,
+        components: [containerHub(interaction.client, interaction.guild.id), botoesHub()],
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       });
       return;
     }
@@ -262,7 +262,7 @@ module.exports = {
       const categoria = interaction.options.getString('categoria') ?? 'geral';
       const dificuldade = interaction.options.getString('dificuldade') ?? 'medio';
       if (adversario.bot) {
-        await interaction.reply({ content: 'Não dá para desafiar um bot.', ephemeral: true });
+        await interaction.reply({ content: 'Não dá para desafiar um bot.', flags: MessageFlags.Ephemeral });
         return;
       }
       const res = duelos.criarDesafio({
@@ -274,15 +274,15 @@ module.exports = {
         dificuldade,
       });
       if (!res.ok && res.erro === 'proprio-desafio') {
-        await interaction.reply({ content: 'Você não pode desafiar a si mesmo.', ephemeral: true });
+        await interaction.reply({ content: 'Você não pode desafiar a si mesmo.', flags: MessageFlags.Ephemeral });
         return;
       }
       if (!res.ok && res.erro === 'duelo-existente') {
-        await interaction.reply({ content: 'Vocês já têm um duelo ativo. Termine ele antes de desafiar de novo.', ephemeral: true });
+        await interaction.reply({ content: 'Vocês já têm um duelo ativo. Termine ele antes de desafiar de novo.', flags: MessageFlags.Ephemeral });
         return;
       }
       if (!res.ok) {
-        await interaction.reply({ content: 'Não consegui criar o desafio, tenta de novo.', ephemeral: true });
+        await interaction.reply({ content: 'Não consegui criar o desafio, tenta de novo.', flags: MessageFlags.Ephemeral });
         return;
       }
       const cat = perguntas.getCategoria(categoria);
@@ -339,8 +339,7 @@ module.exports = {
     if (sub === 'campeonato') {
       await interaction.reply({
         components: [containerCampeonatos(interaction.guild.id), botoesCampeonatos()],
-        flags: MessageFlags.IsComponentsV2,
-        ephemeral: true,
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       });
       return;
     }
@@ -350,8 +349,7 @@ module.exports = {
       const alvo = interaction.options.getUser('usuario') ?? interaction.user;
       await interaction.reply({
         components: [containerConquistas(interaction.guild.id, alvo.id, alvo.username)],
-        flags: MessageFlags.IsComponentsV2,
-        ephemeral: true,
+        flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
       });
       return;
     }

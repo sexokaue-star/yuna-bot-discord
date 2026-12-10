@@ -1,6 +1,7 @@
 // /extrato: extrato do Yuna Pay neste servidor (efêmero — informação
 // financeira não aparece em canal público). Painel financeiro premium
-// em Components V2, no padrão YUNA BANK/YUNA PAY:
+// em Components V2, no padrão YUNA BANK/YUNA PAY — SEM acento roxo
+// (regra vigente do Yuna Pay: os containers NÃO usam setAccentColor).
 //  - Cartão 1: cabeçalho YUNA PAY + resumo (enviado, recebido,
 //    transações, saldo atual) + filtros interativos de tipo e período.
 //  - Cartão 2: histórico com UM cartão (Section) por transação — valor
@@ -28,11 +29,11 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
+const { nomeMoeda } = require('../../database/config');
 const store = require('../../systems/yunapay/store');
 const { paginaRanking } = require('../../utils/ranking');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 
-const ROXO = 0x8b5cf6;
 // 5 por página: cada transação é uma Section com botão Detalhes, e o
 // contêiner do histórico tem no máximo 10 componentes (5 Sections +
 // separador + rodapé + paginação).
@@ -114,29 +115,31 @@ function adicionarCabecalho(container, client, subtitulo) {
 // Filtro de tipo: o ativo fica em destaque (Primary); trocar o filtro
 // volta para a página 1.
 function botoesFiltroTipo(tipo, periodo, executorId) {
-  const botao = (valor, rotulo) => new ButtonBuilder()
+  const botao = (valor, rotulo, emoji) => new ButtonBuilder()
     .setCustomId(`btn_yp_ftipo:${valor}:${periodo}:${executorId}`)
     .setLabel(rotulo)
+    .setEmoji(emojiOption(emoji))
     .setStyle(valor === tipo ? ButtonStyle.Primary : ButtonStyle.Secondary);
   return new ActionRowBuilder().addComponents(
-    botao('todas', 'Todas'),
-    botao('enviadas', 'Enviadas'),
-    botao('recebidas', 'Recebidas'),
+    botao('todas', 'Todas', 'lista'),
+    botao('enviadas', 'Enviadas', 'seta_dir'),
+    botao('recebidas', 'Recebidas', 'seta_esq'),
   );
 }
 
 // Filtro de período: o ativo fica em destaque (Primary); trocar o
 // filtro volta para a página 1.
 function botoesFiltroPeriodo(tipo, periodo, executorId) {
-  const botao = (valor, rotulo) => new ButtonBuilder()
+  const botao = (valor, rotulo, emoji) => new ButtonBuilder()
     .setCustomId(`btn_yp_fperiodo:${tipo}:${valor}:${executorId}`)
     .setLabel(rotulo)
+    .setEmoji(emojiOption(emoji))
     .setStyle(valor === periodo ? ButtonStyle.Primary : ButtonStyle.Secondary);
   return new ActionRowBuilder().addComponents(
-    botao('hoje', 'Hoje'),
-    botao('7dias', '7 dias'),
-    botao('30dias', '30 dias'),
-    botao('tudo', 'Tudo'),
+    botao('hoje', 'Hoje', 'calendario'),
+    botao('7dias', '7 dias', 'calendario'),
+    botao('30dias', '30 dias', 'calendario'),
+    botao('tudo', 'Tudo', 'lista'),
   );
 }
 
@@ -144,7 +147,7 @@ function botoesFiltroPeriodo(tipo, periodo, executorId) {
 // (verde, +) ou saída (vermelho, -), outro usuário, data e hora,
 // status e extras (taxa, descrição). O botão Detalhes é o accessory
 // da Section — e é ele que garante que a Section sempre tem accessory.
-function secaoTransacao(t, userId, { tipo, periodo, pagina, executorId }) {
+function secaoTransacao(t, userId, { tipo, periodo, pagina, executorId, nomeMoeda: nome = 'moedas' }) {
   const enviou = t.remetenteId === userId;
   const outro = enviou ? t.destinatarioId : t.remetenteId;
   const sinal = enviou ? '-' : '+';
@@ -152,12 +155,12 @@ function secaoTransacao(t, userId, { tipo, periodo, pagina, executorId }) {
   const verbo = enviou ? 'Enviado para' : 'Recebido de';
   const data = `<t:${Math.floor(t.data / 1000)}:f>`;
   const extras = [];
-  if (t.taxa > 0) extras.push(`taxa ${formatar(t.taxa)}`);
+  if (t.taxa > 0) extras.push(`taxa ${formatar(t.taxa)} ${nome}`);
   if (t.descricao) extras.push(String(t.descricao).slice(0, 80));
   const linha2 = `-# ${data} • Concluída${extras.length ? ` • ${extras.join(' • ')}` : ''}`;
   return new SectionBuilder()
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`${icone} **${sinal}${formatar(t.valor)} moedas** — ${verbo} <@${outro}>`),
+      new TextDisplayBuilder().setContent(`${icone} **${sinal}${formatar(t.valor)} ${nome}** — ${verbo} <@${outro}>`),
       new TextDisplayBuilder().setContent(linha2),
     )
     .setButtonAccessory(
@@ -177,9 +180,11 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
   const carteira = getCarteira(user.id);
   const saldoAtual = carteira.moedas + carteira.banco;
   const executorId = user.id;
+  const nome = nomeMoeda(guildId);
 
   // ---- Cartão 1: cabeçalho + resumo + filtros ----
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  // Sem acento: Yuna Pay não usa roxo (nem outra cor de destaque).
+  const container = new ContainerBuilder();
   adicionarCabecalho(
     container,
     client,
@@ -189,8 +194,8 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       `## ${emojiText('grafico')} Resumo\n`
-      + `${celulaEsq(emojiText('dinheiro'), `${formatar(enviado)} moedas`, 'Enviado')}${cartao(emojiText('moeda'), `${formatar(recebido)} moedas`, 'Recebido')}\n`
-      + `${celulaEsq(emojiText('lista'), String(total), 'Transações')}${cartao(emojiText('maleta'), `${formatar(saldoAtual)} moedas`, 'Saldo atual')}`,
+      + `${celulaEsq(emojiText('dinheiro'), `${formatar(enviado)} ${nome}`, 'Enviado')}${cartao(emojiText('moeda'), `${formatar(recebido)} ${nome}`, 'Recebido')}\n`
+      + `${celulaEsq(emojiText('lista'), String(total), 'Transações')}${cartao(emojiText('maleta'), `${formatar(saldoAtual)} ${nome}`, 'Saldo atual')}`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -198,7 +203,7 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
   container.addActionRowComponents(botoesFiltroPeriodo(tipo, periodo, executorId));
 
   // ---- Cartão 2: histórico + rodapé + paginação ----
-  const containerLista = new ContainerBuilder().setAccentColor(ROXO);
+  const containerLista = new ContainerBuilder();
   if (itens.length === 0) {
     containerLista.addTextDisplayComponents(
       new TextDisplayBuilder().setContent(`## ${emojiText('lista')} Histórico\nNenhuma transferência nesse período. Use /transferir pra começar!`),
@@ -206,7 +211,7 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
   } else {
     for (const t of itens) {
       containerLista.addSectionComponents(
-        secaoTransacao(t, user.id, { tipo, periodo, pagina: paginaFinal, executorId }),
+        secaoTransacao(t, user.id, { tipo, periodo, pagina: paginaFinal, executorId, nomeMoeda: nome }),
       );
     }
   }
@@ -239,18 +244,20 @@ function containerDetalhes(client, guildId, user, tx, { tipo = 'todas', periodo 
   const sinal = enviou ? '-' : '+';
   const icone = enviou ? emojiText('ponto_vermelho') : emojiText('ponto_verde');
   const verbo = enviou ? 'Enviado para' : 'Recebido de';
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const nome = nomeMoeda(guildId);
+  // Sem acento: Yuna Pay não usa roxo (nem outra cor de destaque).
+  const container = new ContainerBuilder();
   adicionarCabecalho(container, client, 'Detalhes da transferência');
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`## ${icone} ${sinal}${formatar(tx.valor)} moedas`),
+    new TextDisplayBuilder().setContent(`## ${icone} ${sinal}${formatar(tx.valor)} ${nome}`),
     new TextDisplayBuilder().setContent(`${verbo} <@${outro}>`),
   );
   const linhas = [
     `**Data:** <t:${Math.floor(tx.data / 1000)}:f>`,
     '**Status:** Concluída',
   ];
-  if (tx.taxa > 0) linhas.push(`**Taxa:** ${formatar(tx.taxa)} moedas`);
+  if (tx.taxa > 0) linhas.push(`**Taxa:** ${formatar(tx.taxa)} ${nome}`);
   if (tx.descricao) linhas.push(`**Descrição:** ${tx.descricao}`);
   linhas.push(`**ID:**\n\`${tx.id}\``);
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
@@ -319,7 +326,7 @@ module.exports = {
     ),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O extrato só funciona dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'O extrato só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     const tipo = interaction.options.getString('tipo') ?? 'todas';
@@ -327,7 +334,7 @@ module.exports = {
     const { components } = containerExtrato(
       interaction.client, interaction.guild.id, interaction.user, { tipo, periodo, pagina: 1 },
     );
-    await interaction.reply({ components, flags: MessageFlags.IsComponentsV2, ephemeral: true });
+    await interaction.reply({ components, flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
   },
   POR_PAGINA_EXTRATO,
   containerExtrato,

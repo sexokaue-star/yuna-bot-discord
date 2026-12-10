@@ -2,10 +2,11 @@
 // Os botões abaixo da imagem geram uma nova imagem a cada página.
 // Se a imagem falhar por qualquer motivo, cai para uma lista em texto
 // (só leitura do ranking + cache) em vez de mostrar erro.
-const { AttachmentBuilder, SlashCommandBuilder } = require('discord.js');
+const {MessageFlags, AttachmentBuilder, SlashCommandBuilder} = require('discord.js');
 const { montarTopImagem, botoesTop } = require('../../systems/economy/leaderboard');
 const { rankingRiquezaDoServidor } = require('../../systems/economy/leaderboard');
 const { formatar } = require('../../database/economy');
+const { nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { responderErro } = require('../../utils/ranking');
 const { getVisualUsuario } = require('../../systems/loja/store');
@@ -14,7 +15,7 @@ module.exports = {
   data: new SlashCommandBuilder().setName('top').setDescription('💰 Top 10 membros mais ricos'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O top só funciona dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'O top só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
@@ -29,12 +30,13 @@ module.exports = {
       console.error('[top] Imagem falhou, usando texto:', err.message);
       try {
         const entradas = await rankingRiquezaDoServidor(interaction.guild);
+        const nome = nomeMoeda(interaction.guild.id);
         const texto = entradas.length === 0
-          ? `Ninguém tem moedas ainda. Use \`/daily\` pra começar! ${emojiText('moeda')}`
+          ? `Ninguém tem ${nome} ainda. Use \`/daily\` pra começar! ${emojiText('moeda')}`
           : entradas.slice(0, 10)
             .map((p, i) => {
               const medalha = [emojiText('medalha_ouro'), emojiText('medalha_prata'), emojiText('medalha_bronze')][i] ?? `${i + 1}.`;
-              return `${medalha} <@${p.userId}> — **${formatar(p.moedas)} moedas**`;
+              return `${medalha} <@${p.userId}> — **${formatar(p.moedas)} ${nome}**`;
             })
             .join('\n');
         await interaction.editReply({

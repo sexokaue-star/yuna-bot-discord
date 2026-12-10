@@ -14,6 +14,7 @@ const {
   SlashCommandBuilder,
 } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
+const { nomeMoeda } = require('../../database/config');
 const { validarTransferencia, mensagemMotivo, criarRascunho, RASCUNHO_TTL_MS } = require('../../systems/yunapay/transferencias');
 const { gerarCartaoConfirmacao } = require('../../systems/yunapay/recibo');
 const { emojiText, emojiOption } = require('../../utils/emojis');
@@ -37,13 +38,13 @@ function botoesConfirmacao(guildId, draftId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('transferir')
-    .setDescription('💸 Transfira moedas para alguém (Yuna Pay)')
+    .setDescription('💸 Transfira para alguém (Yuna Pay)')
     .addUserOption((o) => o.setName('usuario').setDescription('Para quem enviar').setRequired(true))
-    .addIntegerOption((o) => o.setName('valor').setDescription('Quantas moedas').setRequired(true).setMinValue(1))
+    .addIntegerOption((o) => o.setName('valor').setDescription('Quanto enviar').setRequired(true).setMinValue(1))
     .addStringOption((o) => o.setName('descricao').setDescription('Descrição da transferência (opcional)').setRequired(false).setMaxLength(200)),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O Yuna Pay só funciona dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'O Yuna Pay só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     const destino = interaction.options.getUser('usuario');
@@ -51,16 +52,16 @@ module.exports = {
     const descricao = interaction.options.getString('descricao') ?? '';
 
     if (destino.id === interaction.user.id) {
-      await interaction.reply({ content: `${emojiText('status_off')} Você não pode transferir pra você mesmo.`, ephemeral: true });
+      await interaction.reply({ content: `${emojiText('status_off')} Você não pode transferir pra você mesmo.`, flags: MessageFlags.Ephemeral });
       return;
     }
     if (destino.bot) {
-      await interaction.reply({ content: `${emojiText('status_off')} Não dá pra transferir pra bot.`, ephemeral: true });
+      await interaction.reply({ content: `${emojiText('status_off')} Não dá pra transferir pra bot.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const membroDestino = await interaction.guild.members.fetch(destino.id).catch(() => null);
     if (!membroDestino) {
-      await interaction.reply({ content: `${emojiText('status_off')} Essa pessoa não está neste servidor.`, ephemeral: true });
+      await interaction.reply({ content: `${emojiText('status_off')} Essa pessoa não está neste servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
 
@@ -72,7 +73,7 @@ module.exports = {
       ehBot: destino.bot,
     });
     if (!validacao.ok) {
-      await interaction.reply({ content: `${emojiText('status_off')} ${mensagemMotivo(validacao.motivo, validacao)}`, ephemeral: true });
+      await interaction.reply({ content: `${emojiText('status_off')} ${mensagemMotivo(validacao.motivo, validacao)}`, flags: MessageFlags.Ephemeral });
       return;
     }
 
@@ -88,7 +89,7 @@ module.exports = {
 
     // Defer primeiro: gerar o cartão carrega os avatares e pode
     // passar dos 3s do comando.
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     let buffer;
     try {
       // O cartão é do remetente: fundo e Yuna seguem o tema dele.
@@ -111,6 +112,7 @@ module.exports = {
         expiraMinutos: Math.round(RASCUNHO_TTL_MS / 60000),
         tema: visual.tema,
         mostrarYuna: visual.mostrarYuna,
+        nomeMoeda: nomeMoeda(interaction.guild.id),
       });
     } catch {
       // Sem cartão, o rascunho expira sozinho — avisa e não trava.

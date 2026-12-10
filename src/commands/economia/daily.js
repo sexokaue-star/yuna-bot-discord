@@ -24,6 +24,7 @@ const {
   tempoRestante,
 } = require('../../database/economy');
 const { addXpQuantidade } = require('../../database/levels');
+const { nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
 const XP_MIN = 15;
@@ -51,7 +52,7 @@ module.exports = {
           cabecalhoDaily(),
           new TextDisplayBuilder().setContent(`Você já coletou sua recompensa diária! Volta em **${tempoRestante(falta)}**.`),
         );
-      return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2, ephemeral: true });
+      return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
     }
 
     // Sequência: resgatou dentro de 2 dias, continua; senão, recomeça.
@@ -64,6 +65,7 @@ module.exports = {
     const bonus = sequencia % DIAS_PARA_BONUS === 0;
     const valor = bonus ? Math.round(DAILY_VALOR * 1.05) : DAILY_VALOR;
     const total = addMoedas(user.id, valor);
+    const nome = nomeMoeda(interaction.guildId);
     const xpGanho = Math.floor(Math.random() * (XP_MAX - XP_MIN + 1)) + XP_MIN;
     const { perfil, subiu } = addXpQuantidade(interaction.guildId, user.id, xpGanho);
     const faltamBonus = bonus ? 0 : DIAS_PARA_BONUS - (sequencia % DIAS_PARA_BONUS);
@@ -77,12 +79,12 @@ module.exports = {
             new TextDisplayBuilder().setContent('Você coletou sua **recompensa diária** com sucesso!'),
             new TextDisplayBuilder().setContent(
               `${emojiText('trofeu')} **Recompensas:**\n`
-              + `• ${emojiText('mais')} **+${formatar(valor)}** ${emojiText('moeda')}${bonus ? ' *(inclui +5% de bônus de sequência!)*' : ''}\n`
+              + `• ${emojiText('mais')} **+${formatar(valor)}** ${emojiText('moeda')} ${nome}${bonus ? ' *(inclui +5% de bônus de sequência!)*' : ''}\n`
               + `• ${emojiText('estrela')} **+${xpGanho}XP**`,
             ),
             new TextDisplayBuilder().setContent(
               `Você pode ver seu **saldo** utilizando o comando /saldo.\n`
-              + `${emojiText('msg')} Os coins foram para sua **carteira** — use /depositar para guardar no banco!`,
+              + `${emojiText('msg')} ${nome} foram para sua **carteira** — use /depositar para guardar no banco!`,
             ),
           )
           .setThumbnailAccessory(new ThumbnailBuilder().setURL('attachment://daily.png')),
@@ -91,10 +93,10 @@ module.exports = {
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
           `• ${emojiText('calendario')} **${sequencia === 1 ? 'Sequência iniciada!' : `Sequência de ${sequencia} dias!`}** Volte no prazo para não perdê-la.\n`
-          + `○ ${emojiText('alvo')} ${bonus ? '**Bônus de +5% aplicado!**' : `Faltam **${faltamBonus} ${faltamBonus === 1 ? 'dia' : 'dias'}** para o bônus de +5%`} | ${emojiText('relogio')} Resgate até em 2 dias para manter`
+          + `○ ${emojiText('alvo')} ${bonus ? '**Bônus de +5% aplicado!**' : `Faltam **${faltamBonus} ${faltamBonus === 1 ? 'dia' : 'dias'}** para o bônus de +5%`} | ${emojiText('relogio')} Resgate em até 2 dias para manter`
           + (subiu ? `\n\n${emojiText('festa')} Você subiu para o **nível ${perfil.nivel}**!` : ''),
         ),
-        new TextDisplayBuilder().setContent('-# Guarde seus coins comigo: use /depositar'),
+        new TextDisplayBuilder().setContent(`-# Guarde ${nome} comigo: use /depositar`),
       )
       .addActionRowComponents(
         new ActionRowBuilder().addComponents(

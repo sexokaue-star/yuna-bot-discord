@@ -2,6 +2,7 @@
 // motivo, volta para o embed antigo em vez de quebrar o comando.
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
+const { getCorPainel, nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { getVisualUsuario } = require('../../systems/loja/store');
 // O require do saldoCard é preguiçoso (dentro do try): se o
@@ -11,15 +12,16 @@ const { getVisualUsuario } = require('../../systems/loja/store');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('saldo')
-    .setDescription('🪙 Veja suas moedas em um card')
+    .setDescription('🪙 Veja seu saldo em um card')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
     const c = getCarteira(user.id);
+    const nome = nomeMoeda(interaction.guildId);
     try {
       const { gerarCardSaldo } = require('../../utils/saldoCard');
       const visual = getVisualUsuario(user.id);
-      const buffer = await gerarCardSaldo(user, c, visual);
+      const buffer = await gerarCardSaldo(user, c, { ...visual, nomeMoeda: nome });
       const anexo = new AttachmentBuilder(buffer, { name: 'saldo.png' });
       await interaction.reply({ files: [anexo] });
     } catch (err) {
@@ -29,11 +31,11 @@ module.exports = {
         .setTitle(`${emojiText('moeda')} Saldo de ${user.tag}`)
         .setThumbnail(user.displayAvatarURL())
         .setDescription(
-          `**Carteira:** ${formatar(c.moedas)} moedas\n`
-          + `**Banco:** ${formatar(c.banco)} moedas\n`
-          + `**Total:** ${formatar(c.moedas + c.banco)} moedas`,
+          `**Carteira:** ${formatar(c.moedas)} ${nome}\n`
+          + `**Banco:** ${formatar(c.banco)} ${nome}\n`
+          + `**Total:** ${formatar(c.moedas + c.banco)} ${nome}`,
         )
-        .setColor(0x8b5cf6);
+        .setColor(getCorPainel(interaction.guildId));
       await interaction.reply({ embeds: [embed] });
     }
   },

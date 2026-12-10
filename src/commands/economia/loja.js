@@ -14,9 +14,8 @@ module.exports = {
     .setDescription('🛍️ Loja da Yuna: temas, inventário e banner personalizado'),
   async execute(interaction) {
     await interaction.reply({
-      components: [containerLojaHub(interaction.user.id, 'comprar')],
-      flags: MessageFlags.IsComponentsV2,
-      ephemeral: true,
+      components: [containerLojaHub(interaction.user.id, 'comprar', null, interaction.guildId)],
+      flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
     });
   },
 };

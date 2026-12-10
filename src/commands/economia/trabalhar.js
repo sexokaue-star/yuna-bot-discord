@@ -21,6 +21,7 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const { formatar } = require('../../database/economy');
+const { nomeMoeda } = require('../../database/config');
 const { addXpQuantidade } = require('../../database/levels');
 const { escolherGif } = require('../../systems/jobs/gifs');
 const {
@@ -66,14 +67,14 @@ function containerTrabalhando(interaction, cfg, gifNome) {
   return container;
 }
 
-function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiuNivel, nivel) {
+function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiuNivel, nivel, nome = 'moedas') {
   const agora = Math.floor(Date.now() / 1000);
   const container = new ContainerBuilder();
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(`# ${iconeProfissao(cfg)} ${cfg.nome}`),
-        new TextDisplayBuilder().setContent(`${interaction.user} ${cenario} e ganhou **${formatar(resultado.recompensa)} moedas**!`),
+        new TextDisplayBuilder().setContent(`${interaction.user} ${cenario} e ganhou **${formatar(resultado.recompensa)} ${nome}**!`),
       )
       .setThumbnailAccessory(
         new ThumbnailBuilder().setURL(interaction.user.displayAvatarURL({ size: 128 })),
@@ -89,8 +90,8 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
   }
   container.addSeparatorComponents(new SeparatorBuilder());
   const linhas = [
-    `**Recompensa:** ${formatar(resultado.recompensa)} moedas ${emojiText('moeda')}`,
-    `**Saldo:** ${formatar(resultado.saldoAntes)} → **${formatar(resultado.saldoDepois)}** moedas`,
+    `**Recompensa:** ${formatar(resultado.recompensa)} ${nome} ${emojiText('moeda')}`,
+    `**Saldo:** ${formatar(resultado.saldoAntes)} → **${formatar(resultado.saldoDepois)}** ${nome}`,
     `**Concluído às:** <t:${agora}:T>`,
   ];
   if (subiuNivel) linhas.push(`**Você subiu para o nível ${nivel}!** ${emojiText('estrela')}`);
@@ -105,10 +106,10 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
 }
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('trabalhar').setDescription('💼 Trabalhe e ganhe moedas'),
+  data: new SlashCommandBuilder().setName('trabalhar').setDescription('💼 Trabalhe e ganhe'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O trabalho só funciona dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'O trabalho só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
@@ -129,7 +130,7 @@ module.exports = {
       try { await interaction.deleteReply(); } catch { /* já apagada */ }
       await interaction.followUp({
         content: `${emojiText('maleta')} Você já trabalhou! Descanse **${tempoRestante(estado.faltaMs)}** ${emojiText('relogio')} e volte depois.`,
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
       return;
     }
@@ -172,9 +173,10 @@ module.exports = {
     const xp = addXpQuantidade(guildId, userId, XP_POR_TURNO);
 
     const anexoResultado = gif ? new AttachmentBuilder(gif.caminho, { name: gif.nome }) : null;
+    const nome = nomeMoeda(guildId);
     try {
       await interaction.editReply({
-        components: [containerResultado(interaction, cfg, cenario, gif?.nome, resultado, xp.subiu, xp.perfil.nivel)],
+        components: [containerResultado(interaction, cfg, cenario, gif?.nome, resultado, xp.subiu, xp.perfil.nivel, nome)],
         files: anexoResultado ? [anexoResultado] : [],
         flags: MessageFlags.IsComponentsV2,
       });
@@ -182,8 +184,10 @@ module.exports = {
       // A mensagem não editou, mas o pagamento já foi feito: avisa por
       // follow-up em texto para o resultado não se perder.
       await interaction.followUp({
-        content: `${iconeProfissao(cfg)} Você ${cenario} e ganhou **${formatar(resultado.recompensa)} moedas** ${emojiText('moeda')}! Saldo atual: **${formatar(resultado.saldoDepois)} moedas**.`,
+        content: `${iconeProfissao(cfg)} Você ${cenario} e ganhou **${formatar(resultado.recompensa)} ${nome}** ${emojiText('moeda')}! Saldo atual: **${formatar(resultado.saldoDepois)} ${nome}**.`,
       }).catch(() => {});
     }
   },
+  containerResultado,
+  containerTrabalhando,
 };

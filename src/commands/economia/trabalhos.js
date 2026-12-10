@@ -11,7 +11,7 @@ module.exports = {
     .setDescription('💼 Veja as profissões e escolha a sua'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'As profissões só funcionam dentro de um servidor.', ephemeral: true });
+      await interaction.reply({ content: 'As profissões só funcionam dentro de um servidor.', flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.reply({
@@ -19,8 +19,7 @@ module.exports = {
         containerTrabalhos(interaction.client, interaction.guild.id, interaction.user),
         menuTrabalhos(interaction.guild.id, interaction.user.id),
       ],
-      flags: MessageFlags.IsComponentsV2,
-      ephemeral: true,
+      flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
     });
   },
 };

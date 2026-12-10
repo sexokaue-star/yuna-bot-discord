@@ -20,11 +20,10 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const { addBanco, addMoedas, formatar, getCarteira } = require('../../database/economy');
+const { getCorPainel, nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { responderCartaoBanco } = require('../../systems/economia/cartaoBanco');
 const { getVisualUsuario } = require('../../systems/loja/store');
-
-const ROXO = 0x8b5cf6;
 
 // Um "cartão": ícone + valor em destaque + legenda pequena (mesmo
 // padrão do /serverinfo V2 e do /sacar).
@@ -42,8 +41,10 @@ function celulaEsq(icone, valor, rotulo) {
   return raw + ' '.repeat(Math.max(2, 24 - vis));
 }
 
-function containerDepositar({ usuario, valor, carteira, banco }) {
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+function containerDepositar({ usuario, valor, carteira, banco, nomeMoeda: nome = 'moedas', guildId = null }) {
+  // Fallback de texto do cartão PNG: acento = cor dos painéis do
+  // servidor (roxo por padrão), nunca roxo fixo.
+  const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
   const avatar = usuario.displayAvatarURL?.({ size: 128 }) ?? null;
 
   // Cabeçalho YUNA BANK: ícone de banco + operação concluída.
@@ -64,7 +65,7 @@ function containerDepositar({ usuario, valor, carteira, banco }) {
 
   // Cartão de destaque: valor depositado (dinâmico) + confirmação.
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`## ${emojiText('moeda')} +${formatar(valor)} moedas`),
+    new TextDisplayBuilder().setContent(`## ${emojiText('moeda')} +${formatar(valor)} ${nome}`),
     new TextDisplayBuilder().setContent('Depósito realizado com sucesso!'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -72,8 +73,8 @@ function containerDepositar({ usuario, valor, carteira, banco }) {
   // Saldos atualizados, lado a lado.
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      celulaEsq(emojiText('maleta'), `${formatar(carteira)} moedas`, 'Carteira')
-      + cartao(emojiText('banco'), `${formatar(banco)} moedas`, 'Banco'),
+      celulaEsq(emojiText('maleta'), `${formatar(carteira)} ${nome}`, 'Carteira')
+      + cartao(emojiText('banco'), `${formatar(banco)} ${nome}`, 'Banco'),
     ),
   );
   return container;
@@ -82,16 +83,17 @@ function containerDepositar({ usuario, valor, carteira, banco }) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('depositar')
-    .setDescription('🏦 Guarde moedas no banco')
-    .addIntegerOption((o) => o.setName('valor').setDescription('Quantas moedas guardar').setRequired(true).setMinValue(1)),
+    .setDescription('🏦 Guarde no banco')
+    .addIntegerOption((o) => o.setName('valor').setDescription('Quanto guardar').setRequired(true).setMinValue(1)),
   async execute(interaction) {
     const valor = interaction.options.getInteger('valor');
     if (!Number.isInteger(valor) || valor < 1) {
-      return interaction.reply({ content: `${emojiText('status_off')} O valor precisa ser um número inteiro maior que zero.`, ephemeral: true });
+      return interaction.reply({ content: `${emojiText('status_off')} O valor precisa ser um número inteiro maior que zero.`, flags: MessageFlags.Ephemeral });
     }
+    const nome = nomeMoeda(interaction.guildId);
     const carteira = getCarteira(interaction.user.id);
     if (carteira.moedas < valor) {
-      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${formatar(carteira.moedas)} moedas** na carteira.`, ephemeral: true });
+      return interaction.reply({ content: `${emojiText('status_off')} Você só tem **${formatar(carteira.moedas)} ${nome}** na carteira.`, flags: MessageFlags.Ephemeral });
     }
     addMoedas(interaction.user.id, -valor);
     addBanco(interaction.user.id, valor);
@@ -107,9 +109,10 @@ module.exports = {
       valor,
       carteira: atual.moedas,
       banco: atual.banco,
-      containerFallback: containerDepositar({ usuario: interaction.user, valor, carteira: atual.moedas, banco: atual.banco }),
+      containerFallback: containerDepositar({ usuario: interaction.user, valor, carteira: atual.moedas, banco: atual.banco, nomeMoeda: nome, guildId: interaction.guildId }),
       tema: visual.tema,
       mostrarYuna: visual.mostrarYuna,
+      nomeMoeda: nome,
     });
   },
   containerDepositar,
