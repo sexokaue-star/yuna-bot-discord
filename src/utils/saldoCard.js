@@ -58,12 +58,15 @@ async function carregarEmoji(arquivo) {
   }
 }
 
-// `opts` é da Loja (opcional): { tema, mostrarYuna }. Sem ele, o
-// cartão fica no visual clássico. O chip usa o acento do tema com
-// transparência — os emojis aparecem nele em qualquer tema.
+// `opts` é da Loja (opcional): { tema, mostrarYuna, nomeMoeda }. Sem
+// ele, o cartão fica no visual clássico. O chip usa o acento do tema
+// com transparência — os emojis aparecem nele em qualquer tema.
+// O nome da moeda do servidor vai no subtítulo ("Saldo em Estrelas"):
+// as linhas do cartão só mostram valores, então é ali que o nome aparece.
 async function gerarCardSaldo(user, carteira, opts = {}) {
   const tema = opts.tema ?? getTema('padrao');
   const mostrarYuna = opts.mostrarYuna !== false;
+  const moedaNome = typeof opts.nomeMoeda === 'string' && opts.nomeMoeda.trim() ? opts.nomeMoeda.trim() : 'moedas';
   const ROXO = tema.acento;
   const CHIP = hexParaRgba(tema.acento, 0.22);
   const canvas = createCanvas(W, H);
@@ -76,7 +79,7 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   desenharCabecalho(ctx, {
     yunaImg,
     titulo: 'YUNA BANK',
-    subtitulo: 'Saldo da conta',
+    subtitulo: `Saldo em ${moedaNome}`,
     pillTexto: '✓ SALDO',
     pillCor: ROXO,
     pillTextoCor: BRANCO,

@@ -3,6 +3,7 @@
 // cada servidor tem seu próprio ranking; ninguém de outro servidor
 // aparece, e a posição é a posição dentro deste servidor.
 // Os valores de XP/nivel/mensagens não mudam.
+const { MessageFlags } = require('discord.js');
 const { getPerfisDoServidor } = require('../database/levels');
 
 const POR_PAGINA = 10;
@@ -68,7 +69,7 @@ async function responderErro(interaction, err, contexto) {
     if (interaction.deferred || interaction.replied) {
       await interaction.editReply({ content: texto, components: [], embeds: [] });
     } else {
-      await interaction.reply({ content: texto, ephemeral: true });
+      await interaction.reply({ content: texto, flags: MessageFlags.Ephemeral });
     }
   } catch {
     // A interação já expirou; não há como avisar o usuário.

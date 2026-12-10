@@ -17,6 +17,7 @@ const {
   UserSelectMenuBuilder,
 } = require('discord.js');
 const { emojiText, emojiOption } = require('./emojis');
+const { getCorPainel } = require('../database/config');
 const { getPerfil, registrarVisualizacao } = require('../database/userinfo');
 
 const INSIGNIAS = {
@@ -154,7 +155,7 @@ function containerAvatar(user) {
   const url = user.displayAvatarURL({ size: 1024 });
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('-# ' + emojiText('avatar') + ' Avatar de ' + user.username),
+    new TextDisplayBuilder().setContent(`-# ${emojiText('avatar')} Avatar de ${user.username}`),
   );
   container.addMediaGalleryComponents(
     new MediaGalleryBuilder().addItems(
@@ -174,13 +175,14 @@ function containerAvatar(user) {
 }
 
 // Avatar como embed (opção Avatar do /userinfo e botão antigo).
-function embedAvatar(user) {
+// A cor é a dos painéis do servidor (roxo por padrão).
+function embedAvatar(user, guildId = null) {
   const url = user.displayAvatarURL({ size: 1024 });
   const embed = new EmbedBuilder()
     .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
     .setTitle(`${emojiText('quadro')} Avatar de ${user.username}`)
     .setImage(url)
-    .setColor(0x8b5cf6);
+    .setColor(getCorPainel(guildId));
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setLabel('Baixar avatar')
@@ -192,10 +194,10 @@ function embedAvatar(user) {
 }
 
 // Carregamento que aparece antes do resultado (que nem o do Zany).
-function embedCarregando(nome) {
+function embedCarregando(nome, guildId = null) {
   return new EmbedBuilder()
     .setDescription(`${emojiText('loading')} Carregando informações${nome ? ` de **${nome}**` : ''}...`)
-    .setColor(0x8b5cf6);
+    .setColor(getCorPainel(guildId));
 }
 
 // Busca os dados brutos do usuário (flags, Nitro, banner, decoração)
@@ -271,31 +273,31 @@ function avisoPerfil(perfil, profileOk) {
 // usuarioResolvido é o usuário como veio na interação (slash command
 // ou menu) — as flags dele vêm no payload; se buscar de novo pela API,
 // as flags voltam zeradas e se perdem, então elas são guardadas antes.
-// membroResolvido é o membro como veio na interação — ele já traz a 
-// data de entrada no servidor, sem depender do cache ou de uma busca 
-// na API; sem ele, a data some quando essa busca falha. Sem membro 
-// (usuário fora do servidor ou comando na DM), o campo "Entrou no 
+// membroResolvido é o membro como veio na interação — ele já traz a
+// data de entrada no servidor, sem depender do cache ou de uma busca
+// na API; sem ele, a data some quando essa busca falha. Sem membro
+// (usuário fora do servidor ou comando na DM), o campo "Entrou no
 // servidor em" nem aparece no embed.
 async function montarEmbedUserinfo(client, guild, userId, executor, usuarioResolvido, membroResolvido) {
   const user = usuarioResolvido ?? await client.users.fetch(userId).catch(() => null);
   if (!user) return null;
   const flagsResolvidas = usuarioResolvido?.flags?.toArray?.() ?? null;
   await user.fetch().catch(() => {});
-  const member = membroResolvido    
-      ?? guild?.members.cache.get(userId)
+  const member = membroResolvido
+    ?? guild?.members.cache.get(userId)
     ?? await guild?.members.fetch(userId).catch((err) => {
       console.log(`[userinfo] ${user.username}: não consegui buscar o membro (${err?.message ?? err})`);
       return null;
-      });
+    });
   const { lista: insignias, profileOk } = await montarInsignias(client, user, member, flagsResolvidas);
   const bannerUrl = user.bannerURL?.({ size: 512 }) ?? null;
   const perfil = registrarVisualizacao(user, member, executor, bannerUrl);
   const aviso = avisoPerfil(perfil, profileOk);
-  const embed = embedUserinfo(user, member, executor, perfil.views, insignias);
+  const embed = embedUserinfo(user, member, executor, perfil.views, insignias, guild?.id ?? null);
   return { aviso, embed, components: linhasUserinfo(user) };
 }
 
-function embedUserinfo(user, member, executor, views, insignias) {
+function embedUserinfo(user, member, executor, views, insignias, guildId = null) {
   const embed = new EmbedBuilder()
     .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
     .setThumbnail(user.displayAvatarURL({ size: 256 }))
@@ -305,14 +307,14 @@ function embedUserinfo(user, member, executor, views, insignias) {
       + `${emojiText('id')} **ID**\n\`\`\`\n${user.id}\n\`\`\`\n`
       + `${emojiText('brilho')} **Insígnias**\n${insigniasParaEmbed(insignias)}\n`
       + `${emojiText('calendario')} **Conta criada em**\n${dataPorExtenso(user.createdTimestamp)} (${duracaoAte(user.createdTimestamp)})`
-      // Sem membro (fora do servidor ou comando na DM), a linha nem aparece:
-          // não faz sentido mostrar "Entrou no servidor em —".
-  + (member?.joinedTimestamp
-              ? `\n${emojiText('calendario_mais')} **Entrou no servidor em**\n${dataPorExtenso(member.joinedTimestamp)} (${duracaoAte(member.joinedTimestamp)})` 
-              : ''),
+      // Sem membro (fora do servidor ou DM), a linha nem aparece:
+      // não faz sentido mostrar "Entrou no servidor em —".
+      + (member?.joinedTimestamp
+        ? `\n${emojiText('calendario_mais')} **Entrou no servidor em**\n${dataPorExtenso(member.joinedTimestamp)} (${duracaoAte(member.joinedTimestamp)})`
+        : ''),
     )
     .setFooter({ text: `Comando executado por: ${executor.username} | Visualizações: ${views} | ${quando(Date.now())}`, iconURL: executor.displayAvatarURL() })
-    .setColor(0x8b5cf6)
+    .setColor(getCorPainel(guildId));
   return embed;
 }
 
@@ -385,7 +387,7 @@ function linhasUserinfo(user) {
         .setCustomId(`btn_userinfo_atualizar:${user.id}`)
         .setLabel('Atualizar')
         .setStyle(ButtonStyle.Secondary)
-        .setEmoji(emojiOption('brilho')),
+        .setEmoji(emojiOption('atualizar')),
       new ButtonBuilder()
         .setLabel('Baixar avatar')
         .setStyle(ButtonStyle.Link)

@@ -26,7 +26,8 @@ function montarMensagemBoasVindas(member) {
     .replaceAll('{usuario}', `<@${member.id}>`)
     .replaceAll('{nome}', member.user.username)
     .replaceAll('{servidor}', member.guild.name)
-    .replaceAll('{membros}', String(member.guild.memberCount)).replaceAll('👋', emojiText('ola'));
+    .replaceAll('{membros}', String(member.guild.memberCount))
+    .replaceAll('👋', emojiText('ola'));
 }
 
 // Painel de configuração (efêmero — só quem deu o comando vê)
@@ -130,7 +131,8 @@ function containerEscolherCanal() {
       new ButtonBuilder()
         .setCustomId('voltar_config_boasvindas')
         .setLabel('Voltar')
-        .setStyle(ButtonStyle.Secondary),
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(emojiOption('seta_esq')),
     ),
   );
   return container;
@@ -190,7 +192,8 @@ function containerEscolherFormato(guild) {
       new ButtonBuilder()
         .setCustomId('voltar_config_boasvindas')
         .setLabel('Voltar')
-        .setStyle(ButtonStyle.Secondary),
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(emojiOption('seta_esq')),
     ),
   );
   return container;
@@ -226,7 +229,8 @@ function containerEscolherApagar(guild) {
       new ButtonBuilder()
         .setCustomId('voltar_config_boasvindas')
         .setLabel('Voltar')
-        .setStyle(ButtonStyle.Secondary),
+        .setStyle(ButtonStyle.Secondary)
+        .setEmoji(emojiOption('seta_esq')),
     ),
   );
   return container;
@@ -240,7 +244,7 @@ async function enviarBoasVindas(canal, member) {
   let msg;
   if (formato === 'embed') {
     const embed = new EmbedBuilder()
-      .setAuthor({ name: member.user.username, iconURL: member.user.displayAvatarURL()})
+      .setAuthor({ name: member.user.username, iconURL: member.user.displayAvatarURL() })
       .setDescription(texto)
       .setThumbnail(member.user.displayAvatarURL())
       .setColor(0x2b2d31)
@@ -249,10 +253,10 @@ async function enviarBoasVindas(canal, member) {
   } else if (formato === 'texto') {
     msg = await canal.send({ content: `<@${member.id}>\n${texto}` });
   } else {
+    // Components V2 não aceita o campo "content" junto — a menção vai
+    // dentro do container, como texto, que também marca a pessoa.
     msg = await canal.send({
-      // Components V2 não aceita o campo "content" junto — a menção vai dentro do container, como texto, que também marca a pessoa.
-      components: [containerBoasVindas(member, `<@${member.id}>
-${texto}`)],
+      components: [containerBoasVindas(member, `<@${member.id}>\n${texto}`)],
       flags: MessageFlags.IsComponentsV2,
     });
   }

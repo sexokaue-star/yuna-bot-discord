@@ -119,10 +119,16 @@ function quebrarTexto(ctx, texto, maxW, maxLinhas) {
 // rótulo já diz "Nível") e subtítulos completos ("Carteira + Banco",
 // "Dias de daily", "Neste servidor"). Exportada para os testes
 // conferirem a redação e o tamanho de cada texto.
+// O rótulo da pílula de moedas é o nome da moeda do servidor
+// (dados.nomeMoeda, padrão "Moedas"): nome longo encolhe/trunca
+// pelo ajustarLinhaInline na hora de desenhar, sem estourar a pílula.
 function montarPilulas(dados) {
+  const nome = dados.nomeMoeda ?? 'Moedas';
   return [
     {
-      rotulo: 'Moedas',
+      // Rótulo com inicial maiúscula (como os outros rótulos): só a
+      // caixa da primeira letra muda, o nome em si vai como está.
+      rotulo: nome.charAt(0).toUpperCase() + nome.slice(1),
       valor: formatar((dados.moedas ?? 0) + (dados.banco ?? 0)),
       sub: 'Carteira + Banco',
       emojiArquivo: 'yuna_moeda.gif',
