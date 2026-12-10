@@ -20,12 +20,21 @@ const {
   TextDisplayBuilder,
 } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
+const { getCorPainel, nomeMoeda } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
 const { getLojaUser, CORES_FUNDO, getCorFundo } = require('./store');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
-const ROXO = 0x8b5cf6;
+// Acento dos painéis da loja: a cor configurada do servidor
+// (getCorPainel, roxo por padrão) — nunca roxo fixo.
+function acentoLoja(guildId) {
+  try {
+    return getCorPainel(guildId);
+  } catch {
+    return 0x8b5cf6;
+  }
+}
 
 // Seções do hub da /loja: o select menu troca entre elas.
 const SECOES_LOJA = {
@@ -61,23 +70,23 @@ function menuLoja(userId, secao) {
   return new ActionRowBuilder().addComponents(menu);
 }
 
-// Subtítulo do hub por seção.
-function subtituloSecao(secao, carteira, dados = null) {
+// Subtítulo do hub por seção. `nome` é o nome da moeda do servidor.
+function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
   if (secao === 'inventario') {
     return 'O que você já comprou — equipar temas, Yuna no fundo, bio e banner.';
   }
   if (secao === 'banner') {
-    return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} moedas** por mudança, cooldown de 1h.`;
+    return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} ${nome}** por mudança, cooldown de 1h.`;
   }
   if (secao === 'corfundo') {
     return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\nAtual: **${nomeCorFundo(dados?.corFundo)}**`;
   }
-  return `Temas para os seus cartões — paga com a carteira, fica pra sempre.\nSua carteira: **${formatar(carteira.moedas)} moedas**`;
+  return `Temas para os seus cartões — paga com a carteira, fica pra sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}**`;
 }
 
 // Uma linha por tema: nome, preço (ou GRÁTIS), descrição e estado
 // (Equipado / Possui / preço). O botão de cada tema vai na ActionRow.
-function linhaTema(tema, dados) {
+function linhaTema(tema, dados, nome = 'moedas') {
   const equipado = dados.equippedTheme === tema.id;
   const possui = tema.id === 'padrao' || dados.owned.includes(tema.id);
   const estado = equipado
@@ -86,7 +95,7 @@ function linhaTema(tema, dados) {
       ? `${emojiText('caixa')} Possui — pode equipar`
       : tema.preco === 0
         ? 'Grátis'
-        : `**${formatar(tema.preco)} moedas**`;
+        : `**${formatar(tema.preco)} ${nome}**`;
   return `**${tema.nome}** — ${tema.descricao}\n-# ${estado}`;
 }
 
@@ -109,10 +118,10 @@ function botaoTema(tema, dados) {
 }
 
 // Conteúdo da seção "Comprar temas" (lista + botões de compra/equipar).
-function conteudoComprar(container, dados) {
+function conteudoComprar(container, dados, nome = 'moedas') {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      listarTemas().map((t) => linhaTema(t, dados)).join('\n\n'),
+      listarTemas().map((t) => linhaTema(t, dados, nome)).join('\n\n'),
     ),
   );
   const row = new ActionRowBuilder().addComponents(
@@ -185,7 +194,7 @@ function conteudoInventario(container, userId, dados) {
       new ButtonBuilder()
         .setCustomId('btn_inv_bio_remover')
         .setLabel('Remover bio')
-        .setEmoji(emojiOption('apagar'))
+        .setEmoji(emojiOption('status_off'))
         .setStyle(ButtonStyle.Danger)
         .setDisabled(!dados.bio),
     ),
@@ -202,7 +211,7 @@ function conteudoInventario(container, userId, dados) {
       new ButtonBuilder()
         .setCustomId('btn_inv_banner_remover')
         .setLabel('Remover banner')
-        .setEmoji(emojiOption('apagar'))
+        .setEmoji(emojiOption('status_off'))
         .setStyle(ButtonStyle.Danger)
         .setDisabled(!banner?.ativo),
       new ButtonBuilder()
@@ -217,7 +226,7 @@ function conteudoInventario(container, userId, dados) {
 
 // Conteúdo da seção "Banner personalizado": status, preço/cooldown e
 // as 4 ações (enviar imagem, URL, remover, usar o salvo).
-function conteudoBanner(container, userId, dados, carteira) {
+function conteudoBanner(container, userId, dados, carteira, nome = 'moedas') {
   const banner = dados.customBanner;
   const statusBanner = !banner
     ? 'nenhum (o /perfil usa o banner do tema)'
@@ -231,9 +240,9 @@ function conteudoBanner(container, userId, dados, carteira) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       `Banner personalizado: **${statusBanner}**\n`
-      + `Preço por mudança: **${formatar(PRECO_BANNER)} moedas** • Cooldown: **1h**\n`
+      + `Preço por mudança: **${formatar(PRECO_BANNER)} ${nome}** • Cooldown: **1h**\n`
       + `${linhaCooldown}\n`
-      + `Sua carteira: **${formatar(carteira.moedas)} moedas**`,
+      + `Sua carteira: **${formatar(carteira.moedas)} ${nome}**`,
     ),
   );
   container.addActionRowComponents(
@@ -251,7 +260,7 @@ function conteudoBanner(container, userId, dados, carteira) {
       new ButtonBuilder()
         .setCustomId('btn_banner_remover')
         .setLabel('Remover banner')
-        .setEmoji(emojiOption('apagar'))
+        .setEmoji(emojiOption('status_off'))
         .setStyle(ButtonStyle.Danger)
         .setDisabled(!banner?.ativo),
       new ButtonBuilder()
@@ -306,51 +315,55 @@ function conteudoCorFundo(container, userId, dados, aviso = null) {
 // Hub da /loja: título + select menu (sempre visível) + a seção.
 // `secao` é 'comprar' | 'inventario' | 'banner' | 'corfundo'.
 // `aviso` (opcional) é uma linha de aviso dentro da seção.
-function containerLojaHub(userId, secao = 'comprar', aviso = null) {
+// `guildId` (opcional) é o servidor — o nome da moeda dele aparece
+// nos preços e saldos; sem ele (DM), usa "moedas".
+function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = null) {
   const secaoValida = SECOES_LOJA[secao] ? secao : 'comprar';
   const dados = getLojaUser(userId);
   const carteira = getCarteira(userId);
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const nome = nomeMoeda(guildId);
+  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Yuna`),
-    new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira, dados)),
+    new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira, dados, nome)),
   );
   container.addActionRowComponents(menuLoja(userId, secaoValida));
   container.addSeparatorComponents(new SeparatorBuilder());
   if (secaoValida === 'inventario') {
     conteudoInventario(container, userId, dados);
   } else if (secaoValida === 'banner') {
-    conteudoBanner(container, userId, dados, carteira);
+    conteudoBanner(container, userId, dados, carteira, nome);
   } else if (secaoValida === 'corfundo') {
     conteudoCorFundo(container, userId, dados, aviso);
   } else {
-    conteudoComprar(container, dados);
+    conteudoComprar(container, dados, nome);
   }
   return container;
 }
 
 // /loja: o hub na seção "Comprar temas" (compat: o comando e os
 // testes antigos usam containerLoja).
-function containerLoja(userId) {
-  return containerLojaHub(userId, 'comprar');
+function containerLoja(userId, guildId = null) {
+  return containerLojaHub(userId, 'comprar', null, guildId);
 }
 
 // /inventario antigo: o hub na seção "Meu inventário" (compat).
-function containerInventario(userId) {
-  return containerLojaHub(userId, 'inventario');
+function containerInventario(userId, guildId = null) {
+  return containerLojaHub(userId, 'inventario', null, guildId);
 }
 
 // Confirmação de compra: preço, saldo antes/depois e os botões.
 // `ts` é o carimbo de criação (a confirmação expira em 5 minutos).
-function containerConfirmarCompra(userId, tema, ts) {
+function containerConfirmarCompra(userId, tema, ts, guildId = null) {
   const carteira = getCarteira(userId);
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const nome = nomeMoeda(guildId);
+  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Confirmar compra`),
     new TextDisplayBuilder().setContent(
       `**${tema.nome}** — ${tema.descricao}\n`
-      + `Preço: **${formatar(tema.preco)} moedas**\n`
-      + `Sua carteira: **${formatar(carteira.moedas)} moedas** → **${formatar(carteira.moedas - tema.preco)} moedas**\n`
+      + `Preço: **${formatar(tema.preco)} ${nome}**\n`
+      + `Sua carteira: **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - tema.preco)} ${nome}**\n`
       + `-# Expira em 5 minutos. O saldo é conferido de novo na hora de confirmar.`,
     ),
   );
@@ -373,18 +386,19 @@ function containerConfirmarCompra(userId, tema, ts) {
 
 // Confirmação do banner personalizado: dimensões, tamanho, preço e
 // saldo antes/depois. `ts` é o carimbo de criação (expira em 5 min).
-function containerConfirmarBanner(userId, info, ts) {
+function containerConfirmarBanner(userId, info, ts, guildId = null) {
   const carteira = getCarteira(userId);
+  const nome = nomeMoeda(guildId);
   const tamanho = info.bytes >= 1024 * 1024
     ? `${(info.bytes / (1024 * 1024)).toFixed(2)} MB`
     : `${Math.max(1, Math.round(info.bytes / 1024))} KB`;
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('quadro')} Confirmar banner`),
     new TextDisplayBuilder().setContent(
       `Imagem reconhecida: **${info.largura}×${info.altura}** (${tamanho})\n`
-      + `Preço: **${formatar(PRECO_BANNER)} moedas**\n`
-      + `Sua carteira: **${formatar(carteira.moedas)} moedas** → **${formatar(carteira.moedas - PRECO_BANNER)} moedas**\n`
+      + `Preço: **${formatar(PRECO_BANNER)} ${nome}**\n`
+      + `Sua carteira: **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - PRECO_BANNER)} ${nome}**\n`
       + `-# O banner vai para o topo do seu /perfil, no lugar do banner do tema. Expira em 5 minutos. O saldo e o cooldown são conferidos de novo na hora de confirmar.`
       + (info.aviso ? `\n-# ${info.aviso}` : ''),
     ),
@@ -434,8 +448,8 @@ function containerTextoComVoltar(texto) {
 // Aviso transitório DENTRO do hub (ex.: instruções do "Enviar
 // imagem", tempo esgotado): o texto + o select menu, para o usuário
 // poder navegar para outra seção sem ficar preso.
-function containerHubAviso(userId, secao, texto) {
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+function containerHubAviso(userId, secao, texto, guildId = null) {
+  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(texto),
   );
