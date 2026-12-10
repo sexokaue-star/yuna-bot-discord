@@ -1,12 +1,21 @@
-// Evento: interações da Loja (/loja, /inventario, /bio).
+// Evento: interações da Loja (/loja — o hub único de loja,
+// inventário e banner — e /bio).
 // Arquivo separado do interactionCreate.js: o discord.js chama TODOS
 // os listeners de InteractionCreate, então este só trata os customIds
-// dele (btn_loja_* e btn_inv_*) e ignora o resto.
+// dele (menu_loja_*, btn_loja_*, btn_inv_*, btn_banner_* e os modais
+// modal_inv_bio/modal_banner_url) e ignora o resto.
+// O hub: o select menu no topo (menu_loja:<executor>) troca entre
+// as seções Comprar temas / Meu inventário / Banner personalizado,
+// com edit na mesma mensagem. Só o executor navega.
 // A compra passa por confirmação: o botão Comprar mostra o painel
 // de confirmação (com o preço e o saldo antes/depois); o Confirmar
 // revalida o saldo e executa a compra num bloco síncrono — se a
 // pessoa já comprou ou ficou sem saldo no meio do caminho, nada é
 // debitado. A confirmação expira em 5 minutos.
+// O banner (150 moedas por mudança, cooldown de 1h) tem 4 ações na
+// seção Banner personalizado: Enviar imagem (coletor de 60s — o bot
+// apaga a mensagem depois de reconhecer a imagem), Usar URL (modal),
+// Remover (grátis) e Usar meu banner (reaplicar o salvo, grátis).
 // REGRA: as mensagens da loja são Components V2 (IsComponentsV2).
 // Ao EDITAR uma mensagem V2, o Discord PROÍBE o campo `content`
 // (erro 50035) — por isso todo editReply/update aqui usa container
@@ -25,7 +34,7 @@ const {
   TextInputStyle,
   TextDisplayBuilder,
 } = require('discord.js');
-const { formatar } = require('../database/economy');
+const { formatar, getCarteira } = require('../database/economy');
 const { emojiText, emojiOption } = require('../utils/emojis');
 const { getTema } = require('../systems/loja/temas');
 const {
@@ -42,6 +51,8 @@ const {
   PRECO_BANNER,
   baixarImagem,
   validarImagem,
+  podeDefinir,
+  criarPendente,
   enviarBanner,
   aplicarBannerNovo,
   consumirPendente,
@@ -50,13 +61,32 @@ const {
   formatarTempoRestante,
 } = require('../systems/loja/banner');
 const {
-  containerLoja,
+  SECOES_LOJA,
+  containerLojaHub,
   containerConfirmarCompra,
-  containerInventario,
+  containerConfirmarBanner,
   containerTexto,
+  containerTextoComVoltar,
+  containerHubAviso,
 } = require('../systems/loja/painel');
 
 const CONFIRMAR_TTL_MS = 5 * 60 * 1000;
+
+// ---- Coletor do "Enviar imagem": no máximo um por usuário ----
+// Navegar pelo menu (ou clicar de novo em Enviar) para o coletor
+// antigo — o token impede que um handler antigo edite o painel
+// depois que o usuário já foi para outra seção.
+const coletoresEnvio = new Map();
+const tokensEnvio = new Map();
+
+function pararColetorEnvio(userId) {
+  tokensEnvio.set(userId, (tokensEnvio.get(userId) ?? 0) + 1);
+  const coletor = coletoresEnvio.get(userId);
+  if (coletor) {
+    coletoresEnvio.delete(userId);
+    try { coletor.stop('navegou'); } catch {}
+  }
+}
 
 // Container de erro/resultado com um botão "Voltar à loja".
 function containerResultado(texto, temaId = null) {
@@ -85,14 +115,94 @@ function containerResultado(texto, temaId = null) {
 
 async function atualizarLoja(interaction) {
   await interaction.update({
-    components: [containerLoja(interaction.user.id)],
+    components: [containerLojaHub(interaction.user.id, 'comprar')],
     flags: MessageFlags.IsComponentsV2,
   }).catch(() => {});
 }
 
 async function atualizarInventario(interaction) {
   await interaction.update({
-    components: [containerInventario(interaction.user.id)],
+    components: [containerLojaHub(interaction.user.id, 'inventario')],
+    flags: MessageFlags.IsComponentsV2,
+  }).catch(() => {});
+}
+
+async function atualizarSecaoBanner(interaction) {
+  await interaction.update({
+    components: [containerLojaHub(interaction.user.id, 'banner')],
+    flags: MessageFlags.IsComponentsV2,
+  }).catch(() => {});
+}
+
+// ---- Banner: validação e confirmação (antes era /banner) ----
+// processarFonte roda DEPOIS que a interação já foi respondida
+// (update do botão ou deferUpdate do modal), por isso usa editReply
+// com container V2 — nunca `content`.
+
+const MOTIVOS_VALIDACAO = {
+  vazio: 'Não consegui ler essa imagem.',
+  grande_demais: 'A imagem tem no máximo 5MB.',
+  tipo_invalido: 'Só vale PNG, JPG ou WEBP de verdade.',
+  imagem_invalida: 'Não consegui ler essa imagem — o arquivo parece corrompido.',
+  dimensoes_pequenas: 'A imagem é pequena demais: no mínimo 800×200.',
+  dimensoes_grandes: 'A imagem é grande demais: no máximo 4000×4000.',
+  baixar_falhou: 'Não consegui baixar essa imagem — confere o link e tenta de novo.',
+};
+
+async function erroValidacao(interaction, motivo, info = null) {
+  const detalhe = motivo === 'dimensoes_pequenas' && info
+    ? ` A sua tem ${info.largura}×${info.altura}.`
+    : motivo === 'dimensoes_grandes' && info
+      ? ` A sua tem ${info.largura}×${info.altura}.`
+      : '';
+  await interaction.editReply({
+    components: [containerHubAviso(interaction.user.id, 'banner',
+      `${emojiText('status_off')} ${MOTIVOS_VALIDACAO[motivo] ?? 'Essa imagem não vale.'}${detalhe}`)],
+    flags: MessageFlags.IsComponentsV2,
+  }).catch(() => {});
+}
+
+// Baixa e valida a imagem, checa cooldown e saldo e mostra a
+// confirmação. `aviso` (opcional) vai para o rodapé do painel —
+// ex.: quando o bot não conseguiu apagar a mensagem do usuário.
+async function processarFonte(interaction, fonteUrl, aviso = null) {
+  const userId = interaction.user.id;
+  const baixado = await baixarImagem(fonteUrl);
+  if (!baixado.ok) {
+    await erroValidacao(interaction, baixado.motivo);
+    return;
+  }
+  const valido = validarImagem(baixado.buffer);
+  if (!valido.ok) {
+    await erroValidacao(interaction, valido.motivo, valido);
+    return;
+  }
+  const cooldown = podeDefinir(userId);
+  if (!cooldown.ok) {
+    await interaction.editReply({
+      components: [containerHubAviso(userId, 'banner',
+        `${emojiText('relogio')} Calma! Você só pode trocar o banner de novo em **${formatarTempoRestante(cooldown.faltaMs)}**. Remover o banner atual é grátis — usa o botão Remover banner aqui na seção Banner personalizado.`)],
+      flags: MessageFlags.IsComponentsV2,
+    }).catch(() => {});
+    return;
+  }
+  const carteira = getCarteira(userId);
+  if (carteira.moedas < PRECO_BANNER) {
+    await interaction.editReply({
+      components: [containerHubAviso(userId, 'banner',
+        `${emojiText('status_off')} O banner custa **${formatar(PRECO_BANNER)} moedas** e você só tem **${formatar(carteira.moedas)}** na carteira.`)],
+      flags: MessageFlags.IsComponentsV2,
+    }).catch(() => {});
+    return;
+  }
+  const ts = criarPendente(userId, { fonteUrl, tipo: valido.tipo });
+  await interaction.editReply({
+    components: [containerConfirmarBanner(userId, {
+      largura: valido.largura,
+      altura: valido.altura,
+      bytes: valido.bytes,
+      aviso,
+    }, ts)],
     flags: MessageFlags.IsComponentsV2,
   }).catch(() => {});
 }
@@ -101,6 +211,22 @@ module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction) {
     try {
+      // ---- Select menu do hub da /loja (só o executor navega) ----
+      if (interaction.isStringSelectMenu() && interaction.customId.startsWith('menu_loja:')) {
+        const ownerId = interaction.customId.split(':')[1];
+        if (interaction.user.id !== ownerId) {
+          await interaction.reply({ content: 'Essa loja é de outra pessoa.', ephemeral: true }).catch(() => {});
+          return;
+        }
+        pararColetorEnvio(ownerId);
+        const secao = SECOES_LOJA[interaction.values[0]] ? interaction.values[0] : 'comprar';
+        await interaction.update({
+          components: [containerLojaHub(ownerId, secao)],
+          flags: MessageFlags.IsComponentsV2,
+        }).catch(() => {});
+        return;
+      }
+
       // ---- Botões da loja e do inventário ----
       if (interaction.isButton()) {
         const [acao, ...resto] = interaction.customId.split(':');
@@ -163,6 +289,7 @@ module.exports = {
 
         // Cancelar a confirmação: volta para a loja.
         if (acao === 'btn_loja_cancelar' || acao === 'btn_loja_voltar') {
+          pararColetorEnvio(interaction.user.id);
           await atualizarLoja(interaction);
           return;
         }
@@ -200,7 +327,7 @@ module.exports = {
           const atual = getLojaUser(interaction.user.id).mostrarYuna;
           const ligado = setMostrarYuna(interaction.user.id, !atual);
           await interaction.update({
-            components: [containerInventario(interaction.user.id)],
+            components: [containerLojaHub(interaction.user.id, 'inventario')],
             flags: MessageFlags.IsComponentsV2,
           }).catch(async () => {
             await interaction.followUp({
@@ -233,9 +360,122 @@ module.exports = {
           return;
         }
 
-        // ---- Banner personalizado (/banner, /inventario) ----
-        // Confirmar: baixa de novo, valida, sobe para o GitHub e só
-        // depois debita (bloco síncrono, revalidando tudo na hora).
+        // ---- Banner personalizado (seção do hub) ----
+        // Enviar imagem: coletor de 60s aguardando a próxima mensagem
+        // do usuário com anexo. Só precisa do anexo — não do conteúdo
+        // da mensagem — então funciona mesmo sem o Message Content
+        // Intent habilitado no Developer Portal.
+        if (acao === 'btn_banner_enviar') {
+          const userId = interaction.user.id;
+          pararColetorEnvio(userId);
+          const token = tokensEnvio.get(userId);
+          await interaction.update({
+            components: [containerHubAviso(userId, 'banner',
+              `${emojiText('quadro')} Manda a imagem aqui no chat em até **60 segundos** — assim que eu reconhecer a imagem, **apago a sua mensagem** e mostro a confirmação.\n-# PNG, JPG ou WEBP, até 5MB, no mínimo 800×200.`)],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          if (!interaction.channel?.createMessageCollector) {
+            await interaction.editReply({
+              components: [containerHubAviso(userId, 'banner',
+                `${emojiText('status_off')} Não consegui abrir o envio aqui — tenta pelo botão Usar URL.`)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          const coletor = interaction.channel.createMessageCollector({
+            filter: (m) => m.author.id === userId && m.attachments.size > 0,
+            max: 1,
+            time: 60_000,
+          });
+          coletoresEnvio.set(userId, coletor);
+          coletor.on('collect', async (msg) => {
+            if (tokensEnvio.get(userId) !== token) return;
+            const anexo = msg.attachments.first();
+            const baixado = await baixarImagem(anexo.url);
+            if (tokensEnvio.get(userId) !== token) return;
+            if (!baixado.ok) {
+              await interaction.editReply({
+                components: [containerHubAviso(userId, 'banner',
+                  `${emojiText('status_off')} ${MOTIVOS_VALIDACAO[baixado.motivo] ?? 'Não consegui ler essa imagem.'} Manda outra aqui no chat.`)],
+                flags: MessageFlags.IsComponentsV2,
+              }).catch(() => {});
+              return;
+            }
+            const valido = validarImagem(baixado.buffer);
+            if (tokensEnvio.get(userId) !== token) return;
+            if (!valido.ok) {
+              await erroValidacao(interaction, valido.motivo, valido);
+              return;
+            }
+            // Imagem reconhecida: apaga a mensagem do usuário. Sem
+            // permissão (ou em DM, onde o bot não apaga mensagem de
+            // outra pessoa), avisa na confirmação — o banner segue.
+            let aviso = null;
+            try {
+              await msg.delete();
+            } catch {
+              aviso = 'Não consegui apagar a sua mensagem (falta permissão), mas a imagem foi reconhecida.';
+            }
+            if (tokensEnvio.get(userId) !== token) return;
+            await processarFonte(interaction, anexo.url, aviso);
+          });
+          coletor.on('end', async (coletadas, motivo) => {
+            coletoresEnvio.delete(userId);
+            if (motivo === 'navegou' || coletadas.size > 0) return;
+            await interaction.editReply({
+              components: [containerHubAviso(userId, 'banner',
+                `${emojiText('relogio')} Tempo esgotado — nenhuma imagem chegou em 60 segundos. Tenta de novo pelo botão Enviar imagem.`)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+          });
+          return;
+        }
+
+        // Usar URL: abre o modal com o campo do link.
+        if (acao === 'btn_banner_url') {
+          const modal = new ModalBuilder()
+            .setCustomId('modal_banner_url')
+            .setTitle('Banner por link');
+          modal.addComponents(
+            new ActionRowBuilder().addComponents(
+              new TextInputBuilder()
+                .setCustomId('url')
+                .setLabel('Link direto da imagem')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(true)
+                .setMaxLength(500)
+                .setPlaceholder('https://exemplo.com/banner.png'),
+            ),
+          );
+          await interaction.showModal(modal);
+          return;
+        }
+
+        // Remover banner (grátis, volta ao tema).
+        if (acao === 'btn_banner_remover') {
+          const res = removerBanner(interaction.user.id);
+          if (!res.ok) {
+            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner personalizado ativo.`, ephemeral: true }).catch(() => {});
+            return;
+          }
+          await atualizarSecaoBanner(interaction);
+          return;
+        }
+
+        // Usar meu banner (reaplicar o salvo, grátis).
+        if (acao === 'btn_banner_usar') {
+          const res = reaplicarBanner(interaction.user.id);
+          if (!res.ok) {
+            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner salvo para usar.`, ephemeral: true }).catch(() => {});
+            return;
+          }
+          await atualizarSecaoBanner(interaction);
+          return;
+        }
+
+        // Confirmar o banner: baixa de novo, valida, sobe para o
+        // GitHub e só depois debita (bloco síncrono, revalidando
+        // tudo na hora).
         if (acao === 'btn_banner_confirmar') {
           const [userId, ts] = resto;
           if (interaction.user.id !== userId) {
@@ -245,7 +485,7 @@ module.exports = {
           const pendente = consumirPendente(userId, ts);
           if (!pendente) {
             await interaction.update({
-              components: [containerTexto(`${emojiText('relogio')} Essa confirmação expirou. Manda o banner de novo com /banner.`)],
+              components: [containerTextoComVoltar(`${emojiText('relogio')} Essa confirmação expirou. Manda o banner de novo pela /loja, na seção Banner personalizado.`)],
               flags: MessageFlags.IsComponentsV2,
             }).catch(() => {});
             return;
@@ -253,18 +493,18 @@ module.exports = {
           await interaction.deferUpdate().catch(() => {});
           const falhou = async (texto) => {
             await interaction.editReply({
-              components: [containerTexto(texto)],
+              components: [containerTextoComVoltar(texto)],
               flags: MessageFlags.IsComponentsV2,
             }).catch(() => {});
           };
           const baixado = await baixarImagem(pendente.fonteUrl);
           if (!baixado.ok) {
-            await falhou(`${emojiText('status_off')} Não consegui baixar a imagem de novo — manda o banner de novo com /banner.`);
+            await falhou(`${emojiText('status_off')} Não consegui baixar a imagem de novo — manda o banner de novo pela /loja, na seção Banner personalizado.`);
             return;
           }
           const valido = validarImagem(baixado.buffer);
           if (!valido.ok) {
-            await falhou(`${emojiText('status_off')} Essa imagem não vale mais — manda outra com /banner.`);
+            await falhou(`${emojiText('status_off')} Essa imagem não vale mais — manda outra pela /loja, na seção Banner personalizado.`);
             return;
           }
           const enviado = await enviarBanner(userId, baixado.buffer, valido.tipo);
@@ -283,7 +523,7 @@ module.exports = {
             return;
           }
           await interaction.editReply({
-            components: [containerTexto(
+            components: [containerTextoComVoltar(
               `${emojiText('status_on')} Banner definido! Ele já está no topo do seu /perfil.\nSua carteira agora tem **${formatar(res.saldoDepois)} moedas**.`,
             )],
             flags: MessageFlags.IsComponentsV2,
@@ -291,22 +531,19 @@ module.exports = {
           return;
         }
 
-        // Cancelar a confirmação do banner.
+        // Cancelar a confirmação do banner: volta para a seção.
         if (acao === 'btn_banner_cancelar') {
           await interaction.update({
-            components: [containerTexto('Cancelado — nada foi cobrado e o seu banner continua o mesmo.')],
+            components: [containerTextoComVoltar('Cancelado — nada foi cobrado e o seu banner continua o mesmo.')],
             flags: MessageFlags.IsComponentsV2,
           }).catch(() => {});
           return;
         }
 
-        // Inventário: como definir o banner (botão não chama slash
-        // command — mostra os três caminhos do /banner).
+        // Inventário: abrir a seção do banner (o botão agora navega
+        // dentro do hub, em vez de explicar os caminhos do /banner).
         if (acao === 'btn_inv_banner_definir') {
-          await interaction.reply({
-            content: `${emojiText('quadro')} Para definir o banner do /perfil:\n• **/banner imagem** — anexa a imagem direto no comando\n• **/banner url** — usa um link direto da imagem\n• **/banner enviar** — manda a imagem no chat que eu apago depois\n\nCusta **${formatar(PRECO_BANNER)} moedas** por mudança, com cooldown de 1h. Remover é grátis.`,
-            ephemeral: true,
-          }).catch(() => {});
+          await atualizarSecaoBanner(interaction);
           return;
         }
         if (acao === 'btn_inv_banner_remover') {
@@ -345,17 +582,29 @@ module.exports = {
         }
         // O modal veio do painel do inventário: atualiza o painel.
         await interaction.update({
-          components: [containerInventario(interaction.user.id)],
+          components: [containerLojaHub(interaction.user.id, 'inventario')],
           flags: MessageFlags.IsComponentsV2,
         }).catch(async () => {
           await interaction.reply({ content: `${emojiText('status_on')} Bio definida: “${res.bio}”`, ephemeral: true }).catch(() => {});
         });
         return;
       }
+
+      // ---- Modal do banner por link (da seção Banner) ----
+      if (interaction.isModalSubmit() && interaction.customId === 'modal_banner_url') {
+        const link = interaction.fields.getTextInputValue('url');
+        if (!/^https?:\/\//i.test(link ?? '')) {
+          await interaction.reply({ content: `${emojiText('status_off')} Esse link não vale — manda um link direto começando com http:// ou https://.`, ephemeral: true }).catch(() => {});
+          return;
+        }
+        await interaction.deferUpdate().catch(() => {});
+        await processarFonte(interaction, link);
+        return;
+      }
     } catch (err) {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação da loja:', err);
-      if (interaction.isButton() || interaction.isModalSubmit()) {
+      if (interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu()) {
         if (!interaction.replied && !interaction.deferred) {
           await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro na loja, tenta de novo.`, ephemeral: true }).catch(() => {});
         }
