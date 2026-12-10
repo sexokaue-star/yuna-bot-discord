@@ -137,6 +137,34 @@ function desenharEstrela(ctx, cx, cy, r, cor = CORES.OURO) {
   ctx.restore();
 }
 
+// Nuvens estilizadas (aglomerados de elipses) para o tema Céu Roxo:
+// no fundo dos cartões (cor sutil) e no banner do /perfil (cor forte).
+// Posições fixas — o desenho é determinístico, o cartão não muda a
+// cada geração.
+function desenharNuvens(ctx, x, y, w, h, cor = 'rgba(255, 255, 255, 0.30)') {
+  const nuvens = [
+    { cx: 0.18, cy: 0.30, s: 1.0 },
+    { cx: 0.55, cy: 0.18, s: 0.8 },
+    { cx: 0.82, cy: 0.38, s: 1.1 },
+    { cx: 0.35, cy: 0.62, s: 0.7 },
+    { cx: 0.68, cy: 0.72, s: 0.9 },
+  ];
+  ctx.save();
+  ctx.fillStyle = cor;
+  for (const n of nuvens) {
+    const cx = x + n.cx * w;
+    const cy = y + n.cy * h;
+    const s = n.s * Math.min(w, h) * 0.09;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, s * 1.6, s * 0.62, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - s * 0.9, cy + s * 0.12, s * 0.9, s * 0.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + s * 0.9, cy + s * 0.12, s * 0.9, s * 0.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy - s * 0.35, s * 0.9, s * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 module.exports = {
   YUNA_ARTE,
   CORES,
@@ -147,4 +175,5 @@ module.exports = {
   desenharAvatar,
   desenharMoeda,
   desenharEstrela,
+  desenharNuvens,
 };

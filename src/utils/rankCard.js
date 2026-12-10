@@ -17,8 +17,9 @@ const {
   carregarImagemComTimeout,
   desenharAvatar,
 } = require('./canvasBase');
+const { getTema, hexParaRgba } = require('../systems/loja/temas');
 
-const { ROXO, VIOLETA, FUNDO, CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
+const { FUNDO, CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 
 const W = 1000;
 const H = 780;
@@ -26,32 +27,39 @@ const H = 780;
 // perfil: { xp, nivel, totalXp, mensagens } — dados reais do levels.js.
 // necessario: XP para o próximo nível. posicao: posição no ranking do
 // servidor (null quando o usuário não está no ranking).
-async function gerarCardRank(user, perfil, necessario, posicao) {
+// `opts` é da Loja (opcional): { tema, mostrarYuna }. Sem ele, o cartão
+// fica no visual clássico.
+async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
+  const tema = opts.tema ?? getTema('padrao');
+  const mostrarYuna = opts.mostrarYuna !== false;
+  const ROXO = tema.acento;
+  const VIOLETA = tema.acento2;
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
 
-  // Fundo quase preto + brilhos roxos discretos.
-  ctx.fillStyle = FUNDO;
+  // Fundo + brilhos do tema.
+  ctx.fillStyle = tema.fundo;
   ctx.fillRect(0, 0, W, H);
   let brilho = ctx.createRadialGradient(920, 40, 0, 920, 40, 520);
-  brilho.addColorStop(0, 'rgba(139, 92, 246, 0.30)');
+  brilho.addColorStop(0, tema.brilho1);
   brilho.addColorStop(1, 'rgba(139, 92, 246, 0)');
   ctx.fillStyle = brilho;
   ctx.fillRect(0, 0, W, H);
   brilho = ctx.createRadialGradient(60, 740, 0, 60, 740, 480);
-  brilho.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
+  brilho.addColorStop(0, tema.brilho2);
   brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
   ctx.fillStyle = brilho;
   ctx.fillRect(0, 0, W, H);
 
-  // Borda roxa fina.
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.45)';
+  // Borda do tema.
+  ctx.strokeStyle = tema.borda;
   ctx.lineWidth = 3;
   rr(ctx, 10, 10, W - 20, H - 20, 36);
   ctx.stroke();
 
   // Cabeçalho: arte da Yuna + nome dela; pílula RANK à direita.
-  const yunaImg = await carregarImagem(YUNA_ARTE);
+  // Sem a Yuna (toggle da loja), o cabeçalho segue só com o nome.
+  const yunaImg = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
   let marcaX = 56;
   if (yunaImg) {
     desenharAvatar(ctx, yunaImg, 88, 76, 32, 'Y');
@@ -79,7 +87,7 @@ async function gerarCardRank(user, perfil, necessario, posicao) {
   const acx = 175;
   const acy = 285;
   const ar = 105;
-  ctx.fillStyle = 'rgba(139, 92, 246, 0.25)';
+  ctx.fillStyle = hexParaRgba(tema.acento, 0.25);
   ctx.beginPath();
   ctx.arc(acx, acy, ar + 14, 0, Math.PI * 2);
   ctx.fill();

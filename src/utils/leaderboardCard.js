@@ -28,8 +28,9 @@ const {
   carregarImagemComTimeout,
   desenharAvatar,
 } = require('./canvasBase');
+const { getTema } = require('../systems/loja/temas');
 
-const { ROXO, VIOLETA, FUNDO, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO, PRATA, BRONZE } = CORES;
+const { FUNDO, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO, PRATA, BRONZE } = CORES;
 
 const W = 1000;
 const HEADER_H = 132;
@@ -68,7 +69,12 @@ function botoesLeaderboard(pagina, totalPaginas) {
 
 // linhas: [{ posicao, nome, avatarURL, nivel, totalXp }]
 // avatarYunaURL: URL do avatar do bot (ou null).
-async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina, totalPaginas, total }) {
+// `tema`/`mostrarYuna` são da Loja (opcionais — o tema é de quem
+// está vendo o ranking; sem eles, o visual clássico).
+async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina, totalPaginas, total, tema = null, mostrarYuna = true }) {
+  const T = tema ?? getTema('padrao');
+  const ROXO = T.acento;
+  const VIOLETA = T.acento2;
   const n = linhas.length;
   const nPodio = Math.min(n, 3);
   const nCompacto = Math.max(0, n - 3);
@@ -79,30 +85,33 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
 
-  // Fundo quase preto + brilhos roxos discretos.
-  ctx.fillStyle = FUNDO;
+  // Fundo + brilhos do tema.
+  ctx.fillStyle = T.fundo;
   ctx.fillRect(0, 0, W, H);
   let brilho = ctx.createRadialGradient(920, 40, 0, 920, 40, 520);
-  brilho.addColorStop(0, 'rgba(139, 92, 246, 0.30)');
+  brilho.addColorStop(0, T.brilho1);
   brilho.addColorStop(1, 'rgba(139, 92, 246, 0)');
   ctx.fillStyle = brilho;
   ctx.fillRect(0, 0, W, H);
   brilho = ctx.createRadialGradient(60, H - 40, 0, 60, H - 40, 480);
-  brilho.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
+  brilho.addColorStop(0, T.brilho2);
   brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
   ctx.fillStyle = brilho;
   ctx.fillRect(0, 0, W, H);
 
-  // Borda roxa fina.
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.45)';
+  // Borda do tema.
+  ctx.strokeStyle = T.borda;
   ctx.lineWidth = 3;
   rr(ctx, 10, 10, W - 20, H - 20, 36);
   ctx.stroke();
 
   // Cabeçalho: arte da Yuna + título; pílula TOP 10 à direita.
-  const yunaImg = avatarYunaURL
-    ? await carregarImagemComTimeout(avatarYunaURL)
-    : await carregarImagem(YUNA_ARTE);
+  // Sem a Yuna (toggle da loja), o cabeçalho segue só com o título.
+  const yunaImg = mostrarYuna
+    ? (avatarYunaURL
+      ? await carregarImagemComTimeout(avatarYunaURL)
+      : await carregarImagem(YUNA_ARTE))
+    : null;
   let tituloX = 56;
   if (yunaImg) {
     desenharAvatar(ctx, yunaImg, 74, 66, 30, 'Y');
@@ -247,7 +256,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
 // Busca os membros do servidor, filtra o ranking, monta a página pedida
 // e gera a imagem. Devolve também a página final (corrigida) para o
 // comando e os botões saberem em qual página ficaram.
-async function montarLeaderboardImagem(client, guild, paginaPedida) {
+async function montarLeaderboardImagem(client, guild, paginaPedida, opts = {}) {
   const ids = await idsMembrosDoServidor(guild);
   const entradas = rankingDoServidor(guild.id, ids);
   const { itens, pagina, totalPaginas, total } = paginaRanking(entradas, paginaPedida, POR_PAGINA);
@@ -292,6 +301,8 @@ async function montarLeaderboardImagem(client, guild, paginaPedida) {
     pagina,
     totalPaginas,
     total,
+    tema: opts.tema ?? null,
+    mostrarYuna: opts.mostrarYuna !== false,
   });
   return { buffer, pagina, totalPaginas, total };
 }

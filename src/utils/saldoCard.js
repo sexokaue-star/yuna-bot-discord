@@ -31,9 +31,9 @@ const {
   formatarDataHora,
 } = require('../systems/yunapay/recibo');
 const { desenharCarteira, desenharBanco } = require('../systems/economia/cartaoBanco');
+const { getTema, hexParaRgba } = require('../systems/loja/temas');
 
-const { ROXO, CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO } = CORES;
-const CHIP = 'rgba(139, 92, 246, 0.22)'; // lilás translúcido — os emojis roxos/dourados aparecem nele
+const { CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO } = CORES;
 
 const W = 1000;
 const H = 1100;
@@ -58,13 +58,21 @@ async function carregarEmoji(arquivo) {
   }
 }
 
-async function gerarCardSaldo(user, carteira) {
+// `opts` é da Loja (opcional): { tema, mostrarYuna }. Sem ele, o
+// cartão fica no visual clássico. O chip usa o acento do tema com
+// transparência — os emojis aparecem nele em qualquer tema.
+async function gerarCardSaldo(user, carteira, opts = {}) {
+  const tema = opts.tema ?? getTema('padrao');
+  const mostrarYuna = opts.mostrarYuna !== false;
+  const ROXO = tema.acento;
+  const CHIP = hexParaRgba(tema.acento, 0.22);
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  pintarFundo(ctx, W, H);
+  pintarFundo(ctx, W, H, tema);
 
   // Header: arte da Yuna + "YUNA BANK" + "Saldo da conta" + pílula.
-  const yunaImg = await carregarImagem(YUNA_ARTE);
+  // Sem a Yuna (toggle da loja), o cabeçalho segue sem ela.
+  const yunaImg = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
   desenharCabecalho(ctx, {
     yunaImg,
     titulo: 'YUNA BANK',
@@ -101,7 +109,7 @@ async function gerarCardSaldo(user, carteira) {
   ctx.fillStyle = CAIXA;
   rr(ctx, (W - larguraNome) / 2, pillY, larguraNome, pillH, 42);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.5)';
+  ctx.strokeStyle = tema.borda;
   ctx.lineWidth = 2;
   rr(ctx, (W - larguraNome) / 2, pillY, larguraNome, pillH, 42);
   ctx.stroke();
@@ -121,7 +129,7 @@ async function gerarCardSaldo(user, carteira) {
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   rr(ctx, contX, contY, contW, contH, 36);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.35)';
+  ctx.strokeStyle = tema.borda;
   ctx.lineWidth = 2;
   rr(ctx, contX, contY, contW, contH, 36);
   ctx.stroke();

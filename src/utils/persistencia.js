@@ -25,6 +25,7 @@ const ARQUIVOS = [
   { local: 'yunapay.json', repo: 'data/yunapay.json', rotulo: 'yunapay', msg: 'Backup do Yuna Pay (transferências e solicitações)' },
   { local: 'yunapay-config.json', repo: 'data/yunapay-config.json', rotulo: 'yunapay-config', msg: 'Backup dos limites do Yuna Pay' },
   { local: 'arena.json', repo: 'data/arena.json', rotulo: 'arena', msg: 'Backup da Arena (duelos, campeonatos, ranking)' },
+  { local: 'loja.json', repo: 'data/loja.json', rotulo: 'loja', msg: 'Backup da loja (temas, bios e Yuna no fundo)' },
 ];
 const INTERVALO_MS = 60_000;
 const LIMITE_DESLIGAR_MS = 20_000;
