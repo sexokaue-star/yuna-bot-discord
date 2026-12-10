@@ -1,18 +1,20 @@
-// /loja — Loja da Yuna: temas para os cartões, pagos com as moedas
-// da carteira. Painel V2 efêmero (só quem executou vê); a compra
-// passa por confirmação (lojaInteractions.js), com o saldo
-// revalidado na hora e o débito atômico. Equipar é grátis após a
-// compra; o Padrão é grátis e sempre pode ser equipado.
+// /loja — o HUB ÚNICO da Loja da Yuna: temas, inventário e banner
+// personalizado num só comando, com select menu no topo para trocar
+// de seção. Painel V2 efêmero (só quem executou vê); a compra passa
+// por confirmação (lojaInteractions.js), com o saldo revalidado na
+// hora e o débito atômico. Equipar é grátis após a compra; o Padrão
+// é grátis e sempre pode ser equipado. O banner custa 150 moedas
+// por mudança, com cooldown de 1h; remover é grátis.
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { containerLoja } = require('../../systems/loja/painel');
+const { containerLojaHub } = require('../../systems/loja/painel');
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('loja')
-    .setDescription('🛍️ Compre temas para os seus cartões com suas moedas'),
+    .setDescription('🛍️ Loja da Yuna: temas, inventário e banner personalizado'),
   async execute(interaction) {
     await interaction.reply({
-      components: [containerLoja(interaction.user.id)],
+      components: [containerLojaHub(interaction.user.id, 'comprar')],
       flags: MessageFlags.IsComponentsV2,
       ephemeral: true,
     });
