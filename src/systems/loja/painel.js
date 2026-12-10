@@ -1,8 +1,9 @@
 // Painéis V2 da Loja da Yuna (Components V2, efêmeros).
-// A /loja é o HUB ÚNICO de loja/inventário/banner: um select menu no
-// topo troca entre as seções "Comprar temas", "Meu inventário" e
-// "Banner personalizado" (edit na mesma mensagem). /inventario e
-// /banner não existem mais como comandos — tudo passa por aqui.
+// A /loja é o HUB ÚNICO de loja/inventário/banner/cor de fundo: um
+// select menu no topo troca entre as seções "Comprar temas",
+// "Meu inventário", "Banner personalizado" e "Cor de fundo" (edit na
+// mesma mensagem). /inventario e /banner não existem mais como
+// comandos — tudo passa por aqui.
 // Os botões viajam com o customId (btn_loja_*/btn_inv_*/btn_banner_*);
 // quem responde é src/events/lojaInteractions.js.
 // REGRA: Section SEMPRE com accessory — aqui só usamos TextDisplays
@@ -21,7 +22,7 @@ const {
 const { formatar, getCarteira } = require('../../database/economy');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
-const { getLojaUser } = require('./store');
+const { getLojaUser, CORES_FUNDO, getCorFundo } = require('./store');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
 const ROXO = 0x8b5cf6;
@@ -31,7 +32,15 @@ const SECOES_LOJA = {
   comprar: { label: 'Comprar temas', descricao: 'Temas para os seus cartões', emoji: 'presente' },
   inventario: { label: 'Meu inventário', descricao: 'Temas, Yuna no fundo e bio', emoji: 'caixa' },
   banner: { label: 'Banner personalizado', descricao: 'Sua imagem no topo do /perfil', emoji: 'quadro' },
+  corfundo: { label: 'Cor de fundo', descricao: 'Cor do fundo do seu /perfil', emoji: 'formato' },
 };
+
+// Nome da cor de fundo atual (ou "Padrão do tema", quando null).
+function nomeCorFundo(corFundo) {
+  if (!corFundo) return 'Padrão do tema';
+  const cor = CORES_FUNDO.find((c) => c.hex.toLowerCase() === String(corFundo).toLowerCase());
+  return cor ? `${cor.nome} (${cor.hex})` : 'Padrão do tema';
+}
 
 // Select menu do hub. O customId carrega o executor — só ele navega
 // (outro usuário recebe rejeição efêmera no handler).
@@ -53,12 +62,15 @@ function menuLoja(userId, secao) {
 }
 
 // Subtítulo do hub por seção.
-function subtituloSecao(secao, carteira) {
+function subtituloSecao(secao, carteira, dados = null) {
   if (secao === 'inventario') {
     return 'O que você já comprou — equipar temas, Yuna no fundo, bio e banner.';
   }
   if (secao === 'banner') {
     return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} moedas** por mudança, cooldown de 1h.`;
+  }
+  if (secao === 'corfundo') {
+    return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\nAtual: **${nomeCorFundo(dados?.corFundo)}**`;
   }
   return `Temas para os seus cartões — paga com a carteira, fica pra sempre.\nSua carteira: **${formatar(carteira.moedas)} moedas**`;
 }
@@ -252,16 +264,56 @@ function conteudoBanner(container, userId, dados, carteira) {
   );
 }
 
+// Select menu da cor de fundo do /perfil: 8 cores escuras +
+// "Padrão do tema" (volta ao fundo do tema equipado, grátis).
+// O customId carrega o executor — só ele escolhe.
+function menuCorFundo(userId, corAtualHex) {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(`menu_corfundo:${userId}`)
+    .setPlaceholder('Escolha a cor do fundo do seu /perfil')
+    .addOptions(
+      new StringSelectMenuOptionBuilder()
+        .setLabel('Padrão do tema')
+        .setValue('padrao')
+        .setDescription('O fundo do tema equipado')
+        .setEmoji(emojiOption('atualizar'))
+        .setDefault(!corAtualHex),
+      ...CORES_FUNDO.map((c) =>
+        new StringSelectMenuOptionBuilder()
+          .setLabel(c.nome)
+          .setValue(c.id)
+          .setDescription(`${c.descricao} (${c.hex})`)
+          .setEmoji(emojiOption('formato'))
+          .setDefault(corAtualHex?.toLowerCase() === c.hex.toLowerCase()),
+      ),
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// Conteúdo da seção "Cor de fundo": a cor atual, o aviso (ex.:
+// cooldown) e o select menu com as cores. Trocar é grátis.
+function conteudoCorFundo(container, userId, dados, aviso = null) {
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `Cor atual: **${nomeCorFundo(dados.corFundo)}**\n`
+      + `-# Só o fundo do cartão muda — o banner (tema ou personalizado), as pílulas e os textos continuam iguais. Trocar é grátis, com cooldown de 5 min. Voltar ao padrão do tema também é grátis e não entra no cooldown.`
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(menuCorFundo(userId, dados.corFundo));
+}
+
 // Hub da /loja: título + select menu (sempre visível) + a seção.
-// `secao` é 'comprar' | 'inventario' | 'banner'.
-function containerLojaHub(userId, secao = 'comprar') {
+// `secao` é 'comprar' | 'inventario' | 'banner' | 'corfundo'.
+// `aviso` (opcional) é uma linha de aviso dentro da seção.
+function containerLojaHub(userId, secao = 'comprar', aviso = null) {
   const secaoValida = SECOES_LOJA[secao] ? secao : 'comprar';
   const dados = getLojaUser(userId);
   const carteira = getCarteira(userId);
   const container = new ContainerBuilder().setAccentColor(ROXO);
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Yuna`),
-    new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira)),
+    new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira, dados)),
   );
   container.addActionRowComponents(menuLoja(userId, secaoValida));
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -269,6 +321,8 @@ function containerLojaHub(userId, secao = 'comprar') {
     conteudoInventario(container, userId, dados);
   } else if (secaoValida === 'banner') {
     conteudoBanner(container, userId, dados, carteira);
+  } else if (secaoValida === 'corfundo') {
+    conteudoCorFundo(container, userId, dados, aviso);
   } else {
     conteudoComprar(container, dados);
   }
@@ -392,6 +446,8 @@ function containerHubAviso(userId, secao, texto) {
 module.exports = {
   SECOES_LOJA,
   menuLoja,
+  menuCorFundo,
+  nomeCorFundo,
   containerLojaHub,
   containerLoja,
   containerConfirmarCompra,

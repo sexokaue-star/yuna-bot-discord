@@ -4,7 +4,15 @@
 // { userId: { owned: [themeIds], equippedTheme: id | 'padrao',
 //             mostrarYuna: true, bio: string | null,
 //             customBanner: { url, tipo, updatedAt, ativo } | null,
-//             lastBannerChange: number | null } }
+//             lastBannerChange: number | null,
+//             corFundo: '#rrggbb' | null,
+//             lastCorFundoChange: number | null } }
+// A cor de fundo vale só para o /perfil (o fundo do cartão, abaixo
+// do banner — o banner continua sendo do tema ou personalizado).
+// Trocar a cor é grátis, com cooldown curto de 5 minutos;
+// voltar ao "Padrão do tema" (null) é grátis e não entra no
+// cooldown. Só cores escuras, para os textos (branco, dourado,
+// cinza claro) continuarem legíveis.
 // O banner personalizado só aparece no /perfil (o resto dos cartões
 // continua no tema). Remover desativa (ativo: false) sem apagar o
 // arquivo — reaplicar depois é grátis e não entra no cooldown.
@@ -17,11 +25,33 @@ const { getCarteira, addMoedas } = require('../../database/economy');
 const { getTema } = require('./temas');
 
 const BIO_MAX = 100;
+const COOLDOWN_COR_FUNDO_MS = 5 * 60 * 1000;
+
+// Cores de fundo do /perfil: todas escuras, para os textos do
+// cartão (branco, dourado, cinza claro) continuarem legíveis.
+const CORES_FUNDO = [
+  { id: 'preto', nome: 'Preto', hex: '#0a0a0f', descricao: 'Preto quase absoluto' },
+  { id: 'roxo-escuro', nome: 'Roxo escuro', hex: '#1a0b2e', descricao: 'Roxo profundo' },
+  { id: 'azul-escuro', nome: 'Azul escuro', hex: '#0a1a33', descricao: 'Azul marinho escuro' },
+  { id: 'verde-escuro', nome: 'Verde escuro', hex: '#0a2418', descricao: 'Verde floresta escuro' },
+  { id: 'vermelho-escuro', nome: 'Vermelho escuro', hex: '#2b0a0f', descricao: 'Vinho escuro' },
+  { id: 'rosa-escuro', nome: 'Rosa escuro', hex: '#2b0a24', descricao: 'Magenta escuro' },
+  { id: 'dourado-escuro', nome: 'Dourado escuro', hex: '#241a05', descricao: 'Âmbar escuro' },
+  { id: 'cinza-escuro', nome: 'Cinza escuro', hex: '#1c1c22', descricao: 'Cinza chumbo' },
+];
+
+function getCorFundo(id) {
+  return CORES_FUNDO.find((c) => c.id === id) ?? null;
+}
+
+function corFundoValida(hex) {
+  return typeof hex === 'string' && CORES_FUNDO.some((c) => c.hex.toLowerCase() === hex.toLowerCase());
+}
 // Sem menção em massa e sem link: a bio aparece no /perfil público.
 const BIO_PROIBIDO = ['@everyone', '@here', 'http://', 'https://', 'discord.gg', 'www.'];
 
 function padraoUsuario() {
-  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null };
+  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null };
 }
 
 function getLojaUser(userId) {
@@ -36,6 +66,8 @@ function getLojaUser(userId) {
     ? { url: b.url, tipo: typeof b.tipo === 'string' ? b.tipo : 'png', updatedAt: typeof b.updatedAt === 'number' ? b.updatedAt : null, ativo: b.ativo !== false }
     : null;
   base.lastBannerChange = typeof d.lastBannerChange === 'number' ? d.lastBannerChange : null;
+  base.corFundo = corFundoValida(d.corFundo) ? d.corFundo.toLowerCase() : null;
+  base.lastCorFundoChange = typeof d.lastCorFundoChange === 'number' ? d.lastCorFundoChange : null;
   return base;
 }
 
@@ -45,10 +77,44 @@ function saveLojaUser(userId, dados) {
   write('loja.json', all);
 }
 
-// O que os geradores de cartão consultam: tema equipado + Yuna on/off.
+// O que os geradores de cartão consultam: tema equipado + Yuna on/off
+// + cor de fundo do /perfil (null = fundo do tema equipado).
 function getVisualUsuario(userId) {
   const d = getLojaUser(userId);
-  return { tema: getTema(d.equippedTheme), mostrarYuna: d.mostrarYuna !== false };
+  return { tema: getTema(d.equippedTheme), mostrarYuna: d.mostrarYuna !== false, corFundo: d.corFundo };
+}
+
+// Cor de fundo do /perfil: grátis, cooldown curto de 5 minutos.
+// Voltar ao "Padrão do tema" (null) é grátis e não entra no
+// cooldown. Escolher a cor atual de novo é no-op (sem cooldown).
+function podeTrocarCorFundo(userId) {
+  const dados = getLojaUser(userId);
+  if (!dados.lastCorFundoChange) return { ok: true, faltaMs: 0 };
+  const faltaMs = dados.lastCorFundoChange + COOLDOWN_COR_FUNDO_MS - Date.now();
+  if (faltaMs <= 0) return { ok: true, faltaMs: 0 };
+  return { ok: false, faltaMs };
+}
+
+function setCorFundo(userId, corId) {
+  if (corId === 'padrao' || corId === null || corId === undefined) {
+    const dados = getLojaUser(userId);
+    dados.corFundo = null;
+    // Voltar ao padrão limpa o cooldown: não faz sentido punir
+    // quem desistiu da cor com 5 minutos sem poder escolher outra.
+    dados.lastCorFundoChange = null;
+    saveLojaUser(userId, dados);
+    return { ok: true, cor: null };
+  }
+  const cor = getCorFundo(corId);
+  if (!cor) return { ok: false, motivo: 'cor_invalida' };
+  const dados = getLojaUser(userId);
+  if (dados.corFundo === cor.hex) return { ok: true, cor, jaEstava: true };
+  const cooldown = podeTrocarCorFundo(userId);
+  if (!cooldown.ok) return { ok: false, motivo: 'cooldown', faltaMs: cooldown.faltaMs };
+  dados.corFundo = cor.hex;
+  dados.lastCorFundoChange = Date.now();
+  saveLojaUser(userId, dados);
+  return { ok: true, cor };
 }
 
 function comprarTema(userId, temaId) {
@@ -125,6 +191,12 @@ function removerBio(userId) {
 
 module.exports = {
   BIO_MAX,
+  COOLDOWN_COR_FUNDO_MS,
+  CORES_FUNDO,
+  getCorFundo,
+  corFundoValida,
+  podeTrocarCorFundo,
+  setCorFundo,
   padraoUsuario,
   getLojaUser,
   saveLojaUser,
