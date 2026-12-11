@@ -3,7 +3,7 @@
 // sistema de XP existente (src/database/levels.js) — nada de XP novo
 // aqui, só a consulta. Um usuário novo está no nível 1, então a
 // primeira profissão (nível 0) está sempre liberada.
-// `emoji` é o nome do emoji PERSONALIZADO da Yuna para a profissão
+// `emoji` é o nome do emoji PERSONALIZADO da Kurova para a profissão
 // (ver src/utils/emojis.js); quando não há um óbvio (ex.: cozinheiro),
 // fica null e a exibição usa o `icone` unicode da profissão.
 const { emojiText } = require('../../../utils/emojis');
@@ -134,7 +134,7 @@ function getProfissao(id) {
   return PROFISSOES.find((p) => p.id === id) ?? null;
 }
 
-// Ícone de exibição da profissão: o emoji personalizado da Yuna
+// Ícone de exibição da profissão: o emoji personalizado da Kurova
 // quando a profissão tem um (`emoji`), senão o unicode (`icone`).
 // Sem o emoji registrado, emojiText devolve o fallback unicode.
 function iconeProfissao(p) {
