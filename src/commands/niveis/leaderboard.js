@@ -12,7 +12,7 @@ const { getVisualUsuario } = require('../../systems/loja/store');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('leaderboard')
-    .setDescription('👑 Top 10 do servidor por nível e XP'),
+    .setDescription('Veja o ranking de níveis do servidor'),
   async execute(interaction) {
     if (!interaction.guild) {
       await interaction.reply({ content: `${emojiText('status_off')} O /leaderboard só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });

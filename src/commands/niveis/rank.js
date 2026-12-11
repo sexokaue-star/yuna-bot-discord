@@ -13,7 +13,7 @@ const { getVisualUsuario } = require('../../systems/loja/store');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('rank')
-    .setDescription('🏆 Seu cartão de nível: XP, progresso e posição no ranking')
+    .setDescription('Veja seu nível, XP e posição no servidor')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     // XP desligado no servidor: o /rank desliga junto (aviso simples
