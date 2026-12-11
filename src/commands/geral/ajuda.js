@@ -14,36 +14,46 @@ module.exports = {
         .setAutocomplete(true),
     ),
   async execute(interaction) {
+    // Defer ANTES de montar/enviar: o hub leva o banner anexado
+    // (upload de arquivo) e a resposta inicial da interação tem
+    // prazo curto no Discord — sem defer, o /ajuda falhava ao abrir
+    // ("não dá pra abrir", relato de 2026-12-11). Com o defer, o
+    // prazo vira o do token da interação.
+    await interaction.deferReply();
     try {
       const pedido = interaction.options?.getString?.('comando') ?? null;
-      // payloadAjuda anexa o banner no hub (media gallery) e limpa
-      // o anexo nas outras vistas. Nome desconhecido cai no aviso
-      // formal dentro do próprio containerAjuda/payloadAjuda.
       const vista = pedido
         ? pedido.trim().toLowerCase().replace(/^\//, '')
         : null;
       if (vista && !COMANDOS_ESPERADOS.includes(vista)) {
-        await interaction.reply({
+        await interaction.editReply({
           components: [containerComandoNaoEncontrado(interaction.client, vista, interaction.user, interaction.guildId)],
           files: [],
           flags: MessageFlags.IsComponentsV2,
         });
         return;
       }
-      await interaction.reply(
-        payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId),
-      );
+      try {
+        await interaction.editReply(
+          payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId),
+        );
+      } catch (err) {
+        // Reserva: se o envio com o banner/anexo falhar, abre o
+        // mesmo painel sem a media gallery — ajuda sem banner é
+        // melhor que ajuda que não abre.
+        console.error('[ajuda] Falha com banner, tentando sem:', err.message);
+        await interaction.editReply(
+          payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId, { banner: false }),
+        );
+      }
     } catch (err) {
       console.error('[ajuda] Não consegui abrir a central de ajuda:', err.message);
-      // Erro visível: a interação não usa defer, então responde (ou usa
-      // followUp se já tiver respondido) com texto simples, sem V2.
       try {
-        const payload = {
+        await interaction.editReply({
           content: `${emojiText('status_off')} Não consegui abrir a central de ajuda, tenta de novo.`,
-          flags: MessageFlags.Ephemeral,
-        };
-        if (interaction.replied || interaction.deferred) await interaction.followUp(payload);
-        else await interaction.reply(payload);
+          components: [],
+          files: [],
+        });
       } catch {}
     }
   },
