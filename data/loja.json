@@ -13,7 +13,11 @@
       "ativo": true
     },
     "lastBannerChange": 1796896057703,
-    "corFundo": null,
-    "lastCorFundoChange": null
+    "corFundo": "#0a0a0f",
+    "lastCorFundoChange": 1797026109240,
+    "corBarra": null,
+    "lastCorBarraChange": null,
+    "corCirculo": null,
+    "lastCorCirculoChange": null
   }
 }
