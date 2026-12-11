@@ -18,7 +18,9 @@
     },
     "cargosAuto": {
       "enabled": false,
-      "roleIds": []
+      "roleIds": [
+        "1581084903376691300"
+      ]
     },
     "eventos": {
       "canalId": null,
@@ -38,6 +40,13 @@
     "gerais": {
       "xpEnabled": false
     },
-    "corPainel": null
+    "corPainel": null,
+    "cblock": {
+      "enabled": false,
+      "channelIds": [],
+      "categoryIds": [],
+      "roleIds": [],
+      "memberIds": []
+    }
   }
 }
