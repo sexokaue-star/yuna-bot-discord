@@ -32,10 +32,12 @@ const PODIUM_H = 108;
 const ROW_H = 68;
 const FOOTER_H = 56;
 
+// Arena não tem tema da loja: visual padrão preto todo, pódio em
+// branco/cinza (sem ouro/bronze), como leaderboard/top no Padrão.
 const MEDALHAS = [
-  { cor: OURO, fundo: 'rgba(251, 191, 36, 0.12)', borda: 'rgba(251, 191, 36, 0.45)' },
-  { cor: PRATA, fundo: 'rgba(209, 213, 219, 0.10)', borda: 'rgba(209, 213, 219, 0.45)' },
-  { cor: BRONZE, fundo: 'rgba(217, 119, 6, 0.12)', borda: 'rgba(217, 119, 6, 0.45)' },
+  { cor: '#f5f5f5', fundo: 'rgba(255, 255, 255, 0.12)', borda: 'rgba(255, 255, 255, 0.45)' },
+  { cor: '#a3a3a3', fundo: 'rgba(163, 163, 163, 0.10)', borda: 'rgba(163, 163, 163, 0.45)' },
+  { cor: '#737373', fundo: 'rgba(115, 115, 115, 0.10)', borda: 'rgba(115, 115, 115, 0.40)' },
 ];
 
 function botoesArenaRanking(pagina, totalPaginas) {
@@ -109,7 +111,7 @@ async function cabecalho(ctx, yunaImg, titulo, subtitulo, rotulo = 'TOP 10') {
   ctx.fillText(sub.texto, tituloX, 100);
   ctx.font = '700 28px Kurova';
   const larguraPill = ctx.measureText(rotulo).width + 44;
-  ctx.fillStyle = '#1c1c1f';
+  ctx.fillStyle = '#1c1c1c';
   rr(ctx, W - 56 - larguraPill, 38, larguraPill, 56, 28);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
