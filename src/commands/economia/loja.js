@@ -1,4 +1,4 @@
-// /loja — o HUB ÚNICO da Loja da Yuna: temas, inventário e banner
+// /loja — o HUB ÚNICO da Loja da Kurova: temas, inventário e banner
 // personalizado num só comando, com select menu no topo para trocar
 // de seção. Painel V2 efêmero (só quem executou vê); a compra passa
 // por confirmação (lojaInteractions.js), com o saldo revalidado na

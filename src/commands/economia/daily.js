@@ -1,4 +1,4 @@
-// /daily estilo Zany, mas em container V2 sem cor roxa (padrão da Yuna):
+// /daily estilo Zany, mas em container V2 sem cor roxa (padrão da Kurova):
 // autor (ícone + nome), título, ampulheta, recompensas, sequência,
 // bônus de +5% a cada 3 dias e botão de lembrete.
 const path = require('node:path');
@@ -32,7 +32,7 @@ const XP_MAX = 25;
 const JANELA_SEQUENCIA_MS = 48 * 60 * 60 * 1000; // 2 dias para manter a sequência
 const DIAS_PARA_BONUS = 3; // a cada 3 dias de sequência, +5% de bônus
 
-// Cabeçalho pequeno: emoji da Yuna + "Daily", sem foto do usuário.
+// Cabeçalho pequeno: emoji da Kurova + "Daily", sem foto do usuário.
 function cabecalhoDaily() {
   return new TextDisplayBuilder().setContent(`-# ${emojiText('calendario')} **Daily**`);
 }

@@ -1,7 +1,7 @@
-// /extrato: extrato do Yuna Pay neste servidor (efêmero — informação
+// /extrato: extrato de transferências neste servidor (efêmero — informação
 // financeira não aparece em canal público). Painel financeiro premium
 // em Components V2, no padrão Banco/Transferência — SEM acento roxo
-// (regra vigente do Yuna Pay: os containers NÃO usam setAccentColor).
+// (regra vigente das transferências: os containers NÃO usam setAccentColor).
 //  - Cartão 1: cabeçalho EXTRATO + resumo (enviado, recebido,
 //    transações, saldo atual) + filtros interativos de tipo e período.
 //  - Cartão 2: histórico com UM cartão (Section) por transação — valor
@@ -13,7 +13,7 @@
 // Os builders são exportados para o handler dos botões
 // (yunapayInteractions.js).
 // REGRA CRÍTICA: Section SEMPRE precisa de accessory (miniatura ou
-// botão) — o cabeçalho só usa Section quando há avatar da Yuna; sem
+// botão) — o cabeçalho só usa Section quando há avatar da Kurova; sem
 // avatar, usa TextDisplay direto (o toJSON do Section quebra sem
 // accessory). Cada Section de transação sempre tem o botão Detalhes.
 const {
@@ -92,7 +92,7 @@ function celulaEsq(icone, valor, rotulo) {
   return raw + ' '.repeat(Math.max(2, 24 - vis));
 }
 
-// Cabeçalho EXTRATO: título + subtítulo, com a miniatura da Yuna
+// Cabeçalho EXTRATO: título + subtítulo, com a miniatura da Kurova
 // quando há avatar; sem avatar, TextDisplay direto (Section sem
 // accessory quebra o toJSON).
 function adicionarCabecalho(container, client, subtitulo) {
@@ -183,7 +183,7 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
   const nome = nomeMoeda(guildId);
 
   // ---- Cartão 1: cabeçalho + resumo + filtros ----
-  // Sem acento: Yuna Pay não usa roxo (nem outra cor de destaque).
+  // Sem acento: transferências não usam roxo (nem outra cor de destaque).
   const container = new ContainerBuilder();
   adicionarCabecalho(
     container,
@@ -245,7 +245,7 @@ function containerDetalhes(client, guildId, user, tx, { tipo = 'todas', periodo 
   const icone = enviou ? emojiText('ponto_vermelho') : emojiText('ponto_verde');
   const verbo = enviou ? 'Enviado para' : 'Recebido de';
   const nome = nomeMoeda(guildId);
-  // Sem acento: Yuna Pay não usa roxo (nem outra cor de destaque).
+  // Sem acento: transferências não usam roxo (nem outra cor de destaque).
   const container = new ContainerBuilder();
   adicionarCabecalho(container, client, 'Detalhes da transferência');
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -306,7 +306,7 @@ function botoesExtrato(pagina, totalPaginas, tipo, periodo, executorId = '') {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('extrato')
-    .setDescription('💸 Veja seu extrato do Yuna Pay')
+    .setDescription('💸 Veja seu extrato de transferências')
     .addStringOption((o) =>
       o.setName('tipo').setDescription('Quais transferências mostrar').setRequired(false)
         .addChoices(

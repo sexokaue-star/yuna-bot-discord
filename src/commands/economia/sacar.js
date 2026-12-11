@@ -42,7 +42,7 @@ function celulaEsq(icone, valor, rotulo) {
 
 function containerSacar({ usuario, valor, carteira, banco, nomeMoeda: nome = 'moedas', guildId = null }) {
   // Fallback de texto do cartão PNG: acento = cor dos painéis do
-  // servidor (roxo por padrão), nunca roxo fixo.
+  // servidor (preto por padrão), nunca cor fixa.
   const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
   const avatar = usuario.displayAvatarURL?.({ size: 128 }) ?? null;
 

@@ -1,4 +1,4 @@
-// /transferir (Yuna Pay): envia moedas para outro membro do servidor.
+// /transferir: envia moedas para outro membro do servidor.
 // Nada é debitado aqui — o comando só abre o cartão de confirmação
 // em PNG (efêmero, só o remetente vê). O pagamento acontece no botão
 // Confirmar (yunapayInteractions.js), com o saldo validado de novo e
@@ -38,7 +38,7 @@ function botoesConfirmacao(guildId, draftId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('transferir')
-    .setDescription('💸 Transfira para alguém (Yuna Pay)')
+    .setDescription('💸 Transfira moedas para alguém')
     .addUserOption((o) => o.setName('usuario').setDescription('Para quem enviar').setRequired(true))
     .addIntegerOption((o) => o.setName('valor').setDescription('Quanto enviar').setRequired(true).setMinValue(1))
     .addStringOption((o) => o.setName('descricao').setDescription('Descrição da transferência (opcional)').setRequired(false).setMaxLength(200)),
@@ -92,7 +92,7 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     let buffer;
     try {
-      // O cartão é do remetente: fundo e Yuna seguem o tema dele.
+      // O cartão é do remetente: fundo e Kurova seguem o tema dele.
       const visual = getVisualUsuario(interaction.user.id);
       buffer = await gerarCartaoConfirmacao({
         avatarYunaURL: interaction.client.user.displayAvatarURL({ size: 128 }),

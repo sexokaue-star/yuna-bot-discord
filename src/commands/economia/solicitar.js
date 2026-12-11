@@ -61,7 +61,7 @@ function botoesSolicitacao(guildId, solicitacaoId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('solicitar')
-    .setDescription('💸 Peça a outro membro (Yuna Pay)')
+    .setDescription('💸 Peça moedas a outro membro')
     .addUserOption((o) => o.setName('usuario').setDescription('Para quem pedir').setRequired(true))
     .addIntegerOption((o) => o.setName('valor').setDescription('Quanto pedir').setRequired(true).setMinValue(1))
     .addStringOption((o) => o.setName('motivo').setDescription('Motivo do pedido (opcional)').setRequired(false).setMaxLength(200)),
