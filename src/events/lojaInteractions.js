@@ -281,6 +281,19 @@ module.exports = {
       if (interaction.isButton()) {
         const [acao, ...resto] = interaction.customId.split(':');
 
+        // Atualizar: recarrega a seção atual com dados frescos
+        // (saldo, temas, cores, banner). Só o executor clica.
+        if (acao === 'btn_loja_atualizar') {
+          const [secao, ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.').catch(() => true)) return;
+          pararColetorEnvio(ownerId);
+          await interaction.update({
+            components: [containerLojaHub(ownerId, SECOES_LOJA[secao] ? secao : 'comprar', null, interaction.guildId)],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+
         // Abrir a confirmação de compra (painel efêmero da /loja).
         if (acao === 'btn_loja_comprar') {
           const tema = getTema(resto[0]);
