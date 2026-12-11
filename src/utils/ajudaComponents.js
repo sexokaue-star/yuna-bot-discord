@@ -1,14 +1,18 @@
-// Central de ajuda da Kurova — hub em Components V2, SEM acento roxo
-// (regra vigente do /ajuda: nunca roxo aqui, então o container NÃO
-// usa setAccentColor).
+// Central de ajuda da Kurova — container Components V2 no estilo do
+// /ajuda da Zany (pedido do Vitor, 2026-12-11), com a diferença que
+// ele pediu: container V2 com accent na cor do painel do servidor
+// (padrão preto 0x111111; em DM, preto) — nada de borda roxa.
 //
 // Telas (o parâmetro `vista` de containerAjuda):
-//   null        → hub: resumo das 7 categorias + contadores.
-//   <categoria> → lista os comandos da categoria, com descrição real
-//                 e exemplo real de uso de cada um.
-//   <comando>   → detalhe do comando: descrição, como usar, opções e
-//                 subcomandos reais (lidos do SlashCommandBuilder do
-//                 próprio comando, nada inventado) + nota verificada.
+//   null              → hub: saudação, primeira vez, como usar um
+//                       comando, lista completa e menu de categorias.
+//   'primeiros-passos'→ tour rápido de primeiros passos.
+//   <categoria>       → lista os comandos da categoria (4 categorias
+//                       reais: Economia, Níveis, Geral, Moderação).
+//   <comando>         → detalhe do comando: descrição, como usar,
+//                       opções e subcomandos reais (lidos do
+//                       SlashCommandBuilder do próprio comando, nada
+//                       inventado), cooldown e nota verificada.
 //
 // Navegação — CONTRATO COM src/events/interactionCreate.js (que NÃO
 // pode ser mudado daqui):
@@ -48,7 +52,13 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const { emojiText, emojiOption } = require('./emojis');
-const { nomeMoeda } = require('../database/config');
+const { nomeMoeda, getCorPainel } = require('../database/config');
+const { COOLDOWN_MS } = require('./cooldowns');
+
+// Página pública da Kurova (lista completa de comandos). Não existe
+// servidor de suporte — não inventar um aqui.
+const URL_PAGINA_PUBLICA = 'https://muse.ai/s/pagina-da-yuna-wq6xjx0fzz1xim/BCj06an_7RHt6WOIzELo-IYDGgXv3hvSYU8y5FIwAZM';
+const VISTA_PRIMEIROS_PASSOS = 'primeiros-passos';
 
 // Nome da moeda do servidor, para os textos do painel não fixarem
 // "moedas" quando o servidor renomeou a moeda (/config → Personalização).
@@ -78,17 +88,21 @@ const COMANDOS_ESPERADOS = [
   'userinfo',
 ];
 
-// Categoria de cada comando. O resto (nome, descrição, exemplo) é puxado
-// ao vivo de client.commands — comando novo sem entrada aqui cai em Geral
-// e nunca some do painel.
+// Categoria de cada comando — as 4 categorias reais do bot (pastas
+// de src/commands: economia 12, niveis 2, geral 9, moderacao 4).
+// O resto (nome, descrição, exemplo) é puxado ao vivo de
+// client.commands — comando novo sem entrada aqui cai em Geral e
+// nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
-  ajuda: 'sistema',
-  ping: 'sistema',
+  ajuda: 'geral',
+  ping: 'geral',
   serverinfo: 'geral',
   sugerir: 'geral',
-  enquete: 'diversao',
-  avatar: 'utilidades',
-  userinfo: 'utilidades',
+  enquete: 'geral',
+  avatar: 'geral',
+  userinfo: 'geral',
+  perfil: 'geral',
+  bio: 'geral',
   ban: 'moderacao',
   config: 'moderacao',
   kick: 'moderacao',
@@ -107,8 +121,6 @@ const CATEGORIA_DO_COMANDO = {
   loja: 'economia',
   leaderboard: 'niveis',
   rank: 'niveis',
-  perfil: 'utilidades',
-  bio: 'utilidades',
 };
 
 // Emoji personalizado (nome em src/utils/emojis.js) de cada comando,
@@ -144,13 +156,10 @@ const EMOJI_DO_COMANDO = {
 };
 
 const CATEGORIAS = {
-  geral: { tipo: 'categoria', label: 'Geral', emoji: 'lista', descricao: 'Comandos do dia a dia no servidor' },
-  moderacao: { tipo: 'categoria', label: 'Moderação', emoji: 'escudo', descricao: 'Ferramentas para a staff' },
-  economia: { tipo: 'categoria', label: 'Economia', emoji: 'moeda', descricao: 'Moedas, daily, banco e transferências' },
-  niveis: { tipo: 'categoria', label: 'Níveis', emoji: 'estrela', descricao: 'XP, rank e leaderboard' },
-  diversao: { tipo: 'categoria', label: 'Diversão', emoji: 'controle', descricao: 'Para animar o servidor' },
-  utilidades: { tipo: 'categoria', label: 'Utilidades', emoji: 'engrenagem', descricao: 'Ferramentas úteis sobre usuários' },
-  sistema: { tipo: 'categoria', label: 'Sistema', emoji: 'robo', descricao: 'Sobre a Kurova e seu status' },
+  economia: { tipo: 'categoria', label: 'Economia', emoji: 'moeda', descricao: 'Banco, daily, trabalhos, loja e transferências' },
+  niveis: { tipo: 'categoria', label: 'Níveis', emoji: 'estrela', descricao: 'Nível e XP separados em cada servidor' },
+  geral: { tipo: 'categoria', label: 'Geral', emoji: 'lista', descricao: 'Perfil, avatar, enquetes e utilidades' },
+  moderacao: { tipo: 'categoria', label: 'Moderação', emoji: 'escudo', descricao: 'Ban, kick, clear e a central /config' },
 };
 
 // Vista de detalhe por comando: o nome do comando é chave de CATEGORIAS
@@ -203,7 +212,7 @@ const EXEMPLOS = {
 // Nota curta por comando, só com fatos verificados no código do comando
 // (ou do sistema que ele usa). Nada aqui é inventado.
 const DETALHES = {
-  ajuda: 'Esta central de ajuda. Escolha uma categoria e depois um comando para ver como usar.',
+  ajuda: 'Esta central de ajuda. Escolha uma categoria no menu ou use /ajuda comando:<nome> para ver o detalhe de um comando.',
   ping: 'Mostra a latência da Kurova.',
   serverinfo: 'Informações do servidor.',
   sugerir: 'Envia uma sugestão para a Kurova.',
@@ -238,15 +247,6 @@ function comandosDaCategoria(client, categoria) {
     .sort((a, b) => a.data.name.localeCompare(b.data.name));
 }
 
-function formatarUptime(ms) {
-  const s = Math.floor(ms / 1000);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  if (h > 0) return `${h}h ${m}m`;
-  if (m > 0) return `${m}m`;
-  return `${s}s`;
-}
-
 // Tira o emoji Unicode inicial da descrição do comando (o menu já tem
 // o emoji personalizado como ícone da opção).
 function descricaoLimpa(descricao) {
@@ -256,7 +256,7 @@ function descricaoLimpa(descricao) {
 function menuCategorias(selecionada, executorId, moeda = 'moedas') {
   const menu = new StringSelectMenuBuilder()
     .setCustomId(`menu_ajuda${executorId ? `:${executorId}` : ''}`)
-    .setPlaceholder('Escolha uma categoria')
+    .setPlaceholder('Escolha uma categoria de comandos')
     .addOptions(
       Object.entries(CATEGORIAS)
         .filter(([, cat]) => cat.tipo === 'categoria')
@@ -294,10 +294,10 @@ function menuComandos(client, categoria, selecionado, executorId) {
   return new ActionRowBuilder().addComponents(menu);
 }
 
-// Voltar só aparece fora do hub (volta à central). Atualizar recarrega
-// a vista atual (o customId carrega qual: menu, categoria ou comando).
-// Fechar apaga a msg. Nenhum customId novo: todos têm handler em
-// interactionCreate.js.
+// Botões do painel: Começar agora (verde) e Ver no site (link para
+// a página pública), mais a navegação de sempre — Voltar fora do hub, Atualizar (o customId carrega a
+// vista: menu, categoria, comando ou primeiros-passos) e Fechar.
+// Máximo de 5 botões por linha.
 function botoesAjuda(vista, executorId) {
   const suf = executorId ? `:${executorId}` : '';
   const row = new ActionRowBuilder();
@@ -310,7 +310,21 @@ function botoesAjuda(vista, executorId) {
         .setEmoji(emojiOption('seta_esq')),
     );
   }
+  if (vista !== VISTA_PRIMEIROS_PASSOS) {
+    row.addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_ajuda_passos${suf}`)
+        .setLabel('Começar agora')
+        .setStyle(ButtonStyle.Success)
+        .setEmoji(emojiOption('ola')),
+    );
+  }
   row.addComponents(
+    new ButtonBuilder()
+      .setLabel('Ver no site')
+      .setStyle(ButtonStyle.Link)
+      .setURL(URL_PAGINA_PUBLICA)
+      .setEmoji(emojiOption('mundo')),
     new ButtonBuilder()
       .setCustomId(`btn_ajuda_atualizar:${vista ?? 'menu'}${suf}`)
       .setLabel('Atualizar')
@@ -326,13 +340,18 @@ function botoesAjuda(vista, executorId) {
 }
 
 function rodapeAjuda(usuario) {
-  const hora = new Date().toLocaleTimeString('pt-BR', {
-    timeZone: 'America/Recife',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const quem = usuario ? ` • por ${usuario.displayName ?? usuario.username}` : '';
-  return new TextDisplayBuilder().setContent(`-# Feito com discord.js v14 • ${hora}${quem} ${emojiText('coracao')}`);
+  const quem = usuario?.id
+    ? `<@${usuario.id}>`
+    : (usuario?.displayName ?? usuario?.username ?? null);
+  return new TextDisplayBuilder().setContent(
+    quem ? `-# Comando executado por: ${quem}` : '-# Kurova • Central de ajuda',
+  );
+}
+
+// Container com o accent da cor do painel do servidor (padrão preto
+// 0x111111; sem guild/DM, getCorPainel devolve o padrão).
+function novoContainerAjuda(guildId) {
+  return new ContainerBuilder().setAccentColor(getCorPainel(guildId ?? null));
 }
 
 function cabecalho(container, client, titulo, subtitulo) {
@@ -349,29 +368,43 @@ function cabecalho(container, client, titulo, subtitulo) {
 }
 
 function containerHub(client, usuario, guildId) {
-  const container = new ContainerBuilder();
+  const container = novoContainerAjuda(guildId);
   const total = client.commands.size;
-  const servidores = client.guilds.cache.size;
   const moeda = moedaDaGuild(guildId);
+  const mencao = usuario?.id ? `<@${usuario.id}>` : 'por aqui';
   cabecalho(
     container,
     client,
-    `# ${emojiText('robo')} Central de Ajuda`,
-    'Tudo o que a Kurova faz, em um só lugar. Escolha uma categoria no menu abaixo e depois um comando para ver como usar.',
+    `## ${emojiText('robo')} Ajuda - Kurova`,
+    `Oi, ${mencao}. Sou a Kurova — meus **${total} comandos** estão divididos em **4 categorias**. Escolha uma no menu para ver o que cada comando faz.`,
+  );
+  // Bloco diferencial da Kurova (não existe no modelo de inspiração):
+  // tudo configurável por servidor e por usuário.
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `${emojiText('engrenagem')} **Do seu jeito, em cada servidor**\n` +
+      'Boas-vindas, logs, automod, nome da moeda, cor dos painéis e até o XP ligado ou desligado: cada servidor ajusta a Kurova no **/config**, e cada usuário personaliza o próprio perfil na **/loja**. Nada fica preso a um servidor só.',
+    ),
   );
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `**${total}** comandos • **${servidores}** ${servidores === 1 ? 'servidor' : 'servidores'} • online há **${formatarUptime(client.uptime ?? 0)}**`,
+      `${emojiText('ola')} **Novo por aqui?**\n` +
+      'O botão **Começar agora** mostra o caminho curto: pegar as primeiras moedas, montar o perfil e, para administradores, deixar o servidor pronto.',
     ),
   );
-  const resumo = Object.entries(CATEGORIAS)
-    .filter(([, cat]) => cat.tipo === 'categoria')
-    .map(([valor, cat]) => {
-      const n = comandosDaCategoria(client, valor).length;
-      return `${emojiText(cat.emoji)} **${cat.label}** — ${comMoeda(cat.descricao, moeda)} (${n} ${n === 1 ? 'comando' : 'comandos'})`;
-    })
-    .join('\n');
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(resumo));
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `${emojiText('lampada')} **Usando os comandos**\n` +
+      'Digite **/** no chat e escolha o comando na lista que o Discord mostra. Opção **obrigatória** precisa ser preenchida; opção **opcional** você usa só se quiser mudar o comportamento padrão.\n' +
+      '-# Quer o detalhe de um comando específico? Use `/ajuda comando:daily`.',
+    ),
+  );
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `${emojiText('mundo')} **Fora do Discord também**\n` +
+      'A lista completa de comandos está na página pública da Kurova, no botão **Ver no site** abaixo. Ficou alguma dúvida dentro do servidor? Chame um administrador.',
+    ),
+  );
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addActionRowComponents(menuCategorias(null, usuario?.id, moeda));
   container.addActionRowComponents(botoesAjuda(null, usuario?.id));
@@ -379,15 +412,45 @@ function containerHub(client, usuario, guildId) {
   return container;
 }
 
+function containerPrimeirosPassos(client, usuario, guildId) {
+  const container = novoContainerAjuda(guildId);
+  const moeda = moedaDaGuild(guildId);
+  cabecalho(
+    container,
+    client,
+    `## ${emojiText('ola')} Ajuda - Começar agora`,
+    'O caminho curto para usar a Kurova sem se perder.',
+  );
+  const passos = [
+    `**1. ${comMoeda('Pegue suas primeiras moedas', moeda)}** — \`/daily\` entrega a recompensa do dia e começa sua sequência.`,
+    '**2. Escolha um trabalho** — veja as profissões em `/trabalhos` e ganhe com `/trabalhar`.',
+    '**3. Monte seu perfil** — `/perfil` mostra seu cartão; temas, banner e cor de fundo ficam na `/loja`, e a frase do perfil muda com `/bio`.',
+    '**4. Suba de nível** — conversar no servidor rende XP; acompanhe em `/rank` e compare em `/leaderboard`. O XP é separado em cada servidor.',
+    '**5. Desafie alguém** — `/apostar duelo` abre um duelo de perguntas da Arena, sem apostar moedas.',
+    '**6. Administra o servidor?** — `/config` concentra boas-vindas, logs, automod, cargos automáticos e o restante das configurações, tudo por servidor.',
+  ];
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(passos.join('\n\n')),
+  );
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent('-# Voltando, o menu de categorias mostra todos os comandos com exemplo de uso.'),
+  );
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addActionRowComponents(menuCategorias(null, usuario?.id, moeda));
+  container.addActionRowComponents(botoesAjuda(VISTA_PRIMEIROS_PASSOS, usuario?.id));
+  container.addTextDisplayComponents(rodapeAjuda(usuario));
+  return container;
+}
+
 function containerCategoria(client, categoria, usuario, guildId) {
-  const container = new ContainerBuilder();
+  const container = novoContainerAjuda(guildId);
   const cat = CATEGORIAS[categoria];
   const comandos = comandosDaCategoria(client, categoria);
   const moeda = moedaDaGuild(guildId);
   cabecalho(
     container,
     client,
-    `# ${emojiText(cat.emoji)} ${cat.label}`,
+    `## ${emojiText(cat.emoji)} Ajuda - ${cat.label}`,
     `${comMoeda(cat.descricao, moeda)} — **${comandos.length}** ${comandos.length === 1 ? 'comando' : 'comandos'}`,
   );
   const texto = comandos
@@ -438,21 +501,21 @@ function linhasOpcoes(cmd) {
 }
 
 function containerDetalheComando(client, nome, usuario, guildId) {
-  const container = new ContainerBuilder();
+  const container = novoContainerAjuda(guildId);
   const cmd = client.commands.get(nome);
-  if (!cmd) return containerHub(client, usuario, guildId);
+  if (!cmd) return containerComandoNaoEncontrado(client, nome, usuario, guildId);
   const cat = CATEGORIAS[CATEGORIA_DO_COMANDO[nome] ?? 'geral'];
   const emoji = EMOJI_DO_COMANDO[nome] ?? 'robo';
   const moeda = moedaDaGuild(guildId);
   cabecalho(
     container,
     client,
-    `# ${emojiText(emoji)} /${nome}`,
+    `## ${emojiText(emoji)} Ajuda - /${nome}`,
     descricaoLimpa(cmd.data.description),
   );
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `**Categoria:** ${cat.label}\n**Como usar:** \`${EXEMPLOS[nome] ?? `/${nome}`}\``,
+      `**Categoria:** ${cat.label}\n**Como usar:** \`${EXEMPLOS[nome] ?? `/${nome}`}\`\n**Cooldown:** ${COOLDOWN_MS / 1000}s entre usos do mesmo comando`,
     ),
   );
   const opcoes = linhasOpcoes(cmd);
@@ -475,7 +538,28 @@ function containerDetalheComando(client, nome, usuario, guildId) {
   return container;
 }
 
+// Aviso formal para /ajuda comando:<nome> com nome que não existe.
+function containerComandoNaoEncontrado(client, nome, usuario, guildId) {
+  const container = novoContainerAjuda(guildId);
+  const moeda = moedaDaGuild(guildId);
+  cabecalho(
+    container,
+    client,
+    `## ${emojiText('status_off')} Ajuda - Kurova`,
+    `Não encontrei nenhum comando chamado **/${nome}**. Confira o nome ou escolha uma categoria no menu abaixo.`,
+  );
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent('-# Exemplo de uso: `/ajuda comando:daily`.'),
+  );
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addActionRowComponents(menuCategorias(null, usuario?.id, moeda));
+  container.addActionRowComponents(botoesAjuda(null, usuario?.id));
+  container.addTextDisplayComponents(rodapeAjuda(usuario));
+  return container;
+}
+
 function containerAjuda(client, vista = null, usuario = null, guildId = null) {
+  if (vista === VISTA_PRIMEIROS_PASSOS) return containerPrimeirosPassos(client, usuario, guildId);
   if (vista && ehComando(vista)) return containerDetalheComando(client, vista, usuario, guildId);
   if (vista && ehCategoria(vista)) return containerCategoria(client, vista, usuario, guildId);
   return containerHub(client, usuario, guildId);
@@ -488,10 +572,14 @@ module.exports = {
   DETALHES,
   EMOJI_DO_COMANDO,
   EXEMPLOS,
+  URL_PAGINA_PUBLICA,
+  VISTA_PRIMEIROS_PASSOS,
   containerAjuda,
   containerCategoria,
+  containerComandoNaoEncontrado,
   containerDetalheComando,
   containerHub,
+  containerPrimeirosPassos,
   menuCategorias,
   menuComandos,
   botoesAjuda,
