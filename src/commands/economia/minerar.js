@@ -22,6 +22,7 @@ module.exports = {
         emoji: 'picareta',
         titulo: 'Mineração - Kurova',
         texto: `A picareta ainda está esfriando. Minere de novo em **${tempoRestanteLongo(r.faltaMs)}**.`,
+        lembrete: { comando: 'minerar', userId: interaction.user.id },
         rodape: 'Enquanto isso, /pescar e /caçar têm cooldown próprio.',
       });
       return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
@@ -35,6 +36,7 @@ module.exports = {
         `${emojiText('mais')} **+${formatar(r.valor)}** ${emojiText('moeda')} ${nome}`,
         linhaSaldo(r.antes, r.depois, interaction.guildId),
       ],
+      lembrete: { comando: 'minerar', userId: interaction.user.id },
       rodape: 'Próxima mineração em 30 minutos',
     });
     return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });

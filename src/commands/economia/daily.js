@@ -3,9 +3,6 @@
 // bônus de +5% a cada 3 dias e botão de lembrete.
 const path = require('node:path');
 const {
-  ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   ContainerBuilder,
   MessageFlags,
   SectionBuilder,
@@ -25,7 +22,8 @@ const {
 } = require('../../database/economy');
 const { addXpQuantidade } = require('../../database/levels');
 const { nomeMoeda } = require('../../database/config');
-const { emojiText, emojiOption } = require('../../utils/emojis');
+const { emojiText } = require('../../utils/emojis');
+const { botaoLembrete } = require('../../utils/lembretes');
 
 const XP_MIN = 15;
 const XP_MAX = 25;
@@ -53,15 +51,7 @@ module.exports = {
           new TextDisplayBuilder().setContent(`Você já coletou sua recompensa diária! Volte em **${tempoRestante(falta)}**.`),
           new TextDisplayBuilder().setContent('-# Defina um lembrete para ser avisado quando puder resgatar novamente.'),
         )
-        .addActionRowComponents(
-          new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-              .setCustomId(`btn_daily_lembrete:${user.id}`)
-              .setLabel('Definir lembrete')
-              .setStyle(ButtonStyle.Secondary)
-              .setEmoji(emojiOption('alarme')),
-          ),
-        );
+        .addActionRowComponents(botaoLembrete('daily', user.id));
       return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
     }
 
@@ -110,15 +100,7 @@ module.exports = {
         ),
         new TextDisplayBuilder().setContent(`-# Guarde ${nome} comigo: use /depositar`),
       )
-      .addActionRowComponents(
-        new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`btn_daily_lembrete:${user.id}`)
-            .setLabel('Definir lembrete')
-            .setStyle(ButtonStyle.Secondary)
-            .setEmoji(emojiOption('alarme')),
-        ),
-      );
+      .addActionRowComponents(botaoLembrete('daily', user.id));
 
     await interaction.reply({ components: [container], files: [thumb], flags: MessageFlags.IsComponentsV2 });
   },

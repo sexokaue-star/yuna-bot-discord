@@ -21,6 +21,7 @@ module.exports = {
         emoji: 'calendario',
         titulo: 'Semanal - Kurova',
         texto: `Você já coletou sua recompensa semanal! Volte em **${tempoRestanteLongo(r.faltaMs)}**.`,
+        lembrete: { comando: 'semanal', userId: interaction.user.id },
         rodape: 'Enquanto isso, o /daily e o /trabalhar continuam rendendo.',
       });
       return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
@@ -33,6 +34,7 @@ module.exports = {
         `${emojiText('mais')} **+${formatar(r.valor)}** ${emojiText('moeda')} ${nome}`,
         linhaSaldo(r.antes, r.depois, interaction.guildId),
       ],
+      lembrete: { comando: 'semanal', userId: interaction.user.id },
       rodape: `Próxima recompensa semanal em ${tempoRestanteLongo(PERIODICOS.semanal.cooldownMs)} • Guarde ${nome} comigo: use /depositar`,
     });
     return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });

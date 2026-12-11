@@ -16,8 +16,11 @@ module.exports = {
   async execute(interaction) {
     const vitima = interaction.options.getUser('usuario', true);
     const nome = nomeMoeda(interaction.guildId);
-    const aviso = (texto, rodape) => interaction.reply({
-      components: [painel({ emoji: 'dinheiro', titulo: 'Roubar - Kurova', texto, rodape })],
+    const aviso = (texto, rodape, comLembrete = false) => interaction.reply({
+      components: [painel({
+        emoji: 'dinheiro', titulo: 'Roubar - Kurova', texto, rodape,
+        lembrete: comLembrete ? { comando: 'roubar', userId: interaction.user.id } : null,
+      })],
       flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
     });
 
@@ -38,12 +41,14 @@ module.exports = {
         return aviso(
           `Você está preso! Saia da prisão em **${tempoRestanteLongo(r.faltaMs)}** para tentar roubar de novo.`,
           'Enquanto isso, o /daily e o /trabalhar continuam rendendo.',
+          true,
         );
       }
       if (r.motivo === 'cooldown') {
         return aviso(
           `Você já tentou um roubo há pouco. Tente de novo em **${tempoRestanteLongo(r.faltaMs)}**.`,
           'O cooldown do /roubar é de 2h.',
+          true,
         );
       }
       return aviso(
@@ -58,6 +63,7 @@ module.exports = {
         titulo: 'Roubar - Kurova',
         texto: `${interaction.user} roubou **${formatar(r.valor)}** ${nome} da carteira de ${vitima}!`,
         linhas: [linhaSaldo(r.antes, r.depois, interaction.guildId)],
+        lembrete: { comando: 'roubar', userId: interaction.user.id },
         rodape: 'Próximo roubo em 2h • Guarde no banco para ninguém roubar de você: use /depositar',
       })
       : painel({
@@ -65,6 +71,7 @@ module.exports = {
         titulo: 'Roubar - Kurova',
         texto: `${interaction.user} foi pego tentando roubar ${vitima} e pagou **${formatar(r.valor)}** ${nome} de multa${r.clamp ? ' (tudo que havia na carteira)' : ''}.`,
         linhas: [linhaSaldo(r.antes, r.depois, interaction.guildId)],
+        lembrete: { comando: 'roubar', userId: interaction.user.id },
         rodape: 'Preso por 15 minutos: sem /crime e sem /roubar até sair.',
       });
     return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });

@@ -22,6 +22,7 @@ module.exports = {
         emoji: 'pata',
         titulo: 'Caça - Kurova',
         texto: `A mata está quieta por enquanto. Cace de novo em **${tempoRestanteLongo(r.faltaMs)}**.`,
+        lembrete: { comando: 'cacar', userId: interaction.user.id },
         rodape: 'Enquanto isso, /pescar e /minerar têm cooldown próprio.',
       });
       return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
@@ -35,6 +36,7 @@ module.exports = {
         `${emojiText('mais')} **+${formatar(r.valor)}** ${emojiText('moeda')} ${nome}`,
         linhaSaldo(r.antes, r.depois, interaction.guildId),
       ],
+      lembrete: { comando: 'cacar', userId: interaction.user.id },
       rodape: 'Próxima caçada em 30 minutos',
     });
     return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });

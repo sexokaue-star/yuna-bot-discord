@@ -25,6 +25,7 @@ module.exports = {
         emoji: 'cadeado',
         titulo: 'Crime - Kurova',
         texto,
+        lembrete: { comando: 'crime', userId: interaction.user.id },
         rodape: 'O banco guarda suas moedas a salvo de multas e roubos: use /depositar.',
       });
       return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
@@ -38,6 +39,7 @@ module.exports = {
           `${emojiText('mais')} **+${formatar(r.valor)}** ${emojiText('moeda')} ${nome}`,
           linhaSaldo(r.antes, r.depois, interaction.guildId),
         ],
+        lembrete: { comando: 'crime', userId: interaction.user.id },
         rodape: 'Próximo golpe em 1h • Guarde no banco para proteger do /roubar: use /depositar',
       })
       : painel({
@@ -48,6 +50,7 @@ module.exports = {
           `${emojiText('dinheiro')} **Multa:** -${formatar(r.valor)} ${nome}${r.clamp ? ' (tudo que havia na carteira)' : ''}`,
           linhaSaldo(r.antes, r.depois, interaction.guildId),
         ],
+        lembrete: { comando: 'crime', userId: interaction.user.id },
         rodape: 'Preso por 15 minutos: sem /crime e sem /roubar até sair.',
       });
     return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });

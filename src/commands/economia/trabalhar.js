@@ -1,6 +1,7 @@
 // /trabalhar reformulado (sistema de profissões RPG):
 // trabalha na profissão escolhida em /trabalhos (padrão: Organizador
-// de Estoque), mostra um GIF animado da profissão enquanto o turno
+// de Estoque), mostra um GIF escuro da profissão (catálogo em
+// systems/jobs/gifs, URL do Giphy na media gallery) enquanto o turno
 // rola e depois apresenta o resultado com o que ganhou, o saldo antes
 // e depois e o horário. O trabalho também dá +10 XP no servidor.
 // - Nível mínimo e cooldown consultados no banco (por servidor).
@@ -9,7 +10,6 @@
 //   interação for processada duas vezes, só paga uma.
 // YUNA_TRABALHO_MS existe só para os testes encurtarem o turno.
 const {
-  AttachmentBuilder,
   ContainerBuilder,
   MediaGalleryBuilder,
   MediaGalleryItemBuilder,
@@ -34,13 +34,14 @@ const {
 const store = require('../../systems/jobs/store');
 const { iconeProfissao } = require('../../systems/jobs/professions');
 const { emojiText } = require('../../utils/emojis');
+const { botaoLembrete } = require('../../utils/lembretes');
 
 const DURACAO_TURNO_MS = Number(process.env.YUNA_TRABALHO_MS) || 8000;
 const XP_POR_TURNO = 10;
 
 const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function containerTrabalhando(interaction, cfg, gifNome) {
+function containerTrabalhando(interaction, cfg, gifUrl) {
   const container = new ContainerBuilder();
   container.addSectionComponents(
     new SectionBuilder()
@@ -52,11 +53,11 @@ function containerTrabalhando(interaction, cfg, gifNome) {
         new ThumbnailBuilder().setURL(interaction.user.displayAvatarURL({ size: 128 })),
       ),
   );
-  if (gifNome) {
+  if (gifUrl) {
     container.addSeparatorComponents(new SeparatorBuilder());
     container.addMediaGalleryComponents(
       new MediaGalleryBuilder().addItems(
-        new MediaGalleryItemBuilder().setURL(`attachment://${gifNome}`),
+        new MediaGalleryItemBuilder().setURL(gifUrl),
       ),
     );
   }
@@ -67,7 +68,7 @@ function containerTrabalhando(interaction, cfg, gifNome) {
   return container;
 }
 
-function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiuNivel, nivel, nome = 'moedas', xpGanho = XP_POR_TURNO) {
+function containerResultado(interaction, cfg, cenario, gifUrl, resultado, subiuNivel, nivel, nome = 'moedas', xpGanho = XP_POR_TURNO) {
   const agora = Math.floor(Date.now() / 1000);
   const container = new ContainerBuilder();
   container.addSectionComponents(
@@ -80,11 +81,11 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
         new ThumbnailBuilder().setURL(interaction.user.displayAvatarURL({ size: 128 })),
       ),
   );
-  if (gifNome) {
+  if (gifUrl) {
     container.addSeparatorComponents(new SeparatorBuilder());
     container.addMediaGalleryComponents(
       new MediaGalleryBuilder().addItems(
-        new MediaGalleryItemBuilder().setURL(`attachment://${gifNome}`),
+        new MediaGalleryItemBuilder().setURL(gifUrl),
       ),
     );
   }
@@ -104,6 +105,9 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
       `-# ${emojiText('relogio')} Próximo turno em ${tempoRestante(resultado.cooldownSegundos * 1000)} • Troque de profissão com /trabalhos`,
     ),
   );
+  if (interaction.user?.id) {
+    container.addActionRowComponents(botaoLembrete('trabalhar', interaction.user.id));
+  }
   return container;
 }
 
@@ -135,6 +139,7 @@ module.exports = {
       try { await interaction.deleteReply(); } catch { /* já apagada */ }
       await interaction.followUp({
         content: `${emojiText('maleta')} Você já trabalhou! Descanse **${tempoRestante(estado.faltaMs)}** ${emojiText('relogio')} e volte depois.`,
+        components: [botaoLembrete('trabalhar', userId)],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -149,18 +154,15 @@ module.exports = {
       store.saveRegistro(guildId, userId, registro);
     }
 
-    const anexo = gif ? new AttachmentBuilder(gif.caminho, { name: gif.nome }) : null;
     try {
       await interaction.editReply({
-        components: [containerTrabalhando(interaction, cfg, gif?.nome)],
-        files: anexo ? [anexo] : [],
+        components: [containerTrabalhando(interaction, cfg, gif?.url)],
         flags: MessageFlags.IsComponentsV2,
       });
     } catch {
-      // Sem GIF (arquivo sumiu no meio do caminho): segue sem imagem.
+      // Discord recusou a URL do GIF: segue sem imagem.
       await interaction.editReply({
         components: [containerTrabalhando(interaction, cfg, null)],
-        files: [],
         flags: MessageFlags.IsComponentsV2,
       });
     }
@@ -177,19 +179,24 @@ module.exports = {
     });
     const xp = addXpQuantidade(guildId, userId, XP_POR_TURNO);
 
-    const anexoResultado = gif ? new AttachmentBuilder(gif.caminho, { name: gif.nome }) : null;
     const nome = nomeMoeda(guildId);
     try {
       await interaction.editReply({
-        components: [containerResultado(interaction, cfg, cenario, gif?.nome, resultado, xp.subiu, xp.perfil.nivel, nome, xp.ganho)],
-        files: anexoResultado ? [anexoResultado] : [],
+        components: [containerResultado(interaction, cfg, cenario, gif?.url, resultado, xp.subiu, xp.perfil.nivel, nome, xp.ganho)],
         flags: MessageFlags.IsComponentsV2,
       });
     } catch {
-      // A mensagem não editou, mas o pagamento já foi feito: avisa por
+      // URL do GIF recusada: tenta o mesmo resultado sem o GIF. Se
+      // nem assim editar, o pagamento já foi feito: avisa por
       // follow-up em texto para o resultado não se perder.
+      const editouSemGif = await interaction.editReply({
+        components: [containerResultado(interaction, cfg, cenario, null, resultado, xp.subiu, xp.perfil.nivel, nome, xp.ganho)],
+        flags: MessageFlags.IsComponentsV2,
+      }).then(() => true).catch(() => false);
+      if (editouSemGif) return;
       await interaction.followUp({
         content: `${iconeProfissao(cfg)} Você ${cenario} e ganhou **${formatar(resultado.recompensa)} ${nome}** ${emojiText('moeda')}! Saldo atual: **${formatar(resultado.saldoDepois)} ${nome}**.`,
+        components: [botaoLembrete('trabalhar', userId)],
       }).catch(() => {});
     }
   },
