@@ -16,7 +16,6 @@ Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e mo
 | `/limpar <quantidade>` | Apaga mensagens (moderação) |
 | `/kick <usuário> [motivo]` | Expulsa um membro (moderação) |
 | `/ban <usuário> [motivo]` | Bane um membro (moderação) |
-| `/enquete <pergunta> <opção1> <opção2>` | Enquete com reações |
 | `/sugerir` | Abre formulário de sugestão (modal) |
 | `/rank [usuário]` | Nível, XP e progresso |
 | `/leaderboard` | Top 10 por nível/XP |
@@ -65,7 +64,7 @@ npm start        # liga o bot
     ├── index.js              # cliente, carrega comandos e eventos
     ├── deploy-commands.js    # registra os slash commands
     ├── commands/             # um arquivo por comando, por pasta
-    │   ├── geral/            # ping, ajuda, avatar, userinfo, servidor, enquete, sugerir
+    │   ├── geral/            # ping, ajuda, avatar, userinfo, servidor, sugerir
     │   ├── moderacao/        # limpar, kick, ban, configurar
     │   ├── economia/         # saldo, daily, trabalhar, apostar, transferir, top
     │   └── niveis/           # rank, leaderboard
