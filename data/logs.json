@@ -17,30 +17,30 @@
           "cor": 2829617
         },
         "mensagens": {
-          "ativo": false,
-          "canalId": null,
+          "ativo": true,
+          "canalId": "1580908394288517190",
           "eventos": {
-            "editada": false,
-            "excluida": false,
-            "excluida_massa": false,
-            "anexo_removido": false
+            "editada": true,
+            "excluida": true,
+            "excluida_massa": true,
+            "anexo_removido": true
           },
           "formato": "detalhado",
-          "cor": 3447003
+          "cor": 2829617
         },
         "moderacao": {
-          "ativo": false,
+          "ativo": true,
           "canalId": null,
           "eventos": {
-            "banimento": false,
-            "desbanimento": false,
-            "expulsao": false,
-            "timeout_aplicado": false,
-            "timeout_removido": false,
-            "cargo_equipe": false
+            "banimento": true,
+            "desbanimento": true,
+            "expulsao": true,
+            "timeout_aplicado": true,
+            "timeout_removido": true,
+            "cargo_equipe": true
           },
           "formato": "detalhado",
-          "cor": 15158332
+          "cor": 2829617
         },
         "servidor": {
           "ativo": false,
@@ -90,6 +90,20 @@
       "historicoMax": 200
     },
     "historico": [
+      {
+        "id": "teste-mensagens-mxiwgp74",
+        "categoria": "mensagens",
+        "evento": "editada",
+        "titulo": "Teste de logs",
+        "descricao": "Este é um log de teste da categoria **Mensagens**. Se você está vendo isso, os logs dessa categoria estão funcionando.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna (teste)",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796988345232
+      },
       {
         "id": "teste-membros-mxiwfr9v",
         "categoria": "membros",
