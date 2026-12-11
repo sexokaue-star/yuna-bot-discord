@@ -20,21 +20,11 @@ const {
   TextDisplayBuilder,
 } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
-const { getCorPainel, nomeMoeda } = require('../../database/config');
+const { nomeMoeda } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
 const { getLojaUser, CORES_FUNDO, getCorFundo } = require('./store');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
-
-// Acento dos painéis da loja: a cor configurada do servidor
-// (getCorPainel, preto por padrão) — nunca cor fixa.
-function acentoLoja(guildId) {
-  try {
-    return getCorPainel(guildId);
-  } catch {
-    return 0x111111;
-  }
-}
 
 // Seções do hub da /loja: o select menu troca entre elas.
 const SECOES_LOJA = {
@@ -322,7 +312,7 @@ function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = nul
   const dados = getLojaUser(userId);
   const carteira = getCarteira(userId);
   const nome = nomeMoeda(guildId);
-  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
+  const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Kurova`),
     new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira, dados, nome)),
@@ -357,7 +347,7 @@ function containerInventario(userId, guildId = null) {
 function containerConfirmarCompra(userId, tema, ts, guildId = null) {
   const carteira = getCarteira(userId);
   const nome = nomeMoeda(guildId);
-  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
+  const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Confirmar compra`),
     new TextDisplayBuilder().setContent(
@@ -392,7 +382,7 @@ function containerConfirmarBanner(userId, info, ts, guildId = null) {
   const tamanho = info.bytes >= 1024 * 1024
     ? `${(info.bytes / (1024 * 1024)).toFixed(2)} MB`
     : `${Math.max(1, Math.round(info.bytes / 1024))} KB`;
-  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
+  const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('quadro')} Confirmar banner`),
     new TextDisplayBuilder().setContent(
@@ -424,7 +414,6 @@ function containerConfirmarBanner(userId, info, ts, guildId = null) {
 // campo `content`, que o Discord proíbe — erro 50035).
 function containerTexto(texto, guildId = null) {
   return new ContainerBuilder()
-    .setAccentColor(acentoLoja(guildId))
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(texto),
     );
@@ -459,7 +448,7 @@ function containerTextoComVoltar(texto, temaId = null, guildId = null) {
 // imagem", tempo esgotado): o texto + o select menu, para o usuário
 // poder navegar para outra seção sem ficar preso.
 function containerHubAviso(userId, secao, texto, guildId = null) {
-  const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
+  const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(texto),
   );
