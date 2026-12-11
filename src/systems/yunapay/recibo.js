@@ -28,6 +28,12 @@ const W = 1000;
 const H = 680;
 const HEADER_H = 130;
 
+// Sem tema ou tema Padrão = preto todo (pills/moeda em branco/cinza);
+// tema comprado mantém verde/âmbar/dourado de estado.
+function ehPadrao(tema) {
+  return !tema || tema.id === 'padrao';
+}
+
 function formatarDataHora(ts) {
   return new Intl.DateTimeFormat('pt-BR', {
     timeZone: 'America/Recife',
@@ -146,21 +152,22 @@ function desenharDePara(ctx, imgRem, nomeRem, imgDest, nomeDest) {
 
 // Moedinha dourada da Kurova (desenhada — o glifo 🪙 não existe na
 // fonte do canvas e renderizava como quadrado vazio).
-function desenharMoeda(ctx, cx, cy, r) {
+// `mono: true` = moeda cinza (tema Padrão preto todo, sem dourado).
+function desenharMoeda(ctx, cx, cy, r, mono = false) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = OURO;
+  ctx.fillStyle = mono ? '#d4d4d4' : OURO;
   ctx.fill();
   ctx.lineWidth = Math.max(2, r * 0.12);
-  ctx.strokeStyle = '#b45309';
+  ctx.strokeStyle = mono ? '#737373' : '#b45309';
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(180, 83, 9, 0.7)';
+  ctx.strokeStyle = mono ? 'rgba(115, 115, 115, 0.7)' : 'rgba(180, 83, 9, 0.7)';
   ctx.lineWidth = Math.max(1.5, r * 0.08);
   ctx.stroke();
-  ctx.fillStyle = '#92400e';
+  ctx.fillStyle = mono ? '#404040' : '#92400e';
   ctx.font = `700 ${Math.round(r * 0.95)}px Kurova`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -171,7 +178,7 @@ function desenharMoeda(ctx, cx, cy, r) {
 // Valor em destaque à direita (rótulo + número grande + moeda).
 // `rotulo` é "VALOR ENVIADO" no recibo e "VALOR" no cartão.
 // `nome` é o nome da moeda do servidor (padrão "moedas").
-function desenharValorDireita(ctx, { rotulo, valor, taxa = 0, nome = 'moedas' }) {
+function desenharValorDireita(ctx, { rotulo, valor, taxa = 0, nome = 'moedas', mono = false }) {
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 20px Kurova';
   ctx.textAlign = 'right';
@@ -180,7 +187,7 @@ function desenharValorDireita(ctx, { rotulo, valor, taxa = 0, nome = 'moedas' })
   ctx.fillStyle = BRANCO;
   ctx.font = '700 44px Kurova';
   ctx.fillText(valorTexto, 944 - 44, HEADER_H + 96);
-  desenharMoeda(ctx, 944 - 16, HEADER_H + 96 - 16, 16);
+  desenharMoeda(ctx, 944 - 16, HEADER_H + 96 - 16, 16, mono);
   const nomeCaber = caberTexto(ctx, nome, 420, 24, 14);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.textAlign = 'right';
@@ -236,8 +243,8 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
     yunaImg,
     subtitulo: 'Comprovante de transferência',
     pillTexto: '✓ CONCLUÍDA',
-    pillCor: VERDE,
-    pillTextoCor: '#06281a',
+    pillCor: ehPadrao(tema) ? '#f5f5f5' : VERDE,
+    pillTextoCor: ehPadrao(tema) ? '#000000' : '#06281a',
   });
 
   // Avatares em paralelo (falha vira inicial).
@@ -246,7 +253,7 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
     carregarImagemComTimeout(destinatario.avatarURL),
   ]);
   desenharDePara(ctx, imgRem, remetente.nome, imgDest, destinatario.nome);
-  desenharValorDireita(ctx, { rotulo: 'VALOR ENVIADO', valor, taxa, nome });
+  desenharValorDireita(ctx, { rotulo: 'VALOR ENVIADO', valor, taxa, nome, mono: ehPadrao(tema) });
 
   // Caixa de detalhes.
   const detalhes = [
@@ -286,8 +293,8 @@ async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, 
     yunaImg,
     subtitulo: 'Confirme a transferência',
     pillTexto: 'AGUARDANDO CONFIRMAÇÃO',
-    pillCor: AMBAR,
-    pillTextoCor: AMBAR_ESCURO,
+    pillCor: ehPadrao(tema) ? '#d4d4d4' : AMBAR,
+    pillTextoCor: ehPadrao(tema) ? '#000000' : AMBAR_ESCURO,
   });
 
   // Avatares em paralelo (falha vira inicial).
@@ -296,7 +303,7 @@ async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, 
     carregarImagemComTimeout(destinatario.avatarURL),
   ]);
   desenharDePara(ctx, imgRem, remetente.nome, imgDest, destinatario.nome);
-  desenharValorDireita(ctx, { rotulo: 'VALOR', valor, taxa: 0, nome });
+  desenharValorDireita(ctx, { rotulo: 'VALOR', valor, taxa: 0, nome, mono: ehPadrao(tema) });
 
   // Caixa de saldos (taxa só aparece se for maior que zero).
   const detalhes = [
@@ -377,6 +384,7 @@ module.exports = {
   // mesmo renderer, sem duplicar o fundo/cabeçalho/caixa.
   pintarFundo,
   desenharCabecalho,
+  ehPadrao,
   desenharCaixaDetalhes,
   formatarDataHora,
 };
