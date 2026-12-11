@@ -5,9 +5,8 @@
 // - taxa: fração do valor (0 = desativada; 0.05 = 5%). A taxa é cobrada
 //   do remetente POR CIMA do valor, não é creditada a ninguém e NUNCA
 //   é oculta: o painel de confirmação sempre mostra a taxa e o total.
-// Não há comando de configuração neste módulo — os limites são lidos e
-// escritos aqui; o subcomando /configurar yunapay (a criar) usa
-// getLimites/setLimites.
+// Os limites são lidos e escritos aqui; a seção Yuna Pay do
+// /config usa getLimites/setLimites.
 const { read, write } = require('../../database/db');
 
 const ARQUIVO_CONFIG = 'yunapay-config.json';
