@@ -118,15 +118,28 @@ function botaoTema(tema, dados) {
     .setStyle(ButtonStyle.Primary);
 }
 
+// Botão Atualizar do hub: recarrega a seção atual com dados frescos
+// (saldo, temas, cores, banner) sem fechar e reabrir a /loja. O
+// customId carrega a seção e o executor — só ele clica (handler em
+// lojaInteractions.js). Entra na última linha de botões da seção
+// para não estourar o limite de 10 componentes do container.
+function botaoAtualizarLoja(userId, secao) {
+  return new ButtonBuilder()
+    .setCustomId(`btn_loja_atualizar:${secao}:${userId}`)
+    .setLabel('Atualizar')
+    .setEmoji(emojiOption('atualizar'))
+    .setStyle(ButtonStyle.Secondary);
+}
+
 // Conteúdo da seção "Comprar temas" (lista + botões de compra/equipar).
-function conteudoComprar(container, dados, nome = 'moedas') {
+function conteudoComprar(container, userId, dados, nome = 'moedas') {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       listarTemas().map((t) => linhaTema(t, dados, nome)).join('\n\n'),
     ),
   );
   // No máximo 5 botões por linha (são 6 temas com a Obsidiana).
-  const botoes = listarTemas().map((t) => botaoTema(t, dados));
+  const botoes = [...listarTemas().map((t) => botaoTema(t, dados)), botaoAtualizarLoja(userId, 'comprar')];
   for (let i = 0; i < botoes.length; i += 5) {
     container.addActionRowComponents(
       new ActionRowBuilder().addComponents(botoes.slice(i, i + 5)),
@@ -154,15 +167,13 @@ function conteudoInventario(container, userId, dados) {
       + `**Banner personalizado:** **${statusBanner}**\n`
       + `**Cor de fundo do /perfil:** **${nomeCorFundo(dados.corFundo)}**\n`
       + `**Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
-      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**`,
+      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n\n`
+      // Lista de temas no mesmo bloco: com os 6 temas possuídos, um
+      // bloco separado estourava o limite de 10 componentes.
+      + possuidos.map((t) => `${t.id === dados.equippedTheme ? `${emojiText('status_on')} ` : ''}**${t.nome}**${t.id === dados.equippedTheme ? ' — equipado' : ''}`).join('\n'),
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      possuidos.map((t) => `${t.id === dados.equippedTheme ? `${emojiText('status_on')} ` : ''}**${t.nome}**${t.id === dados.equippedTheme ? ' — equipado' : ''}`).join('\n'),
-    ),
-  );
   // Linha(s) de equipar: um botão por tema possuído (menos o equipado)
   // + Desequipar. No máximo 5 botões por linha.
   const botoesEquipar = possuidos
@@ -227,6 +238,7 @@ function conteudoInventario(container, userId, dados) {
         .setEmoji(emojiOption('quadro'))
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(!banner || banner.ativo),
+      botaoAtualizarLoja(userId, 'inventario'),
     ),
   );
 }
@@ -276,6 +288,7 @@ function conteudoBanner(container, userId, dados, carteira, nome = 'moedas') {
         .setEmoji(emojiOption('atualizar'))
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(!banner || banner.ativo),
+      botaoAtualizarLoja(userId, 'banner'),
     ),
   );
 }
@@ -317,6 +330,9 @@ function conteudoCorFundo(container, userId, dados, aviso = null) {
     ),
   );
   container.addActionRowComponents(menuCorFundo(userId, dados.corFundo));
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, 'corfundo')),
+  );
 }
 
 // Select menu de uma cor do perfil (barra ou círculo): 8 cores +
@@ -358,6 +374,9 @@ function conteudoCores(container, userId, dados, aviso = null) {
   );
   container.addActionRowComponents(menuCorPerfil(userId, 'barra', dados.corBarra));
   container.addActionRowComponents(menuCorPerfil(userId, 'circulo', dados.corCirculo));
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, 'cores')),
+  );
 }
 
 // Hub da /loja: título + select menu (sempre visível) + a seção.
@@ -386,7 +405,7 @@ function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = nul
   } else if (secaoValida === 'cores') {
     conteudoCores(container, userId, dados, aviso);
   } else {
-    conteudoComprar(container, dados, nome);
+    conteudoComprar(container, userId, dados, nome);
   }
   return container;
 }
@@ -513,6 +532,9 @@ function containerHubAviso(userId, secao, texto, guildId = null) {
     new TextDisplayBuilder().setContent(texto),
   );
   container.addActionRowComponents(menuLoja(userId, secao));
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, SECOES_LOJA[secao] ? secao : 'comprar')),
+  );
   return container;
 }
 
@@ -531,4 +553,5 @@ module.exports = {
   containerTextoComVoltar,
   containerHubAviso,
   containerInventario,
+  botaoAtualizarLoja,
 };
