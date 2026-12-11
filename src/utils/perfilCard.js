@@ -1,16 +1,20 @@
-// Cartão de perfil em imagem PNG (1000px), no layout do print de
-// referência do Vitor: banner do tema no topo, avatar em círculo
-// sobrepondo o banner à direita, bio abaixo, painel com 4 pílulas
-// de stats e nome em pílula. SÓ DADOS REAIS — a Kurova NÃO tem Badges
-// nem Reps, então o cartão nunca mostra isso: Moedas (carteira+
-// banco), Nível + XP (per-server, como o /rank), Sequência do daily
-// e Mensagens (per-server). Sem bio, a frase padrão é
+// Cartão de perfil em imagem PNG (1000×1080) — black premium
+// (opção 3 aprovada pelo Vitor em 2026-12-11): moldura dupla fina,
+// banner no topo, avatar à direita sobrepondo o banner, nome + bio,
+// barra de XP branca e grade 2×2 de stats com ícones monocromáticos,
+// valores brancos (nada de roxo/amarelo padrão) e marca d'água do
+// corvo. SÓ DADOS REAIS — a Kurova NÃO tem Badges nem Reps, então o
+// cartão nunca mostra isso: Moedas (carteira+banco), Nível + XP
+// (per-server, como o /rank), Sequência do daily e Mensagens
+// (per-server). Sem bio, a frase padrão é
 // "Use /bio definir para alterar esta frase."
-// O banner e os acentos seguem o tema equipado na Loja; o toggle
-// "mostrar Kurova" liga/desliga a arte da Kurova no banner.
-// REGRA: a fonte do canvas NÃO tem glifos de emoji — os ícones das
-// pílulas são os PNGs monocromáticos da Kurova (como
-// o /saldo já faz), com ícones desenhados como fallback.
+// Personalização da loja preservada: banner personalizado no topo,
+// tema equipado colore fundo/brilhos/moldura/barra de XP, corFundo
+// troca o fundo e o toggle "mostrar Kurova" esconde marca d'água e
+// corvo do rodapé. Sem tema equipado = black puro.
+// REGRA: a fonte do canvas NÃO tem glifos de emoji — os ícones da
+// grade são os PNGs monocromáticos da Kurova, com ícones desenhados
+// como fallback.
 const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const { formatar } = require('../database/economy');
@@ -25,13 +29,10 @@ const {
   desenharMoeda,
   desenharEstrela,
 } = require('./canvasBase');
-const {
-  pintarFundo,
-  formatarDataHora,
-} = require('../systems/yunapay/recibo');
+const { formatarDataHora } = require('../systems/yunapay/recibo');
 const { getTema, hexParaRgba, desenharBannerTema } = require('../systems/loja/temas');
 
-const { CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO } = CORES;
+const { CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 
 const W = 1000;
 const H = 1080;
@@ -40,13 +41,61 @@ const BIO_PADRAO = 'Use /bio definir para alterar esta frase.';
 const EMOJI_DIR = path.join(__dirname, '..', '..', 'assets', 'emojis');
 
 // Carrega o PNG do emoji personalizado. Se falhar,
-// devolve null e a pílula usa o ícone desenhado como fallback.
+// devolve null e a célula usa o ícone desenhado como fallback.
 async function carregarEmoji(arquivo) {
   try {
     return await loadImage(path.join(EMOJI_DIR, arquivo));
   } catch {
     return null;
   }
+}
+
+// Texto com espaçamento entre letras (rótulos da grade/barra),
+// desenhado letra a letra — devolve a largura total.
+function textoEspacado(ctx, texto, x, y, espacamento) {
+  let cx = x;
+  for (const letra of texto) {
+    ctx.fillText(letra, cx, y);
+    cx += ctx.measureText(letra).width + espacamento;
+  }
+  return cx - x - espacamento;
+}
+
+function larguraEspacado(ctx, texto, espacamento) {
+  let total = 0;
+  for (const letra of texto) total += ctx.measureText(letra).width + espacamento;
+  return total - espacamento;
+}
+
+// Rótulo espaçado que encolhe (fonte e espaçamento) até caber em
+// maxW; se nem no mínimo couber, trunca com "…".
+function desenharRotuloEspacado(ctx, texto, x, y, maxW) {
+  let tamanho = 21;
+  let espacamento = 4;
+  let rotulo = String(texto).toUpperCase();
+  ctx.font = `700 ${tamanho}px Kurova`;
+  while (larguraEspacado(ctx, rotulo, espacamento) > maxW && tamanho > 13) {
+    tamanho -= 2;
+    espacamento = Math.max(1, espacamento - 1);
+    ctx.font = `700 ${tamanho}px Kurova`;
+  }
+  while (rotulo.length > 1 && larguraEspacado(ctx, `${rotulo}…`, espacamento) > maxW) {
+    rotulo = rotulo.slice(0, -1);
+  }
+  if (larguraEspacado(ctx, rotulo, espacamento) > maxW) rotulo = `${rotulo}…`;
+  textoEspacado(ctx, rotulo, x, y, espacamento);
+}
+
+// Corvo (logo) com 'screen': o fundo preto do PNG some sobre o
+// cartão escuro e fica só o corvo claro. Recorte central porque a
+// borda do PNG não é preto puro e marcaria um retângulo.
+function desenharCorvo(ctx, img, x, y, s, alpha = 1) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = alpha;
+  const rec = img.width * 0.12;
+  ctx.drawImage(img, rec, rec, img.width - 2 * rec, img.height - 2 * rec, x, y, s, s);
+  ctx.restore();
 }
 
 // Balão de conversa desenhado (fallback do ícone de mensagens).
@@ -204,34 +253,88 @@ function ajustarLinhaInline(ctx, rotulo, valor, maxW) {
 async function gerarCardPerfil(user, dados) {
   const tema = dados.tema ?? getTema('padrao');
   const mostrarYuna = dados.mostrarYuna !== false;
-  // Cor de fundo escolhida na loja (só o fundo do cartão, abaixo
-  // do banner): quando definida, só o `fundo` do tema muda — os
-  // brilhos, a borda, os acentos, o banner e as pílulas continuam
-  // os do tema equipado. null = fundo do tema (comportamento atual).
+  const padrao = tema.id === 'padrao';
+  // Cor de fundo escolhida na loja: troca só o fundo do cartão —
+  // brilhos, moldura, banner e barra de XP continuam os do tema.
   const corFundo = typeof dados.corFundo === 'string' && /^#[0-9a-f]{6}$/i.test(dados.corFundo)
     ? dados.corFundo
     : null;
-  const temaEfetivo = corFundo ? { ...tema, fundo: corFundo } : tema;
   const bio = typeof dados.bio === 'string' && dados.bio.trim() ? dados.bio.trim() : null;
 
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  pintarFundo(ctx, W, H, temaEfetivo);
+  // Fundo externo preto puro; com corFundo da loja, a cor escolhida
+  // é o fundo inteiro do cartão (margem inclusa), como antes.
+  ctx.fillStyle = corFundo ?? '#000000';
+  ctx.fillRect(0, 0, W, H);
+
+  // Corpo do cartão com moldura dupla fina. Sem tema: gradiente
+  // black; com tema: fundo do tema (ou corFundo) + brilhos dele.
+  const cx0 = 28;
+  const cy0 = 28;
+  const cw = W - 56;
+  const ch = H - 56;
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  if (corFundo) {
+    grad.addColorStop(0, corFundo);
+    grad.addColorStop(1, '#08090b');
+  } else if (padrao) {
+    grad.addColorStop(0, '#151619');
+    grad.addColorStop(1, '#08090b');
+  } else {
+    grad.addColorStop(0, tema.fundo);
+    grad.addColorStop(1, '#08090b');
+  }
+  rr(ctx, cx0, cy0, cw, ch, 36);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  const corvo = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
+  ctx.save();
+  rr(ctx, cx0, cy0, cw, ch, 36);
+  ctx.clip();
+  if (tema.brilho1 && !tema.brilho1.endsWith(', 0)')) {
+    let brilho = ctx.createRadialGradient(W - 60, 20, 0, W - 60, 20, 560);
+    brilho.addColorStop(0, tema.brilho1);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(cx0, cy0, cw, ch);
+    brilho = ctx.createRadialGradient(40, H - 20, 0, 40, H - 20, 520);
+    brilho.addColorStop(0, tema.brilho2);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(cx0, cy0, cw, ch);
+  }
+  // Nuvens do tema ficam só no banner (desenharBannerTema): sobre o
+  // corpo inteiro elas viram manchas escuras por cima da grade.
+  // Marca d'água: corvo grande e quase invisível no canto inferior.
+  if (corvo) desenharCorvo(ctx, corvo, W - 480, H - 520, 520, 0.08);
+  ctx.restore();
+
+  // Moldura dupla: externa mais visível, interna discreta. Com tema
+  // equipado, a externa ganha a cor de acento dele.
+  ctx.strokeStyle = padrao ? 'rgba(255, 255, 255, 0.22)' : hexParaRgba(tema.acento, 0.45);
+  ctx.lineWidth = 2;
+  rr(ctx, cx0, cy0, cw, ch, 36);
+  ctx.stroke();
+  ctx.strokeStyle = padrao ? 'rgba(255, 255, 255, 0.08)' : hexParaRgba(tema.acento, 0.18);
+  rr(ctx, 44, 44, W - 88, H - 88, 28);
+  ctx.stroke();
 
   // Banner no topo: o personalizado do usuário (quando ativo) cobre
   // a área inteira (cover, com recorte nos cantos); se ele não
   // carregar, cai para o banner desenhado do tema equipado.
-  const banX = 40;
-  const banY = 40;
-  const banW = W - 80;
-  const banH = 360;
+  const banX = 64;
+  const banY = 64;
+  const banW = W - 128;
+  const banH = 300;
   let bannerPersonalizado = false;
   if (typeof dados.bannerUrl === 'string' && dados.bannerUrl) {
     const imgBanner = await carregarImagemComTimeout(dados.bannerUrl, 5000);
     if (imgBanner?.width && imgBanner?.height) {
       bannerPersonalizado = true;
       ctx.save();
-      rr(ctx, banX, banY, banW, banH, 32);
+      rr(ctx, banX, banY, banW, banH, 28);
       ctx.clip();
       const escala = Math.max(banW / imgBanner.width, banH / imgBanner.height);
       const dw = imgBanner.width * escala;
@@ -242,31 +345,34 @@ async function gerarCardPerfil(user, dados) {
   }
   if (!bannerPersonalizado) {
     desenharBannerTema(ctx, tema, banX, banY, banW, banH);
-  }
-  ctx.strokeStyle = tema.borda;
-  ctx.lineWidth = 2;
-  rr(ctx, banX, banY, banW, banH, 32);
-  ctx.stroke();
-
-  // Arte da Kurova no banner (canto superior esquerdo), salvo quando o
-  // toggle da loja está desligado. Fica no topo para não cobrir a bio.
-  if (mostrarYuna) {
-    const yunaImg = await carregarImagem(YUNA_ARTE);
-    if (yunaImg) {
-      ctx.strokeStyle = BRANCO;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(105, 105, 44, 0, Math.PI * 2);
-      ctx.stroke();
-      desenharAvatar(ctx, yunaImg, 105, 105, 40, 'K');
+    if (padrao) {
+      // Banner padrão black não pode ser um retângulo vazio: textura
+      // diagonal discreta + corvo em marca d'água (como na prévia).
+      ctx.save();
+      rr(ctx, banX, banY, banW, banH, 28);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 2;
+      for (let i = -banH; i < banW; i += 64) {
+        ctx.beginPath();
+        ctx.moveTo(banX + i, banY + banH);
+        ctx.lineTo(banX + i + banH, banY);
+        ctx.stroke();
+      }
+      if (corvo) desenharCorvo(ctx, corvo, banX + banW - banH * 0.95, banY - banH * 0.08, banH * 1.15, 0.16);
+      ctx.restore();
     }
   }
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.lineWidth = 2;
+  rr(ctx, banX, banY, banW, banH, 28);
+  ctx.stroke();
 
   // Avatar do usuário em círculo sobrepondo o banner, à direita,
-  // com anel branco (como no print de referência).
-  const acx = 780;
+  // com anel branco.
+  const acx = 800;
   const acy = banY + banH;
-  const ar = 125;
+  const ar = 105;
   let avatarURL = null;
   try {
     avatarURL = user.displayAvatarURL({ extension: 'png', size: 256 });
@@ -275,132 +381,124 @@ async function gerarCardPerfil(user, dados) {
   }
   const avatarImg = await carregarImagemComTimeout(avatarURL);
   ctx.strokeStyle = BRANCO;
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 7;
   ctx.beginPath();
-  ctx.arc(acx, acy, ar + 4, 0, Math.PI * 2);
+  ctx.arc(acx, acy, ar + 3, 0, Math.PI * 2);
   ctx.stroke();
   desenharAvatar(ctx, avatarImg, acx, acy, ar, user.username);
 
-  // Pílula com o nome, abaixo do avatar. O nome é ajustado (fonte
-  // menor e, se precisar, truncado com "…") para caber em 300px:
-  // a pílula tem no máximo 364px e nunca sai da borda do cartão.
-  const nome = caberTexto(ctx, user.username, 300, 52, 20);
-  const larguraNome = ctx.measureText(nome.texto).width + 64;
-  const pillY = acy + ar + 24;
-  const pillH = 76;
-  ctx.fillStyle = CAIXA;
-  rr(ctx, acx - larguraNome / 2, pillY, larguraNome, pillH, 38);
-  ctx.fill();
-  ctx.strokeStyle = tema.borda;
-  ctx.lineWidth = 2;
-  rr(ctx, acx - larguraNome / 2, pillY, larguraNome, pillH, 38);
-  ctx.stroke();
+  // Nome grande à esquerda, abaixo do banner (encolhe/trunca para
+  // não encostar no avatar).
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  const nome = caberTexto(ctx, user.username, 600, 64, 24);
   ctx.fillStyle = BRANCO;
   ctx.font = `700 ${nome.tamanho}px Kurova`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(nome.texto, acx, pillY + pillH / 2 + 2);
+  ctx.fillText(nome.texto, 64, 452);
 
-  // Tema equipado, discreto, abaixo do nome. Baseline 30px abaixo
-  // da pílula (e o painel desce para y=670) para o texto não
-  // encostar na borda do painel de stats.
-  const rotuloTema = caberTexto(
-    ctx,
-    bannerPersonalizado ? 'Banner personalizado' : `Tema: ${tema.nome}`,
-    340, 24, 16,
-  );
-  ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = `700 ${rotuloTema.tamanho}px Kurova`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(rotuloTema.texto, acx, pillY + pillH + 30);
-
-  // Bio, à esquerda, abaixo do banner.
-  ctx.textAlign = 'left';
-  ctx.font = bio ? '700 32px Kurova' : '700 28px Kurova';
-  ctx.fillStyle = bio ? BRANCO : CINZA_TEXTO;
-  const linhasBio = quebrarTexto(ctx, bio ?? BIO_PADRAO, 560, 2);
-  let bioY = banY + banH + 52;
+  // Bio abaixo do nome, até 2 linhas dentro de 600px.
+  ctx.font = bio ? '700 29px Kurova' : '700 26px Kurova';
+  ctx.fillStyle = bio ? CINZA_TEXTO : CINZA_ESCURO;
+  const linhasBio = quebrarTexto(ctx, bio ?? BIO_PADRAO, 600, 2);
+  let bioY = 498;
   for (const linha of linhasBio) {
-    ctx.fillText(linha, 60, bioY);
-    bioY += 42;
+    ctx.fillText(linha, 66, bioY);
+    bioY += 38;
   }
 
-  // Painel com as 4 pílulas de stats (2×2), só dados reais. O painel
-  // ocupa a largura do cartão (60–940) para rótulo + valor caberem
-  // na mesma linha (inline) com o valor em destaque.
-  const panX = 60;
-  const panY = 670;
-  const panW = 880;
-  const panH = 340;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-  rr(ctx, panX, panY, panW, panH, 36);
-  ctx.fill();
-  ctx.strokeStyle = tema.borda;
-  ctx.lineWidth = 2;
-  rr(ctx, panX, panY, panW, panH, 36);
-  ctx.stroke();
+  // Banner personalizado ou tema equipado, discreto. Com bio de 1
+  // linha fica à esquerda (como na prévia aprovada); com 2 linhas
+  // vai para a direita, abaixo do avatar, sem encostar na bio.
+  const rotuloTema = bannerPersonalizado ? 'Banner personalizado' : `Tema: ${tema.nome}`;
+  ctx.fillStyle = CINZA_ESCURO;
+  ctx.font = '700 19px Kurova';
+  if (linhasBio.length <= 1) {
+    desenharRotuloEspacado(ctx, rotuloTema, 66, 540, 600);
+  } else {
+    const texto = rotuloTema.toUpperCase();
+    const w = larguraEspacado(ctx, texto, 4);
+    textoEspacado(ctx, texto, W - 64 - w, 540, 4);
+  }
 
+  // Barra de XP: nível à esquerda, XP à direita, preenchimento
+  // branco no padrão e no gradiente do tema quando equipado.
+  const bx = 64;
+  const bw = W - 128;
+  const by = 578;
+  const nivel = dados.nivel ?? 1;
+  const xp = dados.xp ?? 0;
+  const necessario = Math.max(1, dados.necessario ?? 100);
+  ctx.fillStyle = CINZA_TEXTO;
+  ctx.font = '700 22px Kurova';
+  textoEspacado(ctx, `NÍVEL ${nivel}`, bx, by, 5);
+  ctx.textAlign = 'right';
+  ctx.fillText(`${xp} / ${necessario} XP`, bx + bw, by);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.10)';
+  rr(ctx, bx, by + 18, bw, 16, 8);
+  ctx.fill();
+  const pct = Math.min(1, Math.max(0, xp / necessario));
+  if (pct > 0) {
+    if (padrao) {
+      ctx.fillStyle = BRANCO;
+    } else {
+      const gradXp = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      gradXp.addColorStop(0, tema.acento);
+      gradXp.addColorStop(1, tema.acento2);
+      ctx.fillStyle = gradXp;
+    }
+    rr(ctx, bx, by + 18, Math.max(16, bw * pct), 16, 8);
+    ctx.fill();
+  }
+
+  // Grade 2×2 de stats, só dados reais: ícone monocromático,
+  // rótulo espaçado, valor branco em destaque e subtítulo discreto.
   const pilulas = montarPilulas(dados);
   const emojis = await Promise.all(pilulas.map((p) => carregarEmoji(p.emojiArquivo)));
   pilulas.forEach((p, i) => { p.emoji = emojis[i]; });
-  const pilH = 140;
-  const gapX = 20;
-  const gapY = 20;
-  const pad = 20;
-  const pilW = (panW - pad * 2 - gapX) / 2;
+  const gx = 64;
+  const gy = 660;
+  const gw = (bw - 20) / 2;
+  const gh = 150;
   pilulas.forEach((p, i) => {
-    const col = i % 2;
-    const lin = Math.floor(i / 2);
-    const x = panX + pad + col * (pilW + gapX);
-    const y = panY + pad + lin * (pilH + gapY);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    rr(ctx, x, y, pilW, pilH, 28);
+    const x = gx + (i % 2) * (gw + 20);
+    const y = gy + Math.floor(i / 2) * (gh + 20);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+    rr(ctx, x, y, gw, gh, 26);
     ctx.fill();
-    // Chip com o ícone, só o lado esquerdo arredondado. O chip é
-    // mais estreito (84px) para o texto ter 152px de largura com
-    // 12px de margem interna até a borda da pílula.
-    ctx.fillStyle = hexParaRgba(tema.acento, 0.22);
-    rr(ctx, x, y, 84, pilH, [28, 0, 0, 28]);
-    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
+    ctx.lineWidth = 2;
+    rr(ctx, x, y, gw, gh, 26);
+    ctx.stroke();
     if (p.emoji) {
-      ctx.drawImage(p.emoji, x + 12, y + 40, 60, 60);
+      ctx.drawImage(p.emoji, x + 28, y + 28, 52, 52);
     } else if (p.fallback === 'moeda') {
-      desenharMoeda(ctx, x + 42, y + pilH / 2, 26);
-    } else if (p.fallback === 'estrela') {
-      desenharEstrela(ctx, x + 42, y + pilH / 2, 26);
-    } else if (p.fallback === 'fogo') {
-      desenharEstrela(ctx, x + 42, y + pilH / 2, 26, '#f97316');
+      desenharMoeda(ctx, x + 54, y + 54, 24);
+    } else if (p.fallback === 'estrela' || p.fallback === 'fogo') {
+      desenharEstrela(ctx, x + 54, y + 54, 24, '#d4d4d8');
     } else {
-      desenharBalao(ctx, x + 42, y + pilH / 2, 56);
+      desenharBalao(ctx, x + 54, y + 54, 52);
     }
-    // Linha inline: rótulo + valor na mesma linha, com o valor em
-    // destaque na mesma baseline. O subtítulo fica abaixo. Tudo
-    // passa por ajuste de medida para caber dentro da pílula com
-    // 12px de margem interna até a borda.
-    const tx = x + 96;
-    const textoMaxW = pilW - 96 - 12;
-    const linha = ajustarLinhaInline(ctx, p.rotulo, p.valor, textoMaxW);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
+    const tx = x + 100;
+    const textoMaxW = gw - 100 - 20;
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = `700 ${linha.tamanhoRotulo}px Kurova`;
-    ctx.fillText(linha.rotulo, tx, y + 64);
-    const wRotulo = ctx.measureText(linha.rotulo).width;
-    ctx.fillStyle = OURO;
-    ctx.font = `700 ${linha.tamanhoValor}px Kurova`;
-    ctx.fillText(linha.valor, tx + wRotulo + 10, y + 64);
-    const sub = caberTexto(ctx, p.sub, textoMaxW, 20, 12);
+    desenharRotuloEspacado(ctx, p.rotulo, tx, y + 62, textoMaxW);
+    const valor = caberTexto(ctx, p.valor, textoMaxW, 48, 20);
+    ctx.fillStyle = BRANCO;
+    ctx.font = `700 ${valor.tamanho}px Kurova`;
+    ctx.fillText(valor.texto, tx, y + 104);
+    const sub = caberTexto(ctx, p.sub, textoMaxW, 19, 12);
     ctx.fillStyle = CINZA_ESCURO;
     ctx.font = `700 ${sub.tamanho}px Kurova`;
-    ctx.fillText(sub.texto, tx, y + 118);
+    ctx.fillText(sub.texto, tx, y + gh - 16);
   });
 
-  // Rodapé discreto.
+  // Rodapé: corvo discreto à esquerda, data/hora à direita.
+  if (corvo) desenharCorvo(ctx, corvo, 64, H - 112, 52, 0.9);
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 20px Kurova';
-  ctx.textAlign = 'center';
-  ctx.fillText(formatarDataHora(Date.now()), W / 2, H - 26);
+  ctx.textAlign = 'right';
+  ctx.fillText(formatarDataHora(Date.now()), W - 64, H - 66);
 
   return canvas.encode('png');
 }
