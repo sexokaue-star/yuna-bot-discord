@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "— oi",
-        "canalId": "1524237067570384898",
-        "canalNome": "egg-spawns",
-        "em": "2026-12-11T16:05:32.105Z"
-      },
-      {
         "conteudo": "—-oi",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
@@ -32,6 +26,12 @@
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
         "em": "2026-12-11T16:05:41.641Z"
+      },
+      {
+        "conteudo": "bglh fei",
+        "canalId": "1524237067570384898",
+        "canalNome": "egg-spawns",
+        "em": "2026-12-11T18:09:22.134Z"
       }
     ],
     "historico": [
