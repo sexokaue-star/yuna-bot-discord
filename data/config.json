@@ -1,5 +1,43 @@
 {
   "1524237066655760435": {
-    "welcomeChannelId": "1524237067570384898"
+    "welcomeChannelId": "1524237067570384898",
+    "despedidas": {
+      "enabled": true,
+      "channelId": "1580908038330523669",
+      "message": "👋 {nome} saiu do servidor. Agora somos **{membros}** membros. Até mais!",
+      "formato": "embed"
+    },
+    "automod": {
+      "enabled": false,
+      "bloquearConvites": false,
+      "bloquearLinks": false,
+      "bloquearPalavras": false,
+      "palavras": [],
+      "canalAvisosId": null,
+      "cargosMod": []
+    },
+    "cargosAuto": {
+      "enabled": false,
+      "roleIds": []
+    },
+    "eventos": {
+      "canalId": null,
+      "anunciarCriacao": true,
+      "anunciarInicio": true,
+      "anunciarFim": true
+    },
+    "automacoes": {
+      "levelUpEnabled": true,
+      "levelUpChannelId": null,
+      "mencaoEnabled": true
+    },
+    "notificacoes": {
+      "canalId": null,
+      "anunciosBot": true
+    },
+    "gerais": {
+      "xpEnabled": true
+    },
+    "corPainel": null
   }
 }
