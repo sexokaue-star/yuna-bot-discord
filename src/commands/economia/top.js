@@ -15,7 +15,7 @@ module.exports = {
   data: new SlashCommandBuilder().setName('top').setDescription('💰 Top 10 membros mais ricos'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O top só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} O /top só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
@@ -32,7 +32,7 @@ module.exports = {
         const entradas = await rankingRiquezaDoServidor(interaction.guild);
         const nome = nomeMoeda(interaction.guild.id);
         const texto = entradas.length === 0
-          ? `Ninguém tem ${nome} ainda. Use \`/daily\` pra começar! ${emojiText('moeda')}`
+          ? `Ninguém tem ${nome} ainda. Use \`/daily\` para começar. ${emojiText('moeda')}`
           : entradas.slice(0, 10)
             .map((p, i) => {
               const medalha = [emojiText('medalha_ouro'), emojiText('medalha_prata'), emojiText('medalha_bronze')][i] ?? `${i + 1}.`;

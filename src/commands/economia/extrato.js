@@ -1,8 +1,8 @@
 // /extrato: extrato do Yuna Pay neste servidor (efêmero — informação
 // financeira não aparece em canal público). Painel financeiro premium
-// em Components V2, no padrão YUNA BANK/YUNA PAY — SEM acento roxo
+// em Components V2, no padrão Banco/Transferência — SEM acento roxo
 // (regra vigente do Yuna Pay: os containers NÃO usam setAccentColor).
-//  - Cartão 1: cabeçalho YUNA PAY + resumo (enviado, recebido,
+//  - Cartão 1: cabeçalho EXTRATO + resumo (enviado, recebido,
 //    transações, saldo atual) + filtros interativos de tipo e período.
 //  - Cartão 2: histórico com UM cartão (Section) por transação — valor
 //    em destaque, entrada/saída, outro usuário, data e hora, status —
@@ -92,13 +92,13 @@ function celulaEsq(icone, valor, rotulo) {
   return raw + ' '.repeat(Math.max(2, 24 - vis));
 }
 
-// Cabeçalho YUNA PAY: título + subtítulo, com a miniatura da Yuna
+// Cabeçalho EXTRATO: título + subtítulo, com a miniatura da Yuna
 // quando há avatar; sem avatar, TextDisplay direto (Section sem
 // accessory quebra o toJSON).
 function adicionarCabecalho(container, client, subtitulo) {
   const avatar = client?.user?.displayAvatarURL?.({ size: 128 }) ?? null;
   const textos = [
-    new TextDisplayBuilder().setContent(`# ${emojiText('dinheiro')} YUNA PAY`),
+    new TextDisplayBuilder().setContent(`# ${emojiText('dinheiro')} EXTRATO`),
     new TextDisplayBuilder().setContent(subtitulo),
   ];
   if (avatar) {
@@ -195,7 +195,7 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
     new TextDisplayBuilder().setContent(
       `## ${emojiText('grafico')} Resumo\n`
       + `${celulaEsq(emojiText('dinheiro'), `${formatar(enviado)} ${nome}`, 'Enviado')}${cartao(emojiText('moeda'), `${formatar(recebido)} ${nome}`, 'Recebido')}\n`
-      + `${celulaEsq(emojiText('lista'), String(total), 'Transações')}${cartao(emojiText('maleta'), `${formatar(saldoAtual)} ${nome}`, 'Saldo atual')}`,
+      + `${celulaEsq(emojiText('lista'), String(total), 'Transações')}${cartao(emojiText('maleta'), `${formatar(saldoAtual)} ${nome}`, 'Saldo total')}`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -206,7 +206,7 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
   const containerLista = new ContainerBuilder();
   if (itens.length === 0) {
     containerLista.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`## ${emojiText('lista')} Histórico\nNenhuma transferência nesse período. Use /transferir pra começar!`),
+      new TextDisplayBuilder().setContent(`## ${emojiText('lista')} Histórico\nNenhuma transferência nesse período. Use o /transferir para começar.`),
     );
   } else {
     for (const t of itens) {
@@ -259,7 +259,7 @@ function containerDetalhes(client, guildId, user, tx, { tipo = 'todas', periodo 
   ];
   if (tx.taxa > 0) linhas.push(`**Taxa:** ${formatar(tx.taxa)} ${nome}`);
   if (tx.descricao) linhas.push(`**Descrição:** ${tx.descricao}`);
-  linhas.push(`**ID:**\n\`${tx.id}\``);
+  linhas.push(`**ID:** \`${tx.id}\``);
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addActionRowComponents(
@@ -326,7 +326,7 @@ module.exports = {
     ),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O extrato só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} O /extrato só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const tipo = interaction.options.getString('tipo') ?? 'todas';

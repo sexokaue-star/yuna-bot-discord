@@ -25,7 +25,7 @@ const {
 } = require('../../database/economy');
 const { addXpQuantidade } = require('../../database/levels');
 const { nomeMoeda } = require('../../database/config');
-const { emojiText } = require('../../utils/emojis');
+const { emojiText, emojiOption } = require('../../utils/emojis');
 
 const XP_MIN = 15;
 const XP_MAX = 25;
@@ -50,7 +50,17 @@ module.exports = {
       const container = new ContainerBuilder()
         .addTextDisplayComponents(
           cabecalhoDaily(),
-          new TextDisplayBuilder().setContent(`Você já coletou sua recompensa diária! Volta em **${tempoRestante(falta)}**.`),
+          new TextDisplayBuilder().setContent(`Você já coletou sua recompensa diária! Volte em **${tempoRestante(falta)}**.`),
+          new TextDisplayBuilder().setContent('-# Defina um lembrete para ser avisado quando puder resgatar novamente.'),
+        )
+        .addActionRowComponents(
+          new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+              .setCustomId(`btn_daily_lembrete:${user.id}`)
+              .setLabel('Definir lembrete')
+              .setStyle(ButtonStyle.Secondary)
+              .setEmoji(emojiOption('alarme')),
+          ),
         );
       return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
     }
@@ -80,7 +90,7 @@ module.exports = {
             new TextDisplayBuilder().setContent(
               `${emojiText('trofeu')} **Recompensas:**\n`
               + `• ${emojiText('mais')} **+${formatar(valor)}** ${emojiText('moeda')} ${nome}${bonus ? ' *(inclui +5% de bônus de sequência!)*' : ''}\n`
-              + `• ${emojiText('estrela')} **+${xpGanho}XP**`,
+              + `• ${emojiText('estrela')} **+${xpGanho} XP**`,
             ),
             new TextDisplayBuilder().setContent(
               `Você pode ver seu **saldo** utilizando o comando /saldo.\n`
@@ -104,7 +114,7 @@ module.exports = {
             .setCustomId(`btn_daily_lembrete:${user.id}`)
             .setLabel('Definir lembrete')
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji(emojiText('alarme')),
+            .setEmoji(emojiOption('alarme')),
         ),
       );
 

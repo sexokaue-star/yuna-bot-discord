@@ -1,5 +1,5 @@
-// /sacar (YUNA BANK): tira moedas do banco para a carteira.
-// Interface premium em Components V2: cabeçalho YUNA BANK, cartão de
+// /sacar (BANCO): tira moedas do banco para a carteira.
+// Interface premium em Components V2: cabeçalho BANCO, cartão de
 // destaque com o valor sacado e os dois saldos atualizados lado a lado.
 // A lógica econômica NÃO mudou: getCarteira → banco < valor? erro
 // efêmero sem alterar nada → addBanco(-valor) → addMoedas(+valor) →
@@ -46,9 +46,9 @@ function containerSacar({ usuario, valor, carteira, banco, nomeMoeda: nome = 'mo
   const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
   const avatar = usuario.displayAvatarURL?.({ size: 128 }) ?? null;
 
-  // Cabeçalho YUNA BANK: ícone de banco + operação concluída.
+  // Cabeçalho BANCO: ícone de banco + operação concluída.
   const cabecalho = [
-    new TextDisplayBuilder().setContent(`# ${emojiText('banco')} YUNA BANK`),
+    new TextDisplayBuilder().setContent(`# ${emojiText('banco')} BANCO`),
     new TextDisplayBuilder().setContent(`${emojiText('status_on')} Saque concluído`),
   ];
   if (avatar) {

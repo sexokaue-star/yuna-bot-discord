@@ -1,4 +1,4 @@
-// /apostar — Yuna Arena: duelos e campeonatos de conhecimento.
+// /apostar — Arena: duelos e campeonatos de conhecimento.
 // Só habilidade, sem moedas e sem azar: as recompensas são XP e
 // medalhas. O comando antigo (aposta de moedas) foi substituído.
 // Uso:
@@ -44,7 +44,7 @@ function containerHub(client, guildId = null) {
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Yuna Arena`),
+        new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Arena`),
         new TextDisplayBuilder().setContent('Duelos de conhecimento, campeonatos e ranking — só habilidade, sem apostas.'),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar)),
@@ -81,7 +81,7 @@ function containerDesafioSetup(rascunho) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('espada')} Novo desafio`),
     new TextDisplayBuilder().setContent(
-      `Escolhe o adversário, a categoria e a dificuldade, e envia o desafio.\n-# Categoria: **${cat.nome}** • Dificuldade: **${dif.nome}** • 5 perguntas • 20s por pergunta`,
+      `Escolha o adversário, a categoria e a dificuldade, e envie o desafio.\n-# **Categoria:** ${cat.nome} • **Dificuldade:** ${dif.nome} • 5 perguntas • 20s por pergunta`,
     ),
   );
   return container;
@@ -221,7 +221,7 @@ function containerConquistas(guildId, userId, nomeAlvo) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('apostar')
-    .setDescription('⚔️ Yuna Arena — duelos e campeonatos de conhecimento')
+    .setDescription('⚔️ Arena — duelos e campeonatos de conhecimento')
     .addSubcommand((s) =>
       s.setName('duelo').setDescription('Desafie um membro para um duelo de 5 perguntas')
         .addUserOption((o) => o.setName('adversario').setDescription('Quem você quer desafiar').setRequired(true))
@@ -242,7 +242,7 @@ module.exports = {
     ),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'A Arena só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} A Arena só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const sub = interaction.options.getSubcommand(false);
@@ -262,7 +262,7 @@ module.exports = {
       const categoria = interaction.options.getString('categoria') ?? 'geral';
       const dificuldade = interaction.options.getString('dificuldade') ?? 'medio';
       if (adversario.bot) {
-        await interaction.reply({ content: 'Não dá para desafiar um bot.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: `${emojiText('status_off')} Não é possível desafiar um bot.`, flags: MessageFlags.Ephemeral });
         return;
       }
       const res = duelos.criarDesafio({
@@ -274,15 +274,15 @@ module.exports = {
         dificuldade,
       });
       if (!res.ok && res.erro === 'proprio-desafio') {
-        await interaction.reply({ content: 'Você não pode desafiar a si mesmo.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: `${emojiText('status_off')} Você não pode desafiar a si mesmo.`, flags: MessageFlags.Ephemeral });
         return;
       }
       if (!res.ok && res.erro === 'duelo-existente') {
-        await interaction.reply({ content: 'Vocês já têm um duelo ativo. Termine ele antes de desafiar de novo.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: `${emojiText('status_off')} Vocês já têm um duelo ativo. Conclua o duelo atual antes de desafiar novamente.`, flags: MessageFlags.Ephemeral });
         return;
       }
       if (!res.ok) {
-        await interaction.reply({ content: 'Não consegui criar o desafio, tenta de novo.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: `${emojiText('status_off')} Não foi possível criar o desafio. Tente novamente.`, flags: MessageFlags.Ephemeral });
         return;
       }
       const cat = perguntas.getCategoria(categoria);

@@ -44,7 +44,7 @@ module.exports = {
     .addStringOption((o) => o.setName('descricao').setDescription('Descrição da transferência (opcional)').setRequired(false).setMaxLength(200)),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O Yuna Pay só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} O /transferir só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const destino = interaction.options.getUser('usuario');
@@ -52,11 +52,11 @@ module.exports = {
     const descricao = interaction.options.getString('descricao') ?? '';
 
     if (destino.id === interaction.user.id) {
-      await interaction.reply({ content: `${emojiText('status_off')} Você não pode transferir pra você mesmo.`, flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} Você não pode transferir para você mesmo.`, flags: MessageFlags.Ephemeral });
       return;
     }
     if (destino.bot) {
-      await interaction.reply({ content: `${emojiText('status_off')} Não dá pra transferir pra bot.`, flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} Não é possível transferir para um bot.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const membroDestino = await interaction.guild.members.fetch(destino.id).catch(() => null);

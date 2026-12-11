@@ -11,7 +11,7 @@ const { containerLojaHub } = require('../../systems/loja/painel');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('loja')
-    .setDescription('🛍️ Loja da Yuna: temas, inventário e banner personalizado'),
+    .setDescription('🛍️ Loja: temas, inventário, banner e cor de fundo do perfil'),
   async execute(interaction) {
     await interaction.reply({
       components: [containerLojaHub(interaction.user.id, 'comprar', null, interaction.guildId)],

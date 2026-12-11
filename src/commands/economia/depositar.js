@@ -1,5 +1,5 @@
-// /depositar (YUNA BANK): guarda moedas da carteira no banco.
-// Interface premium em Components V2: cabeçalho YUNA BANK, cartão de
+// /depositar (BANCO): guarda moedas da carteira no banco.
+// Interface premium em Components V2: cabeçalho BANCO, cartão de
 // destaque com o valor depositado e os dois saldos atualizados lado a lado.
 // A lógica econômica NÃO mudou: getCarteira → carteira < valor? erro
 // efêmero sem alterar nada → addMoedas(-valor) → addBanco(+valor) →
@@ -47,9 +47,9 @@ function containerDepositar({ usuario, valor, carteira, banco, nomeMoeda: nome =
   const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
   const avatar = usuario.displayAvatarURL?.({ size: 128 }) ?? null;
 
-  // Cabeçalho YUNA BANK: ícone de banco + operação concluída.
+  // Cabeçalho BANCO: ícone de banco + operação concluída.
   const cabecalho = [
-    new TextDisplayBuilder().setContent(`# ${emojiText('banco')} YUNA BANK`),
+    new TextDisplayBuilder().setContent(`# ${emojiText('banco')} BANCO`),
     new TextDisplayBuilder().setContent(`${emojiText('status_on')} Depósito concluído`),
   ];
   if (avatar) {

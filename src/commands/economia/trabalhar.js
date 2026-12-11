@@ -62,7 +62,7 @@ function containerTrabalhando(interaction, cfg, gifNome) {
   }
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`-# O turno dura alguns segundos, aguenta aí ${emojiText('relogio')}`),
+    new TextDisplayBuilder().setContent(`-# O turno dura alguns segundos. Aguarde ${emojiText('relogio')}`),
   );
   return container;
 }
@@ -92,6 +92,7 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
   const linhas = [
     `**Recompensa:** ${formatar(resultado.recompensa)} ${nome} ${emojiText('moeda')}`,
     `**Saldo:** ${formatar(resultado.saldoAntes)} → **${formatar(resultado.saldoDepois)}** ${nome}`,
+    `**XP:** +${XP_POR_TURNO} ${emojiText('estrela')}`,
     `**Concluído às:** <t:${agora}:T>`,
   ];
   if (subiuNivel) linhas.push(`**Você subiu para o nível ${nivel}!** ${emojiText('estrela')}`);
@@ -109,7 +110,7 @@ module.exports = {
   data: new SlashCommandBuilder().setName('trabalhar').setDescription('💼 Trabalhe e ganhe'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O trabalho só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} O /trabalhar só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
@@ -119,9 +120,12 @@ module.exports = {
 
     const estado = podeTrabalhar(guildId, userId);
     if (!estado.pode && estado.motivo === 'nivel') {
-      await interaction.editReply(
-        `${emojiText('cadeado')} Sua profissão **${estado.profissao.nome}** agora exige nível **${estado.nivelMin}** e você está no nível **${estado.nivel}**. Escolha outra profissão em /trabalhos.`,
-      );
+      // Mesmo padrão do cooldown: aviso só para quem usou o comando.
+      try { await interaction.deleteReply(); } catch { /* já apagada */ }
+      await interaction.followUp({
+        content: `${emojiText('cadeado')} Sua profissão **${estado.profissao.nome}** exige nível **${estado.nivelMin}** e você está no nível **${estado.nivel}**. Escolha outra profissão em /trabalhos.`,
+        flags: MessageFlags.Ephemeral,
+      });
       return;
     }
     if (!estado.pode && estado.motivo === 'cooldown') {

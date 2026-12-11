@@ -27,8 +27,8 @@ function containerSolicitacao({ solicitante, valor, motivo, nomeMoeda: nome = 'm
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`# ${emojiText('dinheiro')} Solicitação de ${nome} — Yuna Pay`),
-        new TextDisplayBuilder().setContent(`${solicitante} pediu **${formatar(valor)} ${nome}** pra você.`),
+        new TextDisplayBuilder().setContent(`# ${emojiText('dinheiro')} Solicitação de ${nome}`),
+        new TextDisplayBuilder().setContent(`${solicitante} pediu **${formatar(valor)} ${nome}** para você.`),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(solicitante.displayAvatarURL({ size: 128 }))),
   );
@@ -38,7 +38,7 @@ function containerSolicitacao({ solicitante, valor, motivo, nomeMoeda: nome = 'm
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`-# Só você pode aceitar ou recusar • Expira em ${Math.round(SOLICITACAO_TTL_MS / 3600000)} horas • Aceitar envia ${nome} na hora`),
+    new TextDisplayBuilder().setContent(`-# Só você pode aceitar ou recusar • Expira em ${Math.round(SOLICITACAO_TTL_MS / 3600000)} horas • Ao aceitar, o valor é enviado imediatamente`),
   );
   return container;
 }
@@ -67,7 +67,7 @@ module.exports = {
     .addStringOption((o) => o.setName('motivo').setDescription('Motivo do pedido (opcional)').setRequired(false).setMaxLength(200)),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O Yuna Pay só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} Este comando só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const destino = interaction.options.getUser('usuario');
@@ -76,11 +76,11 @@ module.exports = {
     const nome = nomeMoeda(interaction.guild.id);
 
     if (destino.id === interaction.user.id) {
-      await interaction.reply({ content: `${emojiText('status_off')} Você não pode pedir ${nome} pra você mesmo.`, flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} Você não pode pedir ${nome} para você mesmo.`, flags: MessageFlags.Ephemeral });
       return;
     }
     if (destino.bot) {
-      await interaction.reply({ content: `${emojiText('status_off')} Não dá pra pedir ${nome} pra bot.`, flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} Não é possível pedir ${nome} para um bot.`, flags: MessageFlags.Ephemeral });
       return;
     }
     const membroDestino = await interaction.guild.members.fetch(destino.id).catch(() => null);
@@ -124,17 +124,22 @@ module.exports = {
     }
     if (!entregue) {
       try {
-        await interaction.channel.send({ content: `${destino}`, ...payload });
+        // Components V2 não aceita o campo legado `content` (erro
+        // 50035): a menção vai dentro de um container, antes do pedido.
+        const mencao = new ContainerBuilder().addTextDisplayComponents(
+          new TextDisplayBuilder().setContent(`${destino}`),
+        );
+        await interaction.channel.send({ components: [mencao, ...payload.components], flags: payload.flags });
         entregue = true;
       } catch {
         entregue = false;
       }
     }
     if (!entregue) {
-      await interaction.reply({ content: `${emojiText('status_off')} Não consegui entregar a solicitação pra ${destino} (DM fechada e sem permissão no canal).`, flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} Não foi possível entregar a solicitação para ${destino} (DM fechada e sem permissão no canal).`, flags: MessageFlags.Ephemeral });
       return;
     }
-    await interaction.reply({ content: `${emojiText('moeda')} Solicitação de **${formatar(valor)} ${nome}** enviada pra ${destino}. Te aviso quando responderem.`, flags: MessageFlags.Ephemeral });
+    await interaction.reply({ content: `${emojiText('moeda')} Solicitação de **${formatar(valor)} ${nome}** enviada para ${destino}. Você será avisado quando houver resposta.`, flags: MessageFlags.Ephemeral });
   },
   containerSolicitacao,
   botoesSolicitacao,
