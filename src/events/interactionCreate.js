@@ -1,12 +1,8 @@
 // Evento: slash commands, botões, modais e menus.
 const {
-  ActionRowBuilder,
   AttachmentBuilder,
   Events,
   MessageFlags,
-  ModalBuilder,
-  TextInputBuilder,
-  TextInputStyle,
 } = require('discord.js');
 const { rejeitarSeOutro, rejeitarSemGuild, paginaDe, containerTextoV2, responderErroInteracao } = require('../utils/interacao');
 const { CATEGORIAS, COMANDOS_ESPERADOS, VISTA_PRIMEIROS_PASSOS, payloadAjuda } = require('../utils/ajudaComponents');
@@ -24,7 +20,9 @@ const { getVisualUsuario } = require('../systems/loja/store');
 // nunca travar em "não dá pra abrir".
 async function atualizarAjuda(interaction, vista) {
   try {
-    await atualizarAjuda(interaction, vista);
+    await interaction.update(
+      payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId),
+    );
   } catch (err) {
     console.error('[ajuda] Falha ao navegar, tentando sem banner:', err.message);
     await interaction.deferUpdate().catch(() => {});
@@ -127,25 +125,6 @@ module.exports = {
           return;
         }
 
-        // ---- /sugerir: botão "Enviar sugestão" abre o modal ----
-        if (acao === 'abrir_sugestao') {
-          const modal = new ModalBuilder()
-            .setCustomId('modal_sugestao')
-            .setTitle('Enviar sugestão');
-          modal.addComponents(
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder()
-                .setCustomId('sugestao')
-                .setLabel('Sua sugestão')
-                .setStyle(TextInputStyle.Paragraph)
-                .setRequired(true)
-                .setMaxLength(1000)
-                .setPlaceholder('O que a Kurova poderia fazer melhor?'),
-            ),
-          );
-          await interaction.showModal(modal);
-          return;
-        }
 
         // ---- /ajuda: botões Voltar / Começar agora / Atualizar / Fechar ----
         // Só o executor navega (executor no customId, padrão da /loja);
@@ -266,23 +245,6 @@ module.exports = {
         return;
       }
 
-      // ---- Modais ----
-      if (interaction.isModalSubmit()) {
-        // ---- /sugerir: envio da sugestão ----
-        // Não há canal de sugestões configurado: o texto fica no log
-        // do bot (visível para o dono no Render) e o usuário recebe a
-        // confirmação. Um destino (canal) pode ser configurado depois.
-        if (interaction.customId === 'modal_sugestao') {
-          const texto = interaction.fields.getTextInputValue('sugestao');
-          console.log(`[sugestao] ${interaction.user.tag} (${interaction.user.id}) em ${interaction.guildId ?? 'DM'}: ${texto}`);
-          await interaction.reply({
-            content: `${emojiText('status_on')} Sugestão recebida! Obrigado.`,
-            flags: MessageFlags.Ephemeral,
-          });
-          return;
-        }
-        return;
-      }
 
       // ---- /ajuda: trocar de categoria ----
       // O menu antigo não tinha handler e não fazia nada; o customId
