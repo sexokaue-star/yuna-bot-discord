@@ -48,7 +48,6 @@ const SECOES = {
   despedidas: { nome: 'Despedidas', emoji: 'msg', descricao: 'Mensagem quando alguém sai do servidor' },
   logs: { nome: 'Logs', emoji: 'lista', descricao: 'Registros do servidor (sistema de logs)' },
   moderacao: { nome: 'Moderação', emoji: 'martelo', descricao: 'Automod, cargos de moderação e avisos' },
-  cargos: { nome: 'Cargos automáticos', emoji: 'escudo', descricao: 'Cargos dados a quem entra no servidor' },
   avisos: { nome: 'Avisos e automações', emoji: 'megafone', descricao: 'Canal de avisos, eventos, level-up e menções' },
   personalizacao: { nome: 'Personalização', emoji: 'formato', descricao: 'Nome da moeda e identidade do servidor' },
   yunapay: { nome: 'Transferências', emoji: 'moeda', descricao: 'Limites de transferências neste servidor' },
@@ -208,8 +207,6 @@ function containerHub(guild, userId) {
     `-# ${logsAtivas > 0 ? 'Configurado' : 'Desligado'} • Categorias ativas: ${logsAtivas}/6`,
     `${emojiText('martelo')} **Moderação** ${iconeStatus(c.automod.enabled)}`,
     `-# Automod ${c.automod.enabled ? 'ligado' : 'desligado'} • Canal de avisos: ${canalTexto(c.automod.canalAvisosId)}`,
-    `${emojiText('escudo')} **Cargos automáticos** ${iconeStatus(c.cargosAuto.enabled)}`,
-    `-# ${palavraStatus(c.cargosAuto.enabled)} • Cargos: ${c.cargosAuto.roleIds.length}`,
     `${emojiText('megafone')} **Avisos e automações** ${iconeStatus(avisosAtivo(c))}`,
     `-# ${palavraStatus(avisosAtivo(c))} • Canal de avisos: ${canalTexto(c.notificacoes.canalId)}`,
     `${emojiText('formato')} **Personalização**`,
@@ -395,29 +392,6 @@ function containerModeracao(guild, userId) {
   return rodape(cont, 'moderacao', '-# Administradores e quem tem Gerenciar Servidor nunca são bloqueados pelo automod.', userId);
 }
 
-// ---------- Cargos automáticos ----------
-function containerCargos(guild, userId) {
-  const c = getCentral(guild.id);
-  const ca = c.cargosAuto;
-  const cont = novoContainer(guild, tituloCategoria('escudo', 'Cargos automáticos'), 'Cargos que a Kurova dá sozinha para quem entra no servidor.');
-  cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `**Status:** ${onOff(ca.enabled)}\n**Cargos:** ${ca.roleIds.length > 0 ? ca.roleIds.map((id) => `<@&${id}>`).join(' ') : 'nenhum cargo configurado'}\n-# A Kurova precisa da permissão Gerenciar Cargos e o cargo dela precisa estar acima dos cargos que ela vai dar. Cargos gerenciados por integrações (@everyone e de bots) não entram.`,
-  ));
-  cont.addSeparatorComponents(new SeparatorBuilder());
-  cont.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId(cid('menu_cfg_cargos', userId))
-        .setPlaceholder('O que você quer configurar?')
-        .addOptions(
-          opcaoMenu('Ligar / Desligar', 'toggle', 'Ativar ou desativar os cargos automáticos', 'toggle'),
-          opcaoMenu('Escolher cargos', 'cargos', 'Cargos dados a quem entra', 'escudo'),
-        ),
-    ),
-  );
-  return rodape(cont, 'cargos', null, userId);
-}
-
 function containerEscolherCargosCfg(guild, vista, emoji, categoria, detalhe, subtitulo, customId, userId, atual = undefined) {
   const c = novoContainer(guild, tituloCategoria(emoji, categoria), subtitulo, detalhe);
   if (atual !== undefined) {
@@ -588,7 +562,7 @@ function containerGerais(guild, userId) {
 }
 
 function containerResetConfirmar(guild, userId) {
-  const cont = novoContainer(guild, tituloCategoria('aviso', 'Gerais'), 'Volta ao padrão: despedidas, automod, cargos automáticos, avisos e automações, XP e cor dos painéis.', 'Resetar a central?');
+  const cont = novoContainer(guild, tituloCategoria('aviso', 'Gerais'), 'Volta ao padrão: despedidas, automod, avisos e automações, XP e cor dos painéis.', 'Resetar a central?');
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
     '**Não apaga:** boas-vindas, nome da moeda, logs nem dados de usuário (XP, moedas e inventário).',
   ));
@@ -626,8 +600,6 @@ function containerCentral(guild, vista = 'hub', ctx = {}) {
     case 'moderacao': return containerModeracao(guild, userId);
     case 'moderacao:canal': return containerEscolherCanalCfg(guild, v, 'canal', 'Moderação', 'Canal de avisos', 'Selecione abaixo o canal onde a Kurova avisa as remoções do automod.', 'menu_cfg_mod_canal', userId, c.automod.canalAvisosId, 'Sem canal de avisos: o aviso vai no canal da mensagem removida.');
     case 'moderacao:cargos': return containerEscolherCargosCfg(guild, v, 'escudo', 'Moderação', 'Cargos de moderação', 'Cargos isentos do automod (podem mandar links e palavras bloqueadas).', 'menu_cfg_mod_cargos', userId, c.automod.cargosMod);
-    case 'cargos': return containerCargos(guild, userId);
-    case 'cargos:cargos': return containerEscolherCargosCfg(guild, v, 'escudo', 'Cargos automáticos', null, 'Cargos que a Kurova dá para quem entra no servidor.', 'menu_cfg_cargos_roles', userId, c.cargosAuto.roleIds);
     case 'avisos': return containerAvisos(guild, userId);
     case 'avisos:canal': return containerEscolherCanalCfg(guild, v, 'megafone', 'Avisos e automações', 'Canal de avisos', 'Selecione abaixo o canal onde vão os avisos da Kurova.', 'menu_cfg_avisos_canal', userId, c.notificacoes.canalId, 'É o canal padrão dos anúncios de eventos e do level-up quando eles não têm canal próprio.');
     case 'avisos:eventos': return containerAvisosEventos(guild, userId);
@@ -658,7 +630,6 @@ module.exports = {
   containerBoasVindas,
   containerDespedidas,
   containerModeracao,
-  containerCargos,
   containerAvisos,
   containerAvisosEventos,
   containerAvisosLevelUp,
