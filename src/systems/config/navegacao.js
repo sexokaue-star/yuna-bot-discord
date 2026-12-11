@@ -37,6 +37,15 @@ function inicio(guildId, userId) {
   return 'hub';
 }
 
+// Substitui a vista do topo (filtros/paginação do histórico de
+// logs: mudar de página não empilha uma volta para cada página).
+function substituir(guildId, userId, vista) {
+  const p = pilhaAtual(guildId, userId);
+  p[p.length - 1] = vista;
+  pilhas.set(chave(guildId, userId), p);
+  return vista;
+}
+
 function vistaAtual(guildId, userId) {
   return pilhaAtual(guildId, userId).slice(-1)[0];
 }
@@ -45,4 +54,4 @@ function limpar(guildId, userId) {
   pilhas.delete(chave(guildId, userId));
 }
 
-module.exports = { navegar, voltar, inicio, vistaAtual, limpar };
+module.exports = { navegar, voltar, inicio, substituir, vistaAtual, limpar };

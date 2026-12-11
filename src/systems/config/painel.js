@@ -3,8 +3,9 @@
 // container com no máximo 10 componentes; edição de mensagem V2
 // nunca usa `content` legado; accent = cor dos painéis do servidor
 // (config.corPainel, roxo por padrão).
-// A seção Logs NÃO duplica o sistema de logs: mostra um resumo lido
-// do store de logs e entrega o painel dele (/logs) num botão.
+// A seção Logs é parte da central: as subvistas vêm de
+// systems/logs/painel.js, mas usam o menu principal, os botões de
+// navegação e a pilha do /config (sem beco e sem comando separado).
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -34,6 +35,8 @@ const {
   nomeMoeda,
 } = require('../../database/config');
 const logsStore = require('../logs/store');
+const { containerLogs } = require('../logs/painel');
+const { getLimites } = require('../yunapay/limites');
 const { getVisualUsuario } = require('../loja/store');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 
@@ -47,11 +50,18 @@ const SECOES = {
   automacoes: { nome: 'Automações', emoji: 'robo', descricao: 'Mensagens automáticas da Yuna' },
   personalizacao: { nome: 'Personalização', emoji: 'formato', descricao: 'Nome da moeda e cor dos painéis' },
   notificacoes: { nome: 'Notificações', emoji: 'megafone', descricao: 'Canal e avisos que a Yuna envia' },
+  yunapay: { nome: 'Yuna Pay', emoji: 'moeda', descricao: 'Limites de transferências neste servidor' },
   gerais: { nome: 'Configurações gerais', emoji: 'engrenagem', descricao: 'XP do servidor e restauração' },
 };
 const ORDEM_SECOES = Object.keys(SECOES);
 const NOME_FORMATO = { container: 'Container', embed: 'Embed', texto: 'Texto simples' };
 const NOME_APAGAR = { 0: 'Nunca', 10: '10 segundos', 30: '30 segundos', 60: '1 minuto', 300: '5 minutos' };
+
+// Todo controle da central carrega o executor no fim do customId:
+// só quem abriu o /config navega (o handler rejeita os outros).
+function cid(base, userId) {
+  return `${base}:${userId || '0'}`;
+}
 
 function onOff(ligado) {
   return ligado ? `${emojiText('status_on')} Ligado` : `${emojiText('status_off')} Desligado`;
@@ -106,11 +116,11 @@ function novoContainer(guild, titulo, subtitulo) {
   return aplicarAccent(c, guild);
 }
 
-function menuPrincipal(vistaAtual) {
+function menuPrincipal(vistaAtual, userId) {
   const secaoAtual = String(vistaAtual).split(':')[0];
   return new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
-      .setCustomId('menu_cfg_principal')
+      .setCustomId(cid('menu_cfg_principal', userId))
       .setPlaceholder('Ir para uma seção…')
       .addOptions(
         ORDEM_SECOES.map((id) =>
@@ -125,25 +135,25 @@ function menuPrincipal(vistaAtual) {
   );
 }
 
-function botoesNavegacao(vista) {
+function botoesNavegacao(vista, userId) {
   const botoes = [];
   if (vista !== 'hub') {
     botoes.push(
-      new ButtonBuilder().setCustomId('btn_cfg_voltar').setLabel('Voltar').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('seta_esq')),
-      new ButtonBuilder().setCustomId('btn_cfg_inicio').setLabel('Início').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('coracao')),
+      new ButtonBuilder().setCustomId(cid('btn_cfg_voltar', userId)).setLabel('Voltar').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('seta_esq')),
+      new ButtonBuilder().setCustomId(cid('btn_cfg_inicio', userId)).setLabel('Início').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('coracao')),
     );
   }
   botoes.push(
-    new ButtonBuilder().setCustomId(`btn_cfg_atualizar:${vista}`).setLabel('Atualizar').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('atualizar')),
-    new ButtonBuilder().setCustomId('btn_cfg_fechar').setLabel('Fechar').setStyle(ButtonStyle.Danger).setEmoji(emojiOption('status_off')),
+    new ButtonBuilder().setCustomId(cid(`btn_cfg_atualizar:${vista}`, userId)).setLabel('Atualizar').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('atualizar')),
+    new ButtonBuilder().setCustomId(cid('btn_cfg_fechar', userId)).setLabel('Fechar').setStyle(ButtonStyle.Danger).setEmoji(emojiOption('status_off')),
   );
   return new ActionRowBuilder().addComponents(botoes);
 }
 
-function rodape(c, vista, dica) {
+function rodape(c, vista, dica, userId) {
   c.addSeparatorComponents(new SeparatorBuilder());
-  c.addActionRowComponents(menuPrincipal(vista));
-  c.addActionRowComponents(botoesNavegacao(vista));
+  c.addActionRowComponents(menuPrincipal(vista, userId));
+  c.addActionRowComponents(botoesNavegacao(vista, userId));
   if (dica) c.addTextDisplayComponents(new TextDisplayBuilder().setContent(dica));
   return c;
 }
@@ -156,7 +166,7 @@ function opcaoMenu(label, value, descricao, emoji, def = false) {
 }
 
 // ---------- Hub ----------
-function containerHub(guild) {
+function containerHub(guild, userId) {
   const c = getCentral(guild.id);
   const logs = logsStore.getConfig(guild.id);
   const { ativos, total } = contarAtivos(guild);
@@ -176,21 +186,22 @@ function containerHub(guild) {
     `${emojiText('robo')} **Automações** — level-up ${onOff(c.automacoes.levelUpEnabled)}`,
     `${emojiText('formato')} **Personalização** — moeda **${nomeMoeda(guild.id)}** • cor dos painéis ${CORES_PAINEL.find((x) => x.hex === getCorPainel(guild.id))?.nome ?? 'Roxo (padrão)'}`,
     `${emojiText('megafone')} **Notificações** — ${c.notificacoes.canalId ? `avisos em ${canalTexto(c.notificacoes.canalId)}` : 'sem canal de avisos'}`,
+    `${emojiText('moeda')} **Yuna Pay** — mínimo ${getLimites(guild.id).minimo} • máximo ${getLimites(guild.id).maximo} ${nomeMoeda(guild.id)} • taxa ${getLimites(guild.id).taxa === 0 ? 'desativada' : `${String(getLimites(guild.id).taxa * 100).replace('.', ',')}%`}`,
     `${emojiText('engrenagem')} **Configurações gerais** — XP ${onOff(c.gerais.xpEnabled)}`,
   ];
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   cont.addSeparatorComponents(new SeparatorBuilder());
-  cont.addActionRowComponents(menuPrincipal('hub'));
-  cont.addActionRowComponents(botoesNavegacao('hub'));
+  cont.addActionRowComponents(menuPrincipal('hub', userId));
+  cont.addActionRowComponents(botoesNavegacao('hub', userId));
   cont.addTextDisplayComponents(
     new TextDisplayBuilder().setContent('-# Só administradores e quem tem Gerenciar Servidor configuram. Tudo é por servidor: nada daqui afeta outro servidor.'),
   );
   return cont;
 }
 
-// ---------- Boas-vindas (reutiliza /configurar boas-vindas) ----------
-function containerBoasVindas(guild) {
-  const c = novoContainer(guild, `${emojiText('ola')} Boas-vindas`, 'As mesmas configurações do /configurar boas-vindas — nada duplicado aqui.');
+// ---------- Boas-vindas ----------
+function containerBoasVindas(guild, userId) {
+  const c = novoContainer(guild, `${emojiText('ola')} Boas-vindas`, 'Mensagem enviada quando um novo membro entra neste servidor.');
   const ligado = isWelcomeEnabled(guild.id);
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
     `**Status:** ${onOff(ligado)}\n**Canal:** ${emojiText('canal')} ${canalTexto(getWelcomeChannelId(guild.id))}\n**Formato:** ${emojiText('formato')} ${NOME_FORMATO[getWelcomeFormato(guild.id)]}\n**Apagar após:** ${emojiText('apagar')} ${NOME_APAGAR[getWelcomeApagarEm(guild.id)] ?? 'Nunca'}\n**Mensagem:** ${emojiText('msg')}\n${getWelcomeMessage(guild.id)}`,
@@ -199,7 +210,7 @@ function containerBoasVindas(guild) {
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_bv')
+        .setCustomId(cid('menu_cfg_bv', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Canal', 'canal', 'Escolher onde a Yuna dá boas-vindas', 'canal'),
@@ -211,29 +222,29 @@ function containerBoasVindas(guild) {
         ),
     ),
   );
-  return rodape(c, 'boas-vindas', '-# Na mensagem você pode usar: {usuario} {nome} {servidor} {membros}');
+  return rodape(c, 'boas-vindas', '-# Na mensagem você pode usar: {usuario} {nome} {servidor} {membros}', userId);
 }
 
-function containerEscolherCanalCfg(guild, vista, titulo, subtitulo, customId) {
+function containerEscolherCanalCfg(guild, vista, titulo, subtitulo, customId, userId) {
   const c = novoContainer(guild, titulo, subtitulo);
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new ChannelSelectMenuBuilder()
-        .setCustomId(customId)
+        .setCustomId(cid(customId, userId))
         .setPlaceholder('Escolha um canal de texto')
         .addChannelTypes(ChannelType.GuildText),
     ),
   );
-  return rodape(c, vista, null);
+  return rodape(c, vista, null, userId);
 }
 
-function containerBoasVindasFormato(guild) {
+function containerBoasVindasFormato(guild, userId) {
   const atual = getWelcomeFormato(guild.id);
   const c = novoContainer(guild, `${emojiText('formato')} Formato da mensagem`, 'Como a mensagem de boas-vindas vai aparecer no canal?');
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_bv_formato')
+        .setCustomId(cid('menu_cfg_bv_formato', userId))
         .setPlaceholder('Escolha um formato')
         .addOptions(
           opcaoMenu('Container', 'container', 'Caixinha moderna do Components V2', 'caixa', atual === 'container'),
@@ -242,16 +253,16 @@ function containerBoasVindasFormato(guild) {
         ),
     ),
   );
-  return rodape(c, 'boas-vindas:formato', null);
+  return rodape(c, 'boas-vindas:formato', null, userId);
 }
 
-function containerBoasVindasApagar(guild) {
+function containerBoasVindasApagar(guild, userId) {
   const atual = getWelcomeApagarEm(guild.id);
   const c = novoContainer(guild, `${emojiText('apagar')} Apagar depois`, 'A mensagem de boas-vindas some sozinha depois de um tempo?');
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_bv_apagar')
+        .setCustomId(cid('menu_cfg_bv_apagar', userId))
         .setPlaceholder('Escolha quando apagar')
         .addOptions(
           Object.entries(NOME_APAGAR).map(([segundos, nome]) =>
@@ -266,11 +277,11 @@ function containerBoasVindasApagar(guild) {
         ),
     ),
   );
-  return rodape(c, 'boas-vindas:apagar', null);
+  return rodape(c, 'boas-vindas:apagar', null, userId);
 }
 
 // ---------- Despedidas ----------
-function containerDespedidas(guild) {
+function containerDespedidas(guild, userId) {
   const c = getCentral(guild.id);
   const d = c.despedidas;
   const cont = novoContainer(guild, `${emojiText('msg')} Despedidas`, 'Mensagem enviada quando alguém sai do servidor.');
@@ -281,7 +292,7 @@ function containerDespedidas(guild) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_dp')
+        .setCustomId(cid('menu_cfg_dp', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Canal', 'canal', 'Escolher onde a Yuna se despede', 'canal'),
@@ -292,16 +303,16 @@ function containerDespedidas(guild) {
         ),
     ),
   );
-  return rodape(cont, 'despedidas', '-# Na mensagem você pode usar: {usuario} {nome} {servidor} {membros}');
+  return rodape(cont, 'despedidas', '-# Na mensagem você pode usar: {usuario} {nome} {servidor} {membros}', userId);
 }
 
-function containerDespedidasFormato(guild) {
+function containerDespedidasFormato(guild, userId) {
   const atual = getCentral(guild.id).despedidas.formato;
   const c = novoContainer(guild, `${emojiText('formato')} Formato da despedida`, 'Como a mensagem de despedida vai aparecer no canal?');
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_dp_formato')
+        .setCustomId(cid('menu_cfg_dp_formato', userId))
         .setPlaceholder('Escolha um formato')
         .addOptions(
           FORMATOS_DESPEDIDA.map((f) =>
@@ -310,32 +321,11 @@ function containerDespedidasFormato(guild) {
         ),
     ),
   );
-  return rodape(c, 'despedidas:formato', null);
-}
-
-// ---------- Logs (resumo + entrega do painel do sistema) ----------
-function containerLogsResumo(guild) {
-  const logs = logsStore.getConfig(guild.id);
-  const cont = novoContainer(guild, `${emojiText('lista')} Logs`, 'Os logs são configurados no sistema próprio (/logs). Aqui vai só o resumo — nada duplicado.');
-  const linhas = Object.entries(logsStore.CATEGORIAS).map(([catId, cat]) => {
-    const cfg = logs.categorias[catId];
-    const nEventos = Object.values(cfg.eventos).filter(Boolean).length;
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — ${onOff(cfg.ativo)} • ${canalTexto(cfg.canalId)} • ${nEventos}/${Object.keys(cat.eventos).length} eventos • ${cfg.formato}`;
-  });
-  cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `${linhas.join('\n')}\n\n**Histórico guardado:** ${logsStore.getHistorico(guild.id).length} registro(s)\n**Cargos ignorados:** ${logs.ignorarCargos.length} • **Canais ignorados:** ${logs.ignorarCanais.length}`,
-  ));
-  cont.addSeparatorComponents(new SeparatorBuilder());
-  cont.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('btn_cfg_logs_abrir').setLabel('Abrir central de logs').setStyle(ButtonStyle.Primary).setEmoji(emojiOption('lista')),
-    ),
-  );
-  return rodape(cont, 'logs', '-# O botão abre o painel do /logs nesta mesma mensagem. Para voltar aqui, use o /config de novo.');
+  return rodape(c, 'despedidas:formato', null, userId);
 }
 
 // ---------- Moderação ----------
-function containerModeracao(guild) {
+function containerModeracao(guild, userId) {
   const c = getCentral(guild.id);
   const a = c.automod;
   const cont = novoContainer(guild, `${emojiText('martelo')} Moderação`, 'Automod de verdade: apaga a mensagem e avisa no canal de moderação.');
@@ -346,7 +336,7 @@ function containerModeracao(guild) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_mod')
+        .setCustomId(cid('menu_cfg_mod', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Ligar / Desligar automod', 'toggle', 'Ativar ou desativar o automod', 'toggle'),
@@ -359,11 +349,11 @@ function containerModeracao(guild) {
         ),
     ),
   );
-  return rodape(cont, 'moderacao', '-# Administradores e quem tem Gerenciar Servidor nunca são bloqueados pelo automod.');
+  return rodape(cont, 'moderacao', '-# Administradores e quem tem Gerenciar Servidor nunca são bloqueados pelo automod.', userId);
 }
 
 // ---------- Cargos automáticos ----------
-function containerCargos(guild) {
+function containerCargos(guild, userId) {
   const c = getCentral(guild.id);
   const ca = c.cargosAuto;
   const cont = novoContainer(guild, `${emojiText('escudo')} Cargos automáticos`, 'Cargos que a Yuna dá sozinha para quem entra no servidor.');
@@ -374,7 +364,7 @@ function containerCargos(guild) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_cargos')
+        .setCustomId(cid('menu_cfg_cargos', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Ligar / Desligar', 'toggle', 'Ativar ou desativar os cargos automáticos', 'toggle'),
@@ -382,25 +372,25 @@ function containerCargos(guild) {
         ),
     ),
   );
-  return rodape(cont, 'cargos', null);
+  return rodape(cont, 'cargos', null, userId);
 }
 
-function containerEscolherCargosCfg(guild, vista, titulo, subtitulo, customId) {
+function containerEscolherCargosCfg(guild, vista, titulo, subtitulo, customId, userId) {
   const c = novoContainer(guild, titulo, subtitulo);
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder()
-        .setCustomId(customId)
+        .setCustomId(cid(customId, userId))
         .setPlaceholder('Escolha os cargos (vazio = nenhum)')
         .setMinValues(0)
         .setMaxValues(10),
     ),
   );
-  return rodape(c, vista, null);
+  return rodape(c, vista, null, userId);
 }
 
 // ---------- Eventos ----------
-function containerEventos(guild) {
+function containerEventos(guild, userId) {
   const c = getCentral(guild.id);
   const e = c.eventos;
   const cont = novoContainer(guild, `${emojiText('calendario')} Eventos`, 'Anúncios de eventos agendados do Discord neste servidor.');
@@ -411,7 +401,7 @@ function containerEventos(guild) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_eventos')
+        .setCustomId(cid('menu_cfg_eventos', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Canal de anúncios', 'canal', 'Onde a Yuna anuncia os eventos', 'canal'),
@@ -421,11 +411,11 @@ function containerEventos(guild) {
         ),
     ),
   );
-  return rodape(cont, 'eventos', '-# O disparo dos anúncios depende do intent de eventos agendados, que ainda não está ligado no bot — a configuração já fica salva e pronta.');
+  return rodape(cont, 'eventos', '-# Sem canal de anúncios, nenhum evento é anunciado. Os interruptores valem só neste servidor.', userId);
 }
 
 // ---------- Automações ----------
-function containerAutomacoes(guild) {
+function containerAutomacoes(guild, userId) {
   const c = getCentral(guild.id);
   const a = c.automacoes;
   const cont = novoContainer(guild, `${emojiText('robo')} Automações`, 'Mensagens automáticas que a Yuna envia sozinha.');
@@ -436,7 +426,7 @@ function containerAutomacoes(guild) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_auto')
+        .setCustomId(cid('menu_cfg_auto', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Level-up: ligar/desligar', 'levelup', 'Mensagem quando alguém sobe de nível', 'trofeu'),
@@ -445,7 +435,7 @@ function containerAutomacoes(guild) {
         ),
     ),
   );
-  return rodape(cont, 'automacoes', '-# O level-up só aparece para quem ganha XP por mensagem neste servidor.');
+  return rodape(cont, 'automacoes', '-# O level-up só aparece para quem ganha XP por mensagem neste servidor.', userId);
 }
 
 // ---------- Personalização ----------
@@ -461,7 +451,7 @@ function containerPersonalizacao(guild, userId) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_pers')
+        .setCustomId(cid('menu_cfg_pers', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Nome da moeda', 'moeda', 'Mudar o nome da moeda neste servidor', 'moeda'),
@@ -469,16 +459,16 @@ function containerPersonalizacao(guild, userId) {
         ),
     ),
   );
-  return rodape(cont, 'personalizacao', '-# A cor dos painéis vale para a central, os logs e a loja — os demais mantêm a cor própria de cada um.');
+  return rodape(cont, 'personalizacao', '-# A cor dos painéis vale para a central, os logs e a loja — os demais mantêm a cor própria de cada um.', userId);
 }
 
-function containerPersonalizacaoCor(guild) {
+function containerPersonalizacaoCor(guild, userId) {
   const atual = getCorPainel(guild.id);
   const c = novoContainer(guild, `${emojiText('formato')} Cor dos painéis`, 'Cor de destaque dos painéis da central neste servidor.');
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_pers_cor')
+        .setCustomId(cid('menu_cfg_pers_cor', userId))
         .setPlaceholder('Escolha uma cor')
         .addOptions(
           [
@@ -490,11 +480,11 @@ function containerPersonalizacaoCor(guild) {
         ),
     ),
   );
-  return rodape(c, 'personalizacao:cor', null);
+  return rodape(c, 'personalizacao:cor', null, userId);
 }
 
 // ---------- Notificações ----------
-function containerNotificacoes(guild) {
+function containerNotificacoes(guild, userId) {
   const c = getCentral(guild.id);
   const n = c.notificacoes;
   const cont = novoContainer(guild, `${emojiText('megafone')} Notificações`, 'Para onde vão os avisos da Yuna e o que ela pode anunciar.');
@@ -505,7 +495,7 @@ function containerNotificacoes(guild) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_notif')
+        .setCustomId(cid('menu_cfg_notif', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Canal de avisos', 'canal', 'Onde vão os avisos da Yuna', 'canal'),
@@ -514,11 +504,41 @@ function containerNotificacoes(guild) {
         ),
     ),
   );
-  return rodape(cont, 'notificacoes', '-# O lembrete de daily é por usuário (cada um define o seu no /daily) e não tem interruptor por servidor.');
+  return rodape(cont, 'notificacoes', '-# O lembrete de daily é por usuário (cada um define o seu no /daily) e não tem interruptor por servidor.', userId);
+}
+
+// ---------- Yuna Pay ----------
+function formatarTaxa(taxa) {
+  return taxa === 0 ? 'desativada' : `${(taxa * 100).toFixed(1).replace('.', ',')}%`;
+}
+
+function containerYunaPay(guild, userId) {
+  const l = getLimites(guild.id);
+  const moeda = nomeMoeda(guild.id);
+  const cont = novoContainer(guild, `${emojiText('moeda')} Yuna Pay`, 'Limites das transferências neste servidor.');
+  cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    `**Mínimo por transferência:** ${l.minimo} ${moeda}\n**Máximo por transferência:** ${l.maximo} ${moeda}\n**Limite diário:** ${l.limiteDiario === 0 ? 'sem limite' : `${l.limiteDiario} ${moeda}`}\n**Máx. transferências por dia:** ${l.maxTransferenciasDia === 0 ? 'sem limite' : l.maxTransferenciasDia}\n**Taxa:** ${formatarTaxa(l.taxa)}${l.taxa === 0 ? '' : ' (cobrada do remetente, por cima do valor)'}`,
+  ));
+  cont.addSeparatorComponents(new SeparatorBuilder());
+  cont.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId(cid('menu_cfg_yunapay', userId))
+        .setPlaceholder('Qual limite você quer ajustar?')
+        .addOptions(
+          opcaoMenu('Mínimo', 'minimo', `Atual: ${l.minimo} ${moeda}`, 'moeda'),
+          opcaoMenu('Máximo', 'maximo', `Atual: ${l.maximo} ${moeda}`, 'moeda'),
+          opcaoMenu('Limite diário', 'limiteDiario', l.limiteDiario === 0 ? 'Atual: sem limite (0)' : `Atual: ${l.limiteDiario} ${moeda}`, 'calendario'),
+          opcaoMenu('Máx. transferências por dia', 'maxTransferenciasDia', l.maxTransferenciasDia === 0 ? 'Atual: sem limite (0)' : `Atual: ${l.maxTransferenciasDia}`, 'lista'),
+          opcaoMenu('Taxa', 'taxa', `Atual: ${formatarTaxa(l.taxa)}`, 'grafico'),
+        ),
+    ),
+  );
+  return rodape(cont, 'yunapay', '-# Escolha um limite no menu e informe o novo valor. Limite diário e máx. por dia aceitam 0 para sem limite.', userId);
 }
 
 // ---------- Configurações gerais ----------
-function containerGerais(guild) {
+function containerGerais(guild, userId) {
   const c = getCentral(guild.id);
   const cont = novoContainer(guild, `${emojiText('engrenagem')} Configurações gerais`, 'Interruptores gerais deste servidor e restauração.');
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
@@ -528,7 +548,7 @@ function containerGerais(guild) {
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
-        .setCustomId('menu_cfg_geral')
+        .setCustomId(cid('menu_cfg_geral', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('XP: ligar/desligar', 'xp', 'Ganho de XP por mensagem neste servidor', 'trofeu'),
@@ -536,10 +556,10 @@ function containerGerais(guild) {
         ),
     ),
   );
-  return rodape(cont, 'gerais', '-# Resetar só afeta os campos da central. Boas-vindas e nome da moeda não são apagados.');
+  return rodape(cont, 'gerais', '-# Resetar só afeta os campos da central. Boas-vindas e nome da moeda não são apagados.', userId);
 }
 
-function containerResetConfirmar(guild) {
+function containerResetConfirmar(guild, userId) {
   const cont = novoContainer(guild, `${emojiText('aviso')} Resetar a central?`, 'Volta ao padrão: despedidas, automod, cargos automáticos, eventos, automações, notificações, XP e cor dos painéis.');
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
     'Isso **não apaga** as boas-vindas, o nome da moeda, os logs nem nenhum dado de usuário (XP, moedas, inventário).',
@@ -547,42 +567,47 @@ function containerResetConfirmar(guild) {
   cont.addSeparatorComponents(new SeparatorBuilder());
   cont.addActionRowComponents(
     new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId('btn_cfg_reset_confirmar').setLabel('Sim, resetar').setStyle(ButtonStyle.Danger).setEmoji(emojiOption('atualizar')),
-      new ButtonBuilder().setCustomId('btn_cfg_reset_cancelar').setLabel('Cancelar').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('seta_esq')),
+      new ButtonBuilder().setCustomId(cid('btn_cfg_reset_confirmar', userId)).setLabel('Sim, resetar').setStyle(ButtonStyle.Danger).setEmoji(emojiOption('atualizar')),
+      new ButtonBuilder().setCustomId(cid('btn_cfg_reset_cancelar', userId)).setLabel('Cancelar').setStyle(ButtonStyle.Secondary).setEmoji(emojiOption('seta_esq')),
     ),
   );
-  cont.addActionRowComponents(botoesNavegacao('gerais:reset'));
+  cont.addActionRowComponents(menuPrincipal('gerais:reset', userId));
+  cont.addActionRowComponents(botoesNavegacao('gerais:reset', userId));
   return cont;
 }
 
 // ---------- Roteador de vistas ----------
 function containerCentral(guild, vista = 'hub', ctx = {}) {
+  const userId = ctx.userId;
+  if (vista === 'logs' || String(vista).startsWith('logs:')) {
+    return containerLogs(guild, vista, { userId, menuPrincipal, botoesNavegacao });
+  }
   switch (vista) {
-    case 'hub': return containerHub(guild);
-    case 'boas-vindas': return containerBoasVindas(guild);
-    case 'boas-vindas:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Escolher canal`, 'Seleciona abaixo o canal onde a Yuna vai dar boas-vindas.', 'menu_cfg_bv_canal');
-    case 'boas-vindas:formato': return containerBoasVindasFormato(guild);
-    case 'boas-vindas:apagar': return containerBoasVindasApagar(guild);
-    case 'despedidas': return containerDespedidas(guild);
-    case 'despedidas:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Escolher canal`, 'Seleciona abaixo o canal onde a Yuna vai se despedir.', 'menu_cfg_dp_canal');
-    case 'despedidas:formato': return containerDespedidasFormato(guild);
-    case 'logs': return containerLogsResumo(guild);
-    case 'moderacao': return containerModeracao(guild);
-    case 'moderacao:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Canal de avisos`, 'Seleciona abaixo o canal onde a Yuna avisa as remoções do automod.', 'menu_cfg_mod_canal');
-    case 'moderacao:cargos': return containerEscolherCargosCfg(guild, vista, `${emojiText('escudo')} Cargos de moderação`, 'Cargos isentos do automod (podem mandar links e palavras bloqueadas).', 'menu_cfg_mod_cargos');
-    case 'cargos': return containerCargos(guild);
-    case 'cargos:cargos': return containerEscolherCargosCfg(guild, vista, `${emojiText('escudo')} Cargos automáticos`, 'Cargos que a Yuna dá para quem entra no servidor.', 'menu_cfg_cargos_roles');
-    case 'eventos': return containerEventos(guild);
-    case 'eventos:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('calendario')} Canal de anúncios`, 'Seleciona abaixo o canal onde a Yuna anuncia os eventos agendados.', 'menu_cfg_eventos_canal');
-    case 'automacoes': return containerAutomacoes(guild);
-    case 'automacoes:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Canal do level-up`, 'Seleciona abaixo o canal onde vai a mensagem de level-up.', 'menu_cfg_auto_canal');
+    case 'hub': return containerHub(guild, userId);
+    case 'boas-vindas': return containerBoasVindas(guild, userId);
+    case 'boas-vindas:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Escolher canal`, 'Seleciona abaixo o canal onde a Yuna vai dar boas-vindas.', 'menu_cfg_bv_canal', userId);
+    case 'boas-vindas:formato': return containerBoasVindasFormato(guild, userId);
+    case 'boas-vindas:apagar': return containerBoasVindasApagar(guild, userId);
+    case 'despedidas': return containerDespedidas(guild, userId);
+    case 'despedidas:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Escolher canal`, 'Seleciona abaixo o canal onde a Yuna vai se despedir.', 'menu_cfg_dp_canal', userId);
+    case 'despedidas:formato': return containerDespedidasFormato(guild, userId);
+    case 'moderacao': return containerModeracao(guild, userId);
+    case 'moderacao:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Canal de avisos`, 'Seleciona abaixo o canal onde a Yuna avisa as remoções do automod.', 'menu_cfg_mod_canal', userId);
+    case 'moderacao:cargos': return containerEscolherCargosCfg(guild, vista, `${emojiText('escudo')} Cargos de moderação`, 'Cargos isentos do automod (podem mandar links e palavras bloqueadas).', 'menu_cfg_mod_cargos', userId);
+    case 'cargos': return containerCargos(guild, userId);
+    case 'cargos:cargos': return containerEscolherCargosCfg(guild, vista, `${emojiText('escudo')} Cargos automáticos`, 'Cargos que a Yuna dá para quem entra no servidor.', 'menu_cfg_cargos_roles', userId);
+    case 'eventos': return containerEventos(guild, userId);
+    case 'eventos:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('calendario')} Canal de anúncios`, 'Seleciona abaixo o canal onde a Yuna anuncia os eventos agendados.', 'menu_cfg_eventos_canal', userId);
+    case 'automacoes': return containerAutomacoes(guild, userId);
+    case 'automacoes:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('canal')} Canal do level-up`, 'Seleciona abaixo o canal onde vai a mensagem de level-up.', 'menu_cfg_auto_canal', userId);
     case 'personalizacao': return containerPersonalizacao(guild, ctx.userId);
-    case 'personalizacao:cor': return containerPersonalizacaoCor(guild);
-    case 'notificacoes': return containerNotificacoes(guild);
-    case 'notificacoes:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('megafone')} Canal de avisos`, 'Seleciona abaixo o canal onde vão os avisos da Yuna.', 'menu_cfg_notif_canal');
-    case 'gerais': return containerGerais(guild);
-    case 'gerais:reset': return containerResetConfirmar(guild);
-    default: return containerHub(guild);
+    case 'personalizacao:cor': return containerPersonalizacaoCor(guild, userId);
+    case 'notificacoes': return containerNotificacoes(guild, userId);
+    case 'notificacoes:canal': return containerEscolherCanalCfg(guild, vista, `${emojiText('megafone')} Canal de avisos`, 'Seleciona abaixo o canal onde vão os avisos da Yuna.', 'menu_cfg_notif_canal', userId);
+    case 'yunapay': return containerYunaPay(guild, userId);
+    case 'gerais': return containerGerais(guild, userId);
+    case 'gerais:reset': return containerResetConfirmar(guild, userId);
+    default: return containerHub(guild, userId);
   }
 }
 
@@ -598,17 +623,18 @@ module.exports = {
   containerHub,
   containerBoasVindas,
   containerDespedidas,
-  containerLogsResumo,
   containerModeracao,
   containerCargos,
   containerEventos,
   containerAutomacoes,
   containerPersonalizacao,
   containerNotificacoes,
+  containerYunaPay,
   containerGerais,
   containerResetConfirmar,
   menuPrincipal,
   botoesNavegacao,
+  cid,
   contarAtivos,
   contarComponentes,
   NOME_FORMATO,
