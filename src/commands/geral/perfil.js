@@ -42,6 +42,8 @@ module.exports = {
       tema: visual.tema,
       mostrarYuna: visual.mostrarYuna,
       corFundo: visual.corFundo,
+      corBarra: visual.corBarra,
+      corCirculo: visual.corCirculo,
       bannerUrl: getBannerAtivo(user.id),
     };
     await interaction.deferReply();
