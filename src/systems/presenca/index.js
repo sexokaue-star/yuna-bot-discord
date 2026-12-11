@@ -16,7 +16,7 @@ const STATUS = [
   { texto: 'Yuna • Sua diversão começa aqui!', tipo: 'Playing' },
   { texto: 'Cuidando de comunidades 💜', tipo: 'Watching' },
   { texto: '/rank • Suba no ranking!', tipo: 'Competing' },
-  { texto: '/economia • Construa seu império!', tipo: 'Playing' },
+  { texto: '/saldo • Acompanhe suas moedas', tipo: 'Playing' },
   { texto: 'Protegendo seu servidor!', tipo: 'Watching' },
   { texto: '/trabalhar • Construa sua carreira!', tipo: 'Playing' },
   { texto: 'Explore todos os comandos da Yuna!', tipo: 'Playing' },
@@ -36,7 +36,7 @@ const TIPOS = {
 // aplicação (Developer Portal ou API PATCH /applications/@me, máx.
 // 400 caracteres). Este texto é a fonte oficial: se mudar aqui, mude
 // lá também.
-const DESCRICAO = 'Yuna 💜 — sua companheira no Discord! Moderação, economia com banco, níveis e XP, rankings, boas-vindas, tickets, jogos e desafios. Personalize seu servidor e suba no ranking com /rank, /daily e /trabalhar. Sua comunidade, nossa prioridade!';
+const DESCRICAO = 'Yuna 💜 — sua companheira no Discord! Moderação, economia com banco, níveis e XP, rankings, boas-vindas e desafios de perguntas. Personalize seu servidor e suba no ranking com /rank, /daily e /trabalhar. Sua comunidade, nossa prioridade!';
 
 let intervalo = null;
 let ultimoIndice = -1;
