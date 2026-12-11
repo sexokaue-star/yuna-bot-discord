@@ -9,7 +9,7 @@
 // segurar e copiar no celular). O ID já é público no painel, então o
 // botão funciona para quem clicar, não só para o executor.
 const { Events, MessageFlags } = require('discord.js');
-const { rejeitarSeOutro } = require('../utils/interacao');
+const { rejeitarSeOutro, responderErroInteracao } = require('../utils/interacao');
 const { VIEWS_VALIDAS, containerServerinfoPainel, resolverDadosServerinfo } = require('../systems/serverinfo/painel');
 const { emojiText } = require('../utils/emojis');
 
@@ -47,13 +47,11 @@ module.exports = {
     } catch (err) {
       // Interação expirada (10062): tenta avisar; se não der, silencia.
       if (err?.code === 10062) {
-        await interaction.reply({ content: 'Essa interação expirou — use /serverinfo de novo.', flags: MessageFlags.Ephemeral }).catch(() => {});
+        await interaction.reply({ content: `${emojiText('status_off')} Esta interação expirou. Use o /serverinfo novamente.`, flags: MessageFlags.Ephemeral }).catch(() => {});
         return;
       }
       console.error('❌ Erro na interação (serverinfo):', err);
-      if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, flags: MessageFlags.Ephemeral }).catch(() => {});
-      }
+      await responderErroInteracao(interaction);
     }
   },
 };

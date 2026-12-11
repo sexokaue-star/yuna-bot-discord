@@ -45,7 +45,7 @@ const {
   NOME_MOEDA_MIN,
   NOME_MOEDA_MAX,
 } = require('../database/config');
-const { containerCentral } = require('../systems/config/painel');
+const { containerCentral, normalizarVista } = require('../systems/config/painel');
 const { navegar, voltar, inicio, substituir, vistaAtual } = require('../systems/config/navegacao');
 const { enviarDespedida, resolverCanalDespedida } = require('../systems/config/despedidas');
 const { SUBSECOES, filtrosHistorico, vistaHistorico } = require('../systems/logs/painel');
@@ -56,10 +56,13 @@ const { getLimites, setLimites } = require('../systems/yunapay/limites');
 const { enviarBoasVindas } = require('../utils/boasVindasComponents');
 const { emojiText } = require('../utils/emojis');
 
-const SECOES_VALIDAS = new Set(['boas-vindas', 'despedidas', 'logs', 'moderacao', 'cargos', 'eventos', 'automacoes', 'personalizacao', 'notificacoes', 'yunapay', 'gerais']);
+const SECOES_VALIDAS = new Set(['boas-vindas', 'despedidas', 'logs', 'moderacao', 'cargos', 'avisos', 'personalizacao', 'yunapay', 'gerais']);
+// Painéis abertos antes da fusão: os valores antigos do menu
+// principal caem nas subvistas equivalentes de Avisos e automações.
+const SECOES_LEGADAS = { eventos: 'avisos:eventos', automacoes: 'avisos', notificacoes: 'avisos' };
 
 const MOTIVOS_MOEDA = {
-  vazio: 'Escreve um nome pra moeda.',
+  vazio: 'Informe um nome para a moeda.',
   tamanho: `O nome da moeda precisa ter de ${NOME_MOEDA_MIN} a ${NOME_MOEDA_MAX} caracteres.`,
   'quebra-linha': 'O nome da moeda não pode ter quebra de linha.',
   mencao: 'O nome da moeda não pode ter @everyone nem @here.',
@@ -107,13 +110,17 @@ async function rejeitar(interaction, mensagem = 'Só administradores ou quem tem
 
 // Re-renderiza a vista atual lendo o armazenamento de novo.
 async function renderizar(interaction, vista = null) {
-  const v = vista ?? vistaAtual(interaction.guild.id, interaction.user.id);
+  const pedida = vista ?? vistaAtual(interaction.guild.id, interaction.user.id);
+  const v = normalizarVista(pedida);
+  if (v !== pedida && vistaAtual(interaction.guild.id, interaction.user.id) === pedida) {
+    substituir(interaction.guild.id, interaction.user.id, v);
+  }
   await interaction.update({
     components: [containerCentral(interaction.guild, v, { userId: interaction.user.id })],
     flags: MessageFlags.IsComponentsV2,
   }).catch(async () => {
     await interaction.followUp({
-      content: `${emojiText('status_off')} Não consegui atualizar o painel. Abre o /config de novo.`,
+      content: `${emojiText('status_off')} Não consegui atualizar o painel. Abra o /config novamente.`,
       flags: MessageFlags.Ephemeral,
     }).catch(() => {});
   });
@@ -184,7 +191,7 @@ module.exports = {
       const cidOriginal = interaction.customId ?? '';
       if (!ehCfg(cidOriginal)) return;
       if (!interaction.guild) {
-        await rejeitar(interaction, 'A Central de Configurações só funciona dentro de um servidor — usa o /config lá.');
+        await rejeitar(interaction, 'A Central de Configurações só funciona dentro de um servidor — use o /config em um servidor.');
         return;
       }
       const { base: cid, executorId } = separarExecutor(cidOriginal);
@@ -418,8 +425,9 @@ module.exports = {
         const valor = interaction.values[0];
 
         if (cid === 'menu_cfg_principal') {
-          if (!SECOES_VALIDAS.has(valor)) return;
-          await irPara(interaction, valor);
+          const destino = SECOES_VALIDAS.has(valor) ? valor : SECOES_LEGADAS[valor];
+          if (!destino) return;
+          await irPara(interaction, destino);
           return;
         }
 
@@ -606,24 +614,55 @@ module.exports = {
           return;
         }
 
-        // Eventos
-        if (cid === 'menu_cfg_eventos') {
+        // Avisos e automações (seção fundida; customIds antigos
+        // de Eventos/Automações/Notificações continuam aceitos e
+        // gravam nas mesmas chaves eventos/automacoes/notificacoes)
+        if (cid === 'menu_cfg_avisos') {
+          if (valor === 'canal') { await irPara(interaction, 'avisos:canal'); return; }
+          if (valor === 'eventos') { await irPara(interaction, 'avisos:eventos'); return; }
+          if (valor === 'levelup') { await irPara(interaction, 'avisos:levelup'); return; }
+          if (valor === 'mencao') setAutomacoes(gid, { mencaoEnabled: !central().automacoes.mencaoEnabled });
+          else if (valor === 'anuncios') setNotificacoes(gid, { anunciosBot: !central().notificacoes.anunciosBot });
+          await renderizar(interaction, 'avisos');
+          return;
+        }
+        if (cid === 'menu_cfg_avisos_eventos' || cid === 'menu_cfg_eventos') {
           const e = central().eventos;
-          if (valor === 'canal') { await irPara(interaction, 'eventos:canal'); return; }
+          if (valor === 'canal') { await irPara(interaction, 'avisos:eventos:canal'); return; }
           if (valor === 'criacao') setEventosCfg(gid, { anunciarCriacao: !e.anunciarCriacao });
           else if (valor === 'inicio') setEventosCfg(gid, { anunciarInicio: !e.anunciarInicio });
           else if (valor === 'fim') setEventosCfg(gid, { anunciarFim: !e.anunciarFim });
-          await renderizar(interaction, 'eventos');
+          await renderizar(interaction, 'avisos:eventos');
           return;
         }
-
-        // Automações
+        if (cid === 'menu_cfg_avisos_levelup') {
+          if (valor === 'toggle') setAutomacoes(gid, { levelUpEnabled: !central().automacoes.levelUpEnabled });
+          else if (valor === 'canal') { await irPara(interaction, 'avisos:levelup:canal'); return; }
+          await renderizar(interaction, 'avisos:levelup');
+          return;
+        }
         if (cid === 'menu_cfg_auto') {
           const a = central().automacoes;
-          if (valor === 'levelup') setAutomacoes(gid, { levelUpEnabled: !a.levelUpEnabled });
-          else if (valor === 'canal') { await irPara(interaction, 'automacoes:canal'); return; }
-          else if (valor === 'mencao') setAutomacoes(gid, { mencaoEnabled: !a.mencaoEnabled });
-          await renderizar(interaction, 'automacoes');
+          if (valor === 'canal') { await irPara(interaction, 'avisos:levelup:canal'); return; }
+          if (valor === 'levelup') {
+            setAutomacoes(gid, { levelUpEnabled: !a.levelUpEnabled });
+            await renderizar(interaction, 'avisos:levelup');
+            return;
+          }
+          if (valor === 'mencao') setAutomacoes(gid, { mencaoEnabled: !a.mencaoEnabled });
+          await renderizar(interaction, 'avisos');
+          return;
+        }
+        if (cid === 'menu_cfg_notif') {
+          const n = central().notificacoes;
+          if (valor === 'canal') { await irPara(interaction, 'avisos:canal'); return; }
+          if (valor === 'levelup') {
+            setAutomacoes(gid, { levelUpEnabled: !central().automacoes.levelUpEnabled });
+            await renderizar(interaction, 'avisos:levelup');
+            return;
+          }
+          if (valor === 'anuncios') setNotificacoes(gid, { anunciosBot: !n.anunciosBot });
+          await renderizar(interaction, 'avisos');
           return;
         }
 
@@ -644,16 +683,6 @@ module.exports = {
           }
           logConfig(interaction, `Cor dos painéis alterada por ${interaction.user.username}.`);
           await renderizar(interaction, 'personalizacao');
-          return;
-        }
-
-        // Notificações
-        if (cid === 'menu_cfg_notif') {
-          const n = central().notificacoes;
-          if (valor === 'canal') { await irPara(interaction, 'notificacoes:canal'); return; }
-          if (valor === 'levelup') setAutomacoes(gid, { levelUpEnabled: !central().automacoes.levelUpEnabled });
-          else if (valor === 'anuncios') setNotificacoes(gid, { anunciosBot: !n.anunciosBot });
-          await renderizar(interaction, 'notificacoes');
           return;
         }
 
@@ -690,19 +719,19 @@ module.exports = {
           await renderizar(interaction, 'moderacao');
           return;
         }
-        if (cid === 'menu_cfg_eventos_canal') {
-          setEventosCfg(gid, { canalId });
-          await renderizar(interaction, 'eventos');
-          return;
-        }
-        if (cid === 'menu_cfg_auto_canal') {
-          setAutomacoes(gid, { levelUpChannelId: canalId });
-          await renderizar(interaction, 'automacoes');
-          return;
-        }
-        if (cid === 'menu_cfg_notif_canal') {
+        if (cid === 'menu_cfg_avisos_canal' || cid === 'menu_cfg_notif_canal') {
           setNotificacoes(gid, { canalId });
-          await renderizar(interaction, 'notificacoes');
+          await renderizar(interaction, 'avisos');
+          return;
+        }
+        if (cid === 'menu_cfg_avisos_eventos_canal' || cid === 'menu_cfg_eventos_canal') {
+          setEventosCfg(gid, { canalId });
+          await renderizar(interaction, 'avisos:eventos');
+          return;
+        }
+        if (cid === 'menu_cfg_avisos_levelup_canal' || cid === 'menu_cfg_auto_canal') {
+          setAutomacoes(gid, { levelUpChannelId: canalId });
+          await renderizar(interaction, 'avisos:levelup');
           return;
         }
         if (cid.startsWith('menu_cfg_logs_canal:')) {
@@ -763,9 +792,9 @@ module.exports = {
       console.error('❌ Erro na interação da central (/config):', err);
       if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isUserSelectMenu?.() || interaction.isModalSubmit()) {
         if (!interaction.replied && !interaction.deferred) {
-          await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro na central, tenta de novo.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro na central, tente novamente.`, flags: MessageFlags.Ephemeral }).catch(() => {});
         } else {
-          await interaction.followUp({ content: `${emojiText('status_off')} Ocorreu um erro na central, tenta de novo.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          await interaction.followUp({ content: `${emojiText('status_off')} Ocorreu um erro na central, tente novamente.`, flags: MessageFlags.Ephemeral }).catch(() => {});
         }
       }
     }

@@ -2,29 +2,19 @@
 const {
   ActionRowBuilder,
   AttachmentBuilder,
-  ContainerBuilder,
   Events,
   MessageFlags,
   ModalBuilder,
-  TextDisplayBuilder,
   TextInputBuilder,
   TextInputStyle,
 } = require('discord.js');
-const { rejeitarSeOutro, paginaDe } = require('../utils/interacao');
+const { rejeitarSeOutro, rejeitarSemGuild, paginaDe, containerTextoV2, responderErroInteracao } = require('../utils/interacao');
 const { CATEGORIAS, containerAjuda } = require('../utils/ajudaComponents');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../utils/leaderboardCard');
 const { containerAvatar, embedCarregando, montarEmbedUserinfo } = require('../utils/userinfoComponents');
 const { getPerfil } = require('../database/userinfo');
 const { emojiText } = require('../utils/emojis');
 const { getVisualUsuario } = require('../systems/loja/store');
-
-// Mensagem V2 de texto único — para editar uma mensagem V2 sem o
-// campo legado `content` (o Discord proíbe: erro 50035).
-function containerTextoV2(texto) {
-  return new ContainerBuilder().addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(texto),
-  );
-}
 
 module.exports = {
   name: Events.InteractionCreate,
@@ -38,7 +28,7 @@ module.exports = {
         const { emCooldown } = require('../utils/cooldowns');
         const espera = emCooldown(interaction.user.id, interaction.commandName);
         if (espera > 0) {
-          await interaction.reply({ content: `-# ${emojiText('relogio')} Calma! Espera **${espera}s** para usar o comando de novo.`, flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('relogio')} Aguarde **${espera}s** para usar este comando novamente.`, flags: MessageFlags.Ephemeral });
           return;
         }
         // Logs (categoria Bot): comando utilizado / com erro. Sem guild
@@ -78,13 +68,13 @@ module.exports = {
           const { DAILY_COOLDOWN_MS, getDailyInfo } = require('../database/economy');
           const { temLembrete, setLembrete } = require('../utils/lembretes');
           if (temLembrete(userId)) {
-            await interaction.reply({ content: `${emojiText('alarme')} Você já tem um lembrete definido! Te aviso aqui neste canal quando o daily estiver disponível.`, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `${emojiText('alarme')} Você já tem um lembrete definido. Você será avisado aqui neste canal quando o daily estiver disponível.`, flags: MessageFlags.Ephemeral });
             return;
           }
           const info = getDailyInfo(userId);
           const remindAt = (info.ultimo || Date.now()) + DAILY_COOLDOWN_MS;
           setLembrete(userId, remindAt, interaction.channelId);
-          await interaction.reply({ content: `${emojiText('alarme')} Lembrete definido! Te aviso aqui neste canal quando seu daily estiver disponível.`, flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('alarme')} Lembrete definido. Você será avisado aqui neste canal quando o daily estiver disponível.`, flags: MessageFlags.Ephemeral });
           return;
         }
 
@@ -145,7 +135,7 @@ module.exports = {
         // limites e gera uma NOVA imagem com os dados atuais. O
         // editReply com files substitui a imagem anterior.
         if (acao === 'btn_lb_pag' || acao === 'btn_lb_atualizar') {
-          if (!interaction.guild) return;
+          if (await rejeitarSemGuild(interaction)) return;
           const pagina = paginaDe(resto);
           await interaction.deferUpdate().catch(() => {});
           try {
@@ -160,7 +150,7 @@ module.exports = {
             await interaction.editReply(payload);
           } catch (err) {
             console.error('[leaderboard] Não consegui atualizar o ranking:', err.message);
-            await interaction.editReply({ content: 'Não consegui atualizar o ranking, tenta de novo.', components: [] }).catch(() => {});
+            await interaction.editReply({ content: `${emojiText('status_off')} Não foi possível atualizar o ranking. Tente novamente.`, components: [] }).catch(() => {});
           }
           return;
         }
@@ -171,10 +161,10 @@ module.exports = {
           const userId = resto[0];
           const user = await interaction.client.users.fetch(userId).catch(() => null);
           if (!user) {
-            await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`, flags: MessageFlags.Ephemeral });
             return;
           }
-          await interaction.reply({ components: [containerAvatar(user)], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+          await interaction.reply({ components: [containerAvatar(user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
           return;
         }
 
@@ -182,7 +172,7 @@ module.exports = {
           const userId = resto[0];
           const user = await interaction.client.users.fetch(userId).catch(() => null);
           if (!user) {
-            await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`, flags: MessageFlags.Ephemeral });
             return;
           }
           await interaction.update({
@@ -196,7 +186,7 @@ module.exports = {
             interaction.user,
           );
           if (!res) {
-            await interaction.editReply({ content: 'Não achei esse usuário.', embeds: [], components: [] });
+            await interaction.editReply({ content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`, embeds: [], components: [] });
             return;
           }
           await interaction.editReply({
@@ -234,7 +224,10 @@ module.exports = {
         const executorId = interaction.customId.split(':')[1] ?? null;
         if (await rejeitarSeOutro(interaction, executorId, 'Só quem usou o /ajuda pode navegar aqui.')) return;
         const valor = interaction.values[0];
-        if (!CATEGORIAS[valor]) return;
+        if (!CATEGORIAS[valor]) {
+          await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+          return;
+        }
         await interaction.update({ components: [containerAjuda(interaction.client, valor, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
         return;
       }
@@ -245,16 +238,18 @@ module.exports = {
         const escolha = interaction.values[0];
         const user = await interaction.client.users.fetch(userId).catch(() => null);
         if (!user) {
-          await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`, flags: MessageFlags.Ephemeral });
           return;
         }
         await user.fetch().catch(() => {});
-        const member = interaction.guild.members.cache.get(userId)
-          ?? await interaction.guild.members.fetch(userId).catch(() => null);
+        const member = interaction.guild
+          ? (interaction.guild.members.cache.get(userId)
+            ?? await interaction.guild.members.fetch(userId).catch(() => null))
+          : null;
         const perfil = getPerfil(userId);
 
         if (escolha === 'avatar') {
-          await interaction.reply({ components: [containerAvatar(user)], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
+          await interaction.reply({ components: [containerAvatar(user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral });
           return;
         }
         if (escolha === 'tag') {
@@ -265,7 +260,7 @@ module.exports = {
         if (escolha === 'cores') {
           const corPerfil = user.accentColor ? `#${user.accentColor.toString(16).padStart(6, '0')}` : '—';
           const corCargo = member?.displayHexColor && member.displayHexColor !== '#000000' ? member.displayHexColor : '—';
-          await interaction.reply({ content: `**Cores do perfil de ${user.username}:**\n• Cor do perfil: \`${corPerfil}\`\n• Cor do cargo: \`${corCargo}\``, flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `**Cores do perfil de ${user.username}:**\n• **Cor do perfil:** \`${corPerfil}\`\n• **Cor do cargo:** \`${corCargo}\``, flags: MessageFlags.Ephemeral });
           return;
         }
         if (escolha === 'nomes') {
@@ -328,6 +323,10 @@ module.exports = {
           await interaction.reply({ content: `**Histórico de visualizações de ${user.username}:**\n${texto}`, flags: MessageFlags.Ephemeral });
           return;
         }
+        await interaction.reply({
+          content: `${emojiText('status_off')} Esta opção não está mais disponível. Use o /userinfo novamente.`,
+          flags: MessageFlags.Ephemeral,
+        });
         return;
       }
 
@@ -337,7 +336,7 @@ module.exports = {
         const resolvido = interaction.users?.get(userId) ?? null;
         const user = resolvido ?? await interaction.client.users.fetch(userId).catch(() => null);
         if (!user) {
-          await interaction.reply({ content: `${emojiText('status_off')} Não achei esse usuário.`, flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`, flags: MessageFlags.Ephemeral });
           return;
         }
         await interaction.update({
@@ -354,7 +353,7 @@ module.exports = {
           interaction.members?.get(userId) ?? undefined,
         );
         if (!res) {
-          await interaction.editReply({ content: 'Não achei esse usuário.', embeds: [], components: [] });
+          await interaction.editReply({ content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`, embeds: [], components: [] });
           return;
         }
         await interaction.editReply({
@@ -369,9 +368,7 @@ module.exports = {
       // não há como responder — só ignora, sem erro no chat.
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação:', err);
-      if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, flags: MessageFlags.Ephemeral }).catch(() => {});
-      }
+      await responderErroInteracao(interaction);
     }
   },
 };

@@ -20,7 +20,7 @@ const {
   MessageFlags,
   TextDisplayBuilder,
 } = require('discord.js');
-const { rejeitarSeOutro, paginaDe } = require('../utils/interacao');
+const { rejeitarSeOutro, rejeitarSemGuild, paginaDe, responderErroInteracao } = require('../utils/interacao');
 const { formatar } = require('../database/economy');
 const { nomeMoeda } = require('../database/config');
 const store = require('../systems/yunapay/store');
@@ -110,7 +110,7 @@ module.exports = {
             else await editarTextoV2(interaction, `${emojiText('status_on')} Transferência já concluída!`);
             return;
           }
-          await interaction.reply({ content: 'Essa confirmação expirou. Faz a transferência de novo com /transferir.', flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Esta confirmação expirou. Faça a transferência novamente com o /transferir.`, flags: MessageFlags.Ephemeral });
           return;
         }
         if (await rejeitarSeOutro(interaction, draft.remetenteId, 'Só quem enviou pode confirmar essa transferência.')) return;
@@ -153,10 +153,10 @@ module.exports = {
         if (!draft) {
           const tx = store.buscarTransacao(guildId, draftId);
           if (tx) {
-            await interaction.reply({ content: 'Essa transferência já foi concluída — não dá mais pra cancelar.', flags: MessageFlags.Ephemeral });
+            await interaction.reply({ content: `${emojiText('status_off')} Esta transferência já foi concluída e não pode mais ser cancelada.`, flags: MessageFlags.Ephemeral });
             return;
           }
-          await interaction.reply({ content: 'Essa confirmação já expirou.', flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Esta confirmação já expirou.`, flags: MessageFlags.Ephemeral });
           return;
         }
         if (await rejeitarSeOutro(interaction, draft.remetenteId, 'Só quem enviou pode cancelar essa transferência.')) return;
@@ -173,7 +173,7 @@ module.exports = {
       // navega. Sem executor no customId (mensagem anterior ao
       // redesign), aceita — a mensagem é efêmera e só o executor a vê.
       if (acao === 'btn_yp_pag' || acao === 'btn_yp_atualizar') {
-        if (!interaction.guild) return;
+        if (await rejeitarSemGuild(interaction)) return;
         const pagina = paginaDe(resto);
         const tipo = resto[1] ?? 'todas';
         const periodo = resto[2] ?? 'tudo';
@@ -188,7 +188,7 @@ module.exports = {
 
       // ---- /extrato: filtro de tipo / período (volta para a página 1) ----
       if (acao === 'btn_yp_ftipo' || acao === 'btn_yp_fperiodo') {
-        if (!interaction.guild) return;
+        if (await rejeitarSemGuild(interaction)) return;
         const tipo = resto[0] ?? 'todas';
         const periodo = resto[1] ?? 'tudo';
         const executorId = resto[2] ?? null;
@@ -202,7 +202,7 @@ module.exports = {
 
       // ---- /extrato: detalhes de uma transação ----
       if (acao === 'btn_yp_detalhe') {
-        if (!interaction.guild) return;
+        if (await rejeitarSemGuild(interaction)) return;
         const txId = resto[0];
         const tipo = resto[1] ?? 'todas';
         const periodo = resto[2] ?? 'tudo';
@@ -211,7 +211,7 @@ module.exports = {
         if (await rejeitarSeOutro(interaction, executorId, 'Só quem abriu esse extrato pode ver os detalhes.')) return;
         const tx = store.buscarTransacao(interaction.guild.id, txId);
         if (!tx || (tx.remetenteId !== interaction.user.id && tx.destinatarioId !== interaction.user.id)) {
-          await interaction.reply({ content: 'Não achei essa transferência no seu extrato.', flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar essa transferência no seu extrato.`, flags: MessageFlags.Ephemeral });
           return;
         }
         const container = containerDetalhes(interaction.client, interaction.guild.id, interaction.user, tx, { tipo, periodo, pagina });
@@ -221,7 +221,7 @@ module.exports = {
 
       // ---- /extrato: voltar da tela de detalhes para a lista ----
       if (acao === 'btn_yp_voltar') {
-        if (!interaction.guild) return;
+        if (await rejeitarSemGuild(interaction)) return;
         const tipo = resto[0] ?? 'todas';
         const periodo = resto[1] ?? 'tudo';
         const pagina = paginaDe(resto, 2);
@@ -238,10 +238,10 @@ module.exports = {
       // Responde em efêmero com o ID em bloco de código (o Discord não
       // deixa o bot escrever na área de transferência do usuário).
       if (acao === 'btn_yp_copiarid') {
-        if (!interaction.guild) return;
+        if (await rejeitarSemGuild(interaction)) return;
         const tx = store.buscarTransacao(interaction.guild.id, resto[0]);
         if (!tx || (tx.remetenteId !== interaction.user.id && tx.destinatarioId !== interaction.user.id)) {
-          await interaction.reply({ content: 'Não achei essa transferência no seu extrato.', flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar essa transferência no seu extrato.`, flags: MessageFlags.Ephemeral });
           return;
         }
         await interaction.reply({ content: `\`${tx.id}\``, flags: MessageFlags.Ephemeral });
@@ -254,7 +254,7 @@ module.exports = {
         const solId = resto[1];
         const sol = store.getSolicitacao(guildId, solId);
         if (!sol) {
-          await interaction.reply({ content: 'Não achei essa solicitação.', flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar essa solicitação.`, flags: MessageFlags.Ephemeral });
           return;
         }
         if (await rejeitarSeOutro(interaction, sol.destinatarioId, 'Só quem recebeu a solicitação pode responder.')) return;
@@ -294,7 +294,7 @@ module.exports = {
         const solId = resto[1];
         const sol = store.getSolicitacao(guildId, solId);
         if (!sol) {
-          await interaction.reply({ content: 'Não achei essa solicitação.', flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: `${emojiText('status_off')} Não foi possível encontrar essa solicitação.`, flags: MessageFlags.Ephemeral });
           return;
         }
         if (await rejeitarSeOutro(interaction, sol.destinatarioId, 'Só quem recebeu a solicitação pode responder.')) return;
@@ -316,13 +316,7 @@ module.exports = {
       // não há como responder — só ignora, sem erro no chat.
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação (yunapay):', err);
-      if (!interaction.replied && !interaction.deferred) {
-        await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, flags: MessageFlags.Ephemeral }).catch(() => {});
-      } else {
-        // Já deferida: o usuário está esperando — avisa em efêmero em
-        // vez de deixar o botão sem resposta.
-        await interaction.followUp({ content: `${emojiText('status_off')} Ocorreu um erro ao executar essa interação.`, flags: MessageFlags.Ephemeral }).catch(() => {});
-      }
+      await responderErroInteracao(interaction);
     }
   },
 };

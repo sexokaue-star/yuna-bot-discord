@@ -36,7 +36,7 @@ const {
   TextInputStyle,
   TextDisplayBuilder,
 } = require('discord.js');
-const { rejeitarSeOutro } = require('../utils/interacao');
+const { rejeitarSeOutro, responderErroInteracao } = require('../utils/interacao');
 const { formatar, getCarteira } = require('../database/economy');
 const { nomeMoeda } = require('../database/config');
 const { emojiText, emojiOption } = require('../utils/emojis');
@@ -70,7 +70,6 @@ const {
   containerLojaHub,
   containerConfirmarCompra,
   containerConfirmarBanner,
-  containerTexto,
   containerTextoComVoltar,
   containerHubAviso,
   nomeCorFundo,
@@ -92,31 +91,6 @@ function pararColetorEnvio(userId) {
     coletoresEnvio.delete(userId);
     try { coletor.stop('navegou'); } catch {}
   }
-}
-
-// Container de erro/resultado com um botão "Voltar à loja".
-function containerResultado(texto, temaId = null) {
-  const container = new ContainerBuilder().addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(texto),
-  );
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('btn_loja_voltar')
-      .setLabel('Voltar à loja')
-      .setEmoji(emojiOption('presente'))
-      .setStyle(ButtonStyle.Secondary),
-  );
-  if (temaId) {
-    row.addComponents(
-      new ButtonBuilder()
-        .setCustomId(`btn_loja_equipar:${temaId}`)
-        .setLabel('Equipar agora')
-        .setEmoji(emojiOption('quadro'))
-        .setStyle(ButtonStyle.Primary),
-    );
-  }
-  container.addActionRowComponents(row);
-  return container;
 }
 
 async function atualizarLoja(interaction) {
@@ -285,14 +259,14 @@ module.exports = {
           const tema = getTema(temaId);
           if (!tema || temaId === 'padrao') {
             await interaction.update({
-              components: [containerResultado(`${emojiText('status_off')} Esse tema não existe mais.`)],
+              components: [containerTextoComVoltar(`${emojiText('status_off')} Esse tema não existe mais.`)],
               flags: MessageFlags.IsComponentsV2,
             });
             return;
           }
           if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
             await interaction.update({
-              components: [containerResultado(`${emojiText('relogio')} Essa confirmação expirou. Abre a /loja de novo pra comprar.`)],
+              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`)],
               flags: MessageFlags.IsComponentsV2,
             });
             return;
@@ -305,13 +279,13 @@ module.exports = {
                 ? `${emojiText('status_off')} Você precisa de **${formatar(res.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(res.saldo)}** na carteira.`
                 : `${emojiText('status_off')} Não consegui concluir essa compra.`;
             await interaction.update({
-              components: [containerResultado(texto)],
+              components: [containerTextoComVoltar(texto)],
               flags: MessageFlags.IsComponentsV2,
             });
             return;
           }
           await interaction.update({
-            components: [containerResultado(
+            components: [containerTextoComVoltar(
               `${emojiText('status_on')} Você comprou o tema **${tema.nome}** por **${formatar(tema.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.`,
               temaId,
             )],
@@ -332,7 +306,7 @@ module.exports = {
           const res = equiparTema(interaction.user.id, resto[0]);
           if (!res.ok) {
             await interaction.update({
-              components: [containerResultado(`${emojiText('status_off')} Você ainda não tem esse tema — compra ele primeiro na /loja.`)],
+              components: [containerTextoComVoltar(`${emojiText('status_off')} Você ainda não tem esse tema. Compre-o primeiro na /loja.`)],
               flags: MessageFlags.IsComponentsV2,
             });
             return;
@@ -515,7 +489,7 @@ module.exports = {
           const pendente = consumirPendente(userId, ts);
           if (!pendente) {
             await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('relogio')} Essa confirmação expirou. Manda o banner de novo pela /loja, na seção Banner personalizado.`)],
+              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Envie o banner novamente pela /loja, na seção Banner personalizado.`)],
               flags: MessageFlags.IsComponentsV2,
             }).catch(() => {});
             return;
@@ -606,7 +580,7 @@ module.exports = {
             ? `A bio tem no máximo ${BIO_MAX} caracteres.`
             : res.motivo === 'bio_proibida'
               ? 'A bio não pode ter @everyone, @here nem links.'
-              : 'Escreve alguma coisa pra sua bio.';
+              : 'Escreva um texto para a sua bio.';
           await interaction.reply({ content: `${emojiText('status_off')} ${motivo}`, flags: MessageFlags.Ephemeral }).catch(() => {});
           return;
         }
@@ -624,7 +598,7 @@ module.exports = {
       if (interaction.isModalSubmit() && interaction.customId === 'modal_banner_url') {
         const link = interaction.fields.getTextInputValue('url');
         if (!/^https?:\/\//i.test(link ?? '')) {
-          await interaction.reply({ content: `${emojiText('status_off')} Esse link não vale — manda um link direto começando com http:// ou https://.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          await interaction.reply({ content: `${emojiText('status_off')} Este link não é válido. Envie um link direto começando com http:// ou https://.`, flags: MessageFlags.Ephemeral }).catch(() => {});
           return;
         }
         await interaction.deferUpdate().catch(() => {});
@@ -635,9 +609,7 @@ module.exports = {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação da loja:', err);
       if (interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu()) {
-        if (!interaction.replied && !interaction.deferred) {
-          await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro na loja, tenta de novo.`, flags: MessageFlags.Ephemeral }).catch(() => {});
-        }
+        await responderErroInteracao(interaction, 'Ocorreu um erro na loja. Tente novamente.');
       }
     }
   },
