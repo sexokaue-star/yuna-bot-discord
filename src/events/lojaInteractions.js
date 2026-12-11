@@ -51,6 +51,8 @@ const {
   setBio,
   removerBio,
   setCorFundo,
+  setCorBarra,
+  setCorCirculo,
 } = require('../systems/loja/store');
 const {
   PRECO_BANNER,
@@ -73,6 +75,7 @@ const {
   containerTextoComVoltar,
   containerHubAviso,
   nomeCorFundo,
+  nomeCorPerfil,
 } = require('../systems/loja/painel');
 
 const CONFIRMAR_TTL_MS = 5 * 60 * 1000;
@@ -232,6 +235,43 @@ module.exports = {
         const nome = res.cor ? nomeCorFundo(res.cor.hex) : 'Padrão do tema';
         await interaction.followUp({
           content: `${emojiText('status_on')} Cor do fundo do seu /perfil: **${nome}**! Roda o /perfil pra ver.`,
+          flags: MessageFlags.Ephemeral,
+        }).catch(() => {});
+        return;
+      }
+
+      // ---- Select menus das cores do perfil (barra/círculo) ----
+      // Mesmo desenho da cor de fundo: grátis, cooldown de 5 min,
+      // "Padrão do tema" limpa sem cooldown. Só o executor escolhe.
+      if (interaction.isStringSelectMenu()
+        && (interaction.customId.startsWith('menu_corbarra:')
+          || interaction.customId.startsWith('menu_corcirculo:'))) {
+        const ehBarra = interaction.customId.startsWith('menu_corbarra:');
+        const ownerId = interaction.customId.split(':')[1];
+        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.').catch(() => true)) return;
+        const rotulo = ehBarra ? 'barra de XP' : 'círculo do avatar';
+        const res = ehBarra
+          ? setCorBarra(ownerId, interaction.values[0])
+          : setCorCirculo(ownerId, interaction.values[0]);
+        if (!res.ok && res.motivo === 'cooldown') {
+          await interaction.update({
+            components: [containerLojaHub(ownerId, 'cores',
+              `${emojiText('relogio')} Calma! Você só pode trocar a cor da ${rotulo} de novo em **${formatarTempoRestante(res.faltaMs)}**. Voltar ao padrão do tema é grátis — escolhe "Padrão do tema" no menu.`, interaction.guildId)],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+        if (!res.ok) {
+          await interaction.reply({ content: `${emojiText('status_off')} Essa cor não existe.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          return;
+        }
+        await interaction.update({
+          components: [containerLojaHub(ownerId, 'cores', null, interaction.guildId)],
+          flags: MessageFlags.IsComponentsV2,
+        }).catch(() => {});
+        const nome = res.cor ? nomeCorPerfil(res.cor.hex) : 'Padrão do tema';
+        await interaction.followUp({
+          content: `${emojiText('status_on')} Cor da ${rotulo} do seu /perfil: **${nome}**! Roda o /perfil pra ver.`,
           flags: MessageFlags.Ephemeral,
         }).catch(() => {});
         return;
