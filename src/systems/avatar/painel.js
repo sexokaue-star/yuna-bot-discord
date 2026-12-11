@@ -18,7 +18,6 @@ const {
 } = require('discord.js');
 const { emojiOption, emojiText } = require('../../utils/emojis');
 
-const PRETO = 0x111111;
 
 const VIEWS_VALIDAS = new Set(['avatar', 'banner', 'info']);
 
@@ -66,7 +65,7 @@ function linhaBotoesLinks(url) {
 function containerAvatarPainel({ user, member = null, view = 'avatar', bannerUrl: banner = null, executorId }) {
   const avatar = avatarUrl(user);
   const nomeExibicao = user.globalName ?? user.username;
-  const container = new ContainerBuilder().setAccentColor(PRETO);
+  const container = new ContainerBuilder();
 
   // Cabeçalho: miniatura + nome de usuário, exibição e ID.
   container.addSectionComponents(
@@ -146,7 +145,6 @@ async function resolverDadosAvatar(client, guild, targetId, view) {
 }
 
 module.exports = {
-  PRETO,
   VIEWS_VALIDAS,
   avatarUrl,
   bannerUrl,
