@@ -2,6 +2,18 @@
   "1524237066655760435": {
     "transacoes": [
       {
+        "id": "YP-MXJGFQCR-F0D903",
+        "guildId": "1524237066655760435",
+        "remetenteId": "1016610121763262485",
+        "destinatarioId": "847486328383471647",
+        "valor": 100,
+        "taxa": 0,
+        "descricao": "test",
+        "data": 1797021892277,
+        "status": "concluida",
+        "origem": "solicitacao"
+      },
+      {
         "id": "CAIXA-MXJGF2JJ-FUY355",
         "guildId": "1524237066655760435",
         "remetenteId": "1389241731077111961",
@@ -215,8 +227,8 @@
         "valor": 100,
         "motivo": "test",
         "data": 1797021728797,
-        "status": "pendente",
-        "transacaoId": null
+        "status": "aceita",
+        "transacaoId": "YP-MXJGFQCR-F0D903"
       }
     ]
   }
