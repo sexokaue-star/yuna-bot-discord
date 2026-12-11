@@ -2,7 +2,7 @@
 // O botão abre um modal (handler em src/events/interactionCreate.js:
 // 'abrir_sugestao' abre o modal, 'modal_sugestao' confirma o envio).
 // O botão "Site" antigo (link para discord.com) foi removido — não
-// levava a lugar nenhum. Acento = cor dos painéis do servidor.
+// levava a lugar nenhum. Container sem cor.
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -12,11 +12,10 @@ const {
   SlashCommandBuilder,
   TextDisplayBuilder,
 } = require('discord.js');
-const { getCorPainel } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 
 function containerSugerir(guildId = null) {
-  const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
+  const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('lampada')} Envie uma sugestão`),
     new TextDisplayBuilder().setContent('Tem uma ideia para a Kurova? Conte para a equipe no botão abaixo.'),

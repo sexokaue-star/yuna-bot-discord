@@ -1,5 +1,5 @@
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { COMANDOS_ESPERADOS, containerAjuda, containerComandoNaoEncontrado } = require('../../utils/ajudaComponents');
+const { COMANDOS_ESPERADOS, payloadAjuda, containerComandoNaoEncontrado } = require('../../utils/ajudaComponents');
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
@@ -16,19 +16,23 @@ module.exports = {
   async execute(interaction) {
     try {
       const pedido = interaction.options?.getString?.('comando') ?? null;
-      let container;
-      if (pedido) {
-        const nome = pedido.trim().toLowerCase().replace(/^\//, '');
-        container = COMANDOS_ESPERADOS.includes(nome)
-          ? containerAjuda(interaction.client, nome, interaction.user, interaction.guildId)
-          : containerComandoNaoEncontrado(interaction.client, nome, interaction.user, interaction.guildId);
-      } else {
-        container = containerAjuda(interaction.client, null, interaction.user, interaction.guildId);
+      // payloadAjuda anexa o banner no hub (media gallery) e limpa
+      // o anexo nas outras vistas. Nome desconhecido cai no aviso
+      // formal dentro do próprio containerAjuda/payloadAjuda.
+      const vista = pedido
+        ? pedido.trim().toLowerCase().replace(/^\//, '')
+        : null;
+      if (vista && !COMANDOS_ESPERADOS.includes(vista)) {
+        await interaction.reply({
+          components: [containerComandoNaoEncontrado(interaction.client, vista, interaction.user, interaction.guildId)],
+          files: [],
+          flags: MessageFlags.IsComponentsV2,
+        });
+        return;
       }
-      await interaction.reply({
-        components: [container],
-        flags: MessageFlags.IsComponentsV2,
-      });
+      await interaction.reply(
+        payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId),
+      );
     } catch (err) {
       console.error('[ajuda] Não consegui abrir a central de ajuda:', err.message);
       // Erro visível: a interação não usa defer, então responde (ou usa

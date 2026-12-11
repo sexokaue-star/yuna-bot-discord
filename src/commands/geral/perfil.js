@@ -7,7 +7,7 @@
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { formatar, getCarteira, getDailyInfo } = require('../../database/economy');
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
-const { nomeMoeda, getCorPainel } = require('../../database/config');
+const { nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { getLojaUser, getVisualUsuario } = require('../../systems/loja/store');
 const { getBannerAtivo } = require('../../systems/loja/banner');
@@ -63,8 +63,7 @@ module.exports = {
           { name: 'Sequência do daily', value: `${daily.sequencia ?? 0} ${daily.sequencia === 1 ? 'dia' : 'dias'}`, inline: true },
           { name: 'Mensagens', value: String(perfil.mensagens ?? 0), inline: true },
           { name: 'Tema', value: visual.tema.nome, inline: true },
-        )
-        .setColor(getCorPainel(interaction.guildId));
+        );
       await interaction.editReply({ embeds: [embed] }).catch(() => {});
     }
   },

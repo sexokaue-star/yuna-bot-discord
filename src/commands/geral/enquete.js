@@ -11,7 +11,6 @@ const {
   TextDisplayBuilder,
   ThumbnailBuilder,
 } = require('discord.js');
-const { getCorPainel } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
@@ -33,7 +32,6 @@ module.exports = {
       return;
     }
     const container = new ContainerBuilder()
-      .setAccentColor(getCorPainel(interaction.guildId))
       .addSectionComponents(
         new SectionBuilder()
           .addTextDisplayComponents(
