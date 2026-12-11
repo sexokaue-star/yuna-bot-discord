@@ -1,8 +1,8 @@
 // /rank em imagem PNG, estilo gamer premium. Se a imagem falhar por
 // qualquer motivo, volta para o embed antigo em vez de quebrar o comando.
-const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+const { AttachmentBuilder, EmbedBuilder, MessageFlags, SlashCommandBuilder } = require('discord.js');
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
-const { getCorPainel } = require('../../database/config');
+const { getCorPainel, xpLigadoNoServidor, AVISO_XP_DESLIGADO } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { posicaoDoUsuario, idsMembrosDoServidor, responderErro } = require('../../utils/ranking');
 const { getVisualUsuario } = require('../../systems/loja/store');
@@ -16,6 +16,12 @@ module.exports = {
     .setDescription('🏆 Seu cartão de nível: XP, progresso e posição no ranking')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
+    // XP desligado no servidor: o /rank desliga junto (aviso simples
+    // com -#, sem embed/container). Na DM não há interruptor.
+    if (interaction.guildId && !xpLigadoNoServidor(interaction.guildId)) {
+      await interaction.reply({ content: AVISO_XP_DESLIGADO, flags: MessageFlags.Ephemeral });
+      return;
+    }
     const user = interaction.options.getUser('usuario') ?? interaction.user;
     const p = getPerfil(interaction.guildId, user.id);
     const necessario = xpParaProximoNivel(p.nivel);

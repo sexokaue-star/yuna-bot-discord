@@ -6,6 +6,7 @@ const {MessageFlags, AttachmentBuilder, SlashCommandBuilder} = require('discord.
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../../utils/leaderboardCard');
 const { rankingDoServidor, formatarNumero, responderErro } = require('../../utils/ranking');
 const { emojiText } = require('../../utils/emojis');
+const { xpLigadoNoServidor, AVISO_XP_DESLIGADO } = require('../../database/config');
 const { getVisualUsuario } = require('../../systems/loja/store');
 
 module.exports = {
@@ -15,6 +16,12 @@ module.exports = {
   async execute(interaction) {
     if (!interaction.guild) {
       await interaction.reply({ content: `${emojiText('status_off')} O /leaderboard só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
+      return;
+    }
+    // XP desligado no servidor: o /leaderboard desliga junto (aviso
+    // simples com -#, sem embed/container).
+    if (!xpLigadoNoServidor(interaction.guild.id)) {
+      await interaction.reply({ content: AVISO_XP_DESLIGADO, flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
