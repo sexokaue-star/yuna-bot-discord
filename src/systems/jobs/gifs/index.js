@@ -1,120 +1,74 @@
-// GIFs animados do trabalho: arquivos reais em
-// assets/gifs/jobs/<profissao>/, um GIF por arquivo, sorteado a cada
-// trabalho. Sem GIF na pasta (ou com o arquivo corrompido), o comando
-// usa o GIF de outra profissão; sem nenhum GIF, trabalha sem imagem —
-// nunca trava o comando.
-// Validação: o arquivo precisa ser um GIF de verdade (cabeçalho GIF87a
-// ou GIF89a) e ANIMADO (2+ quadros). A contagem de quadros usa um
-// parser mínimo do formato GIF, sem depender de biblioteca externa.
-// YUNA_GIFS_DIR existe só para os testes apontarem uma pasta temporária.
-const fs = require('node:fs');
-const path = require('node:path');
+// GIFs escuros do /trabalhar (opção 2 aprovada pelo Vitor em
+// 2026-12-11, preview trabalho-opcao-2.png): GIFs reais do Giphy em
+// visual escuro/preto e branco, um por profissão (programador tem
+// dois, sorteados sem repetir o último). URL direta do CDN
+// (media.giphy.com, sem parâmetro que expire) embutida na media
+// gallery do container — sem anexo, sem arquivo local.
+//
+// Cada URL foi verificada na escolha (curl -I: HTTP 200,
+// content-type image/gif) e o quadro do meio foi conferido
+// visualmente (tema da profissão, escuro ou P&B, sem meme
+// colorido). Os GIFs locais antigos (chibi roxa em
+// assets/gifs/jobs/) não são mais usados pelo comando.
+//
+// Se a profissão não tiver GIF no catálogo, usa o de outra
+// profissão; catálogo vazio devolve null e o comando segue sem
+// imagem — nunca trava. Se o Discord recusar a URL na hora de
+// editar, o /trabalhar tenta de novo sem o GIF.
 
-const PASTA_PADRAO = path.join(__dirname, '..', '..', '..', '..', 'assets', 'gifs', 'jobs');
-const MAX_TAMANHO = 8 * 1024 * 1024; // 8 MB — limite seguro de anexo
+const GIFS_POR_PROFISSAO = {
+  // Empilhadeira cinza/amarela sobre fundo preto (Jungheinrich).
+  organizador: [
+    { nome: 'organizador-1.gif', url: 'https://media.giphy.com/media/3w7ST7AbQ4jEtGOyV8/giphy.gif' },
+  ],
+  // Barista preparando café na máquina de espresso (Klatch Coffee).
+  atendente: [
+    { nome: 'atendente-1.gif', url: 'https://media.giphy.com/media/kzsUhK60FJ0FdjdLys/giphy.gif' },
+  ],
+  // Gato chef em preto e branco (MAJASBOK) — fundo branco, o mais
+  // fraco do conjunto; não achei chef escuro sem meme/texto.
+  cozinheiro: [
+    { nome: 'cozinheiro-1.gif', url: 'https://media.giphy.com/media/fAQN9WLg46TtCQ0CFb/giphy.gif' },
+  ],
+  // Soldagem com faíscas em oficina escura (audreyobscura).
+  mecanico: [
+    { nome: 'mecanico-1.gif', url: 'https://media.giphy.com/media/Kd5uWrNKjhRGfopdHJ/giphy.gif' },
+  ],
+  // Editor de código escuro (slater) e "EAT SLEEP CODE" preto.
+  programador: [
+    { nome: 'programador-1.gif', url: 'https://media.giphy.com/media/xT9IgzoKnwFNmISR8I/giphy.gif' },
+    { nome: 'programador-2.gif', url: 'https://media.giphy.com/media/USV0ym3bVWQJJmNu3N/giphy.gif' },
+  ],
+  // Espiral "OFFICE TIME" em preto e branco (9 Pandas).
+  gerente: [
+    { nome: 'gerente-1.gif', url: 'https://media.giphy.com/media/qhp1YSZRghaJhqQPoS/giphy.gif' },
+  ],
+  // Aperto de mão em preto e branco, filme vintage (Laff).
+  empresario: [
+    { nome: 'empresario-1.gif', url: 'https://media.giphy.com/media/3TmNJPfiOsn06ftihE/giphy.gif' },
+  ],
+};
 
-function pastaBase() {
-  return process.env.YUNA_GIFS_DIR || PASTA_PADRAO;
+function listarGifs(profissaoId) {
+  return (GIFS_POR_PROFISSAO[profissaoId] ?? []).map((g) => ({ ...g, profissao: profissaoId }));
 }
 
-// Conta os quadros (image descriptors) de um GIF. Devolve 0 quando o
-// arquivo não é um GIF válido.
-function contarQuadros(buf) {
-  if (!buf || buf.length < 13) return 0;
-  const cabecalho = buf.toString('ascii', 0, 6);
-  if (cabecalho !== 'GIF87a' && cabecalho !== 'GIF89a') return 0;
-  // Logical Screen Descriptor (7 bytes) + possível tabela de cores global.
-  let i = 13;
-  const packed = buf[10];
-  if (packed & 0x80) i += 3 * (1 << ((packed & 0x07) + 1));
-  let quadros = 0;
-  while (i < buf.length) {
-    const b = buf[i];
-    if (b === 0x3b) break; // trailer — fim do GIF
-    if (b === 0x2c) {
-      // Image Descriptor: 10 bytes + possível tabela de cores local.
-      quadros += 1;
-      i += 1;
-      if (i + 9 >= buf.length) break;
-      const p = buf[i + 8];
-      i += 9;
-      if (p & 0x80) i += 3 * (1 << ((p & 0x07) + 1));
-      // Dados da imagem: sub-blocos até o terminador 0x00.
-      i += 1; // LZW minimum code size
-      while (i < buf.length && buf[i] !== 0) i += 1 + buf[i];
-      i += 1;
-    } else if (b === 0x21) {
-      // Extensão: rótulo + sub-blocos até o terminador 0x00.
-      i += 2;
-      while (i < buf.length && buf[i] !== 0) i += 1 + buf[i];
-      i += 1;
-    } else {
-      break; // byte inesperado — arquivo inválido
-    }
-  }
-  return quadros;
-}
-
-function ehGifAnimado(caminho) {
-  try {
-    const stat = fs.statSync(caminho);
-    if (!stat.isFile() || stat.size > MAX_TAMANHO) return false;
-    const buf = fs.readFileSync(caminho);
-    return contarQuadros(buf) >= 2;
-  } catch {
-    return false;
-  }
-}
-
-// GIFs válidos da pasta de uma profissão. O resultado é guardado em
-// cache por pasta (os arquivos só mudam com deploy).
-const cachePastas = new Map();
-
-function listarGifs(profissaoId, base = pastaBase()) {
-  const pasta = path.join(base, profissaoId);
-  if (cachePastas.has(pasta)) return cachePastas.get(pasta);
-  let lista = [];
-  try {
-    lista = fs
-      .readdirSync(pasta)
-      .filter((f) => f.toLowerCase().endsWith('.gif'))
-      .map((f) => ({ nome: f, caminho: path.join(pasta, f) }))
-      .filter((g) => ehGifAnimado(g.caminho))
-      .sort((a, b) => a.nome.localeCompare(b.nome));
-  } catch {
-    lista = [];
-  }
-  cachePastas.set(pasta, lista);
-  return lista;
-}
-
-function limparCache() {
-  cachePastas.clear();
-}
-
-// Sorteia um GIF da profissão, sem repetir o último do usuário. Se a
-// pasta estiver vazia, usa o GIF de outra profissão qualquer; sem
-// nenhum GIF no disco, devolve null (o comando segue sem imagem).
-function escolherGif(profissaoId, ultimoGif, base = pastaBase()) {
-  const daProfissao = listarGifs(profissaoId, base);
+// Sorteia um GIF da profissão, sem repetir o último do usuário
+// (ultimoGif guarda o nome, como antes). Sem GIF na profissão, usa
+// o de outra qualquer; sem nenhum, devolve null.
+function escolherGif(profissaoId, ultimoGif) {
+  const daProfissao = listarGifs(profissaoId);
   const candidatos = daProfissao.length > 1
     ? daProfissao.filter((g) => g.nome !== ultimoGif)
     : daProfissao;
   if (candidatos.length > 0) {
     return candidatos[Math.floor(Math.random() * candidatos.length)];
   }
-  // Fallback: qualquer outra profissão com GIF válido.
-  let outras = [];
-  try {
-    outras = fs
-      .readdirSync(base, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && e.name !== profissaoId)
-      .flatMap((e) => listarGifs(e.name, base));
-  } catch {
-    outras = [];
-  }
+  const outras = Object.keys(GIFS_POR_PROFISSAO)
+    .filter((id) => id !== profissaoId)
+    .flatMap((id) => listarGifs(id));
   if (outras.length === 0) return null;
   return outras[Math.floor(Math.random() * outras.length)];
 }
 
-module.exports = { PASTA_PADRAO, pastaBase, contarQuadros, ehGifAnimado, listarGifs, escolherGif, limparCache };
+module.exports = { GIFS_POR_PROFISSAO, listarGifs, escolherGif };
