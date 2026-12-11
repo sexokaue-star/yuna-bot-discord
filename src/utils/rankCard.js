@@ -75,7 +75,7 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
   const rotuloRank = 'RANK';
   ctx.font = '700 28px Kurova';
   const larguraRank = ctx.measureText(rotuloRank).width + 44;
-  ctx.fillStyle = '#1c1c1f';
+  ctx.fillStyle = '#1c1c1c';
   rr(ctx, W - 56 - larguraRank, 48, larguraRank, 56, 28);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -141,7 +141,7 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
   ctx.textAlign = 'right';
   ctx.fillStyle = BRANCO;
   ctx.fillText(`${pct}%`, barraX + barraW, barraY - 14);
-  ctx.fillStyle = '#26262e';
+  ctx.fillStyle = '#262626';
   rr(ctx, barraX, barraY, barraW, barraH, 18);
   ctx.fill();
   if (progresso > 0) {

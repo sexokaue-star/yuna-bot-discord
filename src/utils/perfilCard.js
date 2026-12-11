@@ -101,7 +101,7 @@ function desenharCorvo(ctx, img, x, y, s, alpha = 1) {
 // Balão de conversa desenhado (fallback do ícone de mensagens).
 function desenharBalao(ctx, cx, cy, s) {
   ctx.save();
-  ctx.fillStyle = '#d4d4d8';
+  ctx.fillStyle = '#d4d4d4';
   rr(ctx, cx - s / 2, cy - s * 0.42, s, s * 0.68, Math.round(s * 0.18));
   ctx.fill();
   ctx.beginPath();
@@ -277,13 +277,14 @@ async function gerarCardPerfil(user, dados) {
   const grad = ctx.createLinearGradient(0, 0, W, H);
   if (corFundo) {
     grad.addColorStop(0, corFundo);
-    grad.addColorStop(1, '#08090b');
+    grad.addColorStop(1, '#000000');
   } else if (padrao) {
-    grad.addColorStop(0, '#151619');
-    grad.addColorStop(1, '#08090b');
+    // Padrão preto todo: preto puro com respiro cinza neutro no topo.
+    grad.addColorStop(0, '#0d0d0d');
+    grad.addColorStop(1, '#000000');
   } else {
     grad.addColorStop(0, tema.fundo);
-    grad.addColorStop(1, '#08090b');
+    grad.addColorStop(1, '#000000');
   }
   rr(ctx, cx0, cy0, cw, ch, 36);
   ctx.fillStyle = grad;
@@ -475,7 +476,7 @@ async function gerarCardPerfil(user, dados) {
     } else if (p.fallback === 'moeda') {
       desenharMoeda(ctx, x + 54, y + 54, 24);
     } else if (p.fallback === 'estrela' || p.fallback === 'fogo') {
-      desenharEstrela(ctx, x + 54, y + 54, 24, '#d4d4d8');
+      desenharEstrela(ctx, x + 54, y + 54, 24, '#d4d4d4');
     } else {
       desenharBalao(ctx, x + 54, y + 54, 52);
     }

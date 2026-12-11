@@ -43,6 +43,12 @@ const MEDALHAS = [
   { cor: PRATA, fundo: 'rgba(209, 213, 219, 0.10)', borda: 'rgba(209, 213, 219, 0.45)' },
   { cor: BRONZE, fundo: 'rgba(217, 119, 6, 0.12)', borda: 'rgba(217, 119, 6, 0.45)' },
 ];
+// Tema Padrão preto todo: pódio em branco/cinza, sem ouro/bronze.
+const MEDALHAS_MONO = [
+  { cor: '#f5f5f5', fundo: 'rgba(255, 255, 255, 0.12)', borda: 'rgba(255, 255, 255, 0.45)' },
+  { cor: '#a3a3a3', fundo: 'rgba(163, 163, 163, 0.10)', borda: 'rgba(163, 163, 163, 0.45)' },
+  { cor: '#737373', fundo: 'rgba(115, 115, 115, 0.10)', borda: 'rgba(115, 115, 115, 0.40)' },
+];
 
 function botoesLeaderboard(pagina, totalPaginas) {
   const row = new ActionRowBuilder().addComponents(
@@ -128,7 +134,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
   const rotulo = 'TOP 10';
   ctx.font = '700 28px Kurova';
   const larguraPill = ctx.measureText(rotulo).width + 44;
-  ctx.fillStyle = '#1c1c1f';
+  ctx.fillStyle = '#1c1c1c';
   rr(ctx, W - 56 - larguraPill, 38, larguraPill, 56, 28);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -154,7 +160,8 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
     // Pódio: 3 primeiros, com medalha e avatar em destaque.
     for (let i = 0; i < nPodio; i++) {
       const l = linhas[i];
-      const m = MEDALHAS[l.posicao - 1] ?? MEDALHAS[2];
+      const medalhas = T.id === 'padrao' ? MEDALHAS_MONO : MEDALHAS;
+      const m = medalhas[l.posicao - 1] ?? medalhas[2];
       const y = HEADER_H + i * PODIUM_H;
       ctx.fillStyle = m.fundo;
       rr(ctx, 48, y + 8, 904, 92, 24);

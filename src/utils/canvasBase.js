@@ -20,13 +20,13 @@ const YUNA_ARTE = path.join(__dirname, '..', '..', 'assets', 'avatars', 'yuna1.p
 // com os geradores, mas agora são cinzas neutros; temas escolhidos na
 // loja continuam trazendo as cores deles por cima disto.
 const CORES = {
-  ROXO: '#d4d4d8',
-  VIOLETA: '#a1a1aa',
+  ROXO: '#d4d4d4',
+  VIOLETA: '#a3a3a3',
   FUNDO: '#000000',
-  CAIXA: '#111113',
+  CAIXA: '#111111',
   BORDA: 'rgba(255, 255, 255, 0.10)',
-  CINZA_TEXTO: '#9ca3af',
-  CINZA_ESCURO: '#6b7280',
+  CINZA_TEXTO: '#a3a3a3',
+  CINZA_ESCURO: '#737373',
   BRANCO: '#ffffff',
   OURO: '#fbbf24',
   PRATA: '#d1d5db',
@@ -108,7 +108,7 @@ async function carregarImagemComTimeout(fonte, ms = 5000) {
 }
 
 // Avatar circular. Sem imagem, desenha um círculo com a inicial.
-function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = '#26262b') {
+function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = '#262626') {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -129,21 +129,22 @@ function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = '#26262b') {
 
 // Moedinha desenhada (mesmo estilo do recibo de transferência): a fonte Kurova
 // não tem o glifo 🪙, então o emoji renderizaria como quadrado vazio.
-function desenharMoeda(ctx, cx, cy, r) {
+// `mono: true` = moeda cinza (tema Padrão preto todo, sem dourado).
+function desenharMoeda(ctx, cx, cy, r, mono = false) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = CORES.OURO;
+  ctx.fillStyle = mono ? '#d4d4d4' : CORES.OURO;
   ctx.fill();
   ctx.lineWidth = Math.max(2, r * 0.12);
-  ctx.strokeStyle = '#b45309';
+  ctx.strokeStyle = mono ? '#737373' : '#b45309';
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(cx, cy, r * 0.62, 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(180, 83, 9, 0.7)';
+  ctx.strokeStyle = mono ? 'rgba(115, 115, 115, 0.7)' : 'rgba(180, 83, 9, 0.7)';
   ctx.lineWidth = Math.max(1.5, r * 0.08);
   ctx.stroke();
-  ctx.fillStyle = '#92400e';
+  ctx.fillStyle = mono ? '#404040' : '#92400e';
   ctx.font = `700 ${Math.round(r * 0.95)}px Kurova`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

@@ -110,12 +110,13 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   // traz os brilhos dele por cima (personalização preservada).
   const grad = ctx.createLinearGradient(cx0, cy0, cx0 + cw, cy0 + ch);
   if (tema.id === 'padrao') {
-    grad.addColorStop(0, '#1a1b1f');
-    grad.addColorStop(0.55, '#101114');
-    grad.addColorStop(1, '#0a0b0d');
+    // Padrão preto todo: só preto e cinza neutro.
+    grad.addColorStop(0, '#161616');
+    grad.addColorStop(0.55, '#0a0a0a');
+    grad.addColorStop(1, '#000000');
   } else {
     grad.addColorStop(0, tema.fundo);
-    grad.addColorStop(1, '#0a0b0d');
+    grad.addColorStop(1, '#000000');
   }
   rr(ctx, cx0, cy0, cw, ch, raio);
   ctx.fillStyle = grad;
