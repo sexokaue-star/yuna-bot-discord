@@ -19,7 +19,6 @@ const { profissoesParaNivel, iconeProfissao } = require('./professions');
 const { getProfissaoDoUsuario } = require('./rewards');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 
-const PRETO = 0x111111;
 
 function containerTrabalhos(client, guildId, user) {
   const nivel = getPerfil(guildId, user.id).nivel;
@@ -27,7 +26,7 @@ function containerTrabalhos(client, guildId, user) {
   const profissoes = profissoesParaNivel(guildId, nivel);
   const avatar = client.user.displayAvatarURL({ size: 128 });
 
-  const container = new ContainerBuilder().setAccentColor(PRETO);
+  const container = new ContainerBuilder();
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(
