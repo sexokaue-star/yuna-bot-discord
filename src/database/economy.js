@@ -20,6 +20,7 @@ function saveCarteira(userId, carteira) {
 
 // Formata valores como o Zany: 1350 vira "1.35K", 2500000 vira "2.50M"
 function formatar(valor) {
+  if (valor >= 1_000_000_000) return `${(valor / 1_000_000_000).toFixed(2)}B`;
   if (valor >= 1_000_000) return `${(valor / 1_000_000).toFixed(2)}M`;
   if (valor >= 1000) return `${(valor / 1000).toFixed(2)}K`;
   return String(valor);
@@ -66,7 +67,7 @@ function setCooldown(tipo, userId) {
 function tempoRestante(ms) {
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  return h > 0 ? `${h}h${m}min` : `${m}min`;
+  return h > 0 ? `${h}h ${m}min` : `${m}min`;
 }
 
 function rankingMoedas(limit = 10) {
