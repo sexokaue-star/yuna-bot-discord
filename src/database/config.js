@@ -4,7 +4,7 @@
 //   welcomeFormato, welcomeApagarEm, nomeMoeda } }
 //
 // O disco do Render é temporário: cada deploy apaga o data/config.json e
-// as configurações sumiam. Por isso a Yuna também guarda uma cópia no
+// as configurações sumiam. Por isso a Kurova também guarda uma cópia no
 // GitHub (data/config.json no repositório): ao ligar, se não houver
 // config local, ela baixa a cópia do GitHub; a cada mudança, ela envia
 // a config atualizada para o GitHub (precisa da variável GITHUB_TOKEN
@@ -147,16 +147,16 @@ function setNomeMoeda(guildId, nome) {
 const MENSAGEM_DESPEDIDA_PADRAO = '👋 {nome} saiu do servidor. Agora somos **{membros}** membros. Até mais!';
 const FORMATOS_DESPEDIDA = ['container', 'embed', 'texto'];
 const CORES_PAINEL = [
-  { id: 'roxo', nome: 'Roxo (padrão)', hex: 0x8b5cf6 },
+  { id: 'preto', nome: 'Preto (padrão)', hex: 0x111111 },
+  { id: 'roxo', nome: 'Roxo', hex: 0x8b5cf6 },
   { id: 'azul', nome: 'Azul', hex: 0x3498db },
   { id: 'verde', nome: 'Verde', hex: 0x2ecc71 },
   { id: 'vermelho', nome: 'Vermelho', hex: 0xe74c3c },
   { id: 'rosa', nome: 'Rosa', hex: 0xe84393 },
   { id: 'dourado', nome: 'Dourado', hex: 0xf1c40f },
   { id: 'cinza', nome: 'Cinza', hex: 0x95a5a6 },
-  { id: 'preto', nome: 'Preto', hex: 0x2b2d31 },
 ];
-const COR_PAINEL_PADRAO = 0x8b5cf6;
+const COR_PAINEL_PADRAO = 0x111111;
 const MAX_PALAVRAS_AUTOMOD = 50;
 const MAX_PALAVRA_AUTOMOD = 40;
 
@@ -272,7 +272,7 @@ function corPainelPorId(id) {
   return CORES_PAINEL.find((c) => c.id === id) ?? null;
 }
 
-// Cor de destaque dos painéis da central (null = roxo padrão).
+// Cor de destaque dos painéis da central (null = preto padrão).
 // Só cores da lista — nada de hex digitado, para o painel não ficar
 // ilegível. Devolve { ok, hex } ou { ok: false, motivo }.
 function getCorPainel(guildId) {

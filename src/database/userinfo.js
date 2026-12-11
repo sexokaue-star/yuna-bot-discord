@@ -1,8 +1,8 @@
 // Histórico e visualizações do /userinfo (data/userinfo.json).
 // Guarda por usuário: quantas vezes o perfil foi visto (e por quem),
-// nomes, avatares e banners anteriores que a Yuna já viu, últimas
+// nomes, avatares e banners anteriores que a Kurova já viu, últimas
 // mensagens e última call. O histórico começa a partir de agora:
-// o que a Yuna nunca viu, ela ainda não sabe.
+// o que a Kurova nunca viu, ela ainda não sabe.
 const { read, write } = require('./db');
 
 function getPerfil(userId) {
@@ -39,7 +39,6 @@ function registrarVisualizacao(user, member, viewer, bannerUrl) {
   perfil.avatares = perfil.avatares ?? [];
   perfil.banners = perfil.banners ?? [];
   perfil.historico = perfil.historico ?? [];
-
   empurrar(perfil.historico, { por: viewer?.username ?? 'alguém', em: new Date().toISOString() }, 10);
 
   const nomeAtual = user.username;
@@ -65,7 +64,7 @@ function registrarVisualizacao(user, member, viewer, bannerUrl) {
   return salvar(user.id, perfil);
 }
 
-// Últimas mensagens que a Yuna viu (só as 3 mais recentes).
+// Últimas mensagens que a Kurova viu (só as 3 mais recentes).
 function registrarMensagem(userId, { conteudo, canalId, canalNome }) {
   const perfil = getPerfil(userId);
   perfil.mensagens = perfil.mensagens ?? [];
