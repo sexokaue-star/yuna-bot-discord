@@ -598,7 +598,7 @@ function containerGerais(guild, userId) {
   const c = getCentral(guild.id);
   const cont = novoContainer(guild, `${emojiText('engrenagem')} Configurações gerais`, 'Interruptores gerais deste servidor e restauração.');
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `**XP neste servidor:** ${onOff(c.gerais.xpEnabled)}${c.gerais.xpEnabled ? '' : '\n-# Com o XP desligado, ninguém ganha XP por mensagem; o XP já ganho continua salvo.'}\n-# **Economia:** sem interruptor por servidor — a economia é global por usuário.\n-# **Idioma:** sem suporte a outros idiomas — a Yuna só fala português por enquanto.`,
+    `**XP neste servidor:** ${onOff(c.gerais.xpEnabled)}${c.gerais.xpEnabled ? '' : '\n-# Com o XP desligado, ninguém ganha XP (mensagem, /daily, /trabalhar e Arena) e o /rank e o /leaderboard ficam desligados neste servidor; o XP já ganho continua salvo.'}\n-# **Economia:** sem interruptor por servidor — a economia é global por usuário.\n-# **Idioma:** sem suporte a outros idiomas — a Yuna só fala português por enquanto.`,
   ));
   cont.addSeparatorComponents(new SeparatorBuilder());
   cont.addActionRowComponents(
@@ -607,7 +607,7 @@ function containerGerais(guild, userId) {
         .setCustomId(cid('menu_cfg_geral', userId))
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
-          opcaoMenu('XP: ligar/desligar', 'xp', 'Ganho de XP por mensagem neste servidor', 'trofeu'),
+          opcaoMenu('XP: ligar/desligar', 'xp', 'XP e comandos de nível neste servidor', 'trofeu'),
           opcaoMenu('Resetar a central', 'reset', 'Voltar os campos da central ao padrão', 'atualizar'),
         ),
     ),
