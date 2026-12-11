@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjgo46e",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /minerar usado",
+        "descricao": "**2nqx** usou `/minerar` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797022283558
+      },
+      {
+        "id": "bot-comando_erro-mxjgnpp0",
+        "categoria": "bot",
+        "evento": "comando_erro",
+        "titulo": "Erro no comando /extrato",
+        "descricao": "**2nqx** usou `/extrato` e deu erro: Invalid Form Body\ndata.components[COMPONENT_MAX_TOTAL_COMPONENTS_EXCEEDED]: Total number of components cannot exceed 40",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797022264788
+      },
+      {
         "id": "bot-comando_usado-mxjglpgi",
         "categoria": "bot",
         "evento": "comando_usado",
