@@ -43,10 +43,6 @@ for (const file of fs.readdirSync(eventsPath).filter((f) => f.endsWith('.js'))) 
   else client.on(event.name, (...args) => event.execute(...args));
 }
 
-const { botoesExemplo, menuCargosExemplo } = require('./utils/embeds');
-client.botoesExemplo = botoesExemplo;
-client.menuCargosExemplo = menuCargosExemplo;
-
 if (!process.env.DISCORD_TOKEN) {
   console.error('❌ Faltou o DISCORD_TOKEN no .env');
   process.exit(1);
