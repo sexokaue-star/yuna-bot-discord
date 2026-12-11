@@ -103,6 +103,10 @@ const EMOJIS = {
   ponto_verde: { file: 'yuna_ponto_verde.png', fallback: '🟢', animated: false },
   ponto_amarelo: { file: 'yuna_ponto_amarelo.png', fallback: '🟡', animated: false },
   ponto_vermelho: { file: 'yuna_ponto_vermelho.png', fallback: '🔴', animated: false },
+  // Coleta (11/12): /pescar, /caçar e /minerar
+  peixe: { file: 'yuna_peixe.png', fallback: '🐟', animated: false },
+  pata: { file: 'yuna_pata.png', fallback: '🐾', animated: false },
+  picareta: { file: 'yuna_picareta.png', fallback: '⛏️', animated: false },
 };
 
 // Caminho dos arquivos PNG (vão junto no repositório, em assets/emojis/)

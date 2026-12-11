@@ -11,7 +11,7 @@
 //                       comando, lista completa e menu de categorias.
 //   'primeiros-passos'→ tour rápido de primeiros passos.
 //   <categoria>       → lista os comandos da categoria (7 categorias
-//                       cobrindo os 25 comandos, uma vez cada).
+//                       cobrindo os 35 comandos, uma vez cada).
 //   <comando>         → detalhe do comando: descrição, como usar,
 //                       opções e subcomandos reais (lidos do
 //                       SlashCommandBuilder do próprio comando, nada
@@ -20,7 +20,7 @@
 // Navegação — CONTRATO COM src/events/interactionCreate.js (que NÃO
 // pode ser mudado daqui):
 //   - O menu é sempre `menu_ajuda`. O handler só aceita valores que
-//     existem em CATEGORIAS, por isso os 25 nomes de comando também
+//     existem em CATEGORIAS, por isso os 35 nomes de comando também
 //     são chaves de CATEGORIAS (tipo 'comando'); a vista de detalhe
 //     usa o nome do comando, SEM ':', porque o handler de Atualizar
 //     lê só resto[0] do customId (um ':' a mais quebraria a volta).
@@ -95,11 +95,12 @@ function comMoeda(texto, moeda) {
 // Comando novo entra aqui com categoria, exemplo, detalhe e emoji;
 // sem entrada em CATEGORIA_DO_COMANDO ele cai em Utilidades e nunca some.
 const COMANDOS_ESPERADOS = [
-  'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'clear', 'config',
-  'daily', 'depositar', 'extrato', 'kick', 'leaderboard',
-  'loja', 'perfil', 'ping', 'rank', 'sacar', 'saldo', 'serverinfo',
-  'solicitar', 'top', 'trabalhar', 'trabalhos', 'transferir',
-  'userinfo',
+  'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'caçar', 'caixa',
+  'clear', 'config', 'crime', 'daily', 'depositar', 'extrato',
+  'kick', 'leaderboard', 'loja', 'mensal', 'minerar', 'perfil',
+  'pescar', 'ping', 'rank', 'rep', 'roleta', 'roubar', 'sacar',
+  'saldo', 'semanal', 'serverinfo', 'solicitar', 'top', 'trabalhar',
+  'trabalhos', 'transferir', 'userinfo',
 ];
 
 // Comandos registrados mas ocultos: fora do /ajuda, das categorias e
@@ -107,12 +108,21 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 25 comandos exatamente uma vez (11+1+2+3+4+3+1). O resto (nome,
+// 35 comandos exatamente uma vez (20+1+2+4+4+3+1). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
-  // Economia (11)
+  // Economia (20)
   daily: 'economia',
+  semanal: 'economia',
+  mensal: 'economia',
+  crime: 'economia',
+  roubar: 'economia',
+  roleta: 'economia',
+  pescar: 'economia',
+  'caçar': 'economia',
+  minerar: 'economia',
+  caixa: 'economia',
   saldo: 'economia',
   depositar: 'economia',
   sacar: 'economia',
@@ -128,10 +138,11 @@ const CATEGORIA_DO_COMANDO = {
   // Níveis (2)
   rank: 'niveis',
   leaderboard: 'niveis',
-  // Social (3)
+  // Social (4)
   perfil: 'social',
   bio: 'social',
   avatar: 'social',
+  rep: 'social',
   // Utilidades (4)
   ajuda: 'utilidades',
   ping: 'utilidades',
@@ -173,13 +184,23 @@ const EMOJI_DO_COMANDO = {
   rank: 'estrela',
   perfil: 'sorriso',
   bio: 'msg',
+  semanal: 'calendario',
+  mensal: 'calendario_mais',
+  crime: 'cadeado_aberto',
+  roubar: 'dinheiro',
+  roleta: 'alvo',
+  pescar: 'peixe',
+  'caçar': 'pata',
+  minerar: 'picareta',
+  caixa: 'presente',
+  rep: 'coracao',
 };
 
 const CATEGORIAS = {
   economia: { tipo: 'categoria', label: 'Economia', emoji: 'moeda', descricao: 'Banco, recompensas, trabalhos e transferências' },
   jogos: { tipo: 'categoria', label: 'Jogos', emoji: 'controle', descricao: 'Duelos da Arena para a comunidade' },
   niveis: { tipo: 'categoria', label: 'Níveis', emoji: 'estrela', descricao: 'XP, nível e ranking separados em cada servidor' },
-  social: { tipo: 'categoria', label: 'Social', emoji: 'sorriso', descricao: 'Perfil, bio e avatar do seu jeito' },
+  social: { tipo: 'categoria', label: 'Social', emoji: 'sorriso', descricao: 'Perfil, bio, avatar e reputação do seu jeito' },
   utilidades: { tipo: 'categoria', label: 'Utilidades', emoji: 'lampada', descricao: 'Informações e ferramentas do dia a dia' },
   moderacao: { tipo: 'categoria', label: 'Moderação', emoji: 'escudo', descricao: 'Punições e limpeza para manter a ordem' },
   administracao: { tipo: 'categoria', label: 'Administração', emoji: 'engrenagem', descricao: 'Configure os sistemas da Kurova no servidor' },
@@ -228,6 +249,16 @@ const EXEMPLOS = {
   rank: '/rank usuario:@Kurova',
   perfil: '/perfil usuario:@Kurova',
   bio: '/bio definir texto:Olá!',
+  semanal: '/semanal',
+  mensal: '/mensal',
+  crime: '/crime',
+  roubar: '/roubar usuario:@alguém',
+  roleta: '/roleta valor:100 cor:vermelho',
+  pescar: '/pescar',
+  'caçar': '/caçar',
+  minerar: '/minerar',
+  caixa: '/caixa',
+  rep: '/rep usuario:@alguém',
 };
 
 // Nota curta por comando, só com fatos verificados no código do comando
@@ -258,6 +289,16 @@ const DETALHES = {
   loja: 'Hub único: Comprar temas, Meu inventário, Banner personalizado e Cor de fundo. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo: grátis, cooldown de 5 min.',
   leaderboard: 'Os 10 membros com maior nível e XP do servidor. O XP é por servidor.',
   rank: 'Seu nível, XP, progresso e posição no ranking do servidor.',
+  semanal: '+700 moedas a cada 7 dias, direto na carteira.',
+  mensal: '+3.000 moedas a cada 30 dias, direto na carteira.',
+  crime: 'Cooldown de 1h. Sucesso rende 50–300 moedas; falha cobra multa de 50–150 da carteira e prende por 15 minutos (sem /crime e sem /roubar). O banco é intocável.',
+  roubar: 'Cooldown de 2h. Sucesso rouba 5–15% da carteira da vítima (teto de 500; a vítima precisa ter pelo menos 100 na carteira). Falha paga 100 de multa pra vítima e prende por 15 minutos. O banco não pode ser roubado.',
+  roleta: 'Aposta de 10 a 10.000 moedas da carteira. Vermelho e preto pagam 2×, verde (o zero) paga 14×, com as probabilidades justas da roleta.',
+  pescar: 'Cooldown de 30 minutos. O peixe é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira.',
+  'caçar': 'Cooldown de 30 minutos. O animal é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira.',
+  minerar: 'Cooldown de 30 minutos. O minério é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira.',
+  caixa: 'Custa 250 moedas da carteira e abre na hora: prêmio de 50 a 2.000 moedas mais um XP pequeno.',
+  rep: '+1 de reputação para outro usuário, uma vez por dia. Não pode para si mesmo nem para bot.',
 };
 
 function comandosDaCategoria(client, categoria) {
@@ -295,7 +336,7 @@ function menuCategorias(selecionada, executorId, moeda = 'moedas') {
 // Menu de comandos de uma categoria (usado na vista da categoria e na
 // de detalhe, para trocar de comando sem voltar ao hub). O valor é o
 // nome do comando — o handler aceita porque o nome é chave de
-// CATEGORIAS. Máximo de 25 opções: a maior categoria (Economia) tem 12.
+// CATEGORIAS. Máximo de 25 opções: a maior categoria (Economia) tem 20.
 function menuComandos(client, categoria, selecionado, executorId) {
   const comandos = comandosDaCategoria(client, categoria);
   const menu = new StringSelectMenuBuilder()
@@ -479,7 +520,7 @@ function containerPrimeirosPassos(client, usuario, guildId) {
     '**2. Conheça a comunidade** — `/userinfo` e `/serverinfo` mostram quem é quem, `/avatar` exibe o avatar de qualquer pessoa.',
     '**3. Suba de nível** — conversar no servidor rende XP; acompanhe em `/rank` e compare em `/leaderboard`. O XP é separado em cada servidor.',
     '**4. Desafie alguém** — `/apostar duelo` abre um duelo de perguntas da Arena, com campeonatos, ranking e conquistas.',
-    `**5. Cuide das suas ${comMoeda('moedas', moeda)}** — \`/daily\` entrega a recompensa do dia, \`/trabalhos\` mostra as profissões e o banco guarda tudo com segurança.`,
+    `**5. Cuide das suas ${comMoeda('moedas', moeda)}** — \`/daily\` entrega a recompensa do dia, \`/semanal\` e \`/mensal\` rendem ainda mais, \`/pescar\`, \`/caçar\` e \`/minerar\` vendem o que você coletar — e o banco guarda tudo com segurança.`,
     '**6. Administra o servidor?** — `/config` concentra boas-vindas, despedidas, logs, automod, cargos automáticos e o restante das configurações, tudo por servidor.',
   ];
   container.addTextDisplayComponents(
