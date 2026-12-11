@@ -5,7 +5,7 @@
 // nem Reps, então o cartão nunca mostra isso: Moedas (carteira+
 // banco), Nível + XP (per-server, como o /rank), Sequência do daily
 // e Mensagens (per-server). Sem bio, a frase padrão é
-// "Use /bio para alterar esta frase."
+// "Use /bio definir para alterar esta frase."
 // O banner e os acentos seguem o tema equipado na Loja; o toggle
 // "mostrar Yuna" liga/desliga a arte da Yuna no banner.
 // REGRA: a fonte do canvas NÃO tem glifos de emoji — os ícones das
@@ -35,7 +35,7 @@ const { CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO } = CORES;
 
 const W = 1000;
 const H = 1080;
-const BIO_PADRAO = 'Use /bio para alterar esta frase.';
+const BIO_PADRAO = 'Use /bio definir para alterar esta frase.';
 
 const EMOJI_DIR = path.join(__dirname, '..', 'assets', 'emojis');
 
@@ -52,7 +52,7 @@ async function carregarEmoji(arquivo) {
 // Balão de conversa desenhado (fallback do ícone de mensagens).
 function desenharBalao(ctx, cx, cy, s) {
   ctx.save();
-  ctx.fillStyle = '#8b5cf6';
+  ctx.fillStyle = '#d4d4d8';
   rr(ctx, cx - s / 2, cy - s * 0.42, s, s * 0.68, Math.round(s * 0.18));
   ctx.fill();
   ctx.beginPath();
@@ -176,11 +176,27 @@ function ajustarLinhaInline(ctx, rotulo, valor, maxW) {
   };
   while (largura(v) > maxW && tV > 22) tV -= 2;
   while (largura(v) > maxW && tR > 16) tR -= 2;
+  let r = String(rotulo);
   if (largura(v) > maxW) {
-    while (v.length > 0 && largura(`${v}…`) > maxW) v = v.slice(0, -1);
-    v = `${v}…`;
+    // O valor é o dado: quem trunca é o rótulo (ex.: nome de moeda
+    // longo), nunca o número.
+    const larguraCom = (rot) => {
+      ctx.font = `700 ${tR}px Yuna`;
+      const wR = ctx.measureText(rot).width;
+      ctx.font = `700 ${tV}px Yuna`;
+      return wR + GAP + ctx.measureText(v).width;
+    };
+    while (r.length > 0 && larguraCom(`${r}…`) > maxW) r = r.slice(0, -1);
+    r = `${r}…`;
+    // Último recurso (valor absurdo que sozinho não cabe): trunca o
+    // valor também, para a linha nunca estourar a pílula.
+    if (larguraCom(r) > maxW) {
+      while (v.length > 1 && larguraCom(r) > maxW) {
+        v = `${v.slice(0, -2)}…`;
+      }
+    }
   }
-  return { rotulo, valor: v, tamanhoRotulo: tR, tamanhoValor: tV };
+  return { rotulo: r, valor: v, tamanhoRotulo: tR, tamanhoValor: tV };
 }
 
 // bannerUrl é o banner personalizado do usuário (quando ativo): se
@@ -384,7 +400,7 @@ async function gerarCardPerfil(user, dados) {
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 20px Yuna';
   ctx.textAlign = 'center';
-  ctx.fillText(`Yuna  •  ${formatarDataHora(Date.now())}`, W / 2, H - 26);
+  ctx.fillText(formatarDataHora(Date.now()), W / 2, H - 26);
 
   return canvas.encode('png');
 }

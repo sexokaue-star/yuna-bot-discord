@@ -1,6 +1,5 @@
 // Card de saldo em imagem, premium escuro, mesmo padrão visual do
-// YUNA BANK (cartaoBanco.js / recibo.js): fundo quase preto com
-// brilhos roxos, header com arte da Yuna + "YUNA BANK", avatar com
+// BANCO (cartaoBanco.js / recibo.js): fundo preto, header com arte da Yuna + "BANCO", avatar com
 // anel roxo, nome em pílula escura e as 3 linhas Carteira / Banco /
 // Total com os emojis personalizados da Yuna no chip (GIF, primeiro
 // frame — o mecanismo que já funcionava) e ícones desenhados como
@@ -19,7 +18,7 @@ const {
   YUNA_ARTE,
   CORES,
   rr,
-  ajustarFonte,
+  caberTexto,
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
@@ -73,15 +72,15 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   const ctx = canvas.getContext('2d');
   pintarFundo(ctx, W, H, tema);
 
-  // Header: arte da Yuna + "YUNA BANK" + "Saldo da conta" + pílula.
+  // Header: arte da Yuna + "BANCO" + "Saldo da conta" + pílula.
   // Sem a Yuna (toggle da loja), o cabeçalho segue sem ela.
   const yunaImg = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
   desenharCabecalho(ctx, {
     yunaImg,
-    titulo: 'YUNA BANK',
+    titulo: 'SALDO',
     subtitulo: `Saldo em ${moedaNome}`,
     pillTexto: '✓ SALDO',
-    pillCor: ROXO,
+    pillCor: '#1c1c1f',
     pillTextoCor: BRANCO,
   });
 
@@ -104,8 +103,10 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   ctx.stroke();
 
   // Pílula escura com o nome.
-  const nome = user.username;
-  const tamanhoNome = ajustarFonte(ctx, nome, 560, 60);
+  const nomeCaber = caberTexto(ctx, user.username, 560, 60, 22);
+  const nome = nomeCaber.texto;
+  const tamanhoNome = nomeCaber.tamanho;
+  ctx.font = `700 ${tamanhoNome}px Yuna`;
   const larguraNome = ctx.measureText(nome).width + 90;
   const pillY = 408;
   const pillH = 84;
@@ -170,11 +171,9 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
     ctx.textBaseline = 'alphabetic';
     ctx.font = '700 52px Yuna';
     ctx.fillText(linha.rotulo, tx, y + 60);
-    const valorTexto = formatarValorSaldo(linha.valor);
-    const tamanhoValor = ajustarFonte(ctx, valorTexto, innerW - 240, 48);
+    const valorCaber = caberTexto(ctx, formatarValorSaldo(linha.valor), innerW - 240, 48, 20);
     ctx.fillStyle = OURO;
-    ctx.font = `700 ${tamanhoValor}px Yuna`;
-    ctx.fillText(valorTexto, tx, y + 116);
+    ctx.fillText(valorCaber.texto, tx, y + 116);
     y += rowH + gap;
   }
 
@@ -182,7 +181,7 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 20px Yuna';
   ctx.textAlign = 'center';
-  ctx.fillText(`Yuna Bank  •  ${formatarDataHora(Date.now())}`, W / 2, H - 26);
+  ctx.fillText(formatarDataHora(Date.now()), W / 2, H - 26);
 
   return canvas.encode('png');
 }

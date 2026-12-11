@@ -151,9 +151,9 @@ function quando(timestamp) {
 
 // Container V2 do avatar: imagem grande + botão para baixar.
 // Usado pelo /avatar.
-function containerAvatar(user) {
+function containerAvatar(user, guildId = null) {
   const url = user.displayAvatarURL({ size: 1024 });
-  const container = new ContainerBuilder();
+  const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`-# ${emojiText('avatar')} Avatar de ${user.username}`),
   );
@@ -174,24 +174,6 @@ function containerAvatar(user) {
   return container;
 }
 
-// Avatar como embed (opção Avatar do /userinfo e botão antigo).
-// A cor é a dos painéis do servidor (roxo por padrão).
-function embedAvatar(user, guildId = null) {
-  const url = user.displayAvatarURL({ size: 1024 });
-  const embed = new EmbedBuilder()
-    .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
-    .setTitle(`${emojiText('quadro')} Avatar de ${user.username}`)
-    .setImage(url)
-    .setColor(getCorPainel(guildId));
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setLabel('Baixar avatar')
-      .setStyle(ButtonStyle.Link)
-      .setURL(url)
-      .setEmoji(emojiOption('quadro')),
-  );
-  return { embed, components: [row] };
-}
 
 // Carregamento que aparece antes do resultado (que nem o do Zany).
 function embedCarregando(nome, guildId = null) {
@@ -323,7 +305,7 @@ function linhasUserinfo(user) {
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(`menu_userinfo_mais:${user.id}`)
-        .setPlaceholder('Mais informações.')
+        .setPlaceholder('Mais informações')
         .addOptions(
           new StringSelectMenuOptionBuilder()
             .setLabel('Avatar')
@@ -380,7 +362,7 @@ function linhasUserinfo(user) {
     new ActionRowBuilder().addComponents(
       new UserSelectMenuBuilder()
         .setCustomId('select_userinfo_membro')
-        .setPlaceholder('Ver informações de outros membros no servidor.'),
+        .setPlaceholder('Ver informações de outros membros no servidor'),
     ),
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
@@ -399,7 +381,6 @@ function linhasUserinfo(user) {
 
 module.exports = {
   containerAvatar,
-  embedAvatar,
   embedCarregando,
   montarEmbedUserinfo,
   montarInsignias,

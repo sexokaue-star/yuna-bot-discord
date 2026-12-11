@@ -13,11 +13,18 @@ try {
 
 const YUNA_ARTE = path.join(__dirname, '..', '..', 'assets', 'avatars', 'yuna1.png');
 
+// Linguagem visual dos cartões (direção de 2026-12-11): fundo
+// totalmente preto por padrão, sem borda roxa e sem roxo/lilás em
+// tudo — preto, branco e cinzas, com acento pontual (ouro do pódio,
+// verde/âmbar de estado). ROXO/VIOLETA mantêm o nome por compatibilidade
+// com os geradores, mas agora são cinzas neutros; temas escolhidos na
+// loja continuam trazendo as cores deles por cima disto.
 const CORES = {
-  ROXO: '#8b5cf6',
-  VIOLETA: '#7c3aed',
-  FUNDO: '#0e0e13',
-  CAIXA: '#1a1a22',
+  ROXO: '#d4d4d8',
+  VIOLETA: '#a1a1aa',
+  FUNDO: '#000000',
+  CAIXA: '#111113',
+  BORDA: 'rgba(255, 255, 255, 0.10)',
   CINZA_TEXTO: '#9ca3af',
   CINZA_ESCURO: '#6b7280',
   BRANCO: '#ffffff',
@@ -101,7 +108,7 @@ async function carregarImagemComTimeout(fonte, ms = 5000) {
 }
 
 // Avatar circular. Sem imagem, desenha um círculo com a inicial.
-function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = CORES.ROXO) {
+function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = '#26262b') {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);

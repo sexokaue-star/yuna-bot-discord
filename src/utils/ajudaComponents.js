@@ -146,7 +146,7 @@ const EMOJI_DO_COMANDO = {
 const CATEGORIAS = {
   geral: { tipo: 'categoria', label: 'Geral', emoji: 'lista', descricao: 'Comandos do dia a dia no servidor' },
   moderacao: { tipo: 'categoria', label: 'Moderação', emoji: 'escudo', descricao: 'Ferramentas para a staff' },
-  economia: { tipo: 'categoria', label: 'Economia', emoji: 'moeda', descricao: 'Moedas, daily, banco e apostas' },
+  economia: { tipo: 'categoria', label: 'Economia', emoji: 'moeda', descricao: 'Moedas, daily, banco e transferências' },
   niveis: { tipo: 'categoria', label: 'Níveis', emoji: 'estrela', descricao: 'XP, rank e leaderboard' },
   diversao: { tipo: 'categoria', label: 'Diversão', emoji: 'controle', descricao: 'Para animar o servidor' },
   utilidades: { tipo: 'categoria', label: 'Utilidades', emoji: 'engrenagem', descricao: 'Ferramentas úteis sobre usuários' },
@@ -188,11 +188,11 @@ const EXEMPLOS = {
   extrato: '/extrato tipo:enviadas periodo:7dias',
   sacar: '/sacar valor:500',
   saldo: '/saldo usuario:@Yuna',
-  solicitar: '/solicitar usuario:@Yuna valor:100',
+  solicitar: '/solicitar usuario:@alguém valor:100',
   top: '/top',
   trabalhar: '/trabalhar',
   trabalhos: '/trabalhos',
-  transferir: '/transferir usuario:@Yuna valor:100',
+  transferir: '/transferir usuario:@alguém valor:100',
   loja: '/loja',
   leaderboard: '/leaderboard',
   rank: '/rank usuario:@Yuna',
@@ -203,29 +203,29 @@ const EXEMPLOS = {
 // Nota curta por comando, só com fatos verificados no código do comando
 // (ou do sistema que ele usa). Nada aqui é inventado.
 const DETALHES = {
-  ajuda: 'Esta central de ajuda. Escolhe uma categoria e depois um comando para ver como usar.',
+  ajuda: 'Esta central de ajuda. Escolha uma categoria e depois um comando para ver como usar.',
   ping: 'Mostra a latência da Yuna.',
   serverinfo: 'Informações do servidor.',
   sugerir: 'Envia uma sugestão para a Yuna.',
-  enquete: 'Enquete com 2 opções; o pessoal vota com as reações 1️⃣ e 2️⃣.',
+  enquete: 'Enquete com 2 opções; os membros votam reagindo com o emoji de cada opção.',
   avatar: 'Mostra avatar, banner e informações públicas; navega no mesmo painel.',
   userinfo: 'Informações completas. "Entrou no servidor em" só aparece quando a pessoa está no servidor.',
   perfil: 'Cartão PNG com banner, bio, moedas (carteira + banco), nível e XP do servidor, sequência do daily e mensagens. A cor de fundo vem da /loja.',
   bio: 'A frase aparece no /perfil. Máximo de 100 caracteres, sem menções em massa nem links. /bio remover volta à frase padrão.',
   ban: 'Bane o membro do servidor. O motivo é opcional.',
-  config: 'Central única de configurações do servidor: 11 seções (Boas-vindas, Despedidas, Logs, Moderação, Cargos automáticos, Eventos, Automações, Personalização, Notificações, Yuna Pay, Configurações gerais). Boas-vindas, logs, nome da moeda e limites do Yuna Pay são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
+  config: 'Central única de configurações do servidor: 9 seções (Boas-vindas, Despedidas, Logs, Moderação, Cargos automáticos, Avisos e automações, Personalização, Yuna Pay, Configurações gerais). Boas-vindas, logs, avisos e automações, nome da moeda e limites do Yuna Pay são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
   kick: 'Expulsa o membro do servidor. O motivo é opcional.',
   clear: 'Apaga de 1 a 500 mensagens do canal; pode filtrar por usuário.',
-  apostar: 'Yuna Arena: duelos de 5 perguntas, campeonatos, ranking e conquistas. Recompensas em XP — sem moedas. Categorias: Conhecimentos gerais, Matemática, História, Geografia, Ciências, Tecnologia, Cultura pop, Português. Dificuldades: Fácil, Médio, Difícil.',
+  apostar: 'Arena: duelos de 5 perguntas, campeonatos, ranking e conquistas. Recompensas em XP — sem moedas. Categorias: Conhecimentos gerais, Matemática, História, Geografia, Ciências, Tecnologia, Cultura pop, Português. Dificuldades: Fácil, Médio, Difícil.',
   daily: '+100 moedas e +15–25 XP. A sequência continua se resgatar em até 48h e dá +5% a cada 3º dia. O botão Definir lembrete avisa neste canal.',
-  depositar: 'Moedas da carteira vão para o banco. Moedas no banco não entram em transferências nem apostas.',
+  depositar: 'Moedas da carteira vão para o banco. Moedas no banco não entram em transferências; saque com /sacar para usá-las.',
   extrato: 'Extrato do Yuna Pay neste servidor, com filtros de tipo e período.',
   sacar: 'Moedas do banco voltam para a carteira.',
   saldo: 'Cartão com carteira, banco e total.',
   solicitar: 'Yuna Pay: o pedido expira em 24h; quem recebe aceita ou recusa.',
   top: 'Top 10 mais ricos do servidor, em imagem PNG com paginação.',
   trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível.',
-  trabalhos: 'Profissões: Organizador de Estoque (Nv 0), Atendente (Nv 5), Cozinheiro (Nv 10), Mecânico (Nv 15), Programador (Nv 20), Gerente (Nv 30), Empresário (Nv 50).',
+  trabalhos: 'Profissões: Organizador de Estoque (nível 0), Atendente (nível 5), Cozinheiro (nível 10), Mecânico (nível 15), Programador (nível 20), Gerente (nível 30), Empresário (nível 50).',
   transferir: 'Yuna Pay: confirmação antes de enviar, moedas saem da carteira. O banco não entra em transferências.',
   loja: 'Hub único: Comprar temas, Meu inventário, Banner personalizado e Cor de fundo. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo: grátis, cooldown de 5 min.',
   leaderboard: 'Top 10 do servidor por nível e XP, em imagem PNG com paginação. O XP é por servidor.',
@@ -357,7 +357,7 @@ function containerHub(client, usuario, guildId) {
     container,
     client,
     `# ${emojiText('robo')} Central de Ajuda`,
-    'Tudo o que a Yuna faz, em um só lugar. Escolhe uma categoria no menu abaixo e depois um comando para ver como usar.',
+    'Tudo o que a Yuna faz, em um só lugar. Escolha uma categoria no menu abaixo e depois um comando para ver como usar.',
   );
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
@@ -391,13 +391,13 @@ function containerCategoria(client, categoria, usuario, guildId) {
     `${comMoeda(cat.descricao, moeda)} — **${comandos.length}** ${comandos.length === 1 ? 'comando' : 'comandos'}`,
   );
   const texto = comandos
-    .map((cmd) => `**/${cmd.data.name}** — ${cmd.data.description}\n-# Exemplo: \`${EXEMPLOS[cmd.data.name] ?? `/${cmd.data.name}`}\``)
+    .map((cmd) => `**/${cmd.data.name}** — ${descricaoLimpa(cmd.data.description)}\n-# Exemplo: \`${EXEMPLOS[cmd.data.name] ?? `/${cmd.data.name}`}\``)
     .join('\n\n');
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(texto || 'Nenhum comando nesta categoria.'),
   );
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('-# Escolhe um comando no menu abaixo para ver descrição completa, opções e exemplo.'),
+    new TextDisplayBuilder().setContent('-# Escolha um comando no menu abaixo para ver descrição completa, opções e exemplo.'),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addActionRowComponents(menuComandos(client, categoria, null, usuario?.id));
@@ -448,7 +448,7 @@ function containerDetalheComando(client, nome, usuario, guildId) {
     container,
     client,
     `# ${emojiText(emoji)} /${nome}`,
-    cmd.data.description,
+    descricaoLimpa(cmd.data.description),
   );
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(

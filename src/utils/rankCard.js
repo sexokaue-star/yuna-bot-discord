@@ -12,7 +12,7 @@ const {
   YUNA_ARTE,
   CORES,
   rr,
-  ajustarFonte,
+  caberTexto,
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
@@ -40,16 +40,18 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
   // Fundo + brilhos do tema.
   ctx.fillStyle = tema.fundo;
   ctx.fillRect(0, 0, W, H);
-  let brilho = ctx.createRadialGradient(920, 40, 0, 920, 40, 520);
-  brilho.addColorStop(0, tema.brilho1);
-  brilho.addColorStop(1, 'rgba(139, 92, 246, 0)');
-  ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, W, H);
-  brilho = ctx.createRadialGradient(60, 740, 0, 60, 740, 480);
-  brilho.addColorStop(0, tema.brilho2);
-  brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
-  ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, W, H);
+  if (tema.brilho1 && !tema.brilho1.endsWith(', 0)')) {
+    let brilho = ctx.createRadialGradient(920, 40, 0, 920, 40, 520);
+    brilho.addColorStop(0, tema.brilho1);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, W, H);
+    brilho = ctx.createRadialGradient(60, 740, 0, 60, 740, 480);
+    brilho.addColorStop(0, tema.brilho2);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, W, H);
+  }
 
   // Borda do tema.
   ctx.strokeStyle = tema.borda;
@@ -69,16 +71,17 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
   ctx.font = '700 38px Yuna';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('YUNA', marcaX, 78);
+  ctx.fillText('CARTÃO DE NÍVEL', marcaX, 78);
   const rotuloRank = 'RANK';
   ctx.font = '700 28px Yuna';
   const larguraRank = ctx.measureText(rotuloRank).width + 44;
-  const gradPill = ctx.createLinearGradient(W - 56 - larguraRank, 0, W - 56, 0);
-  gradPill.addColorStop(0, ROXO);
-  gradPill.addColorStop(1, VIOLETA);
-  ctx.fillStyle = gradPill;
+  ctx.fillStyle = '#1c1c1f';
   rr(ctx, W - 56 - larguraRank, 48, larguraRank, 56, 28);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  rr(ctx, W - 56 - larguraRank, 48, larguraRank, 56, 28);
+  ctx.stroke();
   ctx.fillStyle = BRANCO;
   ctx.textAlign = 'center';
   ctx.fillText(rotuloRank, W - 56 - larguraRank / 2, 78);
@@ -106,16 +109,14 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
 
   // Nome + identificação, à direita do avatar.
   const tx = 320;
-  const nomeTamanho = ajustarFonte(ctx, user.username, 620, 62);
+  const nomeCaber = caberTexto(ctx, user.username, 620, 62, 24);
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${nomeTamanho}px Yuna`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(user.username, tx, 268);
+  ctx.fillText(nomeCaber.texto, tx, 268);
+  const tagCaber = caberTexto(ctx, user.tag ?? user.username, 620, 30, 16);
   ctx.fillStyle = CINZA_TEXTO;
-  const tagTamanho = ajustarFonte(ctx, user.tag ?? user.username, 620, 30);
-  ctx.font = `700 ${tagTamanho}px Yuna`;
-  ctx.fillText(user.tag ?? user.username, tx, 318);
+  ctx.fillText(tagCaber.texto, tx, 318);
 
   // Nível em destaque.
   ctx.fillStyle = ROXO;
@@ -176,16 +177,15 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
     ctx.textAlign = 'center';
     ctx.fillText(c.rotulo, x + caixaW / 2, caixaY + 48);
     ctx.fillStyle = BRANCO;
-    const valorTamanho = ajustarFonte(ctx, c.valor, caixaW - 40, 56);
-    ctx.font = `700 ${valorTamanho}px Yuna`;
-    ctx.fillText(c.valor, x + caixaW / 2, caixaY + 104);
+    const valorCaber = caberTexto(ctx, c.valor, caixaW - 40, 56, 22);
+    ctx.fillText(valorCaber.texto, x + caixaW / 2, caixaY + 104);
   });
 
   // Rodapé.
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 24px Yuna';
   ctx.textAlign = 'center';
-  ctx.fillText('Yuna  •  ranking do servidor', W / 2, 736);
+  ctx.fillText('Ranking do servidor', W / 2, 736);
 
   return canvas.encode('png');
 }
