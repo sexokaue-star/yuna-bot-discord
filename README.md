@@ -2,7 +2,7 @@
 
 Visual black: cartões e painéis em preto, configurável por servidor e por usuário.
 
-Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e moderação.
+Bot com slash commands, botões, menu de cargos, embeds e moderação.
 
 ## Comandos
 
@@ -16,7 +16,6 @@ Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e mo
 | `/limpar <quantidade>` | Apaga mensagens (moderação) |
 | `/kick <usuário> [motivo]` | Expulsa um membro (moderação) |
 | `/ban <usuário> [motivo]` | Bane um membro (moderação) |
-| `/sugerir` | Abre formulário de sugestão (modal) |
 | `/rank [usuário]` | Nível, XP e progresso |
 | `/leaderboard` | Top 10 por nível/XP |
 | `/saldo [usuário]` | Moedas de um usuário |
@@ -33,7 +32,7 @@ Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e mo
 
 **Economia:** moedas salvas em `data/economia.json`, níveis em `data/levels.json`. Pra zerar tudo, é só apagar os arquivos da pasta `data/` com o bot desligado.
 
-Também tem: botão de sugestão, menu de cargos (select menu) e embeds — tudo em `src/index.js`.
+Também tem: menu de cargos (select menu) e embeds — tudo em `src/index.js`.
 
 ## Como rodar
 
@@ -64,7 +63,7 @@ npm start        # liga o bot
     ├── index.js              # cliente, carrega comandos e eventos
     ├── deploy-commands.js    # registra os slash commands
     ├── commands/             # um arquivo por comando, por pasta
-    │   ├── geral/            # ping, ajuda, avatar, userinfo, servidor, sugerir
+    │   ├── geral/            # ping, ajuda, avatar, userinfo, servidor
     │   ├── moderacao/        # limpar, kick, ban, configurar
     │   ├── economia/         # saldo, daily, trabalhar, apostar, transferir, top
     │   └── niveis/           # rank, leaderboard
