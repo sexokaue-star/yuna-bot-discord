@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "moderacao-cargo_equipe-mxjlmr1n",
+        "categoria": "moderacao",
+        "evento": "cargo_equipe",
+        "titulo": "Equipe adicionou cargo a lzrystrzf",
+        "descricao": "**Kurova#1598** adicionou o cargo **Membro** a **lzrystrzf**.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Kurova#1598",
+        "afetadoId": "1016610121763262485",
+        "afetadoNome": "lzrystrzf",
+        "canalId": null,
+        "motivo": null,
+        "em": 1797030617963
+      },
+      {
+        "id": "membros-cargo_adicionado-mxjlmqv2",
+        "categoria": "membros",
+        "evento": "cargo_adicionado",
+        "titulo": "Cargo adicionado a lzrystrzf",
+        "descricao": "O cargo **Membro** foi adicionado a **lzrystrzf**.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Kurova#1598",
+        "afetadoId": "1016610121763262485",
+        "afetadoNome": "lzrystrzf",
+        "canalId": null,
+        "motivo": null,
+        "em": 1797030617726
+      },
+      {
+        "id": "membros-entrada-mxjlmqak",
+        "categoria": "membros",
+        "evento": "entrada",
+        "titulo": "lzrystrzf entrou no servidor",
+        "descricao": "**lzrystrzf** entrou no servidor. Agora somos **15** membros.",
+        "responsavelId": null,
+        "responsavelNome": null,
+        "afetadoId": "1016610121763262485",
+        "afetadoNome": "lzrystrzf",
+        "canalId": null,
+        "motivo": null,
+        "em": 1797030616988
+      },
+      {
         "id": "bot-config_alterada-mxjlk9vm",
         "categoria": "bot",
         "evento": "config_alterada",
