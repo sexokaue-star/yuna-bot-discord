@@ -7,6 +7,8 @@
 // container com no máximo 10 componentes; edição de mensagem V2
 // nunca usa `content` legado. Todo controle carrega o executor no
 // fim do customId (só quem abriu o /config navega).
+// Aparência igual à do /config: rótulo e valor na mesma linha
+// (inline) e subtítulos/notas secundárias com `-#`.
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -53,12 +55,24 @@ function cid(base, userId) {
   return `${base}:${userId || '0'}`;
 }
 
+function estadoTexto(ativo) {
+  return ativo ? `${emojiText('status_on')} Ligado` : `${emojiText('status_off')} Desligado`;
+}
+
+function nomeFormato(formato) {
+  return formato === 'compacto' ? 'Compacto' : 'Detalhado';
+}
+
+function nomeCor(hex) {
+  return store.CORES.find((x) => x.hex === hex)?.nome ?? 'Personalizada';
+}
+
+// Resumo inline de uma categoria: rótulo e valor na mesma linha.
 function linhaStatus(cat) {
-  const on = cat.ativo ? `${emojiText('status_on')} Ligado` : `${emojiText('status_off')} Desligado`;
-  const canal = cat.canalId ? `<#${cat.canalId}>` : 'sem canal';
+  const canal = cat.canalId ? `<#${cat.canalId}>` : 'não definido';
   const nEventos = Object.values(cat.eventos).filter(Boolean).length;
   const totalEventos = Object.keys(cat.eventos).length;
-  return `${on} • ${canal} • ${nEventos}/${totalEventos} eventos • ${cat.formato}`;
+  return `**Estado:** ${estadoTexto(cat.ativo)} • **Canal:** ${canal} • **Eventos ativos:** ${nEventos}/${totalEventos} • **Formato:** ${nomeFormato(cat.formato)}`;
 }
 
 function avisosPermissao(guild, config) {
@@ -76,27 +90,37 @@ function avisosPermissao(guild, config) {
   return avisos;
 }
 
+// Cabeçalho padrão: título + subtítulo secundário com `-#`.
+// Com ícone vira uma Section (com acessório); sem ícone, um único
+// TextDisplay — o total de componentes é o mesmo nos dois casos.
 function novoContainer(guild, titulo, subtitulo) {
   const c = new ContainerBuilder();
   try { c.setAccentColor(getCorPainel(guild?.id)); } catch {}
+  const sub = subtitulo ? `-# ${subtitulo}` : null;
   const icone = guild?.iconURL?.({ size: 128 });
   if (icone) {
-    c.addSectionComponents(
-      new SectionBuilder()
-        .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent(`# ${emojiText('lista')} ${titulo}`),
-          new TextDisplayBuilder().setContent(subtitulo),
-        )
-        .setThumbnailAccessory(new ThumbnailBuilder().setURL(icone)),
-    );
+    const secao = new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`# ${emojiText('lista')} ${titulo}`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(icone));
+    if (sub) secao.addTextDisplayComponents(new TextDisplayBuilder().setContent(sub));
+    c.addSectionComponents(secao);
   } else {
     c.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`# ${emojiText('lista')} ${titulo}`),
-      new TextDisplayBuilder().setContent(subtitulo),
+      new TextDisplayBuilder().setContent(sub ? `# ${emojiText('lista')} ${titulo}\n${sub}` : `# ${emojiText('lista')} ${titulo}`),
     );
   }
   c.addSeparatorComponents(new SeparatorBuilder());
   return c;
+}
+
+// Avisos de permissão/falhas com rótulo e valor na mesma linha.
+function textoAvisos(avisos, falhas, maxFalhas = 3) {
+  const partes = [];
+  for (const a of avisos) partes.push(`${emojiText('aviso')} **Permissões —** ${a}`);
+  if (falhas.length > 0) {
+    partes.push(`${emojiText('aviso')} **Falhas recentes:** ${falhas.slice(0, maxFalhas).map((f) => f.motivo).join(' • ')}`);
+  }
+  return partes.join('\n');
 }
 
 function menuSubsecoes(atual, userId) {
@@ -158,17 +182,14 @@ function containerGeral(guild, ctx) {
   const avisos = avisosPermissao(guild, config);
   const falhas = getFalhas(guild.id);
   if (avisos.length > 0 || falhas.length > 0) {
-    const partes = [];
-    if (avisos.length > 0) partes.push(`${emojiText('aviso')} **Permissões:**\n${avisos.join('\n')}`);
-    if (falhas.length > 0) partes.push(`${emojiText('aviso')} **Falhas recentes:**\n${falhas.slice(0, 3).map((f) => `• ${f.motivo}`).join('\n')}`);
-    c.addTextDisplayComponents(new TextDisplayBuilder().setContent(partes.join('\n\n')));
+    c.addTextDisplayComponents(new TextDisplayBuilder().setContent(textoAvisos(avisos, falhas)));
   } else if (!Object.values(config.categorias).some((x) => x.ativo)) {
     c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
       '-# Tudo desligado no momento. Abra **Categorias** abaixo, ligue uma categoria e escolha o canal dela.',
     ));
   } else {
     c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `${emojiText('status_on')} Permissões dos canais de log ativos: sem avisos.`,
+      `**Permissões:** ${emojiText('status_on')} sem avisos nos canais de log ativos.`,
     ));
   }
   c.addSeparatorComponents(new SeparatorBuilder());
@@ -181,9 +202,9 @@ function containerCategorias(guild, ctx) {
   const c = novoContainer(guild, 'Categorias de logs', 'Escolha uma categoria para ligar/desligar e ajustar eventos, canal, formato e cor.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — ${cat.descricao}\n${linhaStatus(cfg)}`;
+    return `**${emojiText(cat.emoji)} ${cat.nome}** — ${linhaStatus(cfg)}\n-# ${cat.descricao}`;
   });
-  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n\n')));
+  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   c.addSeparatorComponents(new SeparatorBuilder());
   c.addActionRowComponents(menuCategoria(ctx.userId, 'Escolha uma categoria para configurar'));
   return rodape(c, 'logs:categorias', ctx, 'categorias');
@@ -195,7 +216,12 @@ function containerCategoriaDetalhe(guild, catId, ctx) {
   const config = store.getConfig(guild.id);
   const cfg = config.categorias[catId];
   const vista = `logs:categoria:${catId}`;
-  const c = novoContainer(guild, cat.nome, `${cat.descricao}\n${linhaStatus(cfg)}`);
+  const c = novoContainer(guild, cat.nome, cat.descricao);
+  const nEventos = Object.values(cfg.eventos).filter(Boolean).length;
+  const totalEventos = Object.keys(cfg.eventos).length;
+  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    `**Estado:** ${estadoTexto(cfg.ativo)}\n**Canal:** ${cfg.canalId ? `<#${cfg.canalId}>` : 'não definido'}\n**Eventos ativos:** ${nEventos}/${totalEventos}\n**Formato:** ${nomeFormato(cfg.formato)}\n**Cor:** ${nomeCor(cfg.cor)}`,
+  ));
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
@@ -278,7 +304,7 @@ function containerCanais(guild, ctx) {
   const c = novoContainer(guild, 'Canais de logs', 'Cada categoria tem seu próprio canal. Escolha a categoria para trocar o canal ou criar um novo (só a moderação vê).');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — ${cfg.canalId ? `<#${cfg.canalId}>` : 'sem canal'}`;
+    return `**${emojiText(cat.emoji)} ${cat.nome}** — **Estado:** ${estadoTexto(cfg.ativo)} • **Canal:** ${cfg.canalId ? `<#${cfg.canalId}>` : 'não definido'}`;
   });
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   c.addSeparatorComponents(new SeparatorBuilder());
@@ -292,8 +318,7 @@ function containerPersonalizacao(guild, ctx) {
   const c = novoContainer(guild, 'Personalização dos logs', 'Formato e cor de cada categoria. Escolha a categoria para ajustar.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
-    const cor = store.CORES.find((x) => x.hex === cfg.cor);
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — ${cfg.formato} • cor ${cor?.nome ?? 'personalizada'}`;
+    return `**${emojiText(cat.emoji)} ${cat.nome}** — **Formato:** ${nomeFormato(cfg.formato)} • **Cor:** ${nomeCor(cfg.cor)}`;
   });
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   c.addSeparatorComponents(new SeparatorBuilder());
@@ -312,7 +337,7 @@ function containerFiltros(guild, ctx) {
     ? config.ignorarCanais.map((id) => `<#${id}>`).join(' ')
     : 'nenhum';
   c.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`**Cargos ignorados:** ${cargos}\n**Canais ignorados:** ${canais}`),
+    new TextDisplayBuilder().setContent(`**Cargos ignorados:** ${cargos}\n**Canais ignorados:** ${canais}\n-# Selecione abaixo para trocar; deixar vazio remove o filtro.`),
   );
   c.addSeparatorComponents(new SeparatorBuilder());
   c.addActionRowComponents(
@@ -365,21 +390,15 @@ function containerHistorico(guild, vista, ctx) {
   const estado = parseHistorico(vista);
   const lista = filtrar(guild.id, filtrosHistorico(estado));
   const { itens, pagina: p, totalPaginas, total } = paginar(lista, estado.pagina);
-  const filtroTexto = [
-    estado.categoria ? store.CATEGORIAS[estado.categoria].nome : 'todas as categorias',
-    PERIODOS[estado.periodo].nome.toLowerCase(),
-    estado.usuarioId ? `usuário <@${estado.usuarioId}>` : 'qualquer usuário',
-  ].join(' • ');
   const c = novoContainer(
     guild,
     'Histórico de logs',
-    total === 0
-      ? `Nenhum registro com os filtros atuais (${filtroTexto}).`
-      : `${total} registro(s) — ${filtroTexto} — página ${p}/${totalPaginas}.`,
+    'Registros guardados dos logs, com filtros por categoria, período e usuário.',
   );
-  if (itens.length > 0) {
-    c.addTextDisplayComponents(new TextDisplayBuilder().setContent(itens.map(formatarLinha).join('\n')));
-  }
+  const resumo = `**Registros:** ${total} • **Categoria:** ${estado.categoria ? store.CATEGORIAS[estado.categoria].nome : 'todas'} • **Período:** ${PERIODOS[estado.periodo].nome.toLowerCase()} • **Usuário:** ${estado.usuarioId ? `<@${estado.usuarioId}>` : 'qualquer um'} • **Página:** ${p}/${totalPaginas}`;
+  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    itens.length > 0 ? `${resumo}\n${itens.map(formatarLinha).join('\n')}` : `${resumo}\n-# Nenhum registro com os filtros atuais.`,
+  ));
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
@@ -434,23 +453,17 @@ function containerHistorico(guild, vista, ctx) {
 // ---------- Avançado ----------
 function containerAvancado(guild, ctx) {
   const config = store.getConfig(guild.id);
-  const c = novoContainer(guild, 'Logs — avançado', 'Teste geral, permissões, exportação e restauração de padrões (desliga tudo e limpa canais, filtros e histórico).');
+  const c = novoContainer(guild, 'Logs — avançado', 'Teste geral, permissões, exportação e restauração de padrões.');
   const avisos = avisosPermissao(guild, config);
+  const falhas = getFalhas(guild.id);
+  const notaReset = '-# Restaurar padrões desliga todas as categorias e limpa canais, filtros e histórico.';
   c.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      avisos.length > 0
-        ? `${emojiText('aviso')} **Permissões:**\n${avisos.join('\n')}`
-        : `${emojiText('status_on')} Permissões dos canais de log ativos: sem avisos.`,
+      avisos.length > 0 || falhas.length > 0
+        ? `${textoAvisos(avisos, falhas, 5)}\n${notaReset}`
+        : `**Permissões:** ${emojiText('status_on')} sem avisos nos canais de log ativos.\n${notaReset}`,
     ),
   );
-  const falhas = getFalhas(guild.id);
-  if (falhas.length > 0) {
-    c.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(
-        `${emojiText('aviso')} **Falhas recentes:**\n${falhas.slice(0, 5).map((f) => `• ${f.motivo}`).join('\n')}`,
-      ),
-    );
-  }
   c.addSeparatorComponents(new SeparatorBuilder());
   c.addActionRowComponents(
     new ActionRowBuilder().addComponents(
@@ -465,7 +478,7 @@ function containerAvancado(guild, ctx) {
 function containerResetar(guild, ctx) {
   const c = novoContainer(guild, 'Restaurar padrões dos logs?', 'Isso desliga todas as categorias, remove os canais configurados, limpa os filtros e apaga o histórico de logs deste servidor.');
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    'As outras configurações da central (boas-vindas, moeda, Yuna Pay e o resto) não são afetadas.',
+    '**Não afeta:** as outras configurações da central (boas-vindas, moeda, Yuna Pay e o resto).',
   ));
   c.addSeparatorComponents(new SeparatorBuilder());
   c.addActionRowComponents(
