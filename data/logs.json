@@ -91,6 +91,20 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjlgoha",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /autorole usado",
+        "descricao": "**2nqx** usou `/autorole` em <#1561342537635995688>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1561342537635995688",
+        "motivo": null,
+        "em": 1797030334702
+      },
+      {
         "id": "bot-comando_usado-mxjjzr6u",
         "categoria": "bot",
         "evento": "comando_usado",
