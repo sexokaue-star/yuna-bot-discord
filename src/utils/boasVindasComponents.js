@@ -44,7 +44,6 @@ async function enviarBoasVindas(canal, member) {
       .setAuthor({ name: member.user.username, iconURL: member.user.displayAvatarURL() })
       .setDescription(texto)
       .setThumbnail(member.user.displayAvatarURL())
-      .setColor(0x2b2d31)
       .setTimestamp();
     msg = await canal.send({ content: `<@${member.id}>`, embeds: [embed] });
   } else if (formato === 'texto') {

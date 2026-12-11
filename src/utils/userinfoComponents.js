@@ -17,7 +17,6 @@ const {
   UserSelectMenuBuilder,
 } = require('discord.js');
 const { emojiText, emojiOption } = require('./emojis');
-const { getCorPainel } = require('../database/config');
 const { getPerfil, registrarVisualizacao } = require('../database/userinfo');
 
 const INSIGNIAS = {
@@ -153,7 +152,7 @@ function quando(timestamp) {
 // Usado pelo /avatar.
 function containerAvatar(user, guildId = null) {
   const url = user.displayAvatarURL({ size: 1024 });
-  const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
+  const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`-# ${emojiText('avatar')} Avatar de ${user.username}`),
   );
@@ -178,8 +177,7 @@ function containerAvatar(user, guildId = null) {
 // Carregamento que aparece antes do resultado (que nem o do Zany).
 function embedCarregando(nome, guildId = null) {
   return new EmbedBuilder()
-    .setDescription(`${emojiText('loading')} Carregando informações${nome ? ` de **${nome}**` : ''}...`)
-    .setColor(getCorPainel(guildId));
+    .setDescription(`${emojiText('loading')} Carregando informações${nome ? ` de **${nome}**` : ''}...`);
 }
 
 // Busca os dados brutos do usuário (flags, Nitro, banner, decoração)
@@ -295,8 +293,7 @@ function embedUserinfo(user, member, executor, views, insignias, guildId = null)
         ? `\n${emojiText('calendario_mais')} **Entrou no servidor em**\n${dataPorExtenso(member.joinedTimestamp)} (${duracaoAte(member.joinedTimestamp)})`
         : ''),
     )
-    .setFooter({ text: `Comando executado por: ${executor.username} | Visualizações: ${views} | ${quando(Date.now())}`, iconURL: executor.displayAvatarURL() })
-    .setColor(getCorPainel(guildId));
+    .setFooter({ text: `Comando executado por: ${executor.username} | Visualizações: ${views} | ${quando(Date.now())}`, iconURL: executor.displayAvatarURL() });
   return embed;
 }
 

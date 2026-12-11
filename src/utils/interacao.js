@@ -42,12 +42,10 @@ function paginaDe(resto, indice = 0) {
   return Number(resto[indice]) || 1;
 }
 
-// Container V2 de texto único — para editar uma mensagem V2 sem o
-// campo legado `content` (o Discord proíbe: erro 50035). `acento`
-// opcional é a cor da barra lateral (ex.: cor dos painéis).
-function containerTextoV2(texto, acento = null) {
+// Container V2 de texto único, sem cor — para editar uma mensagem
+// V2 sem o campo legado `content` (o Discord proíbe: erro 50035).
+function containerTextoV2(texto) {
   const container = new ContainerBuilder();
-  if (acento != null) container.setAccentColor(acento);
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(texto),
   );
