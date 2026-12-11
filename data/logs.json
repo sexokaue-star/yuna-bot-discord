@@ -3,18 +3,18 @@
     "config": {
       "categorias": {
         "membros": {
-          "ativo": false,
+          "ativo": true,
           "canalId": "1580908038330523669",
           "eventos": {
-            "entrada": false,
-            "saida": false,
-            "apelido": false,
-            "avatar": false,
-            "cargo_adicionado": false,
-            "cargo_removido": false
+            "entrada": true,
+            "saida": true,
+            "apelido": true,
+            "avatar": true,
+            "cargo_adicionado": true,
+            "cargo_removido": true
           },
           "formato": "detalhado",
-          "cor": 9133302
+          "cor": 2829617
         },
         "mensagens": {
           "ativo": false,
@@ -89,6 +89,21 @@
       "ignorarCanais": [],
       "historicoMax": 200
     },
-    "historico": []
+    "historico": [
+      {
+        "id": "teste-membros-mxiwfr9v",
+        "categoria": "membros",
+        "evento": "entrada",
+        "titulo": "Teste de logs",
+        "descricao": "Este é um log de teste da categoria **Membros**. Se você está vendo isso, os logs dessa categoria estão funcionando.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna (teste)",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796988301267
+      }
+    ]
   }
 }
