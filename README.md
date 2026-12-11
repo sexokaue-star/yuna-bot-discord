@@ -29,7 +29,7 @@ Bot com slash commands, botões, menu de cargos, embeds e moderação.
 | `/pescar` | Pesca e vende um peixe (1x a cada 30min) |
 | `/caçar` | Caça e vende um animal (1x a cada 30min) |
 | `/minerar` | Minera e vende um minério (1x a cada 30min) |
-| `/caixa` | Compra por 250 e abre uma caixa de prêmios (50–2.000 moedas + XP) |
+| `/caixa` | Menu com 3 caixas: Comum 250 (prêmio 50–2.000), Rara 1.000 (300–8.000) e Lendária 5.000 (1.500–30.000) + XP; 1 caixa a cada 6h, com botão de lembrete |
 | `/rep <usuário>` | Dá +1 de reputação pra alguém (1x por dia) |
 | `/afk [motivo] [tempo]` | Marca você como ausente neste servidor; quem mencionar você recebe um aviso |
 | `/apostar <valor>` | 50% de chance de dobrar as moedas |
