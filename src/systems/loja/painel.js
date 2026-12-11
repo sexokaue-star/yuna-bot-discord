@@ -71,7 +71,7 @@ function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
   if (secao === 'corfundo') {
     return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\n**Atual:** **${nomeCorFundo(dados?.corFundo)}**`;
   }
-  return `Temas para os seus cartões — pague com a carteira e o tema é seu para sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}**`;
+  return `Temas para os seus cartões — pague com a carteira e o tema é seu para sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}**\n-# Equipar um tema aplica ele inteiro: o fundo do /perfil volta a ser o do tema (a cor de fundo pode ser escolhida de novo depois, grátis).`;
 }
 
 // Uma linha por tema: nome, preço (ou GRÁTIS), descrição e estado
@@ -137,7 +137,8 @@ function conteudoInventario(container, userId, dados) {
       `**Tema equipado:** **${equipado.nome}**\n`
       + `**Kurova no fundo dos cartões:** **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
       + `**Bio:** ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
-      + `**Banner personalizado:** **${statusBanner}**`,
+      + `**Banner personalizado:** **${statusBanner}**\n`
+      + `**Cor de fundo do /perfil:** **${nomeCorFundo(dados.corFundo)}**`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());

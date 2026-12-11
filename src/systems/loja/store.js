@@ -22,7 +22,7 @@
 // num único bloco síncrono, como nas transferências.
 const { read, write } = require('../../database/db');
 const { getCarteira, addMoedas } = require('../../database/economy');
-const { getTema } = require('./temas');
+const { getTema, TEMAS } = require('./temas');
 
 const BIO_MAX = 100;
 const COOLDOWN_COR_FUNDO_MS = 5 * 60 * 1000;
@@ -118,8 +118,13 @@ function setCorFundo(userId, corId) {
 }
 
 function comprarTema(userId, temaId) {
+  // Id estrito: getTema cai para o Padrão em id desconhecido (para a
+  // renderização nunca quebrar), mas comprar/equipar id inválido
+  // NÃO pode virar compra grátis do Padrão.
+  if (!TEMAS.some((t) => t.id === temaId) || temaId === 'padrao') {
+    return { ok: false, motivo: 'tema_invalido' };
+  }
   const tema = getTema(temaId);
-  if (!tema || temaId === 'padrao') return { ok: false, motivo: 'tema_invalido' };
   const dados = getLojaUser(userId);
   if (dados.owned.includes(temaId)) return { ok: false, motivo: 'ja_possui' };
   const carteira = getCarteira(userId);
@@ -134,13 +139,20 @@ function comprarTema(userId, temaId) {
 }
 
 function equiparTema(userId, temaId) {
+  if (!TEMAS.some((t) => t.id === temaId)) return { ok: false, motivo: 'tema_invalido' };
   const tema = getTema(temaId);
-  if (!tema) return { ok: false, motivo: 'tema_invalido' };
   const dados = getLojaUser(userId);
   if (temaId !== 'padrao' && !dados.owned.includes(temaId)) {
     return { ok: false, motivo: 'nao_possui' };
   }
   dados.equippedTheme = temaId;
+  // Equipar aplica o tema INTEIRO: a cor de fundo escolhida antes
+  // mascarava o fundo do tema novo (relato 2026-12-11: tema azul
+  // equipado, fundo continuava roxo da corFundo — "não pegou").
+  // Limpar aqui (com o cooldown) faz o fundo virar o do tema na
+  // hora; quem quiser a cor de novo escolhe depois, grátis.
+  dados.corFundo = null;
+  dados.lastCorFundoChange = null;
   saveLojaUser(userId, dados);
   return { ok: true, tema };
 }
@@ -148,6 +160,9 @@ function equiparTema(userId, temaId) {
 function desequiparTema(userId) {
   const dados = getLojaUser(userId);
   dados.equippedTheme = 'padrao';
+  // Desequipar = Padrão preto todo: sem cor de fundo residual.
+  dados.corFundo = null;
+  dados.lastCorFundoChange = null;
   saveLojaUser(userId, dados);
   return { ok: true };
 }
