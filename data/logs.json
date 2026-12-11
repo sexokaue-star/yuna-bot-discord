@@ -91,6 +91,20 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjarxs3",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /dono usado",
+        "descricao": "**2nqx** usou `/dono` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797012384195
+      },
+      {
         "id": "bot-comando_usado-mxjamm8g",
         "categoria": "bot",
         "evento": "comando_usado",
