@@ -12,7 +12,7 @@ const { responderErro } = require('../../utils/ranking');
 const { getVisualUsuario } = require('../../systems/loja/store');
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('top').setDescription('💰 Top 10 membros mais ricos'),
+  data: new SlashCommandBuilder().setName('top').setDescription('Veja os membros com mais moedas'),
   async execute(interaction) {
     if (!interaction.guild) {
       await interaction.reply({ content: `${emojiText('status_off')} O /top só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });

@@ -38,7 +38,7 @@ function cabecalhoDaily() {
 }
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('daily').setDescription('📅 Resgate sua recompensa diária'),
+  data: new SlashCommandBuilder().setName('daily').setDescription('Resgate suas moedas e XP do dia'),
   async execute(interaction) {
     const user = interaction.user;
     const agora = Date.now();

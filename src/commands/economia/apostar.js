@@ -221,7 +221,7 @@ function containerConquistas(guildId, userId, nomeAlvo) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('apostar')
-    .setDescription('⚔️ Arena — duelos e campeonatos de conhecimento')
+    .setDescription('Duele na Arena e ganhe XP respondendo perguntas')
     .addSubcommand((s) =>
       s.setName('duelo').setDescription('Desafie um membro para um duelo de 5 perguntas')
         .addUserOption((o) => o.setName('adversario').setDescription('Quem você quer desafiar').setRequired(true))
@@ -234,10 +234,10 @@ module.exports = {
             .addChoices(...perguntas.DIFICULDADES.map((d) => ({ name: d.nome, value: d.id }))),
         ),
     )
-    .addSubcommand((s) => s.setName('ranking').setDescription('🏆 Ranking competitivo da Arena'))
-    .addSubcommand((s) => s.setName('campeonato').setDescription('👑 Campeonatos do servidor'))
+    .addSubcommand((s) => s.setName('ranking').setDescription('Veja o ranking da Arena'))
+    .addSubcommand((s) => s.setName('campeonato').setDescription('Veja os campeonatos da Arena neste servidor'))
     .addSubcommand((s) =>
-      s.setName('conquistas').setDescription('🎖️ Veja as medalhas da Arena')
+      s.setName('conquistas').setDescription('Veja suas conquistas da Arena')
         .addUserOption((o) => o.setName('usuario').setDescription('De quem ver as conquistas').setRequired(false)),
     ),
   async execute(interaction) {

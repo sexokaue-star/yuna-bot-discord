@@ -1,7 +1,7 @@
 // /extrato: extrato de transferências neste servidor (efêmero — informação
 // financeira não aparece em canal público). Painel financeiro premium
 // em Components V2, no padrão Banco/Transferência — SEM acento roxo
-// (regra vigente das transferências: os containers NÃO usam setAccentColor).
+// (containers sem cor, padrão do Discord).
 //  - Cartão 1: cabeçalho EXTRATO + resumo (enviado, recebido,
 //    transações, saldo atual) + filtros interativos de tipo e período.
 //  - Cartão 2: histórico com UM cartão (Section) por transação — valor
@@ -306,7 +306,7 @@ function botoesExtrato(pagina, totalPaginas, tipo, periodo, executorId = '') {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('extrato')
-    .setDescription('💸 Veja seu extrato de transferências')
+    .setDescription('Veja seu histórico de transferências')
     .addStringOption((o) =>
       o.setName('tipo').setDescription('Quais transferências mostrar').setRequired(false)
         .addChoices(

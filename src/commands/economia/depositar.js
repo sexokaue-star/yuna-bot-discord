@@ -83,7 +83,7 @@ function containerDepositar({ usuario, valor, carteira, banco, nomeMoeda: nome =
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('depositar')
-    .setDescription('🏦 Guarde no banco')
+    .setDescription('Guarde moedas no banco')
     .addIntegerOption((o) => o.setName('valor').setDescription('Quanto guardar').setRequired(true).setMinValue(1)),
   async execute(interaction) {
     const valor = interaction.options.getInteger('valor');

@@ -108,7 +108,7 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
 }
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('trabalhar').setDescription('💼 Trabalhe e ganhe'),
+  data: new SlashCommandBuilder().setName('trabalhar').setDescription('Trabalhe na sua profissão e ganhe moedas'),
   async execute(interaction) {
     if (!interaction.guild) {
       await interaction.reply({ content: `${emojiText('status_off')} O /trabalhar só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });

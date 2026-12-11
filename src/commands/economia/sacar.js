@@ -82,7 +82,7 @@ function containerSacar({ usuario, valor, carteira, banco, nomeMoeda: nome = 'mo
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('sacar')
-    .setDescription('💳 Tire do banco')
+    .setDescription('Tire moedas do banco para a carteira')
     .addIntegerOption((o) => o.setName('valor').setDescription('Quanto sacar').setRequired(true).setMinValue(1)),
   async execute(interaction) {
     const valor = interaction.options.getInteger('valor');

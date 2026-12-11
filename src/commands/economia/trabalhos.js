@@ -8,7 +8,7 @@ const { containerTrabalhos, menuTrabalhos } = require('../../systems/jobs/painel
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('trabalhos')
-    .setDescription('💼 Veja as profissões e escolha a sua'),
+    .setDescription('Veja as profissões e escolha a sua'),
   async execute(interaction) {
     if (!interaction.guild) {
       await interaction.reply({ content: 'As profissões só funcionam dentro de um servidor.', flags: MessageFlags.Ephemeral });

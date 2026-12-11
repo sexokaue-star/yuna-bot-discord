@@ -38,7 +38,7 @@ function botoesConfirmacao(guildId, draftId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('transferir')
-    .setDescription('💸 Transfira moedas para alguém')
+    .setDescription('Envie moedas para outro usuário')
     .addUserOption((o) => o.setName('usuario').setDescription('Para quem enviar').setRequired(true))
     .addIntegerOption((o) => o.setName('valor').setDescription('Quanto enviar').setRequired(true).setMinValue(1))
     .addStringOption((o) => o.setName('descricao').setDescription('Descrição da transferência (opcional)').setRequired(false).setMaxLength(200)),

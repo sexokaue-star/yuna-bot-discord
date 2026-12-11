@@ -12,7 +12,7 @@ const { getVisualUsuario } = require('../../systems/loja/store');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('saldo')
-    .setDescription('🪙 Veja seu saldo em um card')
+    .setDescription('Veja suas moedas na carteira e no banco')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
