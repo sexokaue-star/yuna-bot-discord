@@ -32,7 +32,7 @@ function containerTrabalhos(client, guildId, user) {
     new SectionBuilder()
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(`# ${emojiText('maleta')} Profissões`),
-        new TextDisplayBuilder().setContent('Escolhe uma profissão para trabalhar. Profissões melhores pagam mais — mas exigem nível.'),
+        new TextDisplayBuilder().setContent('Escolha uma profissão para trabalhar. Profissões melhores pagam mais, mas exigem nível.'),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar)),
   );
@@ -69,7 +69,7 @@ function menuTrabalhos(guildId, userId) {
           .setDescription(
             p.desbloqueada
               ? `Nível ${p.nivelMin} • ${formatar(p.recompensaMin)}–${formatar(p.recompensaMax)} ${nomeMoeda(guildId)}`
-              : `Nível ${p.nivelMin} • faltam ${p.faltam} níveis`,
+              : `Nível ${p.nivelMin} • ${p.faltam === 1 ? 'falta 1 nível' : `faltam ${p.faltam} níveis`}`,
           )
           .setEmoji(p.emoji ? emojiOption(p.emoji) : p.icone)
           .setDefault(p.id === atual),
