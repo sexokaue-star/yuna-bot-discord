@@ -91,6 +91,20 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxj3urdz",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /daily usado",
+        "descricao": "**2nqx** usou `/daily` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797000758567
+      },
+      {
         "id": "bot-comando_usado-mxj3tekb",
         "categoria": "bot",
         "evento": "comando_usado",
