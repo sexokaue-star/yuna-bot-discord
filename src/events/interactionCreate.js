@@ -17,6 +17,23 @@ const { xpLigadoNoServidor, AVISO_XP_DESLIGADO } = require('../database/config')
 const { emojiText } = require('../utils/emojis');
 const { getVisualUsuario } = require('../systems/loja/store');
 
+
+// Navegação do /ajuda com reserva: o hub leva o banner anexado
+// (upload na edição); se o update falhar, confirma a interação e
+// edita com o mesmo painel sem a media gallery, para a navegação
+// nunca travar em "não dá pra abrir".
+async function atualizarAjuda(interaction, vista) {
+  try {
+    await atualizarAjuda(interaction, vista);
+  } catch (err) {
+    console.error('[ajuda] Falha ao navegar, tentando sem banner:', err.message);
+    await interaction.deferUpdate().catch(() => {});
+    await interaction.editReply(
+      payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId, { banner: false }),
+    );
+  }
+}
+
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction) {
@@ -121,29 +138,29 @@ module.exports = {
         // verificar e seguem sem restrição.
         if (acao === 'btn_ajuda_voltar') {
           if (await rejeitarSeOutro(interaction, resto[0] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
-          await interaction.update(payloadAjuda(interaction.client, null, interaction.user, interaction.guildId));
+          await atualizarAjuda(interaction, null);
           return;
         }
         if (acao === 'btn_ajuda_cat') {
           // Atalho de section do hub: btn_ajuda_cat:<categoria>:<executor>
           if (await rejeitarSeOutro(interaction, resto[1] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
           const categoria = CATEGORIAS[resto[0]]?.tipo === 'categoria' ? resto[0] : null;
-          await interaction.update(payloadAjuda(interaction.client, categoria, interaction.user, interaction.guildId));
+          await atualizarAjuda(interaction, categoria);
           return;
         }
-        if (acao === 'btn_ajuda_passos') {
+        if (acao === 'btn_ajuda_passos' || acao === 'btn_ajuda_passos_acc') {
           if (await rejeitarSeOutro(interaction, resto[0] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
-          await interaction.update(payloadAjuda(interaction.client, VISTA_PRIMEIROS_PASSOS, interaction.user, interaction.guildId));
+          await atualizarAjuda(interaction, VISTA_PRIMEIROS_PASSOS);
           return;
         }
         if (acao === 'btn_ajuda_atualizar') {
           if (await rejeitarSeOutro(interaction, resto[1] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
           const vista = resto[0] === 'menu' ? null : resto[0];
           if (vista && vista !== VISTA_PRIMEIROS_PASSOS && !CATEGORIAS[vista]) {
-            await interaction.update(payloadAjuda(interaction.client, null, interaction.user, interaction.guildId));
+            await atualizarAjuda(interaction, null);
             return;
           }
-          await interaction.update(payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId));
+          await atualizarAjuda(interaction, vista);
           return;
         }
         if (acao === 'btn_ajuda_fechar') {
@@ -260,10 +277,10 @@ module.exports = {
         if (await rejeitarSeOutro(interaction, executorId, 'Só quem usou o /ajuda pode navegar aqui.')) return;
         const valor = interaction.values[0];
         if (!CATEGORIAS[valor]) {
-          await interaction.update(payloadAjuda(interaction.client, null, interaction.user, interaction.guildId));
+          await atualizarAjuda(interaction, null);
           return;
         }
-        await interaction.update(payloadAjuda(interaction.client, valor, interaction.user, interaction.guildId));
+        await atualizarAjuda(interaction, valor);
         return;
       }
 
