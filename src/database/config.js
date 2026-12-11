@@ -146,17 +146,6 @@ function setNomeMoeda(guildId, nome) {
 // config de servidor — a central só mostra a cor atual de quem abriu.
 const MENSAGEM_DESPEDIDA_PADRAO = '👋 {nome} saiu do servidor. Agora somos **{membros}** membros. Até mais!';
 const FORMATOS_DESPEDIDA = ['container', 'embed', 'texto'];
-const CORES_PAINEL = [
-  { id: 'preto', nome: 'Preto (padrão)', hex: 0x111111 },
-  { id: 'roxo', nome: 'Roxo', hex: 0x8b5cf6 },
-  { id: 'azul', nome: 'Azul', hex: 0x3498db },
-  { id: 'verde', nome: 'Verde', hex: 0x2ecc71 },
-  { id: 'vermelho', nome: 'Vermelho', hex: 0xe74c3c },
-  { id: 'rosa', nome: 'Rosa', hex: 0xe84393 },
-  { id: 'dourado', nome: 'Dourado', hex: 0xf1c40f },
-  { id: 'cinza', nome: 'Cinza', hex: 0x95a5a6 },
-];
-const COR_PAINEL_PADRAO = 0x111111;
 const MAX_PALAVRAS_AUTOMOD = 50;
 const MAX_PALAVRA_AUTOMOD = 40;
 
@@ -268,29 +257,6 @@ function xpLigadoNoServidor(guildId) {
 // sem embed e sem container (pedido do Vitor).
 const AVISO_XP_DESLIGADO = '-# O sistema de XP está desligado neste servidor. Um administrador pode ligar em /config → Configurações gerais.';
 
-function corPainelPorId(id) {
-  return CORES_PAINEL.find((c) => c.id === id) ?? null;
-}
-
-// Cor de destaque dos painéis da central (null = preto padrão).
-// Só cores da lista — nada de hex digitado, para o painel não ficar
-// ilegível. Devolve { ok, hex } ou { ok: false, motivo }.
-function getCorPainel(guildId) {
-  const hex = getCentral(guildId).corPainel;
-  return hex ?? COR_PAINEL_PADRAO;
-}
-
-function setCorPainel(guildId, corId) {
-  if (corId === 'padrao' || corId === null || corId === undefined) {
-    setCentral(guildId, { corPainel: null });
-    return { ok: true, hex: COR_PAINEL_PADRAO, padrao: true };
-  }
-  const cor = corPainelPorId(corId);
-  if (!cor) return { ok: false, motivo: 'cor_invalida' };
-  setCentral(guildId, { corPainel: cor.hex });
-  return { ok: true, hex: cor.hex, cor };
-}
-
 // Palavras do automod: texto separado por vírgula ou quebra de linha.
 // Minúsculas, sem duplicata, no máximo 50 palavras de até 40 letras.
 // @everyone/@here são descartados (não viram filtro de menção).
@@ -305,7 +271,7 @@ function parsePalavrasAutomod(texto) {
 }
 
 // Reseta SÓ os campos da central (despedidas, automod, cargos,
-// eventos, automações, notificações, gerais, cor dos painéis).
+// eventos, automações, notificações, gerais).
 // Boas-vindas e nome da moeda NÃO são tocados: eles têm o próprio
 // /config e o reset não apaga o que é de outro painel.
 function resetCentral(guildId) {
@@ -349,8 +315,6 @@ module.exports = {
   setWelcomeApagarEm,
   MENSAGEM_DESPEDIDA_PADRAO,
   FORMATOS_DESPEDIDA,
-  CORES_PAINEL,
-  COR_PAINEL_PADRAO,
   MAX_PALAVRAS_AUTOMOD,
   getCentral,
   setCentral,
@@ -370,9 +334,6 @@ module.exports = {
   setGerais,
   xpLigadoNoServidor,
   AVISO_XP_DESLIGADO,
-  corPainelPorId,
-  getCorPainel,
-  setCorPainel,
   parsePalavrasAutomod,
   resetCentral,
 };
