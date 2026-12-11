@@ -30,7 +30,6 @@ const {
   resetCentral,
   setAutomacoes,
   setAutomod,
-  setCargosAuto,
   setDespedidas,
   setEventosCfg,
   setGerais,
@@ -55,7 +54,7 @@ const { getLimites, setLimites } = require('../systems/yunapay/limites');
 const { enviarBoasVindas } = require('../utils/boasVindasComponents');
 const { emojiText } = require('../utils/emojis');
 
-const SECOES_VALIDAS = new Set(['boas-vindas', 'despedidas', 'logs', 'moderacao', 'cargos', 'avisos', 'personalizacao', 'yunapay', 'gerais']);
+const SECOES_VALIDAS = new Set(['boas-vindas', 'despedidas', 'logs', 'moderacao', 'avisos', 'personalizacao', 'yunapay', 'gerais']);
 // Painéis abertos antes da fusão: os valores antigos do menu
 // principal caem nas subvistas equivalentes de Avisos e automações.
 const SECOES_LEGADAS = { eventos: 'avisos:eventos', automacoes: 'avisos', notificacoes: 'avisos' };
@@ -600,18 +599,6 @@ module.exports = {
           return;
         }
 
-        // Cargos automáticos
-        if (cid === 'menu_cfg_cargos') {
-          if (valor === 'toggle') {
-            const ca = central().cargosAuto;
-            setCargosAuto(gid, { enabled: !ca.enabled });
-            logConfig(interaction, `Cargos automáticos ${!ca.enabled ? 'ligados' : 'desligados'} por ${interaction.user.username}.`);
-            await renderizar(interaction, 'cargos');
-            return;
-          }
-          if (valor === 'cargos') { await irPara(interaction, 'cargos:cargos'); return; }
-          return;
-        }
 
         // Avisos e automações (seção fundida; customIds antigos
         // de Eventos/Automações/Notificações continuam aceitos e
@@ -765,11 +752,6 @@ module.exports = {
           config.ignorarCargos = [...interaction.values];
           logsStore.setConfig(gid, config);
           await renderizar(interaction, 'logs:filtros');
-          return;
-        }
-        if (cid === 'menu_cfg_cargos_roles') {
-          setCargosAuto(gid, { roleIds: [...interaction.values] });
-          await renderizar(interaction, 'cargos');
           return;
         }
         return;

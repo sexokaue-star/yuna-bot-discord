@@ -1,7 +1,7 @@
 // Evento: cargos automáticos quando alguém entra no servidor.
 // Listener separado do guildMemberAdd (boas-vindas): o discord.js
 // chama TODOS os listeners do evento; este só cuida dos cargos da
-// central (/config → Cargos automáticos). Não toca nas boas-vindas.
+// /autorole (chave cargosAuto por servidor). Não toca nas boas-vindas.
 // Pula cargos gerenciados por integrações, @everyone e cargos que o
 // bot não alcança (cargo dele abaixo do cargo a dar) — sem erro no log.
 const { Events } = require('discord.js');

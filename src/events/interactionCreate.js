@@ -71,6 +71,23 @@ module.exports = {
             return;
           }
         }
+        // Bloqueio de comandos (/cblock): fora dos canais/categorias
+        // permitidos, responde efêmero e não executa (nem consome
+        // cooldown). /cblock e /config sempre passam; DM nunca
+        // bloqueia; admin, cargos/membros que ignoram e o dono da
+        // Kurova usam em qualquer lugar.
+        const { comandoBloqueado } = require('../systems/cblock/regra');
+        if (comandoBloqueado(interaction)) {
+          const { ehDono, garantirDono } = require('../systems/dono/owner');
+          await garantirDono(interaction.client);
+          if (!ehDono(interaction.user.id)) {
+            await interaction.reply({
+              content: `${emojiText('cadeado')} Os comandos estão bloqueados neste canal. Use um canal permitido.`,
+              flags: MessageFlags.Ephemeral,
+            });
+            return;
+          }
+        }
         // Cooldown anti-spam: 3s por comando por usuário
         const { emCooldown } = require('../utils/cooldowns');
         const espera = emCooldown(interaction.user.id, interaction.commandName);
