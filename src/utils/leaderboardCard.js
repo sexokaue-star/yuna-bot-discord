@@ -160,7 +160,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
     // Pódio: 3 primeiros, com medalha e avatar em destaque.
     for (let i = 0; i < nPodio; i++) {
       const l = linhas[i];
-      const medalhas = T.id === 'padrao' ? MEDALHAS_MONO : MEDALHAS;
+      const medalhas = T.mono ? MEDALHAS_MONO : MEDALHAS;
       const m = medalhas[l.posicao - 1] ?? medalhas[2];
       const y = HEADER_H + i * PODIUM_H;
       ctx.fillStyle = m.fundo;

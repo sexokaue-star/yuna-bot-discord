@@ -30,7 +30,7 @@ const {
   desenharEstrela,
 } = require('./canvasBase');
 const { formatarDataHora } = require('../systems/yunapay/recibo');
-const { getTema, hexParaRgba, desenharBannerTema } = require('../systems/loja/temas');
+const { getTema, hexParaRgba, misturarHex, desenharVeios, desenharBannerTema } = require('../systems/loja/temas');
 
 const { CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 
@@ -259,6 +259,11 @@ async function gerarCardPerfil(user, dados) {
   const corFundo = typeof dados.corFundo === 'string' && /^#[0-9a-f]{6}$/i.test(dados.corFundo)
     ? dados.corFundo
     : null;
+  // Cores personalizadas da barra de XP e do círculo do avatar
+  // (loja): quando escolhidas, vencem a cor do tema.
+  const hexValido = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : null);
+  const corBarra = hexValido(dados.corBarra);
+  const corCirculo = hexValido(dados.corCirculo);
   const bio = typeof dados.bio === 'string' && dados.bio.trim() ? dados.bio.trim() : null;
 
   const canvas = createCanvas(W, H);
@@ -306,6 +311,8 @@ async function gerarCardPerfil(user, dados) {
     ctx.fillStyle = brilho;
     ctx.fillRect(cx0, cy0, cw, ch);
   }
+  // Veios da Obsidiana também no corpo do cartão (mockup aprovado).
+  if (tema.veios) desenharVeios(ctx, cx0, cy0, cw, ch);
   // Nuvens do tema ficam só no banner (desenharBannerTema): sobre o
   // corpo inteiro elas viram manchas escuras por cima da grade.
   // Marca d'água: corvo grande e quase invisível no canto inferior.
@@ -381,7 +388,8 @@ async function gerarCardPerfil(user, dados) {
     avatarURL = null;
   }
   const avatarImg = await carregarImagemComTimeout(avatarURL);
-  ctx.strokeStyle = BRANCO;
+  // Círculo do avatar: cor personalizada da loja, senão branco.
+  ctx.strokeStyle = corCirculo ?? BRANCO;
   ctx.lineWidth = 7;
   ctx.beginPath();
   ctx.arc(acx, acy, ar + 3, 0, Math.PI * 2);
@@ -440,7 +448,14 @@ async function gerarCardPerfil(user, dados) {
   ctx.fill();
   const pct = Math.min(1, Math.max(0, xp / necessario));
   if (pct > 0) {
-    if (padrao) {
+    if (corBarra) {
+      // Cor personalizada da loja vence a do tema (gradiente dela
+      // para uma versão mais clara).
+      const gradXp = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      gradXp.addColorStop(0, corBarra);
+      gradXp.addColorStop(1, misturarHex(corBarra, '#ffffff', 0.35));
+      ctx.fillStyle = gradXp;
+    } else if (padrao) {
       ctx.fillStyle = BRANCO;
     } else {
       const gradXp = ctx.createLinearGradient(bx, 0, bx + bw, 0);

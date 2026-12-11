@@ -290,7 +290,7 @@ const DETALHES = {
   trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível. O botão Definir lembrete avisa neste canal.',
   trabalhos: 'Profissões: Organizador de Estoque (nível 0), Atendente (nível 5), Cozinheiro (nível 10), Mecânico (nível 15), Programador (nível 20), Gerente (nível 30), Empresário (nível 50).',
   transferir: 'Confirmação antes de enviar, moedas saem da carteira. O banco não entra em transferências.',
-  loja: 'Hub único: Comprar temas, Meu inventário, Banner personalizado e Cor de fundo. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo: grátis, cooldown de 5 min.',
+  loja: 'Hub único: Comprar temas, Meu inventário, Banner personalizado, Cor de fundo e Cores do perfil. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500, Obsidiana 2000 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo, cor da barra de XP e cor do círculo do avatar: grátis, cooldown de 5 min.',
   leaderboard: 'Os 10 membros com maior nível e XP do servidor. O XP é por servidor.',
   rank: 'Seu nível, XP, progresso e posição no ranking do servidor.',
   semanal: '+700 moedas a cada 7 dias, direto na carteira. O botão Definir lembrete avisa neste canal.',
