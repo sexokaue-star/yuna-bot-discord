@@ -1,5 +1,4 @@
 const { ContainerBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, TextDisplayBuilder } = require('discord.js');
-const { getCorPainel } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
@@ -28,7 +27,6 @@ module.exports = {
     }
     await member.kick(motivo);
     const container = new ContainerBuilder()
-      .setAccentColor(getCorPainel(interaction.guildId))
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
           `# ${emojiText('bota')} Membro expulso\n`

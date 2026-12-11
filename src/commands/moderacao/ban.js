@@ -1,5 +1,4 @@
 const { ContainerBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, TextDisplayBuilder } = require('discord.js');
-const { getCorPainel } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
@@ -25,7 +24,6 @@ module.exports = {
     }
     await interaction.guild.members.ban(user.id, { reason: motivo });
     const container = new ContainerBuilder()
-      .setAccentColor(getCorPainel(interaction.guildId))
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
           `# ${emojiText('martelo')} Membro banido\n`
