@@ -93,20 +93,23 @@ function avisosPermissao(guild, config) {
 // Cabeçalho padrão: título + subtítulo secundário com `-#`.
 // Com ícone vira uma Section (com acessório); sem ícone, um único
 // TextDisplay — o total de componentes é o mesmo nos dois casos.
-function novoContainer(guild, titulo, subtitulo) {
+// Título padrão da seção: "Configurações - Logs"; a subtela vai
+// identificada na linha `-#`, antes da descrição.
+function novoContainer(guild, detalhe, subtitulo) {
   const c = new ContainerBuilder();
   try { c.setAccentColor(getCorPainel(guild?.id)); } catch {}
-  const sub = subtitulo ? `-# ${subtitulo}` : null;
+  const textoSub = detalhe ? (subtitulo ? `${detalhe} • ${subtitulo}` : detalhe) : subtitulo;
+  const sub = textoSub ? `-# ${textoSub}` : null;
   const icone = guild?.iconURL?.({ size: 128 });
   if (icone) {
     const secao = new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`# ${emojiText('lista')} ${titulo}`))
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${emojiText('lista')} Configurações - Logs`))
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(icone));
     if (sub) secao.addTextDisplayComponents(new TextDisplayBuilder().setContent(sub));
     c.addSectionComponents(secao);
   } else {
     c.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(sub ? `# ${emojiText('lista')} ${titulo}\n${sub}` : `# ${emojiText('lista')} ${titulo}`),
+      new TextDisplayBuilder().setContent(sub ? `## ${emojiText('lista')} Configurações - Logs\n${sub}` : `## ${emojiText('lista')} Configurações - Logs`),
     );
   }
   c.addSeparatorComponents(new SeparatorBuilder());
@@ -171,7 +174,7 @@ function menuCategoria(userId, placeholder) {
 // ---------- Visão geral / status ----------
 function containerGeral(guild, ctx) {
   const config = store.getConfig(guild.id);
-  const c = novoContainer(guild, 'Logs', 'Registros deste servidor. Tudo desligado por padrão; cada categoria tem canal, eventos, formato e cor próprios.');
+  const c = novoContainer(guild, 'Visão geral', 'Registros deste servidor. Tudo desligado por padrão; cada categoria tem canal, eventos, formato e cor próprios.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
     return `**${emojiText(cat.emoji)} ${cat.nome}** — ${linhaStatus(cfg)}`;
@@ -199,7 +202,7 @@ function containerGeral(guild, ctx) {
 // ---------- Categorias (lista) ----------
 function containerCategorias(guild, ctx) {
   const config = store.getConfig(guild.id);
-  const c = novoContainer(guild, 'Categorias de logs', 'Escolha uma categoria para ligar/desligar e ajustar eventos, canal, formato e cor.');
+  const c = novoContainer(guild, 'Categorias', 'Escolha uma categoria para ligar/desligar e ajustar eventos, canal, formato e cor.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
     return `**${emojiText(cat.emoji)} ${cat.nome}** — ${linhaStatus(cfg)}\n-# ${cat.descricao}`;
@@ -301,7 +304,7 @@ function containerCategoriaDetalhe(guild, catId, ctx) {
 // ---------- Canais ----------
 function containerCanais(guild, ctx) {
   const config = store.getConfig(guild.id);
-  const c = novoContainer(guild, 'Canais de logs', 'Cada categoria tem seu próprio canal. Escolha a categoria para trocar o canal ou criar um novo (só a moderação vê).');
+  const c = novoContainer(guild, 'Canais', 'Cada categoria tem seu próprio canal. Escolha a categoria para trocar o canal ou criar um novo (só a moderação vê).');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
     return `**${emojiText(cat.emoji)} ${cat.nome}** — **Estado:** ${estadoTexto(cfg.ativo)} • **Canal:** ${cfg.canalId ? `<#${cfg.canalId}>` : 'não definido'}`;
@@ -315,7 +318,7 @@ function containerCanais(guild, ctx) {
 // ---------- Personalização ----------
 function containerPersonalizacao(guild, ctx) {
   const config = store.getConfig(guild.id);
-  const c = novoContainer(guild, 'Personalização dos logs', 'Formato e cor de cada categoria. Escolha a categoria para ajustar.');
+  const c = novoContainer(guild, 'Personalização', 'Formato e cor de cada categoria. Escolha a categoria para ajustar.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
     return `**${emojiText(cat.emoji)} ${cat.nome}** — **Formato:** ${nomeFormato(cfg.formato)} • **Cor:** ${nomeCor(cfg.cor)}`;
@@ -329,7 +332,7 @@ function containerPersonalizacao(guild, ctx) {
 // ---------- Filtros ----------
 function containerFiltros(guild, ctx) {
   const config = store.getConfig(guild.id);
-  const c = novoContainer(guild, 'Filtros de logs', 'Ignore cargos e canais: eventos deles não geram logs.');
+  const c = novoContainer(guild, 'Filtros', 'Ignore cargos e canais: eventos deles não geram logs.');
   const cargos = config.ignorarCargos.length
     ? config.ignorarCargos.map((id) => `<@&${id}>`).join(' ')
     : 'nenhum';
@@ -392,7 +395,7 @@ function containerHistorico(guild, vista, ctx) {
   const { itens, pagina: p, totalPaginas, total } = paginar(lista, estado.pagina);
   const c = novoContainer(
     guild,
-    'Histórico de logs',
+    'Histórico',
     'Registros guardados dos logs, com filtros por categoria, período e usuário.',
   );
   const resumo = `**Registros:** ${total} • **Categoria:** ${estado.categoria ? store.CATEGORIAS[estado.categoria].nome : 'todas'} • **Período:** ${PERIODOS[estado.periodo].nome.toLowerCase()} • **Usuário:** ${estado.usuarioId ? `<@${estado.usuarioId}>` : 'qualquer um'} • **Página:** ${p}/${totalPaginas}`;
@@ -453,7 +456,7 @@ function containerHistorico(guild, vista, ctx) {
 // ---------- Avançado ----------
 function containerAvancado(guild, ctx) {
   const config = store.getConfig(guild.id);
-  const c = novoContainer(guild, 'Logs — avançado', 'Teste geral, permissões, exportação e restauração de padrões.');
+  const c = novoContainer(guild, 'Avançado', 'Teste geral, permissões, exportação e restauração de padrões.');
   const avisos = avisosPermissao(guild, config);
   const falhas = getFalhas(guild.id);
   const notaReset = '-# Restaurar padrões desliga todas as categorias e limpa canais, filtros e histórico.';
@@ -476,7 +479,7 @@ function containerAvancado(guild, ctx) {
 }
 
 function containerResetar(guild, ctx) {
-  const c = novoContainer(guild, 'Restaurar padrões dos logs?', 'Isso desliga todas as categorias, remove os canais configurados, limpa os filtros e apaga o histórico de logs deste servidor.');
+  const c = novoContainer(guild, 'Restaurar padrões?', 'Isso desliga todas as categorias, remove os canais configurados, limpa os filtros e apaga o histórico de logs deste servidor.');
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
     '**Não afeta:** as outras configurações da central (boas-vindas, moeda, transferências e o resto).',
   ));
