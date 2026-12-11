@@ -1,9 +1,9 @@
 // Lembretes de cooldown: o usuário aperta "Definir lembrete" na
 // resposta de um comando com cooldown (/daily, /semanal, /mensal,
-// /trabalhar, /crime, /roubar, /pescar, /caçar, /minerar, /rep) e a
-// Kurova avisa NO CANAL onde ele apertou o botão quando o comando
-// dele liberar de novo (mencionando ele). Sem canal salvo (lembrete
-// antigo ou comando usado na DM), cai para DM como antes.
+// /trabalhar, /crime, /roubar, /pescar, /caçar, /minerar, /rep,
+// /caixa) e a Kurova avisa NO CANAL onde ele apertou o botão quando
+// o comando dele liberar de novo (mencionando ele). Sem canal salvo
+// (lembrete antigo ou comando usado na DM), cai para DM como antes.
 //
 // Fica em src/data/lembretes.json, um lembrete por comando por
 // usuário (clicar de novo atualiza o daquele comando, nunca duplica):
@@ -86,6 +86,11 @@ const COMANDOS_LEMBRETE = {
     nome: '/rep',
     disponivel: 'Seu **/rep** já está disponível!',
     acao: 'Use /rep para dar reputação de novo.',
+  },
+  caixa: {
+    nome: '/caixa',
+    disponivel: 'Você já pode comprar outra **caixa**!',
+    acao: 'Use /caixa para escolher e abrir uma caixa.',
   },
 };
 
@@ -213,6 +218,11 @@ function quandoLibera(comando, userId, guildId = null) {
   if (comando === 'rep') {
     const ultima = store.ultimaDoacaoRep(userId);
     return ultima ? ultima + atividades.REP_COOLDOWN_MS : 0;
+  }
+  if (comando === 'caixa') {
+    // Cooldown compartilhado de 6h entre qualquer nível de caixa.
+    const ultimo = store.getUltimoUso('caixa', userId);
+    return ultimo ? ultimo + atividades.CAIXA_COOLDOWN_MS : 0;
   }
   return 0;
 }
