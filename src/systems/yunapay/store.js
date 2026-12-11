@@ -1,4 +1,4 @@
-// Banco do Yuna Pay, POR SERVIDOR (mesma separação do XP e dos trabalhos):
+// Banco de transferências, POR SERVIDOR (mesma separação do XP e dos trabalhos):
 // yunapay.json: { guildId: {
 //   transacoes: [{ id, guildId, remetenteId, destinatarioId, valor,
 //                  taxa, descricao, data, status, origem }],

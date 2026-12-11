@@ -1,11 +1,11 @@
-// Limites do Yuna Pay POR SERVIDOR (yunapay-config.json).
+// Limites de transferências POR SERVIDOR (yunapay-config.json).
 // Padrões: mínimo 1, máximo 100000, sem limite diário, sem máximo de
 // transferências por dia, taxa desativada (0).
 // - limiteDiario e maxTransferenciasDia: 0 = sem limite.
 // - taxa: fração do valor (0 = desativada; 0.05 = 5%). A taxa é cobrada
 //   do remetente POR CIMA do valor, não é creditada a ninguém e NUNCA
 //   é oculta: o painel de confirmação sempre mostra a taxa e o total.
-// Os limites são lidos e escritos aqui; a seção Yuna Pay do
+// Os limites são lidos e escritos aqui; a seção Transferências do
 // /config usa getLimites/setLimites.
 const { read, write } = require('../../database/db');
 

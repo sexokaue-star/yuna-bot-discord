@@ -1,4 +1,4 @@
-// Núcleo do Yuna Pay: validação, confirmação, pagamento e solicitações.
+// Núcleo de transferências: validação, confirmação, pagamento e solicitações.
 // - O pagamento (débito + crédito) acontece num único bloco síncrono:
 //   lê economia.json uma vez, altera as duas carteiras em memória e
 //   escreve uma única vez. Como o Node é single-thread e não há await

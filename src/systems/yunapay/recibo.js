@@ -1,9 +1,9 @@
-// Recibo e cartão de confirmação do Yuna Pay em PNG (premium, preto/
+// Recibo e cartão de confirmação de transferência em PNG (premium, preto/
 // cinza/roxo, mesmo padrão visual do /leaderboard e do /top —
-// canvasBase + fonte Yuna). O recibo é o comprovante pós-pagamento
+// canvasBase + fonte Kurova). O recibo é o comprovante pós-pagamento
 // (pílula verde "CONCLUÍDA"); o cartão de confirmação é o painel
 // pré-pagamento (pílula âmbar "AGUARDANDO CONFIRMAÇÃO", saldos).
-// Se um avatar não carregar, usa a inicial; se a arte da Yuna falhar,
+// Se um avatar não carregar, usa a inicial; se a arte da Kurova falhar,
 // o cabeçalho segue sem ela.
 const { createCanvas } = require('@napi-rs/canvas');
 const { formatar } = require('../../database/economy');
@@ -40,8 +40,8 @@ function formatarDataHora(ts) {
 }
 
 // Fundo quase preto + brilhos + borda fina. `w`/`h` são opcionais: o
-// recibo e o YUNA BANK usam 1000×680, mas outros cartões (ex.:
-// /saldo) passam as suas dimensões. `tema` é opcional (Loja da Yuna):
+// recibo e o KUROVA BANK usam 1000×680, mas outros cartões (ex.:
+// /saldo) passam as suas dimensões. `tema` é opcional (Loja da Kurova):
 // sem ele, o fundo é o roxo clássico; com ele, fundo, brilhos e
 // borda seguem o tema equipado. As nuvens do Céu Roxo NÃO vão no
 // fundo — elas só vivem no banner do /perfil (desenharBannerTema):
@@ -70,17 +70,17 @@ function pintarFundo(ctx, w = W, h = H, tema = null) {
   ctx.stroke();
 }
 
-// Cabeçalho: arte da Yuna + título + subtítulo + pílula de
+// Cabeçalho: arte da Kurova + título + subtítulo + pílula de
 // estado à direita (cor e texto variam: verde/concluída, âmbar/
 // aguardando). `titulo` é "TRANSFERÊNCIA" no recibo/cartão de confirmação
 // e "BANCO" no cartão de saque/depósito (cartaoBanco.js).
 function desenharCabecalho(ctx, { yunaImg, titulo = 'TRANSFERÊNCIA', subtitulo, pillTexto, pillCor, pillTextoCor }) {
   let tituloX = 56;
   if (yunaImg) {
-    desenharAvatar(ctx, yunaImg, 74, 64, 30, 'Y');
+    desenharAvatar(ctx, yunaImg, 74, 64, 30, 'K');
     tituloX = 120;
   }
-  ctx.font = '700 26px Yuna';
+  ctx.font = '700 26px Kurova';
   const larguraPill = ctx.measureText(pillTexto).width + 44;
   // O título encolhe para nunca invadir a pílula de estado
   // ("TRANSFERÊNCIA" + "AGUARDANDO CONFIRMAÇÃO" se sobrepunham).
@@ -89,7 +89,7 @@ function desenharCabecalho(ctx, { yunaImg, titulo = 'TRANSFERÊNCIA', subtitulo,
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(tituloCaber.texto, tituloX, 60);
-  ctx.font = '700 26px Yuna';
+  ctx.font = '700 26px Kurova';
   const sub = caberTexto(ctx, subtitulo, W - 56 - larguraPill - tituloX - 20, 24, 14);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.textAlign = 'left';
@@ -107,7 +107,7 @@ function desenharCabecalho(ctx, { yunaImg, titulo = 'TRANSFERÊNCIA', subtitulo,
 function desenharDePara(ctx, imgRem, nomeRem, imgDest, nomeDest) {
   let y = HEADER_H;
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = '700 20px Yuna';
+  ctx.font = '700 20px Kurova';
   ctx.textAlign = 'left';
   ctx.fillText('DE', 56, y + 22);
   ctx.strokeStyle = ROXO;
@@ -123,14 +123,14 @@ function desenharDePara(ctx, imgRem, nomeRem, imgDest, nomeDest) {
   // Seta entre os dois.
   y += 118;
   ctx.fillStyle = ROXO;
-  ctx.font = '700 34px Yuna';
+  ctx.font = '700 34px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText('↓', 96, y + 26);
 
   // Para: destinatário.
   y += 44;
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = '700 20px Yuna';
+  ctx.font = '700 20px Kurova';
   ctx.textAlign = 'left';
   ctx.fillText('PARA', 56, y + 22);
   ctx.strokeStyle = ROXO;
@@ -144,7 +144,7 @@ function desenharDePara(ctx, imgRem, nomeRem, imgDest, nomeDest) {
   ctx.fillText(nomeDestCaber.texto, 148, y + 75);
 }
 
-// Moedinha dourada da Yuna (desenhada — o glifo 🪙 não existe na
+// Moedinha dourada da Kurova (desenhada — o glifo 🪙 não existe na
 // fonte do canvas e renderizava como quadrado vazio).
 function desenharMoeda(ctx, cx, cy, r) {
   ctx.save();
@@ -161,10 +161,10 @@ function desenharMoeda(ctx, cx, cy, r) {
   ctx.lineWidth = Math.max(1.5, r * 0.08);
   ctx.stroke();
   ctx.fillStyle = '#92400e';
-  ctx.font = `700 ${Math.round(r * 0.95)}px Yuna`;
+  ctx.font = `700 ${Math.round(r * 0.95)}px Kurova`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Y', cx, cy + r * 0.04);
+  ctx.fillText('K', cx, cy + r * 0.04);
   ctx.restore();
 }
 
@@ -173,12 +173,12 @@ function desenharMoeda(ctx, cx, cy, r) {
 // `nome` é o nome da moeda do servidor (padrão "moedas").
 function desenharValorDireita(ctx, { rotulo, valor, taxa = 0, nome = 'moedas' }) {
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = '700 20px Yuna';
+  ctx.font = '700 20px Kurova';
   ctx.textAlign = 'right';
   ctx.fillText(rotulo, 944, HEADER_H + 44);
   const valorTexto = formatar(valor);
   ctx.fillStyle = BRANCO;
-  ctx.font = '700 44px Yuna';
+  ctx.font = '700 44px Kurova';
   ctx.fillText(valorTexto, 944 - 44, HEADER_H + 96);
   desenharMoeda(ctx, 944 - 16, HEADER_H + 96 - 16, 16);
   const nomeCaber = caberTexto(ctx, nome, 420, 24, 14);
@@ -205,7 +205,7 @@ function desenharCaixaDetalhes(ctx, caixaY, detalhes) {
   detalhes.forEach(([rotuloLinha, valorLinha], i) => {
     const ly = caixaY + 36 + i * 34;
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 22px Yuna';
+    ctx.font = '700 22px Kurova';
     ctx.textAlign = 'left';
     ctx.fillText(rotuloLinha, 76, ly);
     const larguraRotulo = ctx.measureText(rotuloLinha).width;
@@ -220,7 +220,7 @@ function desenharCaixaDetalhes(ctx, caixaY, detalhes) {
 //   remetente: { nome, avatarURL }, destinatario: { nome, avatarURL },
 //   valor, taxa, descricao, data, id, tema, mostrarYuna, nomeMoeda }
 // `tema`/`mostrarYuna` são da Loja (opcionais — sem eles, o recibo
-// fica no visual clássico). Sem a arte da Yuna, o cabeçalho segue
+// fica no visual clássico). Sem a arte da Kurova, o cabeçalho segue
 // só com o título. `nomeMoeda` é o nome da moeda do servidor.
 async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, valor, taxa = 0, descricao = '', data, id, tema = null, mostrarYuna = true, nomeMoeda: nome = 'moedas' }) {
   const canvas = createCanvas(W, H);
@@ -259,7 +259,7 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
 
   // Rodapé.
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 22px Yuna';
+  ctx.font = '700 22px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText(`Comprovante  •  ${id}`, W / 2, H - 26);
 
@@ -308,7 +308,7 @@ async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, 
 
   // Rodapé: expiração + ID da transação.
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 22px Yuna';
+  ctx.font = '700 22px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText(`Só você pode confirmar ou cancelar  •  Expira em ${expiraMinutos} minutos`, W / 2, H - 54);
   ctx.fillText(`ID  •  ${id}`, W / 2, H - 24);
@@ -350,7 +350,7 @@ async function montarRecibo(client, guild, transacao) {
   } catch {
     avatarYunaURL = null;
   }
-  // O recibo é do remetente: fundo e Yuna seguem o tema dele.
+  // O recibo é do remetente: fundo e Kurova seguem o tema dele.
   const visual = getVisualUsuario(transacao.remetenteId);
   const buffer = await gerarRecibo({
     guildNome: guild.name,
