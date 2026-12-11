@@ -36,7 +36,7 @@
       "anunciosBot": true
     },
     "gerais": {
-      "xpEnabled": false
+      "xpEnabled": true
     },
     "corPainel": null
   }
