@@ -253,6 +253,21 @@ function setNotificacoes(guildId, patch) { return setCentral(guildId, { notifica
 function getGerais(guildId) { return getCentral(guildId).gerais; }
 function setGerais(guildId, patch) { return setCentral(guildId, { gerais: patch }).gerais; }
 
+// XP ligado neste servidor? Sem guildId (DM) não há interruptor:
+// o XP da DM funciona sempre. Com o XP desligado, o servidor não
+// concede XP novo (mensagem, daily, trabalhar, arena) e os comandos
+// de XP (/rank, /leaderboard) ficam desligados — ver levels.js e os
+// comandos. O estado vive em config.json (gerais.xpEnabled) e sobe
+// para o GitHub via setConfig, então sobrevive a restart/deploy.
+function xpLigadoNoServidor(guildId) {
+  if (!guildId) return true;
+  return getCentral(guildId).gerais.xpEnabled;
+}
+
+// Aviso padrão dos comandos de XP desligados: texto simples com -#,
+// sem embed e sem container (pedido do Vitor).
+const AVISO_XP_DESLIGADO = '-# O sistema de XP está desligado neste servidor. Um administrador pode ligar em /config → Configurações gerais.';
+
 function corPainelPorId(id) {
   return CORES_PAINEL.find((c) => c.id === id) ?? null;
 }
@@ -353,6 +368,8 @@ module.exports = {
   setNotificacoes,
   getGerais,
   setGerais,
+  xpLigadoNoServidor,
+  AVISO_XP_DESLIGADO,
   corPainelPorId,
   getCorPainel,
   setCorPainel,

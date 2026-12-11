@@ -6,6 +6,7 @@
 // abre o /rank num servidor, o XP antigo dele é transferido para esse
 // servidor (uma única vez) — no outro servidor ele começa do zero.
 const { read, write } = require('./db');
+const { xpLigadoNoServidor } = require('./config');
 
 const XP_MIN = 15;
 const XP_MAX = 25;
@@ -86,6 +87,9 @@ function chaveCooldown(guildId, userId) {
 }
 
 function addXp(guildId, userId) {
+  // XP desligado no servidor (/config → Configurações gerais):
+  // ninguém ganha XP novo aqui. O XP já salvo continua intacto.
+  if (!xpLigadoNoServidor(guildId)) return null;
   const agora = Date.now();
   const cds = read('xp-cooldown.json');
   const chave = chaveCooldown(guildId, userId);
@@ -113,7 +117,13 @@ function contarMensagem(guildId, userId) {
 }
 
 // Soma XP direto (ex.: recompensa do daily), com subida de nível.
+// Com o XP desligado no servidor, não concede nada: devolve o perfil
+// atual com ganho 0 (quem chama mostra o ganho real, sem mentir).
+// Na DM (guildId null) não há interruptor e o XP entra normal.
 function addXpQuantidade(guildId, userId, quantidade) {
+  if (!xpLigadoNoServidor(guildId)) {
+    return { perfil: getPerfil(guildId, userId), ganho: 0, subiu: false };
+  }
   const perfil = getPerfil(guildId, userId);
   perfil.xp += quantidade;
   perfil.totalXp += quantidade;
