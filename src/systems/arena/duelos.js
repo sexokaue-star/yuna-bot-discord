@@ -305,8 +305,9 @@ function finalizarDuelo(guildId, dueloId, motivo, abandonadores = []) {
       perfil.sequencia = 0;
     }
     store.saveUsuario(guildId, j, perfil);
-    addXpQuantidade(guildId, j, xp);
-    xpGanhos[j] = xp;
+    // XP desligado no servidor: addXpQuantidade concede 0 e o
+    // xpGanhos reflete o ganho real (o resultado não promete XP).
+    xpGanhos[j] = addXpQuantidade(guildId, j, xp).ganho;
     conquistasNovas[j] = conquistas.verificarConquistas(guildId, j);
   }
 

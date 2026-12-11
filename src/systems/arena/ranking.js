@@ -296,9 +296,13 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 22px Yuna';
   ctx.textAlign = 'center';
+  // Rodapé com o XP realmente concedido (0 quando o XP do servidor
+  // está desligado — nesse caso não promete ganho nenhum).
   const rodape = vencedorId === 'empate'
-    ? 'Empate — os dois ganharam +25 XP'
-    : 'Vencedor +50 XP  •  Perdedor +10 XP';
+    ? (jogadorA.xp > 0 ? `Empate — os dois ganharam +${jogadorA.xp} XP` : 'Empate')
+    : (jogadorA.xp > 0 || jogadorB.xp > 0
+      ? `Vencedor +${Math.max(jogadorA.xp, jogadorB.xp)} XP  •  Perdedor +${Math.min(jogadorA.xp, jogadorB.xp)} XP`
+      : 'Sem XP neste servidor');
   ctx.fillText(rodape, W / 2, H - 24);
 
   return canvas.encode('png');
