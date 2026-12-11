@@ -13,6 +13,7 @@ const { CATEGORIAS, containerAjuda } = require('../utils/ajudaComponents');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../utils/leaderboardCard');
 const { containerAvatar, embedCarregando, montarEmbedUserinfo } = require('../utils/userinfoComponents');
 const { getPerfil } = require('../database/userinfo');
+const { xpLigadoNoServidor, AVISO_XP_DESLIGADO } = require('../database/config');
 const { emojiText } = require('../utils/emojis');
 const { getVisualUsuario } = require('../systems/loja/store');
 
@@ -136,6 +137,12 @@ module.exports = {
         // editReply com files substitui a imagem anterior.
         if (acao === 'btn_lb_pag' || acao === 'btn_lb_atualizar') {
           if (await rejeitarSemGuild(interaction)) return;
+          // XP desligado depois que o ranking abriu: os botões também
+          // desligam (aviso simples com -#, sem embed/container).
+          if (!xpLigadoNoServidor(interaction.guild.id)) {
+            await interaction.reply({ content: AVISO_XP_DESLIGADO, flags: MessageFlags.Ephemeral });
+            return;
+          }
           const pagina = paginaDe(resto);
           await interaction.deferUpdate().catch(() => {});
           try {

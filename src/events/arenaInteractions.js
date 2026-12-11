@@ -44,6 +44,7 @@ const perguntas = require('../systems/arena/perguntas');
 const store = require('../systems/arena/store');
 const { gerarImagemResultado, montarArenaRankingImagem, botoesArenaRanking } = require('../systems/arena/ranking');
 const { emojiText, emojiOption } = require('../utils/emojis');
+const { xpLigadoNoServidor } = require('../database/config');
 
 const LETRAS = ['A', 'B', 'C', 'D'];
 
@@ -199,10 +200,12 @@ async function montarResultado(client, guild, resultado) {
   const anexo = new AttachmentBuilder(buffer, { name: `arena-resultado-${duelo.id}.png` });
   const linhas = [];
   if (resultado.vencedor === 'empate') {
-    linhas.push(`${emojiText('trofeu')} **Empate!** Os dois ganharam +25 XP.`);
+    const xpEmpate = resultado.xpGanhos[a];
+    linhas.push(`${emojiText('trofeu')} **Empate!**${xpEmpate > 0 ? ` Os dois ganharam +${xpEmpate} XP.` : ''}`);
   } else {
     const nomeVencedor = resultado.vencedor === a ? jogadorA.nome : jogadorB.nome;
-    linhas.push(`${emojiText('trofeu')} **${nomeVencedor}** venceu o duelo! (+50 XP)`);
+    const xpVencedor = resultado.xpGanhos[resultado.vencedor];
+    linhas.push(`${emojiText('trofeu')} **${nomeVencedor}** venceu o duelo!${xpVencedor > 0 ? ` (+${xpVencedor} XP)` : ''}`);
   }
   for (const [userId, lista] of Object.entries(resultado.conquistasNovas)) {
     for (const c of lista) {
@@ -300,7 +303,7 @@ async function aposFinalizar(client, guild, resultado) {
   if (reg.campeao) {
     const nomeCampeao = await nomeDe(guild, client, reg.campeao);
     const canal = await client.channels.fetch(reg.camp.canalId).catch(() => null);
-    const linhas = [`${emojiText('coroa')} **${nomeCampeao}** é o campeão do campeonato **${reg.camp.nome}**! (+200 XP)`];
+    const linhas = [`${emojiText('coroa')} **${nomeCampeao}** é o campeão do campeonato **${reg.camp.nome}**!${xpLigadoNoServidor(guild.id) ? ' (+200 XP)' : ''}`];
     for (const c of reg.conquistasNovas ?? []) {
       linhas.push(`${emojiText(c.icone)} <@${reg.campeao}> desbloqueou **${c.nome}**!`);
     }
@@ -356,7 +359,9 @@ function containerCampDetalhe(guild, camp) {
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent('-# Campeão ganha +200 XP e a medalha de campeão. Mínimo de 4 inscritos para começar.'),
+    new TextDisplayBuilder().setContent(xpLigadoNoServidor(guild.id)
+      ? '-# Campeão ganha +200 XP e a medalha de campeão. Mínimo de 4 inscritos para começar.'
+      : '-# Campeão ganha a medalha de campeão (o XP está desligado neste servidor). Mínimo de 4 inscritos para começar.'),
   );
   return container;
 }
