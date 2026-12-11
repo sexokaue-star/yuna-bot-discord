@@ -12,6 +12,7 @@ const { rr, desenharNuvens } = require('../../utils/canvasBase');
 const TEMAS = [
   {
     id: 'padrao',
+    mono: true,
     nome: 'Padrão',
     descricao: 'Preto total, visual limpo e premium.',
     preco: 0,
@@ -85,6 +86,23 @@ const TEMAS = [
     nuvens: false,
     nuvemCor: 'rgba(255, 255, 255, 0.16)',
   },
+  {
+    id: 'obsidiana',
+    mono: true,
+    nome: 'Obsidiana',
+    descricao: 'Preto com veios e brilho discreto, moldura cinza.',
+    preco: 2000,
+    fundo: '#050505',
+    brilho1: 'rgba(255, 255, 255, 0.10)',
+    brilho2: 'rgba(255, 255, 255, 0.06)',
+    borda: 'rgba(255, 255, 255, 0.10)',
+    acento: '#e5e5e5',
+    acento2: '#737373',
+    banner: ['#171717', '#050505'],
+    nuvens: false,
+    nuvemCor: 'rgba(255, 255, 255, 0.16)',
+    veios: true,
+  },
 ];
 
 function getTema(id) {
@@ -104,8 +122,58 @@ function hexParaRgba(hex, alpha) {
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
+// Mistura dois hex ('#a855f7' + branco 0.35 → roxo mais claro).
+// Usada no gradiente da barra de XP com cor personalizada.
+function misturarHex(hex, outro, t) {
+  const parse = (h) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(h ?? '');
+    if (!m) return [212, 212, 212];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const a = parse(hex);
+  const b = parse(outro);
+  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+// Veios da Obsidiana (mockup aprovado 2026-12-11): linhas diagonais
+// finas, ondas horizontais discretas e pontos de brilho sobre o
+// preto. Determinístico (sem aleatório) para o cartão não mudar a
+// cada abertura. Quem chama recorta (clip) a área antes.
+function desenharVeios(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+  ctx.lineWidth = 1.5;
+  for (let i = -h; i < w; i += 72) {
+    ctx.beginPath();
+    ctx.moveTo(x + i, y + h);
+    ctx.lineTo(x + i + h * 0.7, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+  for (let k = 0; k < 5; k += 1) {
+    const baseY = y + (h / 5) * k + h / 10;
+    ctx.beginPath();
+    for (let px = 0; px <= w; px += 24) {
+      const py = baseY + Math.sin((px / w) * Math.PI * 2 + k * 1.7) * 10;
+      if (px === 0) ctx.moveTo(x + px, py);
+      else ctx.lineTo(x + px, py);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  const pontos = [[0.16, 0.28], [0.42, 0.16], [0.68, 0.38], [0.86, 0.22], [0.3, 0.72], [0.58, 0.84], [0.9, 0.66]];
+  for (const [fx, fy] of pontos) {
+    ctx.beginPath();
+    ctx.arc(x + w * fx, y + h * fy, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 // Banner do /perfil: gradiente vertical do tema + nuvens quando o
-// tema tem (céu roxo). Cantos arredondados, como o cartão.
+// tema tem (céu roxo) ou veios (obsidiana). Cantos arredondados.
 function desenharBannerTema(ctx, tema, x, y, w, h) {
   const grad = ctx.createLinearGradient(x, y, x, y + h);
   const stops = tema.banner.length > 1 ? tema.banner : [tema.acento, tema.acento2];
@@ -116,6 +184,13 @@ function desenharBannerTema(ctx, tema, x, y, w, h) {
   if (tema.nuvens) {
     desenharNuvens(ctx, x, y, w, h, 'rgba(255, 255, 255, 0.45)');
   }
+  if (tema.veios) {
+    ctx.save();
+    rr(ctx, x, y, w, h, 32);
+    ctx.clip();
+    desenharVeios(ctx, x, y, w, h);
+    ctx.restore();
+  }
 }
 
-module.exports = { TEMAS, getTema, listarTemas, hexParaRgba, desenharBannerTema };
+module.exports = { TEMAS, getTema, listarTemas, hexParaRgba, misturarHex, desenharVeios, desenharBannerTema };

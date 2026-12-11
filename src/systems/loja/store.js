@@ -44,6 +44,30 @@ function getCorFundo(id) {
   return CORES_FUNDO.find((c) => c.id === id) ?? null;
 }
 
+// Cores da barra de XP e do círculo (anel) do avatar do /perfil:
+// paleta fechada, vivas o bastante para ler no preto. Grátis, com o
+// mesmo cooldown de 5 min da cor de fundo; "Padrão" (null) volta a
+// seguir o tema equipado e não entra no cooldown. Equipar tema NÃO
+// apaga estas cores — são escolha separada, como o banner.
+const CORES_PERFIL = [
+  { id: 'roxo', nome: 'Roxo', hex: '#a855f7', descricao: 'Roxo vivo' },
+  { id: 'rosa', nome: 'Rosa', hex: '#ec4899', descricao: 'Rosa vivo' },
+  { id: 'azul', nome: 'Azul', hex: '#3b82f6', descricao: 'Azul vivo' },
+  { id: 'ciano', nome: 'Ciano', hex: '#22d3ee', descricao: 'Ciano claro' },
+  { id: 'verde', nome: 'Verde', hex: '#22c55e', descricao: 'Verde vivo' },
+  { id: 'amarelo', nome: 'Amarelo', hex: '#eab308', descricao: 'Amarelo vivo' },
+  { id: 'laranja', nome: 'Laranja', hex: '#f97316', descricao: 'Laranja vivo' },
+  { id: 'vermelho', nome: 'Vermelho', hex: '#ef4444', descricao: 'Vermelho vivo' },
+];
+
+function getCorPerfil(id) {
+  return CORES_PERFIL.find((c) => c.id === id) ?? null;
+}
+
+function corPerfilValida(hex) {
+  return typeof hex === 'string' && CORES_PERFIL.some((c) => c.hex.toLowerCase() === hex.toLowerCase());
+}
+
 function corFundoValida(hex) {
   return typeof hex === 'string' && CORES_FUNDO.some((c) => c.hex.toLowerCase() === hex.toLowerCase());
 }
@@ -51,7 +75,7 @@ function corFundoValida(hex) {
 const BIO_PROIBIDO = ['@everyone', '@here', 'http://', 'https://', 'discord.gg', 'www.'];
 
 function padraoUsuario() {
-  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null };
+  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null, corBarra: null, lastCorBarraChange: null, corCirculo: null, lastCorCirculoChange: null };
 }
 
 function getLojaUser(userId) {
@@ -68,6 +92,10 @@ function getLojaUser(userId) {
   base.lastBannerChange = typeof d.lastBannerChange === 'number' ? d.lastBannerChange : null;
   base.corFundo = corFundoValida(d.corFundo) ? d.corFundo.toLowerCase() : null;
   base.lastCorFundoChange = typeof d.lastCorFundoChange === 'number' ? d.lastCorFundoChange : null;
+  base.corBarra = corPerfilValida(d.corBarra) ? d.corBarra.toLowerCase() : null;
+  base.lastCorBarraChange = typeof d.lastCorBarraChange === 'number' ? d.lastCorBarraChange : null;
+  base.corCirculo = corPerfilValida(d.corCirculo) ? d.corCirculo.toLowerCase() : null;
+  base.lastCorCirculoChange = typeof d.lastCorCirculoChange === 'number' ? d.lastCorCirculoChange : null;
   return base;
 }
 
@@ -81,7 +109,13 @@ function saveLojaUser(userId, dados) {
 // + cor de fundo do /perfil (null = fundo do tema equipado).
 function getVisualUsuario(userId) {
   const d = getLojaUser(userId);
-  return { tema: getTema(d.equippedTheme), mostrarYuna: d.mostrarYuna !== false, corFundo: d.corFundo };
+  return {
+    tema: getTema(d.equippedTheme),
+    mostrarYuna: d.mostrarYuna !== false,
+    corFundo: d.corFundo,
+    corBarra: d.corBarra,
+    corCirculo: d.corCirculo,
+  };
 }
 
 // Cor de fundo do /perfil: grátis, cooldown curto de 5 minutos.
@@ -115,6 +149,51 @@ function setCorFundo(userId, corId) {
   dados.lastCorFundoChange = Date.now();
   saveLojaUser(userId, dados);
   return { ok: true, cor };
+}
+
+// Cor da barra de XP / do círculo do avatar: mesmo desenho da cor
+// de fundo (grátis, cooldown de 5 min, "Padrão" limpa sem cooldown,
+// escolher a atual é no-op). `campo` é 'corBarra' ou 'corCirculo'.
+const CAMPOS_COR_PERFIL = {
+  corBarra: 'lastCorBarraChange',
+  corCirculo: 'lastCorCirculoChange',
+};
+
+function podeTrocarCorPerfil(userId, campo) {
+  const dados = getLojaUser(userId);
+  const ultimo = dados[CAMPOS_COR_PERFIL[campo]];
+  if (!ultimo) return { ok: true, faltaMs: 0 };
+  const faltaMs = ultimo + COOLDOWN_COR_FUNDO_MS - Date.now();
+  if (faltaMs <= 0) return { ok: true, faltaMs: 0 };
+  return { ok: false, faltaMs };
+}
+
+function setCorPerfil(userId, campo, corId) {
+  if (!CAMPOS_COR_PERFIL[campo]) return { ok: false, motivo: 'campo_invalido' };
+  const dados = getLojaUser(userId);
+  if (corId === 'padrao' || corId === null || corId === undefined) {
+    dados[campo] = null;
+    dados[CAMPOS_COR_PERFIL[campo]] = null;
+    saveLojaUser(userId, dados);
+    return { ok: true, cor: null };
+  }
+  const cor = getCorPerfil(corId);
+  if (!cor) return { ok: false, motivo: 'cor_invalida' };
+  if (dados[campo] === cor.hex) return { ok: true, cor, jaEstava: true };
+  const cooldown = podeTrocarCorPerfil(userId, campo);
+  if (!cooldown.ok) return { ok: false, motivo: 'cooldown', faltaMs: cooldown.faltaMs };
+  dados[campo] = cor.hex;
+  dados[CAMPOS_COR_PERFIL[campo]] = Date.now();
+  saveLojaUser(userId, dados);
+  return { ok: true, cor };
+}
+
+function setCorBarra(userId, corId) {
+  return setCorPerfil(userId, 'corBarra', corId);
+}
+
+function setCorCirculo(userId, corId) {
+  return setCorPerfil(userId, 'corCirculo', corId);
 }
 
 function comprarTema(userId, temaId) {
@@ -212,6 +291,13 @@ module.exports = {
   corFundoValida,
   podeTrocarCorFundo,
   setCorFundo,
+  CORES_PERFIL,
+  getCorPerfil,
+  corPerfilValida,
+  podeTrocarCorPerfil,
+  setCorPerfil,
+  setCorBarra,
+  setCorCirculo,
   padraoUsuario,
   getLojaUser,
   saveLojaUser,

@@ -23,7 +23,7 @@ const { formatar, getCarteira } = require('../../database/economy');
 const { nomeMoeda } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
-const { getLojaUser, CORES_FUNDO, getCorFundo } = require('./store');
+const { getLojaUser, CORES_FUNDO, getCorFundo, CORES_PERFIL } = require('./store');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
 // Seções do hub da /loja: o select menu troca entre elas.
@@ -32,12 +32,20 @@ const SECOES_LOJA = {
   inventario: { label: 'Meu inventário', descricao: 'Temas, Kurova no fundo e bio', emoji: 'caixa' },
   banner: { label: 'Banner personalizado', descricao: 'Sua imagem no topo do /perfil', emoji: 'quadro' },
   corfundo: { label: 'Cor de fundo', descricao: 'Cor do fundo do seu /perfil', emoji: 'formato' },
+  cores: { label: 'Cores do perfil', descricao: 'Barra de XP e círculo do avatar', emoji: 'formato' },
 };
 
 // Nome da cor de fundo atual (ou "Padrão do tema", quando null).
 function nomeCorFundo(corFundo) {
   if (!corFundo) return 'Padrão do tema';
   const cor = CORES_FUNDO.find((c) => c.hex.toLowerCase() === String(corFundo).toLowerCase());
+  return cor ? `${cor.nome} (${cor.hex})` : 'Padrão do tema';
+}
+
+// Nome da cor da barra/círculo atual (ou "Padrão do tema").
+function nomeCorPerfil(hex) {
+  if (!hex) return 'Padrão do tema';
+  const cor = CORES_PERFIL.find((c) => c.hex.toLowerCase() === String(hex).toLowerCase());
   return cor ? `${cor.nome} (${cor.hex})` : 'Padrão do tema';
 }
 
@@ -70,6 +78,9 @@ function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
   }
   if (secao === 'corfundo') {
     return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\n**Atual:** **${nomeCorFundo(dados?.corFundo)}**`;
+  }
+  if (secao === 'cores') {
+    return `Cor da barra de XP e do círculo do avatar do seu /perfil — grátis, cooldown de 5 min em cada uma.`;
   }
   return `Temas para os seus cartões — pague com a carteira e o tema é seu para sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}**\n-# Equipar um tema aplica ele inteiro: o fundo do /perfil volta a ser o do tema (a cor de fundo pode ser escolhida de novo depois, grátis).`;
 }
@@ -114,10 +125,13 @@ function conteudoComprar(container, dados, nome = 'moedas') {
       listarTemas().map((t) => linhaTema(t, dados, nome)).join('\n\n'),
     ),
   );
-  const row = new ActionRowBuilder().addComponents(
-    listarTemas().map((t) => botaoTema(t, dados)),
-  );
-  container.addActionRowComponents(row);
+  // No máximo 5 botões por linha (são 6 temas com a Obsidiana).
+  const botoes = listarTemas().map((t) => botaoTema(t, dados));
+  for (let i = 0; i < botoes.length; i += 5) {
+    container.addActionRowComponents(
+      new ActionRowBuilder().addComponents(botoes.slice(i, i + 5)),
+    );
+  }
 }
 
 // Conteúdo da seção "Meu inventário" (status, temas possuídos, Kurova,
@@ -138,7 +152,9 @@ function conteudoInventario(container, userId, dados) {
       + `**Kurova no fundo dos cartões:** **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
       + `**Bio:** ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
       + `**Banner personalizado:** **${statusBanner}**\n`
-      + `**Cor de fundo do /perfil:** **${nomeCorFundo(dados.corFundo)}**`,
+      + `**Cor de fundo do /perfil:** **${nomeCorFundo(dados.corFundo)}**\n`
+      + `**Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
+      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -303,6 +319,47 @@ function conteudoCorFundo(container, userId, dados, aviso = null) {
   container.addActionRowComponents(menuCorFundo(userId, dados.corFundo));
 }
 
+// Select menu de uma cor do perfil (barra ou círculo): 8 cores +
+// "Padrão do tema". O customId carrega o executor — só ele escolhe.
+function menuCorPerfil(userId, tipo, corAtualHex) {
+  const rotulo = tipo === 'barra' ? 'barra de XP' : 'círculo do avatar';
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(`menu_cor${tipo}:${userId}`)
+    .setPlaceholder(`Escolha a cor da ${rotulo} do seu /perfil`)
+    .addOptions(
+      new StringSelectMenuOptionBuilder()
+        .setLabel('Padrão do tema')
+        .setValue('padrao')
+        .setDescription('Segue a cor do tema equipado')
+        .setEmoji(emojiOption('atualizar'))
+        .setDefault(!corAtualHex),
+      ...CORES_PERFIL.map((c) =>
+        new StringSelectMenuOptionBuilder()
+          .setLabel(c.nome)
+          .setValue(c.id)
+          .setDescription(`${c.descricao} (${c.hex})`)
+          .setEmoji(emojiOption('formato'))
+          .setDefault(corAtualHex?.toLowerCase() === c.hex.toLowerCase()),
+      ),
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// Conteúdo da seção "Cores do perfil": valores atuais, aviso
+// (ex.: cooldown) e os dois select menus. Trocar é grátis.
+function conteudoCores(container, userId, dados, aviso = null) {
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `**Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
+      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n`
+      + `-# A cor escolhida vence a do tema e fica mesmo trocando de tema. Trocar é grátis, com cooldown de 5 min em cada uma. Voltar ao padrão do tema também é grátis e não entra no cooldown.`
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(menuCorPerfil(userId, 'barra', dados.corBarra));
+  container.addActionRowComponents(menuCorPerfil(userId, 'circulo', dados.corCirculo));
+}
+
 // Hub da /loja: título + select menu (sempre visível) + a seção.
 // `secao` é 'comprar' | 'inventario' | 'banner' | 'corfundo'.
 // `aviso` (opcional) é uma linha de aviso dentro da seção.
@@ -326,6 +383,8 @@ function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = nul
     conteudoBanner(container, userId, dados, carteira, nome);
   } else if (secaoValida === 'corfundo') {
     conteudoCorFundo(container, userId, dados, aviso);
+  } else if (secaoValida === 'cores') {
+    conteudoCores(container, userId, dados, aviso);
   } else {
     conteudoComprar(container, dados, nome);
   }
@@ -462,6 +521,8 @@ module.exports = {
   menuLoja,
   menuCorFundo,
   nomeCorFundo,
+  menuCorPerfil,
+  nomeCorPerfil,
   containerLojaHub,
   containerLoja,
   containerConfirmarCompra,
