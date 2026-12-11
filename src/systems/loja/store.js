@@ -1,4 +1,4 @@
-// Loja da Yuna: temas, bio e o toggle da arte da Yuna — por usuário,
+// Loja da Kurova: temas, bio e o toggle da arte da Kurova — por usuário,
 // GLOBAL (a economia é global, então o cosmético também é).
 // Arquivo src/data/loja.json:
 // { userId: { owned: [themeIds], equippedTheme: id | 'padrao',
@@ -19,7 +19,7 @@
 // Backup no GitHub igual aos outros dados (persistencia.js, a cada
 // 60s + restore antes do login). Compra só com a CARTEIRA (nunca o
 // banco, igual a transferências/apostas): débito e posse acontecem
-// num único bloco síncrono, como o Yuna Pay.
+// num único bloco síncrono, como nas transferências.
 const { read, write } = require('../../database/db');
 const { getCarteira, addMoedas } = require('../../database/economy');
 const { getTema } = require('./temas');
@@ -77,7 +77,7 @@ function saveLojaUser(userId, dados) {
   write('loja.json', all);
 }
 
-// O que os geradores de cartão consultam: tema equipado + Yuna on/off
+// O que os geradores de cartão consultam: tema equipado + Kurova on/off
 // + cor de fundo do /perfil (null = fundo do tema equipado).
 function getVisualUsuario(userId) {
   const d = getLojaUser(userId);

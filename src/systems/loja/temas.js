@@ -1,4 +1,4 @@
-// Temas da Loja da Yuna — presets de cores/fundo desenhados no canvas
+// Temas da Loja da Kurova — presets de cores/fundo desenhados no canvas
 // (nada de asset externo, nada pago). Um tema equipado muda o fundo
 // e os acentos de TODOS os cartões: /perfil (banner), /saldo, /rank,
 // /sacar, /depositar, /transferir, /leaderboard e /top.

@@ -1,4 +1,4 @@
-// Painéis V2 da Loja da Yuna (Components V2, efêmeros).
+// Painéis V2 da Loja da Kurova (Components V2, efêmeros).
 // A /loja é o HUB ÚNICO de loja/inventário/banner/cor de fundo: um
 // select menu no topo troca entre as seções "Comprar temas",
 // "Meu inventário", "Banner personalizado" e "Cor de fundo" (edit na
@@ -27,19 +27,19 @@ const { getLojaUser, CORES_FUNDO, getCorFundo } = require('./store');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
 // Acento dos painéis da loja: a cor configurada do servidor
-// (getCorPainel, roxo por padrão) — nunca roxo fixo.
+// (getCorPainel, preto por padrão) — nunca cor fixa.
 function acentoLoja(guildId) {
   try {
     return getCorPainel(guildId);
   } catch {
-    return 0x8b5cf6;
+    return 0x111111;
   }
 }
 
 // Seções do hub da /loja: o select menu troca entre elas.
 const SECOES_LOJA = {
   comprar: { label: 'Comprar temas', descricao: 'Temas para os seus cartões', emoji: 'presente' },
-  inventario: { label: 'Meu inventário', descricao: 'Temas, Yuna no fundo e bio', emoji: 'caixa' },
+  inventario: { label: 'Meu inventário', descricao: 'Temas, Kurova no fundo e bio', emoji: 'caixa' },
   banner: { label: 'Banner personalizado', descricao: 'Sua imagem no topo do /perfil', emoji: 'quadro' },
   corfundo: { label: 'Cor de fundo', descricao: 'Cor do fundo do seu /perfil', emoji: 'formato' },
 };
@@ -73,7 +73,7 @@ function menuLoja(userId, secao) {
 // Subtítulo do hub por seção. `nome` é o nome da moeda do servidor.
 function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
   if (secao === 'inventario') {
-    return 'O que você já comprou — equipar temas, Yuna no fundo, bio e banner.';
+    return 'O que você já comprou — equipar temas, Kurova no fundo, bio e banner.';
   }
   if (secao === 'banner') {
     return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} ${nome}** por mudança, cooldown de 1h.`;
@@ -130,7 +130,7 @@ function conteudoComprar(container, dados, nome = 'moedas') {
   container.addActionRowComponents(row);
 }
 
-// Conteúdo da seção "Meu inventário" (status, temas possuídos, Yuna,
+// Conteúdo da seção "Meu inventário" (status, temas possuídos, Kurova,
 // bio e banner). O botão "Definir banner" abre a seção do banner.
 function conteudoInventario(container, userId, dados) {
   const temas = listarTemas();
@@ -145,7 +145,7 @@ function conteudoInventario(container, userId, dados) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       `**Tema equipado:** **${equipado.nome}**\n`
-      + `**Yuna no fundo dos cartões:** **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
+      + `**Kurova no fundo dos cartões:** **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
       + `**Bio:** ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
       + `**Banner personalizado:** **${statusBanner}**`,
     ),
@@ -178,12 +178,12 @@ function conteudoInventario(container, userId, dados) {
       new ActionRowBuilder().addComponents(botoesEquipar.slice(i, i + 5)),
     );
   }
-  // Linha de ações: Yuna, bio.
+  // Linha de ações: Kurova, bio.
   container.addActionRowComponents(
     new ActionRowBuilder().addComponents(
       new ButtonBuilder()
         .setCustomId('btn_inv_yuna')
-        .setLabel(dados.mostrarYuna ? 'Tirar a Yuna do fundo' : 'Colocar a Yuna no fundo')
+        .setLabel(dados.mostrarYuna ? 'Tirar a Kurova do fundo' : 'Colocar a Kurova no fundo')
         .setEmoji(emojiOption('toggle'))
         .setStyle(ButtonStyle.Primary),
       new ButtonBuilder()
@@ -324,7 +324,7 @@ function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = nul
   const nome = nomeMoeda(guildId);
   const container = new ContainerBuilder().setAccentColor(acentoLoja(guildId));
   container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Yuna`),
+    new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Kurova`),
     new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira, dados, nome)),
   );
   container.addActionRowComponents(menuLoja(userId, secaoValida));

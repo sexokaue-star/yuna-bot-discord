@@ -134,7 +134,7 @@ async function baixarImagem(url) {
   try {
     res = await fetch(url, {
       signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-      headers: { 'User-Agent': 'YunaBot/1.0' },
+      headers: { 'User-Agent': 'KurovaBot/1.0' },
     });
   } catch {
     return { ok: false, motivo: 'baixar_falhou' };
