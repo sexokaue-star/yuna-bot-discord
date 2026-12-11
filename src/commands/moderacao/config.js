@@ -1,8 +1,9 @@
-// /config — Central de Configurações da Yuna (29º comando).
-// Abre o hub (Components V2, efêmero) com as 10 seções. Só em
-// servidor, só para Administrador ou Gerenciar Servidor (a checagem
-// de verdade está no handler; aqui o default é Administrador, igual
-// ao /configurar e ao /logs). O /configurar continua funcionando.
+// /config — comando único de configuração da Yuna.
+// Abre o hub (Components V2, efêmero) com as 11 seções, incluindo
+// boas-vindas, logs, moeda e limites do Yuna Pay. Só em servidor,
+// só para Administrador ou Gerenciar Servidor (o default abaixo é
+// Gerenciar Servidor, que administradores também satisfazem; o
+// handler confere de novo).
 const { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
 const { containerCentral } = require('../../systems/config/painel');
 const { inicio } = require('../../systems/config/navegacao');
@@ -16,8 +17,8 @@ function ehAdmin(interaction) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('config')
-    .setDescription('⚙️ Central de configurações do servidor: boas-vindas, logs, moderação e mais')
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+    .setDescription('⚙️ Central única do servidor: boas-vindas, logs, Yuna Pay e mais')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   async execute(interaction) {
     if (!interaction.guild) {
