@@ -1,3 +1,9 @@
+> **Atualização 2026-12-11:** o Vitor escolheu GIFs escuros (opção 2) para o
+> /trabalhar. O comando agora usa o catálogo remoto em
+> `src/systems/jobs/gifs/index.js` (URLs do Giphy verificadas, um GIF escuro
+> ou P&B por profissão). Os arquivos locais abaixo ficaram no repositório,
+> mas não são mais usados pelo comando.
+
 # GIFs de profissões — Yuna
 
 Artes próprias da Yuna, geradas a partir da arte de referência do bot
