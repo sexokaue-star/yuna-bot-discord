@@ -68,7 +68,44 @@ function aplicarStatus(client, indice) {
   return true;
 }
 
+// Status personalizado do painel do dono (/dono → Opções): quando
+// existe, fica fixo e a rotação pausa; apagar o texto volta à
+// rotação automática. Lido do dono.json a cada troca (sobrevive a
+// restart, entra no backup do GitHub).
+function statusPersonalizado() {
+  try {
+    return require('../dono/store').getStatusPersonalizado();
+  } catch {
+    return null;
+  }
+}
+
+function aplicarStatusPersonalizado(client, texto) {
+  if (atual && atual.texto === texto && atual.tipo === 'Playing') return false;
+  client.user.setPresence({ activities: [{ name: texto, type: ActivityType.Playing }], status: 'online' });
+  atual = { texto, tipo: 'Playing' };
+  return true;
+}
+
+// Aplica já o que vale agora (personalizado ou próximo da rotação).
+// Chamado pelo painel do dono ao trocar o status.
+function aplicarPresencaAtual(client) {
+  const custom = statusPersonalizado();
+  if (custom) {
+    if (aplicarStatusPersonalizado(client, custom)) {
+      console.log(`🖤 Status personalizado da Kurova: ${custom}`);
+    }
+    return;
+  }
+  trocarStatus(client);
+}
+
 function trocarStatus(client) {
+  const custom = statusPersonalizado();
+  if (custom) {
+    aplicarStatusPersonalizado(client, custom);
+    return;
+  }
   const i = sortearIndice();
   if (i === -1) return;
   if (aplicarStatus(client, i)) {
@@ -105,6 +142,7 @@ module.exports = {
   TIPOS,
   resolverTipo,
   aplicarStatus,
+  aplicarPresencaAtual,
   trocarStatus,
   iniciarPresenca,
   pararPresenca,
