@@ -12,7 +12,7 @@ const {
   YUNA_ARTE,
   CORES,
   rr,
-  ajustarFonte,
+  caberTexto,
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
@@ -47,19 +47,24 @@ function formatarDataHora(ts) {
 // fundo — elas só vivem no banner do /perfil (desenharBannerTema):
 // no fundo inteiro elas viram borrões por cima do conteúdo.
 function pintarFundo(ctx, w = W, h = H, tema = null) {
+  // Padrão: fundo totalmente preto, sem brilho e com moldura neutra
+  // discreta. Tema escolhido na loja traz fundo/brilhos dele; a
+  // moldura continua neutra em todos os temas.
   ctx.fillStyle = tema?.fundo ?? FUNDO;
   ctx.fillRect(0, 0, w, h);
-  let brilho = ctx.createRadialGradient(w - 80, 40, 0, w - 80, 40, 520);
-  brilho.addColorStop(0, tema?.brilho1 ?? 'rgba(139, 92, 246, 0.30)');
-  brilho.addColorStop(1, 'rgba(139, 92, 246, 0)');
-  ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, w, h);
-  brilho = ctx.createRadialGradient(60, h - 40, 0, 60, h - 40, 480);
-  brilho.addColorStop(0, tema?.brilho2 ?? 'rgba(124, 58, 237, 0.22)');
-  brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
-  ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = tema?.borda ?? 'rgba(139, 92, 246, 0.45)';
+  if (tema?.brilho1 && !tema.brilho1.endsWith(', 0)')) {
+    let brilho = ctx.createRadialGradient(w - 80, 40, 0, w - 80, 40, 520);
+    brilho.addColorStop(0, tema.brilho1);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, w, h);
+    brilho = ctx.createRadialGradient(60, h - 40, 0, 60, h - 40, 480);
+    brilho.addColorStop(0, tema.brilho2);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(0, 0, w, h);
+  }
+  ctx.strokeStyle = tema?.borda ?? CORES.BORDA;
   ctx.lineWidth = 3;
   rr(ctx, 10, 10, w - 20, h - 20, 36);
   ctx.stroke();
@@ -67,24 +72,28 @@ function pintarFundo(ctx, w = W, h = H, tema = null) {
 
 // Cabeçalho: arte da Yuna + título + subtítulo + pílula de
 // estado à direita (cor e texto variam: verde/concluída, âmbar/
-// aguardando). `titulo` é "YUNA PAY" no recibo/cartão de confirmação
-// e "YUNA BANK" no cartão de saque/depósito (cartaoBanco.js).
-function desenharCabecalho(ctx, { yunaImg, titulo = 'YUNA PAY', subtitulo, pillTexto, pillCor, pillTextoCor }) {
+// aguardando). `titulo` é "TRANSFERÊNCIA" no recibo/cartão de confirmação
+// e "BANCO" no cartão de saque/depósito (cartaoBanco.js).
+function desenharCabecalho(ctx, { yunaImg, titulo = 'TRANSFERÊNCIA', subtitulo, pillTexto, pillCor, pillTextoCor }) {
   let tituloX = 56;
   if (yunaImg) {
     desenharAvatar(ctx, yunaImg, 74, 64, 30, 'Y');
     tituloX = 120;
   }
-  ctx.fillStyle = BRANCO;
-  ctx.font = '700 40px Yuna';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(titulo, tituloX, 60);
-  ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = '700 24px Yuna';
-  ctx.fillText(subtitulo, tituloX, 98);
   ctx.font = '700 26px Yuna';
   const larguraPill = ctx.measureText(pillTexto).width + 44;
+  // O título encolhe para nunca invadir a pílula de estado
+  // ("TRANSFERÊNCIA" + "AGUARDANDO CONFIRMAÇÃO" se sobrepunham).
+  const tituloCaber = caberTexto(ctx, titulo, W - 56 - larguraPill - tituloX - 20, 40, 24);
+  ctx.fillStyle = BRANCO;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(tituloCaber.texto, tituloX, 60);
+  ctx.font = '700 26px Yuna';
+  const sub = caberTexto(ctx, subtitulo, W - 56 - larguraPill - tituloX - 20, 24, 14);
+  ctx.fillStyle = CINZA_TEXTO;
+  ctx.textAlign = 'left';
+  ctx.fillText(sub.texto, tituloX, 98);
   ctx.fillStyle = pillCor;
   rr(ctx, W - 56 - larguraPill, 36, larguraPill, 54, 27);
   ctx.fill();
@@ -107,10 +116,9 @@ function desenharDePara(ctx, imgRem, nomeRem, imgDest, nomeDest) {
   ctx.arc(96, y + 64, 34, 0, Math.PI * 2);
   ctx.stroke();
   desenharAvatar(ctx, imgRem, 96, y + 64, 30, nomeRem);
-  const nomeRemTamanho = ajustarFonte(ctx, nomeRem, 480, 32);
+  const nomeRemCaber = caberTexto(ctx, nomeRem, 500, 32, 16);
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${nomeRemTamanho}px Yuna`;
-  ctx.fillText(nomeRem, 148, y + 75);
+  ctx.fillText(nomeRemCaber.texto, 148, y + 75);
 
   // Seta entre os dois.
   y += 118;
@@ -131,10 +139,9 @@ function desenharDePara(ctx, imgRem, nomeRem, imgDest, nomeDest) {
   ctx.arc(96, y + 64, 34, 0, Math.PI * 2);
   ctx.stroke();
   desenharAvatar(ctx, imgDest, 96, y + 64, 30, nomeDest);
-  const nomeDestTamanho = ajustarFonte(ctx, nomeDest, 480, 32);
+  const nomeDestCaber = caberTexto(ctx, nomeDest, 780, 32, 16);
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${nomeDestTamanho}px Yuna`;
-  ctx.fillText(nomeDest, 148, y + 75);
+  ctx.fillText(nomeDestCaber.texto, 148, y + 75);
 }
 
 // Moedinha dourada da Yuna (desenhada — o glifo 🪙 não existe na
@@ -174,13 +181,15 @@ function desenharValorDireita(ctx, { rotulo, valor, taxa = 0, nome = 'moedas' })
   ctx.font = '700 44px Yuna';
   ctx.fillText(valorTexto, 944 - 44, HEADER_H + 96);
   desenharMoeda(ctx, 944 - 16, HEADER_H + 96 - 16, 16);
+  const nomeCaber = caberTexto(ctx, nome, 420, 24, 14);
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = '700 24px Yuna';
-  ctx.fillText(nome, 944, HEADER_H + 132);
+  ctx.textAlign = 'right';
+  ctx.fillText(nomeCaber.texto, 944, HEADER_H + 132);
   if (taxa > 0) {
+    const taxaCaber = caberTexto(ctx, `Taxa: ${formatar(taxa)} ${nome}`, 420, 22, 14);
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 22px Yuna';
-    ctx.fillText(`Taxa: ${formatar(taxa)} ${nome}`, 944, HEADER_H + 168);
+    ctx.textAlign = 'right';
+    ctx.fillText(taxaCaber.texto, 944, HEADER_H + 168);
   }
 }
 
@@ -189,7 +198,7 @@ function desenharCaixaDetalhes(ctx, caixaY, detalhes) {
   ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
   rr(ctx, 48, caixaY, 904, 150, 24);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.35)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.lineWidth = 2;
   rr(ctx, 48, caixaY, 904, 150, 24);
   ctx.stroke();
@@ -199,12 +208,11 @@ function desenharCaixaDetalhes(ctx, caixaY, detalhes) {
     ctx.font = '700 22px Yuna';
     ctx.textAlign = 'left';
     ctx.fillText(rotuloLinha, 76, ly);
-    const textoValor = String(valorLinha);
-    const tamanhoValor = ajustarFonte(ctx, textoValor, 560, 22);
+    const larguraRotulo = ctx.measureText(rotuloLinha).width;
+    const valorCaber = caberTexto(ctx, String(valorLinha), 924 - 76 - larguraRotulo - 28, 22, 13);
     ctx.fillStyle = BRANCO;
-    ctx.font = `700 ${tamanhoValor}px Yuna`;
     ctx.textAlign = 'right';
-    ctx.fillText(textoValor, 924, ly);
+    ctx.fillText(valorCaber.texto, 924, ly);
   });
 }
 
@@ -253,7 +261,7 @@ async function gerarRecibo({ guildNome, avatarYunaURL, remetente, destinatario, 
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 22px Yuna';
   ctx.textAlign = 'center';
-  ctx.fillText(`Yuna Pay  •  ${id}`, W / 2, H - 26);
+  ctx.fillText(`Comprovante  •  ${id}`, W / 2, H - 26);
 
   return canvas.encode('png');
 }
@@ -303,7 +311,7 @@ async function gerarCartaoConfirmacao({ avatarYunaURL, remetente, destinatario, 
   ctx.font = '700 22px Yuna';
   ctx.textAlign = 'center';
   ctx.fillText(`Só você pode confirmar ou cancelar  •  Expira em ${expiraMinutos} minutos`, W / 2, H - 54);
-  ctx.fillText(`Yuna Pay  •  ${id}`, W / 2, H - 24);
+  ctx.fillText(`ID  •  ${id}`, W / 2, H - 24);
 
   return canvas.encode('png');
 }
@@ -365,7 +373,7 @@ module.exports = {
   gerarRecibo,
   montarRecibo,
   gerarCartaoConfirmacao,
-  // Helpers reutilizados pelo cartão YUNA BANK (cartaoBanco.js) —
+  // Helpers reutilizados pelo cartão BANCO (cartaoBanco.js) —
   // mesmo renderer, sem duplicar o fundo/cabeçalho/caixa.
   pintarFundo,
   desenharCabecalho,

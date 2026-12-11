@@ -75,8 +75,8 @@ function validarTransferencia({ guildId, remetenteId, destinatarioId, valor, ehB
 function mensagemMotivo(motivo, ctx = {}) {
   const nome = nomeMoeda(ctx.guildId);
   switch (motivo) {
-    case 'si-mesmo': return 'Você não pode transferir pra você mesmo.';
-    case 'bot': return 'Não dá pra transferir pra bot.';
+    case 'si-mesmo': return 'Você não pode transferir para você mesmo.';
+    case 'bot': return 'Não é possível transferir para um bot.';
     case 'valor-invalido': return 'O valor precisa ser um número inteiro maior que zero.';
     case 'abaixo-minimo': return `O valor mínimo por transferência neste servidor é **${formatar(ctx.limites?.minimo ?? 1)} ${nome}**.`;
     case 'acima-maximo': return `O valor máximo por transferência neste servidor é **${formatar(ctx.limites?.maximo ?? 0)} ${nome}**.`;
@@ -84,7 +84,7 @@ function mensagemMotivo(motivo, ctx = {}) {
     case 'max-transferencias-dia': return `Você já fez **${ctx.resumo?.qtd ?? 0} transferências** hoje e o limite é **${ctx.limites?.maxTransferenciasDia ?? 0}** por dia.`;
     case 'saldo-insuficiente': return `Saldo insuficiente: você tem **${formatar(ctx.saldo ?? 0)} ${nome}**.`;
     case 'expirado': return 'Essa confirmação expirou. Faz a transferência de novo com /transferir.';
-    case 'nao-encontrada': return 'Não achei essa transferência ou solicitação.';
+    case 'nao-encontrada': return 'Não foi possível encontrar essa transferência ou solicitação.';
     case 'recusada': return 'Essa solicitação já foi recusada.';
     case 'aceita': return 'Essa solicitação já foi aceita.';
     default: return 'Não consegui fazer isso agora, tenta de novo daqui a pouco.';
