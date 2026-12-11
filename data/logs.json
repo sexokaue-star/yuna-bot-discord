@@ -91,6 +91,20 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxji8jgi",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /loja usado",
+        "descricao": "**2nqx** usou `/loja` em <#1561342537635995688>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1561342537635995688",
+        "motivo": null,
+        "em": 1797024916098
+      },
+      {
         "id": "bot-comando_usado-mxji26o1",
         "categoria": "bot",
         "evento": "comando_usado",
