@@ -58,6 +58,21 @@ module.exports = {
       if (interaction.isChatInputCommand()) {
         const command = interaction.client.commands.get(interaction.commandName);
         if (!command) return;
+        // Modo manutenção (painel do dono): comandos dos outros
+        // usuários respondem aviso curto; o dono usa tudo, incluindo
+        // o /dono para desligar a manutenção.
+        const { manutencaoLigada } = require('../systems/dono/store');
+        if (manutencaoLigada() && interaction.commandName !== 'dono') {
+          const { ehDono, garantirDono } = require('../systems/dono/owner');
+          await garantirDono(interaction.client);
+          if (!ehDono(interaction.user.id)) {
+            await interaction.reply({
+              content: `${emojiText('engrenagem')} A Kurova está em manutenção agora. Tente de novo daqui a pouco.`,
+              flags: MessageFlags.Ephemeral,
+            });
+            return;
+          }
+        }
         // Cooldown anti-spam: 3s por comando por usuário
         const { emCooldown } = require('../utils/cooldowns');
         const espera = emCooldown(interaction.user.id, interaction.commandName);

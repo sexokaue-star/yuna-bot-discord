@@ -18,6 +18,12 @@ module.exports = {
     // liga o backup automático (envio a cada 60s + ao desligar).
     iniciarBackup();
 
+    // Identifica o dono da aplicação (quem pode abrir o /dono e quem
+    // passa pela manutenção). Fica em cache; falha aqui não derruba
+    // o bot — o /dono tenta de novo ao abrir.
+    const { garantirDono } = require('../systems/dono/owner');
+    await garantirDono(client).catch(() => {});
+
     // Cria os emojis da Kurova (da aplicação) que ainda faltam
     try {
       await ensureAppEmojis(client);
