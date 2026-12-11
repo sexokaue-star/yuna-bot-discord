@@ -27,6 +27,7 @@ const ARQUIVOS = [
   { local: 'arena.json', repo: 'data/arena.json', rotulo: 'arena', msg: 'Backup da Arena (duelos, campeonatos, ranking)' },
   { local: 'loja.json', repo: 'data/loja.json', rotulo: 'loja', msg: 'Backup da loja (temas, bios e Kurova no fundo)' },
   { local: 'logs.json', repo: 'data/logs.json', rotulo: 'logs', msg: 'Backup dos logs (config por servidor e histórico)' },
+  { local: 'dono.json', repo: 'data/dono.json', rotulo: 'dono', msg: 'Backup do painel do dono (opções e pedidos pro Xodó)' },
 ];
 const INTERVALO_MS = 60_000;
 const LIMITE_DESLIGAR_MS = 20_000;

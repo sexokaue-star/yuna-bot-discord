@@ -102,6 +102,10 @@ const COMANDOS_ESPERADOS = [
   'userinfo',
 ];
 
+// Comandos registrados mas ocultos: fora do /ajuda, das categorias e
+// da contagem pública. /dono é só do dono da aplicação.
+const COMANDOS_OCULTOS = ['dono'];
+
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
 // 26 comandos exatamente uma vez (11+1+2+3+5+3+1). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
@@ -262,6 +266,7 @@ const DETALHES = {
 
 function comandosDaCategoria(client, categoria) {
   return [...client.commands.values()]
+    .filter((cmd) => !COMANDOS_OCULTOS.includes(cmd.data.name))
     .filter((cmd) => (CATEGORIA_DO_COMANDO[cmd.data.name] ?? 'utilidades') === categoria)
     .sort((a, b) => a.data.name.localeCompare(b.data.name));
 }
@@ -389,7 +394,8 @@ function cabecalho(container, client, titulo, subtitulo) {
 
 function containerHub(client, usuario, guildId, opcoes = {}) {
   const container = novoContainerAjuda();
-  const total = client.commands.size;
+  // Contagem pública: registrados menos os ocultos (/dono).
+  const total = [...client.commands.keys()].filter((n) => !COMANDOS_OCULTOS.includes(n)).length;
   const moeda = moedaDaGuild(guildId);
   const mencao = usuario?.id ? `<@${usuario.id}>` : 'por aqui';
   const suf = usuario?.id ? `:${usuario.id}` : '';
@@ -632,6 +638,7 @@ module.exports = {
   CATEGORIAS,
   CATEGORIA_DO_COMANDO,
   COMANDOS_ESPERADOS,
+  COMANDOS_OCULTOS,
   DETALHES,
   EMOJI_DO_COMANDO,
   EXEMPLOS,
