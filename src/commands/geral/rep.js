@@ -13,8 +13,11 @@ module.exports = {
     .addUserOption((o) => o.setName('usuario').setDescription('Quem vai receber +1 de reputação').setRequired(true)),
   async execute(interaction) {
     const alvo = interaction.options.getUser('usuario', true);
-    const aviso = (texto, rodape) => interaction.reply({
-      components: [painel({ emoji: 'coracao', titulo: 'Reputação - Kurova', texto, rodape })],
+    const aviso = (texto, rodape, comLembrete = false) => interaction.reply({
+      components: [painel({
+        emoji: 'coracao', titulo: 'Reputação - Kurova', texto, rodape,
+        lembrete: comLembrete ? { comando: 'rep', userId: interaction.user.id } : null,
+      })],
       flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
     });
     if (alvo.id === interaction.user.id) {
@@ -28,6 +31,7 @@ module.exports = {
       return aviso(
         `Você já deu reputação hoje. A próxima libera em **${tempoRestanteLongo(r.faltaMs)}**.`,
         'É uma reputação por dia, para valer de verdade.',
+        true,
       );
     }
     const container = painel({
@@ -35,6 +39,7 @@ module.exports = {
       titulo: 'Reputação - Kurova',
       texto: `${interaction.user} deu **+1 de reputação** para ${alvo}!`,
       linhas: [`${emojiText('estrela')} **Reputação de ${alvo.username}:** ${r.total}`],
+      lembrete: { comando: 'rep', userId: interaction.user.id },
       rodape: 'Você pode dar outra reputação amanhã.',
     });
     return interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
