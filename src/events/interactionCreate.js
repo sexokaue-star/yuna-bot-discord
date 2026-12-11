@@ -275,6 +275,53 @@ module.exports = {
         return;
       }
 
+      // ---- /caixa: escolher o nível no select menu ----
+      // Só o executor compra na resposta dele (executor no
+      // customId). Abre direto ao escolher, igual à /roleta; o
+      // cooldown compartilhado de 6h é gravado antes de aplicar,
+      // então clique duplo cai no cooldown e não debita de novo.
+      if (interaction.isStringSelectMenu() && interaction.customId.startsWith('menu_caixa:')) {
+        const executorId = interaction.customId.split(':')[1] ?? null;
+        if (await rejeitarSeOutro(interaction, executorId, 'Só quem usou o /caixa pode comprar aqui.')) return;
+        const {
+          CAIXAS, abrirCaixa, painelCaixaCooldown, painelCaixaResultado, painelCaixaSaldo,
+        } = require('../systems/economia/atividades');
+        const nivel = interaction.values[0];
+        if (!CAIXAS[nivel]) {
+          await interaction.reply({ content: `${emojiText('presente')} Essa caixa não está mais disponível. Use o /caixa novamente.`, flags: MessageFlags.Ephemeral });
+          return;
+        }
+        const r = abrirCaixa({
+          userId: interaction.user.id,
+          nivel,
+          guildId: interaction.guildId,
+          sistemaId: interaction.client.user.id,
+        });
+        if (!r.ok && r.motivo === 'cooldown') {
+          await interaction.update({
+            components: [painelCaixaCooldown({ userId: interaction.user.id, faltaMs: r.faltaMs })],
+            flags: MessageFlags.IsComponentsV2,
+          });
+          return;
+        }
+        if (!r.ok) {
+          // Saldo insuficiente: aviso efêmero, o menu continua aberto
+          // para escolher um nível mais barato (cooldown intacto).
+          await interaction.reply({
+            components: [painelCaixaSaldo({
+              guildId: interaction.guildId, antes: r.antes, preco: r.preco, rotulo: CAIXAS[nivel].rotulo,
+            })],
+            flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+          });
+          return;
+        }
+        await interaction.update({
+          components: [painelCaixaResultado({ userId: interaction.user.id, guildId: interaction.guildId, r })],
+          flags: MessageFlags.IsComponentsV2,
+        });
+        return;
+      }
+
       // ---- /userinfo: menu "Mais informações" ----
       if (interaction.isStringSelectMenu() && interaction.customId.startsWith('menu_userinfo_mais:')) {
         const userId = interaction.customId.split(':')[1];
