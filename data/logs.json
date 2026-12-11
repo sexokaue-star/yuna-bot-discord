@@ -1,0 +1,94 @@
+{
+  "1524237066655760435": {
+    "config": {
+      "categorias": {
+        "membros": {
+          "ativo": false,
+          "canalId": "1580908038330523669",
+          "eventos": {
+            "entrada": false,
+            "saida": false,
+            "apelido": false,
+            "avatar": false,
+            "cargo_adicionado": false,
+            "cargo_removido": false
+          },
+          "formato": "detalhado",
+          "cor": 9133302
+        },
+        "mensagens": {
+          "ativo": false,
+          "canalId": null,
+          "eventos": {
+            "editada": false,
+            "excluida": false,
+            "excluida_massa": false,
+            "anexo_removido": false
+          },
+          "formato": "detalhado",
+          "cor": 3447003
+        },
+        "moderacao": {
+          "ativo": false,
+          "canalId": null,
+          "eventos": {
+            "banimento": false,
+            "desbanimento": false,
+            "expulsao": false,
+            "timeout_aplicado": false,
+            "timeout_removido": false,
+            "cargo_equipe": false
+          },
+          "formato": "detalhado",
+          "cor": 15158332
+        },
+        "servidor": {
+          "ativo": false,
+          "canalId": null,
+          "eventos": {
+            "canal_criado": false,
+            "canal_excluido": false,
+            "canal_editado": false,
+            "cargo_criado": false,
+            "cargo_excluido": false,
+            "cargo_editado": false,
+            "permissao_alterada": false,
+            "config_alterada": false
+          },
+          "formato": "detalhado",
+          "cor": 3066993
+        },
+        "voz": {
+          "ativo": false,
+          "canalId": null,
+          "eventos": {
+            "entrada": false,
+            "saida": false,
+            "troca_canal": false,
+            "microfone": false,
+            "audio": false,
+            "tela": false
+          },
+          "formato": "detalhado",
+          "cor": 1752220
+        },
+        "bot": {
+          "ativo": false,
+          "canalId": null,
+          "eventos": {
+            "comando_usado": false,
+            "comando_erro": false,
+            "config_alterada": false,
+            "erro_interno": false
+          },
+          "formato": "detalhado",
+          "cor": 9807270
+        }
+      },
+      "ignorarCargos": [],
+      "ignorarCanais": [],
+      "historicoMax": 200
+    },
+    "historico": []
+  }
+}
