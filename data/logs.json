@@ -59,8 +59,8 @@
           "cor": 2829617
         },
         "voz": {
-          "ativo": false,
-          "canalId": null,
+          "ativo": true,
+          "canalId": "1580908842428928051",
           "eventos": {
             "entrada": true,
             "saida": true,
@@ -73,13 +73,13 @@
           "cor": 1752220
         },
         "bot": {
-          "ativo": false,
-          "canalId": null,
+          "ativo": true,
+          "canalId": "1580908965724684359",
           "eventos": {
-            "comando_usado": false,
-            "comando_erro": false,
-            "config_alterada": false,
-            "erro_interno": false
+            "comando_usado": true,
+            "comando_erro": true,
+            "config_alterada": true,
+            "erro_interno": true
           },
           "formato": "detalhado",
           "cor": 9807270
@@ -90,6 +90,76 @@
       "historicoMax": 200
     },
     "historico": [
+      {
+        "id": "teste-bot-mxiwjfzw",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Teste de logs",
+        "descricao": "Este é um log de teste da categoria **Bot**. Se você está vendo isso, os logs dessa categoria estão funcionando.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna (teste)",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796988473276
+      },
+      {
+        "id": "bot-config_alterada-mxiwjerv",
+        "categoria": "bot",
+        "evento": "config_alterada",
+        "titulo": "Configuração alterada na central",
+        "descricao": "Categoria de logs **Bot** ligada por 2nqx.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796988471691
+      },
+      {
+        "id": "servidor-canal_criado-mxiwjdm3",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #logs-bot",
+        "descricao": "O canal **#logs-bot** foi criado.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna#1598",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1580908965724684359",
+        "motivo": "Canal de logs (bot) criado pela Yuna",
+        "em": 1796988470187
+      },
+      {
+        "id": "teste-voz-mxiwir5n",
+        "categoria": "voz",
+        "evento": "entrada",
+        "titulo": "Teste de logs",
+        "descricao": "Este é um log de teste da categoria **Voz**. Se você está vendo isso, os logs dessa categoria estão funcionando.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna (teste)",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796988441083
+      },
+      {
+        "id": "servidor-canal_criado-mxiwiqf2",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #logs-voz",
+        "descricao": "O canal **#logs-voz** foi criado.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna#1598",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1580908842428928051",
+        "motivo": "Canal de logs (voz) criado pela Yuna",
+        "em": 1796988440126
+      },
       {
         "id": "teste-servidor-mxiwi429",
         "categoria": "servidor",
