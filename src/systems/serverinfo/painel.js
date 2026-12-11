@@ -34,7 +34,7 @@ const {
 } = require('discord.js');
 const { emojiOption, emojiText } = require('../../utils/emojis');
 
-const ROXO = 0x8b5cf6;
+const PRETO = 0x111111;
 
 const VIEWS_VALIDAS = new Set(['geral', 'membros', 'canais', 'cargos', 'seguranca']);
 
@@ -232,7 +232,7 @@ function viewSeguranca(guild) {
 // Monta o contêiner de uma view. `owner` é o dono (GuildMember ou null,
 // quando o fetch falhou — aí mostra só a menção pelo ID).
 function containerServerinfoPainel({ guild, owner = null, view = 'geral', executorId }) {
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const container = new ContainerBuilder().setAccentColor(PRETO);
   const icone = guild.iconURL?.({ size: 128 }) ?? null;
   const descricao = guild.description ?? null;
 
@@ -340,7 +340,7 @@ async function resolverDadosServerinfo(client, guild) {
 }
 
 module.exports = {
-  ROXO,
+  PRETO,
   VIEWS_VALIDAS,
   corHex,
   formatarNumero,
