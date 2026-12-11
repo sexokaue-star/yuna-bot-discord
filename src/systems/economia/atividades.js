@@ -15,13 +15,21 @@
 //   origem própria; em DM não há extrato (igual ao /dono).
 // - XP (só /caixa) respeita o toggle por servidor via
 //   addXpQuantidade: desligado, o ganho é 0 e a linha some.
+// - /caixa tem 3 níveis (comum/rara/lendária) num select menu e
+//   cooldown compartilhado de 6h entre qualquer nível; o valor
+//   esperado do prêmio fica abaixo do preço em todos os níveis
+//   (a casa ganha no longo prazo, como na roleta), com chance
+//   real de lucro em cada abertura.
 // - rng e agora são injetáveis para os testes controlarem sorteio
 //   e relógio sem tocar no Discord real.
-const { ContainerBuilder, SeparatorBuilder, TextDisplayBuilder } = require('discord.js');
+const {
+  ActionRowBuilder, ContainerBuilder, SeparatorBuilder,
+  StringSelectMenuBuilder, StringSelectMenuOptionBuilder, TextDisplayBuilder,
+} = require('discord.js');
 const { addMoedas, formatar, getCarteira } = require('../../database/economy');
 const { addXpQuantidade } = require('../../database/levels');
 const { nomeMoeda } = require('../../database/config');
-const { emojiText } = require('../../utils/emojis');
+const { emojiOption, emojiText } = require('../../utils/emojis');
 const { botaoLembrete } = require('../../utils/lembretes');
 const yunapayStore = require('../yunapay/store');
 const store = require('./store');
@@ -49,17 +57,63 @@ const ROLETA = { apostaMin: 10, apostaMax: 10_000, multiplicadores: { vermelho: 
 // Números vermelhos da roleta europeia (0 = verde, resto = preto).
 const NUMEROS_VERMELHOS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 const COLETA_COOLDOWN_MS = 30 * MIN_MS;
-const CAIXA = { preco: 250, xpMin: 5, xpMax: 15 };
+const CAIXA_COOLDOWN_MS = 6 * 60 * MIN_MS;
 const REP_COOLDOWN_MS = DIA_MS;
 
-// Prêmios da /caixa: faixas de moedas com peso (soma 100).
-const PREMIOS_CAIXA = [
-  { peso: 40, min: 50, max: 150 },
-  { peso: 30, min: 151, max: 300 },
-  { peso: 18, min: 301, max: 600 },
-  { peso: 9, min: 601, max: 1200 },
-  { peso: 3, min: 1201, max: 2000 },
-];
+// Níveis da /caixa: preço, XP e faixas de prêmio com peso (soma
+// 100). Valor esperado do prêmio abaixo do preço em todos:
+// comum ≈ 240 de 250, rara ≈ 918 de 1.000, lendária ≈ 4.418 de
+// 5.000 — chance de lucro por abertura ≈ 26% / 23% / 23%.
+const CAIXAS = {
+  comum: {
+    chave: 'comum',
+    rotulo: 'Caixa Comum',
+    emoji: 'caixa',
+    preco: 250,
+    xpMin: 5,
+    xpMax: 15,
+    premios: [
+      { peso: 55, min: 50, max: 150 },
+      { peso: 28, min: 151, max: 300 },
+      { peso: 10, min: 301, max: 600 },
+      { peso: 5, min: 601, max: 1200 },
+      { peso: 2, min: 1201, max: 2000 },
+    ],
+  },
+  rara: {
+    chave: 'rara',
+    rotulo: 'Caixa Rara',
+    emoji: 'presente',
+    preco: 1000,
+    xpMin: 15,
+    xpMax: 40,
+    premios: [
+      { peso: 55, min: 300, max: 600 },
+      { peso: 27, min: 601, max: 1100 },
+      { peso: 11, min: 1101, max: 2000 },
+      { peso: 5, min: 2001, max: 4000 },
+      { peso: 2, min: 4001, max: 8000 },
+    ],
+  },
+  lendaria: {
+    chave: 'lendaria',
+    rotulo: 'Caixa Lendária',
+    emoji: 'coroa',
+    preco: 5000,
+    xpMin: 40,
+    xpMax: 100,
+    premios: [
+      { peso: 55, min: 1500, max: 3000 },
+      { peso: 27, min: 3001, max: 5500 },
+      { peso: 11, min: 5501, max: 10000 },
+      { peso: 5, min: 10001, max: 18000 },
+      { peso: 2, min: 18001, max: 30000 },
+    ],
+  },
+};
+// Compatibilidade com o formato antigo (só existia a comum).
+const CAIXA = CAIXAS.comum;
+const PREMIOS_CAIXA = CAIXAS.comum.premios;
 
 // Raridades da coleta (pescar/caçar/minerar): peso e faixa de valor
 // de venda. O item é vendido na hora e o valor cai na carteira.
@@ -332,34 +386,59 @@ function coletar(tipo, { userId, guildId = null, sistemaId = null, agora = Date.
 
 // ---------- /caixa ----------
 
-function sortearPremioCaixa(rng) {
+// Faixa de prêmio exibível do nível: [mínimo, máximo].
+function faixaPremioCaixa(cfg) {
+  return [cfg.premios[0].min, cfg.premios[cfg.premios.length - 1].max];
+}
+
+function sortearPremioCaixa(cfg, rng) {
   let sorteio = rng() * 100;
-  for (const faixa of PREMIOS_CAIXA) {
+  for (const faixa of cfg.premios) {
     sorteio -= faixa.peso;
     if (sorteio < 0) return inteiro(rng, faixa.min, faixa.max);
   }
-  const ultima = PREMIOS_CAIXA[PREMIOS_CAIXA.length - 1];
+  const ultima = cfg.premios[cfg.premios.length - 1];
   return inteiro(rng, ultima.min, ultima.max);
 }
 
-function abrirCaixa({ userId, guildId = null, sistemaId = null, agora = Date.now(), rng = Math.random }) {
+// Falta do cooldown compartilhado da caixa (ms) ou 0 se pode comprar.
+function faltaCaixa(userId, agora = Date.now()) {
+  return faltaCooldown('caixa', userId, CAIXA_COOLDOWN_MS, agora);
+}
+
+function abrirCaixa({ userId, nivel = 'comum', guildId = null, sistemaId = null, agora = Date.now(), rng = Math.random }) {
+  const cfg = CAIXAS[nivel];
+  if (!cfg) return { ok: false, motivo: 'nivel-invalido' };
+  const falta = faltaCaixa(userId, agora);
+  if (falta > 0) return { ok: false, motivo: 'cooldown', faltaMs: falta, nivel: cfg.chave };
   const antes = getCarteira(userId).moedas;
-  if (antes < CAIXA.preco) return { ok: false, motivo: 'saldo-insuficiente', antes, preco: CAIXA.preco };
-  const premio = sortearPremioCaixa(rng);
-  const delta = premio - CAIXA.preco;
+  if (antes < cfg.preco) {
+    // Saldo insuficiente não consome o cooldown: juntando as moedas,
+    // pode comprar na hora.
+    return { ok: false, motivo: 'saldo-insuficiente', antes, preco: cfg.preco, nivel: cfg.chave };
+  }
+  // Cooldown gravado ANTES de aplicar: clique duplo no menu (ou
+  // interação repetida) cai no cooldown e nunca debita duas vezes.
+  store.setUltimoUso('caixa', userId, agora);
+  const premio = sortearPremioCaixa(cfg, rng);
+  const delta = premio - cfg.preco;
   const depois = delta !== 0 ? addMoedas(userId, delta) : antes;
   registrarExtrato(guildId, {
-    remetenteId: userId, destinatarioId: sistemaId, valor: CAIXA.preco,
-    descricao: 'Compra de caixa', origem: 'caixa', agora,
+    remetenteId: userId, destinatarioId: sistemaId, valor: cfg.preco,
+    descricao: `Compra de caixa (${cfg.rotulo.toLowerCase()})`, origem: 'caixa', agora,
   });
   registrarExtrato(guildId, {
     remetenteId: sistemaId, destinatarioId: userId, valor: premio,
-    descricao: 'Prêmio da caixa', origem: 'caixa', agora,
+    descricao: `Prêmio da caixa (${cfg.rotulo.toLowerCase()})`, origem: 'caixa', agora,
   });
-  // XP pequeno, respeitando o toggle por servidor (ganho 0 se off).
-  const xpSorteado = inteiro(rng, CAIXA.xpMin, CAIXA.xpMax);
+  // XP do nível, respeitando o toggle por servidor (ganho 0 se off).
+  const xpSorteado = inteiro(rng, cfg.xpMin, cfg.xpMax);
   const { perfil, subiu, ganho: xpGanho } = addXpQuantidade(guildId, userId, xpSorteado);
-  return { ok: true, preco: CAIXA.preco, premio, delta, antes, depois, xpGanho, subiu, nivel: perfil.nivel };
+  return {
+    ok: true, nivel: cfg.chave, rotulo: cfg.rotulo, preco: cfg.preco, premio, delta,
+    antes, depois, xpGanho, subiu, nivelPerfil: perfil.nivel,
+    proximoMs: CAIXA_COOLDOWN_MS,
+  };
 }
 
 // ---------- /rep ----------
@@ -405,6 +484,100 @@ function linhaSaldo(antes, depois, guildId) {
   return `**Carteira:** ${formatar(antes)} → **${formatar(depois)}** ${nome} ${emojiText('moeda')}`;
 }
 
+// ---------- painéis da /caixa ----------
+
+// Preço/faixa em número inteiro (5.000, 30.000): o formatar da
+// economia abrevia (5.00K) e aqui o valor exato importa na escolha.
+function inteiroFormatado(valor) {
+  return valor.toLocaleString('pt-BR');
+}
+
+// Select menu dos 3 níveis; o executor viaja no customId e o
+// handler confere: só quem usou o /caixa compra na resposta dele.
+function menuCaixas(userId, guildId) {
+  const nome = nomeMoeda(guildId);
+  return new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(`menu_caixa:${userId}`)
+      .setPlaceholder('Escolha uma caixa para comprar e abrir')
+      .addOptions(Object.values(CAIXAS).map((cfg) => {
+        const [min, max] = faixaPremioCaixa(cfg);
+        return new StringSelectMenuOptionBuilder()
+          .setLabel(`${cfg.rotulo} — ${inteiroFormatado(cfg.preco)} ${nome}`)
+          .setValue(cfg.chave)
+          .setDescription(`Prêmio de ${inteiroFormatado(min)} a ${inteiroFormatado(max)} ${nome} + ${cfg.xpMin}–${cfg.xpMax} XP`)
+          .setEmoji(emojiOption(cfg.emoji));
+      })),
+  );
+}
+
+// Painel de escolha: preço e faixa de prêmio de cada nível, saldo
+// atual e o menu. Sem prometer resultado: prêmio é sorteio.
+function painelCaixaEscolha({ userId, guildId = null }) {
+  const nome = nomeMoeda(guildId);
+  const saldo = getCarteira(userId).moedas;
+  const linhas = Object.values(CAIXAS).map((cfg) => {
+    const [min, max] = faixaPremioCaixa(cfg);
+    return `${emojiText(cfg.emoji)} **${cfg.rotulo}:** ${inteiroFormatado(cfg.preco)} ${nome} `
+      + `-# prêmio de ${inteiroFormatado(min)} a ${inteiroFormatado(max)} ${nome} + ${cfg.xpMin}–${cfg.xpMax} XP`;
+  });
+  linhas.push(`${emojiText('moeda')} **Carteira:** **${formatar(saldo)}** ${nome}`);
+  const container = painel({
+    emoji: 'presente',
+    titulo: 'Caixa - Kurova',
+    texto: 'Escolha uma caixa para comprar e abrir na hora. O prêmio é sorteado e pode vir abaixo do preço.',
+    linhas,
+    rodape: `Uma caixa a cada ${tempoRestanteLongo(CAIXA_COOLDOWN_MS)}, qualquer nível • O prêmio cai na carteira`,
+  });
+  container.addActionRowComponents(menuCaixas(userId, guildId));
+  return container;
+}
+
+// Painel de cooldown (compartilhado entre os níveis), com lembrete.
+function painelCaixaCooldown({ userId, faltaMs }) {
+  return painel({
+    emoji: 'presente',
+    titulo: 'Caixa - Kurova',
+    texto: `Você já comprou uma caixa! A próxima libera em **${tempoRestanteLongo(faltaMs)}**.`,
+    lembrete: { comando: 'caixa', userId },
+    rodape: 'O limite vale para qualquer nível de caixa.',
+  });
+}
+
+// Painel de saldo insuficiente (não consome o cooldown).
+function painelCaixaSaldo({ guildId = null, antes, preco, rotulo }) {
+  const nome = nomeMoeda(guildId);
+  return painel({
+    emoji: 'presente',
+    titulo: 'Caixa - Kurova',
+    texto: `Saldo insuficiente: a ${rotulo.toLowerCase()} custa **${formatar(preco)}** ${nome} e você tem **${formatar(antes)}** na carteira.`,
+    rodape: 'Junte moedas com /daily, /trabalhar, /pescar, /caçar e /minerar — ou saque do banco com /sacar. O limite de 6h não foi consumido.',
+  });
+}
+
+// Painel do resultado da abertura, com botão de lembrete.
+function painelCaixaResultado({ userId, guildId = null, r }) {
+  const nome = nomeMoeda(guildId);
+  const cfg = CAIXAS[r.nivel];
+  const [min, max] = faixaPremioCaixa(cfg);
+  const linhas = [
+    `${emojiText('dinheiro')} **Custo:** -${formatar(r.preco)} ${nome}`,
+    `${emojiText('mais')} **Prêmio:** +${formatar(r.premio)} ${emojiText('moeda')} ${nome}`,
+  ];
+  if (r.xpGanho > 0) {
+    linhas.push(`${emojiText('estrela')} **XP:** +${r.xpGanho}${r.subiu ? ` — você subiu para o **nível ${r.nivelPerfil}**!` : ''}`);
+  }
+  linhas.push(linhaSaldo(r.antes, r.depois, guildId));
+  return painel({
+    emoji: cfg.emoji,
+    titulo: 'Caixa - Kurova',
+    texto: `<@${userId}> abriu uma **${r.rotulo.toLowerCase()}** e ganhou **${formatar(r.premio)}** ${nome}!`,
+    linhas,
+    lembrete: { comando: 'caixa', userId },
+    rodape: `A ${r.rotulo.toLowerCase()} custa ${inteiroFormatado(r.preco)} ${nome} e o prêmio vai de ${inteiroFormatado(min)} a ${inteiroFormatado(max)} • Próxima caixa em ${tempoRestanteLongo(CAIXA_COOLDOWN_MS)}`,
+  });
+}
+
 module.exports = {
   DIA_MS,
   PERIODICOS,
@@ -416,7 +589,9 @@ module.exports = {
   COLETA_COOLDOWN_MS,
   COLETAS,
   RARIDADES,
+  CAIXAS,
   CAIXA,
+  CAIXA_COOLDOWN_MS,
   PREMIOS_CAIXA,
   REP_COOLDOWN_MS,
   TEXTOS_CRIME_SUCESSO,
@@ -428,8 +603,15 @@ module.exports = {
   roubar,
   girarRoleta,
   coletar,
+  faixaPremioCaixa,
+  faltaCaixa,
   abrirCaixa,
   darRep,
   painel,
   linhaSaldo,
+  menuCaixas,
+  painelCaixaEscolha,
+  painelCaixaCooldown,
+  painelCaixaSaldo,
+  painelCaixaResultado,
 };
