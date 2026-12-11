@@ -465,7 +465,7 @@ function containerAvisos(guild, userId) {
         ),
     ),
   );
-  return rodape(cont, 'avisos', '-# O lembrete de daily é por usuário (cada um define o seu no /daily) e não tem interruptor por servidor.', userId);
+  return rodape(cont, 'avisos', '-# Os lembretes de cooldown são por usuário (cada um define o seu no botão do comando) e não têm interruptor por servidor.', userId);
 }
 
 function containerAvisosEventos(guild, userId) {
