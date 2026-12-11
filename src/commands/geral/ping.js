@@ -3,7 +3,7 @@ const { getCorPainel } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('ping').setDescription('🏓 Veja a latência da Yuna'),
+  data: new SlashCommandBuilder().setName('ping').setDescription('🏓 Veja a latência da Kurova'),
   async execute(interaction) {
     const container = new ContainerBuilder()
       .setAccentColor(getCorPainel(interaction.guildId))

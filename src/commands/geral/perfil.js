@@ -2,7 +2,7 @@
 // do tema, avatar sobrepondo, bio e 4 pílulas de stats). Só dados
 // reais: moedas (carteira+banco), nível + XP do servidor atual
 // (per-server, como o /rank — na DM usa o grupo 'DM'), sequência do
-// daily e mensagens. A Yuna NÃO tem Badges nem Reps — nunca mostra.
+// daily e mensagens. A Kurova NÃO tem Badges nem Reps — nunca mostra.
 // Se a imagem falhar, volta para o embed com os mesmos dados.
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { formatar, getCarteira, getDailyInfo } = require('../../database/economy');
@@ -18,7 +18,7 @@ const { getBannerAtivo } = require('../../systems/loja/banner');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('perfil')
-    .setDescription('💜 Seu cartão de perfil: banner, bio e nível')
+    .setDescription('🖤 Seu cartão de perfil: banner, bio e nível')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
