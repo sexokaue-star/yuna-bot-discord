@@ -1,7 +1,7 @@
-// Cartão YUNA BANK em PNG (estilo Canva): comprovante de saque e
+// Cartão BANCO em PNG (estilo Canva): comprovante de saque e
 // depósito. Mesmo renderer do recibo do Yuna Pay (pintarFundo,
 // desenharCabecalho e formatarDataHora de recibo.js, sem duplicar),
-// 1000×680, header com arte da Yuna + "YUNA BANK" + pílula verde
+// 1000×680, header com arte da Yuna + "BANCO" + pílula verde
 // "✓ CONCLUÍDO", valor em destaque com moeda desenhada e caixa de
 // saldos com Carteira e Banco lado a lado.
 // O layout em texto quebrava no celular (a linha pareada de saldos
@@ -17,7 +17,7 @@ const {
   YUNA_ARTE,
   CORES,
   rr,
-  ajustarFonte,
+  caberTexto,
   carregarImagem,
   carregarImagemComTimeout,
   desenharMoeda,
@@ -31,7 +31,7 @@ const { getTema } = require('../loja/temas');
 
 const { ROXO, CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 const VERDE = '#22c55e';
-const ROXO_CLARO = '#a78bfa';
+const ROXO_CLARO = '#d4d4d8';
 
 const W = 1000;
 const H = 680;
@@ -66,7 +66,7 @@ function desenharCarteira(ctx, cx, cy, s) {
   rr(ctx, x, y, w, h, Math.round(s * 0.12));
   ctx.stroke();
   // Bolso interno (faixa mais escura no topo).
-  ctx.fillStyle = '#6d28d9';
+  ctx.fillStyle = '#3f3f46';
   rr(ctx, x + 3, y + 3, w - 6, h * 0.3, Math.round(s * 0.06));
   ctx.fill();
   // Aba da carteira (lado direito).
@@ -129,11 +129,9 @@ function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY, nome = 'moeda
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(rotulo, cx, topoY + 92);
-  const textoValor = `${formatar(valor)} ${nome}`;
-  const tamanho = ajustarFonte(ctx, textoValor, 380, 36);
+  const valorCaber = caberTexto(ctx, `${formatar(valor)} ${nome}`, 380, 36, 16);
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${tamanho}px Yuna`;
-  ctx.fillText(textoValor, cx, topoY + 140);
+  ctx.fillText(valorCaber.texto, cx, topoY + 140);
 }
 
 // dados: { operacao: 'saque' | 'deposito', valor, carteira, banco,
@@ -155,7 +153,7 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
     : null;
   desenharCabecalho(ctx, {
     yunaImg,
-    titulo: 'YUNA BANK',
+    titulo: 'BANCO',
     subtitulo: op.subtitulo,
     pillTexto: '✓ CONCLUÍDO',
     pillCor: VERDE,
@@ -171,12 +169,15 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   ctx.fillText(op.rotuloValor, W / 2, 186);
 
   const valorTexto = `+${formatar(valor)}`;
-  const tamanhoValor = ajustarFonte(ctx, valorTexto, 560, 72);
+  const valorCaber = caberTexto(ctx, valorTexto, 560, 72, 28);
+  const tamanhoValor = valorCaber.tamanho;
   ctx.font = `700 ${tamanhoValor}px Yuna`;
   const larguraNumero = ctx.measureText(valorTexto).width;
   const tamanhoMoedas = Math.round(tamanhoValor * 0.55);
   ctx.font = `700 ${tamanhoMoedas}px Yuna`;
-  const textoNome = ` ${nome}`;
+  const nomeCaber = caberTexto(ctx, ` ${nome}`, 340, tamanhoMoedas, 16);
+  const textoNome = nomeCaber.texto;
+  ctx.font = `700 ${nomeCaber.tamanho}px Yuna`;
   const larguraMoedas = ctx.measureText(textoNome).width;
   const larguraTotal = 52 + 14 + larguraNumero + larguraMoedas;
   let x = W / 2 - larguraTotal / 2;
@@ -187,7 +188,7 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   ctx.textAlign = 'left';
   ctx.fillText(valorTexto, x, 274);
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = `700 ${tamanhoMoedas}px Yuna`;
+  ctx.font = `700 ${nomeCaber.tamanho}px Yuna`;
   ctx.fillText(textoNome, x + larguraNumero, 274);
 
   ctx.fillStyle = BRANCO;
@@ -218,11 +219,8 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 20px Yuna';
   ctx.textAlign = 'center';
-  ctx.fillText(
-    `Yuna Bank  •  ${usuarioNome}  •  ${formatarDataHora(data)}`,
-    W / 2,
-    H - 26,
-  );
+  const rodape = caberTexto(ctx, `${usuarioNome}  •  ${formatarDataHora(data)}`, 880, 20, 13);
+  ctx.fillText(rodape.texto, W / 2, H - 26);
 
   return canvas.encode('png');
 }
