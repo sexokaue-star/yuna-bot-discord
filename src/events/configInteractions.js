@@ -1,4 +1,5 @@
-// Evento: interações da Central de Configurações (/config).
+// Evento: interações da Central de Configurações (/config),
+// incluindo a seção Logs inteira (não há comando de logs separado).
 // Listener separado de InteractionCreate (o discord.js chama TODOS
 // os listeners; este só trata os customIds cfg_*/menu_cfg_*/modal_cfg_*
 // e ignora o resto — mesmo padrão da loja, da arena e dos logs).
@@ -9,6 +10,7 @@
 // Após deferUpdate, erro precisa de resposta visível (followUp).
 const {
   ActionRowBuilder,
+  AttachmentBuilder,
   ContainerBuilder,
   Events,
   MessageFlags,
@@ -44,14 +46,17 @@ const {
   NOME_MOEDA_MAX,
 } = require('../database/config');
 const { containerCentral } = require('../systems/config/painel');
-const { navegar, voltar, inicio, vistaAtual } = require('../systems/config/navegacao');
+const { navegar, voltar, inicio, substituir, vistaAtual } = require('../systems/config/navegacao');
 const { enviarDespedida, resolverCanalDespedida } = require('../systems/config/despedidas');
-const { containerLogs } = require('../systems/logs/painel');
+const { SUBSECOES, filtrosHistorico, vistaHistorico } = require('../systems/logs/painel');
+const logsStore = require('../systems/logs/store');
+const { registrarLog, registrarLogTeste, criarCanalLog } = require('../systems/logs/dispatcher');
+const { exportarHistorico } = require('../systems/logs/history');
+const { getLimites, setLimites } = require('../systems/yunapay/limites');
 const { enviarBoasVindas } = require('../utils/boasVindasComponents');
-const { registrarLog } = require('../systems/logs/dispatcher');
 const { emojiText } = require('../utils/emojis');
 
-const SECOES_VALIDAS = new Set(['boas-vindas', 'despedidas', 'logs', 'moderacao', 'cargos', 'eventos', 'automacoes', 'personalizacao', 'notificacoes', 'gerais']);
+const SECOES_VALIDAS = new Set(['boas-vindas', 'despedidas', 'logs', 'moderacao', 'cargos', 'eventos', 'automacoes', 'personalizacao', 'notificacoes', 'yunapay', 'gerais']);
 
 const MOTIVOS_MOEDA = {
   vazio: 'Escreve um nome pra moeda.',
@@ -59,6 +64,22 @@ const MOTIVOS_MOEDA = {
   'quebra-linha': 'O nome da moeda não pode ter quebra de linha.',
   mencao: 'O nome da moeda não pode ter @everyone nem @here.',
   link: 'O nome da moeda não pode ter link.',
+};
+
+const MOTIVOS_YUNAPAY = {
+  'minimo-invalido': 'O mínimo precisa ser um número inteiro maior ou igual a 1.',
+  'maximo-invalido': 'O máximo precisa ser um número inteiro maior ou igual ao mínimo.',
+  'limite-diario-invalido': 'O limite diário precisa ser um número inteiro maior ou igual a 0 (0 = sem limite).',
+  'max-dia-invalido': 'O máx. de transferências por dia precisa ser um número inteiro maior ou igual a 0 (0 = sem limite).',
+  'taxa-invalida': 'A taxa precisa estar entre 0% e 50% (0 = desativada).',
+};
+
+const CAMPOS_YUNAPAY = {
+  minimo: { rotulo: 'Mínimo por transferência', unidade: 'moeda' },
+  maximo: { rotulo: 'Máximo por transferência', unidade: 'moeda' },
+  limiteDiario: { rotulo: 'Limite diário', unidade: 'moeda' },
+  maxTransferenciasDia: { rotulo: 'Máx. transferências por dia', unidade: 'vezes' },
+  taxa: { rotulo: 'Taxa', unidade: 'porcentagem' },
 };
 
 function ehAdmin(interaction) {
@@ -70,8 +91,16 @@ function ehCfg(cid) {
   return cid.startsWith('menu_cfg_') || cid.startsWith('btn_cfg_') || cid.startsWith('modal_cfg_');
 }
 
-async function rejeitar(interaction) {
-  const payload = { content: `${emojiText('status_off')} Só administradores ou quem tem Gerenciar Servidor configura a Yuna.`, flags: MessageFlags.Ephemeral };
+// Todo controle da central termina com :<executorId>. Separa a base
+// (com os parâmetros) do executor para conferir quem pode navegar.
+function separarExecutor(cid) {
+  const i = cid.lastIndexOf(':');
+  if (i < 0) return { base: cid, executorId: null };
+  return { base: cid.slice(0, i), executorId: cid.slice(i + 1) };
+}
+
+async function rejeitar(interaction, mensagem = 'Só administradores ou quem tem Gerenciar Servidor configura a Yuna.') {
+  const payload = { content: `${emojiText('status_off')} ${mensagem}`, flags: MessageFlags.Ephemeral };
   if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
   else await interaction.reply(payload).catch(() => {});
 }
@@ -105,13 +134,13 @@ function logConfig(interaction, descricao) {
   }).catch(() => {});
 }
 
-function modalTexto(customId, titulo, label, valorAtual, maxLength, placeholder = '') {
-  const modal = new ModalBuilder().setCustomId(customId).setTitle(titulo);
+function modalTexto(customId, titulo, label, valorAtual, maxLength, placeholder = '', userId = null) {
+  const modal = new ModalBuilder().setCustomId(userId ? `${customId}:${userId}` : customId).setTitle(titulo.slice(0, 45));
   modal.addComponents(
     new ActionRowBuilder().addComponents(
       new TextInputBuilder()
         .setCustomId('texto')
-        .setLabel(label)
+        .setLabel(label.slice(0, 45))
         .setStyle(TextInputStyle.Paragraph)
         .setValue(valorAtual ?? '')
         .setRequired(true)
@@ -122,13 +151,47 @@ function modalTexto(customId, titulo, label, valorAtual, maxLength, placeholder 
   return modal;
 }
 
+function modalYunaPay(campo, guildId, userId) {
+  const info = CAMPOS_YUNAPAY[campo];
+  const atual = getLimites(guildId)[campo];
+  const valorAtual = campo === 'taxa' ? String(Number((atual * 100).toFixed(2))).replace('.', ',') : String(atual);
+  const label = campo === 'taxa'
+    ? 'Taxa em % (0 = desativada, máx. 50)'
+    : campo === 'maxTransferenciasDia'
+      ? 'Valor (0 = sem limite)'
+      : campo === 'limiteDiario'
+        ? `Valor em ${nomeMoeda(guildId)} (0 = sem limite)`
+        : `Valor em ${nomeMoeda(guildId)}`;
+  const modal = new ModalBuilder().setCustomId(`modal_cfg_yunapay:${campo}:${userId}`).setTitle(`Yuna Pay — ${info.rotulo}`.slice(0, 45));
+  modal.addComponents(
+    new ActionRowBuilder().addComponents(
+      new TextInputBuilder()
+        .setCustomId('texto')
+        .setLabel(label.slice(0, 45))
+        .setStyle(TextInputStyle.Short)
+        .setValue(valorAtual)
+        .setRequired(true)
+        .setMaxLength(20),
+    ),
+  );
+  return modal;
+}
+
 module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction) {
     try {
-      const cid = interaction.customId ?? '';
-      if (!ehCfg(cid)) return;
-      if (!interaction.guild) return;
+      const cidOriginal = interaction.customId ?? '';
+      if (!ehCfg(cidOriginal)) return;
+      if (!interaction.guild) {
+        await rejeitar(interaction, 'A Central de Configurações só funciona dentro de um servidor — usa o /config lá.');
+        return;
+      }
+      const { base: cid, executorId } = separarExecutor(cidOriginal);
+      if (!executorId || executorId !== interaction.user.id) {
+        await rejeitar(interaction, 'Só quem abriu o /config pode navegar nesta central.');
+        return;
+      }
       if (!ehAdmin(interaction)) { await rejeitar(interaction); return; }
       const guild = interaction.guild;
       const gid = guild.id;
@@ -147,7 +210,7 @@ module.exports = {
           return;
         }
         if (acao === 'btn_cfg_atualizar') {
-          await renderizar(interaction, resto[0] || vistaAtual(gid, interaction.user.id));
+          await renderizar(interaction, resto.join(':') || vistaAtual(gid, interaction.user.id));
           return;
         }
         if (acao === 'btn_cfg_fechar') {
@@ -162,14 +225,106 @@ module.exports = {
           });
           return;
         }
-        // Logs: entrega o painel do sistema de logs nesta mensagem.
-        if (acao === 'btn_cfg_logs_abrir') {
-          await interaction.update({
-            components: [containerLogs(guild, 'geral')],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(async () => {
-            await interaction.followUp({ content: `${emojiText('status_off')} Não consegui abrir os logs. Usa o /logs.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+        // ---------- Logs (dentro do /config) ----------
+        if (acao === 'btn_cfg_logs_toggle') {
+          const catId = resto[0];
+          const cfg = logsStore.getCategoria(gid, catId);
+          if (!cfg) return;
+          logsStore.atualizarCategoria(gid, catId, { ativo: !cfg.ativo });
+          logConfig(interaction, `Categoria de logs **${logsStore.CATEGORIAS[catId].nome}** ${cfg.ativo ? 'desligada' : 'ligada'} por ${interaction.user.username}.`);
+          await renderizar(interaction, `logs:categoria:${catId}`);
+          return;
+        }
+        if (acao === 'btn_cfg_logs_criar_canal') {
+          const catId = resto[0];
+          if (!logsStore.CATEGORIAS[catId]) return;
+          await interaction.deferUpdate().catch(() => {});
+          try {
+            const canal = await criarCanalLog(guild, catId);
+            logsStore.atualizarCategoria(gid, catId, { canalId: canal.id });
+            logConfig(interaction, `Canal de logs de **${logsStore.CATEGORIAS[catId].nome}** criado: <#${canal.id}>.`);
+            await interaction.editReply({
+              components: [containerCentral(guild, `logs:categoria:${catId}`, { userId: interaction.user.id })],
+              flags: MessageFlags.IsComponentsV2,
+            });
+          } catch (err) {
+            await interaction.followUp({
+              content: `${emojiText('status_off')} Não consegui criar o canal de logs: ${err.message ?? 'sem permissão para gerenciar canais?'}`,
+              flags: MessageFlags.Ephemeral,
+            }).catch(() => {});
+          }
+          return;
+        }
+        if (acao === 'btn_cfg_logs_testar') {
+          const catId = resto[0];
+          if (!logsStore.CATEGORIAS[catId]) return;
+          await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+          const resultados = await registrarLogTeste(guild, catId);
+          const r = resultados[0];
+          const motivo = {
+            desligado: 'categoria desligada',
+            'sem-canal': 'sem canal configurado',
+            'sem-permissao': `sem permissão no canal (${(r?.faltando ?? []).join(', ')})`,
+            'falha-envio': 'falha ao enviar',
+          }[r?.motivo] ?? r?.motivo ?? 'erro';
+          await interaction.editReply({
+            content: r?.ok
+              ? `${emojiText('status_on')} Log de teste enviado no canal de **${logsStore.CATEGORIAS[catId].nome}**.`
+              : `${emojiText('status_off')} Não consegui testar **${logsStore.CATEGORIAS[catId].nome}**: ${motivo}.`,
           });
+          return;
+        }
+        if (acao === 'btn_cfg_logs_testar_tudo') {
+          await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+          const resultados = await registrarLogTeste(guild);
+          const linhas = resultados.map((r) => {
+            const nome = logsStore.CATEGORIAS[r.categoria]?.nome ?? r.categoria;
+            return r.ok ? `${emojiText('status_on')} ${nome}` : `${emojiText('status_off')} ${nome} (${r.motivo})`;
+          });
+          await interaction.editReply({ content: `${emojiText('testar')} **Teste de todas as categorias de logs**\n${linhas.join('\n')}` });
+          return;
+        }
+        if (acao === 'btn_cfg_logs_exportar') {
+          await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+          const estado = {
+            categoria: logsStore.CATEGORIAS[resto[0]] ? resto[0] : null,
+            periodo: resto[1] ?? 'todos',
+            usuarioId: resto[2] && resto[2] !== 'todos' ? resto[2] : null,
+          };
+          const exp = exportarHistorico(gid, filtrosHistorico(estado));
+          const anexo = new AttachmentBuilder(Buffer.from(exp.conteudo, 'utf8'), { name: exp.nome });
+          await interaction.editReply({
+            content: `${emojiText('caixa')} Histórico de logs exportado: **${exp.total}** registro(s).`,
+            files: [anexo],
+          });
+          return;
+        }
+        if (acao === 'btn_cfg_logs_hist_pag') {
+          const vista = vistaHistorico({
+            pagina: Number.parseInt(resto[0], 10) || 1,
+            categoria: logsStore.CATEGORIAS[resto[1]] ? resto[1] : null,
+            periodo: resto[2] ?? 'todos',
+            usuarioId: resto[3] && resto[3] !== 'todos' ? resto[3] : null,
+          });
+          substituir(gid, interaction.user.id, vista);
+          await renderizar(interaction, vista);
+          return;
+        }
+        if (acao === 'btn_cfg_logs_hist_limpar') {
+          const vista = 'logs:historico:1:todas:todos:todos';
+          substituir(gid, interaction.user.id, vista);
+          await renderizar(interaction, vista);
+          return;
+        }
+        if (acao === 'btn_cfg_logs_resetar') {
+          await irPara(interaction, 'logs:resetar');
+          return;
+        }
+        if (acao === 'btn_cfg_logs_resetar_confirmar') {
+          logsStore.resetarGuild(gid);
+          logConfig(interaction, `Configurações de logs restauradas para o padrão por ${interaction.user.username}.`);
+          inicio(gid, interaction.user.id);
+          await irPara(interaction, 'logs');
           return;
         }
         if (acao === 'btn_cfg_reset_confirmar') {
@@ -218,6 +373,36 @@ module.exports = {
           });
           return;
         }
+        if (cid.startsWith('modal_cfg_yunapay:')) {
+          const campo = cid.split(':')[1];
+          if (!CAMPOS_YUNAPAY[campo]) return;
+          const bruto = texto.trim().replace(/\s+/g, '');
+          let valor;
+          if (campo === 'taxa') {
+            valor = Number(bruto.replace(',', '.')) / 100;
+            if (!Number.isFinite(valor)) valor = Number.NaN;
+          } else {
+            valor = /^\d+$/.test(bruto) ? Number(bruto) : Number.NaN;
+          }
+          const res = Number.isNaN(valor)
+            ? { ok: false, motivo: campo === 'taxa' ? 'taxa-invalida' : campo === 'minimo' ? 'minimo-invalido' : campo === 'maximo' ? 'maximo-invalido' : campo === 'limiteDiario' ? 'limite-diario-invalido' : 'max-dia-invalido' }
+            : setLimites(gid, { [campo]: valor });
+          if (!res.ok) {
+            await interaction.reply({
+              content: `${emojiText('status_off')} ${MOTIVOS_YUNAPAY[res.motivo] ?? 'Valor inválido.'}`,
+              flags: MessageFlags.Ephemeral,
+            }).catch(() => {});
+            return;
+          }
+          logConfig(interaction, `Limite do Yuna Pay (${CAMPOS_YUNAPAY[campo].rotulo}) alterado por ${interaction.user.username}.`);
+          await interaction.update({
+            components: [containerCentral(guild, 'yunapay', { userId: interaction.user.id })],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(async () => {
+            await interaction.followUp({ content: `${emojiText('status_on')} Limites do Yuna Pay atualizados.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          });
+          return;
+        }
         if (cid === 'modal_cfg_palavras') {
           const palavras = parsePalavrasAutomod(texto);
           setAutomod(gid, { palavras });
@@ -238,11 +423,81 @@ module.exports = {
           return;
         }
 
+        // Logs: subseções, categorias e filtros do histórico
+        if (cid === 'menu_cfg_logs_secao') {
+          const sub = SUBSECOES[valor];
+          if (!sub) return;
+          await irPara(interaction, sub.vista);
+          return;
+        }
+        if (cid === 'menu_cfg_logs_categoria') {
+          if (!logsStore.CATEGORIAS[valor]) return;
+          await irPara(interaction, `logs:categoria:${valor}`);
+          return;
+        }
+        if (cid.startsWith('menu_cfg_logs_eventos:')) {
+          const catId = cid.split(':')[1];
+          const cat = logsStore.CATEGORIAS[catId];
+          if (!cat) return;
+          const ativos = new Set(interaction.values);
+          const config = logsStore.getConfig(gid);
+          for (const ev of Object.keys(cat.eventos)) config.categorias[catId].eventos[ev] = ativos.has(ev);
+          logsStore.setConfig(gid, config);
+          await renderizar(interaction, `logs:categoria:${catId}`);
+          return;
+        }
+        if (cid.startsWith('menu_cfg_logs_formato:')) {
+          const catId = cid.split(':')[1];
+          if (!logsStore.CATEGORIAS[catId]) return;
+          logsStore.atualizarCategoria(gid, catId, { formato: valor });
+          await renderizar(interaction, `logs:categoria:${catId}`);
+          return;
+        }
+        if (cid.startsWith('menu_cfg_logs_cor:')) {
+          const catId = cid.split(':')[1];
+          if (!logsStore.CATEGORIAS[catId]) return;
+          const cor = logsStore.corPorId(valor);
+          if (cor) logsStore.atualizarCategoria(gid, catId, { cor: cor.hex });
+          await renderizar(interaction, `logs:categoria:${catId}`);
+          return;
+        }
+        if (cid.startsWith('menu_cfg_logs_hist_cat:')) {
+          const [, periodo, usuario] = cid.split(':');
+          const vista = vistaHistorico({
+            pagina: 1,
+            categoria: logsStore.CATEGORIAS[valor] ? valor : null,
+            periodo: periodo ?? 'todos',
+            usuarioId: usuario && usuario !== 'todos' ? usuario : null,
+          });
+          substituir(gid, interaction.user.id, vista);
+          await renderizar(interaction, vista);
+          return;
+        }
+        if (cid.startsWith('menu_cfg_logs_hist_periodo:')) {
+          const [, categoria, usuario] = cid.split(':');
+          const vista = vistaHistorico({
+            pagina: 1,
+            categoria: logsStore.CATEGORIAS[categoria] ? categoria : null,
+            periodo: valor,
+            usuarioId: usuario && usuario !== 'todos' ? usuario : null,
+          });
+          substituir(gid, interaction.user.id, vista);
+          await renderizar(interaction, vista);
+          return;
+        }
+
+        // Yuna Pay: escolher o limite abre o modal de valor
+        if (cid === 'menu_cfg_yunapay') {
+          if (!CAMPOS_YUNAPAY[valor]) return;
+          await interaction.showModal(modalYunaPay(valor, gid, interaction.user.id));
+          return;
+        }
+
         // Boas-vindas
         if (cid === 'menu_cfg_bv') {
           if (valor === 'canal') { await irPara(interaction, 'boas-vindas:canal'); return; }
           if (valor === 'mensagem') {
-            await interaction.showModal(modalTexto('modal_cfg_bv_msg', 'Mensagem de boas-vindas', 'Mensagem (use {usuario} {nome} {servidor} {membros})', getWelcomeMessage(gid), 500));
+            await interaction.showModal(modalTexto('modal_cfg_bv_msg', 'Mensagem de boas-vindas', 'Mensagem', getWelcomeMessage(gid), 500, 'Use {usuario} {nome} {servidor} {membros}', interaction.user.id));
             return;
           }
           if (valor === 'formato') { await irPara(interaction, 'boas-vindas:formato'); return; }
@@ -286,7 +541,7 @@ module.exports = {
         if (cid === 'menu_cfg_dp') {
           if (valor === 'canal') { await irPara(interaction, 'despedidas:canal'); return; }
           if (valor === 'mensagem') {
-            await interaction.showModal(modalTexto('modal_cfg_dp_msg', 'Mensagem de despedida', 'Mensagem (use {usuario} {nome} {servidor} {membros})', central().despedidas.message, 500));
+            await interaction.showModal(modalTexto('modal_cfg_dp_msg', 'Mensagem de despedida', 'Mensagem', central().despedidas.message, 500, 'Use {usuario} {nome} {servidor} {membros}', interaction.user.id));
             return;
           }
           if (valor === 'formato') { await irPara(interaction, 'despedidas:formato'); return; }
@@ -329,7 +584,7 @@ module.exports = {
           } else if (valor === 'canal') { await irPara(interaction, 'moderacao:canal'); return; }
           else if (valor === 'cargos') { await irPara(interaction, 'moderacao:cargos'); return; }
           else if (valor === 'palavras') {
-            await interaction.showModal(modalTexto('modal_cfg_palavras', 'Palavras bloqueadas', 'Palavras separadas por vírgula', a.palavras.join(', '), 1000, 'ex.: spam, divulgação, link'));
+            await interaction.showModal(modalTexto('modal_cfg_palavras', 'Palavras bloqueadas', 'Palavras separadas por vírgula', a.palavras.join(', '), 1000, 'ex.: spam, divulgação, link', interaction.user.id));
             return;
           } else if (valor === 'convites') setAutomod(gid, { bloquearConvites: !a.bloquearConvites });
           else if (valor === 'links') setAutomod(gid, { bloquearLinks: !a.bloquearLinks });
@@ -375,7 +630,7 @@ module.exports = {
         // Personalização
         if (cid === 'menu_cfg_pers') {
           if (valor === 'moeda') {
-            await interaction.showModal(modalTexto('modal_cfg_moeda', 'Nome da moeda', `Nome da moeda (${NOME_MOEDA_MIN} a ${NOME_MOEDA_MAX} caracteres)`, nomeMoeda(gid), 20));
+            await interaction.showModal(modalTexto('modal_cfg_moeda', 'Nome da moeda', `Nome da moeda (${NOME_MOEDA_MIN} a ${NOME_MOEDA_MAX} caracteres)`, nomeMoeda(gid), 20, '', interaction.user.id));
             return;
           }
           if (valor === 'cor') { await irPara(interaction, 'personalizacao:cor'); return; }
@@ -450,6 +705,35 @@ module.exports = {
           await renderizar(interaction, 'notificacoes');
           return;
         }
+        if (cid.startsWith('menu_cfg_logs_canal:')) {
+          const catId = cid.split(':')[1];
+          if (!logsStore.CATEGORIAS[catId]) return;
+          logsStore.atualizarCategoria(gid, catId, { canalId });
+          logConfig(interaction, `Canal de logs de **${logsStore.CATEGORIAS[catId].nome}** definido para <#${canalId}>.`);
+          await renderizar(interaction, `logs:categoria:${catId}`);
+          return;
+        }
+        if (cid === 'menu_cfg_logs_ignorar_canais') {
+          const config = logsStore.getConfig(gid);
+          config.ignorarCanais = [...interaction.values];
+          logsStore.setConfig(gid, config);
+          await renderizar(interaction, 'logs:filtros');
+          return;
+        }
+        return;
+      }
+
+      // ---------- Menus de usuário (filtro do histórico de logs) ----------
+      if (interaction.isUserSelectMenu?.() && cid.startsWith('menu_cfg_logs_hist_usuario:')) {
+        const [, categoria, periodo] = cid.split(':');
+        const vista = vistaHistorico({
+          pagina: 1,
+          categoria: logsStore.CATEGORIAS[categoria] ? categoria : null,
+          periodo: periodo ?? 'todos',
+          usuarioId: interaction.values[0] ?? null,
+        });
+        substituir(gid, interaction.user.id, vista);
+        await renderizar(interaction, vista);
         return;
       }
 
@@ -458,6 +742,13 @@ module.exports = {
         if (cid === 'menu_cfg_mod_cargos') {
           setAutomod(gid, { cargosMod: [...interaction.values] });
           await renderizar(interaction, 'moderacao');
+          return;
+        }
+        if (cid === 'menu_cfg_logs_ignorar_cargos') {
+          const config = logsStore.getConfig(gid);
+          config.ignorarCargos = [...interaction.values];
+          logsStore.setConfig(gid, config);
+          await renderizar(interaction, 'logs:filtros');
           return;
         }
         if (cid === 'menu_cfg_cargos_roles') {
@@ -470,7 +761,7 @@ module.exports = {
     } catch (err) {
       if (err?.code === 10062) return;
       console.error('❌ Erro na interação da central (/config):', err);
-      if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) {
+      if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isUserSelectMenu?.() || interaction.isModalSubmit()) {
         if (!interaction.replied && !interaction.deferred) {
           await interaction.reply({ content: `${emojiText('status_off')} Ocorreu um erro na central, tenta de novo.`, flags: MessageFlags.Ephemeral }).catch(() => {});
         } else {

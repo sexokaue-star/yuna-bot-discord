@@ -13,25 +13,6 @@ const {
 const { rejeitarSeOutro, paginaDe } = require('../utils/interacao');
 const { CATEGORIAS, containerAjuda } = require('../utils/ajudaComponents');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../utils/leaderboardCard');
-const {
-  getWelcomeChannelId,
-  getWelcomeMessage,
-  setWelcomeChannelId,
-  setWelcomeEnabled,
-  setWelcomeMessage,
-  setWelcomeFormato,
-  setWelcomeApagarEm,
-  isWelcomeEnabled,
-} = require('../database/config');
-const {
-  containerBoasVindas,
-  containerConfigBoasVindas,
-  containerEscolherCanal,
-  containerEscolherFormato,
-  containerEscolherApagar,
-  enviarBoasVindas,
-  montarMensagemBoasVindas,
-} = require('../utils/boasVindasComponents');
 const { containerAvatar, embedCarregando, montarEmbedUserinfo } = require('../utils/userinfoComponents');
 const { getPerfil } = require('../database/userinfo');
 const { emojiText } = require('../utils/emojis');
@@ -87,15 +68,9 @@ module.exports = {
         return;
       }
 
-      // ---- Botões do painel de boas-vindas ----
+      // ---- Botões ----
       if (interaction.isButton()) {
         const [acao, ...resto] = interaction.customId.split(':');
-        // ---- Boas-vindas: botão Voltar (volta para o painel) ----
-        if (acao === 'voltar_config_boasvindas') {
-          await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
-          return;
-        }
-
         // ---- /daily: botão "Definir lembrete" (avisa no canal quando liberar) ----
         if (acao === 'btn_daily_lembrete') {
           const userId = resto[0];
@@ -234,14 +209,8 @@ module.exports = {
         return;
       }
 
-      // ---- Modais do painel de boas-vindas ----
+      // ---- Modais ----
       if (interaction.isModalSubmit()) {
-        if (interaction.customId === 'modal_bv_mensagem') {
-          const mensagem = interaction.fields.getTextInputValue('mensagem');
-          setWelcomeMessage(interaction.guildId, mensagem);
-          await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
-          return;
-        }
         // ---- /sugerir: envio da sugestão ----
         // Não há canal de sugestões configurado: o texto fica no log
         // do bot (visível para o dono no Render) e o usuário recebe a
@@ -267,86 +236,6 @@ module.exports = {
         const valor = interaction.values[0];
         if (!CATEGORIAS[valor]) return;
         await interaction.update({ components: [containerAjuda(interaction.client, valor, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
-        return;
-      }
-
-      // ---- Boas-vindas: menu principal do painel ----
-      // O painel usa o customId 'menu_config_boasvindas' com os valores
-      // canal, mensagem, formato, apagar, toggle e testar.
-      if (interaction.isStringSelectMenu() && interaction.customId === 'menu_config_boasvindas') {
-        const valor = interaction.values[0];
-        if (valor === 'canal') {
-          await interaction.update({ components: [containerEscolherCanal()], flags: MessageFlags.IsComponentsV2 });
-          return;
-        }
-        if (valor === 'mensagem') {
-          const modal = new ModalBuilder()
-            .setCustomId('modal_bv_mensagem')
-            .setTitle('Mensagem de boas-vindas');
-          modal.addComponents(
-            new ActionRowBuilder().addComponents(
-              new TextInputBuilder()
-                .setCustomId('mensagem')
-                .setLabel('Mensagem (use {user} para mencionar)')
-                .setStyle(TextInputStyle.Paragraph)
-                .setValue(getWelcomeMessage(interaction.guildId))
-                .setRequired(true)
-                .setMaxLength(500),
-            ),
-          );
-          await interaction.showModal(modal);
-          return;
-        }
-        if (valor === 'formato') {
-          await interaction.update({ components: [containerEscolherFormato(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
-          return;
-        }
-        if (valor === 'apagar') {
-          await interaction.update({ components: [containerEscolherApagar(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
-          return;
-        }
-        if (valor === 'toggle') {
-          setWelcomeEnabled(interaction.guildId, !isWelcomeEnabled(interaction.guildId));
-          await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
-          return;
-        }
-        if (valor === 'testar') {
-          const canalId = getWelcomeChannelId(interaction.guildId);
-          const canal = canalId ? await interaction.guild.channels.fetch(canalId).catch(() => null) : null;
-          if (!canal || !canal.isTextBased()) {
-            await interaction.reply({ content: `${emojiText('status_off')} Não consegui enviar: o canal de boas-vindas não está configurado (ou não tenho permissão nele).`, flags: MessageFlags.Ephemeral });
-            return;
-          }
-          const enviado = await enviarBoasVindas(canal, interaction.member).catch(() => null);
-          await interaction.reply({
-            content: enviado
-              ? `${emojiText('status_on')} Mensagem de teste enviada no canal de boas-vindas!`
-              : `${emojiText('status_off')} Não consegui enviar: o canal de boas-vindas não está configurado (ou não tenho permissão nele).`,
-            flags: MessageFlags.Ephemeral,
-          });
-          return;
-        }
-        return;
-      }
-
-      // ---- Boas-vindas: escolher o formato ----
-      if (interaction.isStringSelectMenu() && interaction.customId === 'select_formato_boasvindas') {
-        setWelcomeFormato(interaction.guildId, interaction.values[0]);
-        await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
-        return;
-      }
-
-      // ---- Boas-vindas: escolher quando apagar ----
-      if (interaction.isStringSelectMenu() && interaction.customId === 'select_apagar_boasvindas') {
-        setWelcomeApagarEm(interaction.guildId, Number(interaction.values[0]));
-        await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
-        return;
-      }
-
-      // ---- Boas-vindas: escolher o canal (menu de canais) ----
-      if (interaction.isChannelSelectMenu() && interaction.customId === 'select_canal_boasvindas') {
-        setWelcomeChannelId(interaction.guildId, interaction.values[0]);
-        await interaction.update({ components: [containerConfigBoasVindas(interaction.guild)], flags: MessageFlags.IsComponentsV2 });
         return;
       }
 
