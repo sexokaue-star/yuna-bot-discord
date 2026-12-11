@@ -1,4 +1,4 @@
-// Yuna — discord.js v14
+// Kurova — discord.js v14
 // Comandos em src/commands/<categoria>/, eventos em src/events/,
 // banco de dados (JSON) em src/database/.
 // Rode: npm install && npm run deploy && npm start
@@ -73,6 +73,6 @@ const PORT = process.env.PORT || 3000;
 http
   .createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
-    res.end('Yuna online 💜');
+    res.end('Kurova online 🖤');
   })
   .listen(PORT, () => console.log(`🌐 HTTP na porta ${PORT}`));
