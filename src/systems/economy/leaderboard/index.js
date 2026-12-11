@@ -5,7 +5,7 @@
 // página. Mesma base do /leaderboard (src/utils/leaderboardCard.js).
 // Dados reais do banco (economia.json, moedas globais), ranking só
 // deste servidor — ninguém de outro servidor aparece. Os avatares são
-// os reais; se um não carregar, usa a inicial; se a arte da Yuna
+// os reais; se um não carregar, usa a inicial; se a arte da Kurova
 // falhar, o cabeçalho segue sem ela.
 // Se a imagem falhar por qualquer motivo, o comando cai para uma lista
 // em texto em vez de mostrar erro.
@@ -130,8 +130,8 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
   rr(ctx, 10, 10, W - 20, H - 20, 36);
   ctx.stroke();
 
-  // Cabeçalho: arte da Yuna + título; pílula TOP 10 à direita.
-  // Sem a Yuna (toggle da loja), o cabeçalho segue só com o título.
+  // Cabeçalho: arte da Kurova + título; pílula TOP 10 à direita.
+  // Sem a Kurova (toggle da loja), o cabeçalho segue só com o título.
   const yunaImg = mostrarYuna
     ? (avatarYunaURL
       ? await carregarImagemComTimeout(avatarYunaURL)
@@ -139,11 +139,11 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
     : null;
   let tituloX = 56;
   if (yunaImg) {
-    desenharAvatar(ctx, yunaImg, 74, 66, 30, 'Y');
+    desenharAvatar(ctx, yunaImg, 74, 66, 30, 'K');
     tituloX = 120;
   }
   ctx.fillStyle = BRANCO;
-  ctx.font = '700 40px Yuna';
+  ctx.font = '700 40px Kurova';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText('TOP MAIS RICOS', tituloX, 62);
@@ -151,7 +151,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
   ctx.fillStyle = CINZA_TEXTO;
   ctx.fillText(sub.texto, tituloX, 100);
   const rotulo = 'TOP 10';
-  ctx.font = '700 28px Yuna';
+  ctx.font = '700 28px Kurova';
   const larguraPill = ctx.measureText(rotulo).width + 44;
   ctx.fillStyle = '#1c1c1f';
   rr(ctx, W - 56 - larguraPill, 38, larguraPill, 56, 28);
@@ -171,7 +171,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
     ctx.textAlign = 'center';
     ctx.fillText(vazio.texto, W / 2, HEADER_H + 64);
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 24px Yuna';
+    ctx.font = '700 24px Kurova';
     ctx.fillText('Use o /daily para começar.', W / 2, HEADER_H + 104);
   } else {
     // Avatares em paralelo (cada um com tempo limite; falha vira inicial).
@@ -195,7 +195,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.arc(112, y + 54, 27, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = FUNDO;
-      ctx.font = '700 30px Yuna';
+      ctx.font = '700 30px Kurova';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(l.posicao), 112, y + 56);
@@ -213,7 +213,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(nomePodio.texto, 258, y + 48);
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 24px Yuna';
+      ctx.font = '700 24px Kurova';
       ctx.fillText('Carteira', 258, y + 82);
       // Moedas à direita (rótulo = nome da moeda do servidor, em
       // maiúsculas; encolhe para caber se o nome for longo).
@@ -223,7 +223,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.textAlign = 'right';
       ctx.fillText(rotuloCaber.texto, 928, y + 38);
       ctx.fillStyle = BRANCO;
-      ctx.font = '700 32px Yuna';
+      ctx.font = '700 32px Kurova';
       ctx.fillText(formatar(l.moedas), 900, y + 76);
       desenharMoeda(ctx, 917, y + 65, 11);
     }
@@ -238,7 +238,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       }
       // Posição.
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`#${l.posicao}`, 76, y + 36);
@@ -250,7 +250,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.stroke();
       desenharAvatar(ctx, imgs[3 + j], 140, y + 34, 24, l.nome);
       // Nome (encolhe/trunca antes do valor à direita).
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       const larguraValor = ctx.measureText(formatar(l.moedas)).width;
       const nomeLinha = caberTexto(ctx, l.nome, 928 - larguraValor - 180 - 24, 26, 14);
       ctx.fillStyle = BRANCO;
@@ -259,7 +259,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.fillText(nomeLinha.texto, 180, y + 43);
       // Moedas à direita.
       ctx.fillStyle = BRANCO;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       ctx.textAlign = 'right';
       ctx.fillText(formatar(l.moedas), 928, y + 43);
       desenharMoeda(ctx, 943, y + 34, 9);
@@ -269,7 +269,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
   // Rodapé.
   const palavra = total === 1 ? 'membro' : 'membros';
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 22px Yuna';
+  ctx.font = '700 22px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText(`Página ${pagina} de ${totalPaginas}  •  ${total} ${palavra} no ranking`, W / 2, H - 24);
 
