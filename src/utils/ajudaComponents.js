@@ -391,15 +391,17 @@ function cabecalho(container, client, titulo, subtitulo) {
   container.addSeparatorComponents(new SeparatorBuilder());
 }
 
-function containerHub(client, usuario, guildId) {
+function containerHub(client, usuario, guildId, opcoes = {}) {
   const container = novoContainerAjuda();
   const total = client.commands.size;
   const moeda = moedaDaGuild(guildId);
   const mencao = usuario?.id ? `<@${usuario.id}>` : 'por aqui';
   const suf = usuario?.id ? `:${usuario.id}` : '';
   // Banner no topo, em media gallery (o arquivo vai anexado na
-  // mensagem — ver payloadAjuda).
-  container.addMediaGalleryComponents(
+  // mensagem — ver payloadAjuda). opcoes.banner === false monta o
+  // hub sem a gallery: é o caminho de reserva quando o envio com
+  // anexo falha ao vivo (o /ajuda precisa abrir de qualquer jeito).
+  if (opcoes.banner !== false) container.addMediaGalleryComponents(
     new MediaGalleryBuilder().addItems(
       new MediaGalleryItemBuilder()
         .setURL(`attachment://${NOME_BANNER}`)
@@ -440,7 +442,7 @@ function containerHub(client, usuario, guildId) {
       )
       .setButtonAccessory(
         new ButtonBuilder()
-          .setCustomId(`btn_ajuda_passos${suf}`)
+          .setCustomId(`btn_ajuda_passos_acc${suf}`)
           .setLabel('Começar agora')
           .setStyle(ButtonStyle.Success)
           .setEmoji(emojiOption('ola')),
@@ -611,21 +613,21 @@ function containerComandoNaoEncontrado(client, nome, usuario, guildId) {
   return container;
 }
 
-function containerAjuda(client, vista = null, usuario = null, guildId = null) {
+function containerAjuda(client, vista = null, usuario = null, guildId = null, opcoes = {}) {
   if (vista === VISTA_PRIMEIROS_PASSOS) return containerPrimeirosPassos(client, usuario, guildId);
   if (vista && ehComando(vista)) return containerDetalheComando(client, vista, usuario, guildId);
   if (vista && ehCategoria(vista)) return containerCategoria(client, vista, usuario, guildId);
-  return containerHub(client, usuario, guildId);
+  return containerHub(client, usuario, guildId, opcoes);
 }
 
 // Payload completo da mensagem do /ajuda (reply ou update): o hub
 // leva o banner anexado para a media gallery; nas outras vistas
 // files sai vazio para o anexo do hub não ficar sobrando na edição.
-function payloadAjuda(client, vista = null, usuario = null, guildId = null) {
+function payloadAjuda(client, vista = null, usuario = null, guildId = null, opcoes = {}) {
   const ehHub = !vista || (!ehCategoria(vista) && !ehComando(vista) && vista !== VISTA_PRIMEIROS_PASSOS);
   return {
-    components: [containerAjuda(client, vista, usuario, guildId)],
-    files: ehHub ? [new AttachmentBuilder(CAMINHO_BANNER, { name: NOME_BANNER })] : [],
+    components: [containerAjuda(client, vista, usuario, guildId, opcoes)],
+    files: ehHub && opcoes.banner !== false ? [new AttachmentBuilder(CAMINHO_BANNER, { name: NOME_BANNER })] : [],
     flags: MessageFlags.IsComponentsV2,
   };
 }
