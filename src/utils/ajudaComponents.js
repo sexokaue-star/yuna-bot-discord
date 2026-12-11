@@ -11,7 +11,7 @@
 //                       comando, lista completa e menu de categorias.
 //   'primeiros-passos'→ tour rápido de primeiros passos.
 //   <categoria>       → lista os comandos da categoria (7 categorias
-//                       cobrindo os 26 comandos, uma vez cada).
+//                       cobrindo os 25 comandos, uma vez cada).
 //   <comando>         → detalhe do comando: descrição, como usar,
 //                       opções e subcomandos reais (lidos do
 //                       SlashCommandBuilder do próprio comando, nada
@@ -20,7 +20,7 @@
 // Navegação — CONTRATO COM src/events/interactionCreate.js (que NÃO
 // pode ser mudado daqui):
 //   - O menu é sempre `menu_ajuda`. O handler só aceita valores que
-//     existem em CATEGORIAS, por isso os 26 nomes de comando também
+//     existem em CATEGORIAS, por isso os 25 nomes de comando também
 //     são chaves de CATEGORIAS (tipo 'comando'); a vista de detalhe
 //     usa o nome do comando, SEM ':', porque o handler de Atualizar
 //     lê só resto[0] do customId (um ':' a mais quebraria a volta).
@@ -98,7 +98,7 @@ const COMANDOS_ESPERADOS = [
   'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'clear', 'config',
   'daily', 'depositar', 'extrato', 'kick', 'leaderboard',
   'loja', 'perfil', 'ping', 'rank', 'sacar', 'saldo', 'serverinfo',
-  'solicitar', 'sugerir', 'top', 'trabalhar', 'trabalhos', 'transferir',
+  'solicitar', 'top', 'trabalhar', 'trabalhos', 'transferir',
   'userinfo',
 ];
 
@@ -107,7 +107,7 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 26 comandos exatamente uma vez (11+1+2+3+5+3+1). O resto (nome,
+// 25 comandos exatamente uma vez (11+1+2+3+4+3+1). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
@@ -132,12 +132,11 @@ const CATEGORIA_DO_COMANDO = {
   perfil: 'social',
   bio: 'social',
   avatar: 'social',
-  // Utilidades (5)
+  // Utilidades (4)
   ajuda: 'utilidades',
   ping: 'utilidades',
   serverinfo: 'utilidades',
   userinfo: 'utilidades',
-  sugerir: 'utilidades',
   // Moderação (3)
   ban: 'moderacao',
   kick: 'moderacao',
@@ -152,7 +151,6 @@ const EMOJI_DO_COMANDO = {
   ajuda: 'robo',
   ping: 'raquete',
   serverinfo: 'mundo',
-  sugerir: 'lampada',
   avatar: 'quadro',
   userinfo: 'usuario',
   ban: 'martelo',
@@ -182,7 +180,7 @@ const CATEGORIAS = {
   jogos: { tipo: 'categoria', label: 'Jogos', emoji: 'controle', descricao: 'Duelos da Arena para a comunidade' },
   niveis: { tipo: 'categoria', label: 'Níveis', emoji: 'estrela', descricao: 'XP, nível e ranking separados em cada servidor' },
   social: { tipo: 'categoria', label: 'Social', emoji: 'sorriso', descricao: 'Perfil, bio e avatar do seu jeito' },
-  utilidades: { tipo: 'categoria', label: 'Utilidades', emoji: 'lampada', descricao: 'Informações, sugestões e ferramentas do dia a dia' },
+  utilidades: { tipo: 'categoria', label: 'Utilidades', emoji: 'lampada', descricao: 'Informações e ferramentas do dia a dia' },
   moderacao: { tipo: 'categoria', label: 'Moderação', emoji: 'escudo', descricao: 'Punições e limpeza para manter a ordem' },
   administracao: { tipo: 'categoria', label: 'Administração', emoji: 'engrenagem', descricao: 'Configure os sistemas da Kurova no servidor' },
 };
@@ -208,7 +206,6 @@ const EXEMPLOS = {
   ajuda: '/ajuda',
   ping: '/ping',
   serverinfo: '/serverinfo',
-  sugerir: '/sugerir',
   avatar: '/avatar usuario:@Kurova',
   userinfo: '/userinfo usuario:@Kurova',
   ban: '/ban usuario:@alguém motivo:Quebrou as regras',
@@ -239,7 +236,6 @@ const DETALHES = {
   ajuda: 'Esta central de ajuda. Escolha uma categoria no menu ou use /ajuda comando:<nome> para ver o detalhe de um comando.',
   ping: 'Mostra a latência da Kurova.',
   serverinfo: 'Informações do servidor.',
-  sugerir: 'Envia uma sugestão para a Kurova.',
   avatar: 'Mostra avatar, banner e informações públicas; navega no mesmo painel.',
   userinfo: 'Informações completas. "Entrou no servidor em" só aparece quando a pessoa está no servidor.',
   perfil: 'Seu perfil neste servidor: banner, bio, moedas (carteira + banco), nível e XP, sequência do daily e mensagens. A cor de fundo vem da /loja.',
