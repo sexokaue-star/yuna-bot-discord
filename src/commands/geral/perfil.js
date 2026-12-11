@@ -56,7 +56,7 @@ module.exports = {
         .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
         .setTitle(`${emojiText('coracao')} Perfil de ${user.tag}`)
         .setThumbnail(user.displayAvatarURL())
-        .setDescription(dados.bio ?? 'Use /bio para alterar esta frase.')
+        .setDescription(dados.bio ?? 'Use /bio definir para alterar esta frase.')
         .addFields(
           { name: nome.charAt(0).toUpperCase() + nome.slice(1), value: `${formatar(c.moedas + c.banco)} (carteira ${formatar(c.moedas)} + banco ${formatar(c.banco)})`, inline: true },
           { name: 'Nível', value: `${perfil.nivel} (${perfil.xp} / ${necessario} XP)`, inline: true },

@@ -1,13 +1,13 @@
 // /bio — definir ou remover a frase do seu /perfil. Grátis, uma
 // linha só, até 100 caracteres, sem @everyone/@here e sem links
 // (a bio aparece no cartão público do /perfil). Sem bio, o /perfil
-// mostra a frase padrão "Use /bio para alterar esta frase."
+// mostra a frase padrão "Use /bio definir para alterar esta frase."
 const {MessageFlags, SlashCommandBuilder} = require('discord.js');
 const { emojiText } = require('../../utils/emojis');
 const { BIO_MAX, setBio, removerBio } = require('../../systems/loja/store');
 
 const MOTIVOS = {
-  bio_vazia: 'Escreve alguma coisa pra sua bio.',
+  bio_vazia: 'Escreva um texto para a sua bio.',
   bio_longa: `A bio tem no máximo ${BIO_MAX} caracteres.`,
   bio_proibida: 'A bio não pode ter @everyone, @here nem links.',
 };

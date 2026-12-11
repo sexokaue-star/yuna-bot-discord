@@ -19,7 +19,7 @@ function containerSugerir(guildId = null) {
   const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('lampada')} Envie uma sugestão`),
-    new TextDisplayBuilder().setContent('Tem uma ideia para a Yuna? Conta pra gente no botão abaixo.'),
+    new TextDisplayBuilder().setContent('Tem uma ideia para a Yuna? Conte para a equipe no botão abaixo.'),
   );
   container.addActionRowComponents(
     new ActionRowBuilder().addComponents(

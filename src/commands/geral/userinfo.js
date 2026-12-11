@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
 const { embedCarregando, montarEmbedUserinfo } = require('../../utils/userinfoComponents');
+const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -21,7 +22,7 @@ module.exports = {
       interaction.options.getMember('usuario') ?? interaction.member ?? undefined,
     );
     if (!res) {
-      await interaction.editReply({ content: 'Não achei esse usuário.', embeds: [] });
+      await interaction.editReply({ content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`, embeds: [] });
       return;
     }
     await interaction.editReply({
