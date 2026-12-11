@@ -91,6 +91,20 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjga3d8",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /afk usado",
+        "descricao": "**2nqx** usou `/afk` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797021629324
+      },
+      {
         "id": "bot-comando_usado-mxjf19mn",
         "categoria": "bot",
         "evento": "comando_usado",
