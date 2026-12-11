@@ -17,7 +17,7 @@ const {
   YUNA_ARTE,
   CORES,
   rr,
-  ajustarFonte,
+  caberTexto,
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
@@ -84,25 +84,16 @@ function posicaoDoUsuario(guildId, userId, idsMembros) {
 }
 
 function fundoBase(ctx, H) {
+  // Fundo totalmente preto, sem brilho roxo; moldura neutra discreta.
   ctx.fillStyle = FUNDO;
   ctx.fillRect(0, 0, W, H);
-  let brilho = ctx.createRadialGradient(920, 40, 0, 920, 40, 520);
-  brilho.addColorStop(0, 'rgba(139, 92, 246, 0.30)');
-  brilho.addColorStop(1, 'rgba(139, 92, 246, 0)');
-  ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, W, H);
-  brilho = ctx.createRadialGradient(60, H - 40, 0, 60, H - 40, 480);
-  brilho.addColorStop(0, 'rgba(124, 58, 237, 0.22)');
-  brilho.addColorStop(1, 'rgba(124, 58, 237, 0)');
-  ctx.fillStyle = brilho;
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.45)';
+  ctx.strokeStyle = CORES.BORDA;
   ctx.lineWidth = 3;
   rr(ctx, 10, 10, W - 20, H - 20, 36);
   ctx.stroke();
 }
 
-async function cabecalho(ctx, yunaImg, titulo, subtitulo) {
+async function cabecalho(ctx, yunaImg, titulo, subtitulo, rotulo = 'TOP 10') {
   let tituloX = 56;
   if (yunaImg) {
     desenharAvatar(ctx, yunaImg, 74, 66, 30, 'Y');
@@ -113,19 +104,18 @@ async function cabecalho(ctx, yunaImg, titulo, subtitulo) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(titulo, tituloX, 62);
-  const subTamanho = ajustarFonte(ctx, subtitulo, 620, 24);
+  const sub = caberTexto(ctx, subtitulo, 620, 24, 14);
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = `700 ${subTamanho}px Yuna`;
-  ctx.fillText(subtitulo, tituloX, 100);
-  const rotulo = 'TOP 10';
+  ctx.fillText(sub.texto, tituloX, 100);
   ctx.font = '700 28px Yuna';
   const larguraPill = ctx.measureText(rotulo).width + 44;
-  const gradPill = ctx.createLinearGradient(W - 56 - larguraPill, 0, W - 56, 0);
-  gradPill.addColorStop(0, ROXO);
-  gradPill.addColorStop(1, VIOLETA);
-  ctx.fillStyle = gradPill;
+  ctx.fillStyle = '#1c1c1f';
   rr(ctx, W - 56 - larguraPill, 38, larguraPill, 56, 28);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  rr(ctx, W - 56 - larguraPill, 38, larguraPill, 56, 28);
+  ctx.stroke();
   ctx.fillStyle = BRANCO;
   ctx.textAlign = 'center';
   ctx.fillText(rotulo, W - 56 - larguraPill / 2, 76);
@@ -147,7 +137,7 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
   const yunaImg = avatarYunaURL
     ? await carregarImagemComTimeout(avatarYunaURL)
     : await carregarImagem(YUNA_ARTE);
-  await cabecalho(ctx, yunaImg, 'ARENA DA YUNA', `${guildNome}  •  Top 10 por pontos`);
+  await cabecalho(ctx, yunaImg, 'ARENA', `${guildNome}  •  Top 10 por pontos`);
 
   if (n === 0) {
     ctx.fillStyle = BRANCO;
@@ -186,22 +176,21 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
       ctx.arc(198, y + 54, 43, 0, Math.PI * 2);
       ctx.stroke();
       desenharAvatar(ctx, imgs[i], 198, y + 54, 38, l.nome);
-      const nomeTamanho = ajustarFonte(ctx, l.nome, 470, 34);
+      const nomePodio = caberTexto(ctx, l.nome, 470, 34, 16);
       ctx.fillStyle = BRANCO;
-      ctx.font = `700 ${nomeTamanho}px Yuna`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText(l.nome, 258, y + 48);
+      ctx.fillText(nomePodio.texto, 258, y + 48);
       ctx.fillStyle = CINZA_TEXTO;
       ctx.font = '700 24px Yuna';
-      ctx.fillText(`${l.vitorias}V • ${l.derrotas}D • ${l.taxa}% de acertos`, 258, y + 82);
+      ctx.fillText(`${l.vitorias}V • ${l.derrotas}D • ${l.taxa ?? 0}% de acertos`, 258, y + 82);
       ctx.fillStyle = CINZA_TEXTO;
       ctx.font = '700 18px Yuna';
       ctx.textAlign = 'right';
-      ctx.fillText('PONTOS', 952, y + 38);
+      ctx.fillText('PONTOS', 928, y + 38);
       ctx.fillStyle = BRANCO;
       ctx.font = '700 32px Yuna';
-      ctx.fillText(String(l.pontos), 952, y + 76);
+      ctx.fillText(String(l.pontos), 928, y + 76);
     }
 
     for (let j = 0; j < nCompacto; j++) {
@@ -222,13 +211,14 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
       ctx.arc(140, y + 34, 27, 0, Math.PI * 2);
       ctx.stroke();
       desenharAvatar(ctx, imgs[3 + j], 140, y + 34, 24, l.nome);
-      const nomeTamanho = ajustarFonte(ctx, l.nome, 460, 26);
+      const dir = `${l.pontos} pts • ${l.vitorias}V/${l.derrotas}D`;
+      ctx.font = '700 26px Yuna';
+      const larguraDir = ctx.measureText(dir).width;
+      const nomeLinha = caberTexto(ctx, l.nome, 952 - larguraDir - 180 - 24, 26, 14);
       ctx.fillStyle = BRANCO;
-      ctx.font = `700 ${nomeTamanho}px Yuna`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
-      ctx.fillText(l.nome, 180, y + 43);
-      const dir = `${l.pontos} pts • ${l.vitorias}V/${l.derrotas}D`;
+      ctx.fillText(nomeLinha.texto, 180, y + 43);
       ctx.fillStyle = BRANCO;
       ctx.font = '700 26px Yuna';
       ctx.textAlign = 'right';
@@ -240,7 +230,7 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
   ctx.fillStyle = CINZA_ESCURO;
   ctx.font = '700 22px Yuna';
   ctx.textAlign = 'center';
-  ctx.fillText(`Yuna Arena  •  Página ${pagina} de ${totalPaginas}  •  ${total} ${palavra} no ranking`, W / 2, H - 24);
+  ctx.fillText(`Página ${pagina} de ${totalPaginas}  •  ${total} ${palavra} no ranking`, W / 2, H - 24);
 
   return canvas.encode('png');
 }
@@ -256,7 +246,7 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
   const yunaImg = avatarYunaURL
     ? await carregarImagemComTimeout(avatarYunaURL)
     : await carregarImagem(YUNA_ARTE);
-  await cabecalho(ctx, yunaImg, 'RESULTADO DO DUELO', `${categoriaNome}  •  ${dificuldadeNome}`);
+  await cabecalho(ctx, yunaImg, 'RESULTADO DO DUELO', `${categoriaNome}  •  ${dificuldadeNome}`, 'DUELO');
 
   const imgs = await Promise.all([
     carregarImagemComTimeout(jogadorA.avatarURL),
@@ -268,10 +258,10 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
     const venceu = vencedorId === (i === 0 ? 'A' : 'B');
     const y = HEADER_H + 8 + i * 132;
     const cor = venceu ? OURO : ROXO;
-    ctx.fillStyle = venceu ? 'rgba(251, 191, 36, 0.12)' : 'rgba(139, 92, 246, 0.10)';
+    ctx.fillStyle = venceu ? 'rgba(251, 191, 36, 0.12)' : 'rgba(255, 255, 255, 0.05)';
     rr(ctx, 48, y, 904, 116, 24);
     ctx.fill();
-    ctx.strokeStyle = venceu ? 'rgba(251, 191, 36, 0.45)' : 'rgba(139, 92, 246, 0.45)';
+    ctx.strokeStyle = venceu ? 'rgba(251, 191, 36, 0.45)' : 'rgba(255, 255, 255, 0.12)';
     ctx.lineWidth = 2;
     rr(ctx, 48, y, 904, 116, 24);
     ctx.stroke();
@@ -281,26 +271,25 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
     ctx.arc(128, y + 58, 43, 0, Math.PI * 2);
     ctx.stroke();
     desenharAvatar(ctx, imgs[i], 128, y + 58, 38, j.nome);
-    const nomeTamanho = ajustarFonte(ctx, j.nome, 460, 34);
+    const nomeJogador = caberTexto(ctx, j.nome, 560, 34, 16);
     ctx.fillStyle = BRANCO;
-    ctx.font = `700 ${nomeTamanho}px Yuna`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(j.nome, 192, y + 52);
+    ctx.fillText(nomeJogador.texto, 192, y + 52);
     ctx.fillStyle = CINZA_TEXTO;
     ctx.font = '700 24px Yuna';
     ctx.fillText(`${j.acertos} ${j.acertos === 1 ? 'acerto' : 'acertos'}  •  +${j.xp} XP`, 192, y + 88);
     ctx.fillStyle = venceu ? OURO : BRANCO;
     ctx.font = '700 56px Yuna';
     ctx.textAlign = 'right';
-    ctx.fillText(String(j.placar), 952, y + 76);
+    ctx.fillText(String(j.placar), 928, y + 76);
     if (venceu) {
       ctx.fillStyle = OURO;
       ctx.font = '700 22px Yuna';
       ctx.textAlign = 'right';
       const larguraRotulo = ctx.measureText('VENCEDOR').width;
-      desenharEstrela(ctx, 952 - larguraRotulo - 17, y + 104 - 7, 10);
-      ctx.fillText('VENCEDOR', 952, y + 104);
+      desenharEstrela(ctx, 928 - larguraRotulo - 17, y + 104 - 7, 10);
+      ctx.fillText('VENCEDOR', 928, y + 104);
     }
   }
 
@@ -308,8 +297,8 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
   ctx.font = '700 22px Yuna';
   ctx.textAlign = 'center';
   const rodape = vencedorId === 'empate'
-    ? 'Yuna Arena  •  Empate — os dois ganharam +25 XP'
-    : 'Yuna Arena  •  Vencedor +50 XP  •  Perdedor +10 XP';
+    ? 'Empate — os dois ganharam +25 XP'
+    : 'Vencedor +50 XP  •  Perdedor +10 XP';
   ctx.fillText(rodape, W / 2, H - 24);
 
   return canvas.encode('png');
