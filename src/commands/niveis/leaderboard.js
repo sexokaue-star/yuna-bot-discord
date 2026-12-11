@@ -14,7 +14,7 @@ module.exports = {
     .setDescription('👑 Top 10 do servidor por nível e XP'),
   async execute(interaction) {
     if (!interaction.guild) {
-      await interaction.reply({ content: 'O leaderboard só funciona dentro de um servidor.', flags: MessageFlags.Ephemeral });
+      await interaction.reply({ content: `${emojiText('status_off')} O /leaderboard só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });
       return;
     }
     await interaction.deferReply();
@@ -30,7 +30,7 @@ module.exports = {
       try {
         const linhas = rankingDoServidor(interaction.guild.id, [...interaction.guild.members.cache.keys()]);
         const texto = linhas.length === 0
-          ? 'Ninguém tem XP ainda neste servidor. Fala alguma coisa no chat!'
+          ? 'Ninguém tem XP ainda neste servidor. Envie mensagens no chat para ganhar XP.'
           : linhas.slice(0, 10)
             .map((p, i) => `#${i + 1} <@${p.userId}> — nível **${p.nivel}** (${formatarNumero(p.totalXp)} XP)`)
             .join('\n');
