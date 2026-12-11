@@ -4,6 +4,8 @@ Visual black: cartões e painéis em preto, configurável por servidor e por usu
 
 Bot com slash commands, botões, menu de cargos, embeds e moderação.
 
+São 38 comandos públicos + `/dono` oculto (39 registrados).
+
 ## Comandos
 
 | Comando | O que faz |
@@ -35,7 +37,9 @@ Bot com slash commands, botões, menu de cargos, embeds e moderação.
 | `/apostar <valor>` | 50% de chance de dobrar as moedas |
 | `/transferir <usuário> <valor>` | Envia moedas pra outro usuário |
 | `/top` | Top 10 mais ricos |
-| `/config` | Central única de configurações: boas-vindas, logs, transferências e mais (admin) |
+| `/config` | Central de configurações em 8 seções: boas-vindas, logs, transferências e mais (admin) |
+| `/autorole` | Cargos automáticos para quem entra no servidor (admin) |
+| `/cblock` | Bloqueio de comandos fora dos canais/categorias permitidos (admin) |
 
 **Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
 
