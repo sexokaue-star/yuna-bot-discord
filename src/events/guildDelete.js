@@ -1,4 +1,4 @@
-// Evento: Yuna foi removida de um servidor.
+// Evento: Kurova foi removida de um servidor.
 const { Events } = require('discord.js');
 
 module.exports = {

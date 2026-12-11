@@ -92,7 +92,7 @@ module.exports = {
                 .setStyle(TextInputStyle.Paragraph)
                 .setRequired(true)
                 .setMaxLength(1000)
-                .setPlaceholder('O que a Yuna poderia fazer melhor?'),
+                .setPlaceholder('O que a Kurova poderia fazer melhor?'),
             ),
           );
           await interaction.showModal(modal);
@@ -146,7 +146,7 @@ module.exports = {
           const pagina = paginaDe(resto);
           await interaction.deferUpdate().catch(() => {});
           try {
-            // O ranking é de quem está vendo: fundo e Yuna seguem o
+            // O ranking é de quem está vendo: fundo e Kurova seguem o
             // tema de quem clicou (sem usuário, o visual clássico).
             const visual = getVisualUsuario(interaction.user?.id);
             const { buffer, pagina: paginaFinal, totalPaginas, total } = await montarLeaderboardImagem(interaction.client, interaction.guild, pagina, visual);
@@ -274,7 +274,7 @@ module.exports = {
           const anteriores = (perfil.nomes ?? []).slice(0, -1);
           const texto = anteriores.length
             ? anteriores.map((n) => `• **${n.nome}** — <t:${Math.floor(new Date(n.em).getTime() / 1000)}:R>`).join('\n')
-            : 'A Yuna ainda não viu nenhum nome anterior. Ela começa a registrar a partir de agora.';
+            : 'A Kurova ainda não viu nenhum nome anterior. Ela começa a registrar a partir de agora.';
           await interaction.reply({ content: `**Nomes anteriores de ${user.username}:**\n${texto}`, flags: MessageFlags.Ephemeral });
           return;
         }
@@ -282,7 +282,7 @@ module.exports = {
           const anteriores = (perfil.avatares ?? []).slice(0, -1);
           const texto = anteriores.length
             ? anteriores.map((a, i) => `• [Avatar ${i + 1}](<${a.url}>) — <t:${Math.floor(new Date(a.em).getTime() / 1000)}:R>`).join('\n')
-            : 'A Yuna ainda não viu nenhum avatar anterior. Ela começa a registrar a partir de agora.';
+            : 'A Kurova ainda não viu nenhum avatar anterior. Ela começa a registrar a partir de agora.';
           await interaction.reply({ content: `**Ícones antigos de ${user.username}:**\n${texto}`, flags: MessageFlags.Ephemeral });
           return;
         }
@@ -290,7 +290,7 @@ module.exports = {
           const anteriores = (perfil.banners ?? []).slice(0, -1);
           const texto = anteriores.length
             ? anteriores.map((b, i) => `• [Banner ${i + 1}](<${b.url}>) — <t:${Math.floor(new Date(b.em).getTime() / 1000)}:R>`).join('\n')
-            : 'A Yuna ainda não viu nenhum banner anterior. Ela começa a registrar a partir de agora.';
+            : 'A Kurova ainda não viu nenhum banner anterior. Ela começa a registrar a partir de agora.';
           await interaction.reply({ content: `**Banners antigos de ${user.username}:**\n${texto}`, flags: MessageFlags.Ephemeral });
           return;
         }
@@ -298,7 +298,7 @@ module.exports = {
           const ultimas = (perfil.mensagens ?? []).slice().reverse();
           const texto = ultimas.length
             ? ultimas.map((m) => `• ${m.conteudo ? `"${m.conteudo}"` : '(sem texto)'} — <#${m.canalId}> <t:${Math.floor(new Date(m.em).getTime() / 1000)}:R>`).join('\n')
-            : 'A Yuna ainda não viu nenhuma mensagem dessa pessoa.';
+            : 'A Kurova ainda não viu nenhuma mensagem dessa pessoa.';
           await interaction.reply({ content: `**Últimas mensagens de ${user.username}:**\n${texto}`, flags: MessageFlags.Ephemeral });
           return;
         }
@@ -306,7 +306,7 @@ module.exports = {
           const call = perfil.ultimaCall;
           const texto = call
             ? `• **#${call.canalNome}** — entrou <t:${Math.floor(new Date(call.entrouEm ?? call.saiuEm).getTime() / 1000)}:R>${call.saiuEm ? `, saiu <t:${Math.floor(new Date(call.saiuEm).getTime() / 1000)}:R>` : ' (ainda na call)'}`
-            : 'A Yuna ainda não viu nenhuma call dessa pessoa.';
+            : 'A Kurova ainda não viu nenhuma call dessa pessoa.';
           await interaction.reply({ content: `**Última call de ${user.username}:**\n${texto}`, flags: MessageFlags.Ephemeral });
           return;
         }
@@ -318,8 +318,8 @@ module.exports = {
           }
           const texto = nomes.length
             ? nomes.map((n) => `• **${n}**`).join('\n')
-            : 'Nenhum servidor em comum com a Yuna além deste.';
-          await interaction.reply({ content: `**Servidores de ${user.username} com a Yuna (${nomes.length}):**\n${texto}`, flags: MessageFlags.Ephemeral });
+            : 'Nenhum servidor em comum com a Kurova além deste.';
+          await interaction.reply({ content: `**Servidores de ${user.username} com a Kurova (${nomes.length}):**\n${texto}`, flags: MessageFlags.Ephemeral });
           return;
         }
         if (escolha === 'historico') {

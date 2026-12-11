@@ -55,7 +55,7 @@ module.exports = {
           const pagina = paginaDe(resto);
           await interaction.deferUpdate().catch(() => {});
           try {
-            // O ranking é de quem está vendo: fundo e Yuna seguem o
+            // O ranking é de quem está vendo: fundo e Kurova seguem o
             // tema de quem clicou (sem usuário, o visual clássico).
             const visual = getVisualUsuario(interaction.user?.id);
             const { buffer, pagina: paginaFinal, totalPaginas, total } = await montarTopImagem(interaction.client, interaction.guild, pagina, visual);

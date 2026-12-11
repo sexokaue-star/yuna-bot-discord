@@ -1,4 +1,4 @@
-// Evento: bot pronto e logado — define o status (presence) da Yuna.
+// Evento: bot pronto e logado — define o status (presence) da Kurova.
 const fs = require('node:fs');
 const path = require('node:path');
 const { Events } = require('discord.js');
@@ -18,19 +18,19 @@ module.exports = {
     // liga o backup automático (envio a cada 60s + ao desligar).
     iniciarBackup();
 
-    // Cria os emojis da Yuna (da aplicação) que ainda faltam
+    // Cria os emojis da Kurova (da aplicação) que ainda faltam
     try {
       await ensureAppEmojis(client);
     } catch (err) {
-      console.error('❌ Erro ao preparar os emojis da Yuna:', err.message);
+      console.error('❌ Erro ao preparar os emojis da Kurova:', err.message);
     }
 
-    // Status rotativo da Yuna (config em src/systems/presenca/).
+    // Status rotativo da Kurova (config em src/systems/presenca/).
     // A rotação é aleatória, sem repetir o anterior, e só existe um
     // intervalo por processo — o módulo guarda isso sozinho.
     iniciarPresenca(client);
 
-    // Troca o avatar da Yuna a cada 1 hora, girando entre as 4 artes.
+    // Troca o avatar da Kurova a cada 1 hora, girando entre as 4 artes.
     // A cada minuto é impossível: o Discord só permite 2 trocas de
     // avatar por hora — mais que isso dá 429 e pode marcar o bot.
     const AVATARES = ['yuna1.png', 'yuna2.png', 'yuna3.png', 'yuna4.png']
@@ -43,9 +43,9 @@ module.exports = {
       avatarIdx += 1;
       try {
         await client.user.setAvatar(fs.readFileSync(arquivo));
-        console.log(`🖼️ Avatar da Yuna trocado: ${path.basename(arquivo)}`);
+        console.log(`🖼️ Avatar da Kurova trocado: ${path.basename(arquivo)}`);
       } catch (err) {
-        console.error('Não consegui trocar o avatar da Yuna:', err.message);
+        console.error('Não consegui trocar o avatar da Kurova:', err.message);
       }
     };
     setInterval(() => { trocarAvatar().catch(() => {}); }, 60 * 60 * 1000);

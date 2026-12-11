@@ -102,7 +102,7 @@ function separarExecutor(cid) {
   return { base: cid.slice(0, i), executorId: cid.slice(i + 1) };
 }
 
-async function rejeitar(interaction, mensagem = 'Só administradores ou quem tem Gerenciar Servidor configura a Yuna.') {
+async function rejeitar(interaction, mensagem = 'Só administradores ou quem tem Gerenciar Servidor configura a Kurova.') {
   const payload = { content: `${emojiText('status_off')} ${mensagem}`, flags: MessageFlags.Ephemeral };
   if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
   else await interaction.reply(payload).catch(() => {});
@@ -169,7 +169,7 @@ function modalYunaPay(campo, guildId, userId) {
       : campo === 'limiteDiario'
         ? `Valor em ${nomeMoeda(guildId)} (0 = sem limite)`
         : `Valor em ${nomeMoeda(guildId)}`;
-  const modal = new ModalBuilder().setCustomId(`modal_cfg_yunapay:${campo}:${userId}`).setTitle(`Yuna Pay — ${info.rotulo}`.slice(0, 45));
+  const modal = new ModalBuilder().setCustomId(`modal_cfg_yunapay:${campo}:${userId}`).setTitle(`Transferências — ${info.rotulo}`.slice(0, 45));
   modal.addComponents(
     new ActionRowBuilder().addComponents(
       new TextInputBuilder()
@@ -401,12 +401,12 @@ module.exports = {
             }).catch(() => {});
             return;
           }
-          logConfig(interaction, `Limite do Yuna Pay (${CAMPOS_YUNAPAY[campo].rotulo}) alterado por ${interaction.user.username}.`);
+          logConfig(interaction, `Limite de transferências (${CAMPOS_YUNAPAY[campo].rotulo}) alterado por ${interaction.user.username}.`);
           await interaction.update({
             components: [containerCentral(guild, 'yunapay', { userId: interaction.user.id })],
             flags: MessageFlags.IsComponentsV2,
           }).catch(async () => {
-            await interaction.followUp({ content: `${emojiText('status_on')} Limites do Yuna Pay atualizados.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+            await interaction.followUp({ content: `${emojiText('status_on')} Limites de transferências atualizados.`, flags: MessageFlags.Ephemeral }).catch(() => {});
           });
           return;
         }
@@ -494,7 +494,7 @@ module.exports = {
           return;
         }
 
-        // Yuna Pay: escolher o limite abre o modal de valor
+        // Transferências: escolher o limite abre o modal de valor
         if (cid === 'menu_cfg_yunapay') {
           if (!CAMPOS_YUNAPAY[valor]) return;
           await interaction.showModal(modalYunaPay(valor, gid, interaction.user.id));

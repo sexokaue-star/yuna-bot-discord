@@ -1,4 +1,4 @@
-// Evento: interações da Yuna Arena.
+// Evento: interações da Kurova Arena.
 // Arquivo separado (mesmo padrão de jobsInteractions.js): o discord.js
 // chama TODOS os listeners de InteractionCreate, então este só trata
 // os customIds da Arena (arena_*, btn_arena_rank_*) e ignora o resto.

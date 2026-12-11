@@ -315,7 +315,7 @@ module.exports = {
           return;
         }
 
-        // ---- Inventário: equipar / desequipar / Yuna / bio ----
+        // ---- Inventário: equipar / desequipar / Kurova / bio ----
         if (acao === 'btn_inv_equipar') {
           const res = equiparTema(interaction.user.id, resto[0]);
           if (!res.ok) {
@@ -338,7 +338,7 @@ module.exports = {
             flags: MessageFlags.IsComponentsV2,
           }).catch(async () => {
             await interaction.followUp({
-              content: `${emojiText('status_on')} Yuna no fundo dos cartões: **${ligado ? 'ligada' : 'desligada'}**.`,
+              content: `${emojiText('status_on')} Kurova no fundo dos cartões: **${ligado ? 'ligada' : 'desligada'}**.`,
               flags: MessageFlags.Ephemeral,
             }).catch(() => {});
           });

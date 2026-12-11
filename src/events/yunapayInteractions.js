@@ -1,4 +1,4 @@
-// Evento: interações do Yuna Pay (/transferir, /extrato, /solicitar).
+// Evento: interações de transferências (/transferir, /extrato, /solicitar).
 // Arquivo separado do interactionCreate.js (que já tem 400+ linhas):
 // o discord.js chama TODOS os listeners de InteractionCreate, então
 // este só trata os customIds dele (btn_yp_*) e ignora o resto.
@@ -56,7 +56,7 @@ async function editarTextoV2(interaction, texto) {
 // `guildId` é o servidor da transferência (o nome da moeda é dele).
 async function notificarDestinatario(client, interaction, { remetenteId, destinatarioId, valor, saldoDestino, guildId }) {
   const nome = nomeMoeda(guildId);
-  const texto = `${emojiText('dinheiro')} **Yuna Pay:** <@${remetenteId}> te enviou **${formatar(valor)} ${nome}**! Seu saldo agora é **${formatar(saldoDestino)} ${nome}**.`;
+  const texto = `${emojiText('dinheiro')} **Transferência:** <@${remetenteId}> te enviou **${formatar(valor)} ${nome}**! Seu saldo agora é **${formatar(saldoDestino)} ${nome}**.`;
   try {
     const user = await client.users.fetch(destinatarioId);
     await user.send({ content: texto });
@@ -307,7 +307,7 @@ module.exports = {
         await editarTextoV2(interaction, 'Solicitação recusada.');
         try {
           const solicitante = await interaction.client.users.fetch(sol.solicitanteId);
-          await solicitante.send({ content: `${emojiText('dinheiro')} **Yuna Pay:** <@${sol.destinatarioId}> recusou sua solicitação de **${formatar(sol.valor)} ${nomeMoeda(guildId)}**.` });
+          await solicitante.send({ content: `${emojiText('dinheiro')} **Transferência:** <@${sol.destinatarioId}> recusou sua solicitação de **${formatar(sol.valor)} ${nomeMoeda(guildId)}**.` });
         } catch {}
         return;
       }

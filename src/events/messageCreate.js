@@ -1,4 +1,4 @@
-// Evento: XP por mensagem (níveis) + resposta quando mencionam a Yuna.
+// Evento: XP por mensagem (níveis) + resposta quando mencionam a Kurova.
 // A central (/config) controla de verdade: automod (apaga antes de
 // dar XP), XP por mensagem on/off, mensagem de level-up on/off +
 // canal, e resposta a menção on/off. O ganho de XP em si não mudou.
@@ -9,15 +9,15 @@ const { getCentral, nomeMoeda } = require('../database/config');
 const { deveBloquearAutomod } = require('../systems/config/automod');
 const { emojiText } = require('../utils/emojis');
 
-// Respostas quando alguém menciona @Yuna no chat
+// Respostas quando alguém menciona @Kurova no chat
 function respostasMencao(guildId) {
   const nome = nomeMoeda(guildId);
   return [
-    `Oi! ${emojiText('ola')} Eu sou a **Yuna**! Quer ver o que eu faço? Digita \`/ajuda\`!`,
+    `Oi! ${emojiText('ola')} Eu sou a **Kurova**! Quer ver o que eu faço? Digita \`/ajuda\`!`,
     `Oii! ${emojiText('sorriso')} Você me chamou? Usa \`/ajuda\` pra ver meus comandos!`,
-    `Eae! ${emojiText('brilho')} Sou a Yuna — digita \`/ajuda\` e descobre tudo que eu sei fazer!`,
+    `Eae! ${emojiText('brilho')} Sou a Kurova — digita \`/ajuda\` e descobre tudo que eu sei fazer!`,
     `Oi, oi! ${emojiText('ola')} Tá precisando de mim? \`/ajuda\` mostra meus comandos!`,
-    `Fala comigo! ${emojiText('coracao')} Sou a Yuna — \`/rank\` mostra seu nível, \`/saldo\` suas ${nome}!`,
+    `Fala comigo! ${emojiText('coracao')} Sou a Kurova — \`/rank\` mostra seu nível, \`/saldo\` suas ${nome}!`,
   ];
 }
 
@@ -44,7 +44,7 @@ module.exports = {
       return;
     }
 
-    // Responde quando mencionam a Yuna (se a automação estiver ligada)
+    // Responde quando mencionam a Kurova (se a automação estiver ligada)
     if (central.automacoes.mencaoEnabled && message.mentions.has(message.client.user)) {
       const respostas = respostasMencao(message.guild.id);
       const resposta = respostas[Math.floor(Math.random() * respostas.length)];

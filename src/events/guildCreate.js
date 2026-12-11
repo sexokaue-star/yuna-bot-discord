@@ -1,4 +1,4 @@
-// Evento: Yuna entrou em um servidor novo.
+// Evento: Kurova entrou em um servidor novo.
 const { Events } = require('discord.js');
 const { emojiText } = require('../utils/emojis');
 
@@ -10,7 +10,7 @@ module.exports = {
     if (canal?.isTextBased()) {
       await canal
         .send(
-          `Olá! ${emojiText('ola')} Eu sou a **Yuna**! Use \`/ajuda\` para ver tudo o que eu faço: níveis, economia, moderação e muito mais!`,
+          `Olá! ${emojiText('ola')} Eu sou a **Kurova**! Use \`/ajuda\` para ver tudo o que eu faço: níveis, economia, moderação e muito mais!`,
         )
         .catch(() => {});
     }
