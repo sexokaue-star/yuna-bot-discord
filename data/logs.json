@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjglpgi",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /trabalhos usado",
+        "descricao": "**2nqx** usou `/trabalhos` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797022171170
+      },
+      {
+        "id": "bot-comando_usado-mxjglc5r",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /trabalhar usado",
+        "descricao": "**2nqx** usou `/trabalhar` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797022153935
+      },
+      {
+        "id": "bot-comando_usado-mxjgl40a",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /daily usado",
+        "descricao": "**2nqx** usou `/daily` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797022143370
+      },
+      {
         "id": "bot-comando_usado-mxjgkggs",
         "categoria": "bot",
         "evento": "comando_usado",
