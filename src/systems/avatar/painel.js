@@ -1,6 +1,6 @@
 // Painel do /avatar (Components V2): navegação entre avatar, banner e
 // informações públicas do perfil, no MESMO painel, sem mensagens
-// duplicadas. Identidade visual: roxo como cor principal (acento do
+// duplicadas. Identidade visual: preto como cor principal (acento do
 // contêiner), cinza escuro/preto no resto. Mobile-first.
 // customId dos botões: avatar:<view>:<targetId>:<executorId> — só o
 // executor navega; qualquer outra pessoa recebe um aviso efêmero.
@@ -18,7 +18,7 @@ const {
 } = require('discord.js');
 const { emojiOption, emojiText } = require('../../utils/emojis');
 
-const ROXO = 0x8b5cf6;
+const PRETO = 0x111111;
 
 const VIEWS_VALIDAS = new Set(['avatar', 'banner', 'info']);
 
@@ -66,7 +66,7 @@ function linhaBotoesLinks(url) {
 function containerAvatarPainel({ user, member = null, view = 'avatar', bannerUrl: banner = null, executorId }) {
   const avatar = avatarUrl(user);
   const nomeExibicao = user.globalName ?? user.username;
-  const container = new ContainerBuilder().setAccentColor(ROXO);
+  const container = new ContainerBuilder().setAccentColor(PRETO);
 
   // Cabeçalho: miniatura + nome de usuário, exibição e ID.
   container.addSectionComponents(
@@ -146,7 +146,7 @@ async function resolverDadosAvatar(client, guild, targetId, view) {
 }
 
 module.exports = {
-  ROXO,
+  PRETO,
   VIEWS_VALIDAS,
   avatarUrl,
   bannerUrl,
