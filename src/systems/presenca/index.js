@@ -1,4 +1,4 @@
-// Presença da Yuna: status rotativo + descrição do bot.
+// Presença da Kurova: status rotativo + descrição do bot.
 // Configuração centralizada aqui — para mudar os status, o intervalo
 // ou os tipos de atividade, edite só este arquivo.
 // Tipos válidos: Playing, Watching, Listening, Competing.
@@ -13,13 +13,13 @@ const { ActivityType } = require('discord.js');
 const INTERVALO_MS = 30_000;
 
 const STATUS = [
-  { texto: 'Yuna • Sua diversão começa aqui!', tipo: 'Playing' },
-  { texto: 'Cuidando de comunidades 💜', tipo: 'Watching' },
+  { texto: 'Kurova • Sua diversão começa aqui!', tipo: 'Playing' },
+  { texto: 'Cuidando de comunidades 🖤', tipo: 'Watching' },
   { texto: '/rank • Suba no ranking!', tipo: 'Competing' },
   { texto: '/saldo • Acompanhe suas moedas', tipo: 'Playing' },
   { texto: 'Protegendo seu servidor!', tipo: 'Watching' },
   { texto: '/trabalhar • Construa sua carreira!', tipo: 'Playing' },
-  { texto: 'Explore todos os comandos da Yuna!', tipo: 'Playing' },
+  { texto: 'Explore todos os comandos da Kurova!', tipo: 'Playing' },
   { texto: 'Sua comunidade, nossa prioridade!', tipo: 'Watching' },
   { texto: 'suas ideias', tipo: 'Listening' },
 ];
@@ -31,12 +31,12 @@ const TIPOS = {
   Competing: ActivityType.Competing,
 };
 
-// Descrição profissional da Yuna (About Me). O Discord não deixa o
+// Descrição profissional da Kurova (About Me). O Discord não deixa o
 // bot mudar a própria descrição por comando — ela é definida na
 // aplicação (Developer Portal ou API PATCH /applications/@me, máx.
 // 400 caracteres). Este texto é a fonte oficial: se mudar aqui, mude
 // lá também.
-const DESCRICAO = 'Yuna 💜 — sua companheira no Discord! Moderação, economia com banco, níveis e XP, rankings, boas-vindas e desafios de perguntas. Personalize seu servidor e suba no ranking com /rank, /daily e /trabalhar. Sua comunidade, nossa prioridade!';
+const DESCRICAO = 'Kurova 🖤 — sua companheira no Discord! Moderação, economia com banco, níveis e XP, rankings, boas-vindas e desafios de perguntas. Personalize seu servidor e suba no ranking com /rank, /daily e /trabalhar. Sua comunidade, nossa prioridade!';
 
 let intervalo = null;
 let ultimoIndice = -1;
@@ -72,7 +72,7 @@ function trocarStatus(client) {
   const i = sortearIndice();
   if (i === -1) return;
   if (aplicarStatus(client, i)) {
-    console.log(`💜 Status da Yuna: ${STATUS[i].tipo} ${STATUS[i].texto}`);
+    console.log(`🖤 Status da Kurova: ${STATUS[i].tipo} ${STATUS[i].texto}`);
   }
 }
 
