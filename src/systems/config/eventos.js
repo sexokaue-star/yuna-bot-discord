@@ -5,7 +5,7 @@
 // src/events/guildScheduledEvent{Create,Update,Delete}.js chamam
 // anunciarEvento(guild, tipo, evento).
 // O toggle "anúncios do bot" (Notificações) também precisa estar ligado.
-const { EmbedBuilder } = require('discord.js');
+const { ContainerBuilder, MessageFlags, TextDisplayBuilder } = require('discord.js');
 const { getCentral, getCorPainel } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
@@ -28,17 +28,20 @@ async function anunciarEvento(guild, tipo, evento) {
   if (!canalId) return { ok: false, motivo: 'sem-canal' };
   const canal = guild.channels.cache.get(canalId) ?? await guild.channels.fetch(canalId).catch(() => null);
   if (!canal?.isTextBased()) return { ok: false, motivo: 'sem-canal' };
-  const embed = new EmbedBuilder()
-    .setTitle(`${emojiText('calendario')} ${def.titulo}: ${evento.name}`)
-    .setColor(getCorPainel(guild.id));
+  const container = new ContainerBuilder().setAccentColor(getCorPainel(guild.id));
   const linhas = [];
   if (evento.description) linhas.push(evento.description.slice(0, 500));
-  if (evento.scheduledStartTimestamp) linhas.push(`Início: <t:${Math.floor(evento.scheduledStartTimestamp / 1000)}:f>`);
-  if (evento.scheduledEndTimestamp) linhas.push(`Fim: <t:${Math.floor(evento.scheduledEndTimestamp / 1000)}:f>`);
-  if (evento.channelId) linhas.push(`Onde: <#${evento.channelId}>`);
-  if (linhas.length > 0) embed.setDescription(linhas.join('\n'));
+  if (evento.scheduledStartTimestamp) linhas.push(`**Início:** <t:${Math.floor(evento.scheduledStartTimestamp / 1000)}:f>`);
+  if (evento.scheduledEndTimestamp) linhas.push(`**Fim:** <t:${Math.floor(evento.scheduledEndTimestamp / 1000)}:f>`);
+  if (evento.channelId) linhas.push(`**Onde:** <#${evento.channelId}>`);
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `# ${emojiText('calendario')} ${def.titulo}: ${evento.name}`
+      + (linhas.length > 0 ? `\n${linhas.join('\n')}` : ''),
+    ),
+  );
   try {
-    await canal.send({ embeds: [embed] });
+    await canal.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
     return { ok: true };
   } catch {
     return { ok: false, motivo: 'falha-envio' };
