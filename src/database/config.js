@@ -165,6 +165,7 @@ function getCentral(guildId) {
   const desp = c.despedidas ?? {};
   const auto = c.automod ?? {};
   const cargos = c.cargosAuto ?? {};
+  const cblock = c.cblock ?? {};
   const ev = c.eventos ?? {};
   const autom = c.automacoes ?? {};
   const notif = c.notificacoes ?? {};
@@ -188,6 +189,13 @@ function getCentral(guildId) {
     cargosAuto: {
       enabled: ehBool(cargos.enabled, false),
       roleIds: listaIds(cargos.roleIds),
+    },
+    cblock: {
+      enabled: ehBool(cblock.enabled, false),
+      channelIds: listaIds(cblock.channelIds).slice(0, 25),
+      categoryIds: listaIds(cblock.categoryIds).slice(0, 25),
+      roleIds: listaIds(cblock.roleIds).slice(0, 25),
+      memberIds: listaIds(cblock.memberIds).slice(0, 25),
     },
     eventos: {
       canalId: typeof ev.canalId === 'string' ? ev.canalId : null,
@@ -233,6 +241,17 @@ function getAutomod(guildId) { return getCentral(guildId).automod; }
 function setAutomod(guildId, patch) { return setCentral(guildId, { automod: patch }).automod; }
 function getCargosAuto(guildId) { return getCentral(guildId).cargosAuto; }
 function setCargosAuto(guildId, patch) { return setCentral(guildId, { cargosAuto: patch }).cargosAuto; }
+function getCblock(guildId) { return getCentral(guildId).cblock; }
+function setCblock(guildId, patch) { return setCentral(guildId, { cblock: patch }).cblock; }
+function limparCblock(guildId) {
+  return setCblock(guildId, {
+    enabled: false,
+    channelIds: [],
+    categoryIds: [],
+    roleIds: [],
+    memberIds: [],
+  });
+}
 function getEventosCfg(guildId) { return getCentral(guildId).eventos; }
 function setEventosCfg(guildId, patch) { return setCentral(guildId, { eventos: patch }).eventos; }
 function getAutomacoes(guildId) { return getCentral(guildId).automacoes; }
@@ -270,16 +289,17 @@ function parsePalavrasAutomod(texto) {
   return [...new Set(palavras)].slice(0, MAX_PALAVRAS_AUTOMOD);
 }
 
-// Reseta SÓ os campos da central (despedidas, automod, cargos,
+// Reseta SÓ os campos da central (despedidas, automod,
 // eventos, automações, notificações, gerais).
-// Boas-vindas e nome da moeda NÃO são tocados: eles têm o próprio
-// /config e o reset não apaga o que é de outro painel.
+// Boas-vindas, nome da moeda, cargosAuto e cblock NÃO são tocados:
+// autorole e bloqueio de comandos têm comandos próprios
+// (/autorole e /cblock) e o reset da central não apaga o que é de
+// outro painel.
 function resetCentral(guildId) {
   const all = read('config.json');
   const cfg = all[guildId] ?? {};
   delete cfg.despedidas;
   delete cfg.automod;
-  delete cfg.cargosAuto;
   delete cfg.eventos;
   delete cfg.automacoes;
   delete cfg.notificacoes;
@@ -324,6 +344,9 @@ module.exports = {
   setAutomod,
   getCargosAuto,
   setCargosAuto,
+  getCblock,
+  setCblock,
+  limparCblock,
   getEventosCfg,
   setEventosCfg,
   getAutomacoes,
