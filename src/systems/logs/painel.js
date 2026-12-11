@@ -26,7 +26,6 @@ const {
   UserSelectMenuBuilder,
 } = require('discord.js');
 const store = require('./store');
-const { getCorPainel } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { getFalhas } = require('./queue');
 const { verificarPermissoes } = require('./dispatcher');
@@ -97,7 +96,6 @@ function avisosPermissao(guild, config) {
 // identificada na linha `-#`, antes da descrição.
 function novoContainer(guild, detalhe, subtitulo) {
   const c = new ContainerBuilder();
-  try { c.setAccentColor(getCorPainel(guild?.id)); } catch {}
   const textoSub = detalhe ? (subtitulo ? `${detalhe} • ${subtitulo}` : detalhe) : subtitulo;
   const sub = textoSub ? `-# ${textoSub}` : null;
   const icone = guild?.iconURL?.({ size: 128 });
