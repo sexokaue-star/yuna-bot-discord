@@ -292,7 +292,7 @@ function parsePalavrasAutomod(texto) {
 // Reseta SÓ os campos da central (despedidas, automod, cargos,
 // eventos, automações, notificações, gerais, cor dos painéis).
 // Boas-vindas e nome da moeda NÃO são tocados: eles têm o próprio
-// /configurar e o reset não apaga o que é de outro painel.
+// /config e o reset não apaga o que é de outro painel.
 function resetCentral(guildId) {
   const all = read('config.json');
   const cfg = all[guildId] ?? {};
