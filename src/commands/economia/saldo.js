@@ -2,7 +2,7 @@
 // motivo, volta para o embed antigo em vez de quebrar o comando.
 const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
 const { formatar, getCarteira } = require('../../database/economy');
-const { getCorPainel, nomeMoeda } = require('../../database/config');
+const { nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { getVisualUsuario } = require('../../systems/loja/store');
 // O require do saldoCard é preguiçoso (dentro do try): se o
@@ -34,8 +34,7 @@ module.exports = {
           `**Carteira:** ${formatar(c.moedas)} ${nome}\n`
           + `**Banco:** ${formatar(c.banco)} ${nome}\n`
           + `**Total:** ${formatar(c.moedas + c.banco)} ${nome}`,
-        )
-        .setColor(getCorPainel(interaction.guildId));
+        );
       await interaction.reply({ embeds: [embed] });
     }
   },

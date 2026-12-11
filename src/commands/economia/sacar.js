@@ -19,7 +19,7 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const { addBanco, addMoedas, formatar, getCarteira } = require('../../database/economy');
-const { getCorPainel, nomeMoeda } = require('../../database/config');
+const { nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 const { responderCartaoBanco } = require('../../systems/economia/cartaoBanco');
 const { getVisualUsuario } = require('../../systems/loja/store');
@@ -41,9 +41,9 @@ function celulaEsq(icone, valor, rotulo) {
 }
 
 function containerSacar({ usuario, valor, carteira, banco, nomeMoeda: nome = 'moedas', guildId = null }) {
-  // Fallback de texto do cartão PNG: acento = cor dos painéis do
+  // Fallback de texto do cartão PNG: container sem cor do
   // servidor (preto por padrão), nunca cor fixa.
-  const container = new ContainerBuilder().setAccentColor(getCorPainel(guildId));
+  const container = new ContainerBuilder();
   const avatar = usuario.displayAvatarURL?.({ size: 128 }) ?? null;
 
   // Cabeçalho BANCO: ícone de banco + operação concluída.
