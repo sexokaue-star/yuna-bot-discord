@@ -13,7 +13,7 @@
 // Navegação — CONTRATO COM src/events/interactionCreate.js (que NÃO
 // pode ser mudado daqui):
 //   - O menu é sempre `menu_ajuda`. O handler só aceita valores que
-//     existem em CATEGORIAS, por isso os 29 nomes de comando também
+//     existem em CATEGORIAS, por isso os 27 nomes de comando também
 //     são chaves de CATEGORIAS (tipo 'comando'); a vista de detalhe
 //     usa o nome do comando, SEM ':', porque o handler de Atualizar
 //     lê só resto[0] do customId (um ':' a mais quebraria a volta).
@@ -51,7 +51,7 @@ const { emojiText, emojiOption } = require('./emojis');
 const { nomeMoeda } = require('../database/config');
 
 // Nome da moeda do servidor, para os textos do painel não fixarem
-// "moedas" quando o servidor renomeou a moeda (/configurar moeda).
+// "moedas" quando o servidor renomeou a moeda (/config → Personalização).
 // Sem guild (DM ou testes), volta o padrão "moedas".
 function moedaDaGuild(guildId) {
   return nomeMoeda(guildId);
@@ -71,9 +71,9 @@ function comMoeda(texto, moeda) {
 // Comando novo entra aqui com categoria, exemplo, detalhe e emoji;
 // sem entrada em CATEGORIA_DO_COMANDO ele cai em Geral e nunca some.
 const COMANDOS_ESPERADOS = [
-  'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'clear', 'config', 'configurar',
+  'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'clear', 'config',
   'daily', 'depositar', 'enquete', 'extrato', 'kick', 'leaderboard',
-  'logs', 'loja', 'perfil', 'ping', 'rank', 'sacar', 'saldo', 'serverinfo',
+  'loja', 'perfil', 'ping', 'rank', 'sacar', 'saldo', 'serverinfo',
   'solicitar', 'sugerir', 'top', 'trabalhar', 'trabalhos', 'transferir',
   'userinfo',
 ];
@@ -91,10 +91,8 @@ const CATEGORIA_DO_COMANDO = {
   userinfo: 'utilidades',
   ban: 'moderacao',
   config: 'moderacao',
-  configurar: 'moderacao',
   kick: 'moderacao',
   clear: 'moderacao',
-  logs: 'moderacao',
   apostar: 'economia',
   daily: 'economia',
   depositar: 'economia',
@@ -125,10 +123,8 @@ const EMOJI_DO_COMANDO = {
   userinfo: 'usuario',
   ban: 'martelo',
   config: 'engrenagem',
-  configurar: 'engrenagem',
   kick: 'bota',
   clear: 'vassoura',
-  logs: 'lista',
   apostar: 'espada',
   daily: 'calendario',
   depositar: 'banco',
@@ -184,10 +180,8 @@ const EXEMPLOS = {
   userinfo: '/userinfo usuario:@Yuna',
   ban: '/ban usuario:@alguém motivo:Quebrou as regras',
   config: '/config',
-  configurar: '/configurar boas-vindas',
   kick: '/kick usuario:@alguém motivo:Spam',
   clear: '/clear quantidade:10',
-  logs: '/logs status',
   apostar: '/apostar duelo adversario:@alguém',
   daily: '/daily',
   depositar: '/depositar valor:500',
@@ -219,11 +213,9 @@ const DETALHES = {
   perfil: 'Cartão PNG com banner, bio, moedas (carteira + banco), nível e XP do servidor, sequência do daily e mensagens. A cor de fundo vem da /loja.',
   bio: 'A frase aparece no /perfil. Máximo de 100 caracteres, sem menções em massa nem links. /bio remover volta à frase padrão.',
   ban: 'Bane o membro do servidor. O motivo é opcional.',
-  config: 'Central de configurações do servidor: 10 seções (Boas-vindas, Despedidas, Logs, Moderação, Cargos automáticos, Eventos, Automações, Personalização, Notificações, Configurações gerais). Só para administradores ou quem tem Gerenciar Servidor.',
+  config: 'Central única de configurações do servidor: 11 seções (Boas-vindas, Despedidas, Logs, Moderação, Cargos automáticos, Eventos, Automações, Personalização, Notificações, Yuna Pay, Configurações gerais). Boas-vindas, logs, nome da moeda e limites do Yuna Pay são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
   kick: 'Expulsa o membro do servidor. O motivo é opcional.',
   clear: 'Apaga de 1 a 500 mensagens do canal; pode filtrar por usuário.',
-  logs: 'Central de logs: configurar abre o painel de categorias e canais; testar envia um log de teste; status mostra o estado e as permissões; historico mostra os últimos registros; resetar volta tudo para desligado.',
-  configurar: 'boas-vindas abre o painel de boas-vindas; moeda muda o nome da moeda neste servidor; yunapay ajusta os limites do Yuna Pay neste servidor (mínimo, máximo, limite diário, máx. transferências por dia, taxa).',
   apostar: 'Yuna Arena: duelos de 5 perguntas, campeonatos, ranking e conquistas. Recompensas em XP — sem moedas. Categorias: Conhecimentos gerais, Matemática, História, Geografia, Ciências, Tecnologia, Cultura pop, Português. Dificuldades: Fácil, Médio, Difícil.',
   daily: '+100 moedas e +15–25 XP. A sequência continua se resgatar em até 48h e dá +5% a cada 3º dia. O botão Definir lembrete avisa neste canal.',
   depositar: 'Moedas da carteira vão para o banco. Moedas no banco não entram em transferências nem apostas.',
