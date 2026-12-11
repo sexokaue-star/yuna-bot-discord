@@ -11,7 +11,7 @@
 //                       comando, lista completa e menu de categorias.
 //   'primeiros-passos'→ tour rápido de primeiros passos.
 //   <categoria>       → lista os comandos da categoria (7 categorias
-//                       cobrindo os 36 comandos, uma vez cada).
+//                       cobrindo os 38 comandos, uma vez cada).
 //   <comando>         → detalhe do comando: descrição, como usar,
 //                       opções e subcomandos reais (lidos do
 //                       SlashCommandBuilder do próprio comando, nada
@@ -95,8 +95,8 @@ function comMoeda(texto, moeda) {
 // Comando novo entra aqui com categoria, exemplo, detalhe e emoji;
 // sem entrada em CATEGORIA_DO_COMANDO ele cai em Utilidades e nunca some.
 const COMANDOS_ESPERADOS = [
-  'afk', 'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'caçar', 'caixa',
-  'clear', 'config', 'crime', 'daily', 'depositar', 'extrato',
+  'afk', 'ajuda', 'apostar', 'autorole', 'avatar', 'ban', 'bio', 'caçar', 'caixa',
+  'cblock', 'clear', 'config', 'crime', 'daily', 'depositar', 'extrato',
   'kick', 'leaderboard', 'loja', 'mensal', 'minerar', 'perfil',
   'pescar', 'ping', 'rank', 'rep', 'roleta', 'roubar', 'sacar',
   'saldo', 'semanal', 'serverinfo', 'solicitar', 'top', 'trabalhar',
@@ -108,7 +108,7 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 36 comandos exatamente uma vez (20+1+2+4+5+3+1). O resto (nome,
+// 38 comandos exatamente uma vez (20+1+2+4+5+3+3). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
@@ -153,8 +153,10 @@ const CATEGORIA_DO_COMANDO = {
   ban: 'moderacao',
   kick: 'moderacao',
   clear: 'moderacao',
-  // Administração (1)
+  // Administração (3)
   config: 'administracao',
+  autorole: 'administracao',
+  cblock: 'administracao',
 };
 
 // Emoji personalizado (nome em src/utils/emojis.js) de cada comando,
@@ -168,6 +170,8 @@ const EMOJI_DO_COMANDO = {
   userinfo: 'usuario',
   ban: 'martelo',
   config: 'engrenagem',
+  autorole: 'escudo',
+  cblock: 'cadeado',
   kick: 'bota',
   clear: 'vassoura',
   apostar: 'espada',
@@ -234,6 +238,8 @@ const EXEMPLOS = {
   userinfo: '/userinfo usuario:@Kurova',
   ban: '/ban usuario:@alguém motivo:Quebrou as regras',
   config: '/config',
+  autorole: '/autorole',
+  cblock: '/cblock',
   kick: '/kick usuario:@alguém motivo:Spam',
   clear: '/clear quantidade:10',
   apostar: '/apostar duelo adversario:@alguém',
@@ -276,7 +282,9 @@ const DETALHES = {
   perfil: 'Seu perfil neste servidor: banner, bio, moedas (carteira + banco), nível e XP, sequência do daily e mensagens. A cor de fundo vem da /loja.',
   bio: 'A frase aparece no /perfil. Máximo de 100 caracteres, sem menções em massa nem links. /bio remover volta à frase padrão.',
   ban: 'Bane o membro do servidor. O motivo é opcional.',
-  config: 'Central única de configurações do servidor: 9 seções (Boas-vindas, Despedidas, Logs, Moderação, Cargos automáticos, Avisos e automações, Personalização, Transferências, Configurações gerais). Boas-vindas, logs, avisos e automações, nome da moeda e limites de transferências são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
+  config: 'Central única de configurações do servidor: 8 seções (Boas-vindas, Despedidas, Logs, Moderação, Avisos e automações, Personalização, Transferências, Configurações gerais). Boas-vindas, logs, avisos e automações, nome da moeda e limites de transferências são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
+  autorole: 'Cargos que quem entra no servidor recebe automaticamente. Ative ou desative e adicione ou remova até 10 cargos. Só para administradores ou quem tem Gerenciar Servidor.',
+  cblock: 'Com o bloqueio ativado, os comandos só funcionam nos canais ou categorias permitidos. Cargos e membros que ignoram, administradores e o dono da Kurova usam em qualquer canal; /cblock e /config sempre funcionam. Só para administradores ou quem tem Gerenciar Servidor.',
   kick: 'Expulsa o membro do servidor. O motivo é opcional.',
   clear: 'Apaga de 1 a 500 mensagens do canal; pode filtrar por usuário.',
   apostar: 'Arena: duelos de 5 perguntas, campeonatos, ranking e conquistas. Recompensas em XP — sem moedas. Categorias: Conhecimentos gerais, Matemática, História, Geografia, Ciências, Tecnologia, Cultura pop, Português. Dificuldades: Fácil, Médio, Difícil.',
@@ -464,7 +472,7 @@ function containerHub(client, usuario, guildId, opcoes = {}) {
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
           `${emojiText('engrenagem')} **Do seu jeito, em cada servidor**\n` +
-          'Boas-vindas, logs, automod, cargos automáticos, avisos, nome da moeda e até o XP ligado ou desligado: cada servidor ajusta a Kurova no **/config**, e cada usuário personaliza o próprio perfil. Nada fica preso a um servidor só — e novos sistemas chegam sem você precisar trocar de bot.',
+          'Boas-vindas, logs, automod, avisos, nome da moeda e até o XP ligado ou desligado: cada servidor ajusta a Kurova no **/config**, os cargos de quem entra ficam no **/autorole**, o bloqueio de comandos no **/cblock**, e cada usuário personaliza o próprio perfil. Nada fica preso a um servidor só — e novos sistemas chegam sem você precisar trocar de bot.',
         ),
       )
       .setButtonAccessory(
@@ -525,7 +533,7 @@ function containerPrimeirosPassos(client, usuario, guildId) {
     '**3. Suba de nível** — conversar no servidor rende XP; acompanhe em `/rank` e compare em `/leaderboard`. O XP é separado em cada servidor.',
     '**4. Desafie alguém** — `/apostar duelo` abre um duelo de perguntas da Arena, com campeonatos, ranking e conquistas.',
     `**5. Cuide das suas ${comMoeda('moedas', moeda)}** — \`/daily\` entrega a recompensa do dia, \`/semanal\` e \`/mensal\` rendem ainda mais, \`/pescar\`, \`/caçar\` e \`/minerar\` vendem o que você coletar — e o banco guarda tudo com segurança.`,
-    '**6. Administra o servidor?** — `/config` concentra boas-vindas, despedidas, logs, automod, cargos automáticos e o restante das configurações, tudo por servidor.',
+    '**6. Administra o servidor?** — `/config` concentra boas-vindas, despedidas, logs, automod e o restante das configurações; os cargos de quem entra ficam no `/autorole` e o bloqueio de comandos no `/cblock`, tudo por servidor.',
   ];
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(passos.join('\n\n')),
