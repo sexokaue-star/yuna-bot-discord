@@ -26,12 +26,13 @@ const {
   pintarFundo,
   desenharCabecalho,
   formatarDataHora,
+  ehPadrao,
 } = require('../yunapay/recibo');
 const { getTema } = require('../loja/temas');
 
 const { ROXO, CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 const VERDE = '#22c55e';
-const ROXO_CLARO = '#d4d4d8';
+const ROXO_CLARO = '#d4d4d4';
 
 const W = 1000;
 const H = 680;
@@ -51,7 +52,7 @@ const OPERACOES = {
 
 // Carteira desenhada (corpo roxo + bolso interno escuro + aba clara
 // + fecho dourado), centrada em (cx, cy), largura aproximada `s`.
-function desenharCarteira(ctx, cx, cy, s) {
+function desenharCarteira(ctx, cx, cy, s, mono = false) {
   const w = s;
   const h = s * 0.68;
   const x = cx - w / 2;
@@ -66,7 +67,7 @@ function desenharCarteira(ctx, cx, cy, s) {
   rr(ctx, x, y, w, h, Math.round(s * 0.12));
   ctx.stroke();
   // Bolso interno (faixa mais escura no topo).
-  ctx.fillStyle = '#3f3f46';
+  ctx.fillStyle = '#404040';
   rr(ctx, x + 3, y + 3, w - 6, h * 0.3, Math.round(s * 0.06));
   ctx.fill();
   // Aba da carteira (lado direito).
@@ -76,9 +77,9 @@ function desenharCarteira(ctx, cx, cy, s) {
   // Fecho dourado com contorno.
   ctx.beginPath();
   ctx.arc(x + w * 0.72, y + h * 0.48, Math.max(4, s * 0.08), 0, Math.PI * 2);
-  ctx.fillStyle = CORES.OURO;
+  ctx.fillStyle = mono ? '#d4d4d4' : CORES.OURO;
   ctx.fill();
-  ctx.strokeStyle = '#92400e';
+  ctx.strokeStyle = mono ? '#737373' : '#92400e';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -86,7 +87,7 @@ function desenharCarteira(ctx, cx, cy, s) {
 
 // Banco desenhado (frontão triangular + 3 colunas + base), centrado
 // em (cx, cy), largura aproximada `s`.
-function desenharBanco(ctx, cx, cy, s) {
+function desenharBanco(ctx, cx, cy, s, mono = false) {
   const w = s;
   const topo = cy - s * 0.5;
   const base = cy + s * 0.42;
@@ -112,7 +113,7 @@ function desenharBanco(ctx, cx, cy, s) {
   // Ponto dourado no frontão (mesmo detalhe do ícone do banco).
   ctx.beginPath();
   ctx.arc(cx, topo + s * 0.13, Math.max(3, s * 0.06), 0, Math.PI * 2);
-  ctx.fillStyle = CORES.OURO;
+  ctx.fillStyle = mono ? '#d4d4d4' : CORES.OURO;
   ctx.fill();
   ctx.restore();
 }
@@ -120,10 +121,10 @@ function desenharBanco(ctx, cx, cy, s) {
 // Uma coluna da caixa de saldos: ícone desenhado + rótulo + valor.
 // `icone` é 'carteira' ou 'banco'. `nomeMoeda` é o nome da moeda do
 // servidor (padrão "moedas"); o texto encolhe para caber em 380px.
-function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY, nome = 'moedas') {
+function desenharColunaSaldo(ctx, cx, icone, rotulo, valor, topoY, nome = 'moedas', mono = false) {
   const s = 52;
-  if (icone === 'carteira') desenharCarteira(ctx, cx, topoY + 26, s);
-  else desenharBanco(ctx, cx, topoY + 26, s);
+  if (icone === 'carteira') desenharCarteira(ctx, cx, topoY + 26, s, mono);
+  else desenharBanco(ctx, cx, topoY + 26, s, mono);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.font = '700 20px Kurova';
   ctx.textAlign = 'center';
@@ -156,8 +157,8 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
     titulo: 'BANCO',
     subtitulo: op.subtitulo,
     pillTexto: '✓ CONCLUÍDO',
-    pillCor: VERDE,
-    pillTextoCor: '#06281a',
+    pillCor: ehPadrao(T) ? '#f5f5f5' : VERDE,
+    pillTextoCor: ehPadrao(T) ? '#000000' : '#06281a',
   });
 
   // Valor em destaque, centralizado: rótulo + moeda desenhada +
@@ -181,7 +182,7 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   const larguraMoedas = ctx.measureText(textoNome).width;
   const larguraTotal = 52 + 14 + larguraNumero + larguraMoedas;
   let x = W / 2 - larguraTotal / 2;
-  desenharMoeda(ctx, x + 26, 252, 26);
+  desenharMoeda(ctx, x + 26, 252, 26, ehPadrao(T));
   x += 52 + 14;
   ctx.fillStyle = BRANCO;
   ctx.font = `700 ${tamanhoValor}px Kurova`;
@@ -212,8 +213,8 @@ async function gerarCartaoBanco({ operacao, valor, carteira, banco, avatarYunaUR
   ctx.moveTo(W / 2, caixaY + 22);
   ctx.lineTo(W / 2, caixaY + caixaH - 22);
   ctx.stroke();
-  desenharColunaSaldo(ctx, 48 + 904 / 4, 'carteira', 'CARTEIRA', carteira, caixaY + 14, nome);
-  desenharColunaSaldo(ctx, 48 + (904 * 3) / 4, 'banco', 'BANCO', banco, caixaY + 14, nome);
+  desenharColunaSaldo(ctx, 48 + 904 / 4, 'carteira', 'CARTEIRA', carteira, caixaY + 14, nome, ehPadrao(T));
+  desenharColunaSaldo(ctx, 48 + (904 * 3) / 4, 'banco', 'BANCO', banco, caixaY + 14, nome, ehPadrao(T));
 
   // Rodapé discreto: usuário + data/hora.
   ctx.fillStyle = CINZA_ESCURO;
