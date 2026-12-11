@@ -67,7 +67,7 @@ function containerTrabalhando(interaction, cfg, gifNome) {
   return container;
 }
 
-function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiuNivel, nivel, nome = 'moedas') {
+function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiuNivel, nivel, nome = 'moedas', xpGanho = XP_POR_TURNO) {
   const agora = Math.floor(Date.now() / 1000);
   const container = new ContainerBuilder();
   container.addSectionComponents(
@@ -92,9 +92,10 @@ function containerResultado(interaction, cfg, cenario, gifNome, resultado, subiu
   const linhas = [
     `**Recompensa:** ${formatar(resultado.recompensa)} ${nome} ${emojiText('moeda')}`,
     `**Saldo:** ${formatar(resultado.saldoAntes)} → **${formatar(resultado.saldoDepois)}** ${nome}`,
-    `**XP:** +${XP_POR_TURNO} ${emojiText('estrela')}`,
-    `**Concluído às:** <t:${agora}:T>`,
   ];
+  // XP desligado no servidor: ganho 0 e a linha de XP não aparece.
+  if (xpGanho > 0) linhas.push(`**XP:** +${xpGanho} ${emojiText('estrela')}`);
+  linhas.push(`**Concluído às:** <t:${agora}:T>`);
   if (subiuNivel) linhas.push(`**Você subiu para o nível ${nivel}!** ${emojiText('estrela')}`);
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -180,7 +181,7 @@ module.exports = {
     const nome = nomeMoeda(guildId);
     try {
       await interaction.editReply({
-        components: [containerResultado(interaction, cfg, cenario, gif?.nome, resultado, xp.subiu, xp.perfil.nivel, nome)],
+        components: [containerResultado(interaction, cfg, cenario, gif?.nome, resultado, xp.subiu, xp.perfil.nivel, nome, xp.ganho)],
         files: anexoResultado ? [anexoResultado] : [],
         flags: MessageFlags.IsComponentsV2,
       });

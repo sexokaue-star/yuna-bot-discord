@@ -76,8 +76,10 @@ module.exports = {
     const valor = bonus ? Math.round(DAILY_VALOR * 1.05) : DAILY_VALOR;
     const total = addMoedas(user.id, valor);
     const nome = nomeMoeda(interaction.guildId);
-    const xpGanho = Math.floor(Math.random() * (XP_MAX - XP_MIN + 1)) + XP_MIN;
-    const { perfil, subiu } = addXpQuantidade(interaction.guildId, user.id, xpGanho);
+    const xpSorteado = Math.floor(Math.random() * (XP_MAX - XP_MIN + 1)) + XP_MIN;
+    // Com o XP desligado no servidor, addXpQuantidade concede 0 e a
+    // linha de XP some das recompensas (não mostra ganho que não houve).
+    const { perfil, subiu, ganho: xpGanho } = addXpQuantidade(interaction.guildId, user.id, xpSorteado);
     const faltamBonus = bonus ? 0 : DIAS_PARA_BONUS - (sequencia % DIAS_PARA_BONUS);
 
     const container = new ContainerBuilder()
@@ -89,8 +91,8 @@ module.exports = {
             new TextDisplayBuilder().setContent('Você coletou sua **recompensa diária** com sucesso!'),
             new TextDisplayBuilder().setContent(
               `${emojiText('trofeu')} **Recompensas:**\n`
-              + `• ${emojiText('mais')} **+${formatar(valor)}** ${emojiText('moeda')} ${nome}${bonus ? ' *(inclui +5% de bônus de sequência!)*' : ''}\n`
-              + `• ${emojiText('estrela')} **+${xpGanho} XP**`,
+              + `• ${emojiText('mais')} **+${formatar(valor)}** ${emojiText('moeda')} ${nome}${bonus ? ' *(inclui +5% de bônus de sequência!)*' : ''}`
+              + (xpGanho > 0 ? `\n• ${emojiText('estrela')} **+${xpGanho} XP**` : ''),
             ),
             new TextDisplayBuilder().setContent(
               `Você pode ver seu **saldo** utilizando o comando /saldo.\n`
