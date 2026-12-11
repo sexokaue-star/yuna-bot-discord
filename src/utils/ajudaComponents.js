@@ -11,7 +11,7 @@
 //                       comando, lista completa e menu de categorias.
 //   'primeiros-passos'→ tour rápido de primeiros passos.
 //   <categoria>       → lista os comandos da categoria (7 categorias
-//                       cobrindo os 35 comandos, uma vez cada).
+//                       cobrindo os 36 comandos, uma vez cada).
 //   <comando>         → detalhe do comando: descrição, como usar,
 //                       opções e subcomandos reais (lidos do
 //                       SlashCommandBuilder do próprio comando, nada
@@ -95,7 +95,7 @@ function comMoeda(texto, moeda) {
 // Comando novo entra aqui com categoria, exemplo, detalhe e emoji;
 // sem entrada em CATEGORIA_DO_COMANDO ele cai em Utilidades e nunca some.
 const COMANDOS_ESPERADOS = [
-  'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'caçar', 'caixa',
+  'afk', 'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'caçar', 'caixa',
   'clear', 'config', 'crime', 'daily', 'depositar', 'extrato',
   'kick', 'leaderboard', 'loja', 'mensal', 'minerar', 'perfil',
   'pescar', 'ping', 'rank', 'rep', 'roleta', 'roubar', 'sacar',
@@ -108,7 +108,7 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 35 comandos exatamente uma vez (20+1+2+4+4+3+1). O resto (nome,
+// 36 comandos exatamente uma vez (20+1+2+4+5+3+1). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
@@ -143,7 +143,8 @@ const CATEGORIA_DO_COMANDO = {
   bio: 'social',
   avatar: 'social',
   rep: 'social',
-  // Utilidades (4)
+  // Utilidades (5)
+  afk: 'utilidades',
   ajuda: 'utilidades',
   ping: 'utilidades',
   serverinfo: 'utilidades',
@@ -159,6 +160,7 @@ const CATEGORIA_DO_COMANDO = {
 // Emoji personalizado (nome em src/utils/emojis.js) de cada comando,
 // usado nos menus de detalhe. Nenhum nome aqui é inventado.
 const EMOJI_DO_COMANDO = {
+  afk: 'relogio',
   ajuda: 'robo',
   ping: 'raquete',
   serverinfo: 'mundo',
@@ -224,6 +226,7 @@ function ehComando(valor) {
 // Exemplo real de uso de cada comando — todas as opções do exemplo
 // existem no comando, nada inventado.
 const EXEMPLOS = {
+  afk: '/afk motivo:Almoço tempo:30m',
   ajuda: '/ajuda',
   ping: '/ping',
   serverinfo: '/serverinfo',
@@ -264,6 +267,7 @@ const EXEMPLOS = {
 // Nota curta por comando, só com fatos verificados no código do comando
 // (ou do sistema que ele usa). Nada aqui é inventado.
 const DETALHES = {
+  afk: 'Marca você como ausente neste servidor. Motivo e tempo são opcionais (tempo como 30m, 2h ou 1d, até 7d; sem tempo, até você voltar). Quem mencionar você recebe um aviso curto. Você sai do AFK ao mandar qualquer mensagem no servidor ou usando /afk de novo.',
   ajuda: 'Esta central de ajuda. Escolha uma categoria no menu ou use /ajuda comando:<nome> para ver o detalhe de um comando.',
   ping: 'Mostra a latência da Kurova.',
   serverinfo: 'Informações do servidor.',
@@ -283,22 +287,22 @@ const DETALHES = {
   saldo: 'Suas moedas na carteira, no banco e o total.',
   solicitar: 'O pedido expira em 24h; quem recebe aceita ou recusa.',
   top: 'Os 10 membros com mais moedas do servidor.',
-  trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível.',
+  trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível. O botão Definir lembrete avisa neste canal.',
   trabalhos: 'Profissões: Organizador de Estoque (nível 0), Atendente (nível 5), Cozinheiro (nível 10), Mecânico (nível 15), Programador (nível 20), Gerente (nível 30), Empresário (nível 50).',
   transferir: 'Confirmação antes de enviar, moedas saem da carteira. O banco não entra em transferências.',
   loja: 'Hub único: Comprar temas, Meu inventário, Banner personalizado e Cor de fundo. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo: grátis, cooldown de 5 min.',
   leaderboard: 'Os 10 membros com maior nível e XP do servidor. O XP é por servidor.',
   rank: 'Seu nível, XP, progresso e posição no ranking do servidor.',
-  semanal: '+700 moedas a cada 7 dias, direto na carteira.',
-  mensal: '+3.000 moedas a cada 30 dias, direto na carteira.',
-  crime: 'Cooldown de 1h. Sucesso rende 50–300 moedas; falha cobra multa de 50–150 da carteira e prende por 15 minutos (sem /crime e sem /roubar). O banco é intocável.',
-  roubar: 'Cooldown de 2h. Sucesso rouba 5–15% da carteira da vítima (teto de 500; a vítima precisa ter pelo menos 100 na carteira). Falha paga 100 de multa pra vítima e prende por 15 minutos. O banco não pode ser roubado.',
+  semanal: '+700 moedas a cada 7 dias, direto na carteira. O botão Definir lembrete avisa neste canal.',
+  mensal: '+3.000 moedas a cada 30 dias, direto na carteira. O botão Definir lembrete avisa neste canal.',
+  crime: 'Cooldown de 1h. Sucesso rende 50–300 moedas; falha cobra multa de 50–150 da carteira e prende por 15 minutos (sem /crime e sem /roubar). O banco é intocável. O botão Definir lembrete avisa neste canal.',
+  roubar: 'Cooldown de 2h. Sucesso rouba 5–15% da carteira da vítima (teto de 500; a vítima precisa ter pelo menos 100 na carteira). Falha paga 100 de multa pra vítima e prende por 15 minutos. O banco não pode ser roubado. O botão Definir lembrete avisa neste canal.',
   roleta: 'Aposta de 10 a 10.000 moedas da carteira. Vermelho e preto pagam 2×, verde (o zero) paga 14×, com as probabilidades justas da roleta.',
-  pescar: 'Cooldown de 30 minutos. O peixe é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira.',
-  'caçar': 'Cooldown de 30 minutos. O animal é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira.',
-  minerar: 'Cooldown de 30 minutos. O minério é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira.',
+  pescar: 'Cooldown de 30 minutos. O peixe é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira. O botão Definir lembrete avisa neste canal.',
+  'caçar': 'Cooldown de 30 minutos. O animal é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira. O botão Definir lembrete avisa neste canal.',
+  minerar: 'Cooldown de 30 minutos. O minério é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira. O botão Definir lembrete avisa neste canal.',
   caixa: 'Custa 250 moedas da carteira e abre na hora: prêmio de 50 a 2.000 moedas mais um XP pequeno.',
-  rep: '+1 de reputação para outro usuário, uma vez por dia. Não pode para si mesmo nem para bot.',
+  rep: '+1 de reputação para outro usuário, uma vez por dia. Não pode para si mesmo nem para bot. O botão Definir lembrete avisa neste canal.',
 };
 
 function comandosDaCategoria(client, categoria) {

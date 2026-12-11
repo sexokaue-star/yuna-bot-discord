@@ -28,6 +28,7 @@ const ARQUIVOS = [
   { local: 'loja.json', repo: 'data/loja.json', rotulo: 'loja', msg: 'Backup da loja (temas, bios e Kurova no fundo)' },
   { local: 'logs.json', repo: 'data/logs.json', rotulo: 'logs', msg: 'Backup dos logs (config por servidor e histórico)' },
   { local: 'dono.json', repo: 'data/dono.json', rotulo: 'dono', msg: 'Backup do painel do dono (opções e pedidos pro Xodó)' },
+  { local: 'afk.json', repo: 'data/afk.json', rotulo: 'afk', msg: 'Backup do AFK por servidor' },
   { local: 'eco-novos.json', repo: 'data/eco-novos.json', rotulo: 'eco-novos', msg: 'Backup dos comandos novos de economia (cooldowns, prisão e rep)' },
 ];
 const INTERVALO_MS = 60_000;
