@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxj0112z",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /rank usado",
+        "descricao": "**2nqx** usou `/rank` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1796994332603
+      },
+      {
+        "id": "bot-config_alterada-mxj00tpo",
+        "categoria": "bot",
+        "evento": "config_alterada",
+        "titulo": "Configuração alterada na central",
+        "descricao": "XP ligado neste servidor por 2nqx.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796994323052
+      },
+      {
         "id": "bot-comando_usado-mxizzt5q",
         "categoria": "bot",
         "evento": "comando_usado",
