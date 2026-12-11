@@ -49,17 +49,14 @@ function linhaBotoesNav(view, targetId, executorId) {
 }
 
 function linhaBotoesLinks(url) {
+  // Um botão só: "Ampliar" e "Baixar" apontavam para a mesma URL
+  // (o link abre a imagem em tamanho real, onde dá para salvar).
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setLabel('Ampliar')
+      .setLabel('Abrir imagem')
       .setStyle(ButtonStyle.Link)
       .setURL(url)
       .setEmoji(emojiOption('mais')),
-    new ButtonBuilder()
-      .setLabel('Baixar')
-      .setStyle(ButtonStyle.Link)
-      .setURL(url)
-      .setEmoji(emojiOption('quadro')),
   );
 }
 
@@ -112,7 +109,7 @@ function containerAvatarPainel({ user, member = null, view = 'avatar', bannerUrl
     const linhas = [
       `${emojiText('usuario')} **Nome de usuário:** ${user.username}`,
       `${emojiText('usuario')} **Nome de exibição:** ${nomeExibicao}`,
-      `${emojiText('id')} **ID**\n\`\`\`\n${user.id}\n\`\`\``,
+      `${emojiText('id')} **ID:** \`${user.id}\``,
       `${emojiText('calendario')} **Conta criada em:** <t:${criado}:D> (<t:${criado}:R>)`,
     ];
     // Sem membro (fora do servidor ou DM), a linha nem aparece.
@@ -129,7 +126,7 @@ function containerAvatarPainel({ user, member = null, view = 'avatar', bannerUrl
 
   container.addSeparatorComponents(new SeparatorBuilder());
   container.addActionRowComponents(linhaBotoesNav(view, user.id, executorId));
-  // Ampliar/Baixar sempre apontam para a imagem da view atual (na view
+  // O link sempre aponta para a imagem da view atual (na view
   // de informações, o avatar). Sem banner, não há imagem para abrir.
   const imagemAtual = view === 'banner' ? banner : avatar;
   if (imagemAtual) container.addActionRowComponents(linhaBotoesLinks(imagemAtual));
