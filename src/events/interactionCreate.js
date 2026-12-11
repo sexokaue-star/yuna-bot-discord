@@ -9,7 +9,7 @@ const {
   TextInputStyle,
 } = require('discord.js');
 const { rejeitarSeOutro, rejeitarSemGuild, paginaDe, containerTextoV2, responderErroInteracao } = require('../utils/interacao');
-const { CATEGORIAS, containerAjuda } = require('../utils/ajudaComponents');
+const { CATEGORIAS, COMANDOS_ESPERADOS, VISTA_PRIMEIROS_PASSOS, containerAjuda } = require('../utils/ajudaComponents');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../utils/leaderboardCard');
 const { containerAvatar, embedCarregando, montarEmbedUserinfo } = require('../utils/userinfoComponents');
 const { getPerfil } = require('../database/userinfo');
@@ -21,6 +21,22 @@ module.exports = {
   name: Events.InteractionCreate,
   async execute(interaction) {
     try {
+      // ---- Autocomplete: /ajuda comando:<nome> ----
+      if (typeof interaction.isAutocomplete === 'function' && interaction.isAutocomplete()) {
+        if (interaction.commandName === 'ajuda') {
+          const focado = interaction.options.getFocused(true);
+          if (focado.name === 'comando') {
+            const busca = String(focado.value ?? '').trim().toLowerCase().replace(/^\//, '');
+            const opcoes = COMANDOS_ESPERADOS
+              .filter((nome) => nome.includes(busca))
+              .slice(0, 25)
+              .map((nome) => ({ name: `/${nome}`, value: nome }));
+            await interaction.respond(opcoes).catch(() => {});
+          }
+        }
+        return;
+      }
+
       // ---- Slash commands ----
       if (interaction.isChatInputCommand()) {
         const command = interaction.client.commands.get(interaction.commandName);
@@ -99,7 +115,7 @@ module.exports = {
           return;
         }
 
-        // ---- /ajuda: botões Voltar / Atualizar / Fechar ----
+        // ---- /ajuda: botões Voltar / Começar agora / Atualizar / Fechar ----
         // Só o executor navega (executor no customId, padrão da /loja);
         // painéis antigos sem executor no customId não têm como
         // verificar e seguem sem restrição.
@@ -108,10 +124,15 @@ module.exports = {
           await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
           return;
         }
+        if (acao === 'btn_ajuda_passos') {
+          if (await rejeitarSeOutro(interaction, resto[0] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
+          await interaction.update({ components: [containerAjuda(interaction.client, VISTA_PRIMEIROS_PASSOS, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+          return;
+        }
         if (acao === 'btn_ajuda_atualizar') {
           if (await rejeitarSeOutro(interaction, resto[1] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
           const vista = resto[0] === 'menu' ? null : resto[0];
-          if (vista && !CATEGORIAS[vista]) {
+          if (vista && vista !== VISTA_PRIMEIROS_PASSOS && !CATEGORIAS[vista]) {
             await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
             return;
           }
