@@ -6,7 +6,7 @@
 // anunciarEvento(guild, tipo, evento).
 // O toggle "anúncios do bot" (Notificações) também precisa estar ligado.
 const { ContainerBuilder, MessageFlags, TextDisplayBuilder } = require('discord.js');
-const { getCentral, getCorPainel } = require('../../database/config');
+const { getCentral } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
 const TIPOS = {
@@ -28,7 +28,7 @@ async function anunciarEvento(guild, tipo, evento) {
   if (!canalId) return { ok: false, motivo: 'sem-canal' };
   const canal = guild.channels.cache.get(canalId) ?? await guild.channels.fetch(canalId).catch(() => null);
   if (!canal?.isTextBased()) return { ok: false, motivo: 'sem-canal' };
-  const container = new ContainerBuilder().setAccentColor(getCorPainel(guild.id));
+  const container = new ContainerBuilder();
   const linhas = [];
   if (evento.description) linhas.push(evento.description.slice(0, 500));
   if (evento.scheduledStartTimestamp) linhas.push(`**Início:** <t:${Math.floor(evento.scheduledStartTimestamp / 1000)}:f>`);

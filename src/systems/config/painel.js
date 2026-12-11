@@ -1,8 +1,8 @@
 // Painéis Components V2 da Central de Configurações (/config).
 // Regras V2: Section sempre com acessório (ou TextDisplay puro);
 // container com no máximo 10 componentes; edição de mensagem V2
-// nunca usa `content` legado; accent = cor dos painéis do servidor
-// (config.corPainel, roxo por padrão).
+// nunca usa `content` legado; containers SEM accent (sem cor
+// nenhuma, padrão do Discord — pedido do Vitor).
 // Aparência: rótulo e valor na mesma linha (inline) e subtítulos,
 // dicas e notas secundárias com `-#`.
 // A seção Logs é parte da central: as subvistas vêm de
@@ -27,11 +27,9 @@ const {
   ThumbnailBuilder,
 } = require('discord.js');
 const {
-  CORES_PAINEL,
   FORMATOS_DESPEDIDA,
   MENSAGEM_DESPEDIDA_PADRAO,
   getCentral,
-  getCorPainel,
   getWelcomeApagarEm,
   getWelcomeChannelId,
   getWelcomeFormato,
@@ -52,7 +50,7 @@ const SECOES = {
   moderacao: { nome: 'Moderação', emoji: 'martelo', descricao: 'Automod, cargos de moderação e avisos' },
   cargos: { nome: 'Cargos automáticos', emoji: 'escudo', descricao: 'Cargos dados a quem entra no servidor' },
   avisos: { nome: 'Avisos e automações', emoji: 'megafone', descricao: 'Canal de avisos, eventos, level-up e menções' },
-  personalizacao: { nome: 'Personalização', emoji: 'formato', descricao: 'Nome da moeda e cor dos painéis' },
+  personalizacao: { nome: 'Personalização', emoji: 'formato', descricao: 'Nome da moeda e identidade do servidor' },
   yunapay: { nome: 'Transferências', emoji: 'moeda', descricao: 'Limites de transferências neste servidor' },
   gerais: { nome: 'Configurações gerais', emoji: 'engrenagem', descricao: 'XP do servidor e restauração' },
 };
@@ -118,13 +116,6 @@ function contarAtivos(guild) {
   return { ativos: ativos.filter(Boolean).length, total: ativos.length };
 }
 
-function aplicarAccent(container, guild) {
-  try {
-    container.setAccentColor(getCorPainel(guild.id));
-  } catch {}
-  return container;
-}
-
 // Cabeçalho padrão: título + subtítulo secundário com `-#`.
 // Com ícone do servidor vira uma Section (com acessório); sem
 // ícone, um único TextDisplay — assim o total de componentes é o
@@ -147,7 +138,7 @@ function novoContainer(guild, titulo, subtitulo, detalhe = null) {
     );
   }
   c.addSeparatorComponents(new SeparatorBuilder());
-  return aplicarAccent(c, guild);
+  return c;
 }
 
 // Título padrão de seção/subtela: "Configurações - <Categoria>".
@@ -222,7 +213,7 @@ function containerHub(guild, userId) {
     `${emojiText('martelo')} **Moderação** — **Automod:** ${onOff(c.automod.enabled)} • **Canal de avisos:** ${canalTexto(c.automod.canalAvisosId)}`,
     `${emojiText('escudo')} **Cargos automáticos** — **Status:** ${onOff(c.cargosAuto.enabled)} • **Cargos:** ${c.cargosAuto.roleIds.length}`,
     `${emojiText('megafone')} **Avisos e automações** — **Status:** ${onOff(avisosAtivo(c))} • **Canal de avisos:** ${canalTexto(c.notificacoes.canalId)}`,
-    `${emojiText('formato')} **Personalização** — **Moeda:** ${nomeMoeda(guild.id)} • **Cor dos painéis:** ${CORES_PAINEL.find((x) => x.hex === getCorPainel(guild.id))?.nome ?? 'Preto (padrão)'}`,
+    `${emojiText('formato')} **Personalização** — **Moeda:** ${nomeMoeda(guild.id)}`,
     `${emojiText('moeda')} **Transferências** — **Mínimo:** ${getLimites(guild.id).minimo} • **Máximo:** ${getLimites(guild.id).maximo} ${nomeMoeda(guild.id)} • **Taxa:** ${getLimites(guild.id).taxa === 0 ? 'desativada' : `${String(getLimites(guild.id).taxa * 100).replace('.', ',')}%`}`,
     `${emojiText('engrenagem')} **Configurações gerais** — **XP:** ${onOff(c.gerais.xpEnabled)}`,
   ];
@@ -523,12 +514,10 @@ function containerAvisosLevelUp(guild, userId) {
 
 // ---------- Personalização ----------
 function containerPersonalizacao(guild, userId) {
-  const c = getCentral(guild.id);
-  const corAtual = CORES_PAINEL.find((x) => x.hex === getCorPainel(guild.id));
   const visual = userId ? getVisualUsuario(userId) : null;
   const cont = novoContainer(guild, tituloCategoria('formato', 'Personalização'), 'Identidade da Kurova neste servidor e ajustes que são pessoais, não do servidor.');
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `**Nome da moeda:** ${emojiText('moeda')} ${nomeMoeda(guild.id)}\n**Cor dos painéis:** ${emojiText('formato')} ${corAtual?.nome ?? 'Roxo (padrão)'}\n-# **Cor de fundo do /perfil:** por usuário, não do servidor — cada um escolhe a sua em /loja → Cor de fundo.${visual ? ` **A sua agora:** ${visual.corFundo ?? 'padrão do tema'}.` : ''}`,
+    `**Nome da moeda:** ${emojiText('moeda')} ${nomeMoeda(guild.id)}\n-# **Cor de fundo do /perfil:** por usuário, não do servidor — cada um escolhe a sua em /loja → Cor de fundo.${visual ? ` **A sua agora:** ${visual.corFundo ?? 'padrão do tema'}.` : ''}`,
   ));
   cont.addSeparatorComponents(new SeparatorBuilder());
   cont.addActionRowComponents(
@@ -538,36 +527,10 @@ function containerPersonalizacao(guild, userId) {
         .setPlaceholder('O que você quer configurar?')
         .addOptions(
           opcaoMenu('Nome da moeda', 'moeda', 'Mudar o nome da moeda neste servidor', 'moeda'),
-          opcaoMenu('Cor dos painéis', 'cor', 'Cor de destaque dos painéis da central', 'formato'),
         ),
     ),
   );
-  return rodape(cont, 'personalizacao', '-# A cor dos painéis vale para a central, os logs e a loja — os demais mantêm a cor própria de cada um.', userId);
-}
-
-function containerPersonalizacaoCor(guild, userId) {
-  const atual = getCorPainel(guild.id);
-  const c = novoContainer(guild, tituloCategoria('formato', 'Personalização'), 'Cor de destaque dos painéis da central neste servidor.', 'Cor dos painéis');
-  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `**Atual:** ${emojiText('formato')} ${CORES_PAINEL.find((x) => x.hex === atual)?.nome ?? 'Preto (padrão)'}`,
-  ));
-  c.addSeparatorComponents(new SeparatorBuilder());
-  c.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId(cid('menu_cfg_pers_cor', userId))
-        .setPlaceholder('Escolha uma cor')
-        .addOptions(
-          [
-            opcaoMenu('Preto (padrão)', 'padrao', 'A cor clássica da Kurova', 'formato', atual === 0x111111),
-            ...CORES_PAINEL.filter((x) => x.id !== 'preto').map((x) =>
-              opcaoMenu(x.nome, x.id, `Painéis em ${x.nome.toLowerCase()}`, 'formato', x.hex === atual),
-            ),
-          ],
-        ),
-    ),
-  );
-  return rodape(c, 'personalizacao:cor', null, userId);
+  return rodape(cont, 'personalizacao', '-# O nome da moeda aparece nos comandos de economia deste servidor.', userId);
 }
 
 // ---------- Transferências ----------
@@ -670,7 +633,6 @@ function containerCentral(guild, vista = 'hub', ctx = {}) {
     case 'avisos:levelup': return containerAvisosLevelUp(guild, userId);
     case 'avisos:levelup:canal': return containerEscolherCanalCfg(guild, v, 'canal', 'Avisos e automações', 'Canal do level-up', 'Selecione abaixo o canal próprio onde vai a mensagem de level-up.', 'menu_cfg_avisos_levelup_canal', userId, c.automacoes.levelUpChannelId, 'Sem canal próprio, usa o canal de avisos; sem canal de avisos, o canal da mensagem.');
     case 'personalizacao': return containerPersonalizacao(guild, ctx.userId);
-    case 'personalizacao:cor': return containerPersonalizacaoCor(guild, userId);
     case 'yunapay': return containerYunaPay(guild, userId);
     case 'gerais': return containerGerais(guild, userId);
     case 'gerais:reset': return containerResetConfirmar(guild, userId);

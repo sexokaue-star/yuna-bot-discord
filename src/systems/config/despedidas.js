@@ -4,7 +4,7 @@
 // canal = canal de boas-vindas ou canal do sistema.
 // Variáveis da mensagem: {usuario} {nome} {servidor} {membros}.
 const { ContainerBuilder, EmbedBuilder, MessageFlags, SectionBuilder, TextDisplayBuilder, ThumbnailBuilder } = require('discord.js');
-const { getDespedidas, getCorPainel, getWelcomeChannelId } = require('../../database/config');
+const { getDespedidas, getWelcomeChannelId } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
 
 function montarMensagemDespedida(member) {
@@ -29,21 +29,19 @@ function resolverCanalDespedida(guild) {
 async function enviarDespedida(canal, member) {
   const cfg = getDespedidas(member.guild.id);
   const texto = montarMensagemDespedida(member);
-  const cor = getCorPainel(member.guild.id);
   if (cfg.formato === 'embed') {
     const embed = new EmbedBuilder()
       .setAuthor({ name: member.user.username, iconURL: member.user.displayAvatarURL() })
       .setTitle(`${emojiText('ola')} ${member.user.username} saiu do servidor`)
       .setDescription(texto)
       .setThumbnail(member.user.displayAvatarURL())
-      .setColor(cor)
       .setTimestamp();
     return canal.send({ embeds: [embed] });
   }
   if (cfg.formato === 'texto') {
     return canal.send({ content: texto });
   }
-  const container = new ContainerBuilder().setAccentColor(cor);
+  const container = new ContainerBuilder();
   container.addSectionComponents(
     new SectionBuilder()
       .addTextDisplayComponents(new TextDisplayBuilder().setContent(texto))
