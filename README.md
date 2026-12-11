@@ -20,7 +20,17 @@ Bot com slash commands, botões, menu de cargos, embeds e moderação.
 | `/leaderboard` | Top 10 por nível/XP |
 | `/saldo [usuário]` | Moedas de um usuário |
 | `/daily` | Resgata 100 moedas por dia |
+| `/semanal` | Resgata 700 moedas por semana |
+| `/mensal` | Resgata 3.000 moedas por mês |
 | `/trabalhar` | Ganha 50–150 moedas (1x por hora) |
+| `/crime` | Golpe no jogo: ganha 50–300 ou paga multa e vai preso (1x por hora) |
+| `/roubar <usuário>` | Tenta roubar 5–15% da carteira de alguém (1x a cada 2h) |
+| `/roleta <valor> <cor>` | Aposta no vermelho/preto (2×) ou verde (14×) |
+| `/pescar` | Pesca e vende um peixe (1x a cada 30min) |
+| `/caçar` | Caça e vende um animal (1x a cada 30min) |
+| `/minerar` | Minera e vende um minério (1x a cada 30min) |
+| `/caixa` | Compra por 250 e abre uma caixa de prêmios (50–2.000 moedas + XP) |
+| `/rep <usuário>` | Dá +1 de reputação pra alguém (1x por dia) |
 | `/apostar <valor>` | 50% de chance de dobrar as moedas |
 | `/transferir <usuário> <valor>` | Envia moedas pra outro usuário |
 | `/top` | Top 10 mais ricos |
