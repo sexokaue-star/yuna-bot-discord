@@ -9,7 +9,7 @@ const {
   TextInputStyle,
 } = require('discord.js');
 const { rejeitarSeOutro, rejeitarSemGuild, paginaDe, containerTextoV2, responderErroInteracao } = require('../utils/interacao');
-const { CATEGORIAS, COMANDOS_ESPERADOS, VISTA_PRIMEIROS_PASSOS, containerAjuda } = require('../utils/ajudaComponents');
+const { CATEGORIAS, COMANDOS_ESPERADOS, VISTA_PRIMEIROS_PASSOS, payloadAjuda } = require('../utils/ajudaComponents');
 const { montarLeaderboardImagem, botoesLeaderboard } = require('../utils/leaderboardCard');
 const { containerAvatar, embedCarregando, montarEmbedUserinfo } = require('../utils/userinfoComponents');
 const { getPerfil } = require('../database/userinfo');
@@ -121,22 +121,29 @@ module.exports = {
         // verificar e seguem sem restrição.
         if (acao === 'btn_ajuda_voltar') {
           if (await rejeitarSeOutro(interaction, resto[0] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
-          await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+          await interaction.update(payloadAjuda(interaction.client, null, interaction.user, interaction.guildId));
+          return;
+        }
+        if (acao === 'btn_ajuda_cat') {
+          // Atalho de section do hub: btn_ajuda_cat:<categoria>:<executor>
+          if (await rejeitarSeOutro(interaction, resto[1] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
+          const categoria = CATEGORIAS[resto[0]]?.tipo === 'categoria' ? resto[0] : null;
+          await interaction.update(payloadAjuda(interaction.client, categoria, interaction.user, interaction.guildId));
           return;
         }
         if (acao === 'btn_ajuda_passos') {
           if (await rejeitarSeOutro(interaction, resto[0] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
-          await interaction.update({ components: [containerAjuda(interaction.client, VISTA_PRIMEIROS_PASSOS, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+          await interaction.update(payloadAjuda(interaction.client, VISTA_PRIMEIROS_PASSOS, interaction.user, interaction.guildId));
           return;
         }
         if (acao === 'btn_ajuda_atualizar') {
           if (await rejeitarSeOutro(interaction, resto[1] ?? null, 'Só quem usou o /ajuda pode navegar aqui.')) return;
           const vista = resto[0] === 'menu' ? null : resto[0];
           if (vista && vista !== VISTA_PRIMEIROS_PASSOS && !CATEGORIAS[vista]) {
-            await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+            await interaction.update(payloadAjuda(interaction.client, null, interaction.user, interaction.guildId));
             return;
           }
-          await interaction.update({ components: [containerAjuda(interaction.client, vista, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+          await interaction.update(payloadAjuda(interaction.client, vista, interaction.user, interaction.guildId));
           return;
         }
         if (acao === 'btn_ajuda_fechar') {
@@ -253,10 +260,10 @@ module.exports = {
         if (await rejeitarSeOutro(interaction, executorId, 'Só quem usou o /ajuda pode navegar aqui.')) return;
         const valor = interaction.values[0];
         if (!CATEGORIAS[valor]) {
-          await interaction.update({ components: [containerAjuda(interaction.client, null, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+          await interaction.update(payloadAjuda(interaction.client, null, interaction.user, interaction.guildId));
           return;
         }
-        await interaction.update({ components: [containerAjuda(interaction.client, valor, interaction.user, interaction.guildId)], flags: MessageFlags.IsComponentsV2 });
+        await interaction.update(payloadAjuda(interaction.client, valor, interaction.user, interaction.guildId));
         return;
       }
 

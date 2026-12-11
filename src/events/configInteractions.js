@@ -31,7 +31,6 @@ const {
   setAutomacoes,
   setAutomod,
   setCargosAuto,
-  setCorPainel,
   setDespedidas,
   setEventosCfg,
   setGerais,
@@ -672,20 +671,8 @@ module.exports = {
             await interaction.showModal(modalTexto('modal_cfg_moeda', 'Nome da moeda', `Nome da moeda (${NOME_MOEDA_MIN} a ${NOME_MOEDA_MAX} caracteres)`, nomeMoeda(gid), 20, '', interaction.user.id));
             return;
           }
-          if (valor === 'cor') { await irPara(interaction, 'personalizacao:cor'); return; }
           return;
         }
-        if (cid === 'menu_cfg_pers_cor') {
-          const res = setCorPainel(gid, valor);
-          if (!res.ok) {
-            await interaction.reply({ content: `${emojiText('status_off')} Cor inválida.`, flags: MessageFlags.Ephemeral }).catch(() => {});
-            return;
-          }
-          logConfig(interaction, `Cor dos painéis alterada por ${interaction.user.username}.`);
-          await renderizar(interaction, 'personalizacao');
-          return;
-        }
-
         // Gerais
         if (cid === 'menu_cfg_geral') {
           if (valor === 'xp') {
