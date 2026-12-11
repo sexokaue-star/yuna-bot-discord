@@ -301,7 +301,7 @@ const DETALHES = {
   pescar: 'Cooldown de 30 minutos. O peixe é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira. O botão Definir lembrete avisa neste canal.',
   'caçar': 'Cooldown de 30 minutos. O animal é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira. O botão Definir lembrete avisa neste canal.',
   minerar: 'Cooldown de 30 minutos. O minério é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira. O botão Definir lembrete avisa neste canal.',
-  caixa: 'Custa 250 moedas da carteira e abre na hora: prêmio de 50 a 2.000 moedas mais um XP pequeno.',
+  caixa: 'Três níveis no menu: Comum (250 moedas, prêmio de 50 a 2.000), Rara (1.000, prêmio de 300 a 8.000) e Lendária (5.000, prêmio de 1.500 a 30.000), mais XP do nível. Limite de uma caixa a cada 6h, qualquer nível. O botão Definir lembrete avisa neste canal.',
   rep: '+1 de reputação para outro usuário, uma vez por dia. Não pode para si mesmo nem para bot. O botão Definir lembrete avisa neste canal.',
 };
 
