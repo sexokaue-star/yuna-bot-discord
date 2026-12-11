@@ -2,7 +2,7 @@
   "1524237066655760435": {
     "847486328383471647": {
       "profissao": "organizador",
-      "ultimoTrabalho": 1797019536964,
+      "ultimoTrabalho": 1797023707565,
       "ultimoGif": "organizador-1.gif",
       "historico": [
         {
@@ -22,6 +22,12 @@
           "profissao": "organizador",
           "recompensa": 88,
           "interactionId": "1581039232300884089"
+        },
+        {
+          "ts": 1797023707565,
+          "profissao": "organizador",
+          "recompensa": 129,
+          "interactionId": "1581056725476450456"
         }
       ]
     }
