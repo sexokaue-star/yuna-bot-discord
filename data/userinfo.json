@@ -16,22 +16,22 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "tem um comando chamado",
+        "conteudo": "que é bem parecido com o /daily",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
-        "em": "2026-12-11T18:10:22.309Z"
+        "em": "2026-12-11T18:11:24.972Z"
       },
       {
-        "conteudo": "config",
+        "conteudo": "que tbm recebe dinheiro e tals",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
-        "em": "2026-12-11T18:10:28.300Z"
+        "em": "2026-12-11T18:11:33.148Z"
       },
       {
-        "conteudo": "quando eu desativo o sistema de xp",
+        "conteudo": "que dá pra roubar",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
-        "em": "2026-12-11T18:10:34.833Z"
+        "em": "2026-12-11T18:11:36.947Z"
       }
     ],
     "historico": [
@@ -95,12 +95,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "macaco",
-        "canalId": "1524237067570384898",
-        "canalNome": "egg-spawns",
-        "em": "2026-12-11T18:09:56.253Z"
-      },
-      {
         "conteudo": "/chamado",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
@@ -111,6 +105,12 @@
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
         "em": "2026-12-11T18:10:33.793Z"
+      },
+      {
+        "conteudo": "",
+        "canalId": "1524237067570384898",
+        "canalNome": "egg-spawns",
+        "em": "2026-12-11T18:10:49.252Z"
       }
     ],
     "historico": [],
