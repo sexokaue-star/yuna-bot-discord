@@ -24,11 +24,11 @@ Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e mo
 | `/apostar <valor>` | 50% de chance de dobrar as moedas |
 | `/transferir <usuário> <valor>` | Envia moedas pra outro usuário |
 | `/top` | Top 10 mais ricos |
-| `/configurar boas-vindas <canal>` | Define o canal de boas-vindas (admin) |
+| `/config` | Central única de configurações: boas-vindas, logs, Yuna Pay e mais (admin) |
 
 **Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
 
-**Boas-vindas:** quando alguém entra, o bot manda um embed no canal do sistema ou no canal definido com `/configurar boas-vindas`.
+**Boas-vindas:** quando alguém entra, o bot manda um embed no canal do sistema ou no canal definido em `/config` → Boas-vindas.
 
 **Economia:** moedas salvas em `data/economia.json`, níveis em `data/levels.json`. Pra zerar tudo, é só apagar os arquivos da pasta `data/` com o bot desligado.
 
