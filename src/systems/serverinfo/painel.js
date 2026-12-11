@@ -276,7 +276,7 @@ function containerServerinfoPainel({ guild, owner = null, view = 'geral', execut
         new SectionBuilder()
           .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-              `${emojiText('usuario')} **Proprietário**\n${owner} · ${owner.user?.username ?? owner.id}`,
+              `${emojiText('usuario')} **Proprietário:** ${owner} · ${owner.user?.username ?? owner.id}`,
             ),
           )
           .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarDono)),
@@ -295,7 +295,7 @@ function containerServerinfoPainel({ guild, owner = null, view = 'geral', execut
     container.addSectionComponents(
       new SectionBuilder()
         .addTextDisplayComponents(
-          new TextDisplayBuilder().setContent(`${emojiText('id')} **ID do servidor**\n\`${guild.id}\``),
+          new TextDisplayBuilder().setContent(`${emojiText('id')} **ID do servidor:** \`${guild.id}\``),
           new TextDisplayBuilder().setContent(
             `${emojiText('escudo')} **Verificação:** ${VERIFICACAO[guild.verificationLevel] ?? 'Indisponível'}\n`
             + `${emojiText('trofeu')} **Impulsionamento:** ${TIER_BOOST[guild.premiumTier] ?? 'Indisponível'}`,
