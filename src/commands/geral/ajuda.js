@@ -5,7 +5,7 @@ const { emojiText } = require('../../utils/emojis');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('ajuda')
-    .setDescription('❓ Central de ajuda com todos os comandos')
+    .setDescription('Veja todos os comandos e como usar cada um')
     .addStringOption((opt) =>
       opt
         .setName('comando')

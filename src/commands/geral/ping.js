@@ -2,7 +2,7 @@ const { ContainerBuilder, MessageFlags, SlashCommandBuilder, TextDisplayBuilder 
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('ping').setDescription('🏓 Veja a latência da Kurova'),
+  data: new SlashCommandBuilder().setName('ping').setDescription('Veja a latência da Kurova'),
   async execute(interaction) {
     const container = new ContainerBuilder()
       .addTextDisplayComponents(

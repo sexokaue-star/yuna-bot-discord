@@ -8,7 +8,7 @@ const { containerServerinfoPainel, resolverDadosServerinfo } = require('../../sy
 const { emojiText } = require('../../utils/emojis');
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('serverinfo').setDescription('🏠 Informações do servidor'),
+  data: new SlashCommandBuilder().setName('serverinfo').setDescription('Veja as informações deste servidor'),
   async execute(interaction) {
     if (!interaction.guild) {
       await interaction.reply({ content: `${emojiText('status_off')} O /serverinfo só funciona dentro de um servidor.`, flags: MessageFlags.Ephemeral });

@@ -15,7 +15,7 @@ const MOTIVOS = {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('bio')
-    .setDescription('✏️ Defina ou remova a frase do seu perfil')
+    .setDescription('Defina ou remova a frase do seu perfil')
     .addSubcommand((s) => s
       .setName('definir')
       .setDescription('Define a sua bio')

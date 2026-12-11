@@ -18,7 +18,7 @@ const { getBannerAtivo } = require('../../systems/loja/banner');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('perfil')
-    .setDescription('🖤 Seu cartão de perfil: banner, bio e nível')
+    .setDescription('Veja o perfil de um usuário neste servidor')
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;

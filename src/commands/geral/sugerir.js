@@ -33,7 +33,7 @@ function containerSugerir(guildId = null) {
 }
 
 module.exports = {
-  data: new SlashCommandBuilder().setName('sugerir').setDescription('💡 Envie uma sugestão para a Kurova'),
+  data: new SlashCommandBuilder().setName('sugerir').setDescription('Envie uma sugestão para a Kurova'),
   async execute(interaction) {
     await interaction.reply({
       components: [containerSugerir(interaction.guildId)],
