@@ -186,7 +186,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
     // Pódio: 3 primeiros, com medalha e avatar em destaque.
     for (let i = 0; i < nPodio; i++) {
       const l = linhas[i];
-      const medalhas = T.id === 'padrao' ? MEDALHAS_MONO : MEDALHAS;
+      const medalhas = T.mono ? MEDALHAS_MONO : MEDALHAS;
       const m = medalhas[l.posicao - 1] ?? medalhas[2];
       const y = HEADER_H + i * PODIUM_H;
       ctx.fillStyle = m.fundo;
@@ -232,7 +232,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.fillStyle = BRANCO;
       ctx.font = '700 32px Kurova';
       ctx.fillText(formatar(l.moedas), 900, y + 76);
-      desenharMoeda(ctx, 917, y + 65, 11, T.id === 'padrao');
+      desenharMoeda(ctx, 917, y + 65, 11, T.mono === true);
     }
 
     // Linhas compactas: 4º ao 10º.
@@ -269,7 +269,7 @@ async function gerarImagemTop({ guildNome, avatarYunaURL, linhas, pagina, totalP
       ctx.font = '700 26px Kurova';
       ctx.textAlign = 'right';
       ctx.fillText(formatar(l.moedas), 928, y + 43);
-      desenharMoeda(ctx, 943, y + 34, 9, T.id === 'padrao');
+      desenharMoeda(ctx, 943, y + 34, 9, T.mono === true);
     }
   }
 
