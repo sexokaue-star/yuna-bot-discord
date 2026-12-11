@@ -22,6 +22,7 @@ const { addMoedas, formatar, getCarteira } = require('../../database/economy');
 const { addXpQuantidade } = require('../../database/levels');
 const { nomeMoeda } = require('../../database/config');
 const { emojiText } = require('../../utils/emojis');
+const { botaoLembrete } = require('../../utils/lembretes');
 const yunapayStore = require('../yunapay/store');
 const store = require('./store');
 
@@ -375,8 +376,10 @@ function darRep({ doadorId, alvoId, agora = Date.now() }) {
 // ---------- painéis (container V2 sem accent, padrão da Kurova) ----------
 
 // Painel de resultado: título com emoji, texto principal, linhas de
-// detalhe e rodapé em -#. Sem accent, sem cor nenhuma.
-function painel({ emoji, titulo, texto, linhas = [], rodape = null }) {
+// detalhe e rodapé em -#. Sem accent, sem cor nenhuma. Com
+// `lembrete: { comando, userId }`, ganha o botão "Definir lembrete"
+// do /daily no fim (comandos com cooldown: sucesso e cooldown).
+function painel({ emoji, titulo, texto, linhas = [], rodape = null, lembrete = null }) {
   const container = new ContainerBuilder()
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(`## ${emojiText(emoji)} ${titulo}`),
@@ -389,6 +392,9 @@ function painel({ emoji, titulo, texto, linhas = [], rodape = null }) {
   if (rodape) {
     container.addSeparatorComponents(new SeparatorBuilder());
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${rodape}`));
+  }
+  if (lembrete) {
+    container.addActionRowComponents(botaoLembrete(lembrete.comando, lembrete.userId));
   }
   return container;
 }
