@@ -84,6 +84,17 @@ function onOff(ligado) {
   return ligado ? `${emojiText('status_on')} Ligado` : `${emojiText('status_off')} Desligado`;
 }
 
+// Hub como índice limpo: linha principal com nome + ícone de
+// status e detalhe resumido na linha `-#` logo abaixo, sem
+// travessão nem negrito no detalhe.
+function iconeStatus(ligado) {
+  return emojiText(ligado ? 'status_on' : 'status_off');
+}
+
+function palavraStatus(ligado) {
+  return ligado ? 'Ligado' : 'Desligado';
+}
+
 function canalTexto(canalId) {
   return canalId ? `<#${canalId}>` : 'não definido';
 }
@@ -95,25 +106,6 @@ function canalTexto(canalId) {
 function avisosAtivo(c) {
   const algumAnuncio = c.eventos.anunciarCriacao || c.eventos.anunciarInicio || c.eventos.anunciarFim;
   return c.automacoes.levelUpEnabled || c.automacoes.mencaoEnabled || (c.notificacoes.anunciosBot && algumAnuncio);
-}
-
-// Quantos módulos "ativos" (só os que têm on/off de verdade):
-// Boas-vindas, Despedidas, Logs, Moderação, Cargos automáticos,
-// Avisos e automações e Configurações gerais (7). Personalização
-// e Transferências não têm interruptor e ficam fora da conta.
-function contarAtivos(guild) {
-  const c = getCentral(guild.id);
-  const logs = logsStore.getConfig(guild.id);
-  const ativos = [
-    isWelcomeEnabled(guild.id),
-    c.despedidas.enabled,
-    Object.values(logs.categorias).some((x) => x.ativo),
-    c.automod.enabled,
-    c.cargosAuto.enabled,
-    avisosAtivo(c),
-    c.gerais.xpEnabled,
-  ];
-  return { ativos: ativos.filter(Boolean).length, total: ativos.length };
 }
 
 // Cabeçalho padrão: título + subtítulo secundário com `-#`.
@@ -199,23 +191,33 @@ function opcaoMenu(label, value, descricao, emoji, def = false) {
 function containerHub(guild, userId) {
   const c = getCentral(guild.id);
   const logs = logsStore.getConfig(guild.id);
-  const { ativos, total } = contarAtivos(guild);
   const logsAtivas = Object.values(logs.categorias).filter((x) => x.ativo).length;
+  const limites = getLimites(guild.id);
+  const moeda = nomeMoeda(guild.id);
   const cont = novoContainer(
     guild,
     `${emojiText('engrenagem')} Central de Configurações`,
-    `Configure a Kurova em **${guild.name}**. **${ORDEM_SECOES.length} seções** • **${ativos}/${total} módulos ativos**.`,
+    `Configure a Kurova em ${guild.name}. Tudo é por servidor.`,
   );
   const linhas = [
-    `${emojiText('ola')} **Boas-vindas** — **Status:** ${onOff(isWelcomeEnabled(guild.id))} • **Canal:** ${canalTexto(getWelcomeChannelId(guild.id))}`,
-    `${emojiText('msg')} **Despedidas** — **Status:** ${onOff(c.despedidas.enabled)} • **Canal:** ${canalTexto(c.despedidas.channelId)}`,
-    `${emojiText('lista')} **Logs** — **Status:** ${logsAtivas > 0 ? `${emojiText('status_on')} Configurado` : `${emojiText('status_off')} Desligado`} • **Categorias ativas:** ${logsAtivas}/6`,
-    `${emojiText('martelo')} **Moderação** — **Automod:** ${onOff(c.automod.enabled)} • **Canal de avisos:** ${canalTexto(c.automod.canalAvisosId)}`,
-    `${emojiText('escudo')} **Cargos automáticos** — **Status:** ${onOff(c.cargosAuto.enabled)} • **Cargos:** ${c.cargosAuto.roleIds.length}`,
-    `${emojiText('megafone')} **Avisos e automações** — **Status:** ${onOff(avisosAtivo(c))} • **Canal de avisos:** ${canalTexto(c.notificacoes.canalId)}`,
-    `${emojiText('formato')} **Personalização** — **Moeda:** ${nomeMoeda(guild.id)}`,
-    `${emojiText('moeda')} **Transferências** — **Mínimo:** ${getLimites(guild.id).minimo} • **Máximo:** ${getLimites(guild.id).maximo} ${nomeMoeda(guild.id)} • **Taxa:** ${getLimites(guild.id).taxa === 0 ? 'desativada' : `${String(getLimites(guild.id).taxa * 100).replace('.', ',')}%`}`,
-    `${emojiText('engrenagem')} **Configurações gerais** — **XP:** ${onOff(c.gerais.xpEnabled)}`,
+    `${emojiText('ola')} **Boas-vindas** ${iconeStatus(isWelcomeEnabled(guild.id))}`,
+    `-# ${palavraStatus(isWelcomeEnabled(guild.id))} • Canal: ${canalTexto(getWelcomeChannelId(guild.id))}`,
+    `${emojiText('msg')} **Despedidas** ${iconeStatus(c.despedidas.enabled)}`,
+    `-# ${palavraStatus(c.despedidas.enabled)} • Canal: ${canalTexto(c.despedidas.channelId)}`,
+    `${emojiText('lista')} **Logs** ${iconeStatus(logsAtivas > 0)}`,
+    `-# ${logsAtivas > 0 ? 'Configurado' : 'Desligado'} • Categorias ativas: ${logsAtivas}/6`,
+    `${emojiText('martelo')} **Moderação** ${iconeStatus(c.automod.enabled)}`,
+    `-# Automod ${c.automod.enabled ? 'ligado' : 'desligado'} • Canal de avisos: ${canalTexto(c.automod.canalAvisosId)}`,
+    `${emojiText('escudo')} **Cargos automáticos** ${iconeStatus(c.cargosAuto.enabled)}`,
+    `-# ${palavraStatus(c.cargosAuto.enabled)} • Cargos: ${c.cargosAuto.roleIds.length}`,
+    `${emojiText('megafone')} **Avisos e automações** ${iconeStatus(avisosAtivo(c))}`,
+    `-# ${palavraStatus(avisosAtivo(c))} • Canal de avisos: ${canalTexto(c.notificacoes.canalId)}`,
+    `${emojiText('formato')} **Personalização**`,
+    `-# Moeda: ${moeda}`,
+    `${emojiText('moeda')} **Transferências**`,
+    `-# Mínimo: ${limites.minimo} • Máximo: ${limites.maximo} ${moeda} • Taxa: ${limites.taxa === 0 ? 'desativada' : `${String(limites.taxa * 100).replace('.', ',')}%`}`,
+    `${emojiText('engrenagem')} **Configurações gerais** ${iconeStatus(c.gerais.xpEnabled)}`,
+    `-# XP ${c.gerais.xpEnabled ? 'ligado' : 'desligado'}`,
   ];
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   cont.addSeparatorComponents(new SeparatorBuilder());
@@ -371,7 +373,7 @@ function containerModeracao(guild, userId) {
   const a = c.automod;
   const cont = novoContainer(guild, tituloCategoria('martelo', 'Moderação'), 'Automod: apaga a mensagem bloqueada e avisa no canal de moderação.');
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `**Automod:** ${onOff(a.enabled)}\n**Canal de avisos:** ${emojiText('canal')} ${canalTexto(a.canalAvisosId)}${a.canalAvisosId ? '' : '\n-# Sem canal de avisos: o aviso vai no canal da mensagem removida.'}\n**Bloquear convites:** ${onOff(a.bloquearConvites)}\n**Bloquear links:** ${onOff(a.bloquearLinks)}\n**Bloquear palavras:** ${onOff(a.bloquearPalavras)} • **Palavras:** ${a.palavras.length}${a.palavras.length > 0 ? ` (${a.palavras.slice(0, 10).join(', ')}${a.palavras.length > 10 ? '…' : ''})` : ''}\n**Cargos de moderação:** ${a.cargosMod.length > 0 ? a.cargosMod.map((id) => `<@&${id}>`).join(' ') : 'nenhum'}\n-# Os cargos de moderação são isentos do automod.`,
+    `**Automod:** ${onOff(a.enabled)}\n**Canal de avisos:** ${emojiText('canal')} ${canalTexto(a.canalAvisosId)}${a.canalAvisosId ? '' : '\n-# Sem canal de avisos: o aviso vai no canal da mensagem removida.'}\n**Bloquear convites:** ${onOff(a.bloquearConvites)}\n**Bloquear links:** ${onOff(a.bloquearLinks)}\n**Bloquear palavras:** ${onOff(a.bloquearPalavras)}\n-# Palavras: ${a.palavras.length}${a.palavras.length > 0 ? ` (${a.palavras.slice(0, 10).join(', ')}${a.palavras.length > 10 ? '…' : ''})` : ''}\n**Cargos de moderação:** ${a.cargosMod.length > 0 ? a.cargosMod.map((id) => `<@&${id}>`).join(' ') : 'nenhum'}\n-# Os cargos de moderação são isentos do automod.`,
   ));
   cont.addSeparatorComponents(new SeparatorBuilder());
   cont.addActionRowComponents(
@@ -446,7 +448,7 @@ function containerAvisos(guild, userId) {
   const n = c.notificacoes;
   const cont = novoContainer(guild, tituloCategoria('megafone', 'Avisos e automações'), 'Canal de avisos, eventos agendados, level-up e respostas a menção neste servidor.');
   cont.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `**Canal de avisos:** ${emojiText('canal')} ${canalTexto(n.canalId)}\n**Eventos agendados:** **Criação:** ${onOff(e.anunciarCriacao)} • **Início:** ${onOff(e.anunciarInicio)} • **Fim:** ${onOff(e.anunciarFim)}\n**Canal dos eventos:** ${emojiText('canal')} ${e.canalId ? canalTexto(e.canalId) : 'usa o canal de avisos'}\n**Avisos do bot:** ${onOff(n.anunciosBot)}\n**Level-up:** ${onOff(a.levelUpEnabled)} • **Canal:** ${a.levelUpChannelId ? canalTexto(a.levelUpChannelId) : 'usa o canal de avisos ou o canal da mensagem'}\n**Respostas a menção:** ${onOff(a.mencaoEnabled)}`,
+    `**Canal de avisos:** ${emojiText('canal')} ${canalTexto(n.canalId)}\n**Eventos agendados**\n-# Criação: ${palavraStatus(e.anunciarCriacao)} • Início: ${palavraStatus(e.anunciarInicio)} • Fim: ${palavraStatus(e.anunciarFim)}\n**Canal dos eventos:** ${emojiText('canal')} ${e.canalId ? canalTexto(e.canalId) : 'usa o canal de avisos'}\n**Avisos do bot:** ${onOff(n.anunciosBot)}\n**Level-up:** ${onOff(a.levelUpEnabled)}\n-# Canal: ${a.levelUpChannelId ? canalTexto(a.levelUpChannelId) : 'usa o canal de avisos ou o canal da mensagem'}\n**Respostas a menção:** ${onOff(a.mencaoEnabled)}`,
   ));
   cont.addSeparatorComponents(new SeparatorBuilder());
   cont.addActionRowComponents(
@@ -667,7 +669,6 @@ module.exports = {
   menuPrincipal,
   botoesNavegacao,
   cid,
-  contarAtivos,
   contarComponentes,
   NOME_FORMATO,
   NOME_APAGAR,
