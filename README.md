@@ -1,4 +1,6 @@
-# 🤖 Bot de Discord — discord.js v14
+# 🖤 Kurova — bot de Discord (discord.js v14)
+
+Visual black: cartões e painéis em preto, configurável por servidor e por usuário.
 
 Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e moderação.
 
@@ -24,7 +26,7 @@ Bot com slash commands, botões, menu de cargos, modal de sugestão, embeds e mo
 | `/apostar <valor>` | 50% de chance de dobrar as moedas |
 | `/transferir <usuário> <valor>` | Envia moedas pra outro usuário |
 | `/top` | Top 10 mais ricos |
-| `/config` | Central única de configurações: boas-vindas, logs, Yuna Pay e mais (admin) |
+| `/config` | Central única de configurações: boas-vindas, logs, transferências e mais (admin) |
 
 **Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
 
