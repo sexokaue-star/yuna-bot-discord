@@ -9,7 +9,7 @@
 // O banner e os acentos seguem o tema equipado na Loja; o toggle
 // "mostrar Kurova" liga/desliga a arte da Kurova no banner.
 // REGRA: a fonte do canvas NÃO tem glifos de emoji — os ícones das
-// pílulas são os GIFs personalizados da Kurova (primeiro frame, como
+// pílulas são os PNGs monocromáticos da Kurova (como
 // o /saldo já faz), com ícones desenhados como fallback.
 const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
@@ -37,9 +37,9 @@ const W = 1000;
 const H = 1080;
 const BIO_PADRAO = 'Use /bio definir para alterar esta frase.';
 
-const EMOJI_DIR = path.join(__dirname, '..', 'assets', 'emojis');
+const EMOJI_DIR = path.join(__dirname, '..', '..', 'assets', 'emojis');
 
-// Carrega o GIF do emoji personalizado (primeiro frame). Se falhar,
+// Carrega o PNG do emoji personalizado. Se falhar,
 // devolve null e a pílula usa o ícone desenhado como fallback.
 async function carregarEmoji(arquivo) {
   try {
@@ -131,28 +131,28 @@ function montarPilulas(dados) {
       rotulo: nome.charAt(0).toUpperCase() + nome.slice(1),
       valor: formatar((dados.moedas ?? 0) + (dados.banco ?? 0)),
       sub: 'Carteira + Banco',
-      emojiArquivo: 'yuna_moeda.gif',
+      emojiArquivo: 'yuna_moeda.png',
       fallback: 'moeda',
     },
     {
       rotulo: 'Nível',
       valor: String(dados.nivel ?? 1),
       sub: `${dados.xp ?? 0} / ${dados.necessario ?? 100} XP`,
-      emojiArquivo: 'yuna_estrela.gif',
+      emojiArquivo: 'yuna_estrela.png',
       fallback: 'estrela',
     },
     {
       rotulo: 'Sequência',
       valor: `${dados.sequencia ?? 0} ${dados.sequencia === 1 ? 'dia' : 'dias'}`,
       sub: 'Dias de daily',
-      emojiArquivo: 'yuna_fogo.gif',
+      emojiArquivo: 'yuna_fogo.png',
       fallback: 'fogo',
     },
     {
       rotulo: 'Mensagens',
       valor: String(dados.mensagens ?? 0),
       sub: 'Neste servidor',
-      emojiArquivo: 'yuna_msg.gif',
+      emojiArquivo: 'yuna_msg.png',
       fallback: 'balao',
     },
   ];

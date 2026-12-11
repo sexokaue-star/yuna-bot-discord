@@ -1,7 +1,7 @@
 // Card de saldo em imagem, premium escuro, mesmo padrão visual do
 // BANCO (cartaoBanco.js / recibo.js): fundo preto, header com arte da Kurova + "BANCO", avatar com
 // anel roxo, nome em pílula escura e as 3 linhas Carteira / Banco /
-// Total com os emojis personalizados da Kurova no chip (GIF, primeiro
+// Total com os emojis personalizados da Kurova no chip (PNG monocromático —
 // frame — o mecanismo que já funcionava) e ícones desenhados como
 // fallback. Usa @napi-rs/canvas com a fonte DejaVuSans-Bold do
 // repositório (assets/fonts/).
@@ -47,7 +47,7 @@ function formatarValorSaldo(valor) {
 
 const EMOJI_DIR = path.join(__dirname, '..', '..', 'assets', 'emojis');
 
-// Carrega o GIF do emoji personalizado (primeiro frame). Se falhar,
+// Carrega o PNG do emoji personalizado. Se falhar,
 // devolve null e o card usa o ícone desenhado à mão como fallback.
 async function carregarEmoji(arquivo) {
   try {
@@ -139,9 +139,9 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   ctx.stroke();
 
   const linhas = [
-    { rotulo: 'Carteira', valor: carteira.moedas, emoji: await carregarEmoji('yuna_maleta.gif'), icone: 'carteira' },
-    { rotulo: 'Banco', valor: carteira.banco, emoji: await carregarEmoji('yuna_banco.gif'), icone: 'banco' },
-    { rotulo: 'Total', valor: carteira.moedas + carteira.banco, emoji: await carregarEmoji('yuna_moeda.gif'), icone: 'total' },
+    { rotulo: 'Carteira', valor: carteira.moedas, emoji: await carregarEmoji('yuna_maleta.png'), icone: 'carteira' },
+    { rotulo: 'Banco', valor: carteira.banco, emoji: await carregarEmoji('yuna_banco.png'), icone: 'banco' },
+    { rotulo: 'Total', valor: carteira.moedas + carteira.banco, emoji: await carregarEmoji('yuna_moeda.png'), icone: 'total' },
   ];
   const innerX = contX + 24;
   const innerW = contW - 48;

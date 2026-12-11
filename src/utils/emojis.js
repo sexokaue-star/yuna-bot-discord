@@ -4,6 +4,8 @@
 // criar nada por servidor e sem permissão de gerenciar emojis.
 // O bot cria os que faltam sozinho quando liga (ensureAppEmojis) e, se o
 // arquivo do emoji mudar, atualiza a imagem dele (comparando o hash).
+// Arte atual: ícones monocromáticos cinza-claro (Lucide, licença ISC)
+// em PNG 128×128 transparente, combinando com a identidade black.
 // O mapa fica em data/app-emojis.json e os hashes em data/app-emoji-hashes.json.
 // Sem emoji personalizado, usa o emoji padrão.
 const crypto = require('crypto');
@@ -13,99 +15,105 @@ const { Routes } = require('discord.js');
 const { read, write } = require('../database/db');
 
 const EMOJIS = {
-  status_on: { file: 'yuna_status_on.gif', fallback: '🟢', animated: true },
-  status_off: { file: 'yuna_status_off.gif', fallback: '🔴', animated: true },
-  canal: { file: 'yuna_canal.gif', fallback: '📺', animated: true },
-  msg: { file: 'yuna_msg.gif', fallback: '💬', animated: true },
-  formato: { file: 'yuna_formato.gif', fallback: '🎨', animated: true },
-  apagar: { file: 'yuna_apagar.gif', fallback: '⏱️', animated: true },
-  toggle: { file: 'yuna_toggle.gif', fallback: '🔛', animated: true },
-  testar: { file: 'yuna_testar.gif', fallback: '🧪', animated: true },
-  coracao: { file: 'yuna_coracao.gif', fallback: '🖤', animated: true },
-  loading: { file: 'yuna_loading.gif', fallback: '⏳', animated: true },
-  ola: { file: 'yuna_ola.gif', fallback: '👋', animated: true },
-  moeda: { file: 'yuna_moeda.gif', fallback: '🪙', animated: true },
-  dinheiro: { file: 'yuna_dinheiro.gif', fallback: '💸', animated: true },
-  banco: { file: 'yuna_banco.gif', fallback: '🏦', animated: true },
-  trofeu: { file: 'yuna_trofeu.gif', fallback: '🏆', animated: true },
-  medalha_ouro: { file: 'yuna_medalha_ouro.gif', fallback: '🥇', animated: true },
-  medalha_prata: { file: 'yuna_medalha_prata.gif', fallback: '🥈', animated: true },
-  medalha_bronze: { file: 'yuna_medalha_bronze.gif', fallback: '🥉', animated: true },
-  presente: { file: 'yuna_presente.gif', fallback: '🎁', animated: true },
-  festa: { file: 'yuna_festa.gif', fallback: '🎉', animated: true },
-  estrela: { file: 'yuna_estrela.gif', fallback: '⭐', animated: true },
-  escudo: { file: 'yuna_escudo.gif', fallback: '🛡️', animated: true },
-  lista: { file: 'yuna_lista.gif', fallback: '📋', animated: true },
-  robo: { file: 'yuna_robo.gif', fallback: '🤖', animated: true },
-  lampada: { file: 'yuna_lampada.gif', fallback: '💡', animated: true },
-  megafone: { file: 'yuna_megafone.gif', fallback: '📢', animated: true },
-  grafico: { file: 'yuna_grafico.gif', fallback: '📊', animated: true },
-  raquete: { file: 'yuna_raquete.gif', fallback: '🏓', animated: true },
-  martelo: { file: 'yuna_martelo.gif', fallback: '🔨', animated: true },
-  bota: { file: 'yuna_bota.gif', fallback: '👢', animated: true },
-  vassoura: { file: 'yuna_vassoura.gif', fallback: '🧹', animated: true },
-  maleta: { file: 'yuna_maleta.gif', fallback: '💼', animated: true },
-  controle: { file: 'yuna_controle.gif', fallback: '🎮', animated: true },
-  sorriso: { file: 'yuna_sorriso.gif', fallback: '😄', animated: true },
-  brilho: { file: 'yuna_brilho.gif', fallback: '✨', animated: true },
-  caixa: { file: 'yuna_caixa.gif', fallback: '📦', animated: true },
-  quadro: { file: 'yuna_quadro.gif', fallback: '🖼️', animated: true },
-  alfinete: { file: 'yuna_alfinete.gif', fallback: '📌', animated: true },
-  num1: { file: 'yuna_num1.gif', fallback: '1️⃣', animated: true },
-  num2: { file: 'yuna_num2.gif', fallback: '2️⃣', animated: true },
-  calendario: { file: 'yuna_calendario.gif', fallback: '📅', animated: true },
-  mais: { file: 'yuna_mais.gif', fallback: '➕', animated: true },
-  alvo: { file: 'yuna_alvo.gif', fallback: '🎯', animated: true },
-  relogio: { file: 'yuna_relogio.gif', fallback: '⏱️', animated: true },
-  alarme: { file: 'yuna_alarme.gif', fallback: '⏰', animated: true },
-  // Insígnias do Discord (arte oficial) — sem emoji criado, mostra o nome
-  badge_staff: { file: 'yuna_badge_staff.gif', fallback: 'Equipe do Discord', animated: true },
-  badge_partner: { file: 'yuna_badge_partner.gif', fallback: 'Parceiro do Discord', animated: true },
-  badge_hypesquad: { file: 'yuna_badge_hypesquad.gif', fallback: 'HypeSquad Events', animated: true },
-  badge_bughunter1: { file: 'yuna_badge_bughunter1.gif', fallback: 'Caçador de Bugs', animated: true },
-  badge_bughunter2: { file: 'yuna_badge_bughunter2.gif', fallback: 'Caçador de Bugs (nível 2)', animated: true },
-  badge_bravery: { file: 'yuna_badge_bravery.gif', fallback: 'HypeSquad Bravery', animated: true },
-  badge_brilliance: { file: 'yuna_badge_brilliance.gif', fallback: 'HypeSquad Brilliance', animated: true },
-  badge_balance: { file: 'yuna_badge_balance.gif', fallback: 'HypeSquad Balance', animated: true },
-  badge_early_supporter: { file: 'yuna_badge_early_supporter.gif', fallback: 'Apoiador Inicial', animated: true },
-  badge_verified_developer: { file: 'yuna_badge_verified_developer.gif', fallback: 'Desenvolvedor Verificado', animated: true },
-  badge_certified_moderator: { file: 'yuna_badge_certified_moderator.gif', fallback: 'Moderador Certificado', animated: true },
-  badge_active_developer: { file: 'yuna_badge_active_developer.gif', fallback: 'Desenvolvedor Ativo', animated: true },
-  badge_nitro: { file: 'yuna_badge_nitro.gif', fallback: 'Nitro', animated: true },
+  status_on: { file: 'yuna_status_on.png', fallback: '🟢', animated: false },
+  status_off: { file: 'yuna_status_off.png', fallback: '🔴', animated: false },
+  canal: { file: 'yuna_canal.png', fallback: '📺', animated: false },
+  msg: { file: 'yuna_msg.png', fallback: '💬', animated: false },
+  formato: { file: 'yuna_formato.png', fallback: '🎨', animated: false },
+  apagar: { file: 'yuna_apagar.png', fallback: '⏱️', animated: false },
+  toggle: { file: 'yuna_toggle.png', fallback: '🔛', animated: false },
+  testar: { file: 'yuna_testar.png', fallback: '🧪', animated: false },
+  coracao: { file: 'yuna_coracao.png', fallback: '🖤', animated: false },
+  loading: { file: 'yuna_loading.png', fallback: '⏳', animated: false },
+  ola: { file: 'yuna_ola.png', fallback: '👋', animated: false },
+  moeda: { file: 'yuna_moeda.png', fallback: '🪙', animated: false },
+  dinheiro: { file: 'yuna_dinheiro.png', fallback: '💸', animated: false },
+  banco: { file: 'yuna_banco.png', fallback: '🏦', animated: false },
+  trofeu: { file: 'yuna_trofeu.png', fallback: '🏆', animated: false },
+  medalha_ouro: { file: 'yuna_medalha_ouro.png', fallback: '🥇', animated: false },
+  medalha_prata: { file: 'yuna_medalha_prata.png', fallback: '🥈', animated: false },
+  medalha_bronze: { file: 'yuna_medalha_bronze.png', fallback: '🥉', animated: false },
+  presente: { file: 'yuna_presente.png', fallback: '🎁', animated: false },
+  festa: { file: 'yuna_festa.png', fallback: '🎉', animated: false },
+  estrela: { file: 'yuna_estrela.png', fallback: '⭐', animated: false },
+  escudo: { file: 'yuna_escudo.png', fallback: '🛡️', animated: false },
+  lista: { file: 'yuna_lista.png', fallback: '📋', animated: false },
+  robo: { file: 'yuna_robo.png', fallback: '🤖', animated: false },
+  lampada: { file: 'yuna_lampada.png', fallback: '💡', animated: false },
+  megafone: { file: 'yuna_megafone.png', fallback: '📢', animated: false },
+  grafico: { file: 'yuna_grafico.png', fallback: '📊', animated: false },
+  raquete: { file: 'yuna_raquete.png', fallback: '🏓', animated: false },
+  martelo: { file: 'yuna_martelo.png', fallback: '🔨', animated: false },
+  bota: { file: 'yuna_bota.png', fallback: '👢', animated: false },
+  vassoura: { file: 'yuna_vassoura.png', fallback: '🧹', animated: false },
+  maleta: { file: 'yuna_maleta.png', fallback: '💼', animated: false },
+  controle: { file: 'yuna_controle.png', fallback: '🎮', animated: false },
+  sorriso: { file: 'yuna_sorriso.png', fallback: '😄', animated: false },
+  brilho: { file: 'yuna_brilho.png', fallback: '✨', animated: false },
+  caixa: { file: 'yuna_caixa.png', fallback: '📦', animated: false },
+  quadro: { file: 'yuna_quadro.png', fallback: '🖼️', animated: false },
+  alfinete: { file: 'yuna_alfinete.png', fallback: '📌', animated: false },
+  num1: { file: 'yuna_num1.png', fallback: '1️⃣', animated: false },
+  num2: { file: 'yuna_num2.png', fallback: '2️⃣', animated: false },
+  calendario: { file: 'yuna_calendario.png', fallback: '📅', animated: false },
+  mais: { file: 'yuna_mais.png', fallback: '➕', animated: false },
+  alvo: { file: 'yuna_alvo.png', fallback: '🎯', animated: false },
+  relogio: { file: 'yuna_relogio.png', fallback: '⏱️', animated: false },
+  alarme: { file: 'yuna_alarme.png', fallback: '⏰', animated: false },
+  // Insígnias do Discord — ícones monocromáticos próprios (não é a arte oficial)
+  badge_staff: { file: 'yuna_badge_staff.png', fallback: 'Equipe do Discord', animated: false },
+  badge_partner: { file: 'yuna_badge_partner.png', fallback: 'Parceiro do Discord', animated: false },
+  badge_hypesquad: { file: 'yuna_badge_hypesquad.png', fallback: 'HypeSquad Events', animated: false },
+  badge_bughunter1: { file: 'yuna_badge_bughunter1.png', fallback: 'Caçador de Bugs', animated: false },
+  badge_bughunter2: { file: 'yuna_badge_bughunter2.png', fallback: 'Caçador de Bugs (nível 2)', animated: false },
+  badge_bravery: { file: 'yuna_badge_bravery.png', fallback: 'HypeSquad Bravery', animated: false },
+  badge_brilliance: { file: 'yuna_badge_brilliance.png', fallback: 'HypeSquad Brilliance', animated: false },
+  badge_balance: { file: 'yuna_badge_balance.png', fallback: 'HypeSquad Balance', animated: false },
+  badge_early_supporter: { file: 'yuna_badge_early_supporter.png', fallback: 'Apoiador Inicial', animated: false },
+  badge_verified_developer: { file: 'yuna_badge_verified_developer.png', fallback: 'Desenvolvedor Verificado', animated: false },
+  badge_certified_moderator: { file: 'yuna_badge_certified_moderator.png', fallback: 'Moderador Certificado', animated: false },
+  badge_active_developer: { file: 'yuna_badge_active_developer.png', fallback: 'Desenvolvedor Ativo', animated: false },
+  badge_nitro: { file: 'yuna_badge_nitro.png', fallback: 'Nitro', animated: false },
   // Rótulos do /userinfo
-  mencao: { file: 'yuna_mencao.gif', fallback: '@', animated: true },
-  usuario: { file: 'yuna_usuario.gif', fallback: '👤', animated: true },
-  id: { file: 'yuna_id.gif', fallback: '🪪', animated: true },
-  calendario_mais: { file: 'yuna_calendario_mais.gif', fallback: '📅', animated: true },
-  aviso: { file: 'yuna_aviso.gif', fallback: '⚠️', animated: true },
-  avatar: { file: 'yuna_avatar.gif', fallback: '👤', animated: true },
-  engrenagem: { file: 'yuna_engrenagem.gif', fallback: '⚙️', animated: true },
+  mencao: { file: 'yuna_mencao.png', fallback: '@', animated: false },
+  usuario: { file: 'yuna_usuario.png', fallback: '👤', animated: false },
+  id: { file: 'yuna_id.png', fallback: '🪪', animated: false },
+  calendario_mais: { file: 'yuna_calendario_mais.png', fallback: '📅', animated: false },
+  aviso: { file: 'yuna_aviso.png', fallback: '⚠️', animated: false },
+  avatar: { file: 'yuna_avatar.png', fallback: '👤', animated: false },
+  engrenagem: { file: 'yuna_engrenagem.png', fallback: '⚙️', animated: false },
   // Novos (varredura de emojis 09/12): Arena, transferências, trabalhos e paginação
-  espada: { file: 'yuna_espada.gif', fallback: '⚔️', animated: true },
-  coroa: { file: 'yuna_coroa.gif', fallback: '👑', animated: true },
-  fogo: { file: 'yuna_fogo.gif', fallback: '🔥', animated: true },
-  cerebro: { file: 'yuna_cerebro.gif', fallback: '🧠', animated: true },
-  medalha: { file: 'yuna_medalha.gif', fallback: '🎖️', animated: true },
-  cadeado: { file: 'yuna_cadeado.gif', fallback: '🔒', animated: true },
-  cadeado_aberto: { file: 'yuna_cadeado_aberto.gif', fallback: '🔓', animated: true },
-  seta_esq: { file: 'yuna_seta_esq.gif', fallback: '◀️', animated: true },
-  seta_dir: { file: 'yuna_seta_dir.gif', fallback: '▶️', animated: true },
-  atualizar: { file: 'yuna_atualizar.gif', fallback: '🔄', animated: true },
-  cozinheiro: { file: 'yuna_cozinheiro.gif', fallback: '👨‍🍳', animated: true },
-  mundo: { file: 'yuna_mundo.gif', fallback: '🌍', animated: true },
-  matematica: { file: 'yuna_matematica.gif', fallback: '🔢', animated: true },
-  historia: { file: 'yuna_historia.gif', fallback: '📜', animated: true },
-  geografia: { file: 'yuna_geografia.gif', fallback: '🗺️', animated: true },
-  ciencias: { file: 'yuna_ciencias.gif', fallback: '🔬', animated: true },
-  tecnologia: { file: 'yuna_tecnologia.gif', fallback: '💻', animated: true },
-  cultura: { file: 'yuna_cultura.gif', fallback: '🎬', animated: true },
-  portugues: { file: 'yuna_portugues.gif', fallback: '📖', animated: true },
-  ponto_verde: { file: 'yuna_ponto_verde.gif', fallback: '🟢', animated: true },
-  ponto_amarelo: { file: 'yuna_ponto_amarelo.gif', fallback: '🟡', animated: true },
-  ponto_vermelho: { file: 'yuna_ponto_vermelho.gif', fallback: '🔴', animated: true },
+  espada: { file: 'yuna_espada.png', fallback: '⚔️', animated: false },
+  coroa: { file: 'yuna_coroa.png', fallback: '👑', animated: false },
+  fogo: { file: 'yuna_fogo.png', fallback: '🔥', animated: false },
+  cerebro: { file: 'yuna_cerebro.png', fallback: '🧠', animated: false },
+  medalha: { file: 'yuna_medalha.png', fallback: '🎖️', animated: false },
+  cadeado: { file: 'yuna_cadeado.png', fallback: '🔒', animated: false },
+  cadeado_aberto: { file: 'yuna_cadeado_aberto.png', fallback: '🔓', animated: false },
+  seta_esq: { file: 'yuna_seta_esq.png', fallback: '◀️', animated: false },
+  seta_dir: { file: 'yuna_seta_dir.png', fallback: '▶️', animated: false },
+  atualizar: { file: 'yuna_atualizar.png', fallback: '🔄', animated: false },
+  cozinheiro: { file: 'yuna_cozinheiro.png', fallback: '👨‍🍳', animated: false },
+  mundo: { file: 'yuna_mundo.png', fallback: '🌍', animated: false },
+  matematica: { file: 'yuna_matematica.png', fallback: '🔢', animated: false },
+  historia: { file: 'yuna_historia.png', fallback: '📜', animated: false },
+  geografia: { file: 'yuna_geografia.png', fallback: '🗺️', animated: false },
+  ciencias: { file: 'yuna_ciencias.png', fallback: '🔬', animated: false },
+  tecnologia: { file: 'yuna_tecnologia.png', fallback: '💻', animated: false },
+  cultura: { file: 'yuna_cultura.png', fallback: '🎬', animated: false },
+  portugues: { file: 'yuna_portugues.png', fallback: '📖', animated: false },
+  ponto_verde: { file: 'yuna_ponto_verde.png', fallback: '🟢', animated: false },
+  ponto_amarelo: { file: 'yuna_ponto_amarelo.png', fallback: '🟡', animated: false },
+  ponto_vermelho: { file: 'yuna_ponto_vermelho.png', fallback: '🔴', animated: false },
 };
 
-// Caminho dos arquivos GIF (vão junto no repositório, em assets/emojis/)
+// Caminho dos arquivos PNG (vão junto no repositório, em assets/emojis/)
+// O nome do emoji no Discord é o nome do arquivo sem a extensão
+// (yuna_<chave>) — mantido do nome antigo para a troca de arte ser só um
+// PATCH de imagem no mesmo emoji, sem mudar ID nem quebrar mensagens.
+function nomeEmoji(def) {
+  return def.file.replace(/\.(gif|png)$/, '');
+}
 function emojiFilePath(key) {
   return path.join(__dirname, '..', '..', 'assets', 'emojis', EMOJIS[key].file);
 }
@@ -163,20 +171,23 @@ async function ensureAppEmojis(client) {
     return mapa;
   }
   for (const e of existentes) {
-    const key = Object.keys(EMOJIS).find((k) => EMOJIS[k].file.replace('.gif', '') === e.name);
+    const key = Object.keys(EMOJIS).find((k) => nomeEmoji(EMOJIS[k]) === e.name);
     if (key) mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
   }
   for (const [key, def] of Object.entries(EMOJIS)) {
-    const nome = def.file.replace('.gif', '');
+    const nome = nomeEmoji(def);
     const buf = fs.readFileSync(emojiFilePath(key));
     const atual = crypto.createHash('sha256').update(buf).digest('hex');
-    const img = `data:image/gif;base64,${buf.toString('base64')}`;
+    const mime = def.file.endsWith('.gif') ? 'image/gif' : 'image/png';
+    const img = `data:${mime};base64,${buf.toString('base64')}`;
     if (mapa[key]) {
       if (hashes[key] === atual) continue;
       const m = mapa[key].match(/^<a?:(\w+):(\d+)>$/);
       if (!m) continue;
       try {
-        await client.rest.patch(Routes.applicationEmoji(appId, m[2]), { body: { image: img } });
+        const e = await client.rest.patch(Routes.applicationEmoji(appId, m[2]), { body: { image: img } });
+        // Arte nova pode mudar animado→estático: o mapa acompanha já neste boot
+        mapa[key] = `<${e?.animated ? 'a' : ''}:${nome}:${m[2]}>`;
         hashes[key] = atual;
         console.log(`🔄 Emoji da Kurova atualizado: ${nome}`);
       } catch (err) {
