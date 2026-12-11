@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjgf2yd",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /caixa usado",
+        "descricao": "**2nqx** usou `/caixa` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797021862069
+      },
+      {
+        "id": "bot-comando_usado-mxjgetuu",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /caixa usado",
+        "descricao": "**2nqx** usou `/caixa` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797021850278
+      },
+      {
+        "id": "bot-comando_usado-mxjgeagk",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /crime usado",
+        "descricao": "**2nqx** usou `/crime` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797021825140
+      },
+      {
         "id": "bot-comando_usado-mxjgcz7x",
         "categoria": "bot",
         "evento": "comando_usado",
