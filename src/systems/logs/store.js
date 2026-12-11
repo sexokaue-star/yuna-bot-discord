@@ -1,4 +1,4 @@
-// Sistema de LOGS da Yuna — store (dados por servidor).
+// Sistema de LOGS da Kurova — store (dados por servidor).
 // Arquivo próprio src/data/logs.json, com backup no GitHub igual aos
 // outros sistemas (persistencia.js). NADA global: cada guildId tem sua
 // própria config e seu próprio histórico. Padrão: TUDO desligado até o
@@ -14,7 +14,7 @@ const CATEGORIAS = {
   membros: {
     nome: 'Membros',
     descricao: 'Entradas, saídas e mudanças de perfil',
-    corPadrao: 0x8b5cf6,
+    corPadrao: 0x111111,
     emoji: 'usuario',
     eventos: {
       entrada: 'Entrada no servidor',
@@ -83,7 +83,7 @@ const CATEGORIAS = {
   },
   bot: {
     nome: 'Bot',
-    descricao: 'Comandos, erros e configurações da Yuna',
+    descricao: 'Comandos, erros e configurações da Kurova',
     corPadrao: 0x95a5a6,
     emoji: 'robo',
     eventos: {

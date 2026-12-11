@@ -19,7 +19,7 @@ function nomeCategoria(categoria) {
 function montarEmbedLog(categoria, evento, dados, cor, formato = 'detalhado') {
   const em = dados.em ?? Date.now();
   const embed = new EmbedBuilder()
-    .setColor(cor ?? CATEGORIAS[categoria]?.corPadrao ?? 0x8b5cf6)
+    .setColor(cor ?? CATEGORIAS[categoria]?.corPadrao ?? 0x111111)
     .setTimestamp(new Date(em))
     .setFooter({
       text: `${nomeCategoria(categoria)} • ${tituloEvento(categoria, evento)}${dados.eventoId ? ` • #${dados.eventoId}` : ''}`,
@@ -41,7 +41,7 @@ function montarEmbedLog(categoria, evento, dados, cor, formato = 'detalhado') {
       iconURL: dados.responsavel.avatar ?? undefined,
     });
   } else {
-    embed.setAuthor({ name: 'Yuna — Logs' });
+    embed.setAuthor({ name: 'Kurova — Logs' });
   }
   embed.setTitle(dados.titulo);
   embed.setDescription(dados.descricao);

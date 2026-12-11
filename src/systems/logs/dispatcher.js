@@ -101,9 +101,9 @@ async function criarCanalLog(guild, categoria) {
   const canal = await guild.channels.create({
     name: nome,
     type: ChannelType.GuildText,
-    topic: `Logs de ${store.CATEGORIAS[categoria]?.nome ?? categoria} da Yuna`,
+    topic: `Logs de ${store.CATEGORIAS[categoria]?.nome ?? categoria} da Kurova`,
     permissionOverwrites: overwrites,
-    reason: `Canal de logs (${categoria}) criado pela Yuna`,
+    reason: `Canal de logs (${categoria}) criado pela Kurova`,
   });
   return canal;
 }
@@ -193,7 +193,7 @@ async function registrarLogTeste(guild, categoria = null) {
     const r = await registrarLog(guild, catId, Object.keys(store.CATEGORIAS[catId].eventos)[0], {
       titulo: 'Teste de logs',
       descricao: `Este é um log de teste da categoria **${store.CATEGORIAS[catId].nome}**. Se você está vendo isso, os logs dessa categoria estão funcionando.`,
-      responsavel: { id: guild.client?.user?.id ?? null, nome: 'Yuna (teste)', avatar: guild.client?.user?.displayAvatarURL?.() ?? null },
+      responsavel: { id: guild.client?.user?.id ?? null, nome: 'Kurova (teste)', avatar: guild.client?.user?.displayAvatarURL?.() ?? null },
       afetado: null,
       eventoId: `teste-${catId}-${Date.now().toString(36)}`,
       chaveDedupe: `teste-${catId}-${Date.now()}`,

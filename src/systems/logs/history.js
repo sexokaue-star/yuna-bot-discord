@@ -47,7 +47,7 @@ function exportarHistorico(guildId, filtros = {}) {
     null,
     2,
   );
-  return { nome: `logs-yuna-${guildId}-${Date.now()}.json`, conteudo, total: linhas.length };
+  return { nome: `logs-kurova-${guildId}-${Date.now()}.json`, conteudo, total: linhas.length };
 }
 
 module.exports = { POR_PAGINA, filtrar, paginar, formatarLinha, exportarHistorico };

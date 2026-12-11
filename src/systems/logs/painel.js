@@ -478,7 +478,7 @@ function containerAvancado(guild, ctx) {
 function containerResetar(guild, ctx) {
   const c = novoContainer(guild, 'Restaurar padrões dos logs?', 'Isso desliga todas as categorias, remove os canais configurados, limpa os filtros e apaga o histórico de logs deste servidor.');
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    '**Não afeta:** as outras configurações da central (boas-vindas, moeda, Yuna Pay e o resto).',
+    '**Não afeta:** as outras configurações da central (boas-vindas, moeda, transferências e o resto).',
   ));
   c.addSeparatorComponents(new SeparatorBuilder());
   c.addActionRowComponents(
