@@ -108,20 +108,34 @@ module.exports = {
       // ---- Botões ----
       if (interaction.isButton()) {
         const [acao, ...resto] = interaction.customId.split(':');
-        // ---- /daily: botão "Definir lembrete" (avisa no canal quando liberar) ----
-        if (acao === 'btn_daily_lembrete') {
-          const userId = resto[0];
-          if (await rejeitarSeOutro(interaction, userId, 'Esse lembrete é de outra pessoa.')) return;
-          const { DAILY_COOLDOWN_MS, getDailyInfo } = require('../database/economy');
-          const { temLembrete, setLembrete } = require('../utils/lembretes');
-          if (temLembrete(userId)) {
-            await interaction.reply({ content: `${emojiText('alarme')} Você já tem um lembrete definido. Você será avisado aqui neste canal quando o daily estiver disponível.`, flags: MessageFlags.Ephemeral });
+        // ---- Botão "Definir lembrete" dos comandos com cooldown
+        // (avisa no canal quando liberar). customId novo:
+        // btn_lembrete:<comando>:<executor>; o antigo do /daily
+        // (btn_daily_lembrete:<executor>) segue aceito para as
+        // mensagens já enviadas. Só o dono da resposta ativa o
+        // lembrete dele; clique repetido atualiza, nunca duplica.
+        if (acao === 'btn_lembrete' || acao === 'btn_daily_lembrete') {
+          const comando = acao === 'btn_daily_lembrete' ? 'daily' : resto[0];
+          const userId = acao === 'btn_daily_lembrete' ? resto[0] : resto[1];
+          const { COMANDOS_LEMBRETE, definirLembrete } = require('../utils/lembretes');
+          const cfg = COMANDOS_LEMBRETE[comando];
+          if (!cfg || !userId) {
+            await interaction.reply({ content: `${emojiText('alarme')} Esse lembrete não está mais disponível.`, flags: MessageFlags.Ephemeral });
             return;
           }
-          const info = getDailyInfo(userId);
-          const remindAt = (info.ultimo || Date.now()) + DAILY_COOLDOWN_MS;
-          setLembrete(userId, remindAt, interaction.channelId);
-          await interaction.reply({ content: `${emojiText('alarme')} Lembrete definido. Você será avisado aqui neste canal quando o daily estiver disponível.`, flags: MessageFlags.Ephemeral });
+          if (await rejeitarSeOutro(interaction, userId, 'Esse lembrete é de outra pessoa.')) return;
+          const r = definirLembrete(comando, userId, {
+            channelId: interaction.channelId,
+            guildId: interaction.guildId ?? null,
+          });
+          if (!r.ok) {
+            await interaction.reply({ content: `${emojiText('alarme')} Seu ${cfg.nome} já está disponível!`, flags: MessageFlags.Ephemeral });
+            return;
+          }
+          await interaction.reply({
+            content: `${emojiText('alarme')} Lembrete ${r.atualizado ? 'atualizado' : 'definido'}. Você será avisado aqui neste canal quando o ${cfg.nome} estiver disponível.`,
+            flags: MessageFlags.Ephemeral,
+          });
           return;
         }
 

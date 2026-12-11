@@ -8,6 +8,7 @@ const { registrarMensagem } = require('../database/userinfo');
 const { getCentral, nomeMoeda } = require('../database/config');
 const { deveBloquearAutomod } = require('../systems/config/automod');
 const { emojiText } = require('../utils/emojis');
+const { processarMensagemAfk } = require('../systems/afk/mensagens');
 
 // Respostas quando alguém menciona @Kurova no chat
 function respostasMencao(guildId) {
@@ -43,6 +44,11 @@ module.exports = {
       }
       return;
     }
+
+    // AFK: quem estava AFK e falou voltou; quem menciona um AFK
+    // recebe o aviso curto (anti-spam dentro do módulo). Nunca
+    // quebra o resto do evento.
+    await processarMensagemAfk(message);
 
     // Responde quando mencionam a Kurova (se a automação estiver ligada)
     if (central.automacoes.mencaoEnabled && message.mentions.has(message.client.user)) {
