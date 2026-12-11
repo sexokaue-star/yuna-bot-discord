@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjazpdq",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /leaderboard usado",
+        "descricao": "**2nqx** usou `/leaderboard` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797012746558
+      },
+      {
+        "id": "bot-comando_usado-mxjaziet",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /rank usado",
+        "descricao": "**2nqx** usou `/rank` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797012737525
+      },
+      {
+        "id": "bot-config_alterada-mxjazae0",
+        "categoria": "bot",
+        "evento": "config_alterada",
+        "titulo": "Configuração alterada na central",
+        "descricao": "XP desligado neste servidor por 2nqx.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1797012727128
+      },
+      {
         "id": "bot-comando_usado-mxjaxorz",
         "categoria": "bot",
         "evento": "comando_usado",
