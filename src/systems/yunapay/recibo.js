@@ -31,7 +31,7 @@ const HEADER_H = 130;
 // Sem tema ou tema Padrão = preto todo (pills/moeda em branco/cinza);
 // tema comprado mantém verde/âmbar/dourado de estado.
 function ehPadrao(tema) {
-  return !tema || tema.id === 'padrao';
+  return !tema || tema.mono === true;
 }
 
 function formatarDataHora(ts) {
