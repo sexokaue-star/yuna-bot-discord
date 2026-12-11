@@ -30,7 +30,7 @@
         },
         "moderacao": {
           "ativo": true,
-          "canalId": null,
+          "canalId": "1580908596366016604",
           "eventos": {
             "banimento": true,
             "desbanimento": true,
@@ -43,31 +43,31 @@
           "cor": 2829617
         },
         "servidor": {
-          "ativo": false,
-          "canalId": null,
+          "ativo": true,
+          "canalId": "1580908709255839819",
           "eventos": {
-            "canal_criado": false,
-            "canal_excluido": false,
-            "canal_editado": false,
-            "cargo_criado": false,
-            "cargo_excluido": false,
-            "cargo_editado": false,
-            "permissao_alterada": false,
-            "config_alterada": false
+            "canal_criado": true,
+            "canal_excluido": true,
+            "canal_editado": true,
+            "cargo_criado": true,
+            "cargo_excluido": true,
+            "cargo_editado": true,
+            "permissao_alterada": true,
+            "config_alterada": true
           },
           "formato": "detalhado",
-          "cor": 3066993
+          "cor": 2829617
         },
         "voz": {
           "ativo": false,
           "canalId": null,
           "eventos": {
-            "entrada": false,
-            "saida": false,
-            "troca_canal": false,
-            "microfone": false,
-            "audio": false,
-            "tela": false
+            "entrada": true,
+            "saida": true,
+            "troca_canal": true,
+            "microfone": true,
+            "audio": true,
+            "tela": true
           },
           "formato": "detalhado",
           "cor": 1752220
@@ -90,6 +90,34 @@
       "historicoMax": 200
     },
     "historico": [
+      {
+        "id": "teste-servidor-mxiwi429",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Teste de logs",
+        "descricao": "Este é um log de teste da categoria **Servidor**. Se você está vendo isso, os logs dessa categoria estão funcionando.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna (teste)",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796988411153
+      },
+      {
+        "id": "teste-moderacao-mxiwhjcc",
+        "categoria": "moderacao",
+        "evento": "banimento",
+        "titulo": "Teste de logs",
+        "descricao": "Este é um log de teste da categoria **Moderação**. Se você está vendo isso, os logs dessa categoria estão funcionando.",
+        "responsavelId": "1389241731077111961",
+        "responsavelNome": "Yuna (teste)",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1796988384300
+      },
       {
         "id": "teste-mensagens-mxiwgp74",
         "categoria": "mensagens",
