@@ -1,6 +1,6 @@
 // /config — comando único de configuração da Yuna.
-// Abre o hub (Components V2, efêmero) com as 11 seções, incluindo
-// boas-vindas, logs, moeda e limites do Yuna Pay. Só em servidor,
+// Abre o hub (Components V2, efêmero) com as 9 seções, incluindo
+// boas-vindas, logs, avisos e automações, moeda e limites do Yuna Pay. Só em servidor,
 // só para Administrador ou Gerenciar Servidor (o default abaixo é
 // Gerenciar Servidor, que administradores também satisfazem; o
 // handler confere de novo).
@@ -23,7 +23,7 @@ module.exports = {
   async execute(interaction) {
     if (!interaction.guild) {
       await interaction.reply({
-        content: `${emojiText('status_off')} A Central de Configurações só funciona dentro de um servidor — usa o /config lá.`,
+        content: `${emojiText('status_off')} A Central de Configurações só funciona dentro de um servidor — use o /config em um servidor.`,
         flags: MessageFlags.Ephemeral,
       });
       return;

@@ -1,4 +1,4 @@
-const {MessageFlags, PermissionFlagsBits, SlashCommandBuilder} = require('discord.js');
+const { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
 const { emojiText } = require('../../utils/emojis');
 
 // O Discord só apaga 100 mensagens por chamada e só as com menos de
@@ -29,11 +29,11 @@ module.exports = {
 
     const canal = interaction.channel;
     if (!canal || typeof canal.bulkDelete !== 'function') {
-      await interaction.editReply('Esse comando só funciona num canal de texto do servidor.');
+      await interaction.editReply(`${emojiText('status_off')} Este comando só funciona em um canal de texto do servidor.`);
       return;
     }
     if (!canal.permissionsFor(interaction.client.user)?.has(PermissionFlagsBits.ManageMessages)) {
-      await interaction.editReply('Não consigo apagar mensagens neste canal — preciso da permissão "Gerenciar Mensagens".');
+      await interaction.editReply(`${emojiText('status_off')} Não é possível apagar mensagens neste canal: falta a permissão "Gerenciar Mensagens".`);
       return;
     }
 
@@ -85,13 +85,13 @@ module.exports = {
       }
     } catch (err) {
       console.error('[clear] Falha ao apagar:', err);
-      await interaction.editReply(`Apaguei **${apagadas}** antes de dar erro — tenta de novo com uma quantidade menor.`);
+      await interaction.editReply(`${emojiText('status_off')} Foram apagadas **${apagadas}** mensagens antes do erro. Tente novamente com uma quantidade menor.`);
       return;
     }
 
     const alvoTxt = alvo ? ` de ${alvo}` : '';
     if (apagadas === 0) {
-      await interaction.editReply(`${emojiText('vassoura')} Não apaguei nada — só dá pra apagar mensagens com menos de 14 dias.`);
+      await interaction.editReply(`${emojiText('vassoura')} Nenhuma mensagem foi apagada: só é possível apagar mensagens com menos de 14 dias.`);
       return;
     }
     let resposta = `${emojiText('vassoura')} Apaguei **${apagadas}** ${apagadas === 1 ? 'mensagem' : 'mensagens'}${alvoTxt}.`;
