@@ -4,16 +4,105 @@
 // (per-server, como o /rank — na DM usa o grupo 'DM'), sequência do
 // daily e mensagens. A Kurova NÃO tem Badges nem Reps — nunca mostra.
 // Se a imagem falhar, volta para o embed com os mesmos dados.
-const { AttachmentBuilder, EmbedBuilder, SlashCommandBuilder } = require('discord.js');
+// Embaixo do cartão vai o botão Atualizar: só quem executou o
+// comando regenera o cartão com dados frescos, editando a mesma
+// mensagem (handler em interactionCreate.js, cooldown de 5s).
+const {
+  ActionRowBuilder,
+  AttachmentBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  SlashCommandBuilder,
+} = require('discord.js');
 const { formatar, getCarteira, getDailyInfo } = require('../../database/economy');
 const { getPerfil, xpParaProximoNivel } = require('../../database/levels');
 const { nomeMoeda } = require('../../database/config');
-const { emojiText } = require('../../utils/emojis');
+const { emojiText, emojiOption } = require('../../utils/emojis');
 const { getLojaUser, getVisualUsuario } = require('../../systems/loja/store');
 const { getBannerAtivo } = require('../../systems/loja/banner');
 // O require do perfilCard é preguiçoso (dentro do try): se o
 // @napi-rs/canvas não instalar no Render, o comando usa o embed
 // em vez de derrubar o bot inteiro no carregamento.
+
+// Botão Atualizar do /perfil. O customId carrega o executor e o
+// dono do perfil exibido — só o executor atualiza a visualização.
+function botaoAtualizarPerfil(executorId, alvoId) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(`btn_perfil_atualizar:${executorId}:${alvoId}`)
+      .setLabel('Atualizar')
+      .setEmoji(emojiOption('atualizar'))
+      .setStyle(ButtonStyle.Secondary),
+  );
+}
+
+// Cooldown anti-spam do botão Atualizar: 5s por usuário (em
+// memória; reiniciar o bot zera, sem problema).
+const COOLDOWN_ATUALIZAR_MS = 5_000;
+const ultimasAtualizacoes = new Map();
+
+// Devolve quantos segundos faltam (0 = pode atualizar; já registra
+// o clique). `agora` é injetável para teste.
+function esperaAtualizarPerfil(userId, agora = Date.now()) {
+  const ultima = ultimasAtualizacoes.get(userId) ?? 0;
+  const faltaMs = COOLDOWN_ATUALIZAR_MS - (agora - ultima);
+  if (faltaMs > 0) return Math.ceil(faltaMs / 1000);
+  ultimasAtualizacoes.set(userId, agora);
+  return 0;
+}
+
+// Monta o payload do /perfil (imagem ou embed de reserva) com os
+// dados atuais de `user` no servidor `guildId`, já com o botão
+// Atualizar. Usado pelo comando e pelo botão (dados frescos).
+async function montarPayloadPerfil(user, guildId, executorId) {
+  const c = getCarteira(user.id);
+  const nome = nomeMoeda(guildId);
+  const perfil = getPerfil(guildId, user.id);
+  const necessario = xpParaProximoNivel(perfil.nivel);
+  const daily = getDailyInfo(user.id);
+  const visual = getVisualUsuario(user.id);
+  const loja = getLojaUser(user.id);
+  const dados = {
+    moedas: c.moedas,
+    banco: c.banco,
+    nomeMoeda: nome,
+    nivel: perfil.nivel,
+    xp: perfil.xp,
+    necessario,
+    sequencia: daily.sequencia ?? 0,
+    mensagens: perfil.mensagens ?? 0,
+    bio: loja.bio,
+    tema: visual.tema,
+    mostrarYuna: visual.mostrarYuna,
+    corFundo: visual.corFundo,
+    corBarra: visual.corBarra,
+    corCirculo: visual.corCirculo,
+    bannerUrl: getBannerAtivo(user.id),
+  };
+  const components = [botaoAtualizarPerfil(executorId, user.id)];
+  try {
+    const perfilCard = require('../../utils/perfilCard');
+    const buffer = await perfilCard.gerarCardPerfil(user, dados);
+    const anexo = new AttachmentBuilder(buffer, { name: 'perfil.png' });
+    return { files: [anexo], embeds: [], components };
+  } catch (err) {
+    console.error('[perfil] Não consegui gerar a imagem, usando embed:', err.message);
+    const embed = new EmbedBuilder()
+      .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
+      .setTitle(`${emojiText('coracao')} Perfil de ${user.tag}`)
+      .setThumbnail(user.displayAvatarURL())
+      .setDescription(dados.bio ?? 'Use /bio definir para alterar esta frase.')
+      .addFields(
+        { name: nome.charAt(0).toUpperCase() + nome.slice(1), value: `${formatar(c.moedas + c.banco)} (carteira ${formatar(c.moedas)} + banco ${formatar(c.banco)})`, inline: true },
+        { name: 'Nível', value: `${perfil.nivel} (${perfil.xp} / ${necessario} XP)`, inline: true },
+        { name: 'Sequência do daily', value: `${daily.sequencia ?? 0} ${daily.sequencia === 1 ? 'dia' : 'dias'}`, inline: true },
+        { name: 'Mensagens', value: String(perfil.mensagens ?? 0), inline: true },
+        { name: 'Tema', value: visual.tema.nome, inline: true },
+      );
+    return { files: [], embeds: [embed], components };
+  }
+}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -22,51 +111,12 @@ module.exports = {
     .addUserOption((o) => o.setName('usuario').setDescription('Usuário (padrão: você)')),
   async execute(interaction) {
     const user = interaction.options.getUser('usuario') ?? interaction.user;
-    const c = getCarteira(user.id);
-    const nome = nomeMoeda(interaction.guildId);
-    const perfil = getPerfil(interaction.guildId, user.id);
-    const necessario = xpParaProximoNivel(perfil.nivel);
-    const daily = getDailyInfo(user.id);
-    const visual = getVisualUsuario(user.id);
-    const loja = getLojaUser(user.id);
-    const dados = {
-      moedas: c.moedas,
-      banco: c.banco,
-      nomeMoeda: nome,
-      nivel: perfil.nivel,
-      xp: perfil.xp,
-      necessario,
-      sequencia: daily.sequencia ?? 0,
-      mensagens: perfil.mensagens ?? 0,
-      bio: loja.bio,
-      tema: visual.tema,
-      mostrarYuna: visual.mostrarYuna,
-      corFundo: visual.corFundo,
-      corBarra: visual.corBarra,
-      corCirculo: visual.corCirculo,
-      bannerUrl: getBannerAtivo(user.id),
-    };
     await interaction.deferReply();
-    try {
-      const perfilCard = require('../../utils/perfilCard');
-      const buffer = await perfilCard.gerarCardPerfil(user, dados);
-      const anexo = new AttachmentBuilder(buffer, { name: 'perfil.png' });
-      await interaction.editReply({ files: [anexo] });
-    } catch (err) {
-      console.error('[perfil] Não consegui gerar a imagem, usando embed:', err.message);
-      const embed = new EmbedBuilder()
-        .setAuthor({ name: user.username, iconURL: user.displayAvatarURL() })
-        .setTitle(`${emojiText('coracao')} Perfil de ${user.tag}`)
-        .setThumbnail(user.displayAvatarURL())
-        .setDescription(dados.bio ?? 'Use /bio definir para alterar esta frase.')
-        .addFields(
-          { name: nome.charAt(0).toUpperCase() + nome.slice(1), value: `${formatar(c.moedas + c.banco)} (carteira ${formatar(c.moedas)} + banco ${formatar(c.banco)})`, inline: true },
-          { name: 'Nível', value: `${perfil.nivel} (${perfil.xp} / ${necessario} XP)`, inline: true },
-          { name: 'Sequência do daily', value: `${daily.sequencia ?? 0} ${daily.sequencia === 1 ? 'dia' : 'dias'}`, inline: true },
-          { name: 'Mensagens', value: String(perfil.mensagens ?? 0), inline: true },
-          { name: 'Tema', value: visual.tema.nome, inline: true },
-        );
-      await interaction.editReply({ embeds: [embed] }).catch(() => {});
-    }
+    const payload = await montarPayloadPerfil(user, interaction.guildId, interaction.user.id);
+    await interaction.editReply(payload).catch(() => {});
   },
+  botaoAtualizarPerfil,
+  montarPayloadPerfil,
+  esperaAtualizarPerfil,
+  COOLDOWN_ATUALIZAR_MS,
 };
