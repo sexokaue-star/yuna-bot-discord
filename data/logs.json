@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjagjqp",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /dono usado",
+        "descricao": "**2nqx** usou `/dono` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797011852785
+      },
+      {
+        "id": "bot-comando_usado-mxjagbpd",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /clear usado",
+        "descricao": "**2nqx** usou `/clear` em <#1561342537635995688>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1561342537635995688",
+        "motivo": null,
+        "em": 1797011842369
+      },
+      {
         "id": "bot-comando_usado-mxja9rt1",
         "categoria": "bot",
         "evento": "comando_usado",
