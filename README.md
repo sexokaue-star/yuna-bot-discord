@@ -31,6 +31,7 @@ Bot com slash commands, botões, menu de cargos, embeds e moderação.
 | `/minerar` | Minera e vende um minério (1x a cada 30min) |
 | `/caixa` | Compra por 250 e abre uma caixa de prêmios (50–2.000 moedas + XP) |
 | `/rep <usuário>` | Dá +1 de reputação pra alguém (1x por dia) |
+| `/afk [motivo] [tempo]` | Marca você como ausente neste servidor; quem mencionar você recebe um aviso |
 | `/apostar <valor>` | 50% de chance de dobrar as moedas |
 | `/transferir <usuário> <valor>` | Envia moedas pra outro usuário |
 | `/top` | Top 10 mais ricos |
