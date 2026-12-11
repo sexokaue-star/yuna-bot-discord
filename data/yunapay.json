@@ -2,6 +2,54 @@
   "1524237066655760435": {
     "transacoes": [
       {
+        "id": "ROLETA-MXJEI8KT-QYSY2M",
+        "guildId": "1524237066655760435",
+        "remetenteId": "1389241731077111961",
+        "destinatarioId": "847486328383471647",
+        "valor": 2000,
+        "taxa": 0,
+        "descricao": "Roleta: saiu 18 vermelho",
+        "data": 1797018650093,
+        "status": "concluida",
+        "origem": "roleta"
+      },
+      {
+        "id": "ROLETA-MXJEI8KT-UK1UFM",
+        "guildId": "1524237066655760435",
+        "remetenteId": "847486328383471647",
+        "destinatarioId": "1389241731077111961",
+        "valor": 1000,
+        "taxa": 0,
+        "descricao": "Roleta: aposta no vermelho",
+        "data": 1797018650093,
+        "status": "concluida",
+        "origem": "roleta"
+      },
+      {
+        "id": "ROLETA-MXJEHYGB-FGNVPS",
+        "guildId": "1524237066655760435",
+        "remetenteId": "847486328383471647",
+        "destinatarioId": "1389241731077111961",
+        "valor": 1000,
+        "taxa": 0,
+        "descricao": "Roleta: aposta no preto",
+        "data": 1797018636971,
+        "status": "concluida",
+        "origem": "roleta"
+      },
+      {
+        "id": "ROLETA-MXJEHMLI-7XD29G",
+        "guildId": "1524237066655760435",
+        "remetenteId": "847486328383471647",
+        "destinatarioId": "1389241731077111961",
+        "valor": 10000,
+        "taxa": 0,
+        "descricao": "Roleta: aposta no verde",
+        "data": 1797018621606,
+        "status": "concluida",
+        "origem": "roleta"
+      },
+      {
         "id": "MENSAL-MXJECQL0-TYI9ZM",
         "guildId": "1524237066655760435",
         "remetenteId": "1389241731077111961",
