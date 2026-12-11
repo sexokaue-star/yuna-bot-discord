@@ -1,4 +1,4 @@
-// Banco de perguntas da Yuna Arena.
+// Banco de perguntas da Kurova Arena.
 // 8 categorias × 3 dificuldades × 5 perguntas = 120 perguntas.
 // Regras do banco:
 // - Só fatos bem conhecidos e sem ambiguidade (a resposta correta é

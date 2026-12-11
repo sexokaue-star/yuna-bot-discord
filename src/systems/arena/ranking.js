@@ -1,4 +1,4 @@
-// Ranking competitivo da Yuna Arena + cards PNG.
+// Ranking competitivo da Kurova Arena + cards PNG.
 // - rankingArena: ordena por pontos (vitória = 3, empate = 1), depois
 //   vitórias, depois taxa de acertos. Só quem jogou e é membro do
 //   servidor aparece.
@@ -7,7 +7,7 @@
 // - Card do resultado: o placar do duelo com os dois jogadores,
 //   vencedor em destaque e XP ganho.
 // Os avatares são os reais; se um não carregar, usa a inicial; se a
-// arte da Yuna falhar, o cabeçalho segue sem ela.
+// arte da Kurova falhar, o cabeçalho segue sem ela.
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { createCanvas } = require('@napi-rs/canvas');
 const { formatarNumero, paginaRanking, POR_PAGINA } = require('../../utils/ranking');
@@ -96,18 +96,18 @@ function fundoBase(ctx, H) {
 async function cabecalho(ctx, yunaImg, titulo, subtitulo, rotulo = 'TOP 10') {
   let tituloX = 56;
   if (yunaImg) {
-    desenharAvatar(ctx, yunaImg, 74, 66, 30, 'Y');
+    desenharAvatar(ctx, yunaImg, 74, 66, 30, 'K');
     tituloX = 120;
   }
   ctx.fillStyle = BRANCO;
-  ctx.font = '700 40px Yuna';
+  ctx.font = '700 40px Kurova';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(titulo, tituloX, 62);
   const sub = caberTexto(ctx, subtitulo, 620, 24, 14);
   ctx.fillStyle = CINZA_TEXTO;
   ctx.fillText(sub.texto, tituloX, 100);
-  ctx.font = '700 28px Yuna';
+  ctx.font = '700 28px Kurova';
   const larguraPill = ctx.measureText(rotulo).width + 44;
   ctx.fillStyle = '#1c1c1f';
   rr(ctx, W - 56 - larguraPill, 38, larguraPill, 56, 28);
@@ -141,11 +141,11 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
 
   if (n === 0) {
     ctx.fillStyle = BRANCO;
-    ctx.font = '700 30px Yuna';
+    ctx.font = '700 30px Kurova';
     ctx.textAlign = 'center';
     ctx.fillText('Ninguém jogou na Arena ainda.', W / 2, HEADER_H + 64);
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 24px Yuna';
+    ctx.font = '700 24px Kurova';
     ctx.fillText('Use o /apostar e desafie alguém!', W / 2, HEADER_H + 104);
   } else {
     const imgs = await Promise.all(linhas.map((l) => carregarImagemComTimeout(l.avatarURL)));
@@ -166,7 +166,7 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
       ctx.arc(112, y + 54, 27, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = FUNDO;
-      ctx.font = '700 30px Yuna';
+      ctx.font = '700 30px Kurova';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(l.posicao), 112, y + 56);
@@ -182,14 +182,14 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(nomePodio.texto, 258, y + 48);
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 24px Yuna';
+      ctx.font = '700 24px Kurova';
       ctx.fillText(`${l.vitorias}V • ${l.derrotas}D • ${l.taxa ?? 0}% de acertos`, 258, y + 82);
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 18px Yuna';
+      ctx.font = '700 18px Kurova';
       ctx.textAlign = 'right';
       ctx.fillText('PONTOS', 928, y + 38);
       ctx.fillStyle = BRANCO;
-      ctx.font = '700 32px Yuna';
+      ctx.font = '700 32px Kurova';
       ctx.fillText(String(l.pontos), 928, y + 76);
     }
 
@@ -201,7 +201,7 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
         ctx.fillRect(48, y, 904, 1);
       }
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`#${l.posicao}`, 76, y + 36);
@@ -212,7 +212,7 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
       ctx.stroke();
       desenharAvatar(ctx, imgs[3 + j], 140, y + 34, 24, l.nome);
       const dir = `${l.pontos} pts • ${l.vitorias}V/${l.derrotas}D`;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       const larguraDir = ctx.measureText(dir).width;
       const nomeLinha = caberTexto(ctx, l.nome, 952 - larguraDir - 180 - 24, 26, 14);
       ctx.fillStyle = BRANCO;
@@ -220,7 +220,7 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(nomeLinha.texto, 180, y + 43);
       ctx.fillStyle = BRANCO;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       ctx.textAlign = 'right';
       ctx.fillText(dir, 952, y + 43);
     }
@@ -228,7 +228,7 @@ async function gerarImagemRankingArena({ guildNome, avatarYunaURL, linhas, pagin
 
   const palavra = total === 1 ? 'membro' : 'membros';
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 22px Yuna';
+  ctx.font = '700 22px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText(`Página ${pagina} de ${totalPaginas}  •  ${total} ${palavra} no ranking`, W / 2, H - 24);
 
@@ -277,15 +277,15 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
     ctx.textBaseline = 'alphabetic';
     ctx.fillText(nomeJogador.texto, 192, y + 52);
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 24px Yuna';
+    ctx.font = '700 24px Kurova';
     ctx.fillText(`${j.acertos} ${j.acertos === 1 ? 'acerto' : 'acertos'}  •  +${j.xp} XP`, 192, y + 88);
     ctx.fillStyle = venceu ? OURO : BRANCO;
-    ctx.font = '700 56px Yuna';
+    ctx.font = '700 56px Kurova';
     ctx.textAlign = 'right';
     ctx.fillText(String(j.placar), 928, y + 76);
     if (venceu) {
       ctx.fillStyle = OURO;
-      ctx.font = '700 22px Yuna';
+      ctx.font = '700 22px Kurova';
       ctx.textAlign = 'right';
       const larguraRotulo = ctx.measureText('VENCEDOR').width;
       desenharEstrela(ctx, 928 - larguraRotulo - 17, y + 104 - 7, 10);
@@ -294,7 +294,7 @@ async function gerarImagemResultado({ jogadorA, jogadorB, vencedorId, categoriaN
   }
 
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 22px Yuna';
+  ctx.font = '700 22px Kurova';
   ctx.textAlign = 'center';
   // Rodapé com o XP realmente concedido (0 quando o XP do servidor
   // está desligado — nesse caso não promete ganho nenhum).

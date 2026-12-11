@@ -1,4 +1,4 @@
-// Dados da Yuna Arena, POR SERVIDOR (mesma separação do XP):
+// Dados da Kurova Arena, POR SERVIDOR (mesma separação do XP):
 // arena.json: { guildId: {
 //   usuarios: { userId: {
 //     vitorias, derrotas, empates, partidas, pontos,

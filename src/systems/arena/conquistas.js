@@ -1,4 +1,4 @@
-// Conquistas (medalhas) da Yuna Arena. Ficam salvas no perfil do
+// Conquistas (medalhas) da Kurova Arena. Ficam salvas no perfil do
 // usuário em arena.json (conquistas: [id...]) e nunca são perdidas.
 // verificarConquistas lê o perfil, desbloqueia o que foi alcançado e
 // devolve só as NOVAS (para o bot avisar no chat).

@@ -1,4 +1,4 @@
-// Campeonatos da Yuna Arena: mata-mata por servidor.
+// Campeonatos da Kurova Arena: mata-mata por servidor.
 // - Criação: nome + máx. participantes (4, 8 ou 16).
 // - Inscrição por botão; duplicada é bloqueada; lotado não aceita mais.
 // - Mínimo de 4 inscritos para começar (o criador inicia, ou começa

@@ -1,4 +1,4 @@
-// Duelos da Yuna Arena: desafio → convite → partida (melhor de 5
+// Duelos da Kurova Arena: desafio → convite → partida (melhor de 5
 // perguntas, 20s por pergunta) → resultado. Tudo por habilidade e
 // conhecimento — sem moedas, sem apostas.
 // Regras:
