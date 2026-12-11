@@ -17,7 +17,7 @@
       "cargosMod": []
     },
     "cargosAuto": {
-      "enabled": false,
+      "enabled": true,
       "roleIds": [
         "1581084903376691300"
       ]
