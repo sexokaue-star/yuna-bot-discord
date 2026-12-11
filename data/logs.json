@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjhzjef",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /depositar usado",
+        "descricao": "**2nqx** usou `/depositar` em <#1561342537635995688>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1561342537635995688",
+        "motivo": null,
+        "em": 1797024496119
+      },
+      {
+        "id": "bot-comando_usado-mxjhz3nr",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /depositar usado",
+        "descricao": "**2nqx** usou `/depositar` em <#1561342537635995688>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1561342537635995688",
+        "motivo": null,
+        "em": 1797024475719
+      },
+      {
         "id": "bot-comando_usado-mxjhyojk",
         "categoria": "bot",
         "evento": "comando_usado",
