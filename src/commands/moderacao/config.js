@@ -1,6 +1,6 @@
-// /config — comando único de configuração da Yuna.
+// /config — comando único de configuração da Kurova.
 // Abre o hub (Components V2, efêmero) com as 9 seções, incluindo
-// boas-vindas, logs, avisos e automações, moeda e limites do Yuna Pay. Só em servidor,
+// boas-vindas, logs, avisos e automações, moeda e limites de transferências. Só em servidor,
 // só para Administrador ou Gerenciar Servidor (o default abaixo é
 // Gerenciar Servidor, que administradores também satisfazem; o
 // handler confere de novo).
@@ -17,7 +17,7 @@ function ehAdmin(interaction) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('config')
-    .setDescription('⚙️ Central única do servidor: boas-vindas, logs, Yuna Pay e mais')
+    .setDescription('⚙️ Central única do servidor: boas-vindas, logs, transferências e mais')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   async execute(interaction) {
@@ -30,7 +30,7 @@ module.exports = {
     }
     if (!ehAdmin(interaction)) {
       await interaction.reply({
-        content: `${emojiText('status_off')} Só administradores ou quem tem Gerenciar Servidor configura a Yuna.`,
+        content: `${emojiText('status_off')} Só administradores ou quem tem Gerenciar Servidor configura a Kurova.`,
         flags: MessageFlags.Ephemeral,
       });
       return;
