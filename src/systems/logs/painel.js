@@ -66,12 +66,22 @@ function nomeCor(hex) {
   return store.CORES.find((x) => x.hex === hex)?.nome ?? 'Personalizada';
 }
 
-// Resumo inline de uma categoria: rótulo e valor na mesma linha.
-function linhaStatus(cat) {
+// Lista limpa de categorias: linha principal com nome + ícone de
+// status e detalhe resumido na linha `-#` abaixo, sem travessão
+// nem negrito no detalhe (mesmo padrão do hub do /config).
+function iconeStatus(ativo) {
+  return emojiText(ativo ? 'status_on' : 'status_off');
+}
+
+function palavraStatus(ativo) {
+  return ativo ? 'Ligado' : 'Desligado';
+}
+
+function detalheStatus(cat) {
   const canal = cat.canalId ? `<#${cat.canalId}>` : 'não definido';
   const nEventos = Object.values(cat.eventos).filter(Boolean).length;
   const totalEventos = Object.keys(cat.eventos).length;
-  return `**Estado:** ${estadoTexto(cat.ativo)} • **Canal:** ${canal} • **Eventos ativos:** ${nEventos}/${totalEventos} • **Formato:** ${nomeFormato(cat.formato)}`;
+  return `${palavraStatus(cat.ativo)} • Canal: ${canal} • Eventos: ${nEventos}/${totalEventos} • Formato: ${nomeFormato(cat.formato)}`;
 }
 
 function avisosPermissao(guild, config) {
@@ -80,11 +90,11 @@ function avisosPermissao(guild, config) {
     const cfg = config.categorias[catId];
     if (!cfg.ativo) continue;
     if (!cfg.canalId) {
-      avisos.push(`**${cat.nome}:** ligado, mas sem canal — nada é enviado.`);
+      avisos.push(`${cat.nome}: ligado, mas sem canal, nada é enviado.`);
       continue;
     }
     const perm = verificarPermissoes(guild, cfg.canalId);
-    if (perm.faltando.length > 0) avisos.push(`**${cat.nome}:** ${perm.faltando.join(', ')}`);
+    if (perm.faltando.length > 0) avisos.push(`${cat.nome}: ${perm.faltando.join(', ')}`);
   }
   return avisos;
 }
@@ -117,7 +127,7 @@ function novoContainer(guild, detalhe, subtitulo) {
 // Avisos de permissão/falhas com rótulo e valor na mesma linha.
 function textoAvisos(avisos, falhas, maxFalhas = 3) {
   const partes = [];
-  for (const a of avisos) partes.push(`${emojiText('aviso')} **Permissões —** ${a}`);
+  for (const a of avisos) partes.push(`${emojiText('aviso')} **Permissões**\n-# ${a}`);
   if (falhas.length > 0) {
     partes.push(`${emojiText('aviso')} **Falhas recentes:** ${falhas.slice(0, maxFalhas).map((f) => f.motivo).join(' • ')}`);
   }
@@ -175,10 +185,10 @@ function containerGeral(guild, ctx) {
   const c = novoContainer(guild, 'Visão geral', 'Registros deste servidor. Tudo desligado por padrão; cada categoria tem canal, eventos, formato e cor próprios.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — ${linhaStatus(cfg)}`;
+    return `${emojiText(cat.emoji)} **${cat.nome}** ${iconeStatus(cfg.ativo)}\n-# ${detalheStatus(cfg)}`;
   });
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `${linhas.join('\n')}\n\n**Histórico guardado:** ${store.getHistorico(guild.id).length} registro(s) • **Cargos ignorados:** ${config.ignorarCargos.length} • **Canais ignorados:** ${config.ignorarCanais.length}`,
+    `${linhas.join('\n')}\n\n-# Histórico guardado: ${store.getHistorico(guild.id).length} registro(s) • Cargos ignorados: ${config.ignorarCargos.length} • Canais ignorados: ${config.ignorarCanais.length}`,
   ));
   const avisos = avisosPermissao(guild, config);
   const falhas = getFalhas(guild.id);
@@ -203,7 +213,7 @@ function containerCategorias(guild, ctx) {
   const c = novoContainer(guild, 'Categorias', 'Escolha uma categoria para ligar/desligar e ajustar eventos, canal, formato e cor.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — ${linhaStatus(cfg)}\n-# ${cat.descricao}`;
+    return `${emojiText(cat.emoji)} **${cat.nome}** ${iconeStatus(cfg.ativo)}\n-# ${detalheStatus(cfg)}\n-# ${cat.descricao}`;
   });
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   c.addSeparatorComponents(new SeparatorBuilder());
@@ -305,7 +315,7 @@ function containerCanais(guild, ctx) {
   const c = novoContainer(guild, 'Canais', 'Cada categoria tem seu próprio canal. Escolha a categoria para trocar o canal ou criar um novo (só a moderação vê).');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — **Estado:** ${estadoTexto(cfg.ativo)} • **Canal:** ${cfg.canalId ? `<#${cfg.canalId}>` : 'não definido'}`;
+    return `${emojiText(cat.emoji)} **${cat.nome}** ${iconeStatus(cfg.ativo)}\n-# ${palavraStatus(cfg.ativo)} • Canal: ${cfg.canalId ? `<#${cfg.canalId}>` : 'não definido'}`;
   });
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   c.addSeparatorComponents(new SeparatorBuilder());
@@ -319,7 +329,7 @@ function containerPersonalizacao(guild, ctx) {
   const c = novoContainer(guild, 'Personalização', 'Formato e cor de cada categoria. Escolha a categoria para ajustar.');
   const linhas = Object.entries(store.CATEGORIAS).map(([catId, cat]) => {
     const cfg = config.categorias[catId];
-    return `**${emojiText(cat.emoji)} ${cat.nome}** — **Formato:** ${nomeFormato(cfg.formato)} • **Cor:** ${nomeCor(cfg.cor)}`;
+    return `${emojiText(cat.emoji)} **${cat.nome}** ${iconeStatus(cfg.ativo)}\n-# Formato: ${nomeFormato(cfg.formato)} • Cor: ${nomeCor(cfg.cor)}`;
   });
   c.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   c.addSeparatorComponents(new SeparatorBuilder());
