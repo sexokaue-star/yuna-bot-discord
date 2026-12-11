@@ -1,15 +1,15 @@
 // Cartão de perfil em imagem PNG (1000px), no layout do print de
 // referência do Vitor: banner do tema no topo, avatar em círculo
 // sobrepondo o banner à direita, bio abaixo, painel com 4 pílulas
-// de stats e nome em pílula. SÓ DADOS REAIS — a Yuna NÃO tem Badges
+// de stats e nome em pílula. SÓ DADOS REAIS — a Kurova NÃO tem Badges
 // nem Reps, então o cartão nunca mostra isso: Moedas (carteira+
 // banco), Nível + XP (per-server, como o /rank), Sequência do daily
 // e Mensagens (per-server). Sem bio, a frase padrão é
 // "Use /bio definir para alterar esta frase."
 // O banner e os acentos seguem o tema equipado na Loja; o toggle
-// "mostrar Yuna" liga/desliga a arte da Yuna no banner.
+// "mostrar Kurova" liga/desliga a arte da Kurova no banner.
 // REGRA: a fonte do canvas NÃO tem glifos de emoji — os ícones das
-// pílulas são os GIFs personalizados da Yuna (primeiro frame, como
+// pílulas são os GIFs personalizados da Kurova (primeiro frame, como
 // o /saldo já faz), com ícones desenhados como fallback.
 const path = require('node:path');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
@@ -169,9 +169,9 @@ function ajustarLinhaInline(ctx, rotulo, valor, maxW) {
   let tV = 40;
   let v = String(valor);
   const largura = (val) => {
-    ctx.font = `700 ${tR}px Yuna`;
+    ctx.font = `700 ${tR}px Kurova`;
     const wR = ctx.measureText(rotulo).width;
-    ctx.font = `700 ${tV}px Yuna`;
+    ctx.font = `700 ${tV}px Kurova`;
     return wR + GAP + ctx.measureText(val).width;
   };
   while (largura(v) > maxW && tV > 22) tV -= 2;
@@ -181,9 +181,9 @@ function ajustarLinhaInline(ctx, rotulo, valor, maxW) {
     // O valor é o dado: quem trunca é o rótulo (ex.: nome de moeda
     // longo), nunca o número.
     const larguraCom = (rot) => {
-      ctx.font = `700 ${tR}px Yuna`;
+      ctx.font = `700 ${tR}px Kurova`;
       const wR = ctx.measureText(rot).width;
-      ctx.font = `700 ${tV}px Yuna`;
+      ctx.font = `700 ${tV}px Kurova`;
       return wR + GAP + ctx.measureText(v).width;
     };
     while (r.length > 0 && larguraCom(`${r}…`) > maxW) r = r.slice(0, -1);
@@ -248,7 +248,7 @@ async function gerarCardPerfil(user, dados) {
   rr(ctx, banX, banY, banW, banH, 32);
   ctx.stroke();
 
-  // Arte da Yuna no banner (canto superior esquerdo), salvo quando o
+  // Arte da Kurova no banner (canto superior esquerdo), salvo quando o
   // toggle da loja está desligado. Fica no topo para não cobrir a bio.
   if (mostrarYuna) {
     const yunaImg = await carregarImagem(YUNA_ARTE);
@@ -258,7 +258,7 @@ async function gerarCardPerfil(user, dados) {
       ctx.beginPath();
       ctx.arc(105, 105, 44, 0, Math.PI * 2);
       ctx.stroke();
-      desenharAvatar(ctx, yunaImg, 105, 105, 40, 'Y');
+      desenharAvatar(ctx, yunaImg, 105, 105, 40, 'K');
     }
   }
 
@@ -296,7 +296,7 @@ async function gerarCardPerfil(user, dados) {
   rr(ctx, acx - larguraNome / 2, pillY, larguraNome, pillH, 38);
   ctx.stroke();
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${nome.tamanho}px Yuna`;
+  ctx.font = `700 ${nome.tamanho}px Kurova`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(nome.texto, acx, pillY + pillH / 2 + 2);
@@ -310,14 +310,14 @@ async function gerarCardPerfil(user, dados) {
     340, 24, 16,
   );
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = `700 ${rotuloTema.tamanho}px Yuna`;
+  ctx.font = `700 ${rotuloTema.tamanho}px Kurova`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(rotuloTema.texto, acx, pillY + pillH + 30);
 
   // Bio, à esquerda, abaixo do banner.
   ctx.textAlign = 'left';
-  ctx.font = bio ? '700 32px Yuna' : '700 28px Yuna';
+  ctx.font = bio ? '700 32px Kurova' : '700 28px Kurova';
   ctx.fillStyle = bio ? BRANCO : CINZA_TEXTO;
   const linhasBio = quebrarTexto(ctx, bio ?? BIO_PADRAO, 560, 2);
   let bioY = banY + banH + 52;
@@ -384,21 +384,21 @@ async function gerarCardPerfil(user, dados) {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = `700 ${linha.tamanhoRotulo}px Yuna`;
+    ctx.font = `700 ${linha.tamanhoRotulo}px Kurova`;
     ctx.fillText(linha.rotulo, tx, y + 64);
     const wRotulo = ctx.measureText(linha.rotulo).width;
     ctx.fillStyle = OURO;
-    ctx.font = `700 ${linha.tamanhoValor}px Yuna`;
+    ctx.font = `700 ${linha.tamanhoValor}px Kurova`;
     ctx.fillText(linha.valor, tx + wRotulo + 10, y + 64);
     const sub = caberTexto(ctx, p.sub, textoMaxW, 20, 12);
     ctx.fillStyle = CINZA_ESCURO;
-    ctx.font = `700 ${sub.tamanho}px Yuna`;
+    ctx.font = `700 ${sub.tamanho}px Kurova`;
     ctx.fillText(sub.texto, tx, y + 118);
   });
 
   // Rodapé discreto.
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 20px Yuna';
+  ctx.font = '700 20px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText(formatarDataHora(Date.now()), W / 2, H - 26);
 

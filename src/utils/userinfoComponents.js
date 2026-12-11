@@ -1,6 +1,6 @@
 // /userinfo estilo Zany: embed com as informações do usuário,
 // menu "Mais informações" e seletor para ver outros membros.
-// Antes de mostrar, a Yuna responde com um carregamento e depois edita.
+// Antes de mostrar, a Kurova responde com um carregamento e depois edita.
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -71,7 +71,7 @@ const INSIGNIAS_PERFIL = {
   'Certified Moderator': 'Moderador Certificado',
 };
 
-// Insígnia (nome em pt-BR) -> emoji da Yuna (arte oficial do Discord).
+// Insígnia (nome em pt-BR) -> emoji da Kurova (arte oficial do Discord).
 // Sem emoji: mostra o nome.
 const BADGE_EMOJI = {
   'Equipe do Discord': 'badge_staff',
@@ -240,7 +240,7 @@ async function montarInsignias(client, user, member, flagsExtras) {
 
 // Aviso de perfil privado, no estilo do Zany: o Discord não mostra
 // para bots os dados privados do perfil (bio, pronomes, conexões).
-// Mostra quando a Yuna não conseguiu ver o perfil (privado ou bloqueado
+// Mostra quando a Kurova não conseguiu ver o perfil (privado ou bloqueado
 // para bots). Vai como texto da mensagem, acima do embed.
 function avisoPerfil(perfil, profileOk) {
   if (profileOk) return null;
@@ -325,32 +325,32 @@ function linhasUserinfo(user) {
           new StringSelectMenuOptionBuilder()
             .setLabel('Nomes anteriores')
             .setValue('nomes')
-            .setDescription('Nomes que a Yuna já viu')
+            .setDescription('Nomes que a Kurova já viu')
             .setEmoji(emojiOption('lista')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Ícones antigos')
             .setValue('icones')
-            .setDescription('Avatares que a Yuna já viu')
+            .setDescription('Avatares que a Kurova já viu')
             .setEmoji(emojiOption('robo')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Banners antigos')
             .setValue('banners')
-            .setDescription('Banners que a Yuna já viu')
+            .setDescription('Banners que a Kurova já viu')
             .setEmoji(emojiOption('quadro')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Últimas mensagens')
             .setValue('mensagens')
-            .setDescription('Últimas mensagens que a Yuna viu')
+            .setDescription('Últimas mensagens que a Kurova viu')
             .setEmoji(emojiOption('msg')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Última call')
             .setValue('call')
-            .setDescription('Última call que a Yuna viu')
+            .setDescription('Última call que a Kurova viu')
             .setEmoji(emojiOption('megafone')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Servidores')
             .setValue('servidores')
-            .setDescription('Servidores em comum com a Yuna')
+            .setDescription('Servidores em comum com a Kurova')
             .setEmoji(emojiOption('escudo')),
           new StringSelectMenuOptionBuilder()
             .setLabel('Histórico de visualizações')

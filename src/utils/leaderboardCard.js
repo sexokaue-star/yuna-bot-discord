@@ -1,11 +1,11 @@
 // Leaderboard em imagem PNG, estilo gamer premium: fundo preto/roxo,
-// título "Ranking da Yuna", pódio (ouro/prata/bronze) com avatar para
+// título "Ranking da Kurova", pódio (ouro/prata/bronze) com avatar para
 // os 3 primeiros, linhas compactas do 4º ao 10º, botões do Discord
 // abaixo da imagem (Anterior / Atualizar / Próximo) que geram uma
 // nova imagem a cada mudança de página.
 // Dados reais do banco (levels.json por servidor), ranking só deste
 // servidor — ninguém de outro servidor aparece. Os avatares são
-// os reais; se um não carregar, usa a inicial; se a arte da Yuna
+// os reais; se um não carregar, usa a inicial; se a arte da Kurova
 // falhar, o cabeçalho segue sem ela.
 // Helpers de desenho em src/utils/canvasBase.js (compartilhado com o
 // cartão do /rank).
@@ -105,8 +105,8 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
   rr(ctx, 10, 10, W - 20, H - 20, 36);
   ctx.stroke();
 
-  // Cabeçalho: arte da Yuna + título; pílula TOP 10 à direita.
-  // Sem a Yuna (toggle da loja), o cabeçalho segue só com o título.
+  // Cabeçalho: arte da Kurova + título; pílula TOP 10 à direita.
+  // Sem a Kurova (toggle da loja), o cabeçalho segue só com o título.
   const yunaImg = mostrarYuna
     ? (avatarYunaURL
       ? await carregarImagemComTimeout(avatarYunaURL)
@@ -114,11 +114,11 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
     : null;
   let tituloX = 56;
   if (yunaImg) {
-    desenharAvatar(ctx, yunaImg, 74, 66, 30, 'Y');
+    desenharAvatar(ctx, yunaImg, 74, 66, 30, 'K');
     tituloX = 120;
   }
   ctx.fillStyle = BRANCO;
-  ctx.font = '700 40px Yuna';
+  ctx.font = '700 40px Kurova';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText('RANKING', tituloX, 62);
@@ -126,7 +126,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
   ctx.fillStyle = CINZA_TEXTO;
   ctx.fillText(sub.texto, tituloX, 100);
   const rotulo = 'TOP 10';
-  ctx.font = '700 28px Yuna';
+  ctx.font = '700 28px Kurova';
   const larguraPill = ctx.measureText(rotulo).width + 44;
   ctx.fillStyle = '#1c1c1f';
   rr(ctx, W - 56 - larguraPill, 38, larguraPill, 56, 28);
@@ -141,11 +141,11 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
 
   if (n === 0) {
     ctx.fillStyle = BRANCO;
-    ctx.font = '700 30px Yuna';
+    ctx.font = '700 30px Kurova';
     ctx.textAlign = 'center';
     ctx.fillText('Ninguém tem XP ainda neste servidor.', W / 2, HEADER_H + 64);
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 24px Yuna';
+    ctx.font = '700 24px Kurova';
     ctx.fillText('Envie mensagens no chat para ganhar XP.', W / 2, HEADER_H + 104);
   } else {
     // Avatares em paralelo (cada um com tempo limite; falha vira inicial).
@@ -169,7 +169,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
       ctx.arc(112, y + 54, 27, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = FUNDO;
-      ctx.font = '700 30px Yuna';
+      ctx.font = '700 30px Kurova';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(l.posicao), 112, y + 56);
@@ -187,15 +187,15 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(nomePodio.texto, 258, y + 48);
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 24px Yuna';
+      ctx.font = '700 24px Kurova';
       ctx.fillText(`Nível ${l.nivel}`, 258, y + 82);
       // XP total à direita.
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 18px Yuna';
+      ctx.font = '700 18px Kurova';
       ctx.textAlign = 'right';
       ctx.fillText('XP TOTAL', 928, y + 38);
       ctx.fillStyle = BRANCO;
-      ctx.font = '700 32px Yuna';
+      ctx.font = '700 32px Kurova';
       ctx.fillText(`${formatarNumero(l.totalXp)} XP`, 928, y + 76);
     }
 
@@ -209,7 +209,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
       }
       // Posição.
       ctx.fillStyle = CINZA_TEXTO;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(`#${l.posicao}`, 76, y + 36);
@@ -224,21 +224,21 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
       // para nunca invadir as estatísticas, mesmo com XP enorme).
       const xpTexto = `${formatarNumero(l.totalXp)} XP`;
       const nivelTexto = `Nível ${l.nivel}  •  `;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       const larguraXp = ctx.measureText(xpTexto).width;
-      ctx.font = '700 24px Yuna';
+      ctx.font = '700 24px Kurova';
       const larguraNivel = ctx.measureText(nivelTexto).width;
       const nomeLinha = caberTexto(ctx, l.nome, 952 - larguraXp - larguraNivel - 8 - 180 - 16, 26, 14);
       ctx.fillStyle = BRANCO;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillText(nomeLinha.texto, 180, y + 43);
-      ctx.font = '700 24px Yuna';
+      ctx.font = '700 24px Kurova';
       ctx.fillStyle = CINZA_TEXTO;
       ctx.textAlign = 'right';
       ctx.fillText(nivelTexto, 952 - larguraXp - 8, y + 43);
       ctx.fillStyle = BRANCO;
-      ctx.font = '700 26px Yuna';
+      ctx.font = '700 26px Kurova';
       ctx.fillText(xpTexto, 952, y + 43);
     }
   }
@@ -246,7 +246,7 @@ async function gerarImagemLeaderboard({ guildNome, avatarYunaURL, linhas, pagina
   // Rodapé.
   const palavra = total === 1 ? 'membro' : 'membros';
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 22px Yuna';
+  ctx.font = '700 22px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText(`Página ${pagina} de ${totalPaginas}  •  ${total} ${palavra} no ranking`, W / 2, H - 24);
 

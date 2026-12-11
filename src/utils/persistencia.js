@@ -1,4 +1,4 @@
-// Persistência de TODOS os dados da Yuna no GitHub, para o bot
+// Persistência de TODOS os dados da Kurova no GitHub, para o bot
 // sobreviver a deploys e desligamentos do Render (disco temporário)
 // sem perder XP, moedas, daily, cooldowns ou histórico.
 // Como funciona:
@@ -22,10 +22,10 @@ const ARQUIVOS = [
   { local: 'xp-cooldown.json', repo: 'data/xp-cooldown.json', rotulo: 'xp-cooldown', msg: 'Backup dos cooldowns de XP' },
   { local: 'userinfo.json', repo: 'data/userinfo.json', rotulo: 'userinfo', msg: 'Backup do histórico do /userinfo' },
   { local: 'jobs.json', repo: 'data/jobs.json', rotulo: 'trabalhos', msg: 'Backup dos trabalhos (profissões)' },
-  { local: 'yunapay.json', repo: 'data/yunapay.json', rotulo: 'yunapay', msg: 'Backup do Yuna Pay (transferências e solicitações)' },
-  { local: 'yunapay-config.json', repo: 'data/yunapay-config.json', rotulo: 'yunapay-config', msg: 'Backup dos limites do Yuna Pay' },
+  { local: 'yunapay.json', repo: 'data/yunapay.json', rotulo: 'yunapay', msg: 'Backup de transferências e solicitações' },
+  { local: 'yunapay-config.json', repo: 'data/yunapay-config.json', rotulo: 'yunapay-config', msg: 'Backup dos limites de transferências' },
   { local: 'arena.json', repo: 'data/arena.json', rotulo: 'arena', msg: 'Backup da Arena (duelos, campeonatos, ranking)' },
-  { local: 'loja.json', repo: 'data/loja.json', rotulo: 'loja', msg: 'Backup da loja (temas, bios e Yuna no fundo)' },
+  { local: 'loja.json', repo: 'data/loja.json', rotulo: 'loja', msg: 'Backup da loja (temas, bios e Kurova no fundo)' },
   { local: 'logs.json', repo: 'data/logs.json', rotulo: 'logs', msg: 'Backup dos logs (config por servidor e histórico)' },
 ];
 const INTERVALO_MS = 60_000;

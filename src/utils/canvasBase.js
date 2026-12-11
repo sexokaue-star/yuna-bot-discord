@@ -6,7 +6,7 @@ const { GlobalFonts, loadImage } = require('@napi-rs/canvas');
 
 const FONTE = path.join(__dirname, '..', '..', 'assets', 'fonts', 'DejaVuSans-Bold.ttf');
 try {
-  GlobalFonts.registerFromPath(FONTE, 'Yuna');
+  GlobalFonts.registerFromPath(FONTE, 'Kurova');
 } catch {
   // Sem a fonte do repo, o canvas usa a fonte padrão do sistema.
 }
@@ -52,10 +52,10 @@ function rr(ctx, x, y, w, h, r) {
 // Encolhe a fonte até o texto caber em maxW; devolve o tamanho usado.
 function ajustarFonte(ctx, texto, maxW, tamanho, minimo = 20) {
   let t = tamanho;
-  ctx.font = `700 ${t}px Yuna`;
+  ctx.font = `700 ${t}px Kurova`;
   while (t > minimo && ctx.measureText(texto).width > maxW) {
     t -= 2;
-    ctx.font = `700 ${t}px Yuna`;
+    ctx.font = `700 ${t}px Kurova`;
   }
   return t;
 }
@@ -70,10 +70,10 @@ function ajustarFonte(ctx, texto, maxW, tamanho, minimo = 20) {
 function caberTexto(ctx, texto, maxW, tamanho, minimo = 12) {
   let t = tamanho;
   let txt = String(texto);
-  ctx.font = `700 ${t}px Yuna`;
+  ctx.font = `700 ${t}px Kurova`;
   while (t > minimo && ctx.measureText(txt).width > maxW) {
     t -= 2;
-    ctx.font = `700 ${t}px Yuna`;
+    ctx.font = `700 ${t}px Kurova`;
   }
   if (ctx.measureText(txt).width > maxW) {
     while (txt.length > 0 && ctx.measureText(`${txt}…`).width > maxW) {
@@ -81,7 +81,7 @@ function caberTexto(ctx, texto, maxW, tamanho, minimo = 12) {
     }
     txt = `${txt}…`;
   }
-  ctx.font = `700 ${t}px Yuna`;
+  ctx.font = `700 ${t}px Kurova`;
   return { texto: txt, tamanho: t };
 }
 
@@ -119,7 +119,7 @@ function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = '#26262b') {
     ctx.fillStyle = corFundo;
     ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
     ctx.fillStyle = CORES.BRANCO;
-    ctx.font = `700 ${Math.round(r)}px Yuna`;
+    ctx.font = `700 ${Math.round(r)}px Kurova`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText((nome?.[0] ?? '?').toUpperCase(), cx, cy + Math.round(r * 0.04));
@@ -127,7 +127,7 @@ function desenharAvatar(ctx, img, cx, cy, r, nome, corFundo = '#26262b') {
   ctx.restore();
 }
 
-// Moedinha desenhada (mesmo estilo do recibo do Yuna Pay): a fonte Yuna
+// Moedinha desenhada (mesmo estilo do recibo de transferência): a fonte Kurova
 // não tem o glifo 🪙, então o emoji renderizaria como quadrado vazio.
 function desenharMoeda(ctx, cx, cy, r) {
   ctx.save();
@@ -144,10 +144,10 @@ function desenharMoeda(ctx, cx, cy, r) {
   ctx.lineWidth = Math.max(1.5, r * 0.08);
   ctx.stroke();
   ctx.fillStyle = '#92400e';
-  ctx.font = `700 ${Math.round(r * 0.95)}px Yuna`;
+  ctx.font = `700 ${Math.round(r * 0.95)}px Kurova`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Y', cx, cy + r * 0.04);
+  ctx.fillText('K', cx, cy + r * 0.04);
   ctx.restore();
 }
 

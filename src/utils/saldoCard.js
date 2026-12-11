@@ -1,7 +1,7 @@
 // Card de saldo em imagem, premium escuro, mesmo padrão visual do
-// BANCO (cartaoBanco.js / recibo.js): fundo preto, header com arte da Yuna + "BANCO", avatar com
+// BANCO (cartaoBanco.js / recibo.js): fundo preto, header com arte da Kurova + "BANCO", avatar com
 // anel roxo, nome em pílula escura e as 3 linhas Carteira / Banco /
-// Total com os emojis personalizados da Yuna no chip (GIF, primeiro
+// Total com os emojis personalizados da Kurova no chip (GIF, primeiro
 // frame — o mecanismo que já funcionava) e ícones desenhados como
 // fallback. Usa @napi-rs/canvas com a fonte DejaVuSans-Bold do
 // repositório (assets/fonts/).
@@ -72,8 +72,8 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   const ctx = canvas.getContext('2d');
   pintarFundo(ctx, W, H, tema);
 
-  // Header: arte da Yuna + "BANCO" + "Saldo da conta" + pílula.
-  // Sem a Yuna (toggle da loja), o cabeçalho segue sem ela.
+  // Header: arte da Kurova + "BANCO" + "Saldo da conta" + pílula.
+  // Sem a Kurova (toggle da loja), o cabeçalho segue sem ela.
   const yunaImg = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
   desenharCabecalho(ctx, {
     yunaImg,
@@ -106,7 +106,7 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   const nomeCaber = caberTexto(ctx, user.username, 560, 60, 22);
   const nome = nomeCaber.texto;
   const tamanhoNome = nomeCaber.tamanho;
-  ctx.font = `700 ${tamanhoNome}px Yuna`;
+  ctx.font = `700 ${tamanhoNome}px Kurova`;
   const larguraNome = ctx.measureText(nome).width + 90;
   const pillY = 408;
   const pillH = 84;
@@ -118,7 +118,7 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   rr(ctx, (W - larguraNome) / 2, pillY, larguraNome, pillH, 42);
   ctx.stroke();
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${tamanhoNome}px Yuna`;
+  ctx.font = `700 ${tamanhoNome}px Kurova`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(nome, W / 2, pillY + pillH / 2 + 2);
@@ -154,7 +154,7 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
     ctx.fillStyle = CHIP;
     rr(ctx, innerX, y, 170, rowH, [32, 0, 0, 32]);
     ctx.fill();
-    // Emoji personalizado da Yuna no chip; sem ele, o ícone desenhado.
+    // Emoji personalizado da Kurova no chip; sem ele, o ícone desenhado.
     if (linha.emoji) {
       ctx.drawImage(linha.emoji, innerX + 30, y + 15, 110, 110);
     } else if (linha.icone === 'carteira') {
@@ -169,7 +169,7 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
     ctx.fillStyle = BRANCO;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.font = '700 52px Yuna';
+    ctx.font = '700 52px Kurova';
     ctx.fillText(linha.rotulo, tx, y + 60);
     const valorCaber = caberTexto(ctx, formatarValorSaldo(linha.valor), innerW - 240, 48, 20);
     ctx.fillStyle = OURO;
@@ -179,7 +179,7 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
 
   // Rodapé discreto.
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 20px Yuna';
+  ctx.font = '700 20px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText(formatarDataHora(Date.now()), W / 2, H - 26);
 

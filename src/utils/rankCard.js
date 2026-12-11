@@ -3,7 +3,7 @@
 // gradiente e 3 caixas de estatísticas. Usa @napi-rs/canvas com a fonte
 // DejaVuSans-Bold que vai no repositório (assets/fonts/).
 // Se o avatar não carregar, desenha um círculo roxo com a inicial.
-// Se a arte da Yuna não carregar, o cabeçalho segue só com o nome.
+// Se a arte da Kurova não carregar, o cabeçalho segue só com o nome.
 // Helpers de desenho em src/utils/canvasBase.js (compartilhado com o
 // cartão do /leaderboard).
 const { createCanvas } = require('@napi-rs/canvas');
@@ -59,21 +59,21 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
   rr(ctx, 10, 10, W - 20, H - 20, 36);
   ctx.stroke();
 
-  // Cabeçalho: arte da Yuna + nome dela; pílula RANK à direita.
-  // Sem a Yuna (toggle da loja), o cabeçalho segue só com o nome.
+  // Cabeçalho: arte da Kurova + nome dela; pílula RANK à direita.
+  // Sem a Kurova (toggle da loja), o cabeçalho segue só com o nome.
   const yunaImg = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
   let marcaX = 56;
   if (yunaImg) {
-    desenharAvatar(ctx, yunaImg, 88, 76, 32, 'Y');
+    desenharAvatar(ctx, yunaImg, 88, 76, 32, 'K');
     marcaX = 136;
   }
   ctx.fillStyle = BRANCO;
-  ctx.font = '700 38px Yuna';
+  ctx.font = '700 38px Kurova';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('CARTÃO DE NÍVEL', marcaX, 78);
   const rotuloRank = 'RANK';
-  ctx.font = '700 28px Yuna';
+  ctx.font = '700 28px Kurova';
   const larguraRank = ctx.measureText(rotuloRank).width + 44;
   ctx.fillStyle = '#1c1c1f';
   rr(ctx, W - 56 - larguraRank, 48, larguraRank, 56, 28);
@@ -120,11 +120,11 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
 
   // Nível em destaque.
   ctx.fillStyle = ROXO;
-  ctx.font = '700 30px Yuna';
+  ctx.font = '700 30px Kurova';
   ctx.fillText('NÍVEL', tx, 392);
   const larguraNivel = ctx.measureText('NÍVEL ').width;
   ctx.fillStyle = BRANCO;
-  ctx.font = '700 84px Yuna';
+  ctx.font = '700 84px Kurova';
   ctx.fillText(String(perfil.nivel), tx + larguraNivel, 398);
 
   // Barra de progresso.
@@ -135,7 +135,7 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
   const barraW = W - 120;
   const barraH = 36;
   ctx.fillStyle = CINZA_TEXTO;
-  ctx.font = '700 28px Yuna';
+  ctx.font = '700 28px Kurova';
   ctx.textAlign = 'left';
   ctx.fillText(`XP ${formatarNumero(perfil.xp)} / ${formatarNumero(necessario)}`, barraX, barraY - 14);
   ctx.textAlign = 'right';
@@ -173,7 +173,7 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
     rr(ctx, x + 6, caixaY + 5, caixaW - 12, 6, 3);
     ctx.fill();
     ctx.fillStyle = CINZA_TEXTO;
-    ctx.font = '700 26px Yuna';
+    ctx.font = '700 26px Kurova';
     ctx.textAlign = 'center';
     ctx.fillText(c.rotulo, x + caixaW / 2, caixaY + 48);
     ctx.fillStyle = BRANCO;
@@ -183,7 +183,7 @@ async function gerarCardRank(user, perfil, necessario, posicao, opts = {}) {
 
   // Rodapé.
   ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 24px Yuna';
+  ctx.font = '700 24px Kurova';
   ctx.textAlign = 'center';
   ctx.fillText('Ranking do servidor', W / 2, 736);
 

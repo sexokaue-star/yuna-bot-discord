@@ -1,4 +1,4 @@
-// Lembretes do daily: o usuário aperta "Definir lembrete" e a Yuna
+// Lembretes do daily: o usuário aperta "Definir lembrete" e a Kurova
 // avisa NO CANAL onde ele apertou o botão quando o daily dele estiver
 // disponível de novo (mencionando ele). Sem canal salvo (lembrete antigo
 // ou comando usado na DM), cai para DM como antes.
@@ -6,7 +6,7 @@
 //
 // O disco do Render é temporário: cada deploy apagava o lembretes.json
 // e o lembrete sumia sem avisar ninguém — foi por isso que o botão
-// "não funcionava". Por isso a Yuna também guarda uma cópia no GitHub
+// "não funcionava". Por isso a Kurova também guarda uma cópia no GitHub
 // (data/lembretes.json no repositório): ao ligar, se não houver nada
 // salvo localmente, ela baixa a cópia; a cada mudança, envia a atualizada.
 const path = require('node:path');

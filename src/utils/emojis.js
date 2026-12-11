@@ -1,6 +1,6 @@
-// Sistema de emojis personalizados da Yuna — emojis DA APLICAÇÃO.
+// Sistema de emojis personalizados da Kurova — emojis DA APLICAÇÃO.
 // Diferente dos emojis de servidor, os emojis da aplicação pertencem à
-// própria Yuna: funcionam em qualquer servidor onde ela está, sem precisar
+// própria Kurova: funcionam em qualquer servidor onde ela está, sem precisar
 // criar nada por servidor e sem permissão de gerenciar emojis.
 // O bot cria os que faltam sozinho quando liga (ensureAppEmojis) e, se o
 // arquivo do emoji mudar, atualiza a imagem dele (comparando o hash).
@@ -21,7 +21,7 @@ const EMOJIS = {
   apagar: { file: 'yuna_apagar.gif', fallback: '⏱️', animated: true },
   toggle: { file: 'yuna_toggle.gif', fallback: '🔛', animated: true },
   testar: { file: 'yuna_testar.gif', fallback: '🧪', animated: true },
-  coracao: { file: 'yuna_coracao.gif', fallback: '💜', animated: true },
+  coracao: { file: 'yuna_coracao.gif', fallback: '🖤', animated: true },
   loading: { file: 'yuna_loading.gif', fallback: '⏳', animated: true },
   ola: { file: 'yuna_ola.gif', fallback: '👋', animated: true },
   moeda: { file: 'yuna_moeda.gif', fallback: '🪙', animated: true },
@@ -80,7 +80,7 @@ const EMOJIS = {
   aviso: { file: 'yuna_aviso.gif', fallback: '⚠️', animated: true },
   avatar: { file: 'yuna_avatar.gif', fallback: '👤', animated: true },
   engrenagem: { file: 'yuna_engrenagem.gif', fallback: '⚙️', animated: true },
-  // Novos (varredura de emojis 09/12): Arena, Yuna Pay, trabalhos e paginação
+  // Novos (varredura de emojis 09/12): Arena, transferências, trabalhos e paginação
   espada: { file: 'yuna_espada.gif', fallback: '⚔️', animated: true },
   coroa: { file: 'yuna_coroa.gif', fallback: '👑', animated: true },
   fogo: { file: 'yuna_fogo.gif', fallback: '🔥', animated: true },
@@ -148,7 +148,7 @@ function emojiOption(key) {
 
 // Garante que os emojis da aplicação existem (cria os que faltam) e que a
 // imagem de cada um está igual ao arquivo (atualiza quando o arquivo muda).
-// Roda quando a Yuna liga; se falhar, só registra o erro e segue com os fallbacks.
+// Roda quando a Kurova liga; se falhar, só registra o erro e segue com os fallbacks.
 async function ensureAppEmojis(client) {
   const appId = client.application.id;
   const mapa = getAppEmojiMap();
@@ -159,7 +159,7 @@ async function ensureAppEmojis(client) {
     const res = await client.rest.get(Routes.applicationEmojis(appId));
     existentes = res.items ?? [];
   } catch (err) {
-    console.error('❌ Não consegui listar os emojis da Yuna:', err.message);
+    console.error('❌ Não consegui listar os emojis da Kurova:', err.message);
     return mapa;
   }
   for (const e of existentes) {
@@ -178,7 +178,7 @@ async function ensureAppEmojis(client) {
       try {
         await client.rest.patch(Routes.applicationEmoji(appId, m[2]), { body: { image: img } });
         hashes[key] = atual;
-        console.log(`🔄 Emoji da Yuna atualizado: ${nome}`);
+        console.log(`🔄 Emoji da Kurova atualizado: ${nome}`);
       } catch (err) {
         // O PATCH do Discord às vezes devolve 500 — apaga e cria de novo
         try {
@@ -188,7 +188,7 @@ async function ensureAppEmojis(client) {
           });
           mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
           hashes[key] = atual;
-          console.log(`🔄 Emoji da Yuna recriado: ${nome}`);
+          console.log(`🔄 Emoji da Kurova recriado: ${nome}`);
         } catch (err2) {
           console.error(`❌ Não consegui atualizar o emoji ${nome}:`, err2.message);
         }
@@ -201,14 +201,14 @@ async function ensureAppEmojis(client) {
       });
       mapa[key] = `<${e.animated ? 'a' : ''}:${e.name}:${e.id}>`;
       hashes[key] = atual;
-      console.log(`✨ Emoji da Yuna criado: ${nome}`);
+      console.log(`✨ Emoji da Kurova criado: ${nome}`);
     } catch (err) {
       console.error(`❌ Não consegui criar o emoji ${nome}:`, err.message);
     }
   }
   setAppEmojiMap(mapa);
   setAppEmojiHashes(hashes);
-  console.log(`😀 Emojis da Yuna prontos: ${Object.keys(mapa).length}/${Object.keys(EMOJIS).length}`);
+  console.log(`😀 Emojis da Kurova prontos: ${Object.keys(mapa).length}/${Object.keys(EMOJIS).length}`);
   return mapa;
 }
 

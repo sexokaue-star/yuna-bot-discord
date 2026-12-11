@@ -1,6 +1,6 @@
 // Backup no GitHub: baixa e envia arquivos JSON do repositório.
 // O disco do Render é temporário (cada deploy/spin-down apaga tudo),
-// então os dados da Yuna vivem também no GitHub (pasta data/ do repo).
+// então os dados da Kurova vivem também no GitHub (pasta data/ do repo).
 // Usa o token GITHUB_TOKEN do Render (só Contents leitura/escrita
 // neste repositório). Envios vão numa fila única para não conflitar
 // no SHA do arquivo. Nada aqui derruba o bot se falhar: só registra.
