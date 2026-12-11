@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "msg-del-1581010160871022613",
+        "categoria": "mensagens",
+        "evento": "excluida",
+        "titulo": "Mensagem de lzrystrzf excluída",
+        "descricao": "Mensagem excluída em <#1524237067570384898>.\n\"macaco\"",
+        "responsavelId": null,
+        "responsavelNome": null,
+        "afetadoId": "1016610121763262485",
+        "afetadoNome": "lzrystrzf",
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797012616434
+      },
+      {
+        "id": "bot-comando_usado-mxjawnhh",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /rank usado",
+        "descricao": "**lzrystrzf** usou `/rank` em <#1524237067570384898>.",
+        "responsavelId": "1016610121763262485",
+        "responsavelNome": "lzrystrzf",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797012604133
+      },
+      {
         "id": "bot-comando_usado-mxjavq8p",
         "categoria": "bot",
         "evento": "comando_usado",
