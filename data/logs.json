@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxjgbf8s",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /caçar usado",
+        "descricao": "**2nqx** usou `/caçar` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797021691372
+      },
+      {
+        "id": "bot-comando_usado-mxjga9q9",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /afk usado",
+        "descricao": "**2nqx** usou `/afk` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797021637569
+      },
+      {
         "id": "bot-comando_usado-mxjga3d8",
         "categoria": "bot",
         "evento": "comando_usado",
