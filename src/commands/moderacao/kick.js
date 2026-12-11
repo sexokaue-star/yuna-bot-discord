@@ -4,7 +4,7 @@ const { emojiText } = require('../../utils/emojis');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('kick')
-    .setDescription('👢 Expulse um membro do servidor')
+    .setDescription('Expulse um membro do servidor')
     .addUserOption((o) => o.setName('usuario').setDescription('Quem expulsar').setRequired(true))
     .addStringOption((o) => o.setName('motivo').setDescription('Motivo').setMaxLength(200))
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)

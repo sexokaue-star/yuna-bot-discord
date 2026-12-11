@@ -4,7 +4,7 @@ const { emojiText } = require('../../utils/emojis');
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('ban')
-    .setDescription('🔨 Bana um membro do servidor')
+    .setDescription('Bana um membro do servidor')
     .addUserOption((o) => o.setName('usuario').setDescription('Quem banir').setRequired(true))
     .addStringOption((o) => o.setName('motivo').setDescription('Motivo').setMaxLength(200))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)

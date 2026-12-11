@@ -15,7 +15,7 @@ const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('clear')
-    .setDescription('🧹 Apague mensagens do canal')
+    .setDescription('Apague mensagens do canal')
     .addIntegerOption((o) =>
       o.setName('quantidade').setDescription('Quantas mensagens apagar (1 a 500)').setRequired(true).setMinValue(1).setMaxValue(MAX_TOTAL),
     )

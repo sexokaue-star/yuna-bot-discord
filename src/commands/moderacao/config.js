@@ -17,7 +17,7 @@ function ehAdmin(interaction) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('config')
-    .setDescription('⚙️ Central única do servidor: boas-vindas, logs, transferências e mais')
+    .setDescription('Configure a Kurova neste servidor')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   async execute(interaction) {
