@@ -1,5 +1,5 @@
-// /perfil em imagem PNG, no layout do print de referência (banner
-// do tema, avatar sobrepondo, bio e 4 pílulas de stats). Só dados
+// /perfil em imagem PNG, black premium (moldura dupla, banner,
+// avatar sobrepondo, bio, barra de XP e grade 2×2 de stats). Só dados
 // reais: moedas (carteira+banco), nível + XP do servidor atual
 // (per-server, como o /rank — na DM usa o grupo 'DM'), sequência do
 // daily e mensagens. A Kurova NÃO tem Badges nem Reps — nunca mostra.
