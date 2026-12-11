@@ -79,9 +79,9 @@ function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
     return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} ${nome}** por mudança, cooldown de 1h.`;
   }
   if (secao === 'corfundo') {
-    return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\nAtual: **${nomeCorFundo(dados?.corFundo)}**`;
+    return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\n**Atual:** **${nomeCorFundo(dados?.corFundo)}**`;
   }
-  return `Temas para os seus cartões — paga com a carteira, fica pra sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}**`;
+  return `Temas para os seus cartões — pague com a carteira e o tema é seu para sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}**`;
 }
 
 // Uma linha por tema: nome, preço (ou GRÁTIS), descrição e estado
@@ -144,10 +144,10 @@ function conteudoInventario(container, userId, dados) {
       : 'salvo, mas desativado (dá pra usar de novo de graça)';
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `Tema equipado: **${equipado.nome}**\n`
-      + `Yuna no fundo dos cartões: **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
-      + `Bio: ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
-      + `Banner personalizado: **${statusBanner}**`,
+      `**Tema equipado:** **${equipado.nome}**\n`
+      + `**Yuna no fundo dos cartões:** **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
+      + `**Bio:** ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
+      + `**Banner personalizado:** **${statusBanner}**`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -239,10 +239,10 @@ function conteudoBanner(container, userId, dados, carteira, nome = 'moedas') {
     : `Troca de novo em: **${formatarTempoRestante(cooldown.faltaMs)}**`;
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `Banner personalizado: **${statusBanner}**\n`
+      `**Banner personalizado:** **${statusBanner}**\n`
       + `Preço por mudança: **${formatar(PRECO_BANNER)} ${nome}** • Cooldown: **1h**\n`
       + `${linhaCooldown}\n`
-      + `Sua carteira: **${formatar(carteira.moedas)} ${nome}**`,
+      + `**Sua carteira:** **${formatar(carteira.moedas)} ${nome}**`,
     ),
   );
   container.addActionRowComponents(
@@ -304,7 +304,7 @@ function menuCorFundo(userId, corAtualHex) {
 function conteudoCorFundo(container, userId, dados, aviso = null) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `Cor atual: **${nomeCorFundo(dados.corFundo)}**\n`
+      `**Cor atual:** **${nomeCorFundo(dados.corFundo)}**\n`
       + `-# Só o fundo do cartão muda — o banner (tema ou personalizado), as pílulas e os textos continuam iguais. Trocar é grátis, com cooldown de 5 min. Voltar ao padrão do tema também é grátis e não entra no cooldown.`
       + (aviso ? `\n${aviso}` : ''),
     ),
@@ -362,8 +362,8 @@ function containerConfirmarCompra(userId, tema, ts, guildId = null) {
     new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Confirmar compra`),
     new TextDisplayBuilder().setContent(
       `**${tema.nome}** — ${tema.descricao}\n`
-      + `Preço: **${formatar(tema.preco)} ${nome}**\n`
-      + `Sua carteira: **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - tema.preco)} ${nome}**\n`
+      + `**Preço:** **${formatar(tema.preco)} ${nome}**\n`
+      + `**Sua carteira:** **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - tema.preco)} ${nome}**\n`
       + `-# Expira em 5 minutos. O saldo é conferido de novo na hora de confirmar.`,
     ),
   );
@@ -396,9 +396,9 @@ function containerConfirmarBanner(userId, info, ts, guildId = null) {
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('quadro')} Confirmar banner`),
     new TextDisplayBuilder().setContent(
-      `Imagem reconhecida: **${info.largura}×${info.altura}** (${tamanho})\n`
-      + `Preço: **${formatar(PRECO_BANNER)} ${nome}**\n`
-      + `Sua carteira: **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - PRECO_BANNER)} ${nome}**\n`
+      `**Imagem reconhecida:** **${info.largura}×${info.altura}** (${tamanho})\n`
+      + `**Preço:** **${formatar(PRECO_BANNER)} ${nome}**\n`
+      + `**Sua carteira:** **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - PRECO_BANNER)} ${nome}**\n`
       + `-# O banner vai para o topo do seu /perfil, no lugar do banner do tema. Expira em 5 minutos. O saldo e o cooldown são conferidos de novo na hora de confirmar.`
       + (info.aviso ? `\n-# ${info.aviso}` : ''),
     ),
@@ -422,26 +422,36 @@ function containerConfirmarBanner(userId, info, ts, guildId = null) {
 
 // Mensagem simples em container V2 (para editar mensagens V2 sem o
 // campo `content`, que o Discord proíbe — erro 50035).
-function containerTexto(texto) {
-  return new ContainerBuilder().addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(texto),
-  );
+function containerTexto(texto, guildId = null) {
+  return new ContainerBuilder()
+    .setAccentColor(acentoLoja(guildId))
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(texto),
+    );
 }
 
 // Mensagem simples em container V2 com botão "Voltar à loja" — para
 // os estados transitórios do banner (sucesso, cancelado, expirado)
 // não deixarem o usuário sem saída para o hub.
-function containerTextoComVoltar(texto) {
-  const container = containerTexto(texto);
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('btn_loja_voltar')
-        .setLabel('Voltar à loja')
-        .setEmoji(emojiOption('presente'))
-        .setStyle(ButtonStyle.Secondary),
-    ),
+function containerTextoComVoltar(texto, temaId = null, guildId = null) {
+  const container = containerTexto(texto, guildId);
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('btn_loja_voltar')
+      .setLabel('Voltar à loja')
+      .setEmoji(emojiOption('presente'))
+      .setStyle(ButtonStyle.Secondary),
   );
+  if (temaId) {
+    row.addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_loja_equipar:${temaId}`)
+        .setLabel('Equipar agora')
+        .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Primary),
+    );
+  }
+  container.addActionRowComponents(row);
   return container;
 }
 

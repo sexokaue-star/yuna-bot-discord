@@ -13,15 +13,15 @@ const TEMAS = [
   {
     id: 'padrao',
     nome: 'Padrão',
-    descricao: 'O visual roxo clássico da Yuna.',
+    descricao: 'Preto total, visual limpo e premium.',
     preco: 0,
-    fundo: '#0e0e13',
-    brilho1: 'rgba(139, 92, 246, 0.30)',
-    brilho2: 'rgba(124, 58, 237, 0.22)',
-    borda: 'rgba(139, 92, 246, 0.45)',
-    acento: '#8b5cf6',
-    acento2: '#7c3aed',
-    banner: ['#7c3aed', '#a78bfa'],
+    fundo: '#000000',
+    brilho1: 'rgba(255, 255, 255, 0)',
+    brilho2: 'rgba(255, 255, 255, 0)',
+    borda: 'rgba(255, 255, 255, 0.10)',
+    acento: '#d4d4d8',
+    acento2: '#a1a1aa',
+    banner: ['#171717', '#262626'],
     nuvens: false,
     nuvemCor: 'rgba(255, 255, 255, 0.16)',
   },
@@ -33,7 +33,7 @@ const TEMAS = [
     fundo: '#221040',
     brilho1: 'rgba(240, 171, 252, 0.28)',
     brilho2: 'rgba(167, 139, 250, 0.25)',
-    borda: 'rgba(240, 171, 252, 0.50)',
+    borda: 'rgba(255, 255, 255, 0.10)',
     acento: '#c084fc',
     acento2: '#f472b6',
     banner: ['#8b5cf6', '#e879f9', '#f9a8d4'],
@@ -48,7 +48,7 @@ const TEMAS = [
     fundo: '#050510',
     brilho1: 'rgba(59, 130, 246, 0.28)',
     brilho2: 'rgba(30, 64, 175, 0.25)',
-    borda: 'rgba(59, 130, 246, 0.45)',
+    borda: 'rgba(255, 255, 255, 0.10)',
     acento: '#3b82f6',
     acento2: '#1d4ed8',
     banner: ['#1e3a8a', '#3b82f6'],
@@ -63,7 +63,7 @@ const TEMAS = [
     fundo: '#141005',
     brilho1: 'rgba(251, 191, 36, 0.30)',
     brilho2: 'rgba(180, 83, 9, 0.25)',
-    borda: 'rgba(251, 191, 36, 0.50)',
+    borda: 'rgba(255, 255, 255, 0.10)',
     acento: '#f59e0b',
     acento2: '#b45309',
     banner: ['#92400e', '#fbbf24'],
@@ -78,7 +78,7 @@ const TEMAS = [
     fundo: '#04141f',
     brilho1: 'rgba(34, 211, 238, 0.26)',
     brilho2: 'rgba(14, 116, 144, 0.25)',
-    borda: 'rgba(34, 211, 238, 0.45)',
+    borda: 'rgba(255, 255, 255, 0.10)',
     acento: '#06b6d4',
     acento2: '#0e7490',
     banner: ['#155e75', '#22d3ee'],
@@ -99,7 +99,7 @@ function listarTemas() {
 // lilás do /saldo ficaria roxo até no tema dourado.
 function hexParaRgba(hex, alpha) {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? '');
-  if (!m) return `rgba(139, 92, 246, ${alpha})`;
+  if (!m) return `rgba(212, 212, 216, ${alpha})`;
   const n = parseInt(m[1], 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
