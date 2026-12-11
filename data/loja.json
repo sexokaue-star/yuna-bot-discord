@@ -3,7 +3,7 @@
     "owned": [
       "noturno"
     ],
-    "equippedTheme": "noturno",
+    "equippedTheme": "padrao",
     "mostrarYuna": true,
     "bio": "@vkzsull Owner",
     "customBanner": {
@@ -13,7 +13,7 @@
       "ativo": true
     },
     "lastBannerChange": 1796896057703,
-    "corFundo": "#1a0b2e",
-    "lastCorFundoChange": 1796943983597
+    "corFundo": null,
+    "lastCorFundoChange": null
   }
 }
