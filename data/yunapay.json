@@ -2,6 +2,42 @@
   "1524237066655760435": {
     "transacoes": [
       {
+        "id": "CAIXA-MXJHJDLV-XPXVBH",
+        "guildId": "1524237066655760435",
+        "remetenteId": "1389241731077111961",
+        "destinatarioId": "847486328383471647",
+        "valor": 8054,
+        "taxa": 0,
+        "descricao": "Prêmio da caixa (caixa lendária)",
+        "data": 1797023742115,
+        "status": "concluida",
+        "origem": "caixa"
+      },
+      {
+        "id": "CAIXA-MXJHJDLV-5RGJJB",
+        "guildId": "1524237066655760435",
+        "remetenteId": "847486328383471647",
+        "destinatarioId": "1389241731077111961",
+        "valor": 5000,
+        "taxa": 0,
+        "descricao": "Compra de caixa (caixa lendária)",
+        "data": 1797023742115,
+        "status": "concluida",
+        "origem": "caixa"
+      },
+      {
+        "id": "ROUBAR-MXJHI7N8-TOWWCR",
+        "guildId": "1524237066655760435",
+        "remetenteId": "847486328383471647",
+        "destinatarioId": "1016610121763262485",
+        "valor": 100,
+        "taxa": 0,
+        "descricao": "Multa por tentativa de roubo",
+        "data": 1797023687732,
+        "status": "concluida",
+        "origem": "roubar"
+      },
+      {
         "id": "DONO-MXJGPMUZ-0CFSYV",
         "guildId": "1524237066655760435",
         "remetenteId": "847486328383471647",
