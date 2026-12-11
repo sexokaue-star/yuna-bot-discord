@@ -256,6 +256,43 @@ module.exports = {
           });
           return;
         }
+
+        // ---- /perfil: botão Atualizar ----
+        // Regenera o cartão com dados frescos editando a mesma
+        // mensagem (troca o anexo). Só quem executou o /perfil
+        // atualiza a visualização; cooldown de 5s por usuário.
+        if (acao === 'btn_perfil_atualizar') {
+          const [executorId, alvoId] = resto;
+          if (await rejeitarSeOutro(interaction, executorId, 'Só quem usou o /perfil pode atualizar este cartão.')) return;
+          const perfilCmd = require('../commands/geral/perfil');
+          const espera = perfilCmd.esperaAtualizarPerfil(interaction.user.id);
+          if (espera > 0) {
+            await interaction.reply({
+              content: `${emojiText('relogio')} Aguarde **${espera}s** para atualizar o perfil de novo.`,
+              flags: MessageFlags.Ephemeral,
+            });
+            return;
+          }
+          const user = alvoId === interaction.user.id
+            ? interaction.user
+            : await interaction.client.users.fetch(alvoId).catch(() => null);
+          if (!user) {
+            await interaction.reply({
+              content: `${emojiText('status_off')} Não foi possível encontrar esse usuário.`,
+              flags: MessageFlags.Ephemeral,
+            });
+            return;
+          }
+          await interaction.deferUpdate().catch(() => {});
+          const payload = await perfilCmd.montarPayloadPerfil(user, interaction.guildId, executorId);
+          await interaction.editReply(payload).catch(async () => {
+            await interaction.followUp({
+              content: `${emojiText('status_off')} Não foi possível atualizar o perfil. Tente novamente.`,
+              flags: MessageFlags.Ephemeral,
+            }).catch(() => {});
+          });
+          return;
+        }
         return;
       }
 
