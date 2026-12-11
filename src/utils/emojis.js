@@ -53,8 +53,6 @@ const EMOJIS = {
   caixa: { file: 'yuna_caixa.png', fallback: '📦', animated: false },
   quadro: { file: 'yuna_quadro.png', fallback: '🖼️', animated: false },
   alfinete: { file: 'yuna_alfinete.png', fallback: '📌', animated: false },
-  num1: { file: 'yuna_num1.png', fallback: '1️⃣', animated: false },
-  num2: { file: 'yuna_num2.png', fallback: '2️⃣', animated: false },
   calendario: { file: 'yuna_calendario.png', fallback: '📅', animated: false },
   mais: { file: 'yuna_mais.png', fallback: '➕', animated: false },
   alvo: { file: 'yuna_alvo.png', fallback: '🎯', animated: false },

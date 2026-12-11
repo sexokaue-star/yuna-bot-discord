@@ -11,7 +11,7 @@
 //                       comando, lista completa e menu de categorias.
 //   'primeiros-passos'→ tour rápido de primeiros passos.
 //   <categoria>       → lista os comandos da categoria (7 categorias
-//                       cobrindo os 27 comandos, uma vez cada).
+//                       cobrindo os 26 comandos, uma vez cada).
 //   <comando>         → detalhe do comando: descrição, como usar,
 //                       opções e subcomandos reais (lidos do
 //                       SlashCommandBuilder do próprio comando, nada
@@ -20,7 +20,7 @@
 // Navegação — CONTRATO COM src/events/interactionCreate.js (que NÃO
 // pode ser mudado daqui):
 //   - O menu é sempre `menu_ajuda`. O handler só aceita valores que
-//     existem em CATEGORIAS, por isso os 27 nomes de comando também
+//     existem em CATEGORIAS, por isso os 26 nomes de comando também
 //     são chaves de CATEGORIAS (tipo 'comando'); a vista de detalhe
 //     usa o nome do comando, SEM ':', porque o handler de Atualizar
 //     lê só resto[0] do customId (um ':' a mais quebraria a volta).
@@ -96,14 +96,14 @@ function comMoeda(texto, moeda) {
 // sem entrada em CATEGORIA_DO_COMANDO ele cai em Utilidades e nunca some.
 const COMANDOS_ESPERADOS = [
   'ajuda', 'apostar', 'avatar', 'ban', 'bio', 'clear', 'config',
-  'daily', 'depositar', 'enquete', 'extrato', 'kick', 'leaderboard',
+  'daily', 'depositar', 'extrato', 'kick', 'leaderboard',
   'loja', 'perfil', 'ping', 'rank', 'sacar', 'saldo', 'serverinfo',
   'solicitar', 'sugerir', 'top', 'trabalhar', 'trabalhos', 'transferir',
   'userinfo',
 ];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 27 comandos exatamente uma vez (11+2+2+3+5+3+1). O resto (nome,
+// 26 comandos exatamente uma vez (11+1+2+3+5+3+1). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
@@ -119,9 +119,8 @@ const CATEGORIA_DO_COMANDO = {
   trabalhar: 'economia',
   trabalhos: 'economia',
   loja: 'economia',
-  // Jogos (2)
+  // Jogos (1)
   apostar: 'jogos',
-  enquete: 'jogos',
   // Níveis (2)
   rank: 'niveis',
   leaderboard: 'niveis',
@@ -150,7 +149,6 @@ const EMOJI_DO_COMANDO = {
   ping: 'raquete',
   serverinfo: 'mundo',
   sugerir: 'lampada',
-  enquete: 'grafico',
   avatar: 'quadro',
   userinfo: 'usuario',
   ban: 'martelo',
@@ -177,7 +175,7 @@ const EMOJI_DO_COMANDO = {
 
 const CATEGORIAS = {
   economia: { tipo: 'categoria', label: 'Economia', emoji: 'moeda', descricao: 'Banco, recompensas, trabalhos e transferências' },
-  jogos: { tipo: 'categoria', label: 'Jogos', emoji: 'controle', descricao: 'Duelos da Arena e enquetes para a comunidade' },
+  jogos: { tipo: 'categoria', label: 'Jogos', emoji: 'controle', descricao: 'Duelos da Arena para a comunidade' },
   niveis: { tipo: 'categoria', label: 'Níveis', emoji: 'estrela', descricao: 'XP, nível e ranking separados em cada servidor' },
   social: { tipo: 'categoria', label: 'Social', emoji: 'sorriso', descricao: 'Perfil, bio e avatar do seu jeito' },
   utilidades: { tipo: 'categoria', label: 'Utilidades', emoji: 'lampada', descricao: 'Informações, sugestões e ferramentas do dia a dia' },
@@ -207,7 +205,6 @@ const EXEMPLOS = {
   ping: '/ping',
   serverinfo: '/serverinfo',
   sugerir: '/sugerir',
-  enquete: '/enquete pergunta:Qual o melhor jogo? opcao1:Minecraft opcao2:Roblox',
   avatar: '/avatar usuario:@Kurova',
   userinfo: '/userinfo usuario:@Kurova',
   ban: '/ban usuario:@alguém motivo:Quebrou as regras',
@@ -239,10 +236,9 @@ const DETALHES = {
   ping: 'Mostra a latência da Kurova.',
   serverinfo: 'Informações do servidor.',
   sugerir: 'Envia uma sugestão para a Kurova.',
-  enquete: 'Enquete com 2 opções; os membros votam reagindo com o emoji de cada opção.',
   avatar: 'Mostra avatar, banner e informações públicas; navega no mesmo painel.',
   userinfo: 'Informações completas. "Entrou no servidor em" só aparece quando a pessoa está no servidor.',
-  perfil: 'Cartão PNG com banner, bio, moedas (carteira + banco), nível e XP do servidor, sequência do daily e mensagens. A cor de fundo vem da /loja.',
+  perfil: 'Seu perfil neste servidor: banner, bio, moedas (carteira + banco), nível e XP, sequência do daily e mensagens. A cor de fundo vem da /loja.',
   bio: 'A frase aparece no /perfil. Máximo de 100 caracteres, sem menções em massa nem links. /bio remover volta à frase padrão.',
   ban: 'Bane o membro do servidor. O motivo é opcional.',
   config: 'Central única de configurações do servidor: 9 seções (Boas-vindas, Despedidas, Logs, Moderação, Cargos automáticos, Avisos e automações, Personalização, Transferências, Configurações gerais). Boas-vindas, logs, avisos e automações, nome da moeda e limites de transferências são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
@@ -253,15 +249,15 @@ const DETALHES = {
   depositar: 'Moedas da carteira vão para o banco. Moedas no banco não entram em transferências; saque com /sacar para usá-las.',
   extrato: 'Extrato de transferências neste servidor, com filtros de tipo e período.',
   sacar: 'Moedas do banco voltam para a carteira.',
-  saldo: 'Cartão com carteira, banco e total.',
+  saldo: 'Suas moedas na carteira, no banco e o total.',
   solicitar: 'O pedido expira em 24h; quem recebe aceita ou recusa.',
-  top: 'Top 10 mais ricos do servidor, em imagem PNG com paginação.',
+  top: 'Os 10 membros com mais moedas do servidor.',
   trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível.',
   trabalhos: 'Profissões: Organizador de Estoque (nível 0), Atendente (nível 5), Cozinheiro (nível 10), Mecânico (nível 15), Programador (nível 20), Gerente (nível 30), Empresário (nível 50).',
   transferir: 'Confirmação antes de enviar, moedas saem da carteira. O banco não entra em transferências.',
   loja: 'Hub único: Comprar temas, Meu inventário, Banner personalizado e Cor de fundo. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo: grátis, cooldown de 5 min.',
-  leaderboard: 'Top 10 do servidor por nível e XP, em imagem PNG com paginação. O XP é por servidor.',
-  rank: 'Cartão de nível com XP, progresso e posição no ranking do servidor.',
+  leaderboard: 'Os 10 membros com maior nível e XP do servidor. O XP é por servidor.',
+  rank: 'Seu nível, XP, progresso e posição no ranking do servidor.',
 };
 
 function comandosDaCategoria(client, categoria) {
@@ -477,8 +473,8 @@ function containerPrimeirosPassos(client, usuario, guildId) {
     'O caminho curto para usar a Kurova sem se perder.',
   );
   const passos = [
-    '**1. Monte seu perfil** — `/perfil` mostra seu cartão; a frase muda com `/bio`, e temas, banner e cor de fundo ficam na `/loja`.',
-    '**2. Conheça a comunidade** — `/userinfo` e `/serverinfo` mostram quem é quem, `/avatar` exibe o avatar de qualquer pessoa e `/enquete` abre uma votação rápida.',
+    '**1. Monte seu perfil** — `/perfil` mostra seu perfil; a frase muda com `/bio`, e temas, banner e cor de fundo ficam na `/loja`.',
+    '**2. Conheça a comunidade** — `/userinfo` e `/serverinfo` mostram quem é quem, `/avatar` exibe o avatar de qualquer pessoa.',
     '**3. Suba de nível** — conversar no servidor rende XP; acompanhe em `/rank` e compare em `/leaderboard`. O XP é separado em cada servidor.',
     '**4. Desafie alguém** — `/apostar duelo` abre um duelo de perguntas da Arena, com campeonatos, ranking e conquistas.',
     `**5. Cuide das suas ${comMoeda('moedas', moeda)}** — \`/daily\` entrega a recompensa do dia, \`/trabalhos\` mostra as profissões e o banco guarda tudo com segurança.`,

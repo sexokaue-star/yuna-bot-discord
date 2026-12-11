@@ -1,18 +1,14 @@
-// Card de saldo em imagem, premium escuro, mesmo padrão visual do
-// BANCO (cartaoBanco.js / recibo.js): fundo preto, header com arte da Kurova + "BANCO", avatar com
-// anel roxo, nome em pílula escura e as 3 linhas Carteira / Banco /
-// Total com os emojis personalizados da Kurova no chip (PNG monocromático —
-// frame — o mecanismo que já funcionava) e ícones desenhados como
-// fallback. Usa @napi-rs/canvas com a fonte DejaVuSans-Bold do
-// repositório (assets/fonts/).
-// CORREÇÃO do bug de exibição: o valor saía duplicado ("135 (135)")
-// porque o código renderizava bruto + formatado sempre. Agora o
-// bruto entre parênteses só aparece quando o formatado difere dele
-// (ex.: "1.35K (1350)"; "135" sozinho).
+// Card de saldo em imagem — cartão bancário black (opção 2 aprovada
+// pelo Vitor em 2026-12-11): 1000×680, formato de cartão de crédito,
+// chip desenhado, contactless, corvo no canto + marca d'água, saldo
+// total grande e rodapé Titular / Carteira / Banco.
+// Personalização da loja continua valendo: o tema equipado vira o
+// fundo/brilhos/borda do cartão e o toggle mostrarYuna esconde o
+// corvo (canto e marca d'água). O nome da moeda do servidor aparece
+// no subtítulo e no valor bruto do total.
 // REGRA: a fonte do canvas NÃO tem glifos de emoji — nunca fillText
-// com emoji (🪙 💼 🏦 viram quadrado vazio).
-const path = require('node:path');
-const { createCanvas, loadImage } = require('@napi-rs/canvas');
+// com emoji (viram quadrado vazio); chip/contactless são desenhados.
+const { createCanvas } = require('@napi-rs/canvas');
 const { formatar } = require('../database/economy');
 const {
   YUNA_ARTE,
@@ -22,22 +18,17 @@ const {
   carregarImagem,
   carregarImagemComTimeout,
   desenharAvatar,
-  desenharMoeda,
+  desenharNuvens,
 } = require('./canvasBase');
-const {
-  pintarFundo,
-  desenharCabecalho,
-  formatarDataHora,
-} = require('../systems/yunapay/recibo');
-const { desenharCarteira, desenharBanco } = require('../systems/economia/cartaoBanco');
-const { getTema, hexParaRgba } = require('../systems/loja/temas');
+const { formatarDataHora } = require('../systems/yunapay/recibo');
+const { getTema } = require('../systems/loja/temas');
 
-const { CAIXA, CINZA_TEXTO, CINZA_ESCURO, BRANCO, OURO } = CORES;
+const { CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 
 const W = 1000;
-const H = 1100;
+const H = 680;
 
-// Texto do valor: o formatado Zany sozinho quando ele já é o número
+// Texto do valor: o formatado sozinho quando ele já é o número
 // ("135"); com o bruto entre parênteses só quando difere dele
 // ("1.35K (1350)", "2.50M (2500000)").
 function formatarValorSaldo(valor) {
@@ -45,143 +36,237 @@ function formatarValorSaldo(valor) {
   return f === String(valor) ? f : `${f} (${valor})`;
 }
 
-const EMOJI_DIR = path.join(__dirname, '..', '..', 'assets', 'emojis');
-
-// Carrega o PNG do emoji personalizado. Se falhar,
-// devolve null e o card usa o ícone desenhado à mão como fallback.
-async function carregarEmoji(arquivo) {
-  try {
-    return await loadImage(path.join(EMOJI_DIR, arquivo));
-  } catch {
-    return null;
+// Texto com espaçamento entre letras (KUROVA / SALDO / rótulos),
+// desenhado letra a letra — devolve a largura total.
+function textoEspacado(ctx, texto, x, y, espacamento) {
+  let cx = x;
+  for (const letra of texto) {
+    ctx.fillText(letra, cx, y);
+    cx += ctx.measureText(letra).width + espacamento;
   }
+  return cx - x - espacamento;
 }
 
-// `opts` é da Loja (opcional): { tema, mostrarYuna, nomeMoeda }. Sem
-// ele, o cartão fica no visual clássico. O chip usa o acento do tema
-// com transparência — os emojis aparecem nele em qualquer tema.
-// O nome da moeda do servidor vai no subtítulo ("Saldo em Estrelas"):
-// as linhas do cartão só mostram valores, então é ali que o nome aparece.
+function larguraEspacado(ctx, texto, espacamento) {
+  let total = 0;
+  for (const letra of texto) total += ctx.measureText(letra).width + espacamento;
+  return total - espacamento;
+}
+
+// Chip de cartão desenhado: retângulo arredondado com contatos.
+function desenharChip(ctx, x, y, w, h, cor) {
+  ctx.save();
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = 3;
+  rr(ctx, x, y, w, h, 14);
+  ctx.stroke();
+  const cw = w * 0.36;
+  const ch = h * 0.52;
+  rr(ctx, x + (w - cw) / 2, y + (h - ch) / 2, cw, ch, 10);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, y + h / 2);
+  ctx.lineTo(x + (w - cw) / 2, y + h / 2);
+  ctx.moveTo(x + (w + cw) / 2, y + h / 2);
+  ctx.lineTo(x + w, y + h / 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Contactless: arcos concêntricos abertos para a direita.
+function desenharContactless(ctx, cx, cy, cor) {
+  ctx.save();
+  ctx.strokeStyle = cor;
+  ctx.lineCap = 'round';
+  for (const [r, lw] of [[16, 5], [30, 5], [44, 5]]) {
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 3.2, Math.PI / 3.2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// `opts` é da Loja (opcional): { tema, mostrarYuna, nomeMoeda }.
 async function gerarCardSaldo(user, carteira, opts = {}) {
   const tema = opts.tema ?? getTema('padrao');
   const mostrarYuna = opts.mostrarYuna !== false;
   const moedaNome = typeof opts.nomeMoeda === 'string' && opts.nomeMoeda.trim() ? opts.nomeMoeda.trim() : 'moedas';
-  const ROXO = tema.acento;
-  const CHIP = hexParaRgba(tema.acento, 0.22);
+  const total = carteira.moedas + carteira.banco;
+
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
-  pintarFundo(ctx, W, H, tema);
 
-  // Header: arte da Kurova + "BANCO" + "Saldo da conta" + pílula.
-  // Sem a Kurova (toggle da loja), o cabeçalho segue sem ela.
-  const yunaImg = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
-  desenharCabecalho(ctx, {
-    yunaImg,
-    titulo: 'SALDO',
-    subtitulo: `Saldo em ${moedaNome}`,
-    pillTexto: '✓ SALDO',
-    pillCor: '#1c1c1f',
-    pillTextoCor: BRANCO,
-  });
+  // Fundo preto; o cartão ocupa quase tudo, com margem.
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, W, H);
+  const cx0 = 40;
+  const cy0 = 40;
+  const cw = W - 80;
+  const ch = H - 80;
+  const raio = 44;
 
-  // Avatar circular com anel roxo.
-  const acx = W / 2;
-  const acy = 262;
-  const ar = 118;
+  // Corpo do cartão: gradiente escuro; tema da loja troca a base e
+  // traz os brilhos dele por cima (personalização preservada).
+  const grad = ctx.createLinearGradient(cx0, cy0, cx0 + cw, cy0 + ch);
+  if (tema.id === 'padrao') {
+    grad.addColorStop(0, '#1a1b1f');
+    grad.addColorStop(0.55, '#101114');
+    grad.addColorStop(1, '#0a0b0d');
+  } else {
+    grad.addColorStop(0, tema.fundo);
+    grad.addColorStop(1, '#0a0b0d');
+  }
+  rr(ctx, cx0, cy0, cw, ch, raio);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.save();
+  rr(ctx, cx0, cy0, cw, ch, raio);
+  ctx.clip();
+  if (tema.brilho1 && !tema.brilho1.endsWith(', 0)')) {
+    let brilho = ctx.createRadialGradient(cx0 + cw - 60, cy0 + 20, 0, cx0 + cw - 60, cy0 + 20, 520);
+    brilho.addColorStop(0, tema.brilho1);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(cx0, cy0, cw, ch);
+    brilho = ctx.createRadialGradient(cx0 + 40, cy0 + ch - 20, 0, cx0 + 40, cy0 + ch - 20, 480);
+    brilho.addColorStop(0, tema.brilho2);
+    brilho.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = brilho;
+    ctx.fillRect(cx0, cy0, cw, ch);
+  }
+  if (tema.nuvens) desenharNuvens(ctx, cx0, cy0, cw, ch, tema.nuvemCor);
+
+  // Marca d'água: corvo grande e quase invisível à direita.
+  const corvo = mostrarYuna ? await carregarImagem(YUNA_ARTE) : null;
+  if (corvo) {
+    // O PNG do logo tem fundo preto: 'screen' faz o preto sumir
+    // sobre o cartão escuro e mantém só o corvo claro.
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.10;
+    // Recorte central: a borda do PNG não é preto puro e marcaria
+    // um retângulo sobre o cartão.
+    const rec = corvo.width * 0.12;
+    ctx.drawImage(corvo, rec, rec, corvo.width - 2 * rec, corvo.height - 2 * rec, cx0 + cw - 430, cy0 + 130, 470, 470);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+
+  // Borda do cartão (neutra no padrão; do tema quando equipado).
+  ctx.strokeStyle = tema.borda;
+  ctx.lineWidth = 2;
+  rr(ctx, cx0, cy0, cw, ch, raio);
+  ctx.stroke();
+
+  const px = cx0 + 56; // margem interna esquerda
+  const dirX = cx0 + cw - 56; // margem interna direita
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+
+  // KUROVA + SALDO (com a moeda do servidor quando ela tem nome).
+  ctx.fillStyle = BRANCO;
+  ctx.font = '700 44px Kurova';
+  textoEspacado(ctx, 'KUROVA', px, cy0 + 84, 14);
+  const subtitulo = moedaNome === 'moedas' ? 'SALDO' : `SALDO EM ${moedaNome.toUpperCase()}`;
+  ctx.fillStyle = CINZA_TEXTO;
+  let tamSub = 26;
+  ctx.font = `700 ${tamSub}px Kurova`;
+  while (tamSub > 15 && larguraEspacado(ctx, subtitulo, 10) > 520) {
+    tamSub -= 2;
+    ctx.font = `700 ${tamSub}px Kurova`;
+  }
+  textoEspacado(ctx, subtitulo, px, cy0 + 128, 10);
+
+  // Corvo no canto superior direito ('screen' some com o fundo
+  // preto do PNG do logo).
+  if (corvo) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const rec = corvo.width * 0.12;
+    ctx.drawImage(corvo, rec, rec, corvo.width - 2 * rec, corvo.height - 2 * rec, dirX - 104, cy0 + 34, 104, 104);
+    ctx.restore();
+  }
+  // Data/hora discreta sob o corvo.
+  ctx.fillStyle = CINZA_ESCURO;
+  ctx.font = '700 17px Kurova';
+  ctx.textAlign = 'right';
+  ctx.fillText(formatarDataHora(Date.now()), dirX, cy0 + 168);
+  ctx.textAlign = 'left';
+
+  // Chip + contactless.
+  desenharChip(ctx, px, cy0 + 176, 118, 86, 'rgba(255, 255, 255, 0.55)');
+  desenharContactless(ctx, px + 176, cy0 + 219, 'rgba(255, 255, 255, 0.55)');
+
+  // SALDO TOTAL + valor grande + bruto entre parênteses.
+  ctx.fillStyle = CINZA_TEXTO;
+  ctx.font = '700 26px Kurova';
+  textoEspacado(ctx, 'SALDO TOTAL', px, cy0 + 348, 10);
+  const totalFormatado = formatar(total);
+  const bruto = totalFormatado === String(total) ? '' : `(${total} ${moedaNome})`;
+  let tamTotal = 118;
+  const larguraDisponivel = dirX - px;
+  for (;;) {
+    ctx.font = `700 ${tamTotal}px Kurova`;
+    const wTotal = ctx.measureText(totalFormatado).width;
+    let wBruto = 0;
+    if (bruto) {
+      ctx.font = '700 34px Kurova';
+      wBruto = 22 + ctx.measureText(bruto).width;
+    }
+    if (wTotal + wBruto <= larguraDisponivel || tamTotal <= 48) break;
+    tamTotal -= 6;
+  }
+  ctx.fillStyle = BRANCO;
+  ctx.font = `700 ${tamTotal}px Kurova`;
+  ctx.fillText(totalFormatado, px, cy0 + 452);
+  if (bruto) {
+    const wTotal = ctx.measureText(totalFormatado).width;
+    ctx.fillStyle = CINZA_TEXTO;
+    ctx.font = '700 34px Kurova';
+    ctx.fillText(bruto, px + wTotal + 22, cy0 + 452);
+  }
+
+  // Divisória + rodapé Titular / Carteira / Banco.
+  const divY = cy0 + 488;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(px, divY);
+  ctx.lineTo(dirX, divY);
+  ctx.stroke();
+
+  const colunas = [
+    { rotulo: 'TITULAR', x: px, largura: 300 },
+    { rotulo: 'CARTEIRA', x: px + 330, largura: 250 },
+    { rotulo: 'BANCO', x: px + 610, largura: dirX - (px + 610) },
+  ];
+  ctx.fillStyle = CINZA_TEXTO;
+  ctx.font = '700 22px Kurova';
+  for (const col of colunas) textoEspacado(ctx, col.rotulo, col.x, divY + 44, 6);
+
+  const valorY = divY + 92;
+  // Titular: avatar real pequeno + nome em maiúsculas.
   let avatarURL = null;
   try {
-    avatarURL = user.displayAvatarURL({ extension: 'png', size: 256 });
+    avatarURL = user.displayAvatarURL({ extension: 'png', size: 128 });
   } catch {
     avatarURL = null;
   }
   const avatarImg = await carregarImagemComTimeout(avatarURL);
-  desenharAvatar(ctx, avatarImg, acx, acy, ar, user.username);
-  ctx.strokeStyle = ROXO;
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(acx, acy, ar + 8, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Pílula escura com o nome.
-  const nomeCaber = caberTexto(ctx, user.username, 560, 60, 22);
-  const nome = nomeCaber.texto;
-  const tamanhoNome = nomeCaber.tamanho;
-  ctx.font = `700 ${tamanhoNome}px Kurova`;
-  const larguraNome = ctx.measureText(nome).width + 90;
-  const pillY = 408;
-  const pillH = 84;
-  ctx.fillStyle = CAIXA;
-  rr(ctx, (W - larguraNome) / 2, pillY, larguraNome, pillH, 42);
-  ctx.fill();
-  ctx.strokeStyle = tema.borda;
-  ctx.lineWidth = 2;
-  rr(ctx, (W - larguraNome) / 2, pillY, larguraNome, pillH, 42);
-  ctx.stroke();
+  desenharAvatar(ctx, avatarImg, px + 20, valorY - 14, 20, user.username);
+  const nomeTitular = caberTexto(ctx, user.username.toUpperCase(), colunas[0].largura - 54, 34, 16);
   ctx.fillStyle = BRANCO;
-  ctx.font = `700 ${tamanhoNome}px Kurova`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(nome, W / 2, pillY + pillH / 2 + 2);
+  ctx.font = `700 ${nomeTitular.tamanho}px Kurova`;
+  ctx.fillText(nomeTitular.texto, px + 54, valorY);
 
-  // Container escuro com as 3 linhas.
-  const contX = 60;
-  const contY = 540;
-  const contW = W - 120;
-  const rowH = 140;
-  const gap = 20;
-  const contH = 24 + 3 * rowH + 2 * gap + 24;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-  rr(ctx, contX, contY, contW, contH, 36);
-  ctx.fill();
-  ctx.strokeStyle = tema.borda;
-  ctx.lineWidth = 2;
-  rr(ctx, contX, contY, contW, contH, 36);
-  ctx.stroke();
-
-  const linhas = [
-    { rotulo: 'Carteira', valor: carteira.moedas, emoji: await carregarEmoji('yuna_maleta.png'), icone: 'carteira' },
-    { rotulo: 'Banco', valor: carteira.banco, emoji: await carregarEmoji('yuna_banco.png'), icone: 'banco' },
-    { rotulo: 'Total', valor: carteira.moedas + carteira.banco, emoji: await carregarEmoji('yuna_moeda.png'), icone: 'total' },
-  ];
-  const innerX = contX + 24;
-  const innerW = contW - 48;
-  let y = contY + 24;
-  for (const linha of linhas) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-    rr(ctx, innerX, y, innerW, rowH, 32);
-    ctx.fill();
-    // Chip roxo translúcido, só o lado esquerdo arredondado.
-    ctx.fillStyle = CHIP;
-    rr(ctx, innerX, y, 170, rowH, [32, 0, 0, 32]);
-    ctx.fill();
-    // Emoji personalizado da Kurova no chip; sem ele, o ícone desenhado.
-    if (linha.emoji) {
-      ctx.drawImage(linha.emoji, innerX + 30, y + 15, 110, 110);
-    } else if (linha.icone === 'carteira') {
-      desenharCarteira(ctx, innerX + 85, y + rowH / 2, 100);
-    } else if (linha.icone === 'banco') {
-      desenharBanco(ctx, innerX + 85, y + rowH / 2, 100);
-    } else {
-      desenharMoeda(ctx, innerX + 85, y + rowH / 2, 40);
-    }
-    // Textos: rótulo branco, valor dourado em destaque.
-    const tx = innerX + 205;
+  for (const [col, valor] of [[colunas[1], carteira.moedas], [colunas[2], carteira.banco]]) {
+    const v = caberTexto(ctx, formatarValorSaldo(valor), col.largura, 34, 16);
     ctx.fillStyle = BRANCO;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = '700 52px Kurova';
-    ctx.fillText(linha.rotulo, tx, y + 60);
-    const valorCaber = caberTexto(ctx, formatarValorSaldo(linha.valor), innerW - 240, 48, 20);
-    ctx.fillStyle = OURO;
-    ctx.fillText(valorCaber.texto, tx, y + 116);
-    y += rowH + gap;
+    ctx.font = `700 ${v.tamanho}px Kurova`;
+    ctx.fillText(v.texto, col.x, valorY);
   }
-
-  // Rodapé discreto.
-  ctx.fillStyle = CINZA_ESCURO;
-  ctx.font = '700 20px Kurova';
-  ctx.textAlign = 'center';
-  ctx.fillText(formatarDataHora(Date.now()), W / 2, H - 26);
 
   return canvas.encode('png');
 }
