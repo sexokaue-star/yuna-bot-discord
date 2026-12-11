@@ -1,5 +1,5 @@
 // /config — comando único de configuração da Kurova.
-// Abre o hub (Components V2, efêmero) com as 9 seções, incluindo
+// Abre o hub (Components V2, efêmero) com as 8 seções, incluindo
 // boas-vindas, logs, avisos e automações, moeda e limites de transferências. Só em servidor,
 // só para Administrador ou Gerenciar Servidor (o default abaixo é
 // Gerenciar Servidor, que administradores também satisfazem; o
