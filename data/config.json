@@ -47,6 +47,13 @@
       "categoryIds": [],
       "roleIds": [],
       "memberIds": []
+    },
+    "antiraid": {
+      "enabled": false,
+      "idadeMinDias": 14,
+      "maxEntradasMin": 0,
+      "mencoesMax": 0,
+      "timeoutMin": 10
     }
   }
 }
