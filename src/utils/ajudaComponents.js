@@ -96,9 +96,9 @@ function comMoeda(texto, moeda) {
 // sem entrada em CATEGORIA_DO_COMANDO ele cai em Utilidades e nunca some.
 const COMANDOS_ESPERADOS = [
   'afk', 'ajuda', 'antiraid', 'apostar', 'autorole', 'avatar', 'ban', 'bio',
-  'caçar', 'caixa', 'cblock', 'clear', 'config', 'crime', 'daily',
+  'caçar', 'caixa', 'casar', 'cblock', 'cla', 'clear', 'config', 'crime', 'daily', 'divorciar',
   'depositar', 'extrato', 'investir', 'kick', 'leaderboard', 'lock', 'loja',
-  'mensal', 'minerar', 'perfil', 'pescar', 'pet', 'ping', 'rank', 'rep',
+  'mensal', 'minerar', 'missoes', 'pd', 'perfil', 'pescar', 'pet', 'ping', 'rank', 'rep',
   'roleta', 'roubar', 'sacar', 'saldo', 'semanal', 'serverinfo',
   'solicitar', 'tempban', 'top', 'trabalhar', 'trabalhos', 'transferir',
   'unban', 'unlock', 'userinfo', 'warn',
@@ -109,11 +109,11 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 46 comandos exatamente uma vez (21+1+2+5+5+8+4). O resto (nome,
+// 51 comandos exatamente uma vez (22+1+2+9+5+8+4). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
-  // Economia (21)
+  // Economia (22)
   daily: 'economia',
   semanal: 'economia',
   mensal: 'economia',
@@ -135,17 +135,22 @@ const CATEGORIA_DO_COMANDO = {
   trabalhos: 'economia',
   loja: 'economia',
   investir: 'economia',
+  missoes: 'economia',
   // Jogos (1)
   apostar: 'jogos',
   // Níveis (2)
   rank: 'niveis',
   leaderboard: 'niveis',
-  // Social (5)
+  // Social (9)
   perfil: 'social',
   bio: 'social',
   avatar: 'social',
   rep: 'social',
   pet: 'social',
+  casar: 'social',
+  divorciar: 'social',
+  cla: 'social',
+  pd: 'social',
   // Utilidades (5)
   afk: 'utilidades',
   ajuda: 'utilidades',
@@ -217,13 +222,18 @@ const EMOJI_DO_COMANDO = {
   lock: 'cadeado',
   unlock: 'cadeado_aberto',
   tempban: 'relogio',
+  missoes: 'alvo',
+  casar: 'coracao',
+  divorciar: 'cadeado_aberto',
+  cla: 'escudo',
+  pd: 'coracao',
 };
 
 const CATEGORIAS = {
   economia: { tipo: 'categoria', label: 'Economia', emoji: 'moeda', descricao: 'Banco, recompensas, trabalhos e transferências' },
   jogos: { tipo: 'categoria', label: 'Jogos', emoji: 'controle', descricao: 'Duelos da Arena para a comunidade' },
   niveis: { tipo: 'categoria', label: 'Níveis', emoji: 'estrela', descricao: 'XP, nível e ranking separados em cada servidor' },
-  social: { tipo: 'categoria', label: 'Social', emoji: 'sorriso', descricao: 'Perfil, bio, avatar e reputação do seu jeito' },
+  social: { tipo: 'categoria', label: 'Social', emoji: 'sorriso', descricao: 'Perfil, pet, casamento, clã, PD e reputação' },
   utilidades: { tipo: 'categoria', label: 'Utilidades', emoji: 'lampada', descricao: 'Informações e ferramentas do dia a dia' },
   moderacao: { tipo: 'categoria', label: 'Moderação', emoji: 'escudo', descricao: 'Punições e limpeza para manter a ordem' },
   administracao: { tipo: 'categoria', label: 'Administração', emoji: 'engrenagem', descricao: 'Configure os sistemas da Kurova no servidor' },
@@ -293,6 +303,11 @@ const EXEMPLOS = {
   lock: '/lock',
   unlock: '/unlock',
   tempban: '/tempban usuario:@alguém motivo:Quebrou as regras',
+  missoes: '/missoes',
+  casar: '/casar usuario:@alguém',
+  divorciar: '/divorciar',
+  cla: '/cla',
+  pd: '/pd',
 };
 
 // Nota curta por comando, só com fatos verificados no código do comando
@@ -304,7 +319,7 @@ const DETALHES = {
   serverinfo: 'Informações do servidor.',
   avatar: 'Mostra avatar, banner e informações públicas; navega no mesmo painel.',
   userinfo: 'Informações completas. "Entrou no servidor em" só aparece quando a pessoa está no servidor.',
-  perfil: 'Seu perfil neste servidor: banner, bio, moedas (carteira + banco), nível e XP, sequência do daily e mensagens. A cor de fundo vem da /loja.',
+  perfil: 'Seu perfil neste servidor: banner, bio, moedas (carteira + banco), nível e XP, sequência do daily e mensagens. Cor de fundo, fundo animado, pet, casamento e clã aparecem aqui; a personalização vem da /loja.',
   bio: 'A frase aparece no /perfil. Máximo de 100 caracteres, sem menções em massa nem links. /bio remover volta à frase padrão.',
   ban: 'Bane o membro do servidor, com confirmação antes. O motivo é opcional e dá pra apagar as mensagens recentes dele (até 7 dias). Quem é banido recebe uma mensagem direta com o motivo, quando possível.',
   config: 'Central única de configurações do servidor: 8 seções (Boas-vindas, Despedidas, Logs, Moderação, Avisos e automações, Personalização, Transferências, Configurações gerais). Boas-vindas, logs, avisos e automações, nome da moeda e limites de transferências são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
@@ -323,7 +338,7 @@ const DETALHES = {
   trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível. O botão Definir lembrete avisa neste canal.',
   trabalhos: 'Profissões: Organizador de Estoque (nível 0), Atendente (nível 5), Cozinheiro (nível 10), Mecânico (nível 15), Programador (nível 20), Gerente (nível 30), Empresário (nível 50).',
   transferir: 'Confirmação antes de enviar, moedas saem da carteira. O banco não entra em transferências.',
-  loja: 'Hub único: Comprar temas, Ração do pet, Meu inventário, Banner personalizado, Cor de fundo e Cores do perfil. Ração do pet: 1 por 30, 5 por 120 ou 10 por 200 moedas, guardada no inventário. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500, Obsidiana 2000 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo, cor da barra de XP e cor do círculo do avatar: grátis, cooldown de 5 min.',
+  loja: 'Hub único: Comprar temas, Ração do pet, Fundos animados, Meu inventário, Banner personalizado, Cor de fundo e Cores do perfil. Fundos animados: Estrelas, Chuva de pontos ou Veios pulsando, 1.500 moedas cada, equipáveis no /perfil. Ração do pet: 1 por 30, 5 por 120 ou 10 por 200 moedas, guardada no inventário. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500, Obsidiana 2000 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo, cor da barra de XP e cor do círculo do avatar: grátis, cooldown de 5 min.',
   leaderboard: 'Os 10 membros com maior nível e XP do servidor. O XP é por servidor.',
   rank: 'Seu nível, XP, progresso e posição no ranking do servidor.',
   semanal: '+700 moedas a cada 7 dias, direto na carteira. O botão Definir lembrete avisa neste canal.',
@@ -343,6 +358,11 @@ const DETALHES = {
   lock: 'Tranca o canal para o @everyone não enviar mensagens. As permissões atuais são guardadas e restauradas no /unlock.',
   unlock: 'Destranca o canal e restaura as permissões de antes do /lock.',
   tempban: 'Bane por tempo determinado (1 hora a 30 dias), com confirmação antes, e desbane sozinho no prazo. Quem é banido recebe uma mensagem direta com a duração, quando possível.',
+  missoes: '3 missões por dia, sorteadas pra você: o progresso conta sozinho ao usar os comandos (trabalhar, pescar, apostar e outros) e cada missão completa paga moedas + XP no resgate. Novas missões à meia-noite.',
+  casar: 'Peça alguém em casamento: custa 1.000 moedas da carteira de quem pede, só debitadas se a pessoa aceitar (o pedido vale 5 minutos). Casados ganham +1 de reputação por dia um para o outro no /rep e o casamento aparece no /perfil.',
+  divorciar: 'Encerra seu casamento atual, com confirmação. Sem custo; a outra pessoa é avisada por mensagem direta, quando possível.',
+  cla: 'Crie um clã por 5.000 moedas ou entre em um por convite: até 20 membros, tesouro comum com depósitos, ranking de clãs e o clã aparece no /perfil. O líder expulsa, transfere a liderança ou dissolve.',
+  pd: 'PD/Lady do servidor: quem tem permissão escolhe 1 PD e ele recebe o cargo configurado. O administrador ativa o sistema e define o cargo e quem pode adicionar. Trocar ou remover o PD tira o cargo do anterior.',
   antiraid: 'Proteção do servidor: idade mínima da conta pra entrar, limite de entradas por minuto e menções em massa (apaga e dá timeout). Desligado por padrão; nunca bane e nunca age em bots ou administradores. Só para administradores ou quem tem Gerenciar Servidor.',
 };
 

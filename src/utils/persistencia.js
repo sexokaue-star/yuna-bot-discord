@@ -34,6 +34,10 @@ const ARQUIVOS = [
   { local: 'warn.json', repo: 'data/warn.json', rotulo: 'warn', msg: 'Backup das advertências por servidor' },
   { local: 'moderacao.json', repo: 'data/moderacao.json', rotulo: 'moderacao', msg: 'Backup da moderação (canais trancados e banimentos temporários)' },
   { local: 'pet.json', repo: 'data/pet.json', rotulo: 'pet', msg: 'Backup dos pets dos usuários' },
+  { local: 'missoes.json', repo: 'data/missoes.json', rotulo: 'missoes', msg: 'Backup das missões diárias' },
+  { local: 'casamento.json', repo: 'data/casamento.json', rotulo: 'casamento', msg: 'Backup dos casamentos dos usuários' },
+  { local: 'cla.json', repo: 'data/cla.json', rotulo: 'cla', msg: 'Backup dos clãs e convites' },
+  { local: 'pd.json', repo: 'data/pd.json', rotulo: 'pd', msg: 'Backup do PD/Lady por servidor' },
 ];
 const INTERVALO_MS = 60_000;
 const LIMITE_DESLIGAR_MS = 20_000;
