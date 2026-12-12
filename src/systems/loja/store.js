@@ -6,7 +6,12 @@
 //             customBanner: { url, tipo, updatedAt, ativo } | null,
 //             lastBannerChange: number | null,
 //             corFundo: '#rrggbb' | null,
-//             lastCorFundoChange: number | null } }
+//             lastCorFundoChange: number | null,
+//             racoes: number } }
+// racoes é o estoque de ração do pet (comprada na /loja, consumida
+// pelo botão Alimentar do /pet — 1 por vez, sem debitar moedas lá).
+// Pode comprar sem ter pet: o estoque fica guardado para quando
+// adotar (decisão 2026-12-12, mais simples que bloquear a compra).
 // A cor de fundo vale só para o /perfil (o fundo do cartão, abaixo
 // do banner — o banner continua sendo do tema ou personalizado).
 // Trocar a cor é grátis, com cooldown curto de 5 minutos;
@@ -25,6 +30,19 @@ const { getCarteira, addMoedas } = require('../../database/economy');
 const { getTema, TEMAS } = require('./temas');
 
 const BIO_MAX = 100;
+
+// Pacotes de ração do pet: desconto por volume (1 = 30, 5 sai a
+// 24 cada, 10 sai a 20 cada). Compra só com a carteira, igual aos
+// temas; o estoque é o campo `racoes` do usuário na loja.
+const PACOTES_RACAO = [
+  { id: 'racao-1', quantidade: 1, preco: 30 },
+  { id: 'racao-5', quantidade: 5, preco: 120 },
+  { id: 'racao-10', quantidade: 10, preco: 200 },
+];
+
+function getPacoteRacao(id) {
+  return PACOTES_RACAO.find((p) => p.id === id) ?? null;
+}
 const COOLDOWN_COR_FUNDO_MS = 5 * 60 * 1000;
 
 // Cores de fundo do /perfil: todas escuras, para os textos do
@@ -75,7 +93,7 @@ function corFundoValida(hex) {
 const BIO_PROIBIDO = ['@everyone', '@here', 'http://', 'https://', 'discord.gg', 'www.'];
 
 function padraoUsuario() {
-  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null, corBarra: null, lastCorBarraChange: null, corCirculo: null, lastCorCirculoChange: null };
+  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null, corBarra: null, lastCorBarraChange: null, corCirculo: null, lastCorCirculoChange: null, racoes: 0 };
 }
 
 function getLojaUser(userId) {
@@ -96,6 +114,7 @@ function getLojaUser(userId) {
   base.lastCorBarraChange = typeof d.lastCorBarraChange === 'number' ? d.lastCorBarraChange : null;
   base.corCirculo = corPerfilValida(d.corCirculo) ? d.corCirculo.toLowerCase() : null;
   base.lastCorCirculoChange = typeof d.lastCorCirculoChange === 'number' ? d.lastCorCirculoChange : null;
+  base.racoes = Number.isFinite(d.racoes) && d.racoes > 0 ? Math.floor(d.racoes) : 0;
   return base;
 }
 
@@ -217,6 +236,41 @@ function comprarTema(userId, temaId) {
   return { ok: true, tema, saldoDepois: getCarteira(userId).moedas };
 }
 
+// Estoque atual de rações do pet do usuário (0 se nunca comprou).
+function getRacoes(userId) {
+  return getLojaUser(userId).racoes;
+}
+
+// Comprar um pacote de ração: débito da carteira + crédito no
+// estoque num único bloco síncrono, saldo revalidado aqui (na hora
+// do clique em Confirmar). A idempotência do clique duplo na mesma
+// confirmação é do handler (lojaInteractions.js consome a
+// confirmação uma vez só) — comprar de novo por uma confirmação
+// nova é compra legítima, ração é consumível.
+function comprarRacao(userId, pacoteId) {
+  const pacote = getPacoteRacao(pacoteId);
+  if (!pacote) return { ok: false, motivo: 'pacote_invalido' };
+  const dados = getLojaUser(userId);
+  const carteira = getCarteira(userId);
+  if (carteira.moedas < pacote.preco) {
+    return { ok: false, motivo: 'sem_saldo', preco: pacote.preco, saldo: carteira.moedas };
+  }
+  addMoedas(userId, -pacote.preco);
+  dados.racoes += pacote.quantidade;
+  saveLojaUser(userId, dados);
+  return { ok: true, pacote, racoes: dados.racoes, saldoDepois: getCarteira(userId).moedas };
+}
+
+// Consumir 1 ração do estoque (botão Alimentar do /pet). Sem
+// estoque, nada muda. Bloco síncrono, como a compra.
+function consumirRacao(userId) {
+  const dados = getLojaUser(userId);
+  if (dados.racoes < 1) return { ok: false, motivo: 'sem_racao', racoes: 0 };
+  dados.racoes -= 1;
+  saveLojaUser(userId, dados);
+  return { ok: true, racoes: dados.racoes };
+}
+
 function equiparTema(userId, temaId) {
   if (!TEMAS.some((t) => t.id === temaId)) return { ok: false, motivo: 'tema_invalido' };
   const tema = getTema(temaId);
@@ -303,6 +357,11 @@ module.exports = {
   saveLojaUser,
   getVisualUsuario,
   comprarTema,
+  PACOTES_RACAO,
+  getPacoteRacao,
+  getRacoes,
+  comprarRacao,
+  consumirRacao,
   equiparTema,
   desequiparTema,
   setMostrarYuna,

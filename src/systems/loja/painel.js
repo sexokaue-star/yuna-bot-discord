@@ -1,8 +1,9 @@
 // Painéis V2 da Loja da Kurova (Components V2, efêmeros).
-// A /loja é o HUB ÚNICO de loja/inventário/banner/cor de fundo: um
-// select menu no topo troca entre as seções "Comprar temas",
-// "Meu inventário", "Banner personalizado" e "Cor de fundo" (edit na
-// mesma mensagem). /inventario e /banner não existem mais como
+// A /loja é o HUB ÚNICO de loja/inventário/banner/cor de fundo/ração
+// do pet: um select menu no topo troca entre as seções "Comprar
+// temas", "Ração do pet", "Meu inventário", "Banner personalizado",
+// "Cor de fundo" e "Cores do perfil" (edit na mesma mensagem).
+// /inventario e /banner não existem mais como
 // comandos — tudo passa por aqui.
 // Os botões viajam com o customId (btn_loja_*/btn_inv_*/btn_banner_*);
 // quem responde é src/events/lojaInteractions.js.
@@ -23,13 +24,14 @@ const { formatar, getCarteira } = require('../../database/economy');
 const { nomeMoeda } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
-const { getLojaUser, CORES_FUNDO, getCorFundo, CORES_PERFIL } = require('./store');
+const { getLojaUser, CORES_FUNDO, getCorFundo, CORES_PERFIL, PACOTES_RACAO } = require('./store');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
 // Seções do hub da /loja: o select menu troca entre elas.
 const SECOES_LOJA = {
   comprar: { label: 'Comprar temas', descricao: 'Temas para os seus cartões', emoji: 'presente' },
-  inventario: { label: 'Meu inventário', descricao: 'Temas, Kurova no fundo e bio', emoji: 'caixa' },
+  racao: { label: 'Ração do pet', descricao: 'Comida para alimentar seu pet', emoji: 'pata' },
+  inventario: { label: 'Meu inventário', descricao: 'Temas, bio, banner e rações', emoji: 'caixa' },
   banner: { label: 'Banner personalizado', descricao: 'Sua imagem no topo do /perfil', emoji: 'quadro' },
   corfundo: { label: 'Cor de fundo', descricao: 'Cor do fundo do seu /perfil', emoji: 'formato' },
   cores: { label: 'Cores do perfil', descricao: 'Barra de XP e círculo do avatar', emoji: 'formato' },
@@ -70,8 +72,11 @@ function menuLoja(userId, secao) {
 
 // Subtítulo do hub por seção. `nome` é o nome da moeda do servidor.
 function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
+  if (secao === 'racao') {
+    return `Ração para alimentar seu pet no /pet — pague com a carteira.\nSua carteira: **${formatar(carteira.moedas)} ${nome}** • **Rações:** **${dados?.racoes ?? 0}**`;
+  }
   if (secao === 'inventario') {
-    return 'O que você já comprou — equipar temas, Kurova no fundo, bio e banner.';
+    return 'O que você já comprou — equipar temas, Kurova no fundo, bio, banner e rações do pet.';
   }
   if (secao === 'banner') {
     return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} ${nome}** por mudança, cooldown de 1h.`;
@@ -147,6 +152,38 @@ function conteudoComprar(container, userId, dados, nome = 'moedas') {
   }
 }
 
+// Conteúdo da seção "Ração do pet": pacotes com desconto por
+// volume, estoque atual e um botão por pacote (com o executor no
+// customId — só ele compra). A compra passa pela confirmação
+// (containerConfirmarRacao), igual aos temas. Pode comprar sem ter
+// pet: o estoque fica guardado.
+function conteudoRacao(container, userId, dados, nome = 'moedas', aviso = null) {
+  const linhas = PACOTES_RACAO.map((pacote) => {
+    const rotulo = pacote.quantidade === 1 ? '1 ração' : `${pacote.quantidade} rações`;
+    const detalhe = pacote.quantidade === 1
+      ? 'Para alimentar seu pet uma vez.'
+      : `Sai por ${formatar(pacote.preco / pacote.quantidade)} ${nome} cada — economiza ${formatar(pacote.quantidade * PACOTES_RACAO[0].preco - pacote.preco)}.`;
+    return `• **${rotulo}** — **${formatar(pacote.preco)} ${nome}**\n  ◦ ${detalhe}`;
+  });
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `${linhas.join('\n')}\n`
+      + `-# Seu estoque: ${dados.racoes ?? 0} ${(dados.racoes ?? 0) === 1 ? 'ração' : 'rações'} • Alimentar no /pet consome 1 ração.`
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      ...PACOTES_RACAO.map((pacote) => new ButtonBuilder()
+        .setCustomId(`btn_racao_comprar:${pacote.id}:${userId}`)
+        .setLabel(`Comprar ${pacote.quantidade} (${formatar(pacote.preco)})`)
+        .setEmoji(emojiOption('pata'))
+        .setStyle(ButtonStyle.Primary)),
+      botaoAtualizarLoja(userId, 'racao'),
+    ),
+  );
+}
+
 // Conteúdo da seção "Meu inventário" (status, temas possuídos, Kurova,
 // bio e banner). O botão "Definir banner" abre a seção do banner.
 function conteudoInventario(container, userId, dados) {
@@ -167,7 +204,8 @@ function conteudoInventario(container, userId, dados) {
       + `**Banner personalizado:** **${statusBanner}**\n`
       + `**Cor de fundo do /perfil:** **${nomeCorFundo(dados.corFundo)}**\n`
       + `**Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
-      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n\n`
+      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n`
+      + `**Rações do pet:** **${dados.racoes ?? 0}**\n\n`
       // Lista de temas no mesmo bloco: com os 6 temas possuídos, um
       // bloco separado estourava o limite de 10 componentes.
       + possuidos.map((t) => `${t.id === dados.equippedTheme ? `${emojiText('status_on')} ` : ''}**${t.nome}**${t.id === dados.equippedTheme ? ' — equipado' : ''}`).join('\n'),
@@ -380,7 +418,8 @@ function conteudoCores(container, userId, dados, aviso = null) {
 }
 
 // Hub da /loja: título + select menu (sempre visível) + a seção.
-// `secao` é 'comprar' | 'inventario' | 'banner' | 'corfundo'.
+// `secao` é 'comprar' | 'racao' | 'inventario' | 'banner' |
+// 'corfundo' | 'cores'.
 // `aviso` (opcional) é uma linha de aviso dentro da seção.
 // `guildId` (opcional) é o servidor — o nome da moeda dele aparece
 // nos preços e saldos; sem ele (DM), usa "moedas".
@@ -396,7 +435,9 @@ function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = nul
   );
   container.addActionRowComponents(menuLoja(userId, secaoValida));
   container.addSeparatorComponents(new SeparatorBuilder());
-  if (secaoValida === 'inventario') {
+  if (secaoValida === 'racao') {
+    conteudoRacao(container, userId, dados, nome, aviso);
+  } else if (secaoValida === 'inventario') {
     conteudoInventario(container, userId, dados);
   } else if (secaoValida === 'banner') {
     conteudoBanner(container, userId, dados, carteira, nome);
@@ -453,6 +494,42 @@ function containerConfirmarCompra(userId, tema, ts, guildId = null) {
   return container;
 }
 
+// Confirmação de compra de ração: pacote, preço, saldo e estoque
+// antes/depois. `ts` é o carimbo de criação (expira em 5 minutos,
+// igual aos temas). Cancelar volta para a seção da ração.
+function containerConfirmarRacao(userId, pacote, ts, guildId = null) {
+  const carteira = getCarteira(userId);
+  const dados = getLojaUser(userId);
+  const nome = nomeMoeda(guildId);
+  const rotulo = pacote.quantidade === 1 ? '1 ração do pet' : `${pacote.quantidade} rações do pet`;
+  const container = new ContainerBuilder();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('pata')} Confirmar compra`),
+    new TextDisplayBuilder().setContent(
+      `**${rotulo}**\n`
+      + `**Preço:** **${formatar(pacote.preco)} ${nome}**\n`
+      + `**Sua carteira:** **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - pacote.preco)} ${nome}**\n`
+      + `**Seu estoque:** **${dados.racoes}** → **${dados.racoes + pacote.quantidade} ${(dados.racoes + pacote.quantidade) === 1 ? 'ração' : 'rações'}**\n`
+      + `-# Expira em 5 minutos. O saldo é conferido de novo na hora de confirmar.`,
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_racao_confirmar:${userId}:${pacote.id}:${ts}`)
+        .setLabel('Confirmar compra')
+        .setEmoji(emojiOption('status_on'))
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`btn_racao_cancelar:${userId}`)
+        .setLabel('Cancelar')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Danger),
+    ),
+  );
+  return container;
+}
+
 // Confirmação do banner personalizado: dimensões, tamanho, preço e
 // saldo antes/depois. `ts` é o carimbo de criação (expira em 5 min).
 function containerConfirmarBanner(userId, info, ts, guildId = null) {
@@ -501,13 +578,15 @@ function containerTexto(texto, guildId = null) {
 // Mensagem simples em container V2 com botão "Voltar à loja" — para
 // os estados transitórios do banner (sucesso, cancelado, expirado)
 // não deixarem o usuário sem saída para o hub.
-function containerTextoComVoltar(texto, temaId = null, guildId = null) {
+// `voltar` (opcional) troca o botão de retorno: { customId, label,
+// emoji } — ex.: voltar para a seção da ração depois da compra.
+function containerTextoComVoltar(texto, temaId = null, guildId = null, voltar = null) {
   const container = containerTexto(texto, guildId);
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId('btn_loja_voltar')
-      .setLabel('Voltar à loja')
-      .setEmoji(emojiOption('presente'))
+      .setCustomId(voltar?.customId ?? 'btn_loja_voltar')
+      .setLabel(voltar?.label ?? 'Voltar à loja')
+      .setEmoji(emojiOption(voltar?.emoji ?? 'presente'))
       .setStyle(ButtonStyle.Secondary),
   );
   if (temaId) {
@@ -548,6 +627,7 @@ module.exports = {
   containerLojaHub,
   containerLoja,
   containerConfirmarCompra,
+  containerConfirmarRacao,
   containerConfirmarBanner,
   containerTexto,
   containerTextoComVoltar,
