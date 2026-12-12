@@ -5,6 +5,7 @@
 //             mostrarYuna: true, bio: string | null,
 //             customBanner: { url, tipo, updatedAt, ativo } | null,
 //             lastBannerChange: number | null,
+//             fundosAnimados: [fundoIds], fundoAnimadoEquipado: id | null,
 //             corFundo: '#rrggbb' | null,
 //             lastCorFundoChange: number | null,
 //             racoes: number } }
@@ -28,6 +29,7 @@
 const { read, write } = require('../../database/db');
 const { getCarteira, addMoedas } = require('../../database/economy');
 const { getTema, TEMAS } = require('./temas');
+const { getFundoAnimado } = require('./fundosAnimados');
 
 const BIO_MAX = 100;
 
@@ -93,7 +95,7 @@ function corFundoValida(hex) {
 const BIO_PROIBIDO = ['@everyone', '@here', 'http://', 'https://', 'discord.gg', 'www.'];
 
 function padraoUsuario() {
-  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null, corBarra: null, lastCorBarraChange: null, corCirculo: null, lastCorCirculoChange: null, racoes: 0 };
+  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null, corBarra: null, lastCorBarraChange: null, corCirculo: null, lastCorCirculoChange: null, racoes: 0, fundosAnimados: [], fundoAnimadoEquipado: null };
 }
 
 function getLojaUser(userId) {
@@ -115,6 +117,15 @@ function getLojaUser(userId) {
   base.corCirculo = corPerfilValida(d.corCirculo) ? d.corCirculo.toLowerCase() : null;
   base.lastCorCirculoChange = typeof d.lastCorCirculoChange === 'number' ? d.lastCorCirculoChange : null;
   base.racoes = Number.isFinite(d.racoes) && d.racoes > 0 ? Math.floor(d.racoes) : 0;
+  // Fundos animados: só ids do catálogo contam, e o equipado só vale
+  // se o usuário realmente possui o fundo (dado velho/adulterado não
+  // equipa fundo de graça).
+  base.fundosAnimados = Array.isArray(d.fundosAnimados)
+    ? [...new Set(d.fundosAnimados.filter((id) => getFundoAnimado(id)))]
+    : [];
+  base.fundoAnimadoEquipado = base.fundosAnimados.includes(d.fundoAnimadoEquipado)
+    ? d.fundoAnimadoEquipado
+    : null;
   return base;
 }
 
@@ -134,6 +145,7 @@ function getVisualUsuario(userId) {
     corFundo: d.corFundo,
     corBarra: d.corBarra,
     corCirculo: d.corCirculo,
+    fundoAnimado: d.fundoAnimadoEquipado,
   };
 }
 
@@ -300,6 +312,48 @@ function desequiparTema(userId) {
   return { ok: true };
 }
 
+// Fundo animado do /perfil (item premium, 1.500 moedas): compra só
+// com a carteira, débito + posse num único bloco síncrono, igual aos
+// temas. Comprar NÃO equipa sozinho — equipar é grátis e separado.
+function comprarFundoAnimado(userId, fundoId) {
+  const fundo = getFundoAnimado(fundoId);
+  if (!fundo) return { ok: false, motivo: 'fundo_invalido' };
+  const dados = getLojaUser(userId);
+  if (dados.fundosAnimados.includes(fundoId)) return { ok: false, motivo: 'ja_possui' };
+  const carteira = getCarteira(userId);
+  if (carteira.moedas < fundo.preco) {
+    return { ok: false, motivo: 'sem_saldo', preco: fundo.preco, saldo: carteira.moedas };
+  }
+  addMoedas(userId, -fundo.preco);
+  dados.fundosAnimados.push(fundoId);
+  saveLojaUser(userId, dados);
+  return { ok: true, fundo, saldoDepois: getCarteira(userId).moedas };
+}
+
+// Equipar fundo animado possuído: grátis, um por vez (equipar outro
+// troca o atual). Não mexe em tema/banner/cores — o fundo animado é
+// só a camada de fundo do /perfil.
+function equiparFundoAnimado(userId, fundoId) {
+  const fundo = getFundoAnimado(fundoId);
+  if (!fundo) return { ok: false, motivo: 'fundo_invalido' };
+  const dados = getLojaUser(userId);
+  if (!dados.fundosAnimados.includes(fundoId)) {
+    return { ok: false, motivo: 'nao_possui' };
+  }
+  dados.fundoAnimadoEquipado = fundoId;
+  saveLojaUser(userId, dados);
+  return { ok: true, fundo };
+}
+
+// Desequipar: o /perfil volta ao PNG estático de sempre. A posse
+// fica — equipar de novo depois é grátis.
+function desequiparFundoAnimado(userId) {
+  const dados = getLojaUser(userId);
+  dados.fundoAnimadoEquipado = null;
+  saveLojaUser(userId, dados);
+  return { ok: true };
+}
+
 function setMostrarYuna(userId, valor) {
   const dados = getLojaUser(userId);
   dados.mostrarYuna = !!valor;
@@ -364,6 +418,9 @@ module.exports = {
   consumirRacao,
   equiparTema,
   desequiparTema,
+  comprarFundoAnimado,
+  equiparFundoAnimado,
+  desequiparFundoAnimado,
   setMostrarYuna,
   validarBio,
   setBio,

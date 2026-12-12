@@ -1,8 +1,9 @@
 // Painéis V2 da Loja da Kurova (Components V2, efêmeros).
 // A /loja é o HUB ÚNICO de loja/inventário/banner/cor de fundo/ração
-// do pet: um select menu no topo troca entre as seções "Comprar
-// temas", "Ração do pet", "Meu inventário", "Banner personalizado",
-// "Cor de fundo" e "Cores do perfil" (edit na mesma mensagem).
+// do pet/fundos animados: um select menu no topo troca entre as
+// seções "Comprar temas", "Fundos animados", "Ração do pet", "Meu
+// inventário", "Banner personalizado", "Cor de fundo" e "Cores do
+// perfil" (edit na mesma mensagem).
 // /inventario e /banner não existem mais como
 // comandos — tudo passa por aqui.
 // Os botões viajam com o customId (btn_loja_*/btn_inv_*/btn_banner_*);
@@ -25,11 +26,13 @@ const { nomeMoeda } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas } = require('./temas');
 const { getLojaUser, CORES_FUNDO, getCorFundo, CORES_PERFIL, PACOTES_RACAO } = require('./store');
+const { listarFundosAnimados, getFundoAnimado } = require('./fundosAnimados');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
 // Seções do hub da /loja: o select menu troca entre elas.
 const SECOES_LOJA = {
   comprar: { label: 'Comprar temas', descricao: 'Temas para os seus cartões', emoji: 'presente' },
+  fundos: { label: 'Fundos animados', descricao: 'Fundo animado do seu /perfil', emoji: 'brilho' },
   racao: { label: 'Ração do pet', descricao: 'Comida para alimentar seu pet', emoji: 'pata' },
   inventario: { label: 'Meu inventário', descricao: 'Temas, bio, banner e rações', emoji: 'caixa' },
   banner: { label: 'Banner personalizado', descricao: 'Sua imagem no topo do /perfil', emoji: 'quadro' },
@@ -72,6 +75,10 @@ function menuLoja(userId, secao) {
 
 // Subtítulo do hub por seção. `nome` é o nome da moeda do servidor.
 function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
+  if (secao === 'fundos') {
+    const equipado = getFundoAnimado(dados?.fundoAnimadoEquipado);
+    return `Fundo animado atrás do seu /perfil — pague com a carteira e o fundo é seu para sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}** • **Equipado:** **${equipado ? equipado.nome : 'nenhum'}**`;
+  }
   if (secao === 'racao') {
     return `Ração para alimentar seu pet no /pet — pague com a carteira.\nSua carteira: **${formatar(carteira.moedas)} ${nome}** • **Rações:** **${dados?.racoes ?? 0}**`;
   }
@@ -152,6 +159,62 @@ function conteudoComprar(container, userId, dados, nome = 'moedas') {
   }
 }
 
+// Conteúdo da seção "Fundos animados": os 3 fundos prontos (1.500
+// moedas cada), estado de cada um (Equipado / Possui / preço) e um
+// botão por fundo + Desequipar + Atualizar. Comprar passa pela
+// confirmação (containerConfirmarFundo), igual aos temas; equipar e
+// desequipar são grátis, um equipado por vez.
+function conteudoFundos(container, userId, dados, nome = 'moedas', aviso = null) {
+  const linhas = listarFundosAnimados().map((fundo) => {
+    const equipado = dados.fundoAnimadoEquipado === fundo.id;
+    const possui = (dados.fundosAnimados ?? []).includes(fundo.id);
+    const estado = equipado
+      ? `${emojiText('status_on')} **Equipado** — seu /perfil está animado`
+      : possui
+        ? `${emojiText('caixa')} Possui — pode equipar`
+        : `**${formatar(fundo.preco)} ${nome}**`;
+    return `• **${fundo.nome}** — ${fundo.descricao}\n  ◦ ${estado}`;
+  });
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `${linhas.join('\n')}\n`
+      + `-# Com um fundo equipado, o /perfil vira uma imagem animada. Banner, tema e cores continuam por cima; sem fundo equipado, o /perfil volta ao normal.`
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  const botoes = listarFundosAnimados().map((fundo) => {
+    const equipado = dados.fundoAnimadoEquipado === fundo.id;
+    const possui = (dados.fundosAnimados ?? []).includes(fundo.id);
+    const botao = new ButtonBuilder()
+      .setLabel(fundo.nome)
+      .setEmoji(emojiOption(fundo.emoji));
+    if (equipado) {
+      return botao
+        .setCustomId(`btn_fundo_equipar:${fundo.id}:${userId}`)
+        .setStyle(ButtonStyle.Success)
+        .setDisabled(true);
+    }
+    if (possui) {
+      return botao
+        .setCustomId(`btn_fundo_equipar:${fundo.id}:${userId}`)
+        .setStyle(ButtonStyle.Secondary);
+    }
+    return botao
+      .setCustomId(`btn_fundo_comprar:${fundo.id}:${userId}`)
+      .setStyle(ButtonStyle.Primary);
+  });
+  botoes.push(
+    new ButtonBuilder()
+      .setCustomId(`btn_fundo_desequipar:${userId}`)
+      .setLabel('Desequipar')
+      .setEmoji(emojiOption('status_off'))
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(!dados.fundoAnimadoEquipado),
+    botaoAtualizarLoja(userId, 'fundos'),
+  );
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(botoes));
+}
+
 // Conteúdo da seção "Ração do pet": pacotes com desconto por
 // volume, estoque atual e um botão por pacote (com o executor no
 // customId — só ele compra). A compra passa pela confirmação
@@ -205,7 +268,8 @@ function conteudoInventario(container, userId, dados) {
       + `**Cor de fundo do /perfil:** **${nomeCorFundo(dados.corFundo)}**\n`
       + `**Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
       + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n`
-      + `**Rações do pet:** **${dados.racoes ?? 0}**\n\n`
+      + `**Rações do pet:** **${dados.racoes ?? 0}**\n`
+      + `**Fundo animado:** **${getFundoAnimado(dados.fundoAnimadoEquipado)?.nome ?? 'nenhum'}**${(dados.fundosAnimados ?? []).length ? ` (${dados.fundosAnimados.length} ${dados.fundosAnimados.length === 1 ? 'comprado' : 'comprados'} — equipar na seção Fundos animados)` : ''}\n\n`
       // Lista de temas no mesmo bloco: com os 6 temas possuídos, um
       // bloco separado estourava o limite de 10 componentes.
       + possuidos.map((t) => `${t.id === dados.equippedTheme ? `${emojiText('status_on')} ` : ''}**${t.nome}**${t.id === dados.equippedTheme ? ' — equipado' : ''}`).join('\n'),
@@ -418,8 +482,8 @@ function conteudoCores(container, userId, dados, aviso = null) {
 }
 
 // Hub da /loja: título + select menu (sempre visível) + a seção.
-// `secao` é 'comprar' | 'racao' | 'inventario' | 'banner' |
-// 'corfundo' | 'cores'.
+// `secao` é 'comprar' | 'fundos' | 'racao' | 'inventario' |
+// 'banner' | 'corfundo' | 'cores'.
 // `aviso` (opcional) é uma linha de aviso dentro da seção.
 // `guildId` (opcional) é o servidor — o nome da moeda dele aparece
 // nos preços e saldos; sem ele (DM), usa "moedas".
@@ -435,7 +499,9 @@ function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = nul
   );
   container.addActionRowComponents(menuLoja(userId, secaoValida));
   container.addSeparatorComponents(new SeparatorBuilder());
-  if (secaoValida === 'racao') {
+  if (secaoValida === 'fundos') {
+    conteudoFundos(container, userId, dados, nome, aviso);
+  } else if (secaoValida === 'racao') {
     conteudoRacao(container, userId, dados, nome, aviso);
   } else if (secaoValida === 'inventario') {
     conteudoInventario(container, userId, dados);
@@ -486,6 +552,39 @@ function containerConfirmarCompra(userId, tema, ts, guildId = null) {
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
         .setCustomId('btn_loja_cancelar')
+        .setLabel('Cancelar')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Danger),
+    ),
+  );
+  return container;
+}
+
+// Confirmação de compra de fundo animado: fundo, preço e saldo
+// antes/depois. `ts` é o carimbo de criação (expira em 5 minutos,
+// igual aos temas). Cancelar volta para a seção dos fundos.
+function containerConfirmarFundo(userId, fundo, ts, guildId = null) {
+  const carteira = getCarteira(userId);
+  const nome = nomeMoeda(guildId);
+  const container = new ContainerBuilder();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('brilho')} Confirmar compra`),
+    new TextDisplayBuilder().setContent(
+      `**${fundo.nome}** — ${fundo.descricao}\n`
+      + `**Preço:** **${formatar(fundo.preco)} ${nome}**\n`
+      + `**Sua carteira:** **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - fundo.preco)} ${nome}**\n`
+      + `-# Expira em 5 minutos. O saldo é conferido de novo na hora de confirmar. Equipar depois é grátis.`,
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_fundo_confirmar:${userId}:${fundo.id}:${ts}`)
+        .setLabel('Confirmar compra')
+        .setEmoji(emojiOption('status_on'))
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`btn_fundo_cancelar:${userId}`)
         .setLabel('Cancelar')
         .setEmoji(emojiOption('status_off'))
         .setStyle(ButtonStyle.Danger),
@@ -580,6 +679,8 @@ function containerTexto(texto, guildId = null) {
 // não deixarem o usuário sem saída para o hub.
 // `voltar` (opcional) troca o botão de retorno: { customId, label,
 // emoji } — ex.: voltar para a seção da ração depois da compra.
+// `voltar.equiparFundo` ({ id, userId }) adiciona o botão "Equipar
+// agora" do fundo animado recém-comprado, igual ao dos temas.
 function containerTextoComVoltar(texto, temaId = null, guildId = null, voltar = null) {
   const container = containerTexto(texto, guildId);
   const row = new ActionRowBuilder().addComponents(
@@ -595,6 +696,15 @@ function containerTextoComVoltar(texto, temaId = null, guildId = null, voltar = 
         .setCustomId(`btn_loja_equipar:${temaId}`)
         .setLabel('Equipar agora')
         .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Primary),
+    );
+  }
+  if (voltar?.equiparFundo) {
+    row.addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_fundo_equipar:${voltar.equiparFundo.id}:${voltar.equiparFundo.userId}`)
+        .setLabel('Equipar agora')
+        .setEmoji(emojiOption('brilho'))
         .setStyle(ButtonStyle.Primary),
     );
   }
@@ -627,6 +737,7 @@ module.exports = {
   containerLojaHub,
   containerLoja,
   containerConfirmarCompra,
+  containerConfirmarFundo,
   containerConfirmarRacao,
   containerConfirmarBanner,
   containerTexto,
