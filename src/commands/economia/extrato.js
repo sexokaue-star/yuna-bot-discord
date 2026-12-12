@@ -33,6 +33,7 @@ const { nomeMoeda } = require('../../database/config');
 const store = require('../../systems/yunapay/store');
 const { paginaRanking } = require('../../utils/ranking');
 const { emojiText, emojiOption } = require('../../utils/emojis');
+const { diaRecife } = require('../../systems/economia/juros');
 
 // 5 por página: cada transação é uma Section com botão Detalhes, e o
 // contêiner do histórico tem no máximo 10 componentes (5 Sections +
@@ -179,6 +180,8 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
   const recebido = entradas.filter((t) => t.destinatarioId === user.id).reduce((s, t) => s + t.valor, 0);
   const carteira = getCarteira(user.id);
   const saldoAtual = carteira.moedas + carteira.banco;
+  const jurosHoje = carteira.jurosDia === diaRecife() ? (Number(carteira.jurosUltimo) || 0) : 0;
+  const jurosTotal = Number(carteira.jurosTotal) || 0;
   const executorId = user.id;
   const nome = nomeMoeda(guildId);
 
@@ -195,7 +198,8 @@ function containerExtrato(client, guildId, user, { tipo = 'todas', periodo = 'tu
     new TextDisplayBuilder().setContent(
       `## ${emojiText('grafico')} Resumo\n`
       + `${celulaEsq(emojiText('dinheiro'), `${formatar(enviado)} ${nome}`, 'Enviado')}${cartao(emojiText('moeda'), `${formatar(recebido)} ${nome}`, 'Recebido')}\n`
-      + `${celulaEsq(emojiText('lista'), String(total), 'Transações')}${cartao(emojiText('maleta'), `${formatar(saldoAtual)} ${nome}`, 'Saldo total')}`,
+      + `${celulaEsq(emojiText('lista'), String(total), 'Transações')}${cartao(emojiText('maleta'), `${formatar(saldoAtual)} ${nome}`, 'Saldo total')}\n`
+      + `-# Juros do banco: +${formatar(jurosHoje)} hoje • ${formatar(jurosTotal)} no total (1% ao dia, teto 500).`,
     ),
   );
   container.addSeparatorComponents(new SeparatorBuilder());
