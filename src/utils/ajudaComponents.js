@@ -315,7 +315,7 @@ const EXEMPLOS = {
 const DETALHES = {
   afk: 'Marca você como ausente neste servidor. Motivo e tempo são opcionais (tempo como 30m, 2h ou 1d, até 7d; sem tempo, até você voltar). Quem mencionar você recebe um aviso curto. Você sai do AFK ao mandar qualquer mensagem no servidor ou usando /afk de novo.',
   ajuda: 'Esta central de ajuda. Escolha uma categoria no menu ou use /ajuda comando:<nome> para ver o detalhe de um comando.',
-  ping: 'Mostra a latência da Kurova.',
+  ping: 'Latência da API, tempo de resposta e status da database, só para você.',
   serverinfo: 'Informações do servidor.',
   avatar: 'Mostra avatar, banner e informações públicas; navega no mesmo painel.',
   userinfo: 'Informações completas. "Entrou no servidor em" só aparece quando a pessoa está no servidor.',
