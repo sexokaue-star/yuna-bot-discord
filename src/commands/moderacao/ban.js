@@ -1,36 +1,19 @@
-const { ContainerBuilder, MessageFlags, PermissionFlagsBits, SlashCommandBuilder, TextDisplayBuilder } = require('discord.js');
-const { emojiText } = require('../../utils/emojis');
+const { PermissionFlagsBits, SlashCommandBuilder } = require('discord.js');
+const { abrirPainelPunicao } = require('../../systems/moderacao/painelPunicao');
 
+// /ban: valida e abre a confirmação efêmera (com a janela de apagar
+// mensagens recentes); o banimento só acontece no clique em
+// Confirmar (src/events/punicaoInteractions.js). Aceita usuário fora
+// do servidor (hackban), como antes.
 module.exports = {
   data: new SlashCommandBuilder()
     .setName('ban')
-    .setDescription('Bana um membro do servidor')
+    .setDescription('Bana um usuário do servidor')
     .addUserOption((o) => o.setName('usuario').setDescription('Quem banir').setRequired(true))
-    .addStringOption((o) => o.setName('motivo').setDescription('Motivo').setMaxLength(200))
+    .addStringOption((o) => o.setName('motivo').setDescription('Motivo do banimento').setMaxLength(200))
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
     .setDMPermission(false),
   async execute(interaction) {
-    if (!interaction.guild) {
-      return interaction.reply({
-        content: `${emojiText('status_off')} Este comando só funciona dentro de um servidor.`,
-        flags: MessageFlags.Ephemeral,
-      });
-    }
-    const user = interaction.options.getUser('usuario');
-    const motivo = interaction.options.getString('motivo') ?? 'Sem motivo';
-    const member = interaction.guild.members.cache.get(user.id);
-    if (member && !member.bannable) {
-      return interaction.reply({ content: `${emojiText('status_off')} Não é possível banir esse membro.`, flags: MessageFlags.Ephemeral });
-    }
-    await interaction.guild.members.ban(user.id, { reason: motivo });
-    const container = new ContainerBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(
-          `# ${emojiText('martelo')} Membro banido\n`
-          + `**Usuário:** ${user.tag}\n`
-          + `**Motivo:** ${motivo}`,
-        ),
-      );
-    await interaction.reply({ components: [container], flags: MessageFlags.IsComponentsV2 });
+    return abrirPainelPunicao(interaction, 'ban');
   },
 };
