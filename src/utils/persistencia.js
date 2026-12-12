@@ -30,6 +30,8 @@ const ARQUIVOS = [
   { local: 'dono.json', repo: 'data/dono.json', rotulo: 'dono', msg: 'Backup do painel do dono (opções e pedidos pro Xodó)' },
   { local: 'afk.json', repo: 'data/afk.json', rotulo: 'afk', msg: 'Backup do AFK por servidor' },
   { local: 'eco-novos.json', repo: 'data/eco-novos.json', rotulo: 'eco-novos', msg: 'Backup dos comandos novos de economia (cooldowns, prisão e rep)' },
+  { local: 'investimento.json', repo: 'data/investimento.json', rotulo: 'investimento', msg: 'Backup da bolsa (posições de investimento)' },
+  { local: 'pet.json', repo: 'data/pet.json', rotulo: 'pet', msg: 'Backup dos pets dos usuários' },
 ];
 const INTERVALO_MS = 60_000;
 const LIMITE_DESLIGAR_MS = 20_000;

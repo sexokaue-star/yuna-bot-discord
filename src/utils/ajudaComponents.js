@@ -95,12 +95,12 @@ function comMoeda(texto, moeda) {
 // Comando novo entra aqui com categoria, exemplo, detalhe e emoji;
 // sem entrada em CATEGORIA_DO_COMANDO ele cai em Utilidades e nunca some.
 const COMANDOS_ESPERADOS = [
-  'afk', 'ajuda', 'apostar', 'autorole', 'avatar', 'ban', 'bio', 'caçar', 'caixa',
-  'cblock', 'clear', 'config', 'crime', 'daily', 'depositar', 'extrato',
-  'kick', 'leaderboard', 'loja', 'mensal', 'minerar', 'perfil',
-  'pescar', 'ping', 'rank', 'rep', 'roleta', 'roubar', 'sacar',
-  'saldo', 'semanal', 'serverinfo', 'solicitar', 'top', 'trabalhar',
-  'trabalhos', 'transferir', 'userinfo',
+  'afk', 'ajuda', 'antiraid', 'apostar', 'autorole', 'avatar', 'ban', 'bio',
+  'caçar', 'caixa', 'cblock', 'clear', 'config', 'crime', 'daily',
+  'depositar', 'extrato', 'investir', 'kick', 'leaderboard', 'loja',
+  'mensal', 'minerar', 'perfil', 'pescar', 'pet', 'ping', 'rank', 'rep',
+  'roleta', 'roubar', 'sacar', 'saldo', 'semanal', 'serverinfo',
+  'solicitar', 'top', 'trabalhar', 'trabalhos', 'transferir', 'userinfo',
 ];
 
 // Comandos registrados mas ocultos: fora do /ajuda, das categorias e
@@ -108,11 +108,11 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 38 comandos exatamente uma vez (20+1+2+4+5+3+3). O resto (nome,
+// 41 comandos exatamente uma vez (21+1+2+5+5+3+4). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
-  // Economia (20)
+  // Economia (21)
   daily: 'economia',
   semanal: 'economia',
   mensal: 'economia',
@@ -133,16 +133,18 @@ const CATEGORIA_DO_COMANDO = {
   trabalhar: 'economia',
   trabalhos: 'economia',
   loja: 'economia',
+  investir: 'economia',
   // Jogos (1)
   apostar: 'jogos',
   // Níveis (2)
   rank: 'niveis',
   leaderboard: 'niveis',
-  // Social (4)
+  // Social (5)
   perfil: 'social',
   bio: 'social',
   avatar: 'social',
   rep: 'social',
+  pet: 'social',
   // Utilidades (5)
   afk: 'utilidades',
   ajuda: 'utilidades',
@@ -153,10 +155,11 @@ const CATEGORIA_DO_COMANDO = {
   ban: 'moderacao',
   kick: 'moderacao',
   clear: 'moderacao',
-  // Administração (3)
+  // Administração (4)
   config: 'administracao',
   autorole: 'administracao',
   cblock: 'administracao',
+  antiraid: 'administracao',
 };
 
 // Emoji personalizado (nome em src/utils/emojis.js) de cada comando,
@@ -200,6 +203,9 @@ const EMOJI_DO_COMANDO = {
   minerar: 'picareta',
   caixa: 'presente',
   rep: 'coracao',
+  investir: 'grafico',
+  pet: 'pata',
+  antiraid: 'escudo',
 };
 
 const CATEGORIAS = {
@@ -268,6 +274,9 @@ const EXEMPLOS = {
   minerar: '/minerar',
   caixa: '/caixa',
   rep: '/rep usuario:@alguém',
+  investir: '/investir',
+  pet: '/pet',
+  antiraid: '/antiraid',
 };
 
 // Nota curta por comando, só com fatos verificados no código do comando
@@ -289,10 +298,10 @@ const DETALHES = {
   clear: 'Apaga de 1 a 500 mensagens do canal; pode filtrar por usuário.',
   apostar: 'Arena: duelos de 5 perguntas, campeonatos, ranking e conquistas. Recompensas em XP — sem moedas. Categorias: Conhecimentos gerais, Matemática, História, Geografia, Ciências, Tecnologia, Cultura pop, Português. Dificuldades: Fácil, Médio, Difícil.',
   daily: '+100 moedas e +15–25 XP. A sequência continua se resgatar em até 48h e dá +5% a cada 3º dia. O botão Definir lembrete avisa neste canal.',
-  depositar: 'Moedas da carteira vão para o banco. Moedas no banco não entram em transferências; saque com /sacar para usá-las.',
+  depositar: 'Moedas da carteira vão para o banco. O banco rende 1% ao dia sobre o saldo do início do dia (teto de 500 por dia), creditado na primeira interação do dia. Moedas no banco não entram em transferências; saque com /sacar para usá-las.',
   extrato: 'Extrato de transferências neste servidor, com filtros de tipo e período.',
   sacar: 'Moedas do banco voltam para a carteira.',
-  saldo: 'Suas moedas na carteira, no banco e o total.',
+  saldo: 'Suas moedas na carteira, no banco e o total. O banco rende 1% ao dia (teto de 500 por dia).',
   solicitar: 'O pedido expira em 24h; quem recebe aceita ou recusa.',
   top: 'Os 10 membros com mais moedas do servidor.',
   trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível. O botão Definir lembrete avisa neste canal.',
@@ -311,6 +320,9 @@ const DETALHES = {
   minerar: 'Cooldown de 30 minutos. O minério é sorteado por raridade (comum a lendário), vendido na hora e o valor cai na carteira. O botão Definir lembrete avisa neste canal.',
   caixa: 'Três níveis no menu: Comum (250 moedas, prêmio de 50 a 2.000), Rara (1.000, prêmio de 300 a 8.000) e Lendária (5.000, prêmio de 1.500 a 30.000), mais XP do nível. Limite de uma caixa a cada 6h, qualquer nível. O botão Definir lembrete avisa neste canal.',
   rep: '+1 de reputação para outro usuário, uma vez por dia. Não pode para si mesmo nem para bot. O botão Definir lembrete avisa neste canal.',
+  investir: 'Bolsa da Kurova: compre e venda cotas com moedas da carteira (mínimo de 10). O preço muda a cada hora; você pode vender quando quiser, sem taxa. Nunca perde mais do que aplicou.',
+  pet: 'Adote 1 pet grátis, dê um nome e cuide dele: alimentar custa 30 moedas, brincar é grátis. Fome e felicidade caem com o tempo e o pet sobe de nível com o cuidado. Ele aparece no seu /perfil e nunca morre.',
+  antiraid: 'Proteção do servidor: idade mínima da conta pra entrar, limite de entradas por minuto e menções em massa (apaga e dá timeout). Desligado por padrão; nunca bane e nunca age em bots ou administradores. Só para administradores ou quem tem Gerenciar Servidor.',
 };
 
 function comandosDaCategoria(client, categoria) {
@@ -348,7 +360,7 @@ function menuCategorias(selecionada, executorId, moeda = 'moedas') {
 // Menu de comandos de uma categoria (usado na vista da categoria e na
 // de detalhe, para trocar de comando sem voltar ao hub). O valor é o
 // nome do comando — o handler aceita porque o nome é chave de
-// CATEGORIAS. Máximo de 25 opções: a maior categoria (Economia) tem 20.
+// CATEGORIAS. Máximo de 25 opções: a maior categoria (Economia) tem 21.
 function menuComandos(client, categoria, selecionado, executorId) {
   const comandos = comandosDaCategoria(client, categoria);
   const menu = new StringSelectMenuBuilder()
