@@ -19,6 +19,10 @@
     "lastCorBarraChange": null,
     "corCirculo": null,
     "lastCorCirculoChange": null,
-    "racoes": 19
+    "racoes": 19,
+    "fundosAnimados": [
+      "estrelas"
+    ],
+    "fundoAnimadoEquipado": "estrelas"
   }
 }
