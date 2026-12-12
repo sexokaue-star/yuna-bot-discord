@@ -229,38 +229,57 @@ function aplicarBannerNovo(userId, url, tipo, agora = Date.now()) {
   }
   addMoedas(userId, -PRECO_BANNER);
   dados.customBanner = { url, tipo, updatedAt: agora, ativo: true };
+  // Banner novo vira o banner exibido, mesmo se um banner pronto
+  // (ou o do tema) estava equipado.
+  dados.bannerEquipado = 'personalizado';
   dados.lastBannerChange = agora;
   saveLojaUser(userId, dados);
   return { ok: true, saldoDepois: getCarteira(userId).moedas };
 }
 
 // Remover é grátis e não entra no cooldown: só desativa o banner
-// (o arquivo salvo continua no GitHub para reaplicar depois).
+// (o arquivo salvo continua no GitHub para reaplicar depois). Se
+// ele era o banner exibido, o /perfil volta ao banner do tema —
+// banner pronto equipado continua equipado, sem ser tocado.
 function removerBanner(userId) {
   const dados = getLojaUser(userId);
   if (!dados.customBanner) return { ok: false, motivo: 'sem_banner' };
-  if (!dados.customBanner.ativo) return { ok: false, motivo: 'ja_removido' };
+  if (!dados.customBanner.ativo && dados.bannerEquipado !== 'personalizado') {
+    return { ok: false, motivo: 'ja_removido' };
+  }
   dados.customBanner.ativo = false;
+  if (dados.bannerEquipado === 'personalizado') dados.bannerEquipado = 'tema';
   saveLojaUser(userId, dados);
   return { ok: true };
 }
 
-// Reaplicar um banner já salvo também é grátis e sem cooldown.
+// Reaplicar um banner já salvo também é grátis e sem cooldown:
+// reativa e volta a ser o banner exibido (mesmo se estava ativo
+// mas escondido atrás de um banner pronto ou do tema).
 function reaplicarBanner(userId) {
   const dados = getLojaUser(userId);
   if (!dados.customBanner) return { ok: false, motivo: 'sem_banner' };
-  if (dados.customBanner.ativo) return { ok: false, motivo: 'ja_ativo' };
+  if (dados.customBanner.ativo && dados.bannerEquipado === 'personalizado') {
+    return { ok: false, motivo: 'ja_ativo' };
+  }
   dados.customBanner.ativo = true;
+  dados.bannerEquipado = 'personalizado';
   saveLojaUser(userId, dados);
   return { ok: true, url: dados.customBanner.url };
 }
 
-// URL do banner ativo (null = usa o banner do tema). O /perfil usa
-// isso; se a imagem não carregar, o cartão cai para o tema.
+// URL do banner personalizado exibido (null = banner pronto ou do
+// tema). Só devolve a URL se o banner salvo está ativo E é o
+// equipado ('personalizado', ou ausente/null nos dados antigos).
+// O /perfil usa isso; se a imagem não carregar, cai para o banner
+// pronto equipado ou o do tema.
 function getBannerAtivo(userId) {
   const dados = getLojaUser(userId);
   const b = dados.customBanner;
   if (!b || !b.ativo || typeof b.url !== 'string') return null;
+  if (dados.bannerEquipado !== 'personalizado'
+    && dados.bannerEquipado !== null
+    && dados.bannerEquipado !== undefined) return null;
   return b.url;
 }
 

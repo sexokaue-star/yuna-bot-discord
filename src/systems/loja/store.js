@@ -8,7 +8,19 @@
 //             fundosAnimados: [fundoIds], fundoAnimadoEquipado: id | null,
 //             corFundo: '#rrggbb' | null,
 //             lastCorFundoChange: number | null,
-//             racoes: number } }
+//             racoes: number,
+//             bannersComprados: [bannerIds],
+//             bannerEquipado: null | 'tema' | 'personalizado' | bannerId,
+//             decoracoes: [decorIds], decoracaoEquipada: id | null,
+//             presets: [{ id, nome, visual }], slotsPresetComprados: number } }
+// bannerEquipado diz QUAL banner o /perfil mostra: null = padrão
+// antigo (banner personalizado ativo aparece, compat), 'tema' =
+// banner do tema (esconde o personalizado sem apagar o salvo),
+// 'personalizado' = o banner salvo, bannerId = banner pronto
+// comprado (catalogo.js). Decoração é a moldura do avatar
+// (/perfil e /saldo). Presets guardam um retrato do visual inteiro
+// (tema, banner, decoração, cores, fundo animado, mostrarYuna):
+// 2 slots grátis, slot extra 1.000 moedas, máximo 8 presets.
 // racoes é o estoque de ração do pet (comprada na /loja, consumida
 // pelo botão Alimentar do /pet — 1 por vez, sem debitar moedas lá).
 // Pode comprar sem ter pet: o estoque fica guardado para quando
@@ -30,6 +42,7 @@ const { read, write } = require('../../database/db');
 const { getCarteira, addMoedas } = require('../../database/economy');
 const { getTema, TEMAS } = require('./temas');
 const { getFundoAnimado } = require('./fundosAnimados');
+const { getBannerPronto, getDecoracao } = require('./catalogo');
 
 const BIO_MAX = 100;
 
@@ -94,15 +107,105 @@ function corFundoValida(hex) {
 // Sem menção em massa e sem link: a bio aparece no /perfil público.
 const BIO_PROIBIDO = ['@everyone', '@here', 'http://', 'https://', 'discord.gg', 'www.'];
 
+// Presets de visual: 2 slots grátis, slot extra 1.000 moedas da
+// carteira, teto de 8 presets por usuário.
+const PRESETS_GRATIS = 2;
+const PRECO_SLOT_PRESET = 1000;
+const MAX_PRESETS = 8;
+const PRESET_NOME_MIN = 2;
+const PRESET_NOME_MAX = 24;
+
+// Nome do preset: 2–24 caracteres, sem menção e sem link (o nome
+// aparece no painel da loja). Devolve o nome limpo ou null.
+function validarNomePreset(nome) {
+  if (typeof nome !== 'string') return null;
+  const limpo = nome.replace(/\s+/g, ' ').trim();
+  if (limpo.length < PRESET_NOME_MIN || limpo.length > PRESET_NOME_MAX) return null;
+  const baixo = limpo.toLowerCase();
+  if (limpo.includes('@') || limpo.includes('<') || limpo.includes('>')) return null;
+  if (BIO_PROIBIDO.some((p) => baixo.includes(p))) return null;
+  return limpo;
+}
+
+// Retrato do visual dentro de um preset, saneado campo a campo:
+// id fora do catálogo vira o padrão daquele campo, cor fora da
+// paleta vira null. Posse NÃO é conferida aqui — preset pode citar
+// item que o usuário não possui mais (ou nunca possuiu, dado
+// adulterado); quem barra é o aplicarPreset, que ignora o que não
+// é possuído e mantém o visual atual naquela parte.
+function sanearVisualPreset(visual) {
+  const v = visual && typeof visual === 'object' ? visual : {};
+  const temaValido = TEMAS.some((t) => t.id === v.equippedTheme);
+  let bannerEquipado = null;
+  if (v.bannerEquipado === 'tema' || v.bannerEquipado === 'personalizado') {
+    bannerEquipado = v.bannerEquipado;
+  } else if (typeof v.bannerEquipado === 'string' && v.bannerEquipado !== 'tema'
+    && getBannerPronto(v.bannerEquipado)) {
+    bannerEquipado = v.bannerEquipado;
+  }
+  const b = v.customBanner;
+  const customBanner = (b && typeof b === 'object' && typeof b.url === 'string' && b.url)
+    ? {
+      url: b.url,
+      tipo: ['png', 'jpg', 'webp'].includes(b.tipo) ? b.tipo : 'png',
+      ativo: b.ativo !== false,
+    }
+    : null;
+  // 'personalizado' sem banner salvo não faz sentido: volta ao tema.
+  // Com banner salvo, equipado personalizado implica ativo.
+  if (bannerEquipado === 'personalizado') {
+    if (!customBanner) bannerEquipado = 'tema';
+    else customBanner.ativo = true;
+  }
+  const decoracao = getDecoracao(v.decoracaoEquipada);
+  return {
+    equippedTheme: temaValido ? v.equippedTheme : 'padrao',
+    bannerEquipado,
+    customBanner,
+    decoracaoEquipada: decoracao && decoracao.id !== 'nenhuma' ? decoracao.id : null,
+    corFundo: corFundoValida(v.corFundo) ? v.corFundo.toLowerCase() : null,
+    corBarra: corPerfilValida(v.corBarra) ? v.corBarra.toLowerCase() : null,
+    corCirculo: corPerfilValida(v.corCirculo) ? v.corCirculo.toLowerCase() : null,
+    fundoAnimadoEquipado: getFundoAnimado(v.fundoAnimadoEquipado) ? v.fundoAnimadoEquipado : null,
+    mostrarYuna: typeof v.mostrarYuna === 'boolean' ? v.mostrarYuna : true,
+  };
+}
+
+// Lista de presets saneada: só entradas { id, nome, visual } com
+// nome válido, ids únicos, no máximo MAX_PRESETS.
+function sanearPresets(lista) {
+  if (!Array.isArray(lista)) return [];
+  const vistos = new Set();
+  const presets = [];
+  for (const p of lista) {
+    if (!p || typeof p !== 'object') continue;
+    if (typeof p.id !== 'string' || !p.id || vistos.has(p.id)) continue;
+    const nome = validarNomePreset(p.nome);
+    if (!nome) continue;
+    vistos.add(p.id);
+    presets.push({ id: p.id, nome, visual: sanearVisualPreset(p.visual) });
+    if (presets.length >= MAX_PRESETS) break;
+  }
+  return presets;
+}
+
 function padraoUsuario() {
-  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null, corBarra: null, lastCorBarraChange: null, corCirculo: null, lastCorCirculoChange: null, racoes: 0, fundosAnimados: [], fundoAnimadoEquipado: null };
+  return { owned: [], equippedTheme: 'padrao', mostrarYuna: true, bio: null, customBanner: null, lastBannerChange: null, corFundo: null, lastCorFundoChange: null, corBarra: null, lastCorBarraChange: null, corCirculo: null, lastCorCirculoChange: null, racoes: 0, fundosAnimados: [], fundoAnimadoEquipado: null, bannersComprados: [], bannerEquipado: null, decoracoes: [], decoracaoEquipada: null, presets: [], slotsPresetComprados: 0 };
 }
 
 function getLojaUser(userId) {
   const all = read('loja.json');
   const d = all[userId] ?? {};
   const base = { ...padraoUsuario(), ...d };
-  base.owned = Array.isArray(d.owned) ? [...new Set(d.owned)] : [];
+  // Temas possuídos: só ids reais do catálogo (o Padrão é grátis e
+  // não entra na lista); equipado só vale se for o Padrão ou um
+  // tema possuído — dado velho/adulterado não equipa de graça.
+  base.owned = Array.isArray(d.owned)
+    ? [...new Set(d.owned.filter((id) => id !== 'padrao' && TEMAS.some((t) => t.id === id)))]
+    : [];
+  base.equippedTheme = d.equippedTheme === 'padrao' || base.owned.includes(d.equippedTheme)
+    ? d.equippedTheme
+    : 'padrao';
   if (typeof base.mostrarYuna !== 'boolean') base.mostrarYuna = true;
   if (typeof base.bio !== 'string') base.bio = null;
   const b = d.customBanner;
@@ -126,6 +229,38 @@ function getLojaUser(userId) {
   base.fundoAnimadoEquipado = base.fundosAnimados.includes(d.fundoAnimadoEquipado)
     ? d.fundoAnimadoEquipado
     : null;
+  // Banners prontos e decorações (catalogo.js): posse só de ids
+  // compráveis reais (os grátis 'tema'/'nenhuma' não são posse).
+  base.bannersComprados = Array.isArray(d.bannersComprados)
+    ? [...new Set(d.bannersComprados.filter((id) => id !== 'tema' && getBannerPronto(id)))]
+    : [];
+  base.decoracoes = Array.isArray(d.decoracoes)
+    ? [...new Set(d.decoracoes.filter((id) => id !== 'nenhuma' && getDecoracao(id)))]
+    : [];
+  base.decoracaoEquipada = base.decoracoes.includes(d.decoracaoEquipada)
+    ? d.decoracaoEquipada
+    : null;
+  // Qual banner o /perfil mostra. Migração: dado antigo sem o
+  // campo + banner personalizado ativo = 'personalizado' (era o
+  // comportamento de sempre); sem banner ativo, null (tema).
+  // Equipado inválido/não possuído não dá item grátis: cai para o
+  // personalizado ativo, senão para o banner do tema.
+  if (d.bannerEquipado === undefined) {
+    base.bannerEquipado = base.customBanner?.ativo ? 'personalizado' : null;
+  } else if (d.bannerEquipado === null || d.bannerEquipado === 'tema') {
+    base.bannerEquipado = d.bannerEquipado;
+  } else if (d.bannerEquipado === 'personalizado') {
+    base.bannerEquipado = base.customBanner?.ativo ? 'personalizado' : 'tema';
+  } else if (base.bannersComprados.includes(d.bannerEquipado)) {
+    base.bannerEquipado = d.bannerEquipado;
+  } else {
+    base.bannerEquipado = base.customBanner?.ativo ? 'personalizado' : 'tema';
+  }
+  // Presets de visual + slots comprados (teto: MAX_PRESETS no total).
+  base.slotsPresetComprados = Number.isFinite(d.slotsPresetComprados)
+    ? Math.min(MAX_PRESETS - PRESETS_GRATIS, Math.max(0, Math.floor(d.slotsPresetComprados)))
+    : 0;
+  base.presets = sanearPresets(d.presets);
   return base;
 }
 
@@ -136,7 +271,9 @@ function saveLojaUser(userId, dados) {
 }
 
 // O que os geradores de cartão consultam: tema equipado + Kurova on/off
-// + cor de fundo do /perfil (null = fundo do tema equipado).
+// + cor de fundo do /perfil (null = fundo do tema equipado)
+// + banner pronto equipado (id comprável ou null) e decoração
+// equipada (id ou null), já validados pela normalização.
 function getVisualUsuario(userId) {
   const d = getLojaUser(userId);
   return {
@@ -146,6 +283,8 @@ function getVisualUsuario(userId) {
     corBarra: d.corBarra,
     corCirculo: d.corCirculo,
     fundoAnimado: d.fundoAnimadoEquipado,
+    bannerPronto: d.bannersComprados.includes(d.bannerEquipado) ? d.bannerEquipado : null,
+    decoracao: d.decoracaoEquipada,
   };
 }
 
@@ -354,6 +493,211 @@ function desequiparFundoAnimado(userId) {
   return { ok: true };
 }
 
+// ---- Banners prontos e decorações (catalogo.js) ----
+// Compra só com a carteira, débito + posse num único bloco
+// síncrono, saldo revalidado aqui — mesmo desenho dos temas.
+// Comprar NÃO equipa sozinho; equipar é grátis e separado. Os
+// itens grátis ('tema'/'nenhuma') não são compráveis.
+
+function comprarBannerPronto(userId, bannerId) {
+  const banner = getBannerPronto(bannerId);
+  if (!banner || banner.id === 'tema') return { ok: false, motivo: 'item_invalido' };
+  const dados = getLojaUser(userId);
+  if (dados.bannersComprados.includes(bannerId)) return { ok: false, motivo: 'ja_possui' };
+  const carteira = getCarteira(userId);
+  if (carteira.moedas < banner.preco) {
+    return { ok: false, motivo: 'sem_saldo', preco: banner.preco, saldo: carteira.moedas };
+  }
+  addMoedas(userId, -banner.preco);
+  dados.bannersComprados.push(bannerId);
+  saveLojaUser(userId, dados);
+  return { ok: true, banner, item: banner, saldoDepois: getCarteira(userId).moedas };
+}
+
+// Equipar banner pronto possuído, ou 'tema' para voltar ao banner
+// do tema. Nunca apaga o banner personalizado salvo: ele continua
+// guardado (customBanner) para reaplicar depois, só deixa de ser
+// o banner exibido enquanto outro estiver equipado.
+function equiparBannerPronto(userId, bannerId) {
+  const banner = getBannerPronto(bannerId);
+  if (!banner) return { ok: false, motivo: 'item_invalido' };
+  const dados = getLojaUser(userId);
+  if (bannerId !== 'tema' && !dados.bannersComprados.includes(bannerId)) {
+    return { ok: false, motivo: 'nao_possui' };
+  }
+  dados.bannerEquipado = bannerId;
+  saveLojaUser(userId, dados);
+  return { ok: true, banner, item: banner, bannerEquipado: dados.bannerEquipado };
+}
+
+function comprarDecoracao(userId, decoracaoId) {
+  const decoracao = getDecoracao(decoracaoId);
+  if (!decoracao || decoracao.id === 'nenhuma') return { ok: false, motivo: 'item_invalido' };
+  const dados = getLojaUser(userId);
+  if (dados.decoracoes.includes(decoracaoId)) return { ok: false, motivo: 'ja_possui' };
+  const carteira = getCarteira(userId);
+  if (carteira.moedas < decoracao.preco) {
+    return { ok: false, motivo: 'sem_saldo', preco: decoracao.preco, saldo: carteira.moedas };
+  }
+  addMoedas(userId, -decoracao.preco);
+  dados.decoracoes.push(decoracaoId);
+  saveLojaUser(userId, dados);
+  return { ok: true, decoracao, item: decoracao, saldoDepois: getCarteira(userId).moedas };
+}
+
+// Equipar decoração possuída, ou 'nenhuma' para limpar a moldura.
+function equiparDecoracao(userId, decoracaoId) {
+  const decoracao = getDecoracao(decoracaoId);
+  if (!decoracao) return { ok: false, motivo: 'item_invalido' };
+  const dados = getLojaUser(userId);
+  if (decoracaoId !== 'nenhuma' && !dados.decoracoes.includes(decoracaoId)) {
+    return { ok: false, motivo: 'nao_possui' };
+  }
+  dados.decoracaoEquipada = decoracaoId === 'nenhuma' ? null : decoracaoId;
+  saveLojaUser(userId, dados);
+  return { ok: true, decoracao, item: decoracao, decoracaoEquipada: dados.decoracaoEquipada };
+}
+
+// ---- Presets de visual ----
+// Retrato do visual inteiro para trocar de "look" num clique.
+// Salvar/aplicar/excluir é grátis; slot além dos 2 grátis custa
+// PRECO_SLOT_PRESET, até MAX_PRESETS presets no total.
+
+// Quantos presets o usuário pode ter (2 grátis + slots comprados,
+// teto MAX_PRESETS). Aceita o objeto de dados da loja (ou userId).
+function limitePresets(dados) {
+  const d = typeof dados === 'string' ? getLojaUser(dados) : dados;
+  const slots = Number.isFinite(d?.slotsPresetComprados)
+    ? Math.max(0, Math.floor(d.slotsPresetComprados))
+    : 0;
+  return Math.min(MAX_PRESETS, PRESETS_GRATIS + slots);
+}
+
+function salvarPreset(userId, nome) {
+  const dados = getLojaUser(userId);
+  const limite = limitePresets(dados);
+  const nomeLimpo = validarNomePreset(nome);
+  if (!nomeLimpo) return { ok: false, motivo: 'nome_invalido', limite };
+  if (dados.presets.length >= limite) return { ok: false, motivo: 'sem_slot', limite };
+  const preset = {
+    id: `preset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    nome: nomeLimpo,
+    visual: {
+      equippedTheme: dados.equippedTheme,
+      bannerEquipado: dados.bannerEquipado,
+      customBanner: dados.customBanner
+        ? { url: dados.customBanner.url, tipo: dados.customBanner.tipo, ativo: dados.customBanner.ativo }
+        : null,
+      decoracaoEquipada: dados.decoracaoEquipada,
+      corFundo: dados.corFundo,
+      corBarra: dados.corBarra,
+      corCirculo: dados.corCirculo,
+      fundoAnimadoEquipado: dados.fundoAnimadoEquipado,
+      mostrarYuna: dados.mostrarYuna,
+    },
+  };
+  dados.presets.push(preset);
+  saveLojaUser(userId, dados);
+  return { ok: true, preset, limite };
+}
+
+// Aplica o retrato: tema/banner/decoração/fundo animado só entram
+// se o usuário possuir o item — o que não possui vai para
+// `ignorados` ('tema' | 'banner' | 'decoracao' | 'fundoAnimado') e
+// o visual atual daquela parte fica como está. Cores já vêm
+// saneadas pelas paletas; o banner personalizado do retrato volta
+// como estava (url/tipo/ativo), sem custo e sem cooldown — aplicar
+// preset não é definir banner novo.
+function aplicarPreset(userId, presetId) {
+  const dados = getLojaUser(userId);
+  const preset = dados.presets.find((p) => p.id === presetId);
+  if (!preset) return { ok: false, motivo: 'preset_invalido' };
+  const v = preset.visual;
+  const ignorados = [];
+
+  if (v.equippedTheme === 'padrao' || dados.owned.includes(v.equippedTheme)) {
+    dados.equippedTheme = v.equippedTheme;
+  } else {
+    ignorados.push('tema');
+  }
+
+  const bannerPossuido = v.bannerEquipado === null
+    || v.bannerEquipado === 'tema'
+    || v.bannerEquipado === 'personalizado'
+    || dados.bannersComprados.includes(v.bannerEquipado);
+  if (bannerPossuido) {
+    dados.bannerEquipado = v.bannerEquipado;
+    // Restaura o banner personalizado salvo do retrato (inclusive
+    // null: o retrato não tinha banner salvo). updatedAt não faz
+    // parte do retrato; mantém o atual quando a URL é a mesma.
+    if (v.customBanner) {
+      dados.customBanner = {
+        url: v.customBanner.url,
+        tipo: v.customBanner.tipo,
+        updatedAt: dados.customBanner?.url === v.customBanner.url
+          ? dados.customBanner.updatedAt
+          : null,
+        ativo: v.customBanner.ativo,
+      };
+    } else {
+      dados.customBanner = null;
+    }
+  } else {
+    ignorados.push('banner');
+  }
+
+  if (!v.decoracaoEquipada || dados.decoracoes.includes(v.decoracaoEquipada)) {
+    dados.decoracaoEquipada = v.decoracaoEquipada;
+  } else {
+    ignorados.push('decoracao');
+  }
+
+  if (!v.fundoAnimadoEquipado || dados.fundosAnimados.includes(v.fundoAnimadoEquipado)) {
+    dados.fundoAnimadoEquipado = v.fundoAnimadoEquipado;
+  } else {
+    ignorados.push('fundoAnimado');
+  }
+
+  dados.corFundo = v.corFundo;
+  dados.corBarra = v.corBarra;
+  dados.corCirculo = v.corCirculo;
+  dados.mostrarYuna = v.mostrarYuna;
+  saveLojaUser(userId, dados);
+  return { ok: true, preset, ignorados };
+}
+
+function excluirPreset(userId, presetId) {
+  const dados = getLojaUser(userId);
+  const preset = dados.presets.find((p) => p.id === presetId);
+  if (!preset) return { ok: false, motivo: 'preset_invalido' };
+  dados.presets = dados.presets.filter((p) => p.id !== presetId);
+  saveLojaUser(userId, dados);
+  return { ok: true, preset };
+}
+
+// Slot extra de preset: carteira, débito + slot síncronos. No teto
+// (MAX_PRESETS), motivo 'limite_maximo' sem debitar nada.
+function comprarSlotPreset(userId) {
+  const dados = getLojaUser(userId);
+  if (limitePresets(dados) >= MAX_PRESETS) {
+    return { ok: false, motivo: 'limite_maximo', limite: MAX_PRESETS };
+  }
+  const carteira = getCarteira(userId);
+  if (carteira.moedas < PRECO_SLOT_PRESET) {
+    return { ok: false, motivo: 'sem_saldo', preco: PRECO_SLOT_PRESET, saldo: carteira.moedas };
+  }
+  addMoedas(userId, -PRECO_SLOT_PRESET);
+  dados.slotsPresetComprados += 1;
+  saveLojaUser(userId, dados);
+  return {
+    ok: true,
+    preco: PRECO_SLOT_PRESET,
+    slotsPresetComprados: dados.slotsPresetComprados,
+    limite: limitePresets(dados),
+    saldoDepois: getCarteira(userId).moedas,
+  };
+}
+
 function setMostrarYuna(userId, valor) {
   const dados = getLojaUser(userId);
   dados.mostrarYuna = !!valor;
@@ -421,6 +765,18 @@ module.exports = {
   comprarFundoAnimado,
   equiparFundoAnimado,
   desequiparFundoAnimado,
+  comprarBannerPronto,
+  equiparBannerPronto,
+  comprarDecoracao,
+  equiparDecoracao,
+  PRESETS_GRATIS,
+  PRECO_SLOT_PRESET,
+  MAX_PRESETS,
+  limitePresets,
+  salvarPreset,
+  aplicarPreset,
+  excluirPreset,
+  comprarSlotPreset,
   setMostrarYuna,
   validarBio,
   setBio,

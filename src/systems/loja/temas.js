@@ -105,6 +105,64 @@ const TEMAS = [
   },
 ];
 
+// Temas novos (loja nova): cores sólidas escuras e cor+e-preto.
+// Fundo sempre escuro porque os textos dos cartões são brancos.
+// Sólidos 600–900; cor+e-preto 1.000–1.600 (banner da cor para o
+// preto, fundo preto com brilho da cor). Total: 6 + 14 = 20 temas,
+// abaixo do teto de 25 opções de um select.
+function temaSolido(id, nome, preco, fundo, acento, acento2, banner, brilho) {
+  return {
+    id,
+    nome,
+    descricao: `${nome} escuro em todo o cartão.`,
+    preco,
+    fundo,
+    brilho1: `rgba(${brilho}, 0.28)`,
+    brilho2: `rgba(${brilho}, 0.20)`,
+    borda: 'rgba(255, 255, 255, 0.10)',
+    acento,
+    acento2,
+    banner,
+    nuvens: false,
+    nuvemCor: 'rgba(255, 255, 255, 0.16)',
+  };
+}
+
+function temaEPreto(id, nome, preco, cor, corEscura, acento, brilho) {
+  return {
+    id,
+    nome,
+    descricao: `${cor} sobre o preto absoluto.`,
+    preco,
+    fundo: '#050505',
+    brilho1: `rgba(${brilho}, 0.26)`,
+    brilho2: 'rgba(255, 255, 255, 0.05)',
+    borda: 'rgba(255, 255, 255, 0.10)',
+    acento,
+    acento2: corEscura,
+    banner: [corEscura, '#000000'],
+    nuvens: false,
+    nuvemCor: 'rgba(255, 255, 255, 0.16)',
+  };
+}
+
+TEMAS.push(
+  temaSolido('vermelho', 'Vermelho', 600, '#1c0505', '#ef4444', '#b91c1c', ['#450a0a', '#991b1b'], '239, 68, 68'),
+  temaSolido('azul', 'Azul', 600, '#050d1f', '#3b82f6', '#1d4ed8', ['#172554', '#1e40af'], '59, 130, 246'),
+  temaSolido('ciano', 'Ciano', 650, '#04161c', '#22d3ee', '#0e7490', ['#083344', '#155e75'], '34, 211, 238'),
+  temaSolido('rosa', 'Rosa', 700, '#1f0514', '#ec4899', '#be185d', ['#500724', '#9d174d'], '236, 72, 153'),
+  temaSolido('verde', 'Verde', 700, '#04170b', '#22c55e', '#15803d', ['#052e16', '#166534'], '34, 197, 94'),
+  temaSolido('roxo', 'Roxo', 800, '#150826', '#a855f7', '#7e22ce', ['#2e1065', '#6d28d9'], '168, 85, 247'),
+  temaSolido('amarelo', 'Amarelo', 900, '#1a1202', '#eab308', '#a16207', ['#422006', '#854d0e'], '234, 179, 8'),
+  temaEPreto('vermelho-e-preto', 'Vermelho e Preto', 1000, 'Vermelho', '#991b1b', '#ef4444', '239, 68, 68'),
+  temaEPreto('azul-e-preto', 'Azul e Preto', 1000, 'Azul', '#1e40af', '#3b82f6', '59, 130, 246'),
+  temaEPreto('ciano-e-preto', 'Ciano e Preto', 1100, 'Ciano', '#155e75', '#22d3ee', '34, 211, 238'),
+  temaEPreto('rosa-e-preto', 'Rosa e Preto', 1200, 'Rosa', '#9d174d', '#ec4899', '236, 72, 153'),
+  temaEPreto('roxo-e-preto', 'Roxo e Preto', 1300, 'Roxo', '#6d28d9', '#a855f7', '168, 85, 247'),
+  temaEPreto('verde-e-preto', 'Verde e Preto', 1400, 'Verde', '#166534', '#22c55e', '34, 197, 94'),
+  temaEPreto('dourado-e-preto', 'Dourado e Preto', 1600, 'Dourado', '#92400e', '#f59e0b', '245, 158, 11'),
+);
+
 function getTema(id) {
   return TEMAS.find((t) => t.id === id) ?? TEMAS[0];
 }

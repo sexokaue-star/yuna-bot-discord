@@ -1,16 +1,22 @@
 // Painéis V2 da Loja da Kurova (Components V2, efêmeros).
-// A /loja é o HUB ÚNICO de loja/inventário/banner/cor de fundo/ração
-// do pet/fundos animados: um select menu no topo troca entre as
-// seções "Comprar temas", "Fundos animados", "Ração do pet", "Meu
-// inventário", "Banner personalizado", "Cor de fundo" e "Cores do
-// perfil" (edit na mesma mensagem).
-// /inventario e /banner não existem mais como
-// comandos — tudo passa por aqui.
-// Os botões viajam com o customId (btn_loja_*/btn_inv_*/btn_banner_*);
-// quem responde é src/events/lojaInteractions.js.
+// A /loja é o HUB ÚNICO: um select menu no topo ("Selecione uma
+// categoria") troca entre Início, Temas, Banners, Decorações,
+// Personalizados, Presets, Meu inventário e Ração do pet (edit na
+// mesma mensagem). Temas/Banners/Decorações são VITRINE (um item por
+// vez, com prévia — src/systems/loja/vitrine.js, assíncrono): aqui
+// essas seções devolvem só um container de transição válido, e o
+// handler (src/events/lojaInteractions.js) responde com a vitrine.
+// "Personalizados" agrupa as subáreas antigas (fundos animados,
+// banner próprio, cor de fundo, cores do perfil, corvo/bio) nas
+// seções internas 'pers-fundos' | 'pers-banner' | 'pers-corfundo' |
+// 'pers-cores' | 'pers-geral' — os customIds desses fluxos são os
+// mesmos de sempre (btn_fundo_*, btn_banner_*, menu_corfundo:,
+// menu_corbarra:, menu_corcirculo:, btn_inv_yuna, btn_inv_bio*).
+// Compat: seções antigas continuam aceitas — 'comprar' vira 'temas',
+// 'fundos'/'banner'/'corfundo'/'cores' viram a subárea pers-*.
 // REGRA: Section SEMPRE com accessory — aqui só usamos TextDisplays
 // e ActionRows, que não têm esse problema. Container com no máximo
-// 10 componentes.
+// 10 componentes e SEM accent (visual padrão do Discord).
 const {
   ActionRowBuilder,
   ButtonBuilder,
@@ -24,21 +30,98 @@ const {
 const { formatar, getCarteira } = require('../../database/economy');
 const { nomeMoeda } = require('../../database/config');
 const { emojiText, emojiOption } = require('../../utils/emojis');
-const { listarTemas } = require('./temas');
-const { getLojaUser, CORES_FUNDO, getCorFundo, CORES_PERFIL, PACOTES_RACAO } = require('./store');
+const { listarTemas, getTema } = require('./temas');
+const store = require('./store');
+const {
+  getLojaUser,
+  CORES_FUNDO,
+  CORES_PERFIL,
+  PACOTES_RACAO,
+} = store;
 const { listarFundosAnimados, getFundoAnimado } = require('./fundosAnimados');
 const { PRECO_BANNER, podeDefinir, formatarTempoRestante } = require('./banner');
 
-// Seções do hub da /loja: o select menu troca entre elas.
+// Presets (store.js novo): 2 slots grátis, slot extra pago, teto de
+// 8. Os fallbacks mantêm o painel de pé se o store ainda não tiver
+// os exports (workers em paralelo).
+const PRESETS_GRATIS = store.PRESETS_GRATIS ?? 2;
+const PRECO_SLOT_PRESET = store.PRECO_SLOT_PRESET ?? 1000;
+const MAX_PRESETS = store.MAX_PRESETS ?? 8;
+
+function limitePresetsDe(dados) {
+  if (typeof store.limitePresets === 'function') {
+    try {
+      const limite = store.limitePresets(dados);
+      if (Number.isFinite(limite)) return limite;
+    } catch { /* cai no cálculo local */ }
+  }
+  const comprados = Number.isFinite(dados?.slotsPresetComprados)
+    ? Math.max(0, Math.floor(dados.slotsPresetComprados))
+    : 0;
+  return Math.min(MAX_PRESETS, PRESETS_GRATIS + comprados);
+}
+
+// Catálogo de banners prontos/decorações (catalogo.js, worker em
+// paralelo): require preguiçoso com fallback — o painel não pode
+// quebrar se o arquivo ainda não existir; sem ele, os nomes caem
+// para o id cru.
+function catalogo() {
+  try {
+    return require('./catalogo');
+  } catch {
+    return null;
+  }
+}
+
+function nomeBannerPronto(id) {
+  const item = catalogo()?.getBannerPronto?.(id);
+  return item?.nome ?? id;
+}
+
+function nomeDecoracao(id) {
+  const item = catalogo()?.getDecoracao?.(id);
+  return item?.nome ?? id;
+}
+
+// Categorias do hub da /loja: o select menu troca entre elas.
 const SECOES_LOJA = {
-  comprar: { label: 'Comprar temas', descricao: 'Temas para os seus cartões', emoji: 'presente' },
-  fundos: { label: 'Fundos animados', descricao: 'Fundo animado do seu /perfil', emoji: 'brilho' },
+  inicio: { label: 'Início', descricao: 'Boas-vindas e categorias da loja', emoji: 'presente' },
+  temas: { label: 'Temas', descricao: 'Temas para os seus cartões', emoji: 'formato' },
+  banners: { label: 'Banners', descricao: 'Banners prontos para o /perfil', emoji: 'quadro' },
+  decoracoes: { label: 'Decorações', descricao: 'Enfeites para os seus cartões', emoji: 'estrela' },
+  personalizados: { label: 'Personalizados', descricao: 'Fundos, banner próprio, cores e bio', emoji: 'brilho' },
+  presets: { label: 'Presets', descricao: 'Salve e reaplique seu visual inteiro', emoji: 'caixa' },
+  inventario: { label: 'Meu inventário', descricao: 'Tudo que você já tem', emoji: 'lista' },
   racao: { label: 'Ração do pet', descricao: 'Comida para alimentar seu pet', emoji: 'pata' },
-  inventario: { label: 'Meu inventário', descricao: 'Temas, bio, banner e rações', emoji: 'caixa' },
-  banner: { label: 'Banner personalizado', descricao: 'Sua imagem no topo do /perfil', emoji: 'quadro' },
-  corfundo: { label: 'Cor de fundo', descricao: 'Cor do fundo do seu /perfil', emoji: 'formato' },
-  cores: { label: 'Cores do perfil', descricao: 'Barra de XP e círculo do avatar', emoji: 'formato' },
 };
+
+// Seções internas de "Personalizados" e o mapa de compat das
+// seções antigas (handler/testes antigos continuam funcionando).
+const SECOES_PERS = ['pers-geral', 'pers-fundos', 'pers-banner', 'pers-corfundo', 'pers-cores'];
+const ALIAS_SECOES = {
+  comprar: 'temas',
+  fundos: 'pers-fundos',
+  banner: 'pers-banner',
+  corfundo: 'pers-corfundo',
+  cores: 'pers-cores',
+  personalizados: 'pers-geral',
+};
+
+// Normaliza qualquer seção (nova, antiga ou inválida) para uma
+// seção interna válida do hub.
+function normalizarSecaoLoja(secao) {
+  if (SECOES_PERS.includes(secao)) return secao;
+  if (ALIAS_SECOES[secao]) return ALIAS_SECOES[secao];
+  if (SECOES_LOJA[secao]) return secao;
+  return 'inicio';
+}
+
+// Categoria do select correspondente a uma seção interna (as
+// subáreas pers-* marcam "Personalizados" como selecionada).
+function categoriaDaSecao(secao) {
+  const interna = normalizarSecaoLoja(secao);
+  return interna.startsWith('pers-') ? 'personalizados' : interna;
+}
 
 // Nome da cor de fundo atual (ou "Padrão do tema", quando null).
 function nomeCorFundo(corFundo) {
@@ -54,12 +137,25 @@ function nomeCorPerfil(hex) {
   return cor ? `${cor.nome} (${cor.hex})` : 'Padrão do tema';
 }
 
+// Emoji de um item do catálogo: chave conhecida vira o emoji da
+// aplicação; unicode cru passa direto; resto cai no padrão.
+function emojiDeItem(item, padrao = 'presente') {
+  const bruto = item?.emoji;
+  if (typeof bruto === 'string' && bruto) {
+    const opcao = emojiOption(bruto);
+    if (opcao) return opcao;
+    if (!/^[a-z0-9_]+$/i.test(bruto)) return bruto;
+  }
+  return emojiOption(padrao);
+}
+
 // Select menu do hub. O customId carrega o executor — só ele navega
 // (outro usuário recebe rejeição efêmera no handler).
 function menuLoja(userId, secao) {
+  const categoria = categoriaDaSecao(secao);
   const menu = new StringSelectMenuBuilder()
     .setCustomId(`menu_loja:${userId}`)
-    .setPlaceholder('Escolha uma seção da loja')
+    .setPlaceholder('Selecione uma categoria')
     .addOptions(
       Object.entries(SECOES_LOJA).map(([valor, s]) =>
         new StringSelectMenuOptionBuilder()
@@ -67,103 +163,211 @@ function menuLoja(userId, secao) {
           .setValue(valor)
           .setDescription(s.descricao)
           .setEmoji(emojiOption(s.emoji))
-          .setDefault(valor === secao),
+          .setDefault(valor === categoria),
       ),
     );
   return new ActionRowBuilder().addComponents(menu);
 }
 
-// Subtítulo do hub por seção. `nome` é o nome da moeda do servidor.
-function subtituloSecao(secao, carteira, dados = null, nome = 'moedas') {
-  if (secao === 'fundos') {
-    const equipado = getFundoAnimado(dados?.fundoAnimadoEquipado);
-    return `Fundo animado atrás do seu /perfil — pague com a carteira e o fundo é seu para sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}** • **Equipado:** **${equipado ? equipado.nome : 'nenhum'}**`;
-  }
-  if (secao === 'racao') {
-    return `Ração para alimentar seu pet no /pet — pague com a carteira.\nSua carteira: **${formatar(carteira.moedas)} ${nome}** • **Rações:** **${dados?.racoes ?? 0}**`;
-  }
-  if (secao === 'inventario') {
-    return 'O que você já comprou — equipar temas, Kurova no fundo, bio, banner e rações do pet.';
-  }
-  if (secao === 'banner') {
-    return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} ${nome}** por mudança, cooldown de 1h.`;
-  }
-  if (secao === 'corfundo') {
-    return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\n**Atual:** **${nomeCorFundo(dados?.corFundo)}**`;
-  }
-  if (secao === 'cores') {
-    return `Cor da barra de XP e do círculo do avatar do seu /perfil — grátis, cooldown de 5 min em cada uma.`;
-  }
-  return `Temas para os seus cartões — pague com a carteira e o tema é seu para sempre.\nSua carteira: **${formatar(carteira.moedas)} ${nome}**\n-# Equipar um tema aplica ele inteiro: o fundo do /perfil volta a ser o do tema (a cor de fundo pode ser escolhida de novo depois, grátis).`;
-}
-
-// Uma linha por tema: nome, preço (ou GRÁTIS), descrição e estado
-// (Equipado / Possui / preço). O botão de cada tema vai na ActionRow.
-function linhaTema(tema, dados, nome = 'moedas') {
-  const equipado = dados.equippedTheme === tema.id;
-  const possui = tema.id === 'padrao' || dados.owned.includes(tema.id);
-  const estado = equipado
-    ? `${emojiText('status_on')} **Equipado**`
-    : possui
-      ? `${emojiText('caixa')} Possui — pode equipar`
-      : tema.preco === 0
-        ? 'Grátis'
-        : `**${formatar(tema.preco)} ${nome}**`;
-  return `**${tema.nome}** — ${tema.descricao}\n-# ${estado}`;
-}
-
-function botaoTema(tema, dados) {
-  const equipado = dados.equippedTheme === tema.id;
-  const possui = tema.id === 'padrao' || dados.owned.includes(tema.id);
-  const botao = new ButtonBuilder()
-    .setCustomId(`btn_loja_equipar:${tema.id}`)
-    .setLabel(tema.nome)
-    .setEmoji(emojiOption('quadro'));
-  if (equipado) {
-    return botao.setStyle(ButtonStyle.Success).setDisabled(true);
-  }
-  if (possui) {
-    return botao.setStyle(ButtonStyle.Secondary);
-  }
-  return botao
-    .setCustomId(`btn_loja_comprar:${tema.id}`)
-    .setStyle(ButtonStyle.Primary);
-}
-
 // Botão Atualizar do hub: recarrega a seção atual com dados frescos
-// (saldo, temas, cores, banner) sem fechar e reabrir a /loja. O
-// customId carrega a seção e o executor — só ele clica (handler em
-// lojaInteractions.js). Entra na última linha de botões da seção
-// para não estourar o limite de 10 componentes do container.
+// sem fechar e reabrir a /loja. O customId carrega a seção (interna,
+// ex.: 'pers-fundos') e o executor — só ele clica.
 function botaoAtualizarLoja(userId, secao) {
   return new ButtonBuilder()
-    .setCustomId(`btn_loja_atualizar:${secao}:${userId}`)
+    .setCustomId(`btn_loja_atualizar:${normalizarSecaoLoja(secao)}:${userId}`)
     .setLabel('Atualizar')
     .setEmoji(emojiOption('atualizar'))
     .setStyle(ButtonStyle.Secondary);
 }
 
-// Conteúdo da seção "Comprar temas" (lista + botões de compra/equipar).
-function conteudoComprar(container, userId, dados, nome = 'moedas') {
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      listarTemas().map((t) => linhaTema(t, dados, nome)).join('\n\n'),
-    ),
-  );
-  // No máximo 5 botões por linha (são 6 temas com a Obsidiana).
-  const botoes = [...listarTemas().map((t) => botaoTema(t, dados)), botaoAtualizarLoja(userId, 'comprar')];
-  for (let i = 0; i < botoes.length; i += 5) {
-    container.addActionRowComponents(
-      new ActionRowBuilder().addComponents(botoes.slice(i, i + 5)),
-    );
-  }
+// Botão de navegação direta para outra seção/categoria do hub
+// (inventário e subáreas de Personalizados usam o mesmo formato).
+function botaoIrLoja(userId, secao, label, emoji) {
+  return new ButtonBuilder()
+    .setCustomId(`btn_loja_ir:${secao}:${userId}`)
+    .setLabel(label)
+    .setEmoji(emojiOption(emoji))
+    .setStyle(ButtonStyle.Secondary);
 }
 
-// Conteúdo da seção "Fundos animados": os 3 fundos prontos (1.500
-// moedas cada), estado de cada um (Equipado / Possui / preço) e um
-// botão por fundo + Desequipar + Atualizar. Comprar passa pela
-// confirmação (containerConfirmarFundo), igual aos temas; equipar e
-// desequipar são grátis, um equipado por vez.
+// Status do banner personalizado (arquivo salvo na loja).
+function statusBannerPersonalizado(dados) {
+  const banner = dados.customBanner;
+  if (!banner) return 'nenhum (o /perfil usa o banner do tema)';
+  return banner.ativo
+    ? 'ativo no seu /perfil'
+    : 'salvo, mas desativado (dá pra usar de novo de graça)';
+}
+
+// Banner em uso no /perfil: pronto comprado, personalizado ou o do
+// tema (bannerEquipado null/'tema' = banner do tema equipado).
+function rotuloBannerEquipado(dados) {
+  const equipado = dados.bannerEquipado;
+  if (equipado === 'personalizado') return `Personalizado (${statusBannerPersonalizado(dados)})`;
+  if (equipado && equipado !== 'tema') return nomeBannerPronto(equipado);
+  if (dados.customBanner?.ativo) return 'Personalizado (ativo no seu /perfil)';
+  return 'Do tema equipado';
+}
+
+// Decoração em uso (null/'nenhuma' = nenhuma).
+function rotuloDecoracaoEquipada(dados) {
+  const equipada = dados.decoracaoEquipada;
+  if (!equipada || equipada === 'nenhuma') return 'Nenhuma';
+  return nomeDecoracao(equipada);
+}
+
+// Resumo curto do visual salvo num preset. Os campos espelham o
+// visual do usuário (tema/banner/decoração/cores/corvo/fundo) e são
+// lidos de forma defensiva: id cru, objeto ou ausência viram texto.
+function resumoVisual(visual) {
+  if (!visual || typeof visual !== 'object') return 'visual salvo';
+  const partes = [];
+  const temaId = visual.equippedTheme
+    ?? (typeof visual.tema === 'string' ? visual.tema : visual.tema?.id);
+  if (temaId) partes.push(`tema ${getTema(temaId).nome}`);
+  const banner = visual.bannerEquipado ?? visual.bannerPronto;
+  const bannerId = typeof banner === 'string' ? banner : banner?.id;
+  if (bannerId === 'personalizado') partes.push('banner personalizado');
+  else if (bannerId && bannerId !== 'tema') partes.push(`banner ${nomeBannerPronto(bannerId)}`);
+  const decoracao = typeof visual.decoracao === 'string'
+    ? visual.decoracao
+    : (visual.decoracaoEquipada ?? visual.decoracao?.id);
+  if (decoracao && decoracao !== 'nenhuma') partes.push(`decoração ${nomeDecoracao(decoracao)}`);
+  const fundo = typeof visual.fundoAnimado === 'string'
+    ? visual.fundoAnimado
+    : (visual.fundoAnimadoEquipado ?? visual.fundoAnimado?.id);
+  if (fundo) partes.push(`fundo ${getFundoAnimado(fundo)?.nome ?? fundo}`);
+  if (visual.corFundo) partes.push(`fundo ${nomeCorFundo(visual.corFundo)}`);
+  if (visual.mostrarYuna === false) partes.push('sem o corvo');
+  return partes.length ? partes.join(' • ') : 'visual padrão';
+}
+
+// Subtítulo do hub por seção. `nome` é o nome da moeda do servidor.
+function subtituloSecao(secao, carteira, dados, nome, userId, nomeUsuario) {
+  const saldo = `Sua carteira: **${formatar(carteira.moedas)} ${nome}**`;
+  if (secao === 'inicio') {
+    const quem = nomeUsuario ? `**${nomeUsuario}**` : `<@${userId}>`;
+    return `Bem-vindo(a) à loja, ${quem}! Aqui você deixa seus cartões com a sua cara.\n${saldo}`;
+  }
+  if (secao === 'temas' || secao === 'banners' || secao === 'decoracoes') {
+    const rotulo = SECOES_LOJA[secao].label;
+    return `${rotulo} um por um, com prévia no seu /perfil e /saldo antes de comprar.\n${saldo}`;
+  }
+  if (secao === 'pers-geral') {
+    return `Seu visual do seu jeito: fundos animados, banner próprio, cores, corvo e bio.\n${saldo}`;
+  }
+  if (secao === 'pers-fundos') {
+    const equipado = getFundoAnimado(dados?.fundoAnimadoEquipado);
+    return `Fundo animado atrás do seu /perfil — pague com a carteira e o fundo é seu para sempre.\n${saldo} • **Equipado:** **${equipado ? equipado.nome : 'nenhum'}**`;
+  }
+  if (secao === 'pers-banner') {
+    return `Banner personalizado do seu /perfil — **${formatar(PRECO_BANNER)} ${nome}** por mudança, cooldown de 1h.`;
+  }
+  if (secao === 'pers-corfundo') {
+    return `Cor do fundo do seu /perfil — grátis, cooldown de 5 min.\n**Atual:** **${nomeCorFundo(dados?.corFundo)}**`;
+  }
+  if (secao === 'pers-cores') {
+    return 'Cor da barra de XP e do círculo do avatar do seu /perfil — grátis, cooldown de 5 min em cada uma.';
+  }
+  if (secao === 'presets') {
+    const usados = (dados?.presets ?? []).length;
+    return `Presets guardam seu visual inteiro (tema, banner, decoração, cores) para reaplicar num clique.\n${saldo} • **Slots:** **${usados}/${limitePresetsDe(dados)}**`;
+  }
+  if (secao === 'inventario') {
+    return 'Tudo que você já tem — tema, banner, decoração, cores, corvo, bio, rações e presets.';
+  }
+  if (secao === 'racao') {
+    return `Ração para alimentar seu pet no /pet — pague com a carteira.\n${saldo} • **Rações:** **${dados?.racoes ?? 0}**`;
+  }
+  return saldo;
+}
+
+// Início: explicação curta das categorias com pontinhos.
+function conteudoInicio(container, userId, aviso) {
+  const linhas = Object.entries(SECOES_LOJA)
+    .filter(([valor]) => valor !== 'inicio')
+    .map(([, s]) => `• **${s.label}** — ${s.descricao.toLowerCase()}.`);
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `${linhas.join('\n')}\n`
+      + '-# Escolha uma categoria no menu acima. Temas, banners e decorações abrem um por vez, com prévia nos seus cartões.'
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, 'inicio')),
+  );
+}
+
+// Transição de Temas/Banners/Decorações: a vitrine de verdade é
+// assíncrona (vitrine.js) e quem responde é o handler; este
+// container válido mantém compat/testes e o menu de categorias.
+function conteudoVitrineTransicao(container, userId, secao, aviso) {
+  const s = SECOES_LOJA[secao];
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `• **${s.label}** — ${s.descricao.toLowerCase()}.\n`
+      + '◦ Cada item abre com prévia no seu /perfil e /saldo, preço e situação — navegue com as setas, filtre ou vá direto pelo menu.\n'
+      + '-# Se a vitrine não abrir, toque em Atualizar ou escolha a categoria de novo no menu acima.'
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, secao)),
+  );
+}
+
+// Personalizados (geral): resumo do visual + botões das subáreas +
+// corvo/bio (customIds antigos btn_inv_yuna/btn_inv_bio*).
+function conteudoPersGeral(container, userId, dados, aviso) {
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `• **Fundo animado:** **${getFundoAnimado(dados.fundoAnimadoEquipado)?.nome ?? 'nenhum'}**\n`
+      + `• **Banner:** **${rotuloBannerEquipado(dados)}**\n`
+      + `  ◦ Personalizado: ${statusBannerPersonalizado(dados)}\n`
+      + `• **Cor de fundo:** **${nomeCorFundo(dados.corFundo)}**\n`
+      + `• **Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
+      + `• **Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n`
+      + `• **Corvo no fundo dos cartões:** **${dados.mostrarYuna ? 'ligado' : 'desligado'}**\n`
+      + `• **Bio:** ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}`
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      botaoIrLoja(userId, 'pers-fundos', 'Fundos animados', 'brilho'),
+      botaoIrLoja(userId, 'pers-banner', 'Banner próprio', 'quadro'),
+      botaoIrLoja(userId, 'pers-corfundo', 'Cor de fundo', 'formato'),
+      botaoIrLoja(userId, 'pers-cores', 'Cores do perfil', 'formato'),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('btn_inv_yuna')
+        .setLabel(dados.mostrarYuna ? 'Tirar o corvo do fundo' : 'Colocar o corvo no fundo')
+        .setEmoji(emojiOption('toggle'))
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_bio')
+        .setLabel('Definir bio')
+        .setEmoji(emojiOption('msg'))
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId('btn_inv_bio_remover')
+        .setLabel('Remover bio')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Danger)
+        .setDisabled(!dados.bio),
+      botaoAtualizarLoja(userId, 'pers-geral'),
+    ),
+  );
+}
+
+// Subárea "Fundos animados": os fundos prontos, estado de cada um
+// (Equipado / Possui / preço) e um botão por fundo + Desequipar +
+// Atualizar. Comprar passa pela confirmação (containerConfirmarFundo);
+// equipar e desequipar são grátis, um equipado por vez.
 function conteudoFundos(container, userId, dados, nome = 'moedas', aviso = null) {
   const linhas = listarFundosAnimados().map((fundo) => {
     const equipado = dados.fundoAnimadoEquipado === fundo.id;
@@ -178,7 +382,7 @@ function conteudoFundos(container, userId, dados, nome = 'moedas', aviso = null)
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
       `${linhas.join('\n')}\n`
-      + `-# Com um fundo equipado, o /perfil vira uma imagem animada. Banner, tema e cores continuam por cima; sem fundo equipado, o /perfil volta ao normal.`
+      + '-# Com um fundo equipado, o /perfil vira uma imagem animada. Banner, tema e cores continuam por cima; sem fundo equipado, o /perfil volta ao normal.'
       + (aviso ? `\n${aviso}` : ''),
     ),
   );
@@ -210,16 +414,259 @@ function conteudoFundos(container, userId, dados, nome = 'moedas', aviso = null)
       .setEmoji(emojiOption('status_off'))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(!dados.fundoAnimadoEquipado),
-    botaoAtualizarLoja(userId, 'fundos'),
+    botaoAtualizarLoja(userId, 'pers-fundos'),
   );
   container.addActionRowComponents(new ActionRowBuilder().addComponents(botoes));
 }
 
-// Conteúdo da seção "Ração do pet": pacotes com desconto por
-// volume, estoque atual e um botão por pacote (com o executor no
-// customId — só ele compra). A compra passa pela confirmação
-// (containerConfirmarRacao), igual aos temas. Pode comprar sem ter
-// pet: o estoque fica guardado.
+// Subárea "Banner próprio": status, preço/cooldown e as 4 ações
+// (enviar imagem, URL, remover, usar o salvo).
+function conteudoBanner(container, userId, dados, carteira, nome = 'moedas', aviso = null) {
+  const cooldown = podeDefinir(userId);
+  const linhaCooldown = cooldown.ok
+    ? 'Você pode trocar o banner agora.'
+    : `Troca de novo em: **${formatarTempoRestante(cooldown.faltaMs)}**`;
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `• **Banner personalizado:** **${statusBannerPersonalizado(dados)}**\n`
+      + `• **Preço por mudança:** **${formatar(PRECO_BANNER)} ${nome}**\n`
+      + `  ◦ Cooldown de 1h — ${linhaCooldown}\n`
+      + `• **Sua carteira:** **${formatar(carteira.moedas)} ${nome}**`
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('btn_banner_enviar')
+        .setLabel('Enviar imagem')
+        .setEmoji(emojiOption('quadro'))
+        .setStyle(ButtonStyle.Primary),
+      new ButtonBuilder()
+        .setCustomId('btn_banner_url')
+        .setLabel('Usar URL')
+        .setEmoji(emojiOption('mundo'))
+        .setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder()
+        .setCustomId('btn_banner_remover')
+        .setLabel('Remover banner')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Danger)
+        .setDisabled(!dados.customBanner?.ativo),
+      new ButtonBuilder()
+        .setCustomId('btn_banner_usar')
+        .setLabel('Usar meu banner')
+        .setEmoji(emojiOption('atualizar'))
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(!dados.customBanner || dados.customBanner.ativo),
+      botaoAtualizarLoja(userId, 'pers-banner'),
+    ),
+  );
+}
+
+// Select menu da cor de fundo do /perfil: cores escuras + "Padrão
+// do tema" (volta ao fundo do tema equipado, grátis). O customId
+// carrega o executor — só ele escolhe.
+function menuCorFundo(userId, corAtualHex) {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(`menu_corfundo:${userId}`)
+    .setPlaceholder('Escolha a cor do fundo do seu /perfil')
+    .addOptions(
+      new StringSelectMenuOptionBuilder()
+        .setLabel('Padrão do tema')
+        .setValue('padrao')
+        .setDescription('O fundo do tema equipado')
+        .setEmoji(emojiOption('atualizar'))
+        .setDefault(!corAtualHex),
+      ...CORES_FUNDO.map((c) =>
+        new StringSelectMenuOptionBuilder()
+          .setLabel(c.nome)
+          .setValue(c.id)
+          .setDescription(`${c.descricao} (${c.hex})`)
+          .setEmoji(emojiOption('formato'))
+          .setDefault(corAtualHex?.toLowerCase() === c.hex.toLowerCase()),
+      ),
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// Subárea "Cor de fundo": a cor atual, o aviso (ex.: cooldown) e o
+// select menu com as cores. Trocar é grátis.
+function conteudoCorFundo(container, userId, dados, aviso = null) {
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `• **Cor atual:** **${nomeCorFundo(dados.corFundo)}**\n`
+      + '-# Só o fundo do cartão muda — o banner (tema ou personalizado), as pílulas e os textos continuam iguais. Trocar é grátis, com cooldown de 5 min. Voltar ao padrão do tema também é grátis e não entra no cooldown.'
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(menuCorFundo(userId, dados.corFundo));
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, 'pers-corfundo')),
+  );
+}
+
+// Select menu de uma cor do perfil (barra ou círculo): cores +
+// "Padrão do tema". O customId carrega o executor — só ele escolhe.
+function menuCorPerfil(userId, tipo, corAtualHex) {
+  const rotulo = tipo === 'barra' ? 'barra de XP' : 'círculo do avatar';
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(`menu_cor${tipo}:${userId}`)
+    .setPlaceholder(`Escolha a cor da ${rotulo} do seu /perfil`)
+    .addOptions(
+      new StringSelectMenuOptionBuilder()
+        .setLabel('Padrão do tema')
+        .setValue('padrao')
+        .setDescription('Segue a cor do tema equipado')
+        .setEmoji(emojiOption('atualizar'))
+        .setDefault(!corAtualHex),
+      ...CORES_PERFIL.map((c) =>
+        new StringSelectMenuOptionBuilder()
+          .setLabel(c.nome)
+          .setValue(c.id)
+          .setDescription(`${c.descricao} (${c.hex})`)
+          .setEmoji(emojiOption('formato'))
+          .setDefault(corAtualHex?.toLowerCase() === c.hex.toLowerCase()),
+      ),
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// Subárea "Cores do perfil": valores atuais, aviso (ex.: cooldown)
+// e os dois select menus. Trocar é grátis.
+function conteudoCores(container, userId, dados, aviso = null) {
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `• **Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
+      + `• **Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n`
+      + '-# A cor escolhida vence a do tema e fica mesmo trocando de tema. Trocar é grátis, com cooldown de 5 min em cada uma. Voltar ao padrão do tema também é grátis e não entra no cooldown.'
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(menuCorPerfil(userId, 'barra', dados.corBarra));
+  container.addActionRowComponents(menuCorPerfil(userId, 'circulo', dados.corCirculo));
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, 'pers-cores')),
+  );
+}
+
+// Presets: slots usados/limite, preço do slot extra, presets salvos
+// com resumo, selects de aplicar/excluir e botões de salvar/comprar
+// slot. Sem presets, o texto explica como funciona.
+function conteudoPresets(container, userId, dados, nome, aviso) {
+  const presets = Array.isArray(dados.presets) ? dados.presets : [];
+  const limite = limitePresetsDe(dados);
+  const linhas = [
+    `• **Slots:** **${presets.length}/${limite}** usados`,
+    `  ◦ ${PRESETS_GRATIS} grátis • slot extra: **${formatar(PRECO_SLOT_PRESET)} ${nome}** (máximo de ${MAX_PRESETS})`,
+  ];
+  if (presets.length === 0) {
+    linhas.push(
+      '• Nenhum preset salvo ainda.',
+      '  ◦ Monte um visual que você gosta (tema, banner, decoração, cores) e toque em **Salvar visual atual** — depois é um clique para voltar a ele quando quiser.',
+    );
+  } else {
+    for (const preset of presets.slice(0, MAX_PRESETS)) {
+      linhas.push(`• **${preset.nome ?? 'Preset'}**`, `  ◦ ${resumoVisual(preset.visual)}`);
+    }
+  }
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      linhas.join('\n') + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  if (presets.length > 0) {
+    const opcoes = (descricao) => presets.slice(0, 25).map((preset) =>
+      new StringSelectMenuOptionBuilder()
+        .setLabel(String(preset.nome ?? 'Preset').slice(0, 100))
+        .setValue(String(preset.id))
+        .setDescription(`${descricao}: ${resumoVisual(preset.visual)}`.slice(0, 100))
+        .setEmoji(emojiOption('caixa')));
+    container.addActionRowComponents(
+      new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(`menu_preset_aplicar:${userId}`)
+          .setPlaceholder('Aplicar um preset')
+          .addOptions(opcoes('Aplicar')),
+      ),
+    );
+    container.addActionRowComponents(
+      new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+          .setCustomId(`menu_preset_excluir:${userId}`)
+          .setPlaceholder('Excluir um preset')
+          .addOptions(opcoes('Excluir')),
+      ),
+    );
+  }
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_preset_salvar:${userId}`)
+        .setLabel('Salvar visual atual')
+        .setEmoji(emojiOption('mais'))
+        .setStyle(ButtonStyle.Primary)
+        .setDisabled(presets.length >= limite),
+      new ButtonBuilder()
+        .setCustomId(`btn_preset_slot:${userId}`)
+        .setLabel(`Comprar slot (${formatar(PRECO_SLOT_PRESET)})`)
+        .setEmoji(emojiOption('caixa'))
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(limite >= MAX_PRESETS),
+      botaoAtualizarLoja(userId, 'presets'),
+    ),
+  );
+}
+
+// Meu inventário: tudo que possui/está equipado + botões para ir
+// direto às categorias (btn_loja_ir:<secao>:<executor>).
+function conteudoInventario(container, userId, dados, aviso) {
+  const temas = listarTemas();
+  const temaEquipado = temas.find((t) => t.id === dados.equippedTheme) ?? temas[0];
+  const temasPossuidos = temas.filter(
+    (t) => t.preco === 0 || (dados.owned ?? []).includes(t.id),
+  );
+  const bannersComprados = Array.isArray(dados.bannersComprados) ? dados.bannersComprados : [];
+  const decoracoes = Array.isArray(dados.decoracoes) ? dados.decoracoes : [];
+  const fundosComprados = Array.isArray(dados.fundosAnimados) ? dados.fundosAnimados : [];
+  const presets = Array.isArray(dados.presets) ? dados.presets : [];
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `• **Tema em uso:** **${temaEquipado.nome}**\n`
+      + `  ◦ ${temasPossuidos.length} ${temasPossuidos.length === 1 ? 'tema possuído' : 'temas possuídos'} de ${temas.length}\n`
+      + `• **Banner em uso:** **${rotuloBannerEquipado(dados)}**\n`
+      + `  ◦ ${bannersComprados.length} ${bannersComprados.length === 1 ? 'banner pronto comprado' : 'banners prontos comprados'} • personalizado: ${statusBannerPersonalizado(dados)}\n`
+      + `• **Decoração em uso:** **${rotuloDecoracaoEquipada(dados)}**\n`
+      + `  ◦ ${decoracoes.length} ${decoracoes.length === 1 ? 'decoração comprada' : 'decorações compradas'}\n`
+      + `• **Fundo animado:** **${getFundoAnimado(dados.fundoAnimadoEquipado)?.nome ?? 'nenhum'}**\n`
+      + `  ◦ ${fundosComprados.length} ${fundosComprados.length === 1 ? 'comprado' : 'comprados'}\n`
+      + `• **Cor de fundo:** **${nomeCorFundo(dados.corFundo)}** • **Barra de XP:** **${nomeCorPerfil(dados.corBarra)}** • **Círculo:** **${nomeCorPerfil(dados.corCirculo)}**\n`
+      + `• **Corvo no fundo:** **${dados.mostrarYuna ? 'ligado' : 'desligado'}** • **Bio:** ${dados.bio ? `“${dados.bio}”` : 'nenhuma'}\n`
+      + `• **Rações do pet:** **${dados.racoes ?? 0}** • **Presets:** **${presets.length}/${limitePresetsDe(dados)}**`
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      botaoIrLoja(userId, 'temas', 'Temas', 'formato'),
+      botaoIrLoja(userId, 'banners', 'Banners', 'quadro'),
+      botaoIrLoja(userId, 'decoracoes', 'Decorações', 'estrela'),
+      botaoIrLoja(userId, 'personalizados', 'Personalizados', 'brilho'),
+      botaoIrLoja(userId, 'presets', 'Presets', 'caixa'),
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      botaoIrLoja(userId, 'racao', 'Ração do pet', 'pata'),
+      botaoAtualizarLoja(userId, 'inventario'),
+    ),
+  );
+}
+
+// Ração do pet: pacotes com desconto por volume, estoque atual e um
+// botão por pacote (com o executor no customId — só ele compra). A
+// compra passa pela confirmação (containerConfirmarRacao). Pode
+// comprar sem ter pet: o estoque fica guardado.
 function conteudoRacao(container, userId, dados, nome = 'moedas', aviso = null) {
   const linhas = PACOTES_RACAO.map((pacote) => {
     const rotulo = pacote.quantidade === 1 ? '1 ração' : `${pacote.quantidade} rações`;
@@ -247,289 +694,131 @@ function conteudoRacao(container, userId, dados, nome = 'moedas', aviso = null) 
   );
 }
 
-// Conteúdo da seção "Meu inventário" (status, temas possuídos, Kurova,
-// bio e banner). O botão "Definir banner" abre a seção do banner.
-function conteudoInventario(container, userId, dados) {
-  const temas = listarTemas();
-  const equipado = temas.find((t) => t.id === dados.equippedTheme) ?? temas[0];
-  const possuidos = temas.filter((t) => t.id === 'padrao' || dados.owned.includes(t.id));
-  const banner = dados.customBanner;
-  const statusBanner = !banner
-    ? 'nenhum (o /perfil usa o banner do tema)'
-    : banner.ativo
-      ? 'ativo no seu /perfil'
-      : 'salvo, mas desativado (dá pra usar de novo de graça)';
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      `**Tema equipado:** **${equipado.nome}**\n`
-      + `**Kurova no fundo dos cartões:** **${dados.mostrarYuna ? 'ligada' : 'desligada'}**\n`
-      + `**Bio:** ${dados.bio ? `“${dados.bio}”` : 'nenhuma (o /perfil mostra a frase padrão)'}\n`
-      + `**Banner personalizado:** **${statusBanner}**\n`
-      + `**Cor de fundo do /perfil:** **${nomeCorFundo(dados.corFundo)}**\n`
-      + `**Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
-      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n`
-      + `**Rações do pet:** **${dados.racoes ?? 0}**\n`
-      + `**Fundo animado:** **${getFundoAnimado(dados.fundoAnimadoEquipado)?.nome ?? 'nenhum'}**${(dados.fundosAnimados ?? []).length ? ` (${dados.fundosAnimados.length} ${dados.fundosAnimados.length === 1 ? 'comprado' : 'comprados'} — equipar na seção Fundos animados)` : ''}\n\n`
-      // Lista de temas no mesmo bloco: com os 6 temas possuídos, um
-      // bloco separado estourava o limite de 10 componentes.
-      + possuidos.map((t) => `${t.id === dados.equippedTheme ? `${emojiText('status_on')} ` : ''}**${t.nome}**${t.id === dados.equippedTheme ? ' — equipado' : ''}`).join('\n'),
-    ),
-  );
-  container.addSeparatorComponents(new SeparatorBuilder());
-  // Linha(s) de equipar: um botão por tema possuído (menos o equipado)
-  // + Desequipar. No máximo 5 botões por linha.
-  const botoesEquipar = possuidos
-    .filter((t) => t.id !== dados.equippedTheme)
-    .map((t) => new ButtonBuilder()
-      .setCustomId(`btn_inv_equipar:${t.id}`)
-      .setLabel(`Equipar ${t.nome}`)
-      .setEmoji(emojiOption('quadro'))
-      .setStyle(ButtonStyle.Secondary));
-  botoesEquipar.push(
-    new ButtonBuilder()
-      .setCustomId('btn_inv_desequipar')
-      .setLabel('Desequipar')
-      .setEmoji(emojiOption('status_off'))
-      .setStyle(ButtonStyle.Secondary)
-      .setDisabled(dados.equippedTheme === 'padrao'),
-  );
-  for (let i = 0; i < botoesEquipar.length; i += 5) {
-    container.addActionRowComponents(
-      new ActionRowBuilder().addComponents(botoesEquipar.slice(i, i + 5)),
-    );
-  }
-  // Linha de ações: Kurova, bio.
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('btn_inv_yuna')
-        .setLabel(dados.mostrarYuna ? 'Tirar a Kurova do fundo' : 'Colocar a Kurova no fundo')
-        .setEmoji(emojiOption('toggle'))
-        .setStyle(ButtonStyle.Primary),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_bio')
-        .setLabel('Definir bio')
-        .setEmoji(emojiOption('msg'))
-        .setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_bio_remover')
-        .setLabel('Remover bio')
-        .setEmoji(emojiOption('status_off'))
-        .setStyle(ButtonStyle.Danger)
-        .setDisabled(!dados.bio),
-    ),
-  );
-  // Linha do banner: abrir a seção do banner, remover (grátis, volta
-  // ao tema) e usar o banner já salvo (grátis).
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('btn_inv_banner_definir')
-        .setLabel('Definir banner')
-        .setEmoji(emojiOption('quadro'))
-        .setStyle(ButtonStyle.Primary),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_banner_remover')
-        .setLabel('Remover banner')
-        .setEmoji(emojiOption('status_off'))
-        .setStyle(ButtonStyle.Danger)
-        .setDisabled(!banner?.ativo),
-      new ButtonBuilder()
-        .setCustomId('btn_inv_banner_usar')
-        .setLabel('Usar meu banner')
-        .setEmoji(emojiOption('quadro'))
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(!banner || banner.ativo),
-      botaoAtualizarLoja(userId, 'inventario'),
-    ),
-  );
-}
-
-// Conteúdo da seção "Banner personalizado": status, preço/cooldown e
-// as 4 ações (enviar imagem, URL, remover, usar o salvo).
-function conteudoBanner(container, userId, dados, carteira, nome = 'moedas') {
-  const banner = dados.customBanner;
-  const statusBanner = !banner
-    ? 'nenhum (o /perfil usa o banner do tema)'
-    : banner.ativo
-      ? 'ativo no seu /perfil'
-      : 'salvo, mas desativado (dá pra usar de novo de graça)';
-  const cooldown = podeDefinir(userId);
-  const linhaCooldown = cooldown.ok
-    ? 'Você pode trocar o banner agora.'
-    : `Troca de novo em: **${formatarTempoRestante(cooldown.faltaMs)}**`;
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      `**Banner personalizado:** **${statusBanner}**\n`
-      + `Preço por mudança: **${formatar(PRECO_BANNER)} ${nome}** • Cooldown: **1h**\n`
-      + `${linhaCooldown}\n`
-      + `**Sua carteira:** **${formatar(carteira.moedas)} ${nome}**`,
-    ),
-  );
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('btn_banner_enviar')
-        .setLabel('Enviar imagem')
-        .setEmoji(emojiOption('quadro'))
-        .setStyle(ButtonStyle.Primary),
-      new ButtonBuilder()
-        .setCustomId('btn_banner_url')
-        .setLabel('Usar URL')
-        .setEmoji(emojiOption('mundo'))
-        .setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder()
-        .setCustomId('btn_banner_remover')
-        .setLabel('Remover banner')
-        .setEmoji(emojiOption('status_off'))
-        .setStyle(ButtonStyle.Danger)
-        .setDisabled(!banner?.ativo),
-      new ButtonBuilder()
-        .setCustomId('btn_banner_usar')
-        .setLabel('Usar meu banner')
-        .setEmoji(emojiOption('atualizar'))
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(!banner || banner.ativo),
-      botaoAtualizarLoja(userId, 'banner'),
-    ),
-  );
-}
-
-// Select menu da cor de fundo do /perfil: 8 cores escuras +
-// "Padrão do tema" (volta ao fundo do tema equipado, grátis).
-// O customId carrega o executor — só ele escolhe.
-function menuCorFundo(userId, corAtualHex) {
-  const menu = new StringSelectMenuBuilder()
-    .setCustomId(`menu_corfundo:${userId}`)
-    .setPlaceholder('Escolha a cor do fundo do seu /perfil')
-    .addOptions(
-      new StringSelectMenuOptionBuilder()
-        .setLabel('Padrão do tema')
-        .setValue('padrao')
-        .setDescription('O fundo do tema equipado')
-        .setEmoji(emojiOption('atualizar'))
-        .setDefault(!corAtualHex),
-      ...CORES_FUNDO.map((c) =>
-        new StringSelectMenuOptionBuilder()
-          .setLabel(c.nome)
-          .setValue(c.id)
-          .setDescription(`${c.descricao} (${c.hex})`)
-          .setEmoji(emojiOption('formato'))
-          .setDefault(corAtualHex?.toLowerCase() === c.hex.toLowerCase()),
-      ),
-    );
-  return new ActionRowBuilder().addComponents(menu);
-}
-
-// Conteúdo da seção "Cor de fundo": a cor atual, o aviso (ex.:
-// cooldown) e o select menu com as cores. Trocar é grátis.
-function conteudoCorFundo(container, userId, dados, aviso = null) {
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      `**Cor atual:** **${nomeCorFundo(dados.corFundo)}**\n`
-      + `-# Só o fundo do cartão muda — o banner (tema ou personalizado), as pílulas e os textos continuam iguais. Trocar é grátis, com cooldown de 5 min. Voltar ao padrão do tema também é grátis e não entra no cooldown.`
-      + (aviso ? `\n${aviso}` : ''),
-    ),
-  );
-  container.addActionRowComponents(menuCorFundo(userId, dados.corFundo));
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, 'corfundo')),
-  );
-}
-
-// Select menu de uma cor do perfil (barra ou círculo): 8 cores +
-// "Padrão do tema". O customId carrega o executor — só ele escolhe.
-function menuCorPerfil(userId, tipo, corAtualHex) {
-  const rotulo = tipo === 'barra' ? 'barra de XP' : 'círculo do avatar';
-  const menu = new StringSelectMenuBuilder()
-    .setCustomId(`menu_cor${tipo}:${userId}`)
-    .setPlaceholder(`Escolha a cor da ${rotulo} do seu /perfil`)
-    .addOptions(
-      new StringSelectMenuOptionBuilder()
-        .setLabel('Padrão do tema')
-        .setValue('padrao')
-        .setDescription('Segue a cor do tema equipado')
-        .setEmoji(emojiOption('atualizar'))
-        .setDefault(!corAtualHex),
-      ...CORES_PERFIL.map((c) =>
-        new StringSelectMenuOptionBuilder()
-          .setLabel(c.nome)
-          .setValue(c.id)
-          .setDescription(`${c.descricao} (${c.hex})`)
-          .setEmoji(emojiOption('formato'))
-          .setDefault(corAtualHex?.toLowerCase() === c.hex.toLowerCase()),
-      ),
-    );
-  return new ActionRowBuilder().addComponents(menu);
-}
-
-// Conteúdo da seção "Cores do perfil": valores atuais, aviso
-// (ex.: cooldown) e os dois select menus. Trocar é grátis.
-function conteudoCores(container, userId, dados, aviso = null) {
-  container.addTextDisplayComponents(
-    new TextDisplayBuilder().setContent(
-      `**Cor da barra de XP:** **${nomeCorPerfil(dados.corBarra)}**\n`
-      + `**Cor do círculo do avatar:** **${nomeCorPerfil(dados.corCirculo)}**\n`
-      + `-# A cor escolhida vence a do tema e fica mesmo trocando de tema. Trocar é grátis, com cooldown de 5 min em cada uma. Voltar ao padrão do tema também é grátis e não entra no cooldown.`
-      + (aviso ? `\n${aviso}` : ''),
-    ),
-  );
-  container.addActionRowComponents(menuCorPerfil(userId, 'barra', dados.corBarra));
-  container.addActionRowComponents(menuCorPerfil(userId, 'circulo', dados.corCirculo));
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, 'cores')),
-  );
-}
-
-// Hub da /loja: título + select menu (sempre visível) + a seção.
-// `secao` é 'comprar' | 'fundos' | 'racao' | 'inventario' |
-// 'banner' | 'corfundo' | 'cores'.
-// `aviso` (opcional) é uma linha de aviso dentro da seção.
-// `guildId` (opcional) é o servidor — o nome da moeda dele aparece
-// nos preços e saldos; sem ele (DM), usa "moedas".
-function containerLojaHub(userId, secao = 'comprar', aviso = null, guildId = null) {
-  const secaoValida = SECOES_LOJA[secao] ? secao : 'comprar';
+// Hub da /loja: título + select de categorias (sempre visível) + a
+// seção. `secao` aceita as categorias novas, as subáreas pers-* e
+// as seções antigas (compat). `aviso` é uma linha dentro da seção.
+// `guildId` define o nome da moeda; `nomeUsuario` personaliza as
+// boas-vindas do Início (sem ele, usa a menção <@id>).
+function containerLojaHub(userId, secao = 'inicio', aviso = null, guildId = null, nomeUsuario = null) {
+  const secaoInterna = normalizarSecaoLoja(secao);
   const dados = getLojaUser(userId);
   const carteira = getCarteira(userId);
   const nome = nomeMoeda(guildId);
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Loja da Kurova`),
-    new TextDisplayBuilder().setContent(subtituloSecao(secaoValida, carteira, dados, nome)),
+    new TextDisplayBuilder().setContent(
+      subtituloSecao(secaoInterna, carteira, dados, nome, userId, nomeUsuario),
+    ),
   );
-  container.addActionRowComponents(menuLoja(userId, secaoValida));
+  container.addActionRowComponents(menuLoja(userId, secaoInterna));
   container.addSeparatorComponents(new SeparatorBuilder());
-  if (secaoValida === 'fundos') {
+  if (secaoInterna === 'inicio') {
+    conteudoInicio(container, userId, aviso);
+  } else if (['temas', 'banners', 'decoracoes'].includes(secaoInterna)) {
+    conteudoVitrineTransicao(container, userId, secaoInterna, aviso);
+  } else if (secaoInterna === 'pers-geral') {
+    conteudoPersGeral(container, userId, dados, aviso);
+  } else if (secaoInterna === 'pers-fundos') {
     conteudoFundos(container, userId, dados, nome, aviso);
-  } else if (secaoValida === 'racao') {
-    conteudoRacao(container, userId, dados, nome, aviso);
-  } else if (secaoValida === 'inventario') {
-    conteudoInventario(container, userId, dados);
-  } else if (secaoValida === 'banner') {
-    conteudoBanner(container, userId, dados, carteira, nome);
-  } else if (secaoValida === 'corfundo') {
+  } else if (secaoInterna === 'pers-banner') {
+    conteudoBanner(container, userId, dados, carteira, nome, aviso);
+  } else if (secaoInterna === 'pers-corfundo') {
     conteudoCorFundo(container, userId, dados, aviso);
-  } else if (secaoValida === 'cores') {
+  } else if (secaoInterna === 'pers-cores') {
     conteudoCores(container, userId, dados, aviso);
-  } else {
-    conteudoComprar(container, userId, dados, nome);
+  } else if (secaoInterna === 'presets') {
+    conteudoPresets(container, userId, dados, nome, aviso);
+  } else if (secaoInterna === 'inventario') {
+    conteudoInventario(container, userId, dados, aviso);
+  } else if (secaoInterna === 'racao') {
+    conteudoRacao(container, userId, dados, nome, aviso);
   }
   return container;
 }
 
-// /loja: o hub na seção "Comprar temas" (compat: o comando e os
-// testes antigos usam containerLoja).
-function containerLoja(userId, guildId = null) {
-  return containerLojaHub(userId, 'comprar', null, guildId);
+// /loja: o hub no Início (compat: o comando e os testes antigos
+// usam containerLoja).
+function containerLoja(userId, guildId = null, nomeUsuario = null) {
+  return containerLojaHub(userId, 'inicio', null, guildId, nomeUsuario);
 }
 
-// /inventario antigo: o hub na seção "Meu inventário" (compat).
+// /inventario antigo: o hub em "Meu inventário" (compat).
 function containerInventario(userId, guildId = null) {
   return containerLojaHub(userId, 'inventario', null, guildId);
 }
 
-// Confirmação de compra: preço, saldo antes/depois e os botões.
-// `ts` é o carimbo de criação (a confirmação expira em 5 minutos).
+// Confirmação genérica de compra da vitrine (tema/banner/decoração):
+// item, preço e saldo antes/depois. `ts` é o carimbo de criação (a
+// confirmação expira em 5 minutos, igual ao resto da loja).
+function containerConfirmarItemLoja(userId, categoria, item, ts, guildId = null) {
+  const carteira = getCarteira(userId);
+  const nome = nomeMoeda(guildId);
+  const rotuloCategoria = SECOES_LOJA[categoria]?.label ?? 'Item';
+  const container = new ContainerBuilder();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('presente')} Confirmar compra`),
+    new TextDisplayBuilder().setContent(
+      `• **${item.nome}** (${rotuloCategoria.toLowerCase().replace(/s$/, '')}) — ${item.descricao ?? ''}\n`
+      + `• **Preço:** **${item.preco > 0 ? `${formatar(item.preco)} ${nome}` : 'Grátis'}**\n`
+      + `  ◦ Sua carteira: **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - item.preco)} ${nome}**\n`
+      + '-# Expira em 5 minutos. O saldo é conferido de novo na hora de confirmar. Usar depois é grátis.',
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_vitrine_confirmar:${userId}:${categoria}:${item.id}:${ts}`)
+        .setLabel('Confirmar compra')
+        .setEmoji(emojiOption('status_on'))
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`btn_vitrine_cancelar:${userId}:${categoria}:${item.id}`)
+        .setLabel('Cancelar')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Danger),
+    ),
+  );
+  return container;
+}
+
+// Confirmação de compra de slot extra de preset: preço, limite
+// antes/depois e saldo. `ts` expira em 5 minutos, como o resto.
+function containerConfirmarSlotPreset(userId, ts, guildId = null) {
+  const carteira = getCarteira(userId);
+  const dados = getLojaUser(userId);
+  const nome = nomeMoeda(guildId);
+  const limite = limitePresetsDe(dados);
+  const container = new ContainerBuilder();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('caixa')} Confirmar compra`),
+    new TextDisplayBuilder().setContent(
+      `• **Slot extra de preset**\n`
+      + `• **Preço:** **${formatar(PRECO_SLOT_PRESET)} ${nome}**\n`
+      + `  ◦ Sua carteira: **${formatar(carteira.moedas)} ${nome}** → **${formatar(carteira.moedas - PRECO_SLOT_PRESET)} ${nome}**\n`
+      + `• **Slots de preset:** **${limite}** → **${limite + 1}** (máximo de ${MAX_PRESETS})\n`
+      + '-# Expira em 5 minutos. O saldo é conferido de novo na hora de confirmar.',
+    ),
+  );
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_preset_slot_confirmar:${userId}:${ts}`)
+        .setLabel('Confirmar compra')
+        .setEmoji(emojiOption('status_on'))
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`btn_preset_slot_cancelar:${userId}`)
+        .setLabel('Cancelar')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Danger),
+    ),
+  );
+  return container;
+}
+
+// Confirmação de compra de tema (fluxo antigo, mantido para compat):
+// preço, saldo antes/depois e os botões. `ts` expira em 5 minutos.
 function containerConfirmarCompra(userId, tema, ts, guildId = null) {
   const carteira = getCarteira(userId);
   const nome = nomeMoeda(guildId);
@@ -562,7 +851,7 @@ function containerConfirmarCompra(userId, tema, ts, guildId = null) {
 
 // Confirmação de compra de fundo animado: fundo, preço e saldo
 // antes/depois. `ts` é o carimbo de criação (expira em 5 minutos,
-// igual aos temas). Cancelar volta para a seção dos fundos.
+// igual aos temas). Cancelar volta para a subárea dos fundos.
 function containerConfirmarFundo(userId, fundo, ts, guildId = null) {
   const carteira = getCarteira(userId);
   const nome = nomeMoeda(guildId);
@@ -675,12 +964,13 @@ function containerTexto(texto, guildId = null) {
 }
 
 // Mensagem simples em container V2 com botão "Voltar à loja" — para
-// os estados transitórios do banner (sucesso, cancelado, expirado)
-// não deixarem o usuário sem saída para o hub.
+// os estados transitórios (sucesso, cancelado, expirado) não
+// deixarem o usuário sem saída para o hub.
 // `voltar` (opcional) troca o botão de retorno: { customId, label,
-// emoji } — ex.: voltar para a seção da ração depois da compra.
-// `voltar.equiparFundo` ({ id, userId }) adiciona o botão "Equipar
-// agora" do fundo animado recém-comprado, igual ao dos temas.
+// emoji }. `voltar.equiparFundo` ({ id, userId }) adiciona o botão
+// "Equipar agora" do fundo animado recém-comprado, e
+// `voltar.equiparItem` ({ categoria, id, userId }) o "Usar agora"
+// de um item da vitrine recém-comprado.
 function containerTextoComVoltar(texto, temaId = null, guildId = null, voltar = null) {
   const container = containerTexto(texto, guildId);
   const row = new ActionRowBuilder().addComponents(
@@ -708,27 +998,40 @@ function containerTextoComVoltar(texto, temaId = null, guildId = null, voltar = 
         .setStyle(ButtonStyle.Primary),
     );
   }
+  if (voltar?.equiparItem) {
+    row.addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_vitrine_usar:${voltar.equiparItem.userId}:${voltar.equiparItem.categoria}:${voltar.equiparItem.id}`)
+        .setLabel('Usar agora')
+        .setEmoji(emojiOption('status_on'))
+        .setStyle(ButtonStyle.Primary),
+    );
+  }
   container.addActionRowComponents(row);
   return container;
 }
 
 // Aviso transitório DENTRO do hub (ex.: instruções do "Enviar
-// imagem", tempo esgotado): o texto + o select menu, para o usuário
-// poder navegar para outra seção sem ficar preso.
+// imagem", tempo esgotado): o texto + o select de categorias, para
+// o usuário poder navegar sem ficar preso. Aceita seção antiga.
 function containerHubAviso(userId, secao, texto, guildId = null) {
+  const secaoInterna = normalizarSecaoLoja(secao);
   const container = new ContainerBuilder();
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(texto),
   );
-  container.addActionRowComponents(menuLoja(userId, secao));
+  container.addActionRowComponents(menuLoja(userId, secaoInterna));
   container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, SECOES_LOJA[secao] ? secao : 'comprar')),
+    new ActionRowBuilder().addComponents(botaoAtualizarLoja(userId, secaoInterna)),
   );
   return container;
 }
 
 module.exports = {
   SECOES_LOJA,
+  SECOES_PERS,
+  normalizarSecaoLoja,
+  categoriaDaSecao,
   menuLoja,
   menuCorFundo,
   nomeCorFundo,
@@ -740,9 +1043,13 @@ module.exports = {
   containerConfirmarFundo,
   containerConfirmarRacao,
   containerConfirmarBanner,
+  containerConfirmarItemLoja,
+  containerConfirmarSlotPreset,
   containerTexto,
   containerTextoComVoltar,
   containerHubAviso,
   containerInventario,
   botaoAtualizarLoja,
+  emojiDeItem,
+  resumoVisual,
 };
