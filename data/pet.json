@@ -1,14 +1,14 @@
 {
   "847486328383471647": {
     "especie": "cachorro",
-    "nome": "Cachorro",
-    "xp": 10,
+    "nome": "Lucas",
+    "xp": 25,
     "nivel": 1,
-    "fome": 99.99897055555556,
-    "felicidade": 84.99660041666667,
-    "atualizadoEm": 1797073053222,
+    "fome": 94.94595555555557,
+    "felicidade": 99.98863541666667,
+    "atualizadoEm": 1797073148649,
     "ultimoAlimentar": 1797073051369,
-    "ultimoBrincar": null,
+    "ultimoBrincar": 1797073121374,
     "adotadoEm": 1797073045063
   }
 }
