@@ -18,12 +18,13 @@ const {
 const { emojiText, emojiOption } = require('../../utils/emojis');
 const {
   ESPECIES,
-  CUSTO_ALIMENTAR,
   getPet,
   estagioDoNivel,
   humorDoPet,
+  petEquipadoPerfil,
   xpParaProximoNivel,
 } = require('./store');
+const { getRacoes } = require('../loja/store');
 
 function cid(base, userId) {
   return `${base}:${userId || '0'}`;
@@ -51,13 +52,18 @@ function barra(valor) {
 
 function textoPainel(userId, agora = Date.now()) {
   const pet = getPet(userId, agora);
+  const racoes = getRacoes(userId);
   if (!pet) {
-    return [
+    const linhas = [
       '• **Você ainda não tem um pet**',
       '  ◦ Adote um no **menu abaixo** — é grátis, e ele fica com você.',
       '  ◦ Depois é só alimentar e brincar para ele subir de nível.',
-      '-# Um pet por pessoa',
-    ].join('\n');
+    ];
+    if (racoes > 0) {
+      linhas.push(`  ◦ **Rações guardadas:** ${racoes} (compradas na /loja)`);
+    }
+    linhas.push('-# Um pet por pessoa');
+    return linhas.join('\n');
   }
   const especie = ESPECIES[pet.especie] ?? { nome: pet.especie, emoji: 'pata' };
   return [
@@ -66,7 +72,9 @@ function textoPainel(userId, agora = Date.now()) {
     `  ◦ **Felicidade:** \`${barra(pet.felicidade)}\` ${Math.round(pet.felicidade)}/100`,
     `  ◦ **Humor:** ${humorDoPet(pet)}`,
     `  ◦ **XP:** ${pet.xp}/${xpParaProximoNivel(pet.nivel)} para o nível ${pet.nivel + 1}`,
-    `-# Alimentar custa ${CUSTO_ALIMENTAR} moedas • Brincar é grátis`,
+    `  ◦ **Rações:** ${racoes}`,
+    `  ◦ **No perfil:** ${petEquipadoPerfil(pet) ? 'equipado' : 'não equipado'}`,
+    '-# Alimentar consome 1 ração (compre na /loja) • Brincar é grátis',
   ].join('\n');
 }
 
@@ -101,10 +109,16 @@ function containerPet(userId, avatarUrl = null, agora = Date.now()) {
   } else {
     container.addActionRowComponents(
       new ActionRowBuilder().addComponents(
-        botao('btn_pet_alimentar', userId, `Alimentar (${CUSTO_ALIMENTAR})`, 'moeda'),
+        botao('btn_pet_alimentar', userId, 'Alimentar', 'pata'),
         botao('btn_pet_brincar', userId, 'Brincar', 'sorriso'),
         botao('btn_pet_renomear', userId, 'Renomear', 'formato'),
         botao('btn_pet_atualizar', userId, 'Atualizar', 'atualizar'),
+      ),
+    );
+    container.addActionRowComponents(
+      new ActionRowBuilder().addComponents(
+        botao('btn_pet_equipar_perfil', userId,
+          petEquipadoPerfil(pet) ? 'Desequipar do perfil' : 'Equipar no perfil', 'quadro'),
       ),
     );
   }
