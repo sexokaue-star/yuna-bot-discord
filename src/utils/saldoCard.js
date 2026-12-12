@@ -22,6 +22,7 @@ const {
 } = require('./canvasBase');
 const { formatarDataHora } = require('../systems/yunapay/recibo');
 const { getTema } = require('../systems/loja/temas');
+const { getDecoracao, desenharDecoracao } = require('../systems/loja/catalogo');
 
 const { CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 
@@ -87,7 +88,9 @@ function desenharContactless(ctx, cx, cy, cor) {
   ctx.restore();
 }
 
-// `opts` é da Loja (opcional): { tema, mostrarYuna, nomeMoeda }.
+// `opts` é da Loja (opcional): { tema, mostrarYuna, nomeMoeda,
+// decoracao } — decoracao é o id da moldura do avatar do titular;
+// sem ela, o cartão é idêntico ao de sempre.
 async function gerarCardSaldo(user, carteira, opts = {}) {
   const tema = opts.tema ?? getTema('padrao');
   const mostrarYuna = opts.mostrarYuna !== false;
@@ -257,6 +260,10 @@ async function gerarCardSaldo(user, carteira, opts = {}) {
   }
   const avatarImg = await carregarImagemComTimeout(avatarURL);
   desenharAvatar(ctx, avatarImg, px + 20, valorY - 14, 20, user.username);
+  const decoracao = getDecoracao(opts.decoracao);
+  if (decoracao && decoracao.id !== 'nenhuma') {
+    desenharDecoracao(ctx, decoracao.id, px + 20, valorY - 14, 20, tema);
+  }
   const nomeTitular = caberTexto(ctx, user.username.toUpperCase(), colunas[0].largura - 54, 34, 16);
   ctx.fillStyle = BRANCO;
   ctx.font = `700 ${nomeTitular.tamanho}px Kurova`;

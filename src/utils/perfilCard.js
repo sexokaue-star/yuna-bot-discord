@@ -49,6 +49,12 @@ const {
   criarCodificadorGif,
   FRAMES_FUNDO_ANIMADO,
 } = require('../systems/loja/fundosAnimados');
+const {
+  getBannerPronto,
+  desenharBannerPronto,
+  getDecoracao,
+  desenharDecoracao,
+} = require('../systems/loja/catalogo');
 
 const { CINZA_TEXTO, CINZA_ESCURO, BRANCO } = CORES;
 
@@ -97,10 +103,12 @@ function desenharRotuloEspacado(ctx, texto, x, y, maxW) {
     espacamento = Math.max(1, espacamento - 1);
     ctx.font = `700 ${tamanho}px Kurova`;
   }
-  while (rotulo.length > 1 && larguraEspacado(ctx, `${rotulo}…`, espacamento) > maxW) {
-    rotulo = rotulo.slice(0, -1);
+  if (larguraEspacado(ctx, rotulo, espacamento) > maxW) {
+    while (rotulo.length > 1 && larguraEspacado(ctx, `${rotulo}…`, espacamento) > maxW) {
+      rotulo = rotulo.slice(0, -1);
+    }
+    rotulo = `${rotulo}…`;
   }
-  if (larguraEspacado(ctx, rotulo, espacamento) > maxW) rotulo = `${rotulo}…`;
   textoEspacado(ctx, rotulo, x, y, espacamento);
 }
 
@@ -286,6 +294,12 @@ async function gerarCardPerfil(user, dados) {
   // Fundo animado equipado (id do catálogo da loja): com ele o
   // cartão é GIF; sem ele (ou id inválido), PNG estático.
   const fundoAnimado = getFundoAnimado(dados.fundoAnimado);
+  // Banner pronto equipado (id comprável da loja) e decoração do
+  // avatar: sem esses campos, o cartão é idêntico ao de sempre.
+  const bannerPronto = getBannerPronto(dados.bannerPronto);
+  const bannerProntoItem = bannerPronto && bannerPronto.id !== 'tema' ? bannerPronto : null;
+  const decoracao = getDecoracao(dados.decoracao);
+  const decoracaoId = decoracao && decoracao.id !== 'nenhuma' ? decoracao.id : null;
 
   // Assets carregados UMA vez, antes de desenhar: no GIF o cartão é
   // redesenhado a cada frame e baixar banner/avatar de novo por
@@ -397,7 +411,12 @@ async function gerarCardPerfil(user, dados) {
       ctx.drawImage(imgBanner, banX + (banW - dw) / 2, banY + (banH - dh) / 2, dw, dh);
       ctx.restore();
     }
-    if (!bannerPersonalizado) {
+    if (!bannerPersonalizado && bannerProntoItem) {
+      // Banner pronto da loja: só quando o personalizado não
+      // carregou (sem URL, removido ou imagem fora do ar).
+      desenharBannerPronto(ctx, bannerProntoItem, banX, banY, banW, banH);
+    }
+    if (!bannerPersonalizado && !bannerProntoItem) {
       desenharBannerTema(ctx, tema, banX, banY, banW, banH);
       if (padrao) {
         // Banner padrão black não pode ser um retângulo vazio: textura
@@ -470,6 +489,8 @@ async function gerarCardPerfil(user, dados) {
     ctx.arc(acx, acy, ar + 3, 0, Math.PI * 2);
     ctx.stroke();
     desenharAvatar(ctx, avatarImg, acx, acy, ar, user.username);
+    // Decoração da loja: moldura sobre o anel do avatar.
+    if (decoracaoId) desenharDecoracao(ctx, decoracaoId, acx, acy, ar, tema);
 
     // Nome grande à esquerda, abaixo do banner (encolhe/trunca para
     // não encostar no avatar).
@@ -493,7 +514,11 @@ async function gerarCardPerfil(user, dados) {
     // Banner personalizado ou tema equipado, discreto. Com bio de 1
     // linha fica à esquerda (como na prévia aprovada); com 2 linhas
     // vai para a direita, abaixo do avatar, sem encostar na bio.
-    const rotuloTema = (bannerPersonalizado ? 'Banner personalizado' : `Tema: ${tema.nome}`)
+    const rotuloTema = (bannerPersonalizado
+      ? 'Banner personalizado'
+      : bannerProntoItem
+        ? `Banner: ${bannerProntoItem.nome} • Tema: ${tema.nome}`
+        : `Tema: ${tema.nome}`)
       + (fundoAnimado ? ` • ${fundoAnimado.nome}` : '');
     ctx.fillStyle = CINZA_ESCURO;
     ctx.font = '700 19px Kurova';
@@ -502,7 +527,13 @@ async function gerarCardPerfil(user, dados) {
     } else {
       const texto = rotuloTema.toUpperCase();
       const w = larguraEspacado(ctx, texto, 4);
-      textoEspacado(ctx, texto, W - 64 - w, 540, 4);
+      if (w <= 600) {
+        textoEspacado(ctx, texto, W - 64 - w, 540, 4);
+      } else {
+        // Rótulo longo (banner pronto + tema + fundo): encolhe
+        // dentro dos mesmos 600px em vez de invadir a bio.
+        desenharRotuloEspacado(ctx, rotuloTema, W - 64 - 600, 540, 600);
+      }
     }
 
     // Barra de XP: nível à esquerda, XP à direita, preenchimento
