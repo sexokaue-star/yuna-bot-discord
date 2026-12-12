@@ -46,7 +46,9 @@
       "channelIds": [
         "1524237067570384898"
       ],
-      "categoryIds": [],
+      "categoryIds": [
+        "1524237067570384896"
+      ],
       "roleIds": [],
       "memberIds": []
     },
