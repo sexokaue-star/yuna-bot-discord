@@ -1,15 +1,18 @@
 // Evento: interações da Loja (/loja — o hub único — e /bio).
 // Arquivo separado do interactionCreate.js: o discord.js chama TODOS
 // os listeners de InteractionCreate, então este só trata os customIds
-// dele (menu_loja:*, btn_loja_*, btn_inv_*, btn_fundo_*, btn_racao_*,
-// btn_banner_*, btn_vitrine_*, menu_vitrine_*, btn_preset_*,
+// dele (menu_loja:*, menu_fundo:*, btn_loja_*, btn_inv_*,
+// btn_fundo_*, btn_racao_*, btn_banner_*, btn_vitrine_*,
+// menu_vitrine_*, btn_preset_*,
 // menu_preset_* e os modais modal_inv_bio/modal_banner_url/
 // modal_preset_nome) e ignora o resto.
 // O hub abre em Início; as categorias Temas/Banners/Decorações são a
 // VITRINE (um item por vez, com filtro, prévia, comprar e usar —
 // payload em src/systems/loja/vitrine.js); Personalizados guarda os
 // fundos animados, o banner próprio, a cor de fundo e as cores do
-// perfil; Presets salva/aplica/exclui o visual inteiro (slot extra
+// perfil (fundos animados por select menu com prévia em GIF —
+// payloadFundoAnimado da vitrine, na mesma mensagem); Presets
+// salva/aplica/exclui o visual inteiro (slot extra
 // pago); Inventário e Ração do pet seguem como antes. Só o executor
 // navega/compra/equipa em tudo (rejeitarSeOutro; botões legados sem
 // executor no customId só existem na mensagem efêmera do executor,
@@ -266,6 +269,19 @@ async function mostrarVitrine(interaction, categoria, itemId, filtro = FILTRO_PA
   await interaction.editReply(payloadV2(payload));
 }
 
+// Mostra a prévia animada de um fundo na mesma mensagem (mesmo
+// padrão da vitrine: deferUpdate antes de gerar o GIF e editReply
+// depois; erro sobe para o catch). fundoId inválido cai para o
+// equipado/primeiro dentro do payload — nunca quebra.
+async function mostrarPreviaFundo(interaction, fundoId, aviso = null) {
+  pararColetorEnvio(interaction.user.id);
+  await interaction.deferUpdate();
+  const payload = await vitrine().payloadFundoAnimado(
+    interaction.user, fundoId, interaction.guildId, aviso,
+  );
+  await interaction.editReply(payloadV2(payload));
+}
+
 // Navegação genérica (menu_loja, btn_loja_ir, btn_loja_atualizar):
 // categoria de vitrine abre a vitrine; seção do hub abre o hub;
 // nome legado é traduzido; desconhecido volta ao Início.
@@ -423,6 +439,17 @@ module.exports = {
         const itemId = ehFiltro ? extra : interaction.values[0];
         const filtro = ehFiltro ? interaction.values[0] : extra;
         await mostrarVitrine(interaction, categoria, itemId, filtro);
+        return;
+      }
+
+      // ---- Fundos animados: escolher no select abre a prévia ----
+      // menu_fundo:<executor> (valor = fundoId). Só o executor;
+      // a prévia (GIF do /perfil com o fundo) abre na mesma
+      // mensagem, com Comprar/Usar/Desequipar/Voltar.
+      if (interaction.isStringSelectMenu() && interaction.customId.startsWith('menu_fundo:')) {
+        const ownerId = interaction.customId.split(':')[1];
+        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+        await mostrarPreviaFundo(interaction, interaction.values[0]);
         return;
       }
 
@@ -901,7 +928,9 @@ module.exports = {
         // Mesmo desenho da ração: botão com executor, confirmação
         // com preço/saldo, saldo revalidado no clique. A posse e a
         // confirmação consumida protegem do clique duplo. Equipar/
-        // desequipar são grátis. Retornos: Personalizados > Fundos.
+        // desequipar são grátis. Retornos: a prévia animada do
+        // fundo (menu_fundo/payloadFundoAnimado); Voltar leva à
+        // lista de Personalizados > Fundos.
         if (acao === 'btn_fundo_comprar') {
           const [fundoId, ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
@@ -914,13 +943,13 @@ module.exports = {
           }
           const dados = getLojaUser(ownerId);
           if (dados.fundosAnimados.includes(fundoId)) {
-            await atualizarSecaoFundos(interaction,
-              `${emojiText('status_off')} Você já tem o fundo **${fundo.nome}** — é só equipar.`);
+            await mostrarPreviaFundo(interaction, fundoId,
+              `${emojiText('status_off')} Você já tem o fundo **${fundo.nome}** — é só usar.`);
             return;
           }
           const carteira = getCarteira(ownerId);
           if (carteira.moedas < fundo.preco) {
-            await atualizarSecaoFundos(interaction,
+            await mostrarPreviaFundo(interaction, fundoId,
               `${emojiText('status_off')} Você precisa de **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(carteira.moedas)}** na carteira.`);
             return;
           }
@@ -960,18 +989,22 @@ module.exports = {
               textoErroCompra(interaction, res, fundo, 'fundo'), null, interaction.guildId, voltarFundos));
             return;
           }
-          await atualizarComContainer(interaction, containerTextoComVoltar(
-            `${emojiText('status_on')} Você comprou o fundo animado **${fundo.nome}** por **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.\n-# Equipe para o seu /perfil ficar animado.`,
-            null, interaction.guildId,
-            { ...voltarFundos, equiparFundo: { id: fundoId, userId } },
-          ));
+          await mostrarPreviaFundo(interaction, fundoId,
+            `${emojiText('status_on')} Você comprou o fundo animado **${fundo.nome}** por **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**. Usa o botão Usar para equipar.`);
           return;
         }
 
-        // Cancelar a confirmação / voltar: Personalizados > Fundos.
+        // Cancelar a confirmação: volta à prévia do fundo
+        // (btn_fundo_cancelar:<executor>:<fundoId>); o formato
+        // antigo sem fundoId volta à lista. Voltar (da prévia):
+        // lista de Personalizados > Fundos.
         if (acao === 'btn_fundo_cancelar' || acao === 'btn_fundo_voltar') {
-          const [ownerId] = resto;
+          const [ownerId, fundoId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          if (acao === 'btn_fundo_cancelar' && fundoId && getFundoAnimado(fundoId)) {
+            await mostrarPreviaFundo(interaction, fundoId, 'Cancelado — nada foi cobrado.');
+            return;
+          }
           await atualizarSecaoFundos(interaction,
             acao === 'btn_fundo_cancelar' ? 'Cancelado — nada foi cobrado.' : null);
           return;
@@ -984,21 +1017,35 @@ module.exports = {
           pararColetorEnvio(ownerId);
           const res = equiparFundoAnimado(ownerId, fundoId);
           if (!res.ok) {
-            await atualizarSecaoFundos(interaction,
-              `${emojiText('status_off')} Você ainda não tem esse fundo animado. Compre-o primeiro aqui em Personalizados.`);
+            if (getFundoAnimado(fundoId)) {
+              await mostrarPreviaFundo(interaction, fundoId,
+                `${emojiText('status_off')} Você ainda não tem esse fundo animado. Compra primeiro aqui na prévia.`);
+            } else {
+              await atualizarSecaoFundos(interaction,
+                `${emojiText('status_off')} Esse fundo animado não existe.`);
+            }
             return;
           }
-          await atualizarSecaoFundos(interaction,
+          await mostrarPreviaFundo(interaction, fundoId,
             `${emojiText('status_on')} Fundo animado **${res.fundo?.nome ?? getFundoAnimado(fundoId)?.nome ?? ''}** equipado! Roda o /perfil pra ver.`);
           return;
         }
 
-        // Desequipar (grátis): /perfil volta ao PNG estático.
+        // Desequipar (grátis): /perfil volta ao PNG estático. Se
+        // havia um equipado, volta à prévia dele com o aviso; sem
+        // equipado, volta à lista.
         if (acao === 'btn_fundo_desequipar') {
           const [ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
           pararColetorEnvio(ownerId);
+          const equipadoAntes = getLojaUser(ownerId).fundoAnimadoEquipado;
           desequiparFundoAnimado(ownerId);
+          const fundoAntes = equipadoAntes ? getFundoAnimado(equipadoAntes) : null;
+          if (fundoAntes) {
+            await mostrarPreviaFundo(interaction, fundoAntes.id,
+              `${emojiText('status_on')} Fundo animado **${fundoAntes.nome}** desequipado — seu /perfil voltou ao normal.`);
+            return;
+          }
           await atualizarSecaoFundos(interaction);
           return;
         }
