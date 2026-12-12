@@ -5,24 +5,29 @@
 //
 // pet.json: { userId: {
 //   especie, nome, xp, nivel, fome, felicidade,
-//   atualizadoEm, ultimoAlimentar, ultimoBrincar, adotadoEm
+//   atualizadoEm, ultimoAlimentar, ultimoBrincar, adotadoEm,
+//   equipadoPerfil (bool; ausente = desequipado, pets antigos)
 // } }
+// Alimentar consome 1 ração do estoque da loja (loja.json, campo
+// racoes — comprada na /loja, seção Ração do pet); não debita
+// moedas na hora. Equipar no perfil mostra o pet no cartão PNG
+// do /perfil (botão no /pet, padrão desequipado).
 // xp é o progresso dentro do nível atual (como database/levels.js):
 // subir de nível exige 100 × nível atual e desconta esse valor.
 // ultimoAlimentar/ultimoBrincar são timestamps ou null (nunca fez).
 const { read, write } = require('../../database/db');
-const { getCarteira, addMoedas } = require('../../database/economy');
+const { consumirRacao } = require('../loja/store');
 
 const ARQUIVO = 'pet.json';
 
 // Espécies adotáveis; emoji é chave existente de utils/emojis.js.
 const ESPECIES = {
-  cachorro: { nome: 'Cachorro', emoji: 'pata', descricao: 'Companheiro fiel e brincalhão.' },
+  cachorro: { nome: 'Cachorro', emoji: 'cachorro', descricao: 'Companheiro fiel e brincalhão.' },
   peixe: { nome: 'Peixe', emoji: 'peixe', descricao: 'Calmo, vive no aquário dele.' },
-  dragao: { nome: 'Dragão', emoji: 'fogo', descricao: 'Pequeno agora, lendário depois.' },
+  dragao: { nome: 'Dragão', emoji: 'dragao', descricao: 'Pequeno agora, lendário depois.' },
   robo: { nome: 'Robô', emoji: 'robo', descricao: 'Bipes, luzes e muita bateria.' },
   estrelinha: { nome: 'Estrelinha', emoji: 'estrela', descricao: 'Brilha até nos dias nublados.' },
-  fenix: { nome: 'Fênix', emoji: 'brilho', descricao: 'Renasce das cinzas, sempre.' },
+  fenix: { nome: 'Fênix', emoji: 'fenix', descricao: 'Renasce das cinzas, sempre.' },
 };
 
 const FOME_INICIAL = 80;
@@ -30,7 +35,6 @@ const FELICIDADE_INICIAL = 80;
 const DECAIMENTO_FOME_POR_HORA = 2;
 const DECAIMENTO_FELICIDADE_POR_HORA = 1.5;
 
-const CUSTO_ALIMENTAR = 30;
 const ALIMENTAR_FOME = 35;
 const ALIMENTAR_FELICIDADE = 5;
 const ALIMENTAR_XP = 10;
@@ -130,6 +134,7 @@ function adotarPet(userId, especie, agora = Date.now()) {
     ultimoAlimentar: null,
     ultimoBrincar: null,
     adotadoEm: agora,
+    equipadoPerfil: false,
   };
   saveDados(dados);
   return { ok: true, pet: dados[userId] };
@@ -145,9 +150,10 @@ function textoEspera(ms) {
   return minutos === 1 ? '1 minuto' : `${minutos} minutos`;
 }
 
-// Alimentar: 30 moedas da carteira, +35 fome, +5 felicidade, +10 XP,
-// cooldown de 10min. Recusado em cooldown, com fome >= 95 ou sem saldo
-// (nesses casos nada é debitado).
+// Alimentar: consome 1 ração do estoque da /loja, +35 fome,
+// +5 felicidade, +10 XP, cooldown de 10min. Recusado em cooldown,
+// com fome >= 95 ou sem ração (nesses casos nada é consumido nem
+// debitado — a ordem das checagens garante isso).
 function alimentarPet(userId, agora = Date.now()) {
   const dados = getDados();
   const pet = dados[userId] ?? null;
@@ -163,20 +169,18 @@ function alimentarPet(userId, agora = Date.now()) {
     saveDados(dados);
     return { ok: false, erro: `${pet.nome} já está de barriga cheia.` };
   }
-  const saldo = getCarteira(userId).moedas;
-  if (saldo < CUSTO_ALIMENTAR) {
+  const consumo = consumirRacao(userId);
+  if (!consumo.ok) {
     saveDados(dados);
-    return { ok: false, erro: `Alimentar custa ${CUSTO_ALIMENTAR} moedas e você tem ${saldo} na carteira.` };
+    return { ok: false, motivo: 'sem_racao', racoes: 0, erro: 'Você não tem ração. Compre na /loja, na seção Ração do pet.' };
   }
-
-  const novoSaldo = addMoedas(userId, -CUSTO_ALIMENTAR);
   pet.fome = limitar(pet.fome + ALIMENTAR_FOME);
   pet.felicidade = limitar(pet.felicidade + ALIMENTAR_FELICIDADE);
   const subiuNivel = ganharXp(pet, ALIMENTAR_XP);
   pet.ultimoAlimentar = agora;
   pet.atualizadoEm = agora;
   saveDados(dados);
-  return { ok: true, pet, saldo: novoSaldo, subiuNivel };
+  return { ok: true, pet, racoes: consumo.racoes, subiuNivel };
 }
 
 // Brincar: grátis, cooldown de 30min, +25 felicidade, -5 fome, +15 XP.
@@ -199,6 +203,28 @@ function brincarPet(userId, agora = Date.now()) {
   pet.atualizadoEm = agora;
   saveDados(dados);
   return { ok: true, pet, subiuNivel };
+}
+
+// Pet equipado no /perfil: estado persistente por usuário, padrão
+// desequipado (pets adotados antes do recurso não têm o campo).
+// Equipado, o cartão PNG do /perfil mostra o pet num canto.
+function petEquipadoPerfil(pet) {
+  return pet?.equipadoPerfil === true;
+}
+
+function setPetEquipadoPerfil(userId, valor) {
+  const dados = getDados();
+  const pet = dados[userId] ?? null;
+  if (!pet) return { ok: false, erro: 'Você ainda não tem um pet. Adote um no /pet.' };
+  pet.equipadoPerfil = !!valor;
+  saveDados(dados);
+  return { ok: true, pet, equipado: pet.equipadoPerfil };
+}
+
+function alternarPetEquipadoPerfil(userId) {
+  const pet = getDados()[userId] ?? null;
+  if (!pet) return { ok: false, erro: 'Você ainda não tem um pet. Adote um no /pet.' };
+  return setPetEquipadoPerfil(userId, !petEquipadoPerfil(pet));
 }
 
 // Nome do pet: 2–20 caracteres, sem menção nem link (o nome é
@@ -237,7 +263,6 @@ module.exports = {
   FELICIDADE_INICIAL,
   DECAIMENTO_FOME_POR_HORA,
   DECAIMENTO_FELICIDADE_POR_HORA,
-  CUSTO_ALIMENTAR,
   ALIMENTAR_FOME,
   ALIMENTAR_FELICIDADE,
   ALIMENTAR_XP,
@@ -258,6 +283,9 @@ module.exports = {
   adotarPet,
   alimentarPet,
   brincarPet,
+  petEquipadoPerfil,
+  setPetEquipadoPerfil,
+  alternarPetEquipadoPerfil,
   validarNomePet,
   renomearPet,
 };
