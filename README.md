@@ -10,7 +10,7 @@ São 51 comandos públicos + `/dono` oculto (52 registrados).
 
 | Comando | O que faz |
 | --- | --- |
-| `/ping` | Latência do bot |
+| `/ping` | Latência, tempo de resposta e status da database (só para quem usa) |
 | `/ajuda` | Lista todos os comandos |
 | `/avatar [usuário]` | Avatar de um usuário |
 | `/userinfo [usuário]` | Informações de um usuário |
