@@ -1,9 +1,10 @@
 {
   "847486328383471647": {
     "owned": [
-      "noturno"
+      "noturno",
+      "vermelho-e-preto"
     ],
-    "equippedTheme": "padrao",
+    "equippedTheme": "vermelho-e-preto",
     "mostrarYuna": true,
     "bio": "ig:vkzsull",
     "customBanner": {
@@ -13,8 +14,8 @@
       "ativo": false
     },
     "lastBannerChange": 1796896057703,
-    "corFundo": "#0a0a0f",
-    "lastCorFundoChange": 1797026109240,
+    "corFundo": null,
+    "lastCorFundoChange": null,
     "corBarra": null,
     "lastCorBarraChange": null,
     "corCirculo": null,
@@ -23,6 +24,12 @@
     "fundosAnimados": [
       "estrelas"
     ],
-    "fundoAnimadoEquipado": "estrelas"
+    "fundoAnimadoEquipado": "estrelas",
+    "bannersComprados": [],
+    "bannerEquipado": null,
+    "decoracoes": [],
+    "decoracaoEquipada": null,
+    "presets": [],
+    "slotsPresetComprados": 0
   }
 }
