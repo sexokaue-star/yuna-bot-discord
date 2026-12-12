@@ -27,8 +27,10 @@
     "fundoAnimadoEquipado": "estrelas",
     "bannersComprados": [],
     "bannerEquipado": null,
-    "decoracoes": [],
-    "decoracaoEquipada": null,
+    "decoracoes": [
+      "coroa"
+    ],
+    "decoracaoEquipada": "coroa",
     "presets": [],
     "slotsPresetComprados": 0
   }
