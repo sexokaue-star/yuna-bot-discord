@@ -5,8 +5,13 @@
 // dele (menu_loja_*, btn_loja_*, btn_inv_*, btn_banner_* e os modais
 // modal_inv_bio/modal_banner_url) e ignora o resto.
 // O hub: o select menu no topo (menu_loja:<executor>) troca entre
-// as seções Comprar temas / Meu inventário / Banner personalizado /
-// Cor de fundo, com edit na mesma mensagem. Só o executor navega.
+// as seções Comprar temas / Ração do pet / Meu inventário / Banner
+// personalizado / Cor de fundo / Cores do perfil, com edit na mesma
+// mensagem. Só o executor navega. A ração do pet (pacotes de
+// 1/5/10) segue o mesmo desenho dos temas: botão com executor,
+// confirmação com preço/saldo/estoque, saldo revalidado no clique
+// e confirmação consumida uma vez só (clique duplo não compra
+// duas vezes — ração é consumível, não tem o "já possui" do tema).
 // A cor de fundo do /perfil é grátis (cooldown de 5 min) e usa o
 // select menu_corfundo:<executor>.
 // A compra passa por confirmação: o botão Comprar mostra o painel
@@ -45,6 +50,8 @@ const {
   BIO_MAX,
   getLojaUser,
   comprarTema,
+  getPacoteRacao,
+  comprarRacao,
   equiparTema,
   desequiparTema,
   setMostrarYuna,
@@ -71,6 +78,7 @@ const {
   SECOES_LOJA,
   containerLojaHub,
   containerConfirmarCompra,
+  containerConfirmarRacao,
   containerConfirmarBanner,
   containerTextoComVoltar,
   containerHubAviso,
@@ -79,6 +87,23 @@ const {
 } = require('../systems/loja/painel');
 
 const CONFIRMAR_TTL_MS = 5 * 60 * 1000;
+
+// Confirmações de ração já consumidas (chave: o customId inteiro).
+// Marcada de forma SÍNCRONA no clique, antes de qualquer await:
+// o segundo clique da mesma confirmação (duplo clique, retry do
+// Discord) encontra a marca e não compra de novo. Entradas velhas
+// são limpas a cada confirmação (a confirmação expira em 5 min).
+const confirmacoesRacaoUsadas = new Map();
+
+function consumirConfirmacaoRacao(chave, ts) {
+  const agora = Date.now();
+  for (const [k, quando] of confirmacoesRacaoUsadas) {
+    if (agora - quando > CONFIRMAR_TTL_MS) confirmacoesRacaoUsadas.delete(k);
+  }
+  if (confirmacoesRacaoUsadas.has(chave)) return false;
+  confirmacoesRacaoUsadas.set(chave, Number(ts) || agora);
+  return true;
+}
 
 // ---- Coletor do "Enviar imagem": no máximo um por usuário ----
 // Navegar pelo menu (ou clicar de novo em Enviar) para o coletor
@@ -106,6 +131,13 @@ async function atualizarLoja(interaction) {
 async function atualizarInventario(interaction) {
   await interaction.update({
     components: [containerLojaHub(interaction.user.id, 'inventario', null, interaction.guildId)],
+    flags: MessageFlags.IsComponentsV2,
+  }).catch(() => {});
+}
+
+async function atualizarSecaoRacao(interaction, aviso = null) {
+  await interaction.update({
+    components: [containerLojaHub(interaction.user.id, 'racao', aviso, interaction.guildId)],
     flags: MessageFlags.IsComponentsV2,
   }).catch(() => {});
 }
@@ -351,6 +383,103 @@ module.exports = {
         if (acao === 'btn_loja_cancelar' || acao === 'btn_loja_voltar') {
           pararColetorEnvio(interaction.user.id);
           await atualizarLoja(interaction);
+          return;
+        }
+
+        // ---- Ração do pet: comprar → confirmar/cancelar ----
+        // Abrir a confirmação (só o executor; sem saldo já avisa
+        // na seção, sem abrir confirmação com saldo negativo).
+        if (acao === 'btn_racao_comprar') {
+          const [pacoteId, ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          const pacote = getPacoteRacao(pacoteId);
+          if (!pacote) {
+            await atualizarSecaoRacao(interaction,
+              `${emojiText('status_off')} Esse pacote de ração não existe.`);
+            return;
+          }
+          const carteira = getCarteira(ownerId);
+          if (carteira.moedas < pacote.preco) {
+            await atualizarSecaoRacao(interaction,
+              `${emojiText('status_off')} Você precisa de **${formatar(pacote.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(carteira.moedas)}** na carteira.`);
+            return;
+          }
+          await interaction.update({
+            components: [containerConfirmarRacao(ownerId, pacote, Date.now(), interaction.guildId)],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+
+        // Confirmar a ração: dono, expiração, confirmação consumida
+        // uma vez só e saldo revalidado na compra.
+        if (acao === 'btn_racao_confirmar') {
+          const [userId, pacoteId, ts] = resto;
+          const voltarRacao = {
+            customId: `btn_racao_voltar:${userId}`,
+            label: 'Voltar às rações',
+            emoji: 'pata',
+          };
+          // Dono errado não consome a confirmação do dono.
+          if (interaction.user.id !== userId) {
+            await rejeitarSeOutro(interaction, userId, 'Essa compra é de outra pessoa.');
+            return;
+          }
+          const pacote = getPacoteRacao(pacoteId);
+          if (!pacote) {
+            await interaction.update({
+              components: [containerTextoComVoltar(`${emojiText('status_off')} Esse pacote de ração não existe mais.`, null, interaction.guildId, voltarRacao)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
+            await interaction.update({
+              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`, null, interaction.guildId, voltarRacao)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          // Síncrono, antes de qualquer await: clique duplo na
+          // mesma confirmação não compra duas vezes.
+          if (!consumirConfirmacaoRacao(interaction.customId, ts)) {
+            const dados = getLojaUser(userId);
+            await interaction.update({
+              components: [containerTextoComVoltar(
+                `${emojiText('status_on')} Esta compra já foi confirmada.\nSeu estoque tem **${dados.racoes} ${dados.racoes === 1 ? 'ração' : 'rações'}** e sua carteira **${formatar(getCarteira(userId).moedas)} ${nomeMoeda(interaction.guildId)}**.`,
+                null, interaction.guildId, voltarRacao,
+              )],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          const res = comprarRacao(userId, pacoteId);
+          if (!res.ok) {
+            const texto = res.motivo === 'sem_saldo'
+              ? `${emojiText('status_off')} Você precisa de **${formatar(res.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(res.saldo)}** na carteira. Nada foi cobrado.`
+              : `${emojiText('status_off')} Não consegui concluir essa compra. Nada foi cobrado.`;
+            await interaction.update({
+              components: [containerTextoComVoltar(texto, null, interaction.guildId, voltarRacao)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          const rotulo = pacote.quantidade === 1 ? '1 ração do pet' : `${pacote.quantidade} rações do pet`;
+          await interaction.update({
+            components: [containerTextoComVoltar(
+              `${emojiText('status_on')} Você comprou **${rotulo}** por **${formatar(pacote.preco)} ${nomeMoeda(interaction.guildId)}**!\nSeu estoque agora tem **${res.racoes} ${res.racoes === 1 ? 'ração' : 'rações'}** e sua carteira **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.\n-# Alimente seu pet no /pet — cada vez consome 1 ração.`,
+              null, interaction.guildId, voltarRacao,
+            )],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+
+        // Cancelar a confirmação / voltar: seção da ração, sem cobrar.
+        if (acao === 'btn_racao_cancelar' || acao === 'btn_racao_voltar') {
+          const [ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          await atualizarSecaoRacao(interaction);
           return;
         }
 

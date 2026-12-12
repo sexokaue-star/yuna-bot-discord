@@ -36,6 +36,10 @@ module.exports = {
     // intervalo por processo — o módulo guarda isso sozinho.
     iniciarPresenca(client);
 
+    // Banimentos temporários: desbane quem venceu (inclusive durante
+    // o desligamento) e confere a cada minuto.
+    require('../systems/moderacao/moderacaoStore').iniciarTempbans(client);
+
     // Troca o avatar da Kurova a cada 1 hora, girando entre as 4 artes.
     // A cada minuto é impossível: o Discord só permite 2 trocas de
     // avatar por hora — mais que isso dá 429 e pode marcar o bot.

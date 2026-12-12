@@ -20,6 +20,7 @@ const {
   adotarPet,
   alimentarPet,
   brincarPet,
+  alternarPetEquipadoPerfil,
   renomearPet,
 } = require('../systems/pet/store');
 const { emojiText } = require('../utils/emojis');
@@ -116,6 +117,10 @@ module.exports = {
       if (interaction.isButton()) {
         if (cid === 'btn_pet_alimentar') {
           await acao(interaction, (userId) => alimentarPet(userId));
+          return;
+        }
+        if (cid === 'btn_pet_equipar_perfil') {
+          await acao(interaction, (userId) => alternarPetEquipadoPerfil(userId));
           return;
         }
         if (cid === 'btn_pet_brincar') {
