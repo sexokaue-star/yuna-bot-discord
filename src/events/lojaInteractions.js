@@ -1,53 +1,58 @@
-// Evento: interações da Loja (/loja — o hub único de loja,
-// inventário e banner — e /bio).
+// Evento: interações da Loja (/loja — o hub único — e /bio).
 // Arquivo separado do interactionCreate.js: o discord.js chama TODOS
 // os listeners de InteractionCreate, então este só trata os customIds
-// dele (menu_loja_*, btn_loja_*, btn_inv_*, btn_banner_* e os modais
-// modal_inv_bio/modal_banner_url) e ignora o resto.
-// O hub: o select menu no topo (menu_loja:<executor>) troca entre
-// as seções Comprar temas / Fundos animados / Ração do pet / Meu
-// inventário / Banner personalizado / Cor de fundo / Cores do
-// perfil, com edit na mesma
-// mensagem. Só o executor navega. A ração do pet (pacotes de
-// 1/5/10) segue o mesmo desenho dos temas: botão com executor,
-// confirmação com preço/saldo/estoque, saldo revalidado no clique
-// e confirmação consumida uma vez só (clique duplo não compra
-// duas vezes — ração é consumível, não tem o "já possui" do tema).
-// A cor de fundo do /perfil é grátis (cooldown de 5 min) e usa o
-// select menu_corfundo:<executor>.
-// A compra passa por confirmação: o botão Comprar mostra o painel
-// de confirmação (com o preço e o saldo antes/depois); o Confirmar
-// revalida o saldo e executa a compra num bloco síncrono — se a
-// pessoa já comprou ou ficou sem saldo no meio do caminho, nada é
-// debitado. A confirmação expira em 5 minutos.
-// O banner (150 moedas por mudança, cooldown de 1h) tem 4 ações na
-// seção Banner personalizado: Enviar imagem (coletor de 60s — o bot
-// apaga a mensagem depois de reconhecer a imagem), Usar URL (modal),
-// Remover (grátis) e Usar meu banner (reaplicar o salvo, grátis).
+// dele (menu_loja:*, btn_loja_*, btn_inv_*, btn_fundo_*, btn_racao_*,
+// btn_banner_*, btn_vitrine_*, menu_vitrine_*, btn_preset_*,
+// menu_preset_* e os modais modal_inv_bio/modal_banner_url/
+// modal_preset_nome) e ignora o resto.
+// O hub abre em Início; as categorias Temas/Banners/Decorações são a
+// VITRINE (um item por vez, com filtro, prévia, comprar e usar —
+// payload em src/systems/loja/vitrine.js); Personalizados guarda os
+// fundos animados, o banner próprio, a cor de fundo e as cores do
+// perfil; Presets salva/aplica/exclui o visual inteiro (slot extra
+// pago); Inventário e Ração do pet seguem como antes. Só o executor
+// navega/compra/equipa em tudo (rejeitarSeOutro; botões legados sem
+// executor no customId só existem na mensagem efêmera do executor,
+// mas se um executor vier no fim do customId ele é conferido).
+// Toda compra passa por confirmação: o botão Comprar valida posse e
+// saldo e mostra o painel de confirmação; o Confirmar confere dono
+// e expiração (5 min), consome a confirmação uma vez só (clique
+// duplo não debita duas vezes) e a store revalida posse/saldo no
+// bloco síncrono — em erro, nada é debitado.
+// O banner próprio (150 moedas por mudança, cooldown de 1h) tem 4
+// ações em Personalizados > Banner: Enviar imagem (coletor de 60s —
+// o bot apaga a mensagem depois de reconhecer a imagem), Usar URL
+// (modal), Remover (grátis) e Usar meu banner (reaplicar, grátis).
+// Navegar para qualquer outra seção/categoria para o coletor.
 // REGRA: as mensagens da loja são Components V2 (IsComponentsV2).
 // Ao EDITAR uma mensagem V2, o Discord PROÍBE o campo `content`
-// (erro 50035) — por isso todo editReply/update aqui usa container
+// (erro 50035) — por isso todo update/editReply aqui usa container
 // V2, nunca `content`. Só `reply`/`followUp` (mensagem nova) usam
-// `content`. Após deferUpdate, um erro precisa de resposta visível,
-// nunca falhar em silêncio.
+// `content`. Voltando da vitrine (que traz files da prévia do item),
+// o update leva `files: []` para limpar o anexo. Após defer, um
+// erro precisa de resposta visível, nunca falhar em silêncio: os
+// helpers de navegação deixam o erro subir para o catch, que
+// responde em efêmero (reply ou followUp).
 const {
   ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
-  ContainerBuilder,
   Events,
   MessageFlags,
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
-  TextDisplayBuilder,
 } = require('discord.js');
 const { rejeitarSeOutro, responderErroInteracao } = require('../utils/interacao');
 const { formatar, getCarteira } = require('../database/economy');
 const { nomeMoeda } = require('../database/config');
-const { emojiText, emojiOption } = require('../utils/emojis');
-const { getTema } = require('../systems/loja/temas');
+const { emojiText } = require('../utils/emojis');
+const { TEMAS, getTema } = require('../systems/loja/temas');
 const { getFundoAnimado } = require('../systems/loja/fundosAnimados');
+// Namespace (não desestruturado) para os exports novos da store e do
+// painel: o acesso é dinâmico, então este handler carrega mesmo se
+// catalogo.js/vitrine.js/store.js/painel.js ainda estiverem sendo
+// atualizados em paralelo — na hora do clique tudo já existe.
+const lojaStore = require('../systems/loja/store');
+const painel = require('../systems/loja/painel');
 const {
   BIO_MAX,
   getLojaUser,
@@ -65,7 +70,7 @@ const {
   setCorFundo,
   setCorBarra,
   setCorCirculo,
-} = require('../systems/loja/store');
+} = lojaStore;
 const {
   PRECO_BANNER,
   baixarImagem,
@@ -80,7 +85,6 @@ const {
   formatarTempoRestante,
 } = require('../systems/loja/banner');
 const {
-  SECOES_LOJA,
   containerLojaHub,
   containerConfirmarCompra,
   containerConfirmarFundo,
@@ -90,31 +94,60 @@ const {
   containerHubAviso,
   nomeCorFundo,
   nomeCorPerfil,
-} = require('../systems/loja/painel');
+} = painel;
+
+// Catálogo e vitrine são carregados sob demanda (lazy): são módulos
+// novos da nova /loja e o require tardio evita derrubar o boot se o
+// arquivo ainda não existir; se faltar na hora do clique, o erro
+// sobe para o catch e vira resposta visível.
+function catalogo() {
+  return require('../systems/loja/catalogo');
+}
+function vitrine() {
+  return require('../systems/loja/vitrine');
+}
 
 const CONFIRMAR_TTL_MS = 5 * 60 * 1000;
 
-// Confirmações de ração já consumidas (chave: o customId inteiro).
-// Marcada de forma SÍNCRONA no clique, antes de qualquer await:
-// o segundo clique da mesma confirmação (duplo clique, retry do
-// Discord) encontra a marca e não compra de novo. Entradas velhas
-// são limpas a cada confirmação (a confirmação expira em 5 min).
-const confirmacoesRacaoUsadas = new Map();
+// Categorias da vitrine (um item por vez) e seções do hub.
+const CATEGORIAS_VITRINE = ['temas', 'banners', 'decoracoes'];
+const SECOES_HUB = [
+  'inicio', 'personalizados', 'presets', 'inventario', 'racao',
+  'pers-fundos', 'pers-banner', 'pers-corfundo', 'pers-cores', 'pers-geral',
+];
+// Seções legadas (mensagens/botões antigos) -> destino novo.
+const SECOES_LEGADAS = {
+  comprar: 'temas',
+  fundos: 'pers-fundos',
+  banner: 'pers-banner',
+  corfundo: 'pers-corfundo',
+  cores: 'pers-cores',
+};
+const ROTULO_CATEGORIA = { temas: 'tema', banners: 'banner', decoracoes: 'decoração' };
+const FILTRO_PADRAO = 'todos';
 
-function consumirConfirmacaoRacao(chave, ts) {
+// Confirmações já consumidas (chave: o customId inteiro) — ração,
+// item da vitrine e slot de preset. Marcada de forma SÍNCRONA no
+// clique, antes de qualquer await: o segundo clique da mesma
+// confirmação (duplo clique, retry do Discord) encontra a marca e
+// não compra de novo. Entradas velhas são limpas a cada confirmação
+// (a confirmação expira em 5 min).
+const confirmacoesUsadas = new Map();
+
+function consumirConfirmacao(chave, ts) {
   const agora = Date.now();
-  for (const [k, quando] of confirmacoesRacaoUsadas) {
-    if (agora - quando > CONFIRMAR_TTL_MS) confirmacoesRacaoUsadas.delete(k);
+  for (const [k, quando] of confirmacoesUsadas) {
+    if (agora - quando > CONFIRMAR_TTL_MS) confirmacoesUsadas.delete(k);
   }
-  if (confirmacoesRacaoUsadas.has(chave)) return false;
-  confirmacoesRacaoUsadas.set(chave, Number(ts) || agora);
+  if (confirmacoesUsadas.has(chave)) return false;
+  confirmacoesUsadas.set(chave, Number(ts) || agora);
   return true;
 }
 
 // ---- Coletor do "Enviar imagem": no máximo um por usuário ----
-// Navegar pelo menu (ou clicar de novo em Enviar) para o coletor
-// antigo — o token impede que um handler antigo edite o painel
-// depois que o usuário já foi para outra seção.
+// Navegar pelo menu/botões (ou clicar de novo em Enviar) para o
+// coletor antigo — o token impede que um handler antigo edite o
+// painel depois que o usuário já foi para outra seção.
 const coletoresEnvio = new Map();
 const tokensEnvio = new Map();
 
@@ -127,45 +160,164 @@ function pararColetorEnvio(userId) {
   }
 }
 
-async function atualizarLoja(interaction) {
-  await interaction.update({
-    components: [containerLojaHub(interaction.user.id, 'comprar', null, interaction.guildId)],
-    flags: MessageFlags.IsComponentsV2,
-  }).catch(() => {});
+// Executor opcional no fim de um customId legado (snowflake). Sem
+// executor no customId devolve null e o rejeitarSeOutro não rejeita
+// (a mensagem da /loja é efêmera, só o executor a vê).
+function executorOpcional(resto) {
+  const ultimo = resto[resto.length - 1];
+  return /^\d{17,20}$/.test(ultimo ?? '') ? ultimo : null;
 }
 
-async function atualizarInventario(interaction) {
+function nomeDoUsuario(interaction) {
+  return interaction.user.displayName ?? interaction.user.username;
+}
+
+// Update V2 sem content e sem anexo residual (voltando da vitrine,
+// o files: [] limpa a imagem do item). Erro sobe para o catch.
+async function atualizarComContainer(interaction, container) {
   await interaction.update({
-    components: [containerLojaHub(interaction.user.id, 'inventario', null, interaction.guildId)],
+    components: [container],
+    files: [],
     flags: MessageFlags.IsComponentsV2,
-  }).catch(() => {});
+  });
+}
+
+async function mostrarHub(interaction, secao, aviso = null) {
+  await atualizarComContainer(interaction, containerLojaHub(
+    interaction.user.id, secao, aviso, interaction.guildId, nomeDoUsuario(interaction),
+  ));
+}
+
+// ---- Vitrine: itens, posse e equipado por categoria ----
+function itensDaCategoria(categoria) {
+  if (categoria === 'temas') return TEMAS;
+  if (categoria === 'banners') return catalogo().BANNERS_PRONTOS ?? [];
+  if (categoria === 'decoracoes') return catalogo().DECORACOES ?? [];
+  return [];
+}
+
+// Item estrito: getTema/getBannerPronto/getDecoracao podem cair para
+// a opção grátis em id desconhecido (renderização nunca quebra),
+// mas comprar/equipar id inválido não pode virar a opção grátis.
+function itemDaCategoria(categoria, itemId) {
+  if (!CATEGORIAS_VITRINE.includes(categoria) || !itemId) return null;
+  const item = categoria === 'temas'
+    ? TEMAS.find((t) => t.id === itemId)
+    : categoria === 'banners'
+      ? catalogo().getBannerPronto(itemId)
+      : catalogo().getDecoracao(itemId);
+  return item && item.id === itemId ? item : null;
+}
+
+function estadoCategoria(categoria, dados) {
+  if (categoria === 'banners') {
+    const comprados = Array.isArray(dados.bannersComprados) ? dados.bannersComprados : [];
+    return {
+      possui: (id) => id === 'tema' || comprados.includes(id),
+      equipadoId: dados.bannerEquipado ?? 'tema',
+    };
+  }
+  if (categoria === 'decoracoes') {
+    const compradas = Array.isArray(dados.decoracoes) ? dados.decoracoes : [];
+    return {
+      possui: (id) => id === 'nenhuma' || compradas.includes(id),
+      equipadoId: dados.decoracaoEquipada ?? 'nenhuma',
+    };
+  }
+  const owned = Array.isArray(dados.owned) ? dados.owned : [];
+  return {
+    possui: (id) => id === 'padrao' || owned.includes(id),
+    equipadoId: dados.equippedTheme ?? 'padrao',
+  };
+}
+
+// Item de abertura da vitrine: o equipado, senão o primeiro.
+function itemInicial(categoria, userId) {
+  const { equipadoId } = estadoCategoria(categoria, getLojaUser(userId));
+  if (itemDaCategoria(categoria, equipadoId)) return equipadoId;
+  return itensDaCategoria(categoria)[0]?.id ?? null;
+}
+
+// Normaliza um payload da vitrine/prévia para edit: sem content se
+// houver components V2, flag IsComponentsV2 garantida, files sempre
+// presente (sem files no payload, limpa o anexo anterior).
+function payloadV2(payload) {
+  const base = Array.isArray(payload) ? { components: payload } : { ...(payload ?? {}) };
+  if (base.components) {
+    delete base.content;
+    base.flags = ((base.flags ?? 0) | MessageFlags.IsComponentsV2) & ~MessageFlags.Ephemeral;
+  }
+  if (base.files === undefined) base.files = [];
+  return base;
+}
+
+// Mostra a vitrine na mesma mensagem. payloadVitrine pode gerar a
+// imagem do item (async), por isso deferUpdate antes de gerar e
+// editReply depois; erro sobe para o catch (followUp visível).
+async function mostrarVitrine(interaction, categoria, itemId, filtro = FILTRO_PADRAO, aviso = null) {
+  pararColetorEnvio(interaction.user.id);
+  const itemValido = itemDaCategoria(categoria, itemId)
+    ? itemId
+    : itemInicial(categoria, interaction.user.id);
+  await interaction.deferUpdate();
+  const payload = await vitrine().payloadVitrine(
+    interaction.user, categoria, itemValido, filtro || FILTRO_PADRAO, interaction.guildId, aviso,
+  );
+  await interaction.editReply(payloadV2(payload));
+}
+
+// Navegação genérica (menu_loja, btn_loja_ir, btn_loja_atualizar):
+// categoria de vitrine abre a vitrine; seção do hub abre o hub;
+// nome legado é traduzido; desconhecido volta ao Início.
+async function navegar(interaction, destino, aviso = null) {
+  pararColetorEnvio(interaction.user.id);
+  const alvo = SECOES_LEGADAS[destino] ?? destino;
+  if (CATEGORIAS_VITRINE.includes(alvo)) {
+    await mostrarVitrine(interaction, alvo, itemInicial(alvo, interaction.user.id), FILTRO_PADRAO, aviso);
+    return;
+  }
+  await mostrarHub(interaction, SECOES_HUB.includes(alvo) ? alvo : 'inicio', aviso);
+}
+
+async function atualizarInventario(interaction, aviso = null) {
+  await mostrarHub(interaction, 'inventario', aviso);
 }
 
 async function atualizarSecaoFundos(interaction, aviso = null) {
-  await interaction.update({
-    components: [containerLojaHub(interaction.user.id, 'fundos', aviso, interaction.guildId)],
-    flags: MessageFlags.IsComponentsV2,
-  }).catch(() => {});
+  await mostrarHub(interaction, 'pers-fundos', aviso);
 }
 
 async function atualizarSecaoRacao(interaction, aviso = null) {
-  await interaction.update({
-    components: [containerLojaHub(interaction.user.id, 'racao', aviso, interaction.guildId)],
-    flags: MessageFlags.IsComponentsV2,
-  }).catch(() => {});
+  await mostrarHub(interaction, 'racao', aviso);
 }
 
-async function atualizarSecaoBanner(interaction) {
-  await interaction.update({
-    components: [containerLojaHub(interaction.user.id, 'banner', null, interaction.guildId)],
-    flags: MessageFlags.IsComponentsV2,
-  }).catch(() => {});
+async function atualizarSecaoBanner(interaction, aviso = null) {
+  await mostrarHub(interaction, 'pers-banner', aviso);
 }
 
-// ---- Banner: validação e confirmação (antes era /banner) ----
+async function atualizarPresets(interaction, aviso = null) {
+  await mostrarHub(interaction, 'presets', aviso);
+}
+
+// ---- Banner próprio: validação e confirmação ----
 // processarFonte roda DEPOIS que a interação já foi respondida
 // (update do botão ou deferUpdate do modal), por isso usa editReply
-// com container V2 — nunca `content`.
+// com container V2 — nunca `content`. Se o edit falhar, avisa em
+// followUp efêmero em vez de falhar em silêncio.
+async function editarOuAvisar(interaction, container) {
+  try {
+    await interaction.editReply({
+      components: [container],
+      files: [],
+      flags: MessageFlags.IsComponentsV2,
+    });
+  } catch {
+    await interaction.followUp({
+      content: `${emojiText('status_off')} Ocorreu um erro na loja. Tente novamente.`,
+      flags: MessageFlags.Ephemeral,
+    }).catch(() => {});
+  }
+}
 
 const MOTIVOS_VALIDACAO = {
   vazio: 'Não consegui ler essa imagem.',
@@ -183,11 +335,8 @@ async function erroValidacao(interaction, motivo, info = null) {
     : motivo === 'dimensoes_grandes' && info
       ? ` A sua tem ${info.largura}×${info.altura}.`
       : '';
-  await interaction.editReply({
-    components: [containerHubAviso(interaction.user.id, 'banner',
-      `${emojiText('status_off')} ${MOTIVOS_VALIDACAO[motivo] ?? 'Essa imagem não vale.'}${detalhe}`, interaction.guildId)],
-    flags: MessageFlags.IsComponentsV2,
-  }).catch(() => {});
+  await editarOuAvisar(interaction, containerHubAviso(interaction.user.id, 'pers-banner',
+    `${emojiText('status_off')} ${MOTIVOS_VALIDACAO[motivo] ?? 'Essa imagem não vale.'}${detalhe}`, interaction.guildId));
 }
 
 // Baixa e valida a imagem, checa cooldown e saldo e mostra a
@@ -207,32 +356,38 @@ async function processarFonte(interaction, fonteUrl, aviso = null) {
   }
   const cooldown = podeDefinir(userId);
   if (!cooldown.ok) {
-    await interaction.editReply({
-      components: [containerHubAviso(userId, 'banner',
-        `${emojiText('relogio')} Calma! Você só pode trocar o banner de novo em **${formatarTempoRestante(cooldown.faltaMs)}**. Remover o banner atual é grátis — usa o botão Remover banner aqui na seção Banner personalizado.`, interaction.guildId)],
-      flags: MessageFlags.IsComponentsV2,
-    }).catch(() => {});
+    await editarOuAvisar(interaction, containerHubAviso(userId, 'pers-banner',
+      `${emojiText('relogio')} Calma! Você só pode trocar o banner de novo em **${formatarTempoRestante(cooldown.faltaMs)}**. Remover o banner atual é grátis — usa o botão Remover banner aqui em Personalizados.`, interaction.guildId));
     return;
   }
   const carteira = getCarteira(userId);
   if (carteira.moedas < PRECO_BANNER) {
-    await interaction.editReply({
-      components: [containerHubAviso(userId, 'banner',
-        `${emojiText('status_off')} O banner custa **${formatar(PRECO_BANNER)} ${nomeMoeda(interaction.guildId)}** e você só tem **${formatar(carteira.moedas)}** na carteira.`, interaction.guildId)],
-      flags: MessageFlags.IsComponentsV2,
-    }).catch(() => {});
+    await editarOuAvisar(interaction, containerHubAviso(userId, 'pers-banner',
+      `${emojiText('status_off')} O banner custa **${formatar(PRECO_BANNER)} ${nomeMoeda(interaction.guildId)}** e você só tem **${formatar(carteira.moedas)}** na carteira.`, interaction.guildId));
     return;
   }
   const ts = criarPendente(userId, { fonteUrl, tipo: valido.tipo });
-  await interaction.editReply({
-    components: [containerConfirmarBanner(userId, {
-      largura: valido.largura,
-      altura: valido.altura,
-      bytes: valido.bytes,
-      aviso,
-    }, ts, interaction.guildId)],
-    flags: MessageFlags.IsComponentsV2,
-  }).catch(() => {});
+  await editarOuAvisar(interaction, containerConfirmarBanner(userId, {
+    largura: valido.largura,
+    altura: valido.altura,
+    bytes: valido.bytes,
+    aviso,
+  }, ts, interaction.guildId));
+}
+
+// Mensagem de erro de compra a partir do resultado da store
+// ({ ok: false, motivo, preco?, saldo? }): nada foi debitado.
+function textoErroCompra(interaction, res, item, rotulo) {
+  const moeda = nomeMoeda(interaction.guildId);
+  if (res?.motivo === 'ja_possui') {
+    return `${emojiText('status_off')} Você já tem ${rotulo === 'decoração' ? 'a' : 'o'} ${rotulo} **${item.nome}**! Nada foi cobrado de novo.`;
+  }
+  if (res?.motivo === 'sem_saldo') {
+    const preco = res.preco ?? item.preco;
+    const saldo = res.saldo ?? getCarteira(interaction.user.id).moedas;
+    return `${emojiText('status_off')} Você precisa de **${formatar(preco)} ${moeda}** e só tem **${formatar(saldo)}** na carteira. Nada foi cobrado.`;
+  }
+  return `${emojiText('status_off')} Não consegui concluir essa compra. Nada foi cobrado.`;
 }
 
 module.exports = {
@@ -240,15 +395,74 @@ module.exports = {
   async execute(interaction) {
     try {
       // ---- Select menu do hub da /loja (só o executor navega) ----
+      // Temas/Banners/Decorações abrem a vitrine (item equipado ou o
+      // primeiro); as demais categorias abrem a seção do hub.
       if (interaction.isStringSelectMenu() && interaction.customId.startsWith('menu_loja:')) {
         const ownerId = interaction.customId.split(':')[1];
-        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.').catch(() => true)) return;
+        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+        await navegar(interaction, interaction.values[0]);
+        return;
+      }
+
+      // ---- Vitrine: filtro e ir direto a um item (select menus) ----
+      // menu_vitrine_filtro:<executor>:<categoria>:<itemId> (valor =
+      // filtro); menu_vitrine_ir:<executor>:<categoria>:<filtro>
+      // (valor = itemId). Só o executor; volta à vitrine no estado
+      // pedido.
+      if (interaction.isStringSelectMenu()
+        && (interaction.customId.startsWith('menu_vitrine_filtro:')
+          || interaction.customId.startsWith('menu_vitrine_ir:'))) {
+        const ehFiltro = interaction.customId.startsWith('menu_vitrine_filtro:');
+        const [, ownerId, categoria, extra] = interaction.customId.split(':');
+        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+        if (!CATEGORIAS_VITRINE.includes(categoria)) {
+          await navegar(interaction, 'inicio',
+            `${emojiText('status_off')} Essa categoria da loja não existe.`);
+          return;
+        }
+        const itemId = ehFiltro ? extra : interaction.values[0];
+        const filtro = ehFiltro ? interaction.values[0] : extra;
+        await mostrarVitrine(interaction, categoria, itemId, filtro);
+        return;
+      }
+
+      // ---- Presets: aplicar / excluir (select menus) ----
+      // menu_preset_aplicar:<executor> / menu_preset_excluir:<executor>
+      // (valor = presetId). Só o executor; volta ao hub de presets
+      // com aviso (citando o que foi ignorado ao aplicar, se houver).
+      if (interaction.isStringSelectMenu()
+        && (interaction.customId.startsWith('menu_preset_aplicar:')
+          || interaction.customId.startsWith('menu_preset_excluir:'))) {
+        const ehAplicar = interaction.customId.startsWith('menu_preset_aplicar:');
+        const ownerId = interaction.customId.split(':')[1];
+        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
         pararColetorEnvio(ownerId);
-        const secao = SECOES_LOJA[interaction.values[0]] ? interaction.values[0] : 'comprar';
-        await interaction.update({
-          components: [containerLojaHub(ownerId, secao, null, interaction.guildId)],
-          flags: MessageFlags.IsComponentsV2,
-        }).catch(() => {});
+        const presetId = interaction.values[0];
+        if (ehAplicar) {
+          const res = lojaStore.aplicarPreset(ownerId, presetId);
+          if (!res?.ok) {
+            await atualizarPresets(interaction,
+              `${emojiText('status_off')} Não consegui aplicar esse preset — ele pode ter sido excluído.`);
+            return;
+          }
+          const nome = res.preset?.nome ?? 'preset';
+          const ignorados = Array.isArray(res.ignorados) ? res.ignorados : [];
+          const detalhe = ignorados.length > 0
+            ? `\n-# Ignorado (você não possui mais): ${ignorados.map((i) => ({ tema: 'tema', banner: 'banner', decoracao: 'decoração', fundoAnimado: 'fundo animado' }[i] ?? (typeof i === 'string' ? i : (i?.nome ?? i?.tipo ?? i?.id ?? 'item')))).join(', ')}.`
+            : '';
+          await atualizarPresets(interaction,
+            `${emojiText('status_on')} Preset **${nome}** aplicado! Roda o /perfil pra ver.${detalhe}`);
+          return;
+        }
+        const res = lojaStore.excluirPreset(ownerId, presetId);
+        if (!res?.ok) {
+          await atualizarPresets(interaction,
+            `${emojiText('status_off')} Não consegui excluir esse preset — ele pode já ter sido excluído.`);
+          return;
+        }
+        const nome = res.preset?.nome ?? res.nome ?? null;
+        await atualizarPresets(interaction,
+          `${emojiText('status_on')} Preset${nome ? ` **${nome}**` : ''} excluído.`);
         return;
       }
 
@@ -258,25 +472,19 @@ module.exports = {
       // com uma mensagem efêmera mostrando a cor.
       if (interaction.isStringSelectMenu() && interaction.customId.startsWith('menu_corfundo:')) {
         const ownerId = interaction.customId.split(':')[1];
-        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.').catch(() => true)) return;
+        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
         const corId = interaction.values[0];
         const res = setCorFundo(ownerId, corId);
         if (!res.ok && res.motivo === 'cooldown') {
-          await interaction.update({
-            components: [containerLojaHub(ownerId, 'corfundo',
-              `${emojiText('relogio')} Calma! Você só pode trocar a cor do fundo de novo em **${formatarTempoRestante(res.faltaMs)}**. Voltar ao padrão do tema é grátis — escolhe "Padrão do tema" no menu.`, interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await mostrarHub(interaction, 'pers-corfundo',
+            `${emojiText('relogio')} Calma! Você só pode trocar a cor do fundo de novo em **${formatarTempoRestante(res.faltaMs)}**. Voltar ao padrão do tema é grátis — escolhe "Padrão do tema" no menu.`);
           return;
         }
         if (!res.ok) {
-          await interaction.reply({ content: `${emojiText('status_off')} Essa cor não existe.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          await interaction.reply({ content: `${emojiText('status_off')} Essa cor não existe.`, flags: MessageFlags.Ephemeral });
           return;
         }
-        await interaction.update({
-          components: [containerLojaHub(ownerId, 'corfundo', null, interaction.guildId)],
-          flags: MessageFlags.IsComponentsV2,
-        }).catch(() => {});
+        await mostrarHub(interaction, 'pers-corfundo');
         const nome = res.cor ? nomeCorFundo(res.cor.hex) : 'Padrão do tema';
         await interaction.followUp({
           content: `${emojiText('status_on')} Cor do fundo do seu /perfil: **${nome}**! Roda o /perfil pra ver.`,
@@ -293,27 +501,21 @@ module.exports = {
           || interaction.customId.startsWith('menu_corcirculo:'))) {
         const ehBarra = interaction.customId.startsWith('menu_corbarra:');
         const ownerId = interaction.customId.split(':')[1];
-        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.').catch(() => true)) return;
+        if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
         const rotulo = ehBarra ? 'barra de XP' : 'círculo do avatar';
         const res = ehBarra
           ? setCorBarra(ownerId, interaction.values[0])
           : setCorCirculo(ownerId, interaction.values[0]);
         if (!res.ok && res.motivo === 'cooldown') {
-          await interaction.update({
-            components: [containerLojaHub(ownerId, 'cores',
-              `${emojiText('relogio')} Calma! Você só pode trocar a cor da ${rotulo} de novo em **${formatarTempoRestante(res.faltaMs)}**. Voltar ao padrão do tema é grátis — escolhe "Padrão do tema" no menu.`, interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await mostrarHub(interaction, 'pers-cores',
+            `${emojiText('relogio')} Calma! Você só pode trocar a cor da ${rotulo} de novo em **${formatarTempoRestante(res.faltaMs)}**. Voltar ao padrão do tema é grátis — escolhe "Padrão do tema" no menu.`);
           return;
         }
         if (!res.ok) {
-          await interaction.reply({ content: `${emojiText('status_off')} Essa cor não existe.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          await interaction.reply({ content: `${emojiText('status_off')} Essa cor não existe.`, flags: MessageFlags.Ephemeral });
           return;
         }
-        await interaction.update({
-          components: [containerLojaHub(ownerId, 'cores', null, interaction.guildId)],
-          flags: MessageFlags.IsComponentsV2,
-        }).catch(() => {});
+        await mostrarHub(interaction, 'pers-cores');
         const nome = res.cor ? nomeCorPerfil(res.cor.hex) : 'Padrão do tema';
         await interaction.followUp({
           content: `${emojiText('status_on')} Cor da ${rotulo} do seu /perfil: **${nome}**! Roda o /perfil pra ver.`,
@@ -322,91 +524,388 @@ module.exports = {
         return;
       }
 
-      // ---- Botões da loja e do inventário ----
+      // ---- Botões da loja, da vitrine, dos presets e do inventário ----
       if (interaction.isButton()) {
         const [acao, ...resto] = interaction.customId.split(':');
 
-        // Atualizar: recarrega a seção atual com dados frescos
-        // (saldo, temas, cores, banner). Só o executor clica.
+        // Navegação por botão do hub: btn_loja_ir:<secao>:<executor>
+        // (categoria de vitrine abre a vitrine; o resto abre o hub).
+        if (acao === 'btn_loja_ir') {
+          const [secao, ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          await navegar(interaction, secao);
+          return;
+        }
+
+        // Atualizar: recarrega a seção/categoria atual com dados
+        // frescos (saldo, itens, cores, banner). Só o executor.
         if (acao === 'btn_loja_atualizar') {
           const [secao, ownerId] = resto;
-          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.').catch(() => true)) return;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          await navegar(interaction, secao);
+          return;
+        }
+
+        // ---- Vitrine: navegar entre itens ----
+        // btn_vitrine_nav:<executor>:<categoria>:<filtro>:<itemId>
+        if (acao === 'btn_vitrine_nav') {
+          const [ownerId, categoria, filtro, itemId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          if (!CATEGORIAS_VITRINE.includes(categoria)) {
+            await navegar(interaction, 'inicio',
+              `${emojiText('status_off')} Essa categoria da loja não existe.`);
+            return;
+          }
+          await mostrarVitrine(interaction, categoria, itemId, filtro);
+          return;
+        }
+
+        // ---- Vitrine: voltar ao hub (Início), limpando o anexo ----
+        // btn_vitrine_menu:<executor>
+        if (acao === 'btn_vitrine_menu') {
+          const [ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          await navegar(interaction, 'inicio');
+          return;
+        }
+
+        // ---- Vitrine: comprar (valida posse/saldo, abre confirmação) ----
+        // btn_vitrine_comprar:<executor>:<categoria>:<itemId>
+        if (acao === 'btn_vitrine_comprar') {
+          const [ownerId, categoria, itemId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
           pararColetorEnvio(ownerId);
-          await interaction.update({
-            components: [containerLojaHub(ownerId, SECOES_LOJA[secao] ? secao : 'comprar', null, interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          const item = itemDaCategoria(categoria, itemId);
+          if (!item) {
+            await navegar(interaction, CATEGORIAS_VITRINE.includes(categoria) ? categoria : 'inicio',
+              `${emojiText('status_off')} Esse item não existe mais.`);
+            return;
+          }
+          const rotulo = ROTULO_CATEGORIA[categoria];
+          const estado = estadoCategoria(categoria, getLojaUser(ownerId));
+          if (estado.possui(itemId) || !item.preco) {
+            await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+              `${emojiText('status_off')} Você já tem ${rotulo === 'decoração' ? 'a' : 'o'} ${rotulo} **${item.nome}** — é só usar.`);
+            return;
+          }
+          const carteira = getCarteira(ownerId);
+          if (carteira.moedas < item.preco) {
+            await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+              `${emojiText('status_off')} Você precisa de **${formatar(item.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(carteira.moedas)}** na carteira.`);
+            return;
+          }
+          await atualizarComContainer(interaction,
+            painel.containerConfirmarItemLoja(ownerId, categoria, item, Date.now(), interaction.guildId));
           return;
         }
 
-        // Abrir a confirmação de compra (painel efêmero da /loja).
-        if (acao === 'btn_loja_comprar') {
-          const tema = getTema(resto[0]);
-          if (!tema || resto[0] === 'padrao') return;
-          await interaction.update({
-            components: [containerConfirmarCompra(interaction.user.id, tema, Date.now(), interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          });
+        // ---- Vitrine: confirmar a compra ----
+        // btn_vitrine_confirmar:<executor>:<categoria>:<itemId>:<ts>
+        // Dono errado não consome a confirmação do dono; expiração
+        // de 5 min; confirmação consumida uma vez só e compra pela
+        // store da categoria (posse/saldo revalidados lá). Volta
+        // para a vitrine do item com aviso de sucesso/erro.
+        if (acao === 'btn_vitrine_confirmar') {
+          const [ownerId, categoria, itemId, ts] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa compra é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
+          const item = itemDaCategoria(categoria, itemId);
+          if (!item) {
+            await navegar(interaction, CATEGORIAS_VITRINE.includes(categoria) ? categoria : 'inicio',
+              `${emojiText('status_off')} Esse item não existe mais. Nada foi cobrado.`);
+            return;
+          }
+          const rotulo = ROTULO_CATEGORIA[categoria];
+          if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
+            await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+              `${emojiText('relogio')} Esta confirmação expirou. Nada foi cobrado — compra de novo pela vitrine.`);
+            return;
+          }
+          // Síncrono, antes de qualquer await: clique duplo na
+          // mesma confirmação não debita duas vezes.
+          if (!consumirConfirmacao(interaction.customId, ts)) {
+            await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+              `${emojiText('status_on')} Esta compra já foi confirmada. Nada foi cobrado de novo.`);
+            return;
+          }
+          const res = categoria === 'temas'
+            ? comprarTema(ownerId, itemId)
+            : categoria === 'banners'
+              ? lojaStore.comprarBannerPronto(ownerId, itemId)
+              : lojaStore.comprarDecoracao(ownerId, itemId);
+          if (!res?.ok) {
+            await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+              textoErroCompra(interaction, res, item, rotulo));
+            return;
+          }
+          const saldoDepois = res.saldoDepois ?? getCarteira(ownerId).moedas;
+          await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+            `${emojiText('status_on')} Você comprou ${rotulo === 'decoração' ? 'a' : 'o'} ${rotulo} **${item.nome}** por **${formatar(item.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(saldoDepois)} ${nomeMoeda(interaction.guildId)}**. Usa o botão Usar para equipar.`);
           return;
         }
 
-        // Confirmar a compra: dono, expiração, saldo revalidado.
-        if (acao === 'btn_loja_confirmar') {
-          const [userId, temaId, ts] = resto;
-          if (await rejeitarSeOutro(interaction, userId, 'Essa compra é de outra pessoa.')) return;
-          const tema = getTema(temaId);
-          if (!tema || temaId === 'padrao') {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('status_off')} Esse tema não existe mais.`)],
-              flags: MessageFlags.IsComponentsV2,
+        // ---- Vitrine: cancelar a confirmação (volta ao item) ----
+        // btn_vitrine_cancelar:<executor>:<categoria>:<itemId>
+        if (acao === 'btn_vitrine_cancelar') {
+          const [ownerId, categoria, itemId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          if (!CATEGORIAS_VITRINE.includes(categoria)) {
+            await navegar(interaction, 'inicio');
+            return;
+          }
+          await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+            'Cancelado — nada foi cobrado.');
+          return;
+        }
+
+        // ---- Vitrine: usar/equipar o item (grátis) ----
+        // btn_vitrine_usar:<executor>:<categoria>:<itemId>
+        if (acao === 'btn_vitrine_usar') {
+          const [ownerId, categoria, itemId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
+          const item = itemDaCategoria(categoria, itemId);
+          if (!item) {
+            await navegar(interaction, CATEGORIAS_VITRINE.includes(categoria) ? categoria : 'inicio',
+              `${emojiText('status_off')} Esse item não existe mais.`);
+            return;
+          }
+          const rotulo = ROTULO_CATEGORIA[categoria];
+          const res = categoria === 'temas'
+            ? equiparTema(ownerId, itemId)
+            : categoria === 'banners'
+              ? lojaStore.equiparBannerPronto(ownerId, itemId)
+              : lojaStore.equiparDecoracao(ownerId, itemId);
+          if (!res?.ok) {
+            await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+              `${emojiText('status_off')} Você ainda não tem ${rotulo === 'decoração' ? 'a' : 'o'} ${rotulo} **${item.nome}**. Compra primeiro aqui na vitrine.`);
+            return;
+          }
+          await mostrarVitrine(interaction, categoria, itemId, FILTRO_PADRAO,
+            `${emojiText('status_on')} ${rotulo === 'decoração' ? 'Decoração' : rotulo === 'banner' ? 'Banner' : 'Tema'} **${item.nome}** em uso! Roda o /perfil pra ver.`);
+          return;
+        }
+
+        // ---- Vitrine: prévia no seu perfil (followUp efêmero) ----
+        // btn_vitrine_previa:<executor>:<categoria>:<itemId>
+        // A prévia pode gerar imagem (async): defer efêmero antes de
+        // gerar e editReply depois; se o edit falhar, followUp.
+        if (acao === 'btn_vitrine_previa') {
+          const [ownerId, categoria, itemId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          const item = itemDaCategoria(categoria, itemId);
+          if (!item) {
+            await interaction.reply({
+              content: `${emojiText('status_off')} Esse item não existe mais.`,
+              flags: MessageFlags.Ephemeral,
             });
             return;
           }
-          if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`)],
-              flags: MessageFlags.IsComponentsV2,
+          await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+          const payload = await vitrine().payloadPreviaItem(
+            interaction.user, categoria, itemId, interaction.guildId,
+          );
+          const normalizado = payloadV2(payload);
+          try {
+            const { flags, ...restoPayload } = normalizado;
+            await interaction.editReply({
+              ...restoPayload,
+              ...(normalizado.components ? { flags: MessageFlags.IsComponentsV2 } : {}),
             });
+          } catch {
+            await interaction.followUp({
+              ...normalizado,
+              flags: (normalizado.flags ?? 0) | MessageFlags.Ephemeral,
+            });
+            await interaction.deleteReply().catch(() => {});
+          }
+          return;
+        }
+
+        // ---- Presets: salvar (abre o modal do nome) ----
+        // btn_preset_salvar:<executor>
+        if (acao === 'btn_preset_salvar') {
+          const [ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
+          const modal = new ModalBuilder()
+            .setCustomId('modal_preset_nome')
+            .setTitle('Salvar preset do perfil');
+          modal.addComponents(
+            new ActionRowBuilder().addComponents(
+              new TextInputBuilder()
+                .setCustomId('nome')
+                .setLabel('Nome do preset (2 a 24 caracteres)')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(true)
+                .setMinLength(2)
+                .setMaxLength(24)
+                .setPlaceholder('Ex.: Roxo noturno'),
+            ),
+          );
+          await interaction.showModal(modal);
+          return;
+        }
+
+        // ---- Presets: comprar slot extra (abre a confirmação) ----
+        // btn_preset_slot:<executor>
+        if (acao === 'btn_preset_slot') {
+          const [ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
+          await atualizarComContainer(interaction,
+            painel.containerConfirmarSlotPreset(ownerId, Date.now(), interaction.guildId));
+          return;
+        }
+
+        // ---- Presets: confirmar o slot extra ----
+        // btn_preset_slot_confirmar:<executor>:<ts> — dono,
+        // expiração de 5 min, confirmação consumida uma vez só e
+        // revalidação (limite máximo e saldo) antes/no ato da
+        // compra; volta ao hub de presets com aviso.
+        if (acao === 'btn_preset_slot_confirmar') {
+          const [ownerId, ts] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa compra é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
+          const precoSlot = lojaStore.PRECO_SLOT_PRESET ?? 1000;
+          const maxPresets = lojaStore.MAX_PRESETS ?? 8;
+          if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
+            await atualizarPresets(interaction,
+              `${emojiText('relogio')} Esta confirmação expirou. Nada foi cobrado — tenta de novo pelos Presets.`);
+            return;
+          }
+          if (!consumirConfirmacao(interaction.customId, ts)) {
+            await atualizarPresets(interaction,
+              `${emojiText('status_on')} Esta compra já foi confirmada. Nada foi cobrado de novo.`);
+            return;
+          }
+          const limiteAtual = typeof lojaStore.limitePresets === 'function'
+            ? lojaStore.limitePresets(ownerId)
+            : null;
+          if (typeof limiteAtual === 'number' && limiteAtual >= maxPresets) {
+            await atualizarPresets(interaction,
+              `${emojiText('status_off')} Você já tem o máximo de **${maxPresets} presets**. Nada foi cobrado.`);
+            return;
+          }
+          const res = lojaStore.comprarSlotPreset(ownerId);
+          if (!res?.ok) {
+            const texto = res?.motivo === 'sem_saldo'
+              ? `${emojiText('status_off')} Você precisa de **${formatar(res.preco ?? precoSlot)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(res.saldo ?? getCarteira(ownerId).moedas)}** na carteira. Nada foi cobrado.`
+              : (res?.motivo === 'limite_maximo' || res?.motivo === 'max_presets' || res?.motivo === 'limite')
+                ? `${emojiText('status_off')} Você já tem o máximo de **${maxPresets} presets**. Nada foi cobrado.`
+                : `${emojiText('status_off')} Não consegui concluir essa compra. Nada foi cobrado.`;
+            await atualizarPresets(interaction, texto);
+            return;
+          }
+          const novoLimite = typeof lojaStore.limitePresets === 'function'
+            ? lojaStore.limitePresets(ownerId)
+            : (res.limite ?? null);
+          const saldoDepois = res.saldoDepois ?? getCarteira(ownerId).moedas;
+          await atualizarPresets(interaction,
+            `${emojiText('status_on')} Slot de preset comprado por **${formatar(precoSlot)} ${nomeMoeda(interaction.guildId)}**!${typeof novoLimite === 'number' ? ` Agora você pode ter até **${novoLimite} presets**.` : ''}\nSua carteira agora tem **${formatar(saldoDepois)} ${nomeMoeda(interaction.guildId)}**.`);
+          return;
+        }
+
+        // ---- Presets: cancelar o slot extra (volta aos presets) ----
+        // btn_preset_slot_cancelar:<executor>
+        if (acao === 'btn_preset_slot_cancelar') {
+          const [ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          await atualizarPresets(interaction, 'Cancelado — nada foi cobrado.');
+          return;
+        }
+
+        // ---- Temas (botões legados): comprar -> confirmar/cancelar ----
+        // btn_loja_comprar:<temaId>[:<executor>] — abre a confirmação
+        // antiga; confirmar/cancelar voltam para a vitrine de temas.
+        if (acao === 'btn_loja_comprar') {
+          const [temaId] = resto;
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
+          const tema = TEMAS.find((t) => t.id === temaId);
+          if (!tema || temaId === 'padrao') {
+            await mostrarVitrine(interaction, 'temas', itemInicial('temas', interaction.user.id), FILTRO_PADRAO,
+              `${emojiText('status_off')} Esse tema não existe mais.`);
+            return;
+          }
+          if (getLojaUser(interaction.user.id).owned.includes(temaId)) {
+            await mostrarVitrine(interaction, 'temas', temaId, FILTRO_PADRAO,
+              `${emojiText('status_off')} Você já tem o tema **${tema.nome}** — é só usar.`);
+            return;
+          }
+          await atualizarComContainer(interaction,
+            containerConfirmarCompra(interaction.user.id, tema, Date.now(), interaction.guildId));
+          return;
+        }
+
+        // Confirmar a compra legada: dono, expiração, saldo
+        // revalidado na store; volta para a vitrine do tema.
+        if (acao === 'btn_loja_confirmar') {
+          const [userId, temaId, ts] = resto;
+          if (await rejeitarSeOutro(interaction, userId, 'Essa compra é de outra pessoa.')) return;
+          pararColetorEnvio(userId);
+          const tema = TEMAS.find((t) => t.id === temaId);
+          if (!tema || temaId === 'padrao') {
+            await mostrarVitrine(interaction, 'temas', itemInicial('temas', userId), FILTRO_PADRAO,
+              `${emojiText('status_off')} Esse tema não existe mais. Nada foi cobrado.`);
+            return;
+          }
+          if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
+            await mostrarVitrine(interaction, 'temas', temaId, FILTRO_PADRAO,
+              `${emojiText('relogio')} Esta confirmação expirou. Nada foi cobrado — compra de novo pela vitrine.`);
+            return;
+          }
+          if (!consumirConfirmacao(interaction.customId, ts)) {
+            await mostrarVitrine(interaction, 'temas', temaId, FILTRO_PADRAO,
+              `${emojiText('status_on')} Esta compra já foi confirmada. Nada foi cobrado de novo.`);
             return;
           }
           const res = comprarTema(userId, temaId);
           if (!res.ok) {
-            const texto = res.motivo === 'ja_possui'
-              ? `${emojiText('status_off')} Você já tem o tema **${tema.nome}**!`
-              : res.motivo === 'sem_saldo'
-                ? `${emojiText('status_off')} Você precisa de **${formatar(res.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(res.saldo)}** na carteira.`
-                : `${emojiText('status_off')} Não consegui concluir essa compra.`;
-            await interaction.update({
-              components: [containerTextoComVoltar(texto)],
-              flags: MessageFlags.IsComponentsV2,
-            });
+            await mostrarVitrine(interaction, 'temas', temaId, FILTRO_PADRAO,
+              textoErroCompra(interaction, res, tema, 'tema'));
             return;
           }
-          await interaction.update({
-            components: [containerTextoComVoltar(
-              `${emojiText('status_on')} Você comprou o tema **${tema.nome}** por **${formatar(tema.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.`,
-              temaId,
-            )],
-            flags: MessageFlags.IsComponentsV2,
-          });
+          await mostrarVitrine(interaction, 'temas', temaId, FILTRO_PADRAO,
+            `${emojiText('status_on')} Você comprou o tema **${tema.nome}** por **${formatar(tema.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**. Usa o botão Usar para equipar.`);
           return;
         }
 
-        // Cancelar a confirmação: volta para a loja.
+        // Cancelar/voltar (legado): vitrine de temas.
         if (acao === 'btn_loja_cancelar' || acao === 'btn_loja_voltar') {
-          pararColetorEnvio(interaction.user.id);
-          await atualizarLoja(interaction);
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          await mostrarVitrine(interaction, 'temas', itemInicial('temas', interaction.user.id), FILTRO_PADRAO,
+            acao === 'btn_loja_cancelar' ? 'Cancelado — nada foi cobrado.' : null);
           return;
         }
 
-        // ---- Fundos animados: comprar → confirmar/cancelar ----
+        // Equipar um tema possuído (botão legado da /loja).
+        if (acao === 'btn_loja_equipar') {
+          const [temaId] = resto;
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
+          const tema = TEMAS.find((t) => t.id === temaId);
+          const res = tema ? equiparTema(interaction.user.id, temaId) : { ok: false };
+          if (!res.ok) {
+            await mostrarVitrine(interaction, 'temas',
+              tema ? temaId : itemInicial('temas', interaction.user.id), FILTRO_PADRAO,
+              `${emojiText('status_off')} Você ainda não tem esse tema. Compra primeiro aqui na vitrine.`);
+            return;
+          }
+          await mostrarVitrine(interaction, 'temas', temaId, FILTRO_PADRAO,
+            `${emojiText('status_on')} Tema **${getTema(temaId).nome}** em uso! Roda o /perfil pra ver.`);
+          return;
+        }
+
+        // ---- Fundos animados: comprar -> confirmar/cancelar ----
         // Mesmo desenho da ração: botão com executor, confirmação
-        // com preço/saldo, saldo revalidado no clique. A posse
-        // protege do clique duplo (segundo confirmar = "já tem",
-        // sem debitar de novo). Equipar/desequipar são grátis.
+        // com preço/saldo, saldo revalidado no clique. A posse e a
+        // confirmação consumida protegem do clique duplo. Equipar/
+        // desequipar são grátis. Retornos: Personalizados > Fundos.
         if (acao === 'btn_fundo_comprar') {
           const [fundoId, ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
           const fundo = getFundoAnimado(fundoId);
           if (!fundo) {
             await atualizarSecaoFundos(interaction,
@@ -425,10 +924,8 @@ module.exports = {
               `${emojiText('status_off')} Você precisa de **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(carteira.moedas)}** na carteira.`);
             return;
           }
-          await interaction.update({
-            components: [containerConfirmarFundo(ownerId, fundo, Date.now(), interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await atualizarComContainer(interaction,
+            containerConfirmarFundo(ownerId, fundo, Date.now(), interaction.guildId));
           return;
         }
 
@@ -440,50 +937,43 @@ module.exports = {
             emoji: 'brilho',
           };
           if (await rejeitarSeOutro(interaction, userId, 'Essa compra é de outra pessoa.')) return;
+          pararColetorEnvio(userId);
           const fundo = getFundoAnimado(fundoId);
           if (!fundo) {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('status_off')} Esse fundo animado não existe mais.`, null, interaction.guildId, voltarFundos)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              `${emojiText('status_off')} Esse fundo animado não existe mais.`, null, interaction.guildId, voltarFundos));
             return;
           }
           if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`, null, interaction.guildId, voltarFundos)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              `${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`, null, interaction.guildId, voltarFundos));
+            return;
+          }
+          if (!consumirConfirmacao(interaction.customId, ts)) {
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              `${emojiText('status_on')} Esta compra já foi confirmada. Nada foi cobrado de novo.`, null, interaction.guildId, voltarFundos));
             return;
           }
           const res = comprarFundoAnimado(userId, fundoId);
           if (!res.ok) {
-            const texto = res.motivo === 'ja_possui'
-              ? `${emojiText('status_off')} Você já tem o fundo **${fundo.nome}**! Nada foi cobrado de novo.`
-              : res.motivo === 'sem_saldo'
-                ? `${emojiText('status_off')} Você precisa de **${formatar(res.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(res.saldo)}** na carteira. Nada foi cobrado.`
-                : `${emojiText('status_off')} Não consegui concluir essa compra. Nada foi cobrado.`;
-            await interaction.update({
-              components: [containerTextoComVoltar(texto, null, interaction.guildId, voltarFundos)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              textoErroCompra(interaction, res, fundo, 'fundo'), null, interaction.guildId, voltarFundos));
             return;
           }
-          await interaction.update({
-            components: [containerTextoComVoltar(
-              `${emojiText('status_on')} Você comprou o fundo animado **${fundo.nome}** por **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.\n-# Equipe para o seu /perfil ficar animado.`,
-              null, interaction.guildId,
-              { ...voltarFundos, equiparFundo: { id: fundoId, userId } },
-            )],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await atualizarComContainer(interaction, containerTextoComVoltar(
+            `${emojiText('status_on')} Você comprou o fundo animado **${fundo.nome}** por **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.\n-# Equipe para o seu /perfil ficar animado.`,
+            null, interaction.guildId,
+            { ...voltarFundos, equiparFundo: { id: fundoId, userId } },
+          ));
           return;
         }
 
-        // Cancelar a confirmação / voltar: seção dos fundos.
+        // Cancelar a confirmação / voltar: Personalizados > Fundos.
         if (acao === 'btn_fundo_cancelar' || acao === 'btn_fundo_voltar') {
           const [ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
-          await atualizarSecaoFundos(interaction);
+          await atualizarSecaoFundos(interaction,
+            acao === 'btn_fundo_cancelar' ? 'Cancelado — nada foi cobrado.' : null);
           return;
         }
 
@@ -491,13 +981,15 @@ module.exports = {
         if (acao === 'btn_fundo_equipar') {
           const [fundoId, ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
           const res = equiparFundoAnimado(ownerId, fundoId);
           if (!res.ok) {
             await atualizarSecaoFundos(interaction,
-              `${emojiText('status_off')} Você ainda não tem esse fundo animado. Compre-o primeiro aqui na seção Fundos animados.`);
+              `${emojiText('status_off')} Você ainda não tem esse fundo animado. Compre-o primeiro aqui em Personalizados.`);
             return;
           }
-          await atualizarSecaoFundos(interaction);
+          await atualizarSecaoFundos(interaction,
+            `${emojiText('status_on')} Fundo animado **${res.fundo?.nome ?? getFundoAnimado(fundoId)?.nome ?? ''}** equipado! Roda o /perfil pra ver.`);
           return;
         }
 
@@ -505,17 +997,19 @@ module.exports = {
         if (acao === 'btn_fundo_desequipar') {
           const [ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
           desequiparFundoAnimado(ownerId);
           await atualizarSecaoFundos(interaction);
           return;
         }
 
-        // ---- Ração do pet: comprar → confirmar/cancelar ----
+        // ---- Ração do pet: comprar -> confirmar/cancelar ----
         // Abrir a confirmação (só o executor; sem saldo já avisa
         // na seção, sem abrir confirmação com saldo negativo).
         if (acao === 'btn_racao_comprar') {
           const [pacoteId, ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(ownerId);
           const pacote = getPacoteRacao(pacoteId);
           if (!pacote) {
             await atualizarSecaoRacao(interaction,
@@ -528,10 +1022,8 @@ module.exports = {
               `${emojiText('status_off')} Você precisa de **${formatar(pacote.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(carteira.moedas)}** na carteira.`);
             return;
           }
-          await interaction.update({
-            components: [containerConfirmarRacao(ownerId, pacote, Date.now(), interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await atualizarComContainer(interaction,
+            containerConfirmarRacao(ownerId, pacote, Date.now(), interaction.guildId));
           return;
         }
 
@@ -545,36 +1037,27 @@ module.exports = {
             emoji: 'pata',
           };
           // Dono errado não consome a confirmação do dono.
-          if (interaction.user.id !== userId) {
-            await rejeitarSeOutro(interaction, userId, 'Essa compra é de outra pessoa.');
-            return;
-          }
+          if (await rejeitarSeOutro(interaction, userId, 'Essa compra é de outra pessoa.')) return;
+          pararColetorEnvio(userId);
           const pacote = getPacoteRacao(pacoteId);
           if (!pacote) {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('status_off')} Esse pacote de ração não existe mais.`, null, interaction.guildId, voltarRacao)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              `${emojiText('status_off')} Esse pacote de ração não existe mais.`, null, interaction.guildId, voltarRacao));
             return;
           }
           if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`, null, interaction.guildId, voltarRacao)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              `${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`, null, interaction.guildId, voltarRacao));
             return;
           }
           // Síncrono, antes de qualquer await: clique duplo na
           // mesma confirmação não compra duas vezes.
-          if (!consumirConfirmacaoRacao(interaction.customId, ts)) {
+          if (!consumirConfirmacao(interaction.customId, ts)) {
             const dados = getLojaUser(userId);
-            await interaction.update({
-              components: [containerTextoComVoltar(
-                `${emojiText('status_on')} Esta compra já foi confirmada.\nSeu estoque tem **${dados.racoes} ${dados.racoes === 1 ? 'ração' : 'rações'}** e sua carteira **${formatar(getCarteira(userId).moedas)} ${nomeMoeda(interaction.guildId)}**.`,
-                null, interaction.guildId, voltarRacao,
-              )],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              `${emojiText('status_on')} Esta compra já foi confirmada.\nSeu estoque tem **${dados.racoes} ${dados.racoes === 1 ? 'ração' : 'rações'}** e sua carteira **${formatar(getCarteira(userId).moedas)} ${nomeMoeda(interaction.guildId)}**.`,
+              null, interaction.guildId, voltarRacao,
+            ));
             return;
           }
           const res = comprarRacao(userId, pacoteId);
@@ -582,20 +1065,15 @@ module.exports = {
             const texto = res.motivo === 'sem_saldo'
               ? `${emojiText('status_off')} Você precisa de **${formatar(res.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(res.saldo)}** na carteira. Nada foi cobrado.`
               : `${emojiText('status_off')} Não consegui concluir essa compra. Nada foi cobrado.`;
-            await interaction.update({
-              components: [containerTextoComVoltar(texto, null, interaction.guildId, voltarRacao)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              texto, null, interaction.guildId, voltarRacao));
             return;
           }
           const rotulo = pacote.quantidade === 1 ? '1 ração do pet' : `${pacote.quantidade} rações do pet`;
-          await interaction.update({
-            components: [containerTextoComVoltar(
-              `${emojiText('status_on')} Você comprou **${rotulo}** por **${formatar(pacote.preco)} ${nomeMoeda(interaction.guildId)}**!\nSeu estoque agora tem **${res.racoes} ${res.racoes === 1 ? 'ração' : 'rações'}** e sua carteira **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.\n-# Alimente seu pet no /pet — cada vez consome 1 ração.`,
-              null, interaction.guildId, voltarRacao,
-            )],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await atualizarComContainer(interaction, containerTextoComVoltar(
+            `${emojiText('status_on')} Você comprou **${rotulo}** por **${formatar(pacote.preco)} ${nomeMoeda(interaction.guildId)}**!\nSeu estoque agora tem **${res.racoes} ${res.racoes === 1 ? 'ração' : 'rações'}** e sua carteira **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.\n-# Alimente seu pet no /pet — cada vez consome 1 ração.`,
+            null, interaction.guildId, voltarRacao,
+          ));
           return;
         }
 
@@ -603,46 +1081,41 @@ module.exports = {
         if (acao === 'btn_racao_cancelar' || acao === 'btn_racao_voltar') {
           const [ownerId] = resto;
           if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
-          await atualizarSecaoRacao(interaction);
-          return;
-        }
-
-        // Equipar um tema possuído (botão da /loja).
-        if (acao === 'btn_loja_equipar') {
-          const res = equiparTema(interaction.user.id, resto[0]);
-          if (!res.ok) {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('status_off')} Você ainda não tem esse tema. Compre-o primeiro na /loja.`)],
-              flags: MessageFlags.IsComponentsV2,
-            });
-            return;
-          }
-          await atualizarLoja(interaction);
+          await atualizarSecaoRacao(interaction,
+            acao === 'btn_racao_cancelar' ? 'Cancelado — nada foi cobrado.' : null);
           return;
         }
 
         // ---- Inventário: equipar / desequipar / Kurova / bio ----
         if (acao === 'btn_inv_equipar') {
-          const res = equiparTema(interaction.user.id, resto[0]);
+          const [temaId] = resto;
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
+          const res = equiparTema(interaction.user.id, temaId);
           if (!res.ok) {
-            await interaction.reply({ content: `${emojiText('status_off')} Você ainda não tem esse tema.`, flags: MessageFlags.Ephemeral });
+            await atualizarInventario(interaction,
+              `${emojiText('status_off')} Você ainda não tem esse tema.`);
             return;
           }
-          await atualizarInventario(interaction);
+          await atualizarInventario(interaction,
+            `${emojiText('status_on')} Tema **${getTema(temaId).nome}** equipado!`);
           return;
         }
         if (acao === 'btn_inv_desequipar') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           desequiparTema(interaction.user.id);
           await atualizarInventario(interaction);
           return;
         }
         if (acao === 'btn_inv_yuna') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           const atual = getLojaUser(interaction.user.id).mostrarYuna;
           const ligado = setMostrarYuna(interaction.user.id, !atual);
-          await interaction.update({
-            components: [containerLojaHub(interaction.user.id, 'inventario', null, interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(async () => {
+          await atualizarComContainer(interaction, containerLojaHub(
+            interaction.user.id, 'pers-geral', null, interaction.guildId, nomeDoUsuario(interaction),
+          )).catch(async () => {
             await interaction.followUp({
               content: `${emojiText('status_on')} Kurova no fundo dos cartões: **${ligado ? 'ligada' : 'desligada'}**.`,
               flags: MessageFlags.Ephemeral,
@@ -651,6 +1124,8 @@ module.exports = {
           return;
         }
         if (acao === 'btn_inv_bio') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           const modal = new ModalBuilder()
             .setCustomId('modal_inv_bio')
             .setTitle('Definir bio');
@@ -668,31 +1143,29 @@ module.exports = {
           return;
         }
         if (acao === 'btn_inv_bio_remover') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           removerBio(interaction.user.id);
-          await atualizarInventario(interaction);
+          await mostrarHub(interaction, 'pers-geral',
+            `${emojiText('status_on')} Bio removida.`);
           return;
         }
 
-        // ---- Banner personalizado (seção do hub) ----
+        // ---- Banner próprio (Personalizados > Banner) ----
         // Enviar imagem: coletor de 60s aguardando a próxima mensagem
         // do usuário com anexo. Só precisa do anexo — não do conteúdo
         // da mensagem — então funciona mesmo sem o Message Content
         // Intent habilitado no Developer Portal.
         if (acao === 'btn_banner_enviar') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
           const userId = interaction.user.id;
           pararColetorEnvio(userId);
           const token = tokensEnvio.get(userId);
-          await interaction.update({
-            components: [containerHubAviso(userId, 'banner',
-              `${emojiText('quadro')} Manda a imagem aqui no chat em até **60 segundos** — assim que eu reconhecer a imagem, **apago a sua mensagem** e mostro a confirmação.\n-# PNG, JPG ou WEBP, até 5MB, no mínimo 800×200.`, interaction.guildId)],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await atualizarComContainer(interaction, containerHubAviso(userId, 'pers-banner',
+            `${emojiText('quadro')} Manda a imagem aqui no chat em até **60 segundos** — assim que eu reconhecer a imagem, **apago a sua mensagem** e mostro a confirmação.\n-# PNG, JPG ou WEBP, até 5MB, no mínimo 800×200.`, interaction.guildId));
           if (!interaction.channel?.createMessageCollector) {
-            await interaction.editReply({
-              components: [containerHubAviso(userId, 'banner',
-                `${emojiText('status_off')} Não consegui abrir o envio aqui — tenta pelo botão Usar URL.`, interaction.guildId)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await editarOuAvisar(interaction, containerHubAviso(userId, 'pers-banner',
+              `${emojiText('status_off')} Não consegui abrir o envio aqui — tenta pelo botão Usar URL.`, interaction.guildId));
             return;
           }
           const coletor = interaction.channel.createMessageCollector({
@@ -707,11 +1180,8 @@ module.exports = {
             const baixado = await baixarImagem(anexo.url);
             if (tokensEnvio.get(userId) !== token) return;
             if (!baixado.ok) {
-              await interaction.editReply({
-                components: [containerHubAviso(userId, 'banner',
-                  `${emojiText('status_off')} ${MOTIVOS_VALIDACAO[baixado.motivo] ?? 'Não consegui ler essa imagem.'} Manda outra aqui no chat.`, interaction.guildId)],
-                flags: MessageFlags.IsComponentsV2,
-              }).catch(() => {});
+              await editarOuAvisar(interaction, containerHubAviso(userId, 'pers-banner',
+                `${emojiText('status_off')} ${MOTIVOS_VALIDACAO[baixado.motivo] ?? 'Não consegui ler essa imagem.'} Manda outra aqui no chat.`, interaction.guildId));
               return;
             }
             const valido = validarImagem(baixado.buffer);
@@ -735,17 +1205,16 @@ module.exports = {
           coletor.on('end', async (coletadas, motivo) => {
             coletoresEnvio.delete(userId);
             if (motivo === 'navegou' || coletadas.size > 0) return;
-            await interaction.editReply({
-              components: [containerHubAviso(userId, 'banner',
-                `${emojiText('relogio')} Tempo esgotado — nenhuma imagem chegou em 60 segundos. Tenta de novo pelo botão Enviar imagem.`, interaction.guildId)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await editarOuAvisar(interaction, containerHubAviso(userId, 'pers-banner',
+              `${emojiText('relogio')} Tempo esgotado — nenhuma imagem chegou em 60 segundos. Tenta de novo pelo botão Enviar imagem.`, interaction.guildId));
           });
           return;
         }
 
         // Usar URL: abre o modal com o campo do link.
         if (acao === 'btn_banner_url') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           const modal = new ModalBuilder()
             .setCustomId('modal_banner_url')
             .setTitle('Banner por link');
@@ -764,25 +1233,33 @@ module.exports = {
           return;
         }
 
-        // Remover banner (grátis, volta ao tema).
+        // Remover banner (grátis, volta ao tema/banner pronto).
         if (acao === 'btn_banner_remover') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           const res = removerBanner(interaction.user.id);
           if (!res.ok) {
-            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner personalizado ativo.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+            await atualizarSecaoBanner(interaction,
+              `${emojiText('status_off')} Você não tem nenhum banner personalizado ativo.`);
             return;
           }
-          await atualizarSecaoBanner(interaction);
+          await atualizarSecaoBanner(interaction,
+            `${emojiText('status_on')} Banner personalizado removido.`);
           return;
         }
 
         // Usar meu banner (reaplicar o salvo, grátis).
         if (acao === 'btn_banner_usar') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           const res = reaplicarBanner(interaction.user.id);
           if (!res.ok) {
-            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner salvo para usar.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+            await atualizarSecaoBanner(interaction,
+              `${emojiText('status_off')} Você não tem nenhum banner salvo para usar.`);
             return;
           }
-          await atualizarSecaoBanner(interaction);
+          await atualizarSecaoBanner(interaction,
+            `${emojiText('status_on')} Seu banner personalizado está em uso! Roda o /perfil pra ver.`);
           return;
         }
 
@@ -792,29 +1269,32 @@ module.exports = {
         if (acao === 'btn_banner_confirmar') {
           const [userId, ts] = resto;
           if (await rejeitarSeOutro(interaction, userId, 'Essa confirmação é de outra pessoa.')) return;
+          pararColetorEnvio(userId);
+          const voltarBanner = {
+            customId: `btn_loja_ir:pers-banner:${userId}`,
+            label: 'Voltar ao banner',
+            emoji: 'quadro',
+          };
           const pendente = consumirPendente(userId, ts);
           if (!pendente) {
-            await interaction.update({
-              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Envie o banner novamente pela /loja, na seção Banner personalizado.`)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await atualizarComContainer(interaction, containerTextoComVoltar(
+              `${emojiText('relogio')} Esta confirmação expirou. Envie o banner novamente pela /loja, em Personalizados.`,
+              null, interaction.guildId, voltarBanner));
             return;
           }
-          await interaction.deferUpdate().catch(() => {});
+          await interaction.deferUpdate();
           const falhou = async (texto) => {
-            await interaction.editReply({
-              components: [containerTextoComVoltar(texto)],
-              flags: MessageFlags.IsComponentsV2,
-            }).catch(() => {});
+            await editarOuAvisar(interaction, containerTextoComVoltar(
+              texto, null, interaction.guildId, voltarBanner));
           };
           const baixado = await baixarImagem(pendente.fonteUrl);
           if (!baixado.ok) {
-            await falhou(`${emojiText('status_off')} Não consegui baixar a imagem de novo — manda o banner de novo pela /loja, na seção Banner personalizado.`);
+            await falhou(`${emojiText('status_off')} Não consegui baixar a imagem de novo — manda o banner de novo pela /loja, em Personalizados.`);
             return;
           }
           const valido = validarImagem(baixado.buffer);
           if (!valido.ok) {
-            await falhou(`${emojiText('status_off')} Essa imagem não vale mais — manda outra pela /loja, na seção Banner personalizado.`);
+            await falhou(`${emojiText('status_off')} Essa imagem não vale mais — manda outra pela /loja, em Personalizados.`);
             return;
           }
           const enviado = await enviarBanner(userId, baixado.buffer, valido.tipo);
@@ -832,53 +1312,99 @@ module.exports = {
             await falhou(texto);
             return;
           }
-          await interaction.editReply({
-            components: [containerTextoComVoltar(
-              `${emojiText('status_on')} Banner definido! Ele já está no topo do seu /perfil.\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.`,
-            )],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          await editarOuAvisar(interaction, containerTextoComVoltar(
+            `${emojiText('status_on')} Banner definido! Ele já está no topo do seu /perfil.\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.`,
+            null, interaction.guildId, voltarBanner,
+          ));
           return;
         }
 
-        // Cancelar a confirmação do banner: volta para a seção.
+        // Cancelar a confirmação do banner: Personalizados > Banner.
         if (acao === 'btn_banner_cancelar') {
-          await interaction.update({
-            components: [containerTextoComVoltar('Cancelado — nada foi cobrado e o seu banner continua o mesmo.')],
-            flags: MessageFlags.IsComponentsV2,
-          }).catch(() => {});
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          await atualizarSecaoBanner(interaction,
+            'Cancelado — nada foi cobrado e o seu banner continua o mesmo.');
           return;
         }
 
-        // Inventário: abrir a seção do banner (o botão agora navega
-        // dentro do hub, em vez de explicar os caminhos do /banner).
+        // Inventário: abrir Personalizados > Banner / remover / usar.
         if (acao === 'btn_inv_banner_definir') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
           await atualizarSecaoBanner(interaction);
           return;
         }
         if (acao === 'btn_inv_banner_remover') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           const res = removerBanner(interaction.user.id);
           if (!res.ok) {
-            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner personalizado ativo.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+            await atualizarInventario(interaction,
+              `${emojiText('status_off')} Você não tem nenhum banner personalizado ativo.`);
             return;
           }
-          await atualizarInventario(interaction);
+          await atualizarInventario(interaction,
+            `${emojiText('status_on')} Banner personalizado removido.`);
           return;
         }
         if (acao === 'btn_inv_banner_usar') {
+          if (await rejeitarSeOutro(interaction, executorOpcional(resto), 'Essa loja é de outra pessoa.')) return;
+          pararColetorEnvio(interaction.user.id);
           const res = reaplicarBanner(interaction.user.id);
           if (!res.ok) {
-            await interaction.reply({ content: `${emojiText('status_off')} Você não tem nenhum banner salvo para usar.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+            await atualizarInventario(interaction,
+              `${emojiText('status_off')} Você não tem nenhum banner salvo para usar.`);
             return;
           }
-          await atualizarInventario(interaction);
+          await atualizarInventario(interaction,
+            `${emojiText('status_on')} Seu banner personalizado está em uso! Roda o /perfil pra ver.`);
           return;
         }
         return;
       }
 
-      // ---- Modal da bio (do /inventario) ----
+      // ---- Modal do nome do preset (btn_preset_salvar) ----
+      // Salva o visual atual via store e atualiza o hub de presets
+      // com aviso; sem slot livre, avisa o preço do slot extra.
+      if (interaction.isModalSubmit() && interaction.customId === 'modal_preset_nome') {
+        pararColetorEnvio(interaction.user.id);
+        const nome = (interaction.fields.getTextInputValue('nome') ?? '').trim();
+        if (nome.length < 2 || nome.length > 24) {
+          await interaction.reply({
+            content: `${emojiText('status_off')} O nome do preset precisa ter de 2 a 24 caracteres.`,
+            flags: MessageFlags.Ephemeral,
+          });
+          return;
+        }
+        const res = lojaStore.salvarPreset(interaction.user.id, nome);
+        if (!res?.ok) {
+          const precoSlot = lojaStore.PRECO_SLOT_PRESET ?? 1000;
+          const maxPresets = lojaStore.MAX_PRESETS ?? 8;
+          const texto = (res?.motivo === 'sem_slot' || res?.motivo === 'limite' || res?.motivo === 'sem_slots')
+            ? `${emojiText('status_off')} Você não tem slot livre para salvar outro preset. Um slot extra custa **${formatar(precoSlot)} ${nomeMoeda(interaction.guildId)}** (até **${maxPresets} presets**) — compra aqui nos Presets ou exclui um preset antigo.`
+            : res?.motivo === 'nome_duplicado'
+              ? `${emojiText('status_off')} Você já tem um preset chamado **${nome}**. Escolhe outro nome.`
+              : (res?.motivo === 'nome_invalido' || res?.motivo === 'nome_curto' || res?.motivo === 'nome_longo')
+                ? `${emojiText('status_off')} O nome do preset precisa ter de 2 a 24 caracteres.`
+                : `${emojiText('status_off')} Não consegui salvar esse preset. Tenta de novo.`;
+          await atualizarPresets(interaction, texto).catch(async () => {
+            await interaction.reply({ content: texto, flags: MessageFlags.Ephemeral }).catch(() => {});
+          });
+          return;
+        }
+        const nomeSalvo = res.preset?.nome ?? nome;
+        await atualizarPresets(interaction,
+          `${emojiText('status_on')} Preset **${nomeSalvo}** salvo com o seu visual atual!`).catch(async () => {
+          await interaction.reply({
+            content: `${emojiText('status_on')} Preset **${nomeSalvo}** salvo com o seu visual atual!`,
+            flags: MessageFlags.Ephemeral,
+          }).catch(() => {});
+        });
+        return;
+      }
+
+      // ---- Modal da bio (do inventário) ----
       if (interaction.isModalSubmit() && interaction.customId === 'modal_inv_bio') {
+        pararColetorEnvio(interaction.user.id);
         const texto = interaction.fields.getTextInputValue('bio');
         const res = setBio(interaction.user.id, texto);
         if (!res.ok) {
@@ -887,27 +1413,26 @@ module.exports = {
             : res.motivo === 'bio_proibida'
               ? 'A bio não pode ter @everyone, @here nem links.'
               : 'Escreva um texto para a sua bio.';
-          await interaction.reply({ content: `${emojiText('status_off')} ${motivo}`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          await interaction.reply({ content: `${emojiText('status_off')} ${motivo}`, flags: MessageFlags.Ephemeral });
           return;
         }
-        // O modal veio do painel do inventário: atualiza o painel.
-        await interaction.update({
-          components: [containerLojaHub(interaction.user.id, 'inventario', null, interaction.guildId)],
-          flags: MessageFlags.IsComponentsV2,
-        }).catch(async () => {
+        // O modal veio de Personalizados > Geral: atualiza o painel.
+        await mostrarHub(interaction, 'pers-geral',
+          `${emojiText('status_on')} Bio definida: “${res.bio}”`).catch(async () => {
           await interaction.reply({ content: `${emojiText('status_on')} Bio definida: “${res.bio}”`, flags: MessageFlags.Ephemeral }).catch(() => {});
         });
         return;
       }
 
-      // ---- Modal do banner por link (da seção Banner) ----
+      // ---- Modal do banner por link (Personalizados > Banner) ----
       if (interaction.isModalSubmit() && interaction.customId === 'modal_banner_url') {
+        pararColetorEnvio(interaction.user.id);
         const link = interaction.fields.getTextInputValue('url');
         if (!/^https?:\/\//i.test(link ?? '')) {
-          await interaction.reply({ content: `${emojiText('status_off')} Este link não é válido. Envie um link direto começando com http:// ou https://.`, flags: MessageFlags.Ephemeral }).catch(() => {});
+          await interaction.reply({ content: `${emojiText('status_off')} Este link não é válido. Envie um link direto começando com http:// ou https://.`, flags: MessageFlags.Ephemeral });
           return;
         }
-        await interaction.deferUpdate().catch(() => {});
+        await interaction.deferUpdate();
         await processarFonte(interaction, link);
         return;
       }
