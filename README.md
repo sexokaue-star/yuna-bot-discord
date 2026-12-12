@@ -46,6 +46,7 @@ São 51 comandos públicos + `/dono` oculto (52 registrados).
 | `/autorole` | Cargos automáticos para quem entra no servidor (admin) |
 | `/cblock` | Bloqueio de comandos fora dos canais/categorias permitidos (admin) |
 | `/investir` | Bolsa da Kurova: comprar e vender cotas com moedas da carteira |
+| `/loja` | Loja por categorias com vitrine: temas, banners, decorações, personalizados, presets, inventário e ração do pet |
 | `/pet` | Adotar e cuidar de um pet (ração comprada na /loja; dá pra equipar no /perfil) |
 | `/antiraid` | Proteção contra raids: idade mínima da conta, entradas por minuto e menções em massa (admin) |
 | `/missoes` | 3 missões diárias com recompensa em moedas + XP |
