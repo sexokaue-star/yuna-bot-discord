@@ -107,6 +107,11 @@ const EMOJIS = {
   peixe: { file: 'yuna_peixe.png', fallback: '🐟', animated: false },
   pata: { file: 'yuna_pata.png', fallback: '🐾', animated: false },
   picareta: { file: 'yuna_picareta.png', fallback: '⛏️', animated: false },
+  // Espécies do /pet (12/12): cachorro e fênix do Lucide (ISC);
+  // dragão do Font Awesome Free (CC BY 4.0, fontawesome.com).
+  cachorro: { file: 'yuna_cachorro.png', fallback: '🐶', animated: false },
+  dragao: { file: 'yuna_dragao.png', fallback: '🐉', animated: false },
+  fenix: { file: 'yuna_fenix.png', fallback: '🐦', animated: false },
 };
 
 // Caminho dos arquivos PNG (vão junto no repositório, em assets/emojis/)
