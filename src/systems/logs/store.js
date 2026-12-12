@@ -39,13 +39,17 @@ const CATEGORIAS = {
   },
   moderacao: {
     nome: 'Moderação',
-    descricao: 'Banimentos, expulsões e timeouts',
+    descricao: 'Banimentos, expulsões, advertências e canais trancados',
     corPadrao: 0xe74c3c,
     emoji: 'martelo',
     eventos: {
       banimento: 'Banimento',
       desbanimento: 'Desbanimento',
       expulsao: 'Expulsão (kick)',
+      banimento_temporario: 'Banimento temporário',
+      advertencia: 'Advertência (warn)',
+      canal_trancado: 'Canal trancado',
+      canal_destrancado: 'Canal destrancado',
       timeout_aplicado: 'Timeout aplicado',
       timeout_removido: 'Timeout removido',
       cargo_equipe: 'Cargo alterado pela equipe',
