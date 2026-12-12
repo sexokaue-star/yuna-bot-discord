@@ -31,6 +31,8 @@ const ARQUIVOS = [
   { local: 'afk.json', repo: 'data/afk.json', rotulo: 'afk', msg: 'Backup do AFK por servidor' },
   { local: 'eco-novos.json', repo: 'data/eco-novos.json', rotulo: 'eco-novos', msg: 'Backup dos comandos novos de economia (cooldowns, prisão e rep)' },
   { local: 'investimento.json', repo: 'data/investimento.json', rotulo: 'investimento', msg: 'Backup da bolsa (posições de investimento)' },
+  { local: 'warn.json', repo: 'data/warn.json', rotulo: 'warn', msg: 'Backup das advertências por servidor' },
+  { local: 'moderacao.json', repo: 'data/moderacao.json', rotulo: 'moderacao', msg: 'Backup da moderação (canais trancados e banimentos temporários)' },
   { local: 'pet.json', repo: 'data/pet.json', rotulo: 'pet', msg: 'Backup dos pets dos usuários' },
 ];
 const INTERVALO_MS = 60_000;

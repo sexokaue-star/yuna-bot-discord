@@ -97,10 +97,11 @@ function comMoeda(texto, moeda) {
 const COMANDOS_ESPERADOS = [
   'afk', 'ajuda', 'antiraid', 'apostar', 'autorole', 'avatar', 'ban', 'bio',
   'caçar', 'caixa', 'cblock', 'clear', 'config', 'crime', 'daily',
-  'depositar', 'extrato', 'investir', 'kick', 'leaderboard', 'loja',
+  'depositar', 'extrato', 'investir', 'kick', 'leaderboard', 'lock', 'loja',
   'mensal', 'minerar', 'perfil', 'pescar', 'pet', 'ping', 'rank', 'rep',
   'roleta', 'roubar', 'sacar', 'saldo', 'semanal', 'serverinfo',
-  'solicitar', 'top', 'trabalhar', 'trabalhos', 'transferir', 'userinfo',
+  'solicitar', 'tempban', 'top', 'trabalhar', 'trabalhos', 'transferir',
+  'unban', 'unlock', 'userinfo', 'warn',
 ];
 
 // Comandos registrados mas ocultos: fora do /ajuda, das categorias e
@@ -108,7 +109,7 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 41 comandos exatamente uma vez (21+1+2+5+5+3+4). O resto (nome,
+// 46 comandos exatamente uma vez (21+1+2+5+5+8+4). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
@@ -151,10 +152,15 @@ const CATEGORIA_DO_COMANDO = {
   ping: 'utilidades',
   serverinfo: 'utilidades',
   userinfo: 'utilidades',
-  // Moderação (3)
+  // Moderação (8)
   ban: 'moderacao',
   kick: 'moderacao',
   clear: 'moderacao',
+  warn: 'moderacao',
+  unban: 'moderacao',
+  lock: 'moderacao',
+  unlock: 'moderacao',
+  tempban: 'moderacao',
   // Administração (4)
   config: 'administracao',
   autorole: 'administracao',
@@ -206,6 +212,11 @@ const EMOJI_DO_COMANDO = {
   investir: 'grafico',
   pet: 'pata',
   antiraid: 'escudo',
+  warn: 'aviso',
+  unban: 'martelo',
+  lock: 'cadeado',
+  unlock: 'cadeado_aberto',
+  tempban: 'relogio',
 };
 
 const CATEGORIAS = {
@@ -277,6 +288,11 @@ const EXEMPLOS = {
   investir: '/investir',
   pet: '/pet',
   antiraid: '/antiraid',
+  warn: '/warn aplicar usuario:@alguém motivo:Spam',
+  unban: '/unban usuario_id:123456789012345678',
+  lock: '/lock',
+  unlock: '/unlock',
+  tempban: '/tempban usuario:@alguém motivo:Quebrou as regras',
 };
 
 // Nota curta por comando, só com fatos verificados no código do comando
@@ -290,12 +306,12 @@ const DETALHES = {
   userinfo: 'Informações completas. "Entrou no servidor em" só aparece quando a pessoa está no servidor.',
   perfil: 'Seu perfil neste servidor: banner, bio, moedas (carteira + banco), nível e XP, sequência do daily e mensagens. A cor de fundo vem da /loja.',
   bio: 'A frase aparece no /perfil. Máximo de 100 caracteres, sem menções em massa nem links. /bio remover volta à frase padrão.',
-  ban: 'Bane o membro do servidor. O motivo é opcional.',
+  ban: 'Bane o membro do servidor, com confirmação antes. O motivo é opcional e dá pra apagar as mensagens recentes dele (até 7 dias). Quem é banido recebe uma mensagem direta com o motivo, quando possível.',
   config: 'Central única de configurações do servidor: 8 seções (Boas-vindas, Despedidas, Logs, Moderação, Avisos e automações, Personalização, Transferências, Configurações gerais). Boas-vindas, logs, avisos e automações, nome da moeda e limites de transferências são configurados aqui, em containers com menus. Só para administradores ou quem tem Gerenciar Servidor.',
   autorole: 'Cargos que quem entra no servidor recebe automaticamente. Ative ou desative e adicione ou remova até 10 cargos. Só para administradores ou quem tem Gerenciar Servidor.',
   cblock: 'Com o bloqueio ativado, os comandos só funcionam nos canais ou categorias permitidos. Cargos e membros que ignoram, administradores e o dono da Kurova usam em qualquer canal; /cblock e /config sempre funcionam. Só para administradores ou quem tem Gerenciar Servidor.',
-  kick: 'Expulsa o membro do servidor. O motivo é opcional.',
-  clear: 'Apaga de 1 a 500 mensagens do canal; pode filtrar por usuário.',
+  kick: 'Expulsa o membro do servidor, com confirmação antes. O motivo é opcional e quem é expulso recebe uma mensagem direta com o motivo, quando possível.',
+  clear: 'Apaga de 1 a 500 mensagens do canal, com confirmação antes. Filtros: só bots, só links, só imagens ou só de um usuário. Só apaga mensagens com menos de 14 dias.',
   apostar: 'Arena: duelos de 5 perguntas, campeonatos, ranking e conquistas. Recompensas em XP — sem moedas. Categorias: Conhecimentos gerais, Matemática, História, Geografia, Ciências, Tecnologia, Cultura pop, Português. Dificuldades: Fácil, Médio, Difícil.',
   daily: '+100 moedas e +15–25 XP. A sequência continua se resgatar em até 48h e dá +5% a cada 3º dia. O botão Definir lembrete avisa neste canal.',
   depositar: 'Moedas da carteira vão para o banco. O banco rende 1% ao dia sobre o saldo do início do dia (teto de 500 por dia), creditado na primeira interação do dia. Moedas no banco não entram em transferências; saque com /sacar para usá-las.',
@@ -307,7 +323,7 @@ const DETALHES = {
   trabalhar: 'Cooldown de 1h por servidor, compartilhado entre as profissões. A profissão é escolhida em /trabalhos e algumas exigem nível. O botão Definir lembrete avisa neste canal.',
   trabalhos: 'Profissões: Organizador de Estoque (nível 0), Atendente (nível 5), Cozinheiro (nível 10), Mecânico (nível 15), Programador (nível 20), Gerente (nível 30), Empresário (nível 50).',
   transferir: 'Confirmação antes de enviar, moedas saem da carteira. O banco não entra em transferências.',
-  loja: 'Hub único: Comprar temas, Meu inventário, Banner personalizado, Cor de fundo e Cores do perfil. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500, Obsidiana 2000 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo, cor da barra de XP e cor do círculo do avatar: grátis, cooldown de 5 min.',
+  loja: 'Hub único: Comprar temas, Ração do pet, Meu inventário, Banner personalizado, Cor de fundo e Cores do perfil. Ração do pet: 1 por 30, 5 por 120 ou 10 por 200 moedas, guardada no inventário. Temas: Padrão (grátis), Noturno 500, Céu Roxo 800, Dourado 1200, Oceano 1500, Obsidiana 2000 moedas. Banner: 150 moedas por mudança, cooldown de 1h. Cor de fundo, cor da barra de XP e cor do círculo do avatar: grátis, cooldown de 5 min.',
   leaderboard: 'Os 10 membros com maior nível e XP do servidor. O XP é por servidor.',
   rank: 'Seu nível, XP, progresso e posição no ranking do servidor.',
   semanal: '+700 moedas a cada 7 dias, direto na carteira. O botão Definir lembrete avisa neste canal.',
@@ -321,7 +337,12 @@ const DETALHES = {
   caixa: 'Três níveis no menu: Comum (250 moedas, prêmio de 50 a 2.000), Rara (1.000, prêmio de 300 a 8.000) e Lendária (5.000, prêmio de 1.500 a 30.000), mais XP do nível. Limite de uma caixa a cada 6h, qualquer nível. O botão Definir lembrete avisa neste canal.',
   rep: '+1 de reputação para outro usuário, uma vez por dia. Não pode para si mesmo nem para bot. O botão Definir lembrete avisa neste canal.',
   investir: 'Bolsa da Kurova: compre e venda cotas com moedas da carteira (mínimo de 10). O preço muda a cada hora; você pode vender quando quiser, sem taxa. Nunca perde mais do que aplicou.',
-  pet: 'Adote 1 pet grátis, dê um nome e cuide dele: alimentar custa 30 moedas, brincar é grátis. Fome e felicidade caem com o tempo e o pet sobe de nível com o cuidado. Ele aparece no seu /perfil e nunca morre.',
+  pet: 'Adote 1 pet grátis, dê um nome e cuide dele: alimentar consome 1 ração comprada na /loja, brincar é grátis. Fome e felicidade caem com o tempo e o pet sobe de nível com o cuidado. Dá pra equipar o pet no seu /perfil e ele nunca morre.',
+  warn: 'Advertências com histórico por servidor: /warn aplicar registra e avisa a pessoa por mensagem direta, /warn historico mostra as advertências e permite remover. Sem punição automática.',
+  unban: 'Desbane pelo ID do usuário, com confirmação antes. O motivo é opcional.',
+  lock: 'Tranca o canal para o @everyone não enviar mensagens. As permissões atuais são guardadas e restauradas no /unlock.',
+  unlock: 'Destranca o canal e restaura as permissões de antes do /lock.',
+  tempban: 'Bane por tempo determinado (1 hora a 30 dias), com confirmação antes, e desbane sozinho no prazo. Quem é banido recebe uma mensagem direta com a duração, quando possível.',
   antiraid: 'Proteção do servidor: idade mínima da conta pra entrar, limite de entradas por minuto e menções em massa (apaga e dá timeout). Desligado por padrão; nunca bane e nunca age em bots ou administradores. Só para administradores ou quem tem Gerenciar Servidor.',
 };
 
