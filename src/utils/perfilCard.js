@@ -12,6 +12,10 @@
 // tema equipado colore fundo/brilhos/moldura/barra de XP, corFundo
 // troca o fundo e o toggle "mostrar Kurova" esconde marca d'água e
 // corvo do rodapé. Sem tema equipado = black puro.
+// Pet equipado (dados.pet, botão no /pet): selo no canto inferior
+// esquerdo do banner com o emoji monocromático da espécie, nome e
+// nível — sobre o banner (tema ou personalizado), sem mexer no
+// resto do layout. Sem pet ou desequipado, o cartão é o de sempre.
 // REGRA: a fonte do canvas NÃO tem glifos de emoji — os ícones da
 // grade são os PNGs monocromáticos da Kurova, com ícones desenhados
 // como fallback.
@@ -375,6 +379,49 @@ async function gerarCardPerfil(user, dados) {
   ctx.lineWidth = 2;
   rr(ctx, banX, banY, banW, banH, 28);
   ctx.stroke();
+
+  // Pet equipado: selo no canto inferior esquerdo do banner (o
+  // avatar fica à direita, sem encostar). Fundo preto translúcido
+  // para ler sobre qualquer banner/tema; ícone é o PNG
+  // monocromático da espécie, como os ícones da grade.
+  const pet = dados.pet && typeof dados.pet.nome === 'string' && dados.pet.nome.trim()
+    ? dados.pet
+    : null;
+  if (pet) {
+    const arquivoPet = /^[a-z0-9_]+\.png$/i.test(pet.emojiArquivo ?? '')
+      ? pet.emojiArquivo
+      : 'yuna_pata.png';
+    const iconePet = await carregarEmoji(arquivoPet);
+    const subPet = `${pet.especie ?? 'Pet'} • nível ${pet.nivel ?? 1}`;
+    ctx.font = '700 27px Kurova';
+    const wNome = ctx.measureText(pet.nome).width;
+    ctx.font = '700 19px Kurova';
+    const wSub = ctx.measureText(subPet).width;
+    const chipH = 64;
+    const chipW = Math.min(560, Math.max(220, 66 + Math.max(wNome, wSub) + 20));
+    const chipX = banX + 20;
+    const chipY = banY + banH - chipH - 20;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    rr(ctx, chipX, chipY, chipW, chipH, 20);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.lineWidth = 2;
+    rr(ctx, chipX, chipY, chipW, chipH, 20);
+    ctx.stroke();
+    if (iconePet) {
+      ctx.drawImage(iconePet, chipX + 7, chipY + 6, 52, 52);
+    } else {
+      desenharEstrela(ctx, chipX + 34, chipY + 32, 18, '#d4d4d4');
+    }
+    const nomePet = caberTexto(ctx, pet.nome, chipW - 86, 27, 16);
+    ctx.fillStyle = BRANCO;
+    ctx.font = `700 ${nomePet.tamanho}px Kurova`;
+    ctx.fillText(nomePet.texto, chipX + 66, chipY + 30);
+    const sub = caberTexto(ctx, subPet, chipW - 86, 19, 12);
+    ctx.fillStyle = CINZA_TEXTO;
+    ctx.font = `700 ${sub.tamanho}px Kurova`;
+    ctx.fillText(sub.texto, chipX + 66, chipY + 54);
+  }
 
   // Avatar do usuário em círculo sobrepondo o banner, à direita,
   // com anel branco.
