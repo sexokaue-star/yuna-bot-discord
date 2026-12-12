@@ -12,7 +12,7 @@
 // Se o GITHUB_TOKEN não estiver configurado ou o GitHub falhar, o bot
 // continua funcionando normal — só registra o erro no log.
 const path = require('node:path');
-const { baixarDoGitHub, enviarParaGitHub, enfileirarEnvio } = require('./github');
+const github = require('./github');
 
 const ARQUIVOS = [
   { local: 'levels.json', repo: 'data/levels.json', rotulo: 'níveis', msg: 'Backup dos níveis (XP)' },
@@ -45,6 +45,10 @@ const LIMITE_DESLIGAR_MS = 20_000;
 const sujos = new Set();
 let timer = null;
 let desligarInstalado = false;
+// Quando o último arquivo foi salvo com sucesso nesta sessão
+// (null = nenhum ainda). É o que o /ping mostra como status da
+// database — sem expor token, repositório nem URLs.
+let ultimoBackupEm = null;
 
 function caminhoLocal(nome) {
   return path.join(__dirname, '..', 'data', nome);
@@ -72,7 +76,8 @@ async function flush() {
   let ok = true;
   for (const nome of lista) {
     const a = arquivoDe(nome);
-    const enviado = await enviarParaGitHub(caminhoLocal(nome), a.repo, a.msg, a.rotulo);
+    const enviado = await github.enviarParaGitHub(caminhoLocal(nome), a.repo, a.msg, a.rotulo);
+    if (enviado) ultimoBackupEm = Date.now();
     if (!enviado) {
       sujos.add(nome);
       ok = false;
@@ -82,13 +87,13 @@ async function flush() {
 }
 
 function flushEnfileirado() {
-  enfileirarEnvio(flush);
+  github.enfileirarEnvio(flush);
 }
 
 // Restaura do GitHub o que não existe localmente.
 async function restaurar() {
   for (const a of ARQUIVOS) {
-    await baixarDoGitHub(caminhoLocal(a.local), a.repo, a.rotulo).catch(() => {});
+    await github.baixarDoGitHub(caminhoLocal(a.local), a.repo, a.rotulo).catch(() => {});
   }
 }
 
@@ -114,4 +119,16 @@ function iniciar() {
   }
 }
 
-module.exports = { ARQUIVOS, marcarSujo, listarSujos, flush, flushEnfileirado, restaurar, iniciar };
+// Status da database para exibição (ex.: /ping). Só fatos medidos:
+// ativa = backup automático ligado e configurado; ultimoBackupEm =
+// último salvamento com sucesso nesta sessão (null se nenhum);
+// pendentes = arquivos aguardando o próximo envio.
+function statusDatabase() {
+  return {
+    ativa: !!timer && github.temToken(),
+    ultimoBackupEm,
+    pendentes: sujos.size,
+  };
+}
+
+module.exports = { ARQUIVOS, marcarSujo, listarSujos, flush, flushEnfileirado, restaurar, iniciar, statusDatabase };
