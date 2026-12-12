@@ -4,7 +4,7 @@ Visual black: cartões e painéis em preto, configurável por servidor e por usu
 
 Bot com slash commands, botões, menu de cargos, embeds e moderação.
 
-São 38 comandos públicos + `/dono` oculto (39 registrados).
+São 41 comandos públicos + `/dono` oculto (42 registrados).
 
 ## Comandos
 
@@ -40,12 +40,15 @@ São 38 comandos públicos + `/dono` oculto (39 registrados).
 | `/config` | Central de configurações em 8 seções: boas-vindas, logs, transferências e mais (admin) |
 | `/autorole` | Cargos automáticos para quem entra no servidor (admin) |
 | `/cblock` | Bloqueio de comandos fora dos canais/categorias permitidos (admin) |
+| `/investir` | Bolsa da Kurova: comprar e vender cotas com moedas da carteira |
+| `/pet` | Adotar e cuidar de um pet (aparece no /perfil) |
+| `/antiraid` | Proteção contra raids: idade mínima da conta, entradas por minuto e menções em massa (admin) |
 
 **Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
 
 **Boas-vindas:** quando alguém entra, o bot manda um embed no canal do sistema ou no canal definido em `/config` → Boas-vindas.
 
-**Economia:** moedas salvas em `data/economia.json`, níveis em `data/levels.json`. Pra zerar tudo, é só apagar os arquivos da pasta `data/` com o bot desligado.
+**Economia:** o banco rende 1% ao dia sobre o saldo do início do dia (teto de 500/dia), creditado na primeira interação do dia. Moedas salvas em `data/economia.json`, níveis em `data/levels.json`. Pra zerar tudo, é só apagar os arquivos da pasta `data/` com o bot desligado.
 
 Também tem: menu de cargos (select menu) e embeds — tudo em `src/index.js`.
 
