@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "servidor-permissao_alterada-mxkgyh81",
+        "categoria": "servidor",
+        "evento": "permissao_alterada",
+        "titulo": "Permissões alteradas em #egg-spawns",
+        "descricao": "As permissões do canal **#egg-spawns** foram alteradas.",
+        "responsavelId": null,
+        "responsavelNome": null,
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797083233201
+      },
+      {
+        "id": "bot-comando_usado-mxkgy614",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /lock usado",
+        "descricao": "**2nqx** usou `/lock` em <#1524237067570384898>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1524237067570384898",
+        "motivo": null,
+        "em": 1797083218696
+      },
+      {
         "id": "bot-config_alterada-mxkgs765",
         "categoria": "bot",
         "evento": "config_alterada",
