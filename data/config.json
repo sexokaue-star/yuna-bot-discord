@@ -52,7 +52,7 @@
       "enabled": false,
       "idadeMinDias": 14,
       "maxEntradasMin": 0,
-      "mencoesMax": 0,
+      "mencoesMax": 5,
       "timeoutMin": 10
     }
   }
