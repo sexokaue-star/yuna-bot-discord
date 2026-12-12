@@ -82,6 +82,8 @@ async function montarPayloadPerfil(user, guildId, executorId) {
     corBarra: visual.corBarra,
     corCirculo: visual.corCirculo,
     fundoAnimado: visual.fundoAnimado,
+    bannerPronto: visual.bannerPronto,
+    decoracao: visual.decoracao,
     bannerUrl: getBannerAtivo(user.id),
   };
   const components = [botaoAtualizarPerfil(executorId, user.id)];
