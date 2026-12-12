@@ -4,7 +4,7 @@ Visual black: cartões e painéis em preto, configurável por servidor e por usu
 
 Bot com slash commands, botões, menu de cargos, embeds e moderação.
 
-São 41 comandos públicos + `/dono` oculto (42 registrados).
+São 46 comandos públicos + `/dono` oculto (47 registrados).
 
 ## Comandos
 
@@ -16,8 +16,13 @@ São 41 comandos públicos + `/dono` oculto (42 registrados).
 | `/userinfo [usuário]` | Informações de um usuário |
 | `/servidor` | Informações do servidor |
 | `/limpar <quantidade>` | Apaga mensagens (moderação) |
-| `/kick <usuário> [motivo]` | Expulsa um membro (moderação) |
-| `/ban <usuário> [motivo]` | Bane um membro (moderação) |
+| `/kick <usuário> [motivo]` | Expulsa um membro, com confirmação (moderação) |
+| `/ban <usuário> [motivo]` | Bane um membro, com confirmação e opção de apagar mensagens recentes (moderação) |
+| `/warn aplicar/historico` | Advertências com histórico por servidor (moderação) |
+| `/unban <id> [motivo]` | Desbane pelo ID do usuário (moderação) |
+| `/lock [canal] [motivo]` | Tranca o canal para o @everyone (moderação) |
+| `/unlock [canal]` | Destranca o canal e restaura as permissões (moderação) |
+| `/tempban <usuário> [motivo]` | Bane por tempo determinado e desbane sozinho (moderação) |
 | `/rank [usuário]` | Nível, XP e progresso |
 | `/leaderboard` | Top 10 por nível/XP |
 | `/saldo [usuário]` | Moedas de um usuário |
@@ -41,7 +46,7 @@ São 41 comandos públicos + `/dono` oculto (42 registrados).
 | `/autorole` | Cargos automáticos para quem entra no servidor (admin) |
 | `/cblock` | Bloqueio de comandos fora dos canais/categorias permitidos (admin) |
 | `/investir` | Bolsa da Kurova: comprar e vender cotas com moedas da carteira |
-| `/pet` | Adotar e cuidar de um pet (aparece no /perfil) |
+| `/pet` | Adotar e cuidar de um pet (ração comprada na /loja; dá pra equipar no /perfil) |
 | `/antiraid` | Proteção contra raids: idade mínima da conta, entradas por minuto e menções em massa (admin) |
 
 **Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
