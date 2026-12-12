@@ -416,7 +416,13 @@ function conteudoFundos(container, userId, dados, nome = 'moedas', aviso = null)
       .setDisabled(!dados.fundoAnimadoEquipado),
     botaoAtualizarLoja(userId, 'pers-fundos'),
   );
-  container.addActionRowComponents(new ActionRowBuilder().addComponents(botoes));
+  // ActionRow aceita no máximo 5 botões: com 11 fundos são 3
+  // fileiras (container continua abaixo do teto de 10 componentes).
+  for (let i = 0; i < botoes.length; i += 5) {
+    container.addActionRowComponents(
+      new ActionRowBuilder().addComponents(botoes.slice(i, i + 5)),
+    );
+  }
 }
 
 // Subárea "Banner próprio": status, preço/cooldown e as 4 ações
