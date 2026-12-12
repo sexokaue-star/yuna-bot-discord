@@ -10,7 +10,8 @@
 // banner próprio, cor de fundo, cores do perfil, corvo/bio) nas
 // seções internas 'pers-fundos' | 'pers-banner' | 'pers-corfundo' |
 // 'pers-cores' | 'pers-geral' — os customIds desses fluxos são os
-// mesmos de sempre (btn_fundo_*, btn_banner_*, menu_corfundo:,
+// mesmos de sempre (menu_fundo:*, btn_fundo_*, btn_banner_*,
+// menu_corfundo:,
 // menu_corbarra:, menu_corcirculo:, btn_inv_yuna, btn_inv_bio*).
 // Compat: seções antigas continuam aceitas — 'comprar' vira 'temas',
 // 'fundos'/'banner'/'corfundo'/'cores' viram a subárea pers-*.
@@ -364,65 +365,59 @@ function conteudoPersGeral(container, userId, dados, aviso) {
   );
 }
 
-// Subárea "Fundos animados": os fundos prontos, estado de cada um
-// (Equipado / Possui / preço) e um botão por fundo + Desequipar +
-// Atualizar. Comprar passa pela confirmação (containerConfirmarFundo);
-// equipar e desequipar são grátis, um equipado por vez.
+// Select menu dos fundos animados: os 11 fundos com preço e
+// situação na descrição; escolher abre a prévia animada do fundo
+// (vitrine.js payloadFundoAnimado, na mesma mensagem). O customId
+// carrega o executor — só ele escolhe. `selecionadoId` marca a
+// opção default (na prévia é o fundo previewado); sem ele, o
+// equipado. vitrine.js duplica esta montagem (mesmo customId e
+// formato) para não criar require circular painel <-> vitrine.
+function menuFundos(userId, dados, nome = 'moedas', selecionadoId = null) {
+  const selecionado = selecionadoId ?? dados?.fundoAnimadoEquipado ?? null;
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(`menu_fundo:${userId}`)
+    .setPlaceholder('Escolha um fundo animado para ver a prévia')
+    .addOptions(
+      listarFundosAnimados().map((fundo) => {
+        const equipado = dados?.fundoAnimadoEquipado === fundo.id;
+        const possui = (dados?.fundosAnimados ?? []).includes(fundo.id);
+        const situacao = equipado ? 'Em uso' : possui ? 'Possui' : 'Não possui';
+        return new StringSelectMenuOptionBuilder()
+          .setLabel(fundo.nome.slice(0, 100))
+          .setValue(fundo.id)
+          .setDescription(`${formatar(fundo.preco)} ${nome} • ${situacao}`.slice(0, 100))
+          .setEmoji(emojiOption(fundo.emoji))
+          .setDefault(fundo.id === selecionado);
+      }),
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// Subárea "Fundos animados": explicação curta + select menu com os
+// 11 fundos (escolher abre a prévia animada — comprar/usar ficam
+// lá) + Desequipar + Atualizar. Comprar passa pela confirmação
+// (containerConfirmarFundo); equipar e desequipar são grátis, um
+// equipado por vez.
 function conteudoFundos(container, userId, dados, nome = 'moedas', aviso = null) {
-  const linhas = listarFundosAnimados().map((fundo) => {
-    const equipado = dados.fundoAnimadoEquipado === fundo.id;
-    const possui = (dados.fundosAnimados ?? []).includes(fundo.id);
-    const estado = equipado
-      ? `${emojiText('status_on')} **Equipado** — seu /perfil está animado`
-      : possui
-        ? `${emojiText('caixa')} Possui — pode equipar`
-        : `**${formatar(fundo.preco)} ${nome}**`;
-    return `• **${fundo.nome}** — ${fundo.descricao}\n  ◦ ${estado}`;
-  });
   container.addTextDisplayComponents(
     new TextDisplayBuilder().setContent(
-      `${linhas.join('\n')}\n`
-      + '-# Com um fundo equipado, o /perfil vira uma imagem animada. Banner, tema e cores continuam por cima; sem fundo equipado, o /perfil volta ao normal.'
+      '• Fundo animado atrás do seu /perfil — compre uma vez e o fundo é seu para sempre; equipar e desequipar é grátis, um por vez.\n'
+      + '-# Escolha um fundo no menu para ver a prévia animada no seu /perfil antes de comprar. Banner, tema e cores continuam por cima; sem fundo equipado, o /perfil volta ao normal.'
       + (aviso ? `\n${aviso}` : ''),
     ),
   );
-  const botoes = listarFundosAnimados().map((fundo) => {
-    const equipado = dados.fundoAnimadoEquipado === fundo.id;
-    const possui = (dados.fundosAnimados ?? []).includes(fundo.id);
-    const botao = new ButtonBuilder()
-      .setLabel(fundo.nome)
-      .setEmoji(emojiOption(fundo.emoji));
-    if (equipado) {
-      return botao
-        .setCustomId(`btn_fundo_equipar:${fundo.id}:${userId}`)
-        .setStyle(ButtonStyle.Success)
-        .setDisabled(true);
-    }
-    if (possui) {
-      return botao
-        .setCustomId(`btn_fundo_equipar:${fundo.id}:${userId}`)
-        .setStyle(ButtonStyle.Secondary);
-    }
-    return botao
-      .setCustomId(`btn_fundo_comprar:${fundo.id}:${userId}`)
-      .setStyle(ButtonStyle.Primary);
-  });
-  botoes.push(
-    new ButtonBuilder()
-      .setCustomId(`btn_fundo_desequipar:${userId}`)
-      .setLabel('Desequipar')
-      .setEmoji(emojiOption('status_off'))
-      .setStyle(ButtonStyle.Secondary)
-      .setDisabled(!dados.fundoAnimadoEquipado),
-    botaoAtualizarLoja(userId, 'pers-fundos'),
+  container.addActionRowComponents(menuFundos(userId, dados, nome));
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`btn_fundo_desequipar:${userId}`)
+        .setLabel('Desequipar')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(!dados.fundoAnimadoEquipado),
+      botaoAtualizarLoja(userId, 'pers-fundos'),
+    ),
   );
-  // ActionRow aceita no máximo 5 botões: com 11 fundos são 3
-  // fileiras (container continua abaixo do teto de 10 componentes).
-  for (let i = 0; i < botoes.length; i += 5) {
-    container.addActionRowComponents(
-      new ActionRowBuilder().addComponents(botoes.slice(i, i + 5)),
-    );
-  }
 }
 
 // Subárea "Banner próprio": status, preço/cooldown e as 4 ações
@@ -857,7 +852,8 @@ function containerConfirmarCompra(userId, tema, ts, guildId = null) {
 
 // Confirmação de compra de fundo animado: fundo, preço e saldo
 // antes/depois. `ts` é o carimbo de criação (expira em 5 minutos,
-// igual aos temas). Cancelar volta para a subárea dos fundos.
+// igual aos temas). Cancelar volta para a prévia do fundo
+// (btn_fundo_cancelar:<executor>:<fundoId>).
 function containerConfirmarFundo(userId, fundo, ts, guildId = null) {
   const carteira = getCarteira(userId);
   const nome = nomeMoeda(guildId);
@@ -879,7 +875,7 @@ function containerConfirmarFundo(userId, fundo, ts, guildId = null) {
         .setEmoji(emojiOption('status_on'))
         .setStyle(ButtonStyle.Success),
       new ButtonBuilder()
-        .setCustomId(`btn_fundo_cancelar:${userId}`)
+        .setCustomId(`btn_fundo_cancelar:${userId}:${fundo.id}`)
         .setLabel('Cancelar')
         .setEmoji(emojiOption('status_off'))
         .setStyle(ButtonStyle.Danger),
@@ -1039,6 +1035,7 @@ module.exports = {
   normalizarSecaoLoja,
   categoriaDaSecao,
   menuLoja,
+  menuFundos,
   menuCorFundo,
   nomeCorFundo,
   menuCorPerfil,
