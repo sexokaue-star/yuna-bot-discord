@@ -90,6 +90,7 @@ module.exports = {
   DAILY_COOLDOWN_MS,
   TRABALHO_COOLDOWN_MS,
   getCarteira,
+  saveCarteira,
   addMoedas,
   addBanco,
   formatar,

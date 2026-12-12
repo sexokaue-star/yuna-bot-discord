@@ -166,6 +166,7 @@ function getCentral(guildId) {
   const auto = c.automod ?? {};
   const cargos = c.cargosAuto ?? {};
   const cblock = c.cblock ?? {};
+  const antiraid = c.antiraid ?? {};
   const ev = c.eventos ?? {};
   const autom = c.automacoes ?? {};
   const notif = c.notificacoes ?? {};
@@ -196,6 +197,16 @@ function getCentral(guildId) {
       categoryIds: listaIds(cblock.categoryIds).slice(0, 25),
       roleIds: listaIds(cblock.roleIds).slice(0, 25),
       memberIds: listaIds(cblock.memberIds).slice(0, 25),
+    },
+    // Anti-raid (/antiraid): desligado por padrão; 0 numa regra =
+    // regra desligada. Valores fora das opções do painel voltam
+    // ao padrão (nunca um limite inventado por dado velho).
+    antiraid: {
+      enabled: ehBool(antiraid.enabled, false),
+      idadeMinDias: [0, 1, 3, 7, 14, 30].includes(antiraid.idadeMinDias) ? antiraid.idadeMinDias : 0,
+      maxEntradasMin: [0, 5, 10, 20, 30].includes(antiraid.maxEntradasMin) ? antiraid.maxEntradasMin : 0,
+      mencoesMax: [0, 5, 10, 15].includes(antiraid.mencoesMax) ? antiraid.mencoesMax : 0,
+      timeoutMin: [5, 10, 30, 60].includes(antiraid.timeoutMin) ? antiraid.timeoutMin : 10,
     },
     eventos: {
       canalId: typeof ev.canalId === 'string' ? ev.canalId : null,
@@ -243,6 +254,8 @@ function getCargosAuto(guildId) { return getCentral(guildId).cargosAuto; }
 function setCargosAuto(guildId, patch) { return setCentral(guildId, { cargosAuto: patch }).cargosAuto; }
 function getCblock(guildId) { return getCentral(guildId).cblock; }
 function setCblock(guildId, patch) { return setCentral(guildId, { cblock: patch }).cblock; }
+function getAntiraid(guildId) { return getCentral(guildId).antiraid; }
+function setAntiraid(guildId, patch) { return setCentral(guildId, { antiraid: patch }).antiraid; }
 function limparCblock(guildId) {
   return setCblock(guildId, {
     enabled: false,
@@ -347,6 +360,8 @@ module.exports = {
   getCblock,
   setCblock,
   limparCblock,
+  getAntiraid,
+  setAntiraid,
   getEventosCfg,
   setEventosCfg,
   getAutomacoes,
