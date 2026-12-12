@@ -4,7 +4,7 @@ Visual black: cartões e painéis em preto, configurável por servidor e por usu
 
 Bot com slash commands, botões, menu de cargos, embeds e moderação.
 
-São 46 comandos públicos + `/dono` oculto (47 registrados).
+São 51 comandos públicos + `/dono` oculto (52 registrados).
 
 ## Comandos
 
@@ -48,6 +48,11 @@ São 46 comandos públicos + `/dono` oculto (47 registrados).
 | `/investir` | Bolsa da Kurova: comprar e vender cotas com moedas da carteira |
 | `/pet` | Adotar e cuidar de um pet (ração comprada na /loja; dá pra equipar no /perfil) |
 | `/antiraid` | Proteção contra raids: idade mínima da conta, entradas por minuto e menções em massa (admin) |
+| `/missoes` | 3 missões diárias com recompensa em moedas + XP |
+| `/casar <usuário>` | Pedir alguém em casamento (1.000 moedas se aceitar) |
+| `/divorciar` | Encerrar o casamento atual |
+| `/cla` | Criar/entrar em clã, tesouro comum e ranking de clãs |
+| `/pd` | PD/Lady do servidor: cargo configurável para quem tem permissão |
 
 **Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
 
