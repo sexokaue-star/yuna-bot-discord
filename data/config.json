@@ -42,7 +42,7 @@
     },
     "corPainel": null,
     "cblock": {
-      "enabled": false,
+      "enabled": true,
       "channelIds": [
         "1524237067570384898"
       ],
