@@ -49,7 +49,7 @@
       "memberIds": []
     },
     "antiraid": {
-      "enabled": false,
+      "enabled": true,
       "idadeMinDias": 14,
       "maxEntradasMin": 0,
       "mencoesMax": 5,
