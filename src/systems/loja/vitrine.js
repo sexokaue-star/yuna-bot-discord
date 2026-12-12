@@ -10,6 +10,14 @@
 //   btn_vitrine_menu:<executor>
 //   menu_vitrine_filtro:<executor>:<categoria>:<itemId>
 //   menu_vitrine_ir:<executor>:<categoria>:<filtro>
+// Fundos animados (Personalizados > Fundos) também têm prévia aqui
+// (payloadFundoAnimado — o /perfil real do usuário em GIF com o
+// fundo escolhido aplicado só na prévia):
+//   menu_fundo:<executor> (valor = fundoId)
+//   btn_fundo_comprar:<fundoId>:<executor>
+//   btn_fundo_equipar:<fundoId>:<executor>
+//   btn_fundo_desequipar:<executor>
+//   btn_fundo_voltar:<executor>
 // Este módulo NÃO importa painel.js (e painel.js não importa este)
 // para não criar require circular. Container com no máximo 10
 // componentes e SEM accent (visual padrão do Discord).
@@ -34,6 +42,7 @@ const { emojiText, emojiOption } = require('../../utils/emojis');
 const { listarTemas, getTema } = require('./temas');
 const { getLojaUser, getVisualUsuario } = require('./store');
 const { getBannerAtivo } = require('./banner');
+const { listarFundosAnimados, getFundoAnimado } = require('./fundosAnimados');
 
 const CATEGORIAS_VITRINE = {
   temas: {
@@ -495,6 +504,156 @@ async function payloadPreviaItem(user, categoria, itemId, guildId = null) {
   }
 }
 
+// Select menu dos fundos animados na prévia: DUPLICADO de
+// painel.js menuFundos (mesmo customId menu_fundo:<executor> e
+// mesmo formato de opção) de propósito — vitrine.js não importa
+// painel.js nem vice-versa, para não criar require circular (o
+// mesmo já acontece com emojiDeItem). Mexeu num, mexe no outro.
+function menuFundosPrevia(userId, dados, nome, selecionadoId) {
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId(`menu_fundo:${userId}`)
+    .setPlaceholder('Escolha um fundo animado para ver a prévia')
+    .addOptions(
+      listarFundosAnimados().map((fundo) => {
+        const equipado = dados?.fundoAnimadoEquipado === fundo.id;
+        const possui = (dados?.fundosAnimados ?? []).includes(fundo.id);
+        const situacao = equipado ? 'Em uso' : possui ? 'Possui' : 'Não possui';
+        return new StringSelectMenuOptionBuilder()
+          .setLabel(fundo.nome.slice(0, 100))
+          .setValue(fundo.id)
+          .setDescription(`${formatar(fundo.preco)} ${nome} • ${situacao}`.slice(0, 100))
+          .setEmoji(emojiOption(fundo.emoji))
+          .setDefault(fundo.id === selecionadoId);
+      }),
+    );
+  return new ActionRowBuilder().addComponents(menu);
+}
+
+// Prévia de um fundo animado (Components V2 efêmero), na mesma
+// mensagem da /loja: o GIF real do /perfil do usuário com o fundo
+// escolhido aplicado SÓ nestes dados (nada é equipado de verdade),
+// preço, situação, o select para trocar de fundo e Comprar/Usar/
+// Usando + Desequipar + Voltar. fundoId inválido cai para o
+// equipado ou o primeiro da lista; se o GIF falhar, o payload vai
+// sem files, só texto — nunca quebra.
+async function payloadFundoAnimado(user, fundoId, guildId = null, aviso = null) {
+  const dados = getLojaUser(user.id);
+  const carteira = getCarteira(user.id);
+  const nome = nomeMoeda(guildId);
+  const lista = listarFundosAnimados();
+  const fundo = getFundoAnimado(fundoId)
+    ?? getFundoAnimado(dados.fundoAnimadoEquipado)
+    ?? lista[0];
+  const indice = lista.findIndex((f) => f.id === fundo.id);
+  const possui = (dados.fundosAnimados ?? []).includes(fundo.id);
+  const equipado = dados.fundoAnimadoEquipado === fundo.id;
+  const flags = MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral;
+
+  const container = new ContainerBuilder();
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(`# ${emojiText('brilho')} Fundos animados`),
+  );
+
+  let files = [];
+  try {
+    // Dados reais como em dadosPrevia (carteira, nível, daily, bio
+    // e visual atual), mas com o fundo escolhido no lugar do
+    // equipado — o /perfil vira GIF animado de verdade.
+    const perfil = getPerfil(guildId, user.id);
+    const daily = getDailyInfo(user.id);
+    const visual = getVisualUsuario(user.id);
+    const { gerarCardPerfil } = require('../../utils/perfilCard');
+    const buffer = await gerarCardPerfil(user, {
+      moedas: carteira.moedas,
+      banco: carteira.banco,
+      nomeMoeda: nome,
+      nivel: perfil.nivel,
+      xp: perfil.xp,
+      necessario: xpParaProximoNivel(perfil.nivel),
+      sequencia: daily.sequencia ?? 0,
+      mensagens: perfil.mensagens ?? 0,
+      bio: dados.bio,
+      tema: visual.tema,
+      mostrarYuna: visual.mostrarYuna,
+      corFundo: visual.corFundo,
+      corBarra: visual.corBarra,
+      corCirculo: visual.corCirculo,
+      fundoAnimado: fundo.id,
+      bannerUrl: getBannerAtivo(user.id),
+      bannerPronto: visual.bannerPronto ?? null,
+      decoracao: visual.decoracao ?? dados.decoracaoEquipada ?? null,
+    });
+    const ehGif = buffer.toString('ascii', 0, 6) === 'GIF89a';
+    const nomeArquivo = `fundo-previa-${fundo.id}.${ehGif ? 'gif' : 'png'}`;
+    files = [new AttachmentBuilder(buffer, { name: nomeArquivo })];
+    container.addMediaGalleryComponents(
+      new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder()
+          .setURL(`attachment://${nomeArquivo}`)
+          .setDescription(`Prévia animada de ${fundo.nome} no seu /perfil`),
+      ),
+    );
+  } catch (err) {
+    console.error('[vitrine] Não consegui gerar a prévia do fundo, seguindo sem imagem:', err.message);
+    files = [];
+  }
+
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `## ${emojiText(fundo.emoji)} ${fundo.nome}\n`
+      + (fundo.descricao ? `${fundo.descricao}\n` : '')
+      + `• **Preço:** **${formatar(fundo.preco)} ${nome}**\n`
+      + `◦ **Situação:** ${possui ? 'Comprado' : 'Não possui'}`
+      + (equipado ? `\n◦ ${emojiText('status_on')} **Em uso** no seu /perfil` : '')
+      + (aviso ? `\n${aviso}` : ''),
+    ),
+  );
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addActionRowComponents(menuFundosPrevia(user.id, dados, nome, fundo.id));
+
+  const botaoAcao = equipado
+    ? new ButtonBuilder()
+      .setCustomId(`btn_fundo_equipar:${fundo.id}:${user.id}`)
+      .setLabel('Usando')
+      .setEmoji(emojiOption('status_on'))
+      .setStyle(ButtonStyle.Success)
+      .setDisabled(true)
+    : possui
+      ? new ButtonBuilder()
+        .setCustomId(`btn_fundo_equipar:${fundo.id}:${user.id}`)
+        .setLabel('Usar')
+        .setEmoji(emojiOption('status_on'))
+        .setStyle(ButtonStyle.Primary)
+      : new ButtonBuilder()
+        .setCustomId(`btn_fundo_comprar:${fundo.id}:${user.id}`)
+        .setLabel('Comprar')
+        .setEmoji(emojiOption('presente'))
+        .setStyle(ButtonStyle.Primary);
+  container.addActionRowComponents(
+    new ActionRowBuilder().addComponents(
+      botaoAcao,
+      new ButtonBuilder()
+        .setCustomId(`btn_fundo_desequipar:${user.id}`)
+        .setLabel('Desequipar')
+        .setEmoji(emojiOption('status_off'))
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(!dados.fundoAnimadoEquipado),
+      new ButtonBuilder()
+        .setCustomId(`btn_fundo_voltar:${user.id}`)
+        .setLabel('Voltar')
+        .setEmoji(emojiOption('brilho'))
+        .setStyle(ButtonStyle.Secondary),
+    ),
+  );
+  container.addTextDisplayComponents(
+    new TextDisplayBuilder().setContent(
+      `-# Fundo ${indice + 1}/${lista.length} • Sua carteira: **${formatar(carteira.moedas)} ${nome}**`,
+    ),
+  );
+
+  return { components: [container], files, flags };
+}
+
 module.exports = {
   CATEGORIAS_VITRINE,
   FILTROS_VITRINE,
@@ -503,5 +662,6 @@ module.exports = {
   filtrarItens,
   payloadVitrine,
   payloadPreviaItem,
+  payloadFundoAnimado,
   gerarImagemPrevia,
 };
