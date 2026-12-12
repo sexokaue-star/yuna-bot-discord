@@ -6,13 +6,18 @@
 // bot não alcança (cargo dele abaixo do cargo a dar) — sem erro no log.
 const { Events } = require('discord.js');
 const { getCargosAuto } = require('../database/config');
+const { foiExpulsoRecentemente } = require('../systems/antiraid/regras');
 
 module.exports = {
   name: Events.GuildMemberAdd,
   async execute(member) {
+    // Anti-raid acabou de expulsar: não dá cargo nenhum.
+    if (foiExpulsoRecentemente(member.guild.id, member.id)) return;
     const cfg = getCargosAuto(member.guild.id);
     if (!cfg.enabled || cfg.roleIds.length === 0) return;
     for (const roleId of cfg.roleIds) {
+      // Os listeners rodam em paralelo: reconfere a cada cargo.
+      if (foiExpulsoRecentemente(member.guild.id, member.id)) return;
       try {
         const role = member.guild.roles.cache.get(roleId)
           ?? await member.guild.roles.fetch(roleId).catch(() => null);

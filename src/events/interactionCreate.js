@@ -98,8 +98,27 @@ module.exports = {
         // Logs (categoria Bot): comando utilizado / com erro. Sem guild
         // (DM) o dispatcher ignora sozinho; nunca quebra o comando.
         const { registrarLog } = require('../systems/logs/dispatcher');
+        // Juros do banco (1% ao dia, teto 500): creditado na primeira
+        // interação do dia, antes do comando rodar. Nunca quebra o
+        // comando; o aviso discreto vai depois, só se rendeu algo.
+        let juros = null;
+        try {
+          juros = require('../systems/economia/juros').aplicarJuros(interaction.user.id);
+        } catch (err) {
+          console.error('[juros] Não consegui aplicar os juros do banco:', err.message);
+        }
         try {
           await command.execute(interaction);
+          if (juros?.rendimento > 0 && (interaction.replied || interaction.deferred)) {
+            let nome = 'moedas';
+            try {
+              nome = require('../database/config').nomeMoeda(interaction.guildId) || 'moedas';
+            } catch {}
+            await interaction.followUp({
+              content: `-# Seu banco rendeu **${juros.rendimento} ${nome}** de juros hoje (1% ao dia).`,
+              flags: MessageFlags.Ephemeral,
+            }).catch(() => {});
+          }
           registrarLog(interaction.guild, 'bot', 'comando_usado', {
             titulo: `Comando /${interaction.commandName} usado`,
             descricao: `**${interaction.user.username}** usou \`/${interaction.commandName}\` em <#${interaction.channelId}>.`,

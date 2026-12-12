@@ -7,6 +7,7 @@ const { addXp, contarMensagem } = require('../database/levels');
 const { registrarMensagem } = require('../database/userinfo');
 const { getCentral, nomeMoeda } = require('../database/config');
 const { deveBloquearAutomod } = require('../systems/config/automod');
+const { aplicarAntiraidMencoes } = require('../systems/antiraid/regras');
 const { emojiText } = require('../utils/emojis');
 const { processarMensagemAfk } = require('../systems/afk/mensagens');
 
@@ -44,6 +45,12 @@ module.exports = {
       }
       return;
     }
+
+    // Anti-raid de menções em massa: depois do automod, antes de
+    // AFK/XP. Apagou a mensagem (e aplicou timeout) → para aqui,
+    // sem resposta a menção e sem XP.
+    const antiraid = await aplicarAntiraidMencoes(message).catch(() => null);
+    if (antiraid?.apagou) return;
 
     // AFK: quem estava AFK e falou voltou; quem menciona um AFK
     // recebe o aviso curto (anti-spam dentro do módulo). Nunca
