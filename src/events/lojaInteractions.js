@@ -5,8 +5,9 @@
 // dele (menu_loja_*, btn_loja_*, btn_inv_*, btn_banner_* e os modais
 // modal_inv_bio/modal_banner_url) e ignora o resto.
 // O hub: o select menu no topo (menu_loja:<executor>) troca entre
-// as seções Comprar temas / Ração do pet / Meu inventário / Banner
-// personalizado / Cor de fundo / Cores do perfil, com edit na mesma
+// as seções Comprar temas / Fundos animados / Ração do pet / Meu
+// inventário / Banner personalizado / Cor de fundo / Cores do
+// perfil, com edit na mesma
 // mensagem. Só o executor navega. A ração do pet (pacotes de
 // 1/5/10) segue o mesmo desenho dos temas: botão com executor,
 // confirmação com preço/saldo/estoque, saldo revalidado no clique
@@ -46,6 +47,7 @@ const { formatar, getCarteira } = require('../database/economy');
 const { nomeMoeda } = require('../database/config');
 const { emojiText, emojiOption } = require('../utils/emojis');
 const { getTema } = require('../systems/loja/temas');
+const { getFundoAnimado } = require('../systems/loja/fundosAnimados');
 const {
   BIO_MAX,
   getLojaUser,
@@ -54,6 +56,9 @@ const {
   comprarRacao,
   equiparTema,
   desequiparTema,
+  comprarFundoAnimado,
+  equiparFundoAnimado,
+  desequiparFundoAnimado,
   setMostrarYuna,
   setBio,
   removerBio,
@@ -78,6 +83,7 @@ const {
   SECOES_LOJA,
   containerLojaHub,
   containerConfirmarCompra,
+  containerConfirmarFundo,
   containerConfirmarRacao,
   containerConfirmarBanner,
   containerTextoComVoltar,
@@ -131,6 +137,13 @@ async function atualizarLoja(interaction) {
 async function atualizarInventario(interaction) {
   await interaction.update({
     components: [containerLojaHub(interaction.user.id, 'inventario', null, interaction.guildId)],
+    flags: MessageFlags.IsComponentsV2,
+  }).catch(() => {});
+}
+
+async function atualizarSecaoFundos(interaction, aviso = null) {
+  await interaction.update({
+    components: [containerLojaHub(interaction.user.id, 'fundos', aviso, interaction.guildId)],
     flags: MessageFlags.IsComponentsV2,
   }).catch(() => {});
 }
@@ -383,6 +396,117 @@ module.exports = {
         if (acao === 'btn_loja_cancelar' || acao === 'btn_loja_voltar') {
           pararColetorEnvio(interaction.user.id);
           await atualizarLoja(interaction);
+          return;
+        }
+
+        // ---- Fundos animados: comprar → confirmar/cancelar ----
+        // Mesmo desenho da ração: botão com executor, confirmação
+        // com preço/saldo, saldo revalidado no clique. A posse
+        // protege do clique duplo (segundo confirmar = "já tem",
+        // sem debitar de novo). Equipar/desequipar são grátis.
+        if (acao === 'btn_fundo_comprar') {
+          const [fundoId, ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          const fundo = getFundoAnimado(fundoId);
+          if (!fundo) {
+            await atualizarSecaoFundos(interaction,
+              `${emojiText('status_off')} Esse fundo animado não existe.`);
+            return;
+          }
+          const dados = getLojaUser(ownerId);
+          if (dados.fundosAnimados.includes(fundoId)) {
+            await atualizarSecaoFundos(interaction,
+              `${emojiText('status_off')} Você já tem o fundo **${fundo.nome}** — é só equipar.`);
+            return;
+          }
+          const carteira = getCarteira(ownerId);
+          if (carteira.moedas < fundo.preco) {
+            await atualizarSecaoFundos(interaction,
+              `${emojiText('status_off')} Você precisa de **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(carteira.moedas)}** na carteira.`);
+            return;
+          }
+          await interaction.update({
+            components: [containerConfirmarFundo(ownerId, fundo, Date.now(), interaction.guildId)],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+
+        if (acao === 'btn_fundo_confirmar') {
+          const [userId, fundoId, ts] = resto;
+          const voltarFundos = {
+            customId: `btn_fundo_voltar:${userId}`,
+            label: 'Voltar aos fundos',
+            emoji: 'brilho',
+          };
+          if (await rejeitarSeOutro(interaction, userId, 'Essa compra é de outra pessoa.')) return;
+          const fundo = getFundoAnimado(fundoId);
+          if (!fundo) {
+            await interaction.update({
+              components: [containerTextoComVoltar(`${emojiText('status_off')} Esse fundo animado não existe mais.`, null, interaction.guildId, voltarFundos)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          if (Date.now() - Number(ts) > CONFIRMAR_TTL_MS) {
+            await interaction.update({
+              components: [containerTextoComVoltar(`${emojiText('relogio')} Esta confirmação expirou. Abra a /loja novamente para comprar.`, null, interaction.guildId, voltarFundos)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          const res = comprarFundoAnimado(userId, fundoId);
+          if (!res.ok) {
+            const texto = res.motivo === 'ja_possui'
+              ? `${emojiText('status_off')} Você já tem o fundo **${fundo.nome}**! Nada foi cobrado de novo.`
+              : res.motivo === 'sem_saldo'
+                ? `${emojiText('status_off')} Você precisa de **${formatar(res.preco)} ${nomeMoeda(interaction.guildId)}** e só tem **${formatar(res.saldo)}** na carteira. Nada foi cobrado.`
+                : `${emojiText('status_off')} Não consegui concluir essa compra. Nada foi cobrado.`;
+            await interaction.update({
+              components: [containerTextoComVoltar(texto, null, interaction.guildId, voltarFundos)],
+              flags: MessageFlags.IsComponentsV2,
+            }).catch(() => {});
+            return;
+          }
+          await interaction.update({
+            components: [containerTextoComVoltar(
+              `${emojiText('status_on')} Você comprou o fundo animado **${fundo.nome}** por **${formatar(fundo.preco)} ${nomeMoeda(interaction.guildId)}**!\nSua carteira agora tem **${formatar(res.saldoDepois)} ${nomeMoeda(interaction.guildId)}**.\n-# Equipe para o seu /perfil ficar animado.`,
+              null, interaction.guildId,
+              { ...voltarFundos, equiparFundo: { id: fundoId, userId } },
+            )],
+            flags: MessageFlags.IsComponentsV2,
+          }).catch(() => {});
+          return;
+        }
+
+        // Cancelar a confirmação / voltar: seção dos fundos.
+        if (acao === 'btn_fundo_cancelar' || acao === 'btn_fundo_voltar') {
+          const [ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          await atualizarSecaoFundos(interaction);
+          return;
+        }
+
+        // Equipar fundo possuído (grátis, um por vez).
+        if (acao === 'btn_fundo_equipar') {
+          const [fundoId, ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          const res = equiparFundoAnimado(ownerId, fundoId);
+          if (!res.ok) {
+            await atualizarSecaoFundos(interaction,
+              `${emojiText('status_off')} Você ainda não tem esse fundo animado. Compre-o primeiro aqui na seção Fundos animados.`);
+            return;
+          }
+          await atualizarSecaoFundos(interaction);
+          return;
+        }
+
+        // Desequipar (grátis): /perfil volta ao PNG estático.
+        if (acao === 'btn_fundo_desequipar') {
+          const [ownerId] = resto;
+          if (await rejeitarSeOutro(interaction, ownerId, 'Essa loja é de outra pessoa.')) return;
+          desequiparFundoAnimado(ownerId);
+          await atualizarSecaoFundos(interaction);
           return;
         }
 

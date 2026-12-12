@@ -3,10 +3,25 @@ const { AuditLogEvent, Events } = require('discord.js');
 const { getDespedidas } = require('../database/config');
 const { enviarDespedida, resolverCanalDespedida } = require('../systems/config/despedidas');
 const { registrarLog, buscarResponsavel } = require('../systems/logs/dispatcher');
+const pdStore = require('../systems/pd/store');
 
 module.exports = {
   name: Events.GuildMemberRemove,
   async execute(member) {
+    // PD/Lady: quem saiu perde os vínculos (como dono e como PD);
+    // se o dono saiu, o PD dele perde o cargo (se ninguém mais o
+    // tem como PD). Isolado para nunca quebrar log/despedida.
+    try {
+      const { tirarCargoDe, cfg } = pdStore.limparSaida(member.guild.id, member.id);
+      if (cfg.cargoId) {
+        for (const pdId of tirarCargoDe) {
+          const pd = member.guild.members?.cache?.get?.(pdId)
+            ?? await member.guild.members?.fetch?.(pdId).catch(() => null);
+          await pd?.roles?.remove?.(cfg.cargoId, 'Dono do PD saiu do servidor (Kurova)').catch(() => {});
+        }
+      }
+    } catch {}
+
     // Log: expulsão (kick) se o audit log mostrar, senão saída normal.
     const resp = await buscarResponsavel(member.guild, AuditLogEvent.MemberKick, member.id);
     if (resp) {

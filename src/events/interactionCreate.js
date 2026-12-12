@@ -109,6 +109,22 @@ module.exports = {
         }
         try {
           await command.execute(interaction);
+          // Missões diárias: progresso automático quando o comando
+          // do pool executa sem erro (só execução, não clique de
+          // botão). Nunca quebra o comando; aviso discreto só ao
+          // completar a missão.
+          try {
+            const progresso = require('../systems/missoes/store')
+              .registrarProgressoComando(interaction.user.id, interaction.commandName);
+            if (progresso?.completouAgora && (interaction.replied || interaction.deferred)) {
+              await interaction.followUp({
+                content: `-# Missão completa: **${progresso.missao.rotulo}** — resgate a recompensa no /missoes.`,
+                flags: MessageFlags.Ephemeral,
+              }).catch(() => {});
+            }
+          } catch (err) {
+            console.error('[missoes] Não consegui registrar o progresso da missão:', err.message);
+          }
           if (juros?.rendimento > 0 && (interaction.replied || interaction.deferred)) {
             let nome = 'moedas';
             try {
