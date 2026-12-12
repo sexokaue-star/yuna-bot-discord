@@ -1,4 +1,4 @@
-// /perfil em imagem PNG, black premium (moldura dupla, banner,
+// /perfil em imagem PNG (GIF animado com fundo animado equipado), black premium (moldura dupla, banner,
 // avatar sobrepondo, bio, barra de XP e grade 2×2 de stats). Só dados
 // reais: moedas (carteira+banco), nível + XP do servidor atual
 // (per-server, como o /rank — na DM usa o grupo 'DM'), sequência do
@@ -22,6 +22,8 @@ const { emojiText, emojiOption } = require('../../utils/emojis');
 const { getLojaUser, getVisualUsuario } = require('../../systems/loja/store');
 const { getBannerAtivo } = require('../../systems/loja/banner');
 const { ESPECIES, getPet, petEquipadoPerfil } = require('../../systems/pet/store');
+const { obterCasamento } = require('../../systems/casamento/store');
+const { obterClaDoUsuario } = require('../../systems/cla/store');
 // O require do perfilCard é preguiçoso (dentro do try): se o
 // @napi-rs/canvas não instalar no Render, o comando usa o embed
 // em vez de derrubar o bot inteiro no carregamento.
@@ -79,6 +81,7 @@ async function montarPayloadPerfil(user, guildId, executorId) {
     corFundo: visual.corFundo,
     corBarra: visual.corBarra,
     corCirculo: visual.corCirculo,
+    fundoAnimado: visual.fundoAnimado,
     bannerUrl: getBannerAtivo(user.id),
   };
   const components = [botaoAtualizarPerfil(executorId, user.id)];
@@ -90,6 +93,11 @@ async function montarPayloadPerfil(user, guildId, executorId) {
   const especiePet = pet ? (ESPECIES[pet.especie]?.nome ?? pet.especie) : null;
   const emojiPet = pet ? emojiText(ESPECIES[pet.especie]?.emoji ?? 'pata') : null;
   const linhaPet = pet ? `-# ${emojiPet} Pet: **${pet.nome}** (${especiePet}) • nível ${pet.nivel}` : undefined;
+  // Casamento e clã do dono do perfil: linhas -# junto da do pet.
+  const casamento = obterCasamento(user.id);
+  const linhaCasamento = casamento ? `-# ${emojiText('coracao')} Casado(a) com <@${casamento.conjugeId}>` : undefined;
+  const cla = obterClaDoUsuario(user.id);
+  const linhaCla = cla ? `-# ${emojiText('escudo')} Clã: **[${cla.tag}] ${cla.nome}**` : undefined;
   const equipado = petEquipadoPerfil(pet);
   if (pet && equipado) {
     dados.pet = {
@@ -102,8 +110,12 @@ async function montarPayloadPerfil(user, guildId, executorId) {
   try {
     const perfilCard = require('../../utils/perfilCard');
     const buffer = await perfilCard.gerarCardPerfil(user, dados);
-    const anexo = new AttachmentBuilder(buffer, { name: 'perfil.png' });
-    return { content: equipado ? undefined : linhaPet, files: [anexo], embeds: [], components };
+    // Fundo animado equipado = GIF; sem ele (ou fallback), PNG. O
+    // nome do anexo segue o conteúdo real do buffer, não a intenção.
+    const ehGif = buffer.toString('ascii', 0, 6) === 'GIF89a';
+    const anexo = new AttachmentBuilder(buffer, { name: ehGif ? 'perfil.gif' : 'perfil.png' });
+    const linhas = [equipado ? undefined : linhaPet, linhaCasamento, linhaCla].filter(Boolean);
+    return { content: linhas.length ? linhas.join('\n') : undefined, files: [anexo], embeds: [], components };
   } catch (err) {
     console.error('[perfil] Não consegui gerar a imagem, usando embed:', err.message);
     const embed = new EmbedBuilder()
@@ -121,7 +133,14 @@ async function montarPayloadPerfil(user, guildId, executorId) {
     if (pet) {
       embed.addFields({ name: 'Pet', value: `${emojiPet} **${pet.nome}** (${especiePet}) • nível ${pet.nivel}`, inline: true });
     }
-    return { content: linhaPet, files: [], embeds: [embed], components };
+    if (casamento) {
+      embed.addFields({ name: 'Casamento', value: `${emojiText('coracao')} Casado(a) com <@${casamento.conjugeId}>`, inline: true });
+    }
+    if (cla) {
+      embed.addFields({ name: 'Clã', value: `${emojiText('escudo')} [${cla.tag}] ${cla.nome}`, inline: true });
+    }
+    const linhas = [linhaPet, linhaCasamento, linhaCla].filter(Boolean);
+    return { content: linhas.length ? linhas.join('\n') : undefined, files: [], embeds: [embed], components };
   }
 }
 
