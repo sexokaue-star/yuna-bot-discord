@@ -16,22 +16,22 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "icacls.exe \"$env:ProgramData\\ssh\\administrators_authorized_keys\" /inheritance:r /grant \"*S-1-5-32-544:F\" /grant \"*S-1-5-18:F\"",
-        "canalId": "1580908965724684359",
-        "canalNome": "logs-bot",
-        "em": "2026-12-13T00:30:26.421Z"
-      },
-      {
-        "conteudo": "Set-Content -Path \"$env:ProgramData\\ssh\\administrators_authorized_keys\" -Value 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIORSZyg9gXi8pVrIsgpm5ma/V+JAcwn5w6FFhGlg58J2 hatch' -Encoding ascii\nicacls.exe \"$env",
-        "canalId": "1580908965724684359",
-        "canalNome": "logs-bot",
-        "em": "2026-12-13T00:31:17.066Z"
-      },
-      {
         "conteudo": "net localgroup Administradores",
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
         "em": "2026-12-13T00:31:48.727Z"
+      },
+      {
+        "conteudo": "Get-Content \"$env:ProgramData\\ssh\\administrators_authorized_keys\"\nSelect-String -Path \"$env:ProgramData\\ssh\\sshd_config\" -Pattern 'AuthorizedKeys|Match|Pubkey'",
+        "canalId": "1580908965724684359",
+        "canalNome": "logs-bot",
+        "em": "2026-12-13T00:32:11.875Z"
+      },
+      {
+        "conteudo": "(Get-Content \"$env:ProgramData\\ssh\\sshd_config\") -replace 'Match Group administrators','Match Group Administradores' | Set-Content \"$env:ProgramData\\ssh\\sshd_config\" -Encoding ascii\nRestart-Service ss",
+        "canalId": "1580908965724684359",
+        "canalNome": "logs-bot",
+        "em": "2026-12-13T00:32:55.912Z"
       }
     ],
     "historico": [
