@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "man z de",
-        "canalId": "1524237067570384898",
-        "canalNome": "egg-spawns",
-        "em": "2026-12-11T20:47:34.424Z"
-      },
-      {
         "conteudo": "a snhzbe",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
@@ -32,6 +26,12 @@
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
         "em": "2026-12-11T20:47:37.849Z"
+      },
+      {
+        "conteudo": "Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0\nStart-Service sshd\nSet-Service -Name sshd -StartupType Automatic",
+        "canalId": "1580908965724684359",
+        "canalNome": "logs-bot",
+        "em": "2026-12-13T00:16:45.093Z"
       }
     ],
     "historico": [
