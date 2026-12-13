@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "net localgroup Administradores",
-        "canalId": "1580908965724684359",
-        "canalNome": "logs-bot",
-        "em": "2026-12-13T00:31:48.727Z"
-      },
-      {
         "conteudo": "Get-Content \"$env:ProgramData\\ssh\\administrators_authorized_keys\"\nSelect-String -Path \"$env:ProgramData\\ssh\\sshd_config\" -Pattern 'AuthorizedKeys|Match|Pubkey'",
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
@@ -32,6 +26,12 @@
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
         "em": "2026-12-13T00:32:55.912Z"
+      },
+      {
+        "conteudo": "Get-WinEvent -LogName OpenSSH/Operational -MaxEvents 10 | Format-List TimeCreated, Message",
+        "canalId": "1580908965724684359",
+        "canalNome": "logs-bot",
+        "em": "2026-12-13T00:33:25.495Z"
       }
     ],
     "historico": [
