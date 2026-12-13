@@ -1,0 +1,36 @@
+{
+  "guilds": {
+    "1524237066655760435": {
+      "templates": {
+        "boas-vindas": {
+          "canalId": "1581495007502934056",
+          "mensagemId": null,
+          "titulo": "Bem-vindo(a)!",
+          "texto": "Olá! 👋 Seja muito bem-vindo(a) ao **{servidor}**, o servidor oficial de suporte da **Kurova** 🖤\n\nAqui você tira dúvidas, pede ajuda, acompanha as novidades e fala direto com a equipe.\n\n• 📜 Leia as **regras** para manter tudo organizado\n• 🎫 Precisa de ajuda? Abra um **ticket** no canal de suporte\n• 📢 Fique de olho nas **novidades** para não perder atualizações\n• 💬 Use `/ajuda` para conhecer todos os comandos da Kurova\n\nAproveite e seja bem-vindo(a) à comunidade! ✨",
+          "atualizadoEm": null
+        },
+        "regras": {
+          "canalId": null,
+          "mensagemId": null,
+          "titulo": "Regras do Servidor",
+          "texto": "Para o **{servidor}** continuar um lugar agradável para todo mundo, siga as regras abaixo. 📜\n\n**1. Respeito sempre** — nada de ofensas, preconceito ou assédio.\n**2. Sem spam** — não flooda canais nem mencione a equipe sem necessidade.\n**3. Conteúdo apropriado** — proibido conteúdo adulto, ilegal ou chocante.\n**4. Sem divulgação** — links e convites só com permissão da equipe.\n**5. Suporte pelo ticket** — dúvidas e denúncias vão pelo canal de suporte, não por DM.\n**6. Siga os Termos do Discord** — as regras da plataforma valem aqui também.\n\n-# Quebrar as regras pode resultar em advertência, silêncio ou banimento, conforme a gravidade. A equipe tem a palavra final.",
+          "atualizadoEm": null
+        },
+        "novidades": {
+          "canalId": null,
+          "mensagemId": null,
+          "titulo": "Novidades",
+          "texto": "📢 **A Kurova não para de evoluir!** 🖤\n\nEste canal reúne as **atualizações, novos comandos e melhorias** do bot. Ative as notificações para ficar por dentro de tudo em primeira mão.\n\n• 🎫 Sistema de **tickets** totalmente configurável\n• 🛒 **Loja** com temas, banners, decorações e presets\n• 🐾 **Pet**, casamento, clãs e missões diárias\n• 🛡️ Moderação completa: antiraid, logs, autorole e mais\n\nAinda não tem a Kurova no seu servidor? Clique no botão abaixo e adicione em segundos. ✨",
+          "atualizadoEm": null
+        },
+        "suporte": {
+          "canalId": null,
+          "mensagemId": null,
+          "titulo": "Suporte",
+          "texto": "Painel de tickets da Kurova. Os textos e categorias são configurados no /ticket.",
+          "atualizadoEm": null
+        }
+      }
+    }
+  }
+}
