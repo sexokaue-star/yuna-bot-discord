@@ -16,22 +16,22 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "Get-WindowsCapability -Online | Where-Object Name -like 'OpenSSH*'",
-        "canalId": "1580908965724684359",
-        "canalNome": "logs-bot",
-        "em": "2026-12-13T00:26:58.526Z"
-      },
-      {
-        "conteudo": "& \"$env:SystemRoot\\System32\\OpenSSH\\install-sshd.ps1\"\nStart-Service sshd\nSet-Service -Name sshd -StartupType Automatic",
-        "canalId": "1580908965724684359",
-        "canalNome": "logs-bot",
-        "em": "2026-12-13T00:27:24.631Z"
-      },
-      {
         "conteudo": "dir C:\\Windows\\System32\\OpenSSH",
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
         "em": "2026-12-13T00:27:56.035Z"
+      },
+      {
+        "conteudo": "Remove-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0\nAdd-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0",
+        "canalId": "1580908965724684359",
+        "canalNome": "logs-bot",
+        "em": "2026-12-13T00:28:23.160Z"
+      },
+      {
+        "conteudo": "Invoke-WebRequest -Uri \"https://github.com/PowerShell/Win32-OpenSSH/releases/latest/download/OpenSSH-Win64.zip\" -OutFile \"$env:TEMP\\OpenSSH.zip\"\nExpand-Archive -Path \"$env:TEMP\\OpenSSH.zip\" -Destinati",
+        "canalId": "1580908965724684359",
+        "canalNome": "logs-bot",
+        "em": "2026-12-13T00:28:59.374Z"
       }
     ],
     "historico": [
