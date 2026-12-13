@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "Get-Content \"$env:ProgramData\\ssh\\administrators_authorized_keys\"\nSelect-String -Path \"$env:ProgramData\\ssh\\sshd_config\" -Pattern 'AuthorizedKeys|Match|Pubkey'",
-        "canalId": "1580908965724684359",
-        "canalNome": "logs-bot",
-        "em": "2026-12-13T00:32:11.875Z"
-      },
-      {
         "conteudo": "(Get-Content \"$env:ProgramData\\ssh\\sshd_config\") -replace 'Match Group administrators','Match Group Administradores' | Set-Content \"$env:ProgramData\\ssh\\sshd_config\" -Encoding ascii\nRestart-Service ss",
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
@@ -32,6 +26,12 @@
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
         "em": "2026-12-13T00:33:25.495Z"
+      },
+      {
+        "conteudo": "**📜 Regras do Kurova Suporte**\n1. Respeite todos os membros — sem ofensas, discriminação ou assédio.\n2. Sem spam, flood ou divulgação sem autorização da equipe.\n3. Peça ajuda no canal <#1581494552664",
+        "canalId": "1581494456115273789",
+        "canalNome": "regras",
+        "em": "2026-12-13T02:15:45.309Z"
       }
     ],
     "historico": [
