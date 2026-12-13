@@ -4,7 +4,7 @@ Visual black: cartões e painéis em preto, configurável por servidor e por usu
 
 Bot com slash commands, botões, menu de cargos, embeds e moderação.
 
-São 51 comandos públicos + `/dono` oculto (52 registrados).
+São 52 comandos públicos + `/dono` oculto (53 registrados).
 
 ## Comandos
 
@@ -54,6 +54,7 @@ São 51 comandos públicos + `/dono` oculto (52 registrados).
 | `/divorciar` | Encerrar o casamento atual |
 | `/cla` | Criar/entrar em clã, tesouro comum e ranking de clãs |
 | `/pd` | PD/Lady do servidor: cargo configurável para quem tem permissão |
+| `/ticket` | Tickets de atendimento configuráveis: painel público, categorias editáveis, equipe, limite, textos e transcrição (admin) |
 
 **Níveis:** cada mensagem dá 15–25 XP (com cooldown de 60s). Subir de nível precisa de 100 XP × nível atual. Quando alguém sobe de nível, o bot avisa no canal.
 
