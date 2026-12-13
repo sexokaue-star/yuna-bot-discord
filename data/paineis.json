@@ -25,10 +25,10 @@
         },
         "suporte": {
           "canalId": "1581495333308071986",
-          "mensagemId": null,
+          "mensagemId": "1581502226764136551",
           "titulo": "Suporte",
           "texto": "Painel de tickets da Kurova. Os textos e categorias são configurados no /ticket.",
-          "atualizadoEm": null
+          "atualizadoEm": 1797129914896
         }
       }
     }
