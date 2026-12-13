@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "servidor-canal_editado-mxl8zl2s",
+        "categoria": "servidor",
+        "evento": "canal_editado",
+        "titulo": "Canal editado: #perguntas-frequentes",
+        "descricao": "O canal **#perguntas-frequentes** foi editado — nome: **❓・perguntas-frequentes** → **perguntas-frequentes**; tópico alterado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581500584115048631",
+        "motivo": null,
+        "em": 1797130314100
+      },
+      {
+        "id": "servidor-canal_editado-mxl8z678",
+        "categoria": "servidor",
+        "evento": "canal_editado",
+        "titulo": "Canal editado: #regras",
+        "descricao": "O canal **#regras** foi editado — nome: **📜・regras** → **regras**; tópico alterado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495167419158539",
+        "motivo": null,
+        "em": 1797130294820
+      },
+      {
+        "id": "servidor-canal_editado-mxl8ys84",
+        "categoria": "servidor",
+        "evento": "canal_editado",
+        "titulo": "Canal editado: #novidades",
+        "descricao": "O canal **#novidades** foi editado — nome: **📢・novidades** → **novidades**; tópico alterado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495086414438500",
+        "motivo": null,
+        "em": 1797130276708
+      },
+      {
         "id": "servidor-canal_editado-mxl8ybbp",
         "categoria": "servidor",
         "evento": "canal_editado",
@@ -2847,48 +2889,6 @@
         "canalId": "1524237067570384898",
         "motivo": null,
         "em": 1797010659542
-      },
-      {
-        "id": "bot-comando_usado-mxj9qp3c",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /perfil usado",
-        "descricao": "**2nqx** usou `/perfil` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797010646664
-      },
-      {
-        "id": "bot-comando_usado-mxj9qlm6",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /ajuda usado",
-        "descricao": "**2nqx** usou `/ajuda` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797010642158
-      },
-      {
-        "id": "bot-comando_usado-mxj9q0a4",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /dono usado",
-        "descricao": "**2nqx** usou `/dono` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797010614508
       }
     ]
   }
