@@ -34,15 +34,35 @@ const MAX_CATEGORIAS = 10;
 const LIMITE_MIN = 1;
 const LIMITE_MAX = 5;
 
-const TITULO_PADRAO = 'Atendimento';
-const DESCRICAO_PADRAO = 'Precisa de ajuda? Escolha uma categoria abaixo e um canal privado será criado para você falar com a equipe.';
-const BOAS_VINDAS_PADRAO = 'Olá, {usuario}! Descreva o que você precisa com o máximo de detalhes. A equipe já foi avisada e responde por aqui.';
+// Textos padrão do visual premium (botão por categoria + banner).
+// Quem já tinha os textos antigos gravados migra sozinho na
+// normalização — só troca se o texto for exatamente o padrão velho,
+// nunca apaga personalização do servidor.
+const TITULO_PADRAO = 'Central de Atendimento';
+const DESCRICAO_PADRAO = [
+  'Precisa de ajuda, quer denunciar algo ou fechar uma parceria?',
+  'Clique em uma das categorias abaixo e um **canal privado** será criado só para você falar com a nossa equipe. 🖤',
+  '',
+  '• Descreva seu caso com detalhes (prints ajudam muito)',
+  '• Não abra vários tickets para o mesmo assunto',
+  '• A equipe responde por aqui assim que possível',
+].join('\n');
+const BOAS_VINDAS_PADRAO = 'Olá, {usuario}! 👋 Seu atendimento foi aberto e a equipe já foi avisada. Conte pra gente, com o máximo de detalhes, o que você precisa — quanto mais informação, mais rápido resolvemos. 🖤';
+const TEXTOS_ANTIGOS = {
+  tituloPainel: 'Atendimento',
+  descricaoPainel: 'Precisa de ajuda? Escolha uma categoria abaixo e um canal privado será criado para você falar com a equipe.',
+  mensagemBoasVindas: 'Olá, {usuario}! Descreva o que você precisa com o máximo de detalhes. A equipe já foi avisada e responde por aqui.',
+};
+
+// Estilos de botão que o admin pode escolher por categoria.
+const ESTILOS_BOTAO = ['primary', 'secondary', 'success', 'danger'];
+const ESTILO_PADRAO = 'secondary';
 
 function categoriasPadrao() {
   return [
-    { id: 'suporte', nome: 'Suporte', descricao: 'Dúvidas e ajuda geral', emoji: '🛟', cargoStaffId: null },
-    { id: 'denuncia', nome: 'Denúncia', descricao: 'Denuncie um membro ou problema', emoji: '🚨', cargoStaffId: null },
-    { id: 'parceria', nome: 'Parceria', descricao: 'Propostas de parceria', emoji: '🤝', cargoStaffId: null },
+    { id: 'suporte', nome: 'Suporte', descricao: 'Dúvidas e ajuda geral', emoji: '🛟', estilo: 'primary', cargoStaffId: null },
+    { id: 'denuncia', nome: 'Denúncia', descricao: 'Denuncie um membro ou problema', emoji: '🚨', estilo: 'danger', cargoStaffId: null },
+    { id: 'parceria', nome: 'Parceria', descricao: 'Propostas de parceria', emoji: '🤝', estilo: 'success', cargoStaffId: null },
   ];
 }
 
@@ -68,6 +88,7 @@ function normalizarCategoria(bruta, indice) {
     nome: texto(c.nome, 'Categoria', 80),
     descricao: texto(c.descricao, '', 100),
     emoji: typeof c.emoji === 'string' ? c.emoji.trim().slice(0, 32) : '',
+    estilo: ESTILOS_BOTAO.includes(c.estilo) ? c.estilo : ESTILO_PADRAO,
     cargoStaffId: idOuNull(c.cargoStaffId),
   };
 }
@@ -119,9 +140,9 @@ function normalizar(bruto) {
     limitePorUsuario: Number.isFinite(limite)
       ? Math.min(LIMITE_MAX, Math.max(LIMITE_MIN, limite))
       : 1,
-    tituloPainel: texto(cfg.tituloPainel, TITULO_PADRAO, 100),
-    descricaoPainel: texto(cfg.descricaoPainel, DESCRICAO_PADRAO, 1000),
-    mensagemBoasVindas: texto(cfg.mensagemBoasVindas, BOAS_VINDAS_PADRAO, 1500),
+    tituloPainel: texto(cfg.tituloPainel === TEXTOS_ANTIGOS.tituloPainel ? '' : cfg.tituloPainel, TITULO_PADRAO, 100),
+    descricaoPainel: texto(cfg.descricaoPainel === TEXTOS_ANTIGOS.descricaoPainel ? '' : cfg.descricaoPainel, DESCRICAO_PADRAO, 1000),
+    mensagemBoasVindas: texto(cfg.mensagemBoasVindas === TEXTOS_ANTIGOS.mensagemBoasVindas ? '' : cfg.mensagemBoasVindas, BOAS_VINDAS_PADRAO, 1500),
     canalTranscricaoId: idOuNull(cfg.canalTranscricaoId),
     transcricaoDm: cfg.transcricaoDm !== false,
     categorias,
@@ -289,6 +310,8 @@ module.exports = {
   TITULO_PADRAO,
   DESCRICAO_PADRAO,
   BOAS_VINDAS_PADRAO,
+  ESTILOS_BOTAO,
+  ESTILO_PADRAO,
   categoriasPadrao,
   normalizar,
   getConfig,

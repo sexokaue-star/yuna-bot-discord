@@ -1,15 +1,21 @@
-// Painéis Components V2 dos tickets — mesmo padrão do /pd, /autorole
-// e /cblock: container sem accent, pontinhos •/◦, rodapé em -#.
-// Três superfícies: configuração (/ticket, efêmero, só admin),
-// painel público (canal escolhido, qualquer membro abre ticket) e
-// mensagem inicial dentro do ticket (Fechar/Assumir/Reabrir/Excluir).
+// Painéis Components V2 dos tickets — configuração no padrão do
+// /pd, /autorole e /cblock (container sem accent, pontinhos •/◦,
+// rodapé em -#); painel público e mensagem inicial do ticket no
+// visual premium de bot grande: banner próprio da Kurova gerado por
+// código (utils/bannerKurova), um botão por categoria (com emoji e
+// estilo configuráveis) e textos caprichados. Quem envia/edita essas
+// duas mensagens usa payloadPainelPublico()/payloadTicketAberto(),
+// que anexam o banner — o container sozinho referencia o anexo.
 const {
   ActionRowBuilder,
+  AttachmentBuilder,
   ButtonBuilder,
   ButtonStyle,
   ChannelSelectMenuBuilder,
   ChannelType,
   ContainerBuilder,
+  MediaGalleryBuilder,
+  MediaGalleryItemBuilder,
   RoleSelectMenuBuilder,
   SectionBuilder,
   SeparatorBuilder,
@@ -18,8 +24,23 @@ const {
   TextDisplayBuilder,
   ThumbnailBuilder,
 } = require('discord.js');
-const { MAX_CARGOS_STAFF, getConfig, ticketsAbertosDoUsuario } = require('./store');
+const { ESTILOS_BOTAO, MAX_CARGOS_STAFF, getConfig, ticketsAbertosDoUsuario } = require('./store');
 const { emojiText, emojiOption } = require('../../utils/emojis');
+const { gerarBannerKurova } = require('../../utils/bannerKurova');
+
+const NOME_BANNER_TICKET = 'kurova-atendimento.png';
+const ESTILO_PARA_BUTTON = {
+  primary: ButtonStyle.Primary,
+  secondary: ButtonStyle.Secondary,
+  success: ButtonStyle.Success,
+  danger: ButtonStyle.Danger,
+};
+const ROTULO_ESTILO = {
+  primary: 'Azul (destaque)',
+  secondary: 'Cinza (padrão)',
+  success: 'Verde',
+  danger: 'Vermelho',
+};
 
 function cid(base, userId) {
   return `${base}:${userId || '0'}`;
@@ -289,9 +310,19 @@ function containerTicketCategoria(guild, userId, categoriaId, avatarUrl = null) 
     `• **Categoria: ${categoria.emoji ? `${categoria.emoji} ` : ''}${categoria.nome}**`,
     `  ◦ **Descrição:** ${categoria.descricao ? `\`${categoria.descricao}\`` : '`Sem descrição`'}`,
     `  ◦ **Cargo de equipe da categoria:** ${categoria.cargoStaffId ? `<@&${categoria.cargoStaffId}>` : '`Nenhum (só os cargos gerais)`'}`,
-    '  ◦ Edite nome, descrição e emoji no botão abaixo, ou defina o cargo de equipe desta categoria no menu.',
+    `  ◦ **Cor do botão no painel:** \`${ROTULO_ESTILO[categoria.estilo] ?? ROTULO_ESTILO.secondary}\``,
+    '  ◦ Edite nome, descrição e emoji no botão abaixo, defina o cargo de equipe e a cor do botão nos menus.',
   ].join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
+  const menuEstilo = new StringSelectMenuBuilder()
+    .setCustomId(`menu_ticket_categoria_estilo:${categoria.id}:${userId}`)
+    .setPlaceholder('Cor do botão desta categoria no painel.')
+    .addOptions(ESTILOS_BOTAO.map((estilo) => new StringSelectMenuOptionBuilder()
+      .setLabel(ROTULO_ESTILO[estilo])
+      .setValue(estilo)
+      .setDescription(`Botão ${categoria.nome} em ${ROTULO_ESTILO[estilo].toLowerCase()}.`.slice(0, 100))
+      .setDefault(estilo === categoria.estilo)));
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(menuEstilo));
   const menuCargo = new RoleSelectMenuBuilder()
     .setCustomId(`menu_ticket_categoria_cargo:${categoria.id}:${userId}`)
     .setPlaceholder('Cargo de equipe desta categoria (vazio remove).')
@@ -324,60 +355,102 @@ function aplicarPlaceholders(texto, { usuarioId = null, guildNome = '' } = {}) {
     .replaceAll('{servidor}', guildNome || '{servidor}');
 }
 
-// Painel público: qualquer membro escolhe a categoria e abre ticket.
-// Sem executor no customId — o painel é permanente no canal.
-function containerPainelPublico(guild, avatarUrl = null) {
-  const cfg = getConfig(guild.id);
-  const container = new ContainerBuilder();
-  cabecalho(container, aplicarPlaceholders(cfg.tituloPainel, { guildNome: guild.name }), avatarUrl);
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    aplicarPlaceholders(cfg.descricaoPainel, { guildNome: guild.name }),
-  ));
-  container.addSeparatorComponents(new SeparatorBuilder());
-  const opcoes = cfg.categorias.map((c) => {
-    const opcao = new StringSelectMenuOptionBuilder()
-      .setLabel(c.nome.slice(0, 100))
-      .setValue(c.id)
-      .setDescription((c.descricao || `Abrir ticket de ${c.nome}`).slice(0, 100));
-    const emoji = emojiDaCategoria(c.emoji);
-    if (emoji) opcao.setEmoji(emoji);
-    return opcao;
-  });
-  container.addActionRowComponents(
-    new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId('menu_ticket_abrir')
-        .setPlaceholder('Escolha uma categoria para abrir seu ticket.')
-        .addOptions(...opcoes.slice(0, 25)),
+// Banner no topo do container (media gallery com anexo). Sem
+// banner (falha no canvas), o container sai sem a galeria.
+function adicionarBanner(container, comBanner) {
+  if (!comBanner) return;
+  container.addMediaGalleryComponents(
+    new MediaGalleryBuilder().addItems(
+      new MediaGalleryItemBuilder().setURL(`attachment://${NOME_BANNER_TICKET}`),
     ),
   );
+}
+
+// Painel público premium: banner da Kurova, texto de boas-vindas,
+// lista das categorias e um BOTÃO por categoria (emoji + cor
+// configuráveis), até 5 por linha — o limite de 10 categorias cabe
+// em 2 linhas, então não precisa de select. Sem executor no
+// customId — o painel é permanente no canal. O select antigo
+// (menu_ticket_abrir) continua tratado no handler para painéis já
+// enviados antes desta versão.
+function containerPainelPublico(guild, avatarUrl = null, { comBanner = true } = {}) {
+  const cfg = getConfig(guild.id);
+  const container = new ContainerBuilder();
+  adicionarBanner(container, comBanner);
+  const titulo = aplicarPlaceholders(cfg.tituloPainel, { guildNome: guild.name });
+  if (!comBanner) cabecalho(container, titulo, avatarUrl);
+  const linhasCategorias = cfg.categorias.map((c) => (
+    `• ${c.emoji ? `${c.emoji} ` : ''}**${c.nome}**${c.descricao ? ` — ${c.descricao}` : ''}`
+  ));
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent([
+    ...(comBanner ? [`## ${emojiText('msg')} ${titulo}`, ''] : []),
+    aplicarPlaceholders(cfg.descricaoPainel, { guildNome: guild.name }),
+    '',
+    ...linhasCategorias,
+  ].join('\n')));
+  container.addSeparatorComponents(new SeparatorBuilder());
+  for (let i = 0; i < cfg.categorias.length; i += 5) {
+    const botoes = cfg.categorias.slice(i, i + 5).map((c) => {
+      const botao = new ButtonBuilder()
+        .setCustomId(`btn_ticket_abrir:${c.id}`)
+        .setLabel(c.nome.slice(0, 80))
+        .setStyle(ESTILO_PARA_BUTTON[c.estilo] ?? ButtonStyle.Secondary);
+      const emoji = emojiDaCategoria(c.emoji);
+      if (emoji) botao.setEmoji(emoji);
+      return botao;
+    });
+    container.addActionRowComponents(new ActionRowBuilder().addComponents(...botoes));
+  }
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `-# ${guild.name} • Limite de ${cfg.limitePorUsuario} ticket${cfg.limitePorUsuario > 1 ? 's' : ''} aberto${cfg.limitePorUsuario > 1 ? 's' : ''} por usuário`,
+    `-# ${emojiText('coracao')} ${guild.name} • Limite de ${cfg.limitePorUsuario} ticket${cfg.limitePorUsuario > 1 ? 's' : ''} aberto${cfg.limitePorUsuario > 1 ? 's' : ''} por usuário • Atendimento privado e seguro`,
   ));
   return container;
 }
 
-// Mensagem inicial dentro do ticket. Botões sem executor: quem pode
-// clicar é decidido pelo estado gravado (dono/staff), então funciona
-// depois de restart.
-function containerTicketAberto(guild, ticket, avatarUrl = null) {
+// Payload completo do painel público (container + banner anexado).
+// Editar mensagem antiga: attachments: [] limpa anexos anteriores
+// para o banner novo substituir o velho sem duplicar.
+async function payloadPainelPublico(guild, avatarUrl = null) {
   const cfg = getConfig(guild.id);
+  const banner = await gerarBannerKurova({
+    titulo: aplicarPlaceholders(cfg.tituloPainel, { guildNome: guild.name }),
+    subtitulo: 'Escolha uma categoria para falar com a equipe',
+    rodape: guild.name,
+  });
+  return {
+    components: [containerPainelPublico(guild, avatarUrl, { comBanner: !!banner })],
+    files: banner ? [new AttachmentBuilder(banner, { name: NOME_BANNER_TICKET })] : [],
+    attachments: [],
+  };
+}
+
+// Mensagem inicial premium dentro do ticket: banner, boas-vindas,
+// ficha do atendimento e botões bem apresentados. Botões sem
+// executor: quem pode clicar é decidido pelo estado gravado
+// (dono/staff), então funciona depois de restart.
+function containerTicketAberto(guild, ticket, avatarUrl = null, { comBanner = true } = {}) {
+  const cfg = getConfig(guild.id);
+  const categoria = cfg.categorias.find((c) => c.id === ticket.categoriaId);
   const container = new ContainerBuilder();
-  cabecalho(container, `Ticket #${ticket.numero} - ${ticket.categoriaNome}`, avatarUrl);
+  adicionarBanner(container, comBanner);
+  if (!comBanner) cabecalho(container, `Ticket #${ticket.numero} - ${ticket.categoriaNome}`, avatarUrl);
+  const equipe = [...new Set([...cfg.cargosStaff, categoria?.cargoStaffId].filter(Boolean))];
   const linhas = [
+    ...(comBanner ? [`## ${emojiText('msg')} Ticket #${ticket.numero} — ${ticket.categoriaNome}`, ''] : []),
     aplicarPlaceholders(cfg.mensagemBoasVindas, { usuarioId: ticket.donoId, guildNome: guild.name }),
     '',
-    `• **Aberto por:** <@${ticket.donoId}>`,
-    `• **Categoria:** \`${ticket.categoriaNome}\``,
-    `• **Status:** \`${ticket.status === 'fechado' ? 'Fechado' : 'Aberto'}\``,
+    `• ${emojiText('usuario')} **Aberto por:** <@${ticket.donoId}>`,
+    `• ${emojiText('lista')} **Categoria:** \`${ticket.categoriaNome}\``,
+    `• ${emojiText('escudo')} **Equipe:** ${equipe.length ? equipe.map((id) => `<@&${id}>`).join(' ') : '`Administradores`'}`,
+    `• ${ticket.status === 'fechado' ? emojiText('cadeado') : emojiText('ponto_verde')} **Status:** \`${ticket.status === 'fechado' ? 'Fechado' : 'Aberto — aguardando a equipe'}\``,
   ];
-  if (ticket.assumidoPor) linhas.push(`• **Assumido por:** <@${ticket.assumidoPor}>`);
+  if (ticket.assumidoPor) linhas.push(`• ${emojiText('ola')} **Assumido por:** <@${ticket.assumidoPor}>`);
   if (ticket.status === 'fechado') {
     linhas.push(`• **Fechado por:** ${ticket.fechadoPor ? `<@${ticket.fechadoPor}>` : '`—`'}`);
     if (ticket.motivoFechamento) linhas.push(`• **Motivo:** ${ticket.motivoFechamento}`);
-    linhas.push('-# A transcrição foi gerada. A equipe pode reabrir ou excluir este canal.');
+    linhas.push('-# A transcrição foi gerada e enviada. A equipe pode reabrir ou excluir este canal.');
   } else {
-    linhas.push('-# Use Fechar quando o atendimento terminar. A equipe pode assumir o ticket.');
+    linhas.push('-# Quando o atendimento terminar, clique em Fechar. A equipe pode assumir o ticket para cuidar do seu caso.');
   }
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(linhas.join('\n')));
   container.addSeparatorComponents(new SeparatorBuilder());
@@ -385,7 +458,7 @@ function containerTicketAberto(guild, ticket, avatarUrl = null) {
     ? [
       new ButtonBuilder()
         .setCustomId('btn_ticket_reabrir')
-        .setLabel('Reabrir')
+        .setLabel('Reabrir ticket')
         .setStyle(ButtonStyle.Success)
         .setEmoji(emojiOption('cadeado_aberto')),
       new ButtonBuilder()
@@ -396,20 +469,36 @@ function containerTicketAberto(guild, ticket, avatarUrl = null) {
     ]
     : [
       new ButtonBuilder()
-        .setCustomId('btn_ticket_fechar')
-        .setLabel('Fechar')
-        .setStyle(ButtonStyle.Danger)
-        .setEmoji(emojiOption('cadeado')),
-      new ButtonBuilder()
         .setCustomId('btn_ticket_assumir')
-        .setLabel(ticket.assumidoPor ? 'Assumido' : 'Assumir')
-        .setStyle(ButtonStyle.Secondary)
+        .setLabel(ticket.assumidoPor ? 'Ticket assumido' : 'Assumir ticket')
+        .setStyle(ButtonStyle.Primary)
         .setEmoji(emojiOption('escudo'))
         .setDisabled(!!ticket.assumidoPor),
+      new ButtonBuilder()
+        .setCustomId('btn_ticket_fechar')
+        .setLabel('Fechar ticket')
+        .setStyle(ButtonStyle.Danger)
+        .setEmoji(emojiOption('cadeado')),
     ];
   container.addActionRowComponents(new ActionRowBuilder().addComponents(...botoes));
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${guild.name}`));
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    `-# ${emojiText('coracao')} ${guild.name} • Ticket #${ticket.numero}`,
+  ));
   return container;
+}
+
+// Payload completo da mensagem inicial do ticket (container + banner).
+async function payloadTicketAberto(guild, ticket, avatarUrl = null) {
+  const banner = await gerarBannerKurova({
+    titulo: `Ticket #${ticket.numero}`,
+    subtitulo: ticket.categoriaNome,
+    rodape: guild.name,
+  });
+  return {
+    components: [containerTicketAberto(guild, ticket, avatarUrl, { comBanner: !!banner })],
+    files: banner ? [new AttachmentBuilder(banner, { name: NOME_BANNER_TICKET })] : [],
+    attachments: [],
+  };
 }
 
 // Confirmação efêmera de fechamento/exclusão.
@@ -451,7 +540,10 @@ module.exports = {
   containerTicketCategorias,
   containerTicketCategoria,
   containerPainelPublico,
+  payloadPainelPublico,
   containerTicketAberto,
+  payloadTicketAberto,
+  NOME_BANNER_TICKET,
   containerConfirmar,
   ticketsAbertosDoUsuario,
 };
