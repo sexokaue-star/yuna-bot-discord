@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "servidor-canal_editado-mxl9268w",
+        "categoria": "servidor",
+        "evento": "canal_editado",
+        "titulo": "Canal editado: #sugestoes",
+        "descricao": "O canal **#sugestoes** foi editado — nome: **💡・sugestões** → **sugestoes**; tópico alterado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495606864519250",
+        "motivo": null,
+        "em": 1797130434848
+      },
+      {
+        "id": "servidor-canal_editado-mxl91a4q",
+        "categoria": "servidor",
+        "evento": "canal_editado",
+        "titulo": "Canal editado: #reportar-bug",
+        "descricao": "O canal **#reportar-bug** foi editado — nome: **🐛・reportar-bug** → **reportar-bug**; tópico alterado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581500640243220511",
+        "motivo": null,
+        "em": 1797130393226
+      },
+      {
         "id": "servidor-canal_editado-mxl90vl2",
         "categoria": "servidor",
         "evento": "canal_editado",
@@ -2861,34 +2889,6 @@
         "canalId": "1524237067570384898",
         "motivo": null,
         "em": 1797011410089
-      },
-      {
-        "id": "bot-comando_usado-mxj9xxq1",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /saldo usado",
-        "descricao": "**2nqx** usou `/saldo` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797010984441
-      },
-      {
-        "id": "bot-comando_usado-mxj9xjfx",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /loja usado",
-        "descricao": "**2nqx** usou `/loja` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797010965933
       }
     ]
   }
