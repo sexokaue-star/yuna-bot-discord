@@ -39,6 +39,7 @@ const ARQUIVOS = [
   { local: 'cla.json', repo: 'data/cla.json', rotulo: 'cla', msg: 'Backup dos clãs e convites' },
   { local: 'pd.json', repo: 'data/pd.json', rotulo: 'pd', msg: 'Backup do PD/Lady por servidor' },
   { local: 'tickets.json', repo: 'data/tickets.json', rotulo: 'tickets', msg: 'Backup dos tickets por servidor (config e abertos)' },
+  { local: 'paineis.json', repo: 'data/paineis.json', rotulo: 'paineis', msg: 'Backup dos painéis do servidor (boas-vindas, regras, novidades, suporte)' },
 ];
 const INTERVALO_MS = 60_000;
 const LIMITE_DESLIGAR_MS = 20_000;
