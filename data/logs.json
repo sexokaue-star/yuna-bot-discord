@@ -91,6 +91,20 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxl8hbik",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /painel usado",
+        "descricao": "**2nqx** usou `/painel` em <#1581495007502934056>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495007502934056",
+        "motivo": null,
+        "em": 1797129461900
+      },
+      {
         "id": "msg-del-1581497136233717822",
         "categoria": "mensagens",
         "evento": "excluida",
@@ -2875,20 +2889,6 @@
         "canalId": "1524237067570384898",
         "motivo": null,
         "em": 1796994261352
-      },
-      {
-        "id": "bot-comando_usado-mxiya9jm",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /top usado",
-        "descricao": "**2nqx** usou `/top` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1796991404242
       }
     ]
   }
