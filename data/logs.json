@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "bot-comando_usado-mxl8p6ap",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /painel usado",
+        "descricao": "**2nqx** usou `/painel` em <#1581495167419158539>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495167419158539",
+        "motivo": null,
+        "em": 1797129828385
+      },
+      {
+        "id": "bot-config_alterada-mxl8o6u6",
+        "categoria": "bot",
+        "evento": "config_alterada",
+        "titulo": "Painel de Boas-vindas enviado",
+        "descricao": "Mensagem de Boas-vindas enviada em <#1581495007502934056> por 2nqx.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495007502934056",
+        "motivo": null,
+        "em": 1797129782430
+      },
+      {
+        "id": "bot-config_alterada-mxl8o4a5",
+        "categoria": "bot",
+        "evento": "config_alterada",
+        "titulo": "Textos do painel de Boas-vindas",
+        "descricao": "Título e texto da mensagem de Boas-vindas editados por 2nqx.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495007502934056",
+        "motivo": null,
+        "em": 1797129779117
+      },
+      {
         "id": "bot-config_alterada-mxl8o0h8",
         "categoria": "bot",
         "evento": "config_alterada",
@@ -2847,48 +2889,6 @@
         "canalId": null,
         "motivo": null,
         "em": 1797000676955
-      },
-      {
-        "id": "bot-config_alterada-mxj3swfi",
-        "categoria": "bot",
-        "evento": "config_alterada",
-        "titulo": "Configuração alterada na central",
-        "descricao": "XP desligado neste servidor por 2nqx.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": null,
-        "motivo": null,
-        "em": 1797000671790
-      },
-      {
-        "id": "bot-config_alterada-mxj3ssot",
-        "categoria": "bot",
-        "evento": "config_alterada",
-        "titulo": "Configuração alterada na central",
-        "descricao": "XP ligado neste servidor por 2nqx.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": null,
-        "motivo": null,
-        "em": 1797000666941
-      },
-      {
-        "id": "bot-comando_usado-mxj3slft",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /config usado",
-        "descricao": "**2nqx** usou `/config` em <#1580908965724684359>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1580908965724684359",
-        "motivo": null,
-        "em": 1797000657545
       }
     ]
   }
