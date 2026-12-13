@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "servidor-canal_criado-mxl8ky7z",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #📋・logs-de-tickets",
+        "descricao": "O canal **#📋・logs-de-tickets** foi criado em **🔒 EQUIPE**.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581501040568565950",
+        "motivo": null,
+        "em": 1797129631295
+      },
+      {
+        "id": "servidor-canal_criado-mxl8kmqj",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #🛡️・chat-da-equipe",
+        "descricao": "O canal **#🛡️・chat-da-equipe** foi criado em **🔒 EQUIPE**.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581500976874135613",
+        "motivo": null,
+        "em": 1797129616411
+      },
+      {
+        "id": "servidor-canal_criado-mxl8ka1d",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #🔒 EQUIPE",
+        "descricao": "O canal **#🔒 EQUIPE** foi criado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581500909027065926",
+        "motivo": null,
+        "em": 1797129599953
+      },
+      {
         "id": "servidor-canal_criado-mxl8jvde",
         "categoria": "servidor",
         "evento": "canal_criado",
@@ -2847,48 +2889,6 @@
         "canalId": "1524237067570384898",
         "motivo": null,
         "em": 1797000038264
-      },
-      {
-        "id": "bot-comando_usado-mxj399wf",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /config usado",
-        "descricao": "**2nqx** usou `/config` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1796999756127
-      },
-      {
-        "id": "bot-comando_usado-mxj2satd",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /ajuda usado",
-        "descricao": "**2nqx** usou `/ajuda` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1796998964161
-      },
-      {
-        "id": "bot-comando_usado-mxj1qurn",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /ajuda usado",
-        "descricao": "**2nqx** usou `/ajuda` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1796997217091
       }
     ]
   }
