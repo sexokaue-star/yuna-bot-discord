@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "servidor-cargo_criado-mxl7lrq7",
+        "categoria": "servidor",
+        "evento": "cargo_criado",
+        "titulo": "Cargo criado: novo cargo",
+        "descricao": "O cargo **novo cargo** foi criado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1797127989919
+      },
+      {
+        "id": "servidor-config_alterada-mxl7l4r4",
+        "categoria": "servidor",
+        "evento": "config_alterada",
+        "titulo": "Configurações do servidor alteradas",
+        "descricao": "O servidor **Kurova Suporte** foi alterado — nome: **so test** → **Kurova Suporte**; descrição alterada.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": null,
+        "motivo": null,
+        "em": 1797127960144
+      },
+      {
         "id": "bot-comando_usado-mxkyura3",
         "categoria": "bot",
         "evento": "comando_usado",
