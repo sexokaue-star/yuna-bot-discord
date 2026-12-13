@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "servidor-canal_editado-mxl8ybbp",
+        "categoria": "servidor",
+        "evento": "canal_editado",
+        "titulo": "Canal editado: #boas-vindas",
+        "descricao": "O canal **#boas-vindas** foi editado — nome: **👋・boas-vindas** → **boas-vindas**; tópico alterado.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495007502934056",
+        "motivo": null,
+        "em": 1797130254805
+      },
+      {
+        "id": "servidor-canal_editado-mxl8xmcs",
+        "categoria": "servidor",
+        "evento": "canal_editado",
+        "titulo": "Canal editado: #INFORMAÇÕES",
+        "descricao": "O canal **#INFORMAÇÕES** foi editado — nome: **📌 INFORMAÇÕES** → **INFORMAÇÕES**.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581494930059300884",
+        "motivo": null,
+        "em": 1797130222444
+      },
+      {
         "id": "bot-config_alterada-mxl8sm4x",
         "categoria": "bot",
         "evento": "config_alterada",
@@ -2861,34 +2889,6 @@
         "canalId": "1524237067570384898",
         "motivo": null,
         "em": 1797010614508
-      },
-      {
-        "id": "bot-comando_usado-mxj8ics6",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /daily usado",
-        "descricao": "**2nqx** usou `/daily` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797008577846
-      },
-      {
-        "id": "bot-comando_usado-mxj6h9d8",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /ajuda usado",
-        "descricao": "**2nqx** usou `/ajuda` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797005167532
       }
     ]
   }
