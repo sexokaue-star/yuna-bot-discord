@@ -24,8 +24,8 @@ const {
   containerTicketVista,
   containerTicketCategorias,
   containerTicketCategoria,
-  containerPainelPublico,
-  containerTicketAberto,
+  payloadPainelPublico,
+  payloadTicketAberto,
   containerConfirmar,
 } = require('../systems/tickets/painel');
 const { registrarLog } = require('../systems/logs/dispatcher');
@@ -109,7 +109,7 @@ async function atualizarPainelPublico(interaction) {
   const mensagem = await canal.messages.fetch(cfg.mensagemPainelId).catch(() => null);
   if (!mensagem) return;
   await mensagem.edit({
-    components: [containerPainelPublico(interaction.guild, avatarUrl(interaction))],
+    ...(await payloadPainelPublico(interaction.guild, avatarUrl(interaction))),
     flags: MessageFlags.IsComponentsV2,
   }).catch(() => {});
 }
@@ -133,7 +133,7 @@ async function enviarPainel(interaction) {
     const existente = await canal.messages.fetch(cfg.mensagemPainelId).catch(() => null);
     if (existente) {
       const editou = await existente.edit({
-        components: [containerPainelPublico(guild, avatarUrl(interaction))],
+        ...(await payloadPainelPublico(guild, avatarUrl(interaction))),
         flags: MessageFlags.IsComponentsV2,
       }).then(() => true).catch(() => false);
       if (editou) {
@@ -144,7 +144,7 @@ async function enviarPainel(interaction) {
     }
   }
   const mensagem = await canal.send({
-    components: [containerPainelPublico(guild, avatarUrl(interaction))],
+    ...(await payloadPainelPublico(guild, avatarUrl(interaction))),
     flags: MessageFlags.IsComponentsV2,
   }).catch(() => null);
   if (!mensagem) {
@@ -158,10 +158,10 @@ async function enviarPainel(interaction) {
 
 // ---- Abertura de ticket pelo painel público ----
 
-async function abrirTicket(interaction) {
+async function abrirTicket(interaction, categoriaIdBotao = null) {
   const guild = interaction.guild;
   const userId = interaction.user.id;
-  const categoriaId = (interaction.values ?? [])[0];
+  const categoriaId = categoriaIdBotao ?? (interaction.values ?? [])[0];
   const chaveTrava = `${guild.id}:${userId}`;
   if (abrindo.has(chaveTrava)) {
     return rejeitar(interaction, 'Seu ticket já está sendo criado, aguarde um instante.');
@@ -257,7 +257,7 @@ async function abrirTicket(interaction) {
     const mencoes = [`<@${userId}>`, ...cargosEquipe.map((id) => `<@&${id}>`)].join(' ');
     const boasVindas = await canal.send({
       content: mencoes,
-      components: [containerTicketAberto(guild, ticket, avatarUrl(interaction))],
+      ...(await payloadTicketAberto(guild, ticket, avatarUrl(interaction))),
       flags: MessageFlags.IsComponentsV2,
       allowedMentions: { users: [userId], roles: cargosEquipe },
     }).catch(() => null);
@@ -296,7 +296,7 @@ async function atualizarMensagemTicket(interaction, ticket) {
   const mensagem = await canal.messages.fetch(ticket.mensagemBoasVindasId).catch(() => null);
   if (!mensagem) return;
   await mensagem.edit({
-    components: [containerTicketAberto(interaction.guild, ticket, avatarUrl(interaction))],
+    ...(await payloadTicketAberto(interaction.guild, ticket, avatarUrl(interaction))),
     flags: MessageFlags.IsComponentsV2,
   }).catch(() => {});
 }
@@ -509,6 +509,10 @@ module.exports = {
       // ---- Painel público e botões do ticket (sem executor) ----
       if (interaction.isStringSelectMenu() && cid === 'menu_ticket_abrir') {
         await abrirTicket(interaction);
+        return;
+      }
+      if (interaction.isButton() && cid.startsWith('btn_ticket_abrir:')) {
+        await abrirTicket(interaction, cid.slice('btn_ticket_abrir:'.length));
         return;
       }
       if (interaction.isButton() && cid === 'btn_ticket_assumir') {
@@ -799,6 +803,20 @@ module.exports = {
         store.setConfig(guild.id, { categorias });
         logTicket(interaction, 'Cargo da categoria de ticket', `Cargo de equipe da categoria **${categoria.nome}** ${cargoId ? `definido para <@&${cargoId}>` : 'removido'} por ${interaction.user.username}.`);
         await renderizar(interaction, containerTicketCategoria(guild, userId, categoriaId, avatar));
+        return;
+      }
+      if (interaction.isStringSelectMenu() && base.startsWith('menu_ticket_categoria_estilo:')) {
+        const categoriaId = base.split(':')[1];
+        const cfg = store.getConfig(guild.id);
+        const categoria = store.categoriaPorId(cfg, categoriaId);
+        if (!categoria) return rejeitar(interaction, 'Essa categoria não existe mais.');
+        const estilo = interaction.values[0];
+        if (!store.ESTILOS_BOTAO.includes(estilo)) return rejeitar(interaction, 'Esse estilo de botão não existe.');
+        const categorias = cfg.categorias.map((c) => (c.id === categoriaId ? { ...c, estilo } : c));
+        store.setConfig(guild.id, { categorias });
+        logTicket(interaction, 'Cor do botão da categoria', `Botão da categoria **${categoria.nome}** definido para ${estilo} por ${interaction.user.username}.`);
+        await renderizar(interaction, containerTicketCategoria(guild, userId, categoriaId, avatar));
+        await atualizarPainelPublico(interaction);
         return;
       }
       if (interaction.isButton() && base.startsWith('btn_ticket_categoria_excluir:')) {
