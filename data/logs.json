@@ -91,6 +91,34 @@
     },
     "historico": [
       {
+        "id": "bot-config_alterada-mxl8o0h8",
+        "categoria": "bot",
+        "evento": "config_alterada",
+        "titulo": "Canal do painel de Boas-vindas",
+        "descricao": "Canal da mensagem de Boas-vindas definido para <#1581495007502934056> por 2nqx.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495007502934056",
+        "motivo": null,
+        "em": 1797129774188
+      },
+      {
+        "id": "bot-comando_usado-mxl8nu38",
+        "categoria": "bot",
+        "evento": "comando_usado",
+        "titulo": "Comando /painel usado",
+        "descricao": "**2nqx** usou `/painel` em <#1581495007502934056>.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581495007502934056",
+        "motivo": null,
+        "em": 1797129765908
+      },
+      {
         "id": "servidor-canal_criado-mxl8ky7z",
         "categoria": "servidor",
         "evento": "canal_criado",
@@ -2861,34 +2889,6 @@
         "canalId": "1580908965724684359",
         "motivo": null,
         "em": 1797000657545
-      },
-      {
-        "id": "bot-comando_usado-mxj3rrak",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /config usado",
-        "descricao": "**2nqx** usou `/config` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797000618476
-      },
-      {
-        "id": "bot-comando_usado-mxj3fblk",
-        "categoria": "bot",
-        "evento": "comando_usado",
-        "titulo": "Comando /clear usado",
-        "descricao": "**2nqx** usou `/clear` em <#1524237067570384898>.",
-        "responsavelId": "847486328383471647",
-        "responsavelNome": "2nqx",
-        "afetadoId": null,
-        "afetadoNome": null,
-        "canalId": "1524237067570384898",
-        "motivo": null,
-        "em": 1797000038264
       }
     ]
   }
