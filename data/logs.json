@@ -91,6 +91,48 @@
     },
     "historico": [
       {
+        "id": "servidor-canal_criado-mxl7ommz",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #geral",
+        "descricao": "O canal **#geral** foi criado em **Canais de Texto**.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581494715885420698",
+        "motivo": null,
+        "em": 1797128123291
+      },
+      {
+        "id": "servidor-canal_criado-mxl7o9bo",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #sugestões",
+        "descricao": "O canal **#sugestões** foi criado em **Canais de Texto**.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581494643219243179",
+        "motivo": null,
+        "em": 1797128106036
+      },
+      {
+        "id": "servidor-canal_criado-mxl7nsmv",
+        "categoria": "servidor",
+        "evento": "canal_criado",
+        "titulo": "Canal criado: #suporte",
+        "descricao": "O canal **#suporte** foi criado em **Canais de Texto**.",
+        "responsavelId": "847486328383471647",
+        "responsavelNome": "2nqx",
+        "afetadoId": null,
+        "afetadoNome": null,
+        "canalId": "1581494552664211456",
+        "motivo": null,
+        "em": 1797128084407
+      },
+      {
         "id": "servidor-canal_criado-mxl7navh",
         "categoria": "servidor",
         "evento": "canal_criado",
