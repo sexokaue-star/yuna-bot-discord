@@ -10,11 +10,11 @@
           "atualizadoEm": 1797129782429
         },
         "regras": {
-          "canalId": null,
-          "mensagemId": null,
+          "canalId": "1581495167419158539",
+          "mensagemId": "1581501967140655165",
           "titulo": "Regras do Servidor",
           "texto": "Para o **{servidor}** continuar um lugar agradável para todo mundo, siga as regras abaixo. 📜\n\n**1. Respeito sempre** — nada de ofensas, preconceito ou assédio.\n**2. Sem spam** — não flooda canais nem mencione a equipe sem necessidade.\n**3. Conteúdo apropriado** — proibido conteúdo adulto, ilegal ou chocante.\n**4. Sem divulgação** — links e convites só com permissão da equipe.\n**5. Suporte pelo ticket** — dúvidas e denúncias vão pelo canal de suporte, não por DM.\n**6. Siga os Termos do Discord** — as regras da plataforma valem aqui também.\n\n-# Quebrar as regras pode resultar em advertência, silêncio ou banimento, conforme a gravidade. A equipe tem a palavra final.",
-          "atualizadoEm": null
+          "atualizadoEm": 1797129852312
         },
         "novidades": {
           "canalId": null,
@@ -24,7 +24,7 @@
           "atualizadoEm": null
         },
         "suporte": {
-          "canalId": null,
+          "canalId": "1581495333308071986",
           "mensagemId": null,
           "titulo": "Suporte",
           "texto": "Painel de tickets da Kurova. Os textos e categorias são configurados no /ticket.",
