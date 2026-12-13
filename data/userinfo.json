@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "(Get-Content \"$env:ProgramData\\ssh\\sshd_config\") -replace 'Match Group administrators','Match Group Administradores' | Set-Content \"$env:ProgramData\\ssh\\sshd_config\" -Encoding ascii\nRestart-Service ss",
-        "canalId": "1580908965724684359",
-        "canalNome": "logs-bot",
-        "em": "2026-12-13T00:32:55.912Z"
-      },
-      {
         "conteudo": "Get-WinEvent -LogName OpenSSH/Operational -MaxEvents 10 | Format-List TimeCreated, Message",
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
@@ -32,6 +26,12 @@
         "canalId": "1581494456115273789",
         "canalNome": "regras",
         "em": "2026-12-13T02:15:45.309Z"
+      },
+      {
+        "conteudo": "**👋 Bem-vindo(a) ao Kurova Suporte!** Este é o servidor oficial de suporte da **Kurova**, o bot Discord feito para ajudar a gerenciar e animar o seu servidor. 💜 🆘 Precisa de ajuda? Fale com a gente",
+        "canalId": "1581495007502934056",
+        "canalNome": "👋・boas-vindas",
+        "em": "2026-12-13T02:24:25.215Z"
       }
     ],
     "historico": [
