@@ -100,7 +100,7 @@ const COMANDOS_ESPERADOS = [
   'depositar', 'extrato', 'investir', 'kick', 'leaderboard', 'lock', 'loja',
   'mensal', 'minerar', 'missoes', 'pd', 'perfil', 'pescar', 'pet', 'ping', 'rank', 'rep',
   'roleta', 'roubar', 'sacar', 'saldo', 'semanal', 'serverinfo',
-  'solicitar', 'tempban', 'top', 'trabalhar', 'trabalhos', 'transferir',
+  'solicitar', 'tempban', 'ticket', 'top', 'trabalhar', 'trabalhos', 'transferir',
   'unban', 'unlock', 'userinfo', 'warn',
 ];
 
@@ -109,7 +109,7 @@ const COMANDOS_ESPERADOS = [
 const COMANDOS_OCULTOS = ['dono'];
 
 // Categoria de cada comando — 7 categorias estruturadas cobrindo os
-// 51 comandos exatamente uma vez (22+1+2+9+5+8+4). O resto (nome,
+// 52 comandos exatamente uma vez (22+1+2+9+5+8+5). O resto (nome,
 // descrição, exemplo) é puxado ao vivo de client.commands — comando
 // novo sem entrada aqui cai em Utilidades e nunca some do painel.
 const CATEGORIA_DO_COMANDO = {
@@ -166,8 +166,9 @@ const CATEGORIA_DO_COMANDO = {
   lock: 'moderacao',
   unlock: 'moderacao',
   tempban: 'moderacao',
-  // Administração (4)
+  // Administração (5)
   config: 'administracao',
+  ticket: 'administracao',
   autorole: 'administracao',
   cblock: 'administracao',
   antiraid: 'administracao',
@@ -227,6 +228,7 @@ const EMOJI_DO_COMANDO = {
   divorciar: 'cadeado_aberto',
   cla: 'escudo',
   pd: 'coracao',
+  ticket: 'msg',
 };
 
 const CATEGORIAS = {
@@ -308,6 +310,7 @@ const EXEMPLOS = {
   divorciar: '/divorciar',
   cla: '/cla',
   pd: '/pd',
+  ticket: '/ticket',
 };
 
 // Nota curta por comando, só com fatos verificados no código do comando
@@ -363,6 +366,7 @@ const DETALHES = {
   divorciar: 'Encerra seu casamento atual, com confirmação. Sem custo; a outra pessoa é avisada por mensagem direta, quando possível.',
   cla: 'Crie um clã por 5.000 moedas ou entre em um por convite: até 20 membros, tesouro comum com depósitos, ranking de clãs e o clã aparece no /perfil. O líder expulsa, transfere a liderança ou dissolve.',
   pd: 'PD/Lady do servidor: quem tem permissão escolhe 1 PD e ele recebe o cargo configurado. O administrador ativa o sistema e define o cargo e quem pode adicionar. Trocar ou remover o PD tira o cargo do anterior.',
+  ticket: 'Tickets de atendimento configuráveis por servidor: painel público com categorias editáveis (Suporte, Denúncia, Parceria e as que você criar), cargos de equipe gerais e por categoria, limite de tickets por usuário, textos do painel e da mensagem inicial editáveis. Cada ticket é um canal privado; a equipe pode assumir, fechar com transcrição (canal e/ou DM de quem abriu), reabrir e excluir. Só para administradores ou quem tem Gerenciar Servidor.',
   antiraid: 'Proteção do servidor: idade mínima da conta pra entrar, limite de entradas por minuto e menções em massa (apaga e dá timeout). Desligado por padrão; nunca bane e nunca age em bots ou administradores. Só para administradores ou quem tem Gerenciar Servidor.',
 };
 
