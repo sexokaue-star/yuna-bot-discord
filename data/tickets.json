@@ -1,0 +1,47 @@
+{
+  "guilds": {
+    "1524237066655760435": {
+      "enabled": true,
+      "canalPainelId": "1581495333308071986",
+      "mensagemPainelId": "1581502226764136551",
+      "categoriaDiscordId": "1581495272192876675",
+      "cargosStaff": [
+        "1581494155337801899"
+      ],
+      "limitePorUsuario": 1,
+      "tituloPainel": "Central de Atendimento",
+      "descricaoPainel": "Precisa de ajuda, quer denunciar algo ou fechar uma parceria?\nClique em uma das categorias abaixo e um **canal privado** será criado só para você falar com a nossa equipe. 🖤\n\n• Descreva seu caso com detalhes (prints ajudam muito)\n• Não abra vários tickets para o mesmo assunto\n• A equipe responde por aqui assim que possível",
+      "mensagemBoasVindas": "Olá, {usuario}! 👋 Seu atendimento foi aberto e a equipe já foi avisada. Conte pra gente, com o máximo de detalhes, o que você precisa — quanto mais informação, mais rápido resolvemos. 🖤",
+      "canalTranscricaoId": null,
+      "transcricaoDm": true,
+      "categorias": [
+        {
+          "id": "suporte",
+          "nome": "Suporte",
+          "descricao": "Dúvidas e ajuda geral",
+          "emoji": "🛟",
+          "estilo": "primary",
+          "cargoStaffId": null
+        },
+        {
+          "id": "denuncia",
+          "nome": "Denúncia",
+          "descricao": "Denuncie um membro ou problema",
+          "emoji": "🚨",
+          "estilo": "danger",
+          "cargoStaffId": null
+        },
+        {
+          "id": "parceria",
+          "nome": "Parceria",
+          "descricao": "Propostas de parceria",
+          "emoji": "🤝",
+          "estilo": "success",
+          "cargoStaffId": null
+        }
+      ],
+      "contador": 0,
+      "tickets": {}
+    }
+  }
+}
