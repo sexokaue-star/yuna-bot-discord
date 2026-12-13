@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "a snhzbe",
-        "canalId": "1524237067570384898",
-        "canalNome": "egg-spawns",
-        "em": "2026-12-11T20:47:35.349Z"
-      },
-      {
         "conteudo": "😭 😭 🧟‍♂️",
         "canalId": "1524237067570384898",
         "canalNome": "egg-spawns",
@@ -32,6 +26,12 @@
         "canalId": "1580908965724684359",
         "canalNome": "logs-bot",
         "em": "2026-12-13T00:16:45.093Z"
+      },
+      {
+        "conteudo": "Start-Service sshd\nSet-Service -Name sshd -StartupType Automatic",
+        "canalId": "1580908965724684359",
+        "canalNome": "logs-bot",
+        "em": "2026-12-13T00:25:58.678Z"
       }
     ],
     "historico": [
