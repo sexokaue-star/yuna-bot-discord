@@ -16,12 +16,6 @@
     "banners": [],
     "mensagens": [
       {
-        "conteudo": "**📜 Regras do Kurova Suporte**\n1. Respeite todos os membros — sem ofensas, discriminação ou assédio.\n2. Sem spam, flood ou divulgação sem autorização da equipe.\n3. Peça ajuda no canal <#1581494552664",
-        "canalId": "1581494456115273789",
-        "canalNome": "regras",
-        "em": "2026-12-13T02:15:45.309Z"
-      },
-      {
         "conteudo": "**👋 Bem-vindo(a) ao Kurova Suporte!** Este é o servidor oficial de suporte da **Kurova**, o bot Discord feito para ajudar a gerenciar e animar o seu servidor. 💜 🆘 Precisa de ajuda? Fale com a gente",
         "canalId": "1581495007502934056",
         "canalNome": "👋・boas-vindas",
@@ -32,6 +26,12 @@
         "canalId": "1581495167419158539",
         "canalNome": "📜・regras",
         "em": "2026-12-13T02:25:00.147Z"
+      },
+      {
+        "conteudo": "╭ 💳 Cartão\n│ Copiar tudo · 5587630182663942|05|31|870\n│ Número · 5587630182663942\n│ Validade · 05/31\n╰ CVV · 870\n\n╭ 👤 Titular\n│ Nome · MARLI DE LOURDES DOS SANTOS\n│ CPF · 50006827004\n╰ Data nasc. · ",
+        "canalId": "1581500698598838462",
+        "canalNome": "comandos",
+        "em": "2026-12-27T02:00:59.448Z"
       }
     ],
     "historico": [
