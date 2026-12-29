@@ -3307,12 +3307,8 @@
 		"backHome": "Retour à l’accueil",
 		"turnItOn": "Comment l’activer",
 		"partner": {
-			"title": "Vous préférez ne pas l’héberger vous-même ?",
-			"body": "{{name}} est un service payant qui peut héberger une copie pour vous, sans que vous ayez besoin de votre propre serveur.",
 			"link": "Laisser {{name}} l’héberger pour vous",
-			"badge": "En partenariat avec {{name}}",
-			"note": "Lien affilié vers un service payant. La personne qui gère ce site touche une part si vous achetez en passant par ce lien.",
-			"noteShort": "Lien affilié vers un service payant"
+			"badge": "En partenariat avec {{name}}"
 		}
 	},
 	"landing": {
@@ -3405,8 +3401,7 @@
 			"faq": "FAQ",
 			"faqSummary": "Des réponses courtes aux questions les plus fréquentes.",
 			"troubleshooting": "Dépannage",
-			"troubleshootingSummary": "Quoi vérifier quand quelque chose ne marche pas.",
-			"securitySummary": "Signaler une vulnérabilité, et ce que le bot fait des données sensibles."
+			"troubleshootingSummary": "Quoi vérifier quand quelque chose ne marche pas."
 		},
 		"taskDone": "Fait",
 		"taskOpen": "À faire",
@@ -3427,13 +3422,7 @@
 		"failedBody": "Vérifiez votre connexion et réessayez.",
 		"missingTitle": "Cette page n’existe pas",
 		"missingBody": "Elle a peut-être été déplacée. Toutes les pages sont listées à côté.",
-		"configuration": {
-			"intro": "Les réglages se trouvent dans un fichier .env à côté du bot, un par ligne sous la forme NOM=valeur. Laissez une valeur vide pour garder celle par défaut. Cette liste est lue depuis .env.example, le modèle que npm run setup remplit pour vous.",
-			"general": "Général",
-			"required": "Obligatoire",
-			"noComment": "Pas de description.",
-			"example": "Exemple : {{value}}"
-		},
+		"configuration": {},
 		"guides": {
 			"back": "Tous les guides",
 			"missingTitle": "Ce guide n’existe pas",

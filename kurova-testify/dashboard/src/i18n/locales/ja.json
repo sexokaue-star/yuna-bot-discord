@@ -3131,12 +3131,8 @@
 		"backHome": "ホームページに戻る",
 		"turnItOn": "オンにする方法",
 		"partner": {
-			"title": "自分で運用せずに使うには",
-			"body": "{{name}} は有料サービスで、代わりにコピーを運用してくれます。自分のサーバーは要りません。",
 			"link": "{{name}} に運用を任せる",
-			"badge": "{{name}} とパートナー提携",
-			"note": "有料サービスへのアフィリエイトリンクです。ここから購入すると、このサイトの運営者に報酬が入ります。",
-			"noteShort": "有料サービスへのアフィリエイトリンク"
+			"badge": "{{name}} とパートナー提携"
 		}
 	},
 	"landing": {
@@ -3227,8 +3223,7 @@
 			"faq": "よくある質問",
 			"faqSummary": "よく聞かれる質問への短い回答。",
 			"troubleshooting": "トラブルシューティング",
-			"troubleshootingSummary": "うまく動かないときに確認すること。",
-			"securitySummary": "脆弱性の報告方法と、ボットが機密データをどう扱うか。"
+			"troubleshootingSummary": "うまく動かないときに確認すること。"
 		},
 		"taskDone": "完了",
 		"taskOpen": "未完了",
@@ -3249,13 +3244,7 @@
 		"failedBody": "接続を確認して、もう一度お試しください。",
 		"missingTitle": "そのページはありません",
 		"missingBody": "移動した可能性があります。すべてのページは横の一覧にあります。",
-		"configuration": {
-			"intro": "設定はボットの横にある .env ファイルに、1 行に 1 つずつ NAME=value の形で書きます。空欄にすると初期値が使われます。この一覧は、npm run setup が埋めてくれるテンプレート .env.example から読み込んでいます。",
-			"general": "一般",
-			"required": "必須",
-			"noComment": "説明はありません。",
-			"example": "例: {{value}}"
-		},
+		"configuration": {},
 		"guides": {
 			"back": "すべてのガイド",
 			"missingTitle": "そのガイドはありません",

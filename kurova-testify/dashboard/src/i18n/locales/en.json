@@ -3219,12 +3219,8 @@
 		"backHome": "Back to the home page",
 		"turnItOn": "How to turn it on",
 		"partner": {
-			"title": "Rather not run it yourself?",
-			"body": "{{name}} is a paid service that can run a copy for you, so you need no server of your own.",
 			"link": "Have {{name}} run it for you",
-			"badge": "Partnered with {{name}}",
-			"note": "Affiliate link to a paid service. Whoever runs this site earns a share if you buy through it.",
-			"noteShort": "Affiliate link to a paid service"
+			"badge": "Partnered with {{name}}"
 		}
 	},
 	"landing": {
@@ -3316,8 +3312,7 @@
 			"faq": "FAQ",
 			"faqSummary": "Short answers to the questions people ask most.",
 			"troubleshooting": "Troubleshooting",
-			"troubleshootingSummary": "What to check when something does not work.",
-			"securitySummary": "Reporting a vulnerability, and what the bot does with sensitive data."
+			"troubleshootingSummary": "What to check when something does not work."
 		},
 		"taskDone": "Done",
 		"taskOpen": "Not done",
@@ -3338,13 +3333,7 @@
 		"failedBody": "Check your connection and try again.",
 		"missingTitle": "There is no such page",
 		"missingBody": "It may have moved. Every page is listed beside this one.",
-		"configuration": {
-			"intro": "Settings live in a .env file beside the bot, one per line as NAME=value. Leave one blank to use its default. This list is read from .env.example, the template npm run setup fills in for you.",
-			"general": "General",
-			"required": "Required",
-			"noComment": "No description.",
-			"example": "Example: {{value}}"
-		},
+		"configuration": {},
 		"guides": {
 			"back": "All guides",
 			"missingTitle": "There is no such guide",

@@ -19,7 +19,7 @@ import {
 import { headingLevel, type MarkdownSource, prepareDoc } from "@/features/docs/markdownDoc.utils";
 import { prerenderLegal } from "@/features/legal/prerender";
 import { prerenderHomes } from "@/features/site/prerender";
-import en from "@/i18n/locales/en.json";
+import pt from "@/i18n/locales/pt.json";
 import { escapeHtml } from "@/lib/html";
 import { titleOf } from "@/lib/title";
 
@@ -54,7 +54,7 @@ const FILLED = /\{(bot|prefix)\}/g;
 function english(key: string): string {
 	const value = key
 		.split(".")
-		.reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], en);
+		.reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], pt);
 	if (typeof value !== "string") throw new Error(`No English for ${key}.`);
 	return value.replaceAll("{{bot}}", DEFAULT_BOT_NAME);
 }
@@ -201,7 +201,7 @@ export async function prerenderSite(): Promise<PrerenderedSite> {
 	const headings = await pagesByHeading();
 
 	for (const page of DOC_PAGES) {
-		const sources = page.kind === "markdown" ? await sourcesOf(page) : [];
+		const sources = page.kind === "markdown" ? await sourcesOf(page, "pt") : [];
 		const body =
 			page.kind === "markdown"
 				? renderSources(sources, headings)

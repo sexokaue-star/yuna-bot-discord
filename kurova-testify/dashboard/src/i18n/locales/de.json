@@ -3219,12 +3219,8 @@
 		"backHome": "Zurück zur Startseite",
 		"turnItOn": "So schaltest du es ein",
 		"partner": {
-			"title": "Lieber nicht selbst betreiben?",
-			"body": "{{name}} ist ein kostenpflichtiger Dienst, der eine Kopie für dich betreibt, sodass du keinen eigenen Server brauchst.",
 			"link": "Von {{name}} betreiben lassen",
-			"badge": "In Partnerschaft mit {{name}}",
-			"note": "Affiliate-Link zu einem kostenpflichtigen Dienst. Wer diese Website betreibt, erhält einen Anteil, wenn du darüber kaufst.",
-			"noteShort": "Affiliate-Link zu einem kostenpflichtigen Dienst"
+			"badge": "In Partnerschaft mit {{name}}"
 		}
 	},
 	"landing": {
@@ -3316,8 +3312,7 @@
 			"faq": "FAQ",
 			"faqSummary": "Kurze Antworten auf die häufigsten Fragen.",
 			"troubleshooting": "Fehlerbehebung",
-			"troubleshootingSummary": "Was du prüfen solltest, wenn etwas nicht funktioniert.",
-			"securitySummary": "Eine Schwachstelle melden und was der Bot mit sensiblen Daten macht."
+			"troubleshootingSummary": "Was du prüfen solltest, wenn etwas nicht funktioniert."
 		},
 		"taskDone": "Erledigt",
 		"taskOpen": "Offen",
@@ -3338,13 +3333,7 @@
 		"failedBody": "Prüfe deine Verbindung und versuche es erneut.",
 		"missingTitle": "Diese Seite gibt es nicht",
 		"missingBody": "Vielleicht wurde sie verschoben. Alle Seiten stehen in der Liste daneben.",
-		"configuration": {
-			"intro": "Einstellungen stehen in einer .env-Datei neben dem Bot, eine pro Zeile als NAME=Wert. Lass einen Wert leer, um den Standard zu nutzen. Diese Liste wird aus .env.example gelesen, der Vorlage, die npm run setup für dich ausfüllt.",
-			"general": "Allgemein",
-			"required": "Pflicht",
-			"noComment": "Keine Beschreibung.",
-			"example": "Beispiel: {{value}}"
-		},
+		"configuration": {},
 		"guides": {
 			"back": "Alle Anleitungen",
 			"missingTitle": "Diese Anleitung gibt es nicht",

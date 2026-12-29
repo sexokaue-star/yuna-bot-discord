@@ -3307,12 +3307,8 @@
 		"backHome": "Voltar para a página inicial",
 		"turnItOn": "Como ligá-lo",
 		"partner": {
-			"title": "Preferes não o fazer sozinho?",
-			"body": "{{name}} é um serviço pago que pode executar uma cópia para você, então você não precisa de nenhum servidor próprio.",
 			"link": "Faz com que o {{name}} o execute para ti",
-			"badge": "Parceiro da {{name}}",
-			"note": "Link de afiliado para um serviço pago. Quem executar este site ganha uma ação se você comprar através dele.",
-			"noteShort": "Ligação de afiliados a um serviço pago"
+			"badge": "Parceiro da {{name}}"
 		}
 	},
 	"landing": {
@@ -3405,8 +3401,7 @@
 			"faq": "FAQ",
 			"faqSummary": "Respostas curtas às perguntas que as pessoas fazem mais.",
 			"troubleshooting": "Resolução de Problemas",
-			"troubleshootingSummary": "O que verificar quando algo não funciona.",
-			"securitySummary": "Relatar uma vulnerabilidade, e o que a Kurova faz com dados sensíveis."
+			"troubleshootingSummary": "O que verificar quando algo não funciona."
 		},
 		"taskDone": "Feito",
 		"taskOpen": "Não feito",
@@ -3427,13 +3422,7 @@
 		"failedBody": "Verifique sua conexão e tente novamente.",
 		"missingTitle": "Não existe tal página",
 		"missingBody": "Pode ter-se movido. Cada página está listada ao lado desta.",
-		"configuration": {
-			"intro": "Configurações ao vivo em um arquivo.env ao lado da Kurova, um por linha como NAME=value. Deixe um em branco para usar seu padrão. Esta lista é lida a partir de.env.example, o modelo de configuração de execução npm preenche para você.",
-			"general": "Geral",
-			"required": "Requerido",
-			"noComment": "Sem descrição.",
-			"example": "Exemplo: {{value}}"
-		},
+		"configuration": {},
 		"guides": {
 			"back": "Todos os guias",
 			"missingTitle": "Não existe tal guia",

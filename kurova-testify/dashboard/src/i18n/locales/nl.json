@@ -3219,12 +3219,8 @@
 		"backHome": "Terug naar de startpagina",
 		"turnItOn": "Hoe je het aanzet",
 		"partner": {
-			"title": "Liever niet zelf draaien?",
-			"body": "{{name}} is een betaalde dienst die een kopie voor je kan draaien, zodat je geen eigen server nodig hebt.",
 			"link": "Laat {{name}} het voor je draaien",
-			"badge": "In samenwerking met {{name}}",
-			"note": "Affiliatelink naar een betaalde dienst. Wie deze site beheert, krijgt een deel als je via deze link koopt.",
-			"noteShort": "Affiliatelink naar een betaalde dienst"
+			"badge": "In samenwerking met {{name}}"
 		}
 	},
 	"landing": {
@@ -3316,8 +3312,7 @@
 			"faq": "Veelgestelde vragen",
 			"faqSummary": "Korte antwoorden op de vragen die mensen het vaakst stellen.",
 			"troubleshooting": "Problemen oplossen",
-			"troubleshootingSummary": "Wat je moet controleren als iets niet werkt.",
-			"securitySummary": "Een kwetsbaarheid melden, en wat de bot met gevoelige gegevens doet."
+			"troubleshootingSummary": "Wat je moet controleren als iets niet werkt."
 		},
 		"taskDone": "Klaar",
 		"taskOpen": "Niet klaar",
@@ -3338,13 +3333,7 @@
 		"failedBody": "Controleer je verbinding en probeer het opnieuw.",
 		"missingTitle": "Die pagina bestaat niet",
 		"missingBody": "Misschien is ze verplaatst. Elke pagina staat naast deze in de lijst.",
-		"configuration": {
-			"intro": "Instellingen staan in een .env-bestand naast de bot, één per regel als NAAM=waarde. Laat er een leeg om de standaardwaarde te gebruiken. Deze lijst wordt gelezen uit .env.example, het sjabloon dat npm run setup voor je invult.",
-			"general": "Algemeen",
-			"required": "Verplicht",
-			"noComment": "Geen beschrijving.",
-			"example": "Voorbeeld: {{value}}"
-		},
+		"configuration": {},
 		"guides": {
 			"back": "Alle handleidingen",
 			"missingTitle": "Die handleiding bestaat niet",
