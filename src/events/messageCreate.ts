@@ -80,7 +80,7 @@ const messageCreate: BotEvent = {
         if (channel?.isTextBased()) {
           await channel.send({
             content: `${emoji('star')} ${t(cfg.language, 'level.up', { userId: message.author.id, level: result.level })}`,
-            allowedMentions: { users: [message.author.id] },
+            allowedMentions: { parse: [], users: [message.author.id], roles: [] },
           }).catch(() => undefined);
         }
       }

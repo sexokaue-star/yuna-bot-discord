@@ -49,7 +49,7 @@ let pool: pg.Pool | null = null;
 const cache = new Map<string, { at: number; cfg: GuildConfig }>();
 
 export function initDatabase(url?: string) {
-  if (url && !pool) pool = new pg.Pool({ connectionString: url, ssl: { rejectUnauthorized: false }, max: 3 });
+  if (url && !pool) pool = new pg.Pool({ connectionString: url, ssl: { rejectUnauthorized: true }, max: 3 });
   return pool;
 }
 export function hasDatabase() { return !!pool; }

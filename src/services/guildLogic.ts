@@ -1,5 +1,10 @@
 // Lógica pura dos módulos (testável sem Discord): moderação e mensagens.
 import type { GuildConfig } from '../database/index.js';
+import { PermissionFlagsBits } from 'discord.js';
+
+/** Cargo automático nunca pode dar poder: sem admin/moderação/menção em massa. */
+const DANGEROUS_ROLE_PERMS = PermissionFlagsBits.Administrator | PermissionFlagsBits.ManageGuild | PermissionFlagsBits.ManageRoles | PermissionFlagsBits.ManageChannels | PermissionFlagsBits.BanMembers | PermissionFlagsBits.KickMembers | PermissionFlagsBits.MentionEveryone | PermissionFlagsBits.ModerateMembers | PermissionFlagsBits.ManageMessages | PermissionFlagsBits.ManageWebhooks;
+export const isSafeAutorole = (perms: bigint) => (perms & DANGEROUS_ROLE_PERMS) === 0n;
 
 export function renderTemplate(template: string, vars: { usuario: string; servidor: string; membros?: number }) {
   return template

@@ -2,34 +2,51 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
 import { getGuildConfig, getRanking, saveGuildConfig, sanitizeConfig, validatePrefix } from '../database/index.js';
-import { ChannelType } from 'discord.js';
+import { ChannelType, PermissionFlagsBits } from 'discord.js';
 import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
 import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
 import { resolveSiteLang, siteLangCookie, st } from '../locales/site/index.js';
+import { isSafeAutorole } from './guildLogic.js';
 
 const hits = new Map<string, { n: number; at: number }>();
-function rateLimited(req: IncomingMessage) {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'x').split(',')[0];
-  const now = Date.now(); const h = hits.get(ip);
-  if (!h || now - h.at > 60000) { hits.set(ip, { n: 1, at: now }); return false; }
-  return ++h.n > 120;
+function rateLimited(req: IncomingMessage, limit = 120) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'x').split(',')[0].trim().slice(0, 64);
+  const now = Date.now();
+  if (hits.size > 10000) { for (const [k, v] of hits) if (now - v.at > 60000) hits.delete(k); if (hits.size > 10000) hits.clear(); }
+  const key = `${ip}:${limit}`; const h = hits.get(key);
+  if (!h || now - h.at > 60000) { hits.set(key, { n: 1, at: now }); return false; }
+  return ++h.n > limit;
 }
 function send(res: ServerResponse, code: number, body: string, type = 'text/html; charset=utf-8', extra: Record<string, string> = {}) {
-  res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...extra }); res.end(body);
+  res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://cdn.discordapp.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'", 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', ...extra }); res.end(body);
 }
 const json = (res: ServerResponse, code: number, obj: unknown) => send(res, code, JSON.stringify(obj), 'application/json; charset=utf-8');
 async function bodyJson(req: IncomingMessage) {
-  let data = ''; for await (const chunk of req) { data += chunk; if (data.length > 20000) throw new Error('grande'); }
-  return JSON.parse(data || '{}');
+  if (!String(req.headers['content-type'] || '').includes('application/json')) throw Object.assign(new Error('content-type'), { status: 415 });
+  let data = ''; for await (const chunk of req) { data += chunk; if (data.length > 20000) throw Object.assign(new Error('grande'), { status: 413 }); }
+  try { const v = JSON.parse(data || '{}'); if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('obj'); return v; }
+  catch { throw Object.assign(new Error('json'), { status: 400 }); }
+}
+async function bodyForm(req: IncomingMessage) {
+  let data = ''; for await (const chunk of req) { data += chunk; if (data.length > 4000) break; }
+  return new URLSearchParams(data);
 }
 
 export function startDashboard(env: Env, client: KurovaClient) {
-  const baseUrl = (req: IncomingMessage) => env.publicUrl || `https://${req.headers.host || 'kurova.onrender.com'}`;
+  const baseUrl = (req: IncomingMessage) => env.publicUrl || (/^[a-z0-9-]+\.onrender\.com$/i.test(String(req.headers.host || '')) ? `https://${req.headers.host}` : 'https://kurova-bot.onrender.com');
   const invite = `https://discord.com/oauth2/authorize?client_id=${env.clientId}&scope=bot%20applications.commands&permissions=268528640`; // mínimas: ver canal, enviar msg, embeds, histórico, gerenciar mensagens (anti-spam) e cargos (autorole) — sem Administrador
+  // Permissão conferida ao vivo no Discord (a da sessão pode ter até 7 dias).
+  async function liveCanManage(guildId: string, userId: string) {
+    const g = client.guilds.cache.get(guildId); if (!g) return false;
+    if (g.ownerId === userId) return true;
+    const member = g.members.cache.get(userId) || await g.members.fetch(userId).catch(() => null);
+    return !!member && (member.permissions.has(PermissionFlagsBits.Administrator) || member.permissions.has(PermissionFlagsBits.ManageGuild));
+  }
   const server = createServer(async (req, res) => {
     try {
-      if (rateLimited(req)) return send(res, 429, 'Calma aí.');
+      const sensitive = (req.url || '').startsWith('/auth/') || (req.url || '').startsWith('/api/');
+      if (rateLimited(req, sensitive ? 30 : 120)) return send(res, 429, 'Calma aí.');
       const url = new URL(req.url || '/', baseUrl(req)); const redirectUri = `${baseUrl(req)}/auth/callback`;
       const { lang, setCookie: langCookie } = resolveSiteLang(url.searchParams.get('lang'), req.headers.cookie);
       const langHead: Record<string, string> = langCookie ? { 'Set-Cookie': siteLangCookie(lang) } : {};
@@ -62,24 +79,28 @@ export function startDashboard(env: Env, client: KurovaClient) {
         const [u, g] = await Promise.all([fetch('https://discord.com/api/users/@me', { headers }), fetch('https://discord.com/api/users/@me/guilds', { headers })]);
         if (!u.ok || !g.ok) return send(res, 502, messagePage(t('errTitle'), t('errAccount'), `<p class="muted">${t('errAccountDesc')}</p><a class="btn" href="/">${t('back')}</a>`, null, lang));
         const user: any = await u.json(); const guilds: any[] = await g.json();
-        const s = { user: { id: user.id, username: user.global_name || user.username, avatar: user.avatar }, guilds: guilds.map((x) => ({ id: x.id, name: x.name, icon: x.icon, permissions: x.permissions, owner: !!x.owner })), expires: Date.now() + 7 * 864e5 };
+        const hash = (v: any) => (typeof v === 'string' && /^a?_?[a-f0-9]+$/i.test(v) ? v : null);
+        const s = { user: { id: String(user.id), username: String(user.global_name || user.username || '').slice(0, 80), avatar: hash(user.avatar) }, guilds: guilds.filter((x) => /^\d+$/.test(String(x.id))).map((x) => ({ id: String(x.id), name: String(x.name || '').slice(0, 100), icon: hash(x.icon), permissions: /^\d+$/.test(String(x.permissions)) ? String(x.permissions) : '0', owner: !!x.owner })), expires: Date.now() + 7 * 864e5 };
         const cookie = makeSession(s, env.sessionSecret);
         await persistSession(cookie);
-        return send(res, 302, '', 'text/plain', { Location: '/dashboard', 'Set-Cookie': `kurova_session=${encodeURIComponent(cookie)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${7 * 86400}` });
+        return send(res, 302, '', 'text/plain', { Location: '/dashboard', 'Set-Cookie': [`kurova_session=${encodeURIComponent(cookie)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${7 * 86400}`, 'kurova_state=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0'] as never });
       }
-      if (url.pathname === '/auth/logout') { await destroySession(req.headers.cookie); return send(res, 302, '', 'text/plain', { Location: '/', 'Set-Cookie': 'kurova_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0' }); }
+      if (url.pathname === '/auth/logout') {
+        if (req.method !== 'POST' || !session || !verifyCsrf(session, (await bodyForm(req)).get('_csrf'))) return send(res, 403, 'Forbidden', 'text/plain');
+        await destroySession(req.headers.cookie); return send(res, 302, '', 'text/plain', { Location: '/', 'Set-Cookie': 'kurova_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0' });
+      }
 
       if (url.pathname === '/dashboard') {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
         const manageable = session.guilds.filter(canManage);
         const presentIds = new Set(manageable.filter((g) => client.guilds.cache.has(g.id)).map((g) => g.id));
-        return send(res, 200, guildsPage({ session, manageable, presentIds, invite, lang }), 'text/html; charset=utf-8', langHead);
+        return send(res, 200, guildsPage({ session, manageable, presentIds, invite, lang }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
       }
       const dashMatch = url.pathname.match(/^\/dashboard\/(\d+)$/);
       if (dashMatch) {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
         const guild = session.guilds.find((g) => g.id === dashMatch[1]);
-        if (!guild || !canManage(guild) || !client.guilds.cache.has(guild.id)) return send(res, 403, messagePage(t('noAccessTitle'), t('noAccess'), `<p class="muted">${t('noAccessDesc')}</p><a class="btn" href="/dashboard">${t('back')}</a>`, session, lang));
+        if (!guild || !canManage(guild) || !(await liveCanManage(guild.id, session.user.id))) return send(res, 403, messagePage(t('noAccessTitle'), t('noAccess'), `<p class="muted">${t('noAccessDesc')}</p><a class="btn" href="/dashboard">${t('back')}</a>`, session, lang));
         const cfg = await getGuildConfig(guild.id);
         const wanted = url.searchParams.get('secao') || 'geral';
         const section: PanelSection = (PANEL_SECTIONS.some(([id]) => id === wanted) ? wanted : 'geral') as PanelSection;
@@ -89,19 +110,34 @@ export function startDashboard(env: Env, client: KurovaClient) {
           .sort((a, b) => a.position - b.position)
           .map((c) => ({ id: c.id, name: c.name }));
         const roles = [...discordGuild.roles.cache.values()]
-          .filter((r) => r.id !== discordGuild.id && !r.managed)
+          .filter((r) => r.id !== discordGuild.id && !r.managed && isSafeAutorole(r.permissions.bitfield))
           .sort((a, b) => b.position - a.position)
           .map((r) => ({ id: r.id, name: r.name }));
         const ranking = section === 'niveis' ? await getRanking(guild.id) : [];
-        return send(res, 200, panelPage({ session, guild, cfg, section, channels, roles, ranking, lang }), 'text/html; charset=utf-8', langHead);
+        return send(res, 200, panelPage({ session, guild, cfg, section, channels, roles, ranking, lang }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
       }
       const apiMatch = url.pathname.match(/^\/api\/guilds\/(\d+)\/config$/);
       if (apiMatch) {
         if (!session) return json(res, 401, { error: 'login' });
         const guild = session.guilds.find((g) => g.id === apiMatch[1]);
-        if (!guild || !canManage(guild) || !client.guilds.cache.has(guild.id)) return json(res, 403, { error: 'sem acesso' });
+        if (!guild || !canManage(guild) || !(await liveCanManage(guild.id, session.user.id))) return json(res, 403, { error: 'sem acesso' });
         if (req.method === 'GET') return json(res, 200, await getGuildConfig(guild.id));
-        if (req.method === 'POST') { if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' }); const body = await bodyJson(req); if (validatePrefix(body?.prefix) === null) return json(res, 400, { error: t('prefixInvalid') }); return json(res, 200, await saveGuildConfig(sanitizeConfig(guild.id, body))); }
+        if (req.method === 'POST') {
+          if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' });
+          const body = await bodyJson(req);
+          if (validatePrefix(body?.prefix) === null) return json(res, 400, { error: t('prefixInvalid') });
+          const cfg = sanitizeConfig(guild.id, body);
+          const dg = client.guilds.cache.get(guild.id)!;
+          // IDs precisam ser canais/cargo DESTE servidor (não de outro).
+          for (const cid of [cfg.logChannelId, cfg.welcomeChannelId, cfg.goodbyeChannelId, cfg.levelUpChannelId]) {
+            if (cid && !dg.channels.cache.has(cid)) return json(res, 400, { error: 'canal inválido' });
+          }
+          if (cfg.autoroleId) {
+            const role = dg.roles.cache.get(cfg.autoroleId);
+            if (!role || role.managed || role.id === dg.id || !isSafeAutorole(role.permissions.bitfield)) return json(res, 400, { error: 'cargo inválido ou com permissões perigosas' });
+          }
+          return json(res, 200, await saveGuildConfig(cfg));
+        }
         return json(res, 405, { error: 'método' });
       }
       const rankMatch = url.pathname.match(/^\/ranking\/(\d+)$/);
@@ -111,7 +147,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
         return send(res, 200, rankingPage({ session, guildName: discordGuild.name, ranking: await getRanking(discordGuild.id), lang }), 'text/html; charset=utf-8', langHead);
       }
       return send(res, 404, messagePage('404', t('notFoundPage'), `<a class="btn" href="/">${t('navHome')}</a>`, session, lang));
-    } catch (e) { logger.error('Dashboard:', e); return send(res, 500, 'Erro interno.'); }
+    } catch (e: any) { if (e?.status) return send(res, e.status, 'Requisição inválida.', 'text/plain'); logger.error('Dashboard:', e); return send(res, 500, 'Erro interno.'); }
   });
   server.listen(env.port, () => logger.info(`Dashboard + health na porta ${env.port}.`));
   return server;

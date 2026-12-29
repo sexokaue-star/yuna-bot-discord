@@ -14,6 +14,7 @@ import { kurovaEmoji, type KurovaEmoji } from './emojis.js';
 import { KUROVA_LOGO, KUROVA_BANNER } from './logo.js';
 import { st, type Locale } from '../locales/site/index.js';
 
+export const safeJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -191,7 +192,7 @@ body.no-anim #loader{display:none!important}
 .user-dropdown{position:absolute;right:0;top:calc(100% + 10px);z-index:40;min-width:210px;background:#101010;border:1px solid #2a2a2a;border-radius:10px;padding:8px;box-shadow:0 22px 44px rgba(0,0,0,.75)}
 .user-dropdown .who{padding:8px 10px 10px;border-bottom:1px solid #2a2a2a;margin-bottom:6px;color:var(--muted);font-size:13px}
 .user-dropdown .who b{display:block;color:var(--text);font-size:15px}
-.user-dropdown a{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font-weight:800;font-size:14.5px;padding:10px;border-radius:7px}
+.user-dropdown a,.user-dropdown .logout-btn{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font-weight:800;font-size:14.5px;padding:10px;border-radius:7px}
 .user-dropdown a:hover{background:#f5f5f5;color:#050505}
 footer .animtoggle{margin-left:auto}
 select{color-scheme:dark}
@@ -390,9 +391,9 @@ export function layout(title: string, body: string, session?: Session | null, pa
   const link = (href: string, label: string, kind: PageKind) =>
     `<a class="link${page === kind ? ' active' : ''}" href="${href}">${label}</a>`;
   const user = session
-    ? `<details class="user-menu" id="usermenu"><summary aria-label="${esc(t('accountMenu', { name: session.user.username }))}">${session.user.avatar ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : `<span class="avatar-fallback">${esc(session.user.username.trim().charAt(0).toUpperCase() || '?')}</span>`}<span class="caret" aria-hidden="true">▾</span></summary>
+    ? `<details class="user-menu" id="usermenu"><summary aria-label="${esc(t('accountMenu', { name: session.user.username }))}">${session.user.avatar && /^\d+$/.test(session.user.id) && /^a?_?[a-f0-9]+$/i.test(session.user.avatar) ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : `<span class="avatar-fallback">${esc(session.user.username.trim().charAt(0).toUpperCase() || '?')}</span>`}<span class="caret" aria-hidden="true">▾</span></summary>
        <div class="user-dropdown"><div class="who">${t('discordAccount')}<b>${esc(session.user.username)}</b></div>
-       <a href="/dashboard">${ico('gear',16)}${t('myServers')}</a><a href="/auth/logout">${ico('info',16)}${t('logout')}</a></div></details>`
+       <a href="/dashboard">${ico('gear',16)}${t('myServers')}</a><form method="post" action="/auth/logout" style="margin:0"><input type="hidden" name="_csrf" value="${esc(session.csrf)}"><button type="submit" class="logout-btn">${ico('info',16)}${t('logout')}</button></form></div></details>`
     : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}${t('loginDiscord')}</a>`;
   const LANGS: Array<[Locale, string, string]> = [['pt-BR','PT','Português'],['en-US','EN','English'],['es-ES','ES','Español']];
   const langSigla = (LANGS.find(([code]) => code === lang) || LANGS[0])[1];
@@ -402,7 +403,7 @@ export function layout(title: string, body: string, session?: Session | null, pa
     + `</div></div>`;
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} — Kurova</title><meta name="description" content="${esc(t('metaDesc'))}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}.user-dropdown .logout-btn{background:none;border:0;width:100%;text-align:left;font:inherit;cursor:pointer}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
 <div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="background:transparent"></div><p>Kurova</p></div></div>
 <div class="bg" aria-hidden="true"><div class="fog f1"></div><div class="fog f2"></div></div>
 <main>
@@ -487,7 +488,7 @@ export function guildsPage(opts: {
     Number(presentIds.has(b.id)) - Number(presentIds.has(a.id)) || a.name.localeCompare(b.name, lang));
   const cards = sorted.map((g) => {
     const present = presentIds.has(g.id);
-    const icon = g.icon
+    const icon = g.icon && /^\d+$/.test(g.id) && /^a?_?[a-f0-9]+$/i.test(g.icon)
       ? `<img class="icon" src="https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128" alt="">`
       : `<span class="fallback">${esc(g.name.trim().charAt(0).toUpperCase() || '?')}</span>`;
     return `<div class="card guild" data-name="${esc(g.name.toLowerCase())}">
@@ -565,9 +566,9 @@ export function commandsPage(session: Session | null, commandCount: number, lang
     document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');filtro=b.dataset.filter;aplicar();}));
   document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=${JSON.stringify(t('copied'))};}
+    try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=${safeJson(t('copied'))};}
     catch(e){b.textContent=b.dataset.copy;}
-    setTimeout(()=>b.textContent=${JSON.stringify(t('copyCommand'))},1600);}));
+    setTimeout(()=>b.textContent=${safeJson(t('copyCommand'))},1600);}));
   </script>`, session, 'comandos', lang);
 }
 
@@ -683,7 +684,7 @@ export function panelPage(opts: {
       el.addEventListener('input',function(){var v=el.value;ex.textContent=(v||'!')+'ajuda';
         var ok=v.length>=1&&v.length<=5&&!/\\s/.test(v);
         el.style.borderColor=ok?'':'#e5484d';
-        hint.textContent=ok?${JSON.stringify(t('prefixHint'))}:${JSON.stringify(t('prefixInvalid'))};});})();
+        hint.textContent=ok?${safeJson(t('prefixHint'))}:${safeJson(t('prefixInvalid'))};});})();
       </script>
       <label>${t('languageLabel')}<select id="language">
         <option value="pt-BR" ${cfg.language !== 'en-US' && cfg.language !== 'es-ES' ? 'selected' : ''}>Português (Brasil)</option>
@@ -706,14 +707,14 @@ export function panelPage(opts: {
       function renderPrev(textareaId, previewId, fallback){
         var ta=document.getElementById(textareaId), pv=document.getElementById(previewId);
         function draw(){var t=(ta.value||fallback)
-          .replaceAll('{usuario}',${JSON.stringify(t('newMember'))}).replaceAll('{servidor}',${JSON.stringify(guild.name)}).replaceAll('{membros}','128');
+          .replaceAll('{usuario}',${safeJson(t('newMember'))}).replaceAll('{servidor}',${safeJson(guild.name)}).replaceAll('{membros}','128');
           pv.textContent='';
-          t.split(${JSON.stringify(t('newMember'))}).forEach(function(part,i,arr){pv.appendChild(document.createTextNode(part));
-            if(i<arr.length-1){var m=document.createElement('span');m.className='mention';m.textContent=${JSON.stringify(t('newMember'))};pv.appendChild(m);}});}
+          t.split(${safeJson(t('newMember'))}).forEach(function(part,i,arr){pv.appendChild(document.createTextNode(part));
+            if(i<arr.length-1){var m=document.createElement('span');m.className='mention';m.textContent=${safeJson(t('newMember'))};pv.appendChild(m);}});}
         ta.addEventListener('input',draw);draw();
       }
-      renderPrev('welcomeMessage','previewWelcome',${JSON.stringify(t('welcomePlaceholder'))});
-      renderPrev('goodbyeMessage','previewGoodbye',${JSON.stringify(t('goodbyePlaceholder'))});
+      renderPrev('welcomeMessage','previewWelcome',${safeJson(t('welcomePlaceholder'))});
+      renderPrev('goodbyeMessage','previewGoodbye',${safeJson(t('goodbyePlaceholder'))});
       </script>`;
   } else if (section === 'moderacao') {
     content = `<div class="card"><h2 style="font-size:22px">${t('modTitle')}</h2>
@@ -757,17 +758,17 @@ export function panelPage(opts: {
     section !== 'comandos' ? COMMANDS.map((c) => `<input type="hidden" id="cmd-${c}" data-checked="${cfg.commandToggles[c] !== false ? '1' : ''}">`).join('') : '',
   ].join('');
   const saveScript = `<script>
-  const modules=${JSON.stringify(MODULES)}, commands=${JSON.stringify(COMMANDS)};
+  const modules=${safeJson(MODULES)}, commands=${safeJson(COMMANDS)};
   const msg=document.getElementById('msg');let dirty=false;
-  function markDirty(){if(!dirty){dirty=true;msg.className='dirty';msg.textContent=${JSON.stringify(t('unsaved'))};document.getElementById('savebar').classList.add('show');}}
+  function markDirty(){if(!dirty){dirty=true;msg.className='dirty';msg.textContent=${safeJson(t('unsaved'))};document.getElementById('savebar').classList.add('show');}}
   document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',markDirty));
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();}});
   function val(id){const el=document.getElementById(id);return el?el.value:'';}
   function on(id){const el=document.getElementById(id);if(!el)return false;return el.type==='checkbox'?el.checked:el.dataset.checked==='1';}
   async function save(){const pfx=val('prefix');
-    if(!(pfx.length>=1&&pfx.length<=5&&!/\\s/.test(pfx))){msg.className='err';msg.textContent=${JSON.stringify(t('prefixInvalid'))};document.getElementById('savebar').classList.add('show');const pe=document.getElementById('prefix');if(pe)pe.focus();return;}
+    if(!(pfx.length>=1&&pfx.length<=5&&!/\\s/.test(pfx))){msg.className='err';msg.textContent=${safeJson(t('prefixInvalid'))};document.getElementById('savebar').classList.add('show');const pe=document.getElementById('prefix');if(pe)pe.focus();return;}
     const btn=document.getElementById('savebtn');btn.disabled=true;
-    msg.className='';msg.textContent=${JSON.stringify(t('saving'))};
+    msg.className='';msg.textContent=${safeJson(t('saving'))};
     const body={modules:{},commandToggles:{},prefix:val('prefix'),language:val('language'),logChannelId:val('logChannelId'),
       welcomeChannelId:val('welcomeChannelId'),welcomeMessage:val('welcomeMessage'),
       goodbyeChannelId:val('goodbyeChannelId'),goodbyeMessage:val('goodbyeMessage'),autoroleId:val('autoroleId'),
@@ -776,9 +777,9 @@ export function panelPage(opts: {
     modules.forEach(m=>body.modules[m]=on('mod-'+m));
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
-      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}'+${JSON.stringify(t('savedApplied'))};if(window.kurovaHeartRain)window.kurovaHeartRain();setTimeout(()=>document.getElementById('savebar').classList.remove('show'),2600);}
-      else{let m=${JSON.stringify(t('saveError'))};try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}msg.className='err';msg.textContent=m;}}
-    catch(e){msg.className='err';msg.textContent=${JSON.stringify(t('saveConnError'))};}
+      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}'+${safeJson(t('savedApplied'))};if(window.kurovaHeartRain)window.kurovaHeartRain();setTimeout(()=>document.getElementById('savebar').classList.remove('show'),2600);}
+      else{let m=${safeJson(t('saveError'))};try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}msg.className='err';msg.textContent=m;}}
+    catch(e){msg.className='err';msg.textContent=${safeJson(t('saveConnError'))};}
     btn.disabled=false;}
   </script>`;
   return layout(guild.name, `

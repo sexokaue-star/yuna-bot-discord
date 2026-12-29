@@ -81,7 +81,7 @@ export async function destroySession(cookie: string | undefined) {
 
 /** Dono, Administrador (0x8) ou Gerenciar Servidor (0x20). */
 export function canManage(g: SessionGuild) {
-  const p = BigInt(g.permissions || '0');
+  let p = 0n; try { p = BigInt(g.permissions || '0'); } catch { return false; }
   return g.owner || (p & 0x8n) !== 0n || (p & 0x20n) !== 0n;
 }
 

@@ -377,3 +377,34 @@ test('idioma do site: seletor, cookie e páginas nos três idiomas', async () =>
   // idioma do site não muda o idioma do bot salvo na config
   assert.equal(cfg.language, 'pt-BR');
 });
+
+// --- Segurança (revisão 2026-12-29) ---
+test('autorole seguro: cargo com poder é recusado', async () => {
+  const { isSafeAutorole } = await import('../dist/services/guildLogic.js');
+  const { PermissionFlagsBits } = await import('discord.js');
+  assert.equal(isSafeAutorole(0n), true);
+  assert.equal(isSafeAutorole(PermissionFlagsBits.SendMessages), true);
+  assert.equal(isSafeAutorole(PermissionFlagsBits.Administrator), false);
+  assert.equal(isSafeAutorole(PermissionFlagsBits.ManageRoles), false);
+  assert.equal(isSafeAutorole(PermissionFlagsBits.MentionEveryone), false);
+  assert.equal(isSafeAutorole(PermissionFlagsBits.BanMembers), false);
+});
+test('safeJson não deixa fechar script (nome de servidor malicioso)', async () => {
+  const { safeJson, panelPage } = await import('../dist/services/views.js');
+  assert.ok(!safeJson('</script><script>alert(1)').includes('</script>'));
+});
+test('canManage com permissão malformada não quebra', async () => {
+  const { canManage } = await import('../dist/services/auth.js');
+  assert.equal(canManage({ id:'1', name:'x', icon:null, permissions:'lixo', owner:false }), false);
+});
+test('dashboard: logout POST+CSRF, headers, IDs do servidor, permissão ao vivo', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/services/dashboard.ts', import.meta.url), 'utf8');
+  assert.match(src, /req\.method !== 'POST'.*verifyCsrf/s);
+  assert.match(src, /Content-Security-Policy/);
+  assert.match(src, /liveCanManage/);
+  assert.match(src, /canal inválido/);
+  assert.match(src, /isSafeAutorole\(role\.permissions/);
+  const add = await readFile(new URL('../src/events/guildMemberAdd.ts', import.meta.url), 'utf8');
+  assert.match(add, /allowedMentions: \{ parse: \[\], users: \[member\.id\], roles: \[\] \}/);
+});
