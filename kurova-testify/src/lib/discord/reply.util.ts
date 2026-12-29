@@ -2,7 +2,7 @@ import { type InteractionEditReplyOptions, type InteractionReplyOptions, Message
 import { noteAnswered } from "@core/answered";
 import { type ComponentInteraction } from "@core/button";
 import { type CommandInput } from "@core/command";
-import { containerPayload } from "@lib/discord/containers.util";
+import { containerPayload, markAsBuilt } from "@lib/discord/containers.util";
 import { type ContainerMessage } from "@lib/discord/discord.types";
 
 /**
@@ -25,6 +25,7 @@ export async function reply(interaction: CommandInput, options: InteractionReply
  * converting it to a container would erase the choice the test is meant to show.
  */
 export async function replyAsBuilt(interaction: CommandInput, options: InteractionReplyOptions): Promise<void> {
+	markAsBuilt(options);
 	if (interaction.deferred || interaction.replied) {
 		await interaction.editReply(options as InteractionEditReplyOptions);
 	} else {

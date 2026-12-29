@@ -1,5 +1,5 @@
 import { type GuildMember, type User } from "discord.js";
-import { bannerEmbed, userInfoEmbed } from "@lib/info/userCards.util";
+import { bannerEmbed, userInfoEmbed, userInfoLoading, userInfoZanyCard } from "@lib/info/userCards.util";
 import { createMockMember, createMockRole, createMockUser, mockCollection } from "@tests/helpers/mocks";
 
 const user = (overrides: Record<string, unknown> = {}): User =>
@@ -87,5 +87,30 @@ describe("userInfoEmbed", () => {
 		const value = cardOf(memberWith(roles)).fields?.[0]?.value ?? "";
 		expect(value.match(/<@&/g)).toHaveLength(20);
 		expect(value).toMatch(/e mais 20$/);
+	});
+});
+
+describe("userinfo black embed", () => {
+	it("loading and card leave as black embeds with the menus under them, never as a container", () => {
+		const loading = userInfoLoading();
+		expect(loading.embeds[0]?.toJSON().color).toBe(0);
+		expect(loading).not.toHaveProperty("flags");
+
+		const card = userInfoZanyCard({
+			user: user({ avatar: null, banner: null, flags: null, primaryGuild: null }),
+			member: null,
+			viewerId: "200000000000000002",
+			viewerName: "alice",
+			rows: [],
+		});
+		expect(card).not.toHaveProperty("flags");
+		expect(card.embeds[0]?.toJSON().color).toBe(0);
+		expect(card.embeds[0]?.toJSON().description).toContain("-#");
+		expect(card.embeds[0]?.toJSON().thumbnail?.url).toBe("https://cdn.discord/avatar.png");
+		expect(card.components).toHaveLength(2);
+	});
+
+	it("a legacy Components V2 message stays V2, because Discord cannot edit it back into an embed", () => {
+		expect(userInfoLoading(true)).toHaveProperty("flags");
 	});
 });

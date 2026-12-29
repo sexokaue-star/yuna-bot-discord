@@ -26,7 +26,7 @@ import {
 } from "@core/command";
 import { nameLocalizationsFor } from "@core/commandLocales";
 import { UserFacingError } from "@core/errors";
-import { containerPayload } from "@lib/discord/containers.util";
+import { containerPayload, isAsBuilt } from "@lib/discord/containers.util";
 import { PRIVATE_TIDY_MS } from "@lib/discord/discord.constants";
 import { replyTemporarily, tidyNote, withTidyNote } from "@lib/discord/tidyReply.util";
 
@@ -460,6 +460,8 @@ function withoutInteractionFlags(options: InteractionReplyOptions | InteractionE
  * surface every answer passes through this file, so none of them leaves as an embed.
  */
 function asReply(options: InteractionReplyOptions | InteractionEditReplyOptions | string): never {
-	const payload = containerPayload(withoutInteractionFlags(options) as object) as object;
+	const payload = (
+		isAsBuilt(options) ? withoutInteractionFlags(options) : containerPayload(withoutInteractionFlags(options) as object)
+	) as object;
 	return { ...payload, failIfNotExists: false } as never;
 }

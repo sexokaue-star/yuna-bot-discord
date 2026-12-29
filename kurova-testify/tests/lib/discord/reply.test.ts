@@ -1,6 +1,6 @@
 import { MessageFlags } from "discord.js";
 import { embed } from "@lib/discord/embeds.util";
-import { reply } from "@lib/discord/reply.util";
+import { reply, replyAsBuilt } from "@lib/discord/reply.util";
 import { createMockInteraction } from "@tests/helpers/mocks";
 
 describe("reply", () => {
@@ -9,9 +9,7 @@ describe("reply", () => {
 		const interaction = createMockInteraction({ overrides: { replied: true } });
 		await reply(interaction, { content: "second" });
 
-		expect(interaction.editReply).toHaveBeenCalledWith(
-			expect.objectContaining({ flags: MessageFlags.IsComponentsV2 }),
-		);
+		expect(interaction.editReply).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.IsComponentsV2 }));
 		expect(JSON.stringify(interaction.sent)).toContain("second");
 		expect(interaction.reply).not.toHaveBeenCalled();
 	});
@@ -28,5 +26,14 @@ describe("reply", () => {
 		expect(sent.embeds).toBeUndefined();
 		expect(sent.flags).toBe(MessageFlags.Ephemeral | MessageFlags.IsComponentsV2);
 		expect(JSON.stringify(sent)).toContain("## Hi");
+	});
+
+	it("replyAsBuilt leaves a black embed as an embed", async () => {
+		const interaction = createMockInteraction();
+		await replyAsBuilt(interaction, { embeds: [embed({ colour: "#000000", description: "there" })] });
+
+		const sent = interaction.sent[0] as unknown as { embeds?: { toJSON(): { color?: number } }[]; flags?: number };
+		expect(sent.embeds?.[0]?.toJSON().color).toBe(0);
+		expect(sent.flags).toBeUndefined();
 	});
 });

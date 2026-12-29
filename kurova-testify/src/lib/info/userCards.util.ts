@@ -1,5 +1,5 @@
 import { type Collection, type EmbedBuilder, type GuildMember, type Role, type User } from "discord.js";
-import { KV_EMOJIS } from "@config/emojis";
+import { KV_EMOJIS, kvEmojiText } from "@config/emojis";
 import { customId } from "@core/button";
 import { type ProfileHistoryRecord } from "@database/models/profileHistory.schema";
 import { option, row, select, userSelect } from "@lib/discord/components.util";
@@ -66,7 +66,7 @@ export function userScreensRow(
 export function avatarEmbed(user: User): EmbedBuilder {
 	const url = user.displayAvatarURL({ size: 1024 });
 	return embed({
-		category: "info",
+		colour: "#000000",
 		author: { name: `Avatar de @${user.username}` },
 		title: escapeMarkdown(user.displayName),
 		url,
@@ -80,7 +80,7 @@ export async function bannerEmbed(user: User): Promise<EmbedBuilder> {
 
 	if (url === null || url === undefined) {
 		return embed({
-			category: "info",
+			colour: "#000000",
 			author: { name: `Banner de @${user.username}` },
 			title: escapeMarkdown(user.displayName),
 			description: "Esse usuário não tem banner.",
@@ -88,7 +88,7 @@ export async function bannerEmbed(user: User): Promise<EmbedBuilder> {
 	}
 
 	return embed({
-		category: "info",
+		colour: "#000000",
 		author: { name: `Banner de @${user.username}` },
 		title: escapeMarkdown(user.displayName),
 		url,
@@ -107,7 +107,7 @@ export function userInfoEmbed(user: User, member: GuildMember | null): EmbedBuil
 	const roles = member === null ? null : listRoles(member.roles.cache, member.guild.id);
 
 	return embed({
-		category: "info",
+		colour: "#000000",
 		author: { name: `Perfil de @${user.username}` },
 		title: escapeMarkdown(user.displayName),
 		description: [
@@ -266,31 +266,66 @@ function menus(ctx: UserInfoContext, current: UserInfoScreen) {
 		),
 	];
 }
-function shell(ctx: UserInfoContext, screen: UserInfoScreen, body: string, media: string[] = []) {
+/** Zany-style black embed; the menus stay as action rows under it, outside the embed. */
+function shell(ctx: UserInfoContext, screen: UserInfoScreen, body: string, media: string[] = [], legacy = false) {
 	const views = rowsOf(ctx, "view").length;
-	const parts = [
-		sectionWithThumbnail(body, ctx.user.displayAvatarURL({ size: 512 }), ctx.user.displayName),
-		...media.slice(0, 4).map((url) => gallery(url)),
-		divider(),
-		text(
-			`-# Comando executado por: ${escapeMarkdown(ctx.viewerName)} | Visualizações: ${String(views)} • ${discordTime(new Date(), "t")}`,
-		),
-		...menus(ctx, screen),
-	];
-	return { ...containerMessage(container({ parts })), allowedMentions: { parse: [] as never[] } };
+	if (legacy) {
+		// A message already sent as Components V2 cannot be edited back into an embed.
+		const parts = [
+			sectionWithThumbnail(body, ctx.user.displayAvatarURL({ size: 512 }), ctx.user.displayName),
+			...media.slice(0, 4).map((url) => gallery(url)),
+			divider(),
+			text(
+				`-# Comando executado por: ${escapeMarkdown(ctx.viewerName)} | Visualizações: ${String(views)} • ${discordTime(new Date(), "t")}`,
+			),
+			...menus(ctx, screen),
+		];
+		return { ...containerMessage(container({ parts })), allowedMentions: { parse: [] as never[] } };
+	}
+	const [image, ...rest] = media.slice(0, 4);
+	const main = embed({
+		colour: "#000000",
+		description: kvEmojiText(body),
+		thumbnail: ctx.user.displayAvatarURL({ size: 512 }),
+		...(image === undefined ? {} : { image }),
+		footer: `Comando executado por: ${ctx.viewerName} | Visualizações: ${String(views)}`,
+	});
+	const extra = rest.map((url) => {
+		const picture = embed({ colour: "#000000", image: url, timestamp: false });
+		picture.setFooter(null);
+		return picture;
+	});
+	return {
+		embeds: [main, ...extra],
+		components: menus(ctx, screen),
+		allowedMentions: { parse: [] as never[] },
+	};
 }
-export function userInfoLoading() {
-	return containerMessage(
-		container({
-			parts: [
-				text(
-					`${KV_EMOJIS.ajuda} **Buscando informações.** Por favor, aguarde um momento.\n${KV_EMOJIS.info} Se isto estiver demorando demais, entre em contato com a nossa equipe no servidor de suporte listado na bio da Kurova.`,
-				),
-			],
-		}),
-	);
+export function userInfoLoading(legacy = false) {
+	if (legacy) {
+		return containerMessage(
+			container({
+				parts: [
+					text(
+						`${KV_EMOJIS.ajuda} **Buscando informações.** Por favor, aguarde um momento.\n${KV_EMOJIS.info} Se isto estiver demorando demais, entre em contato com a nossa equipe no servidor de suporte listado na bio da Kurova.`,
+					),
+				],
+			}),
+		);
+	}
+	return {
+		embeds: [
+			embed({
+				colour: "#000000",
+				description: `${KV_EMOJIS.ajuda} **Buscando informações.** Por favor, aguarde um momento.\n${KV_EMOJIS.info} Se isto estiver demorando demais, entre em contato com a nossa equipe no servidor de suporte listado na bio da Kurova.`,
+				footer: "Kurova",
+			}),
+		],
+		components: [],
+		allowedMentions: { parse: [] as never[] },
+	};
 }
-export function userInfoZanyCard(ctx: UserInfoContext) {
+export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 	const nitro = rowsOf(ctx, "nitroSeen").at(-1);
 	const since = ctx.member?.premiumSince ?? null;
 	const tier = boostTier(since);
@@ -319,15 +354,15 @@ export function userInfoZanyCard(ctx: UserInfoContext) {
 			? `${BADGES.nitro} **Insígnia de nitro atual**  •  ${KV_EMOJIS.estrela} **Próxima insígnia de nitro**\nNão dá para calcular sem a data real do Nitro.`
 			: `${BADGES.nitro} **Tempo de Nitro observado**\n${duration(nitro.at)}\n-# Evolução real indisponível sem a data oficial.`,
 	);
-	return shell(ctx, "info", lines.join("\n\n"));
+	return shell(ctx, "info", lines.join("\n\n"), [], legacy);
 }
 function listText(rows: ProfileHistoryRecord[], format: (row: ProfileHistoryRecord) => string): string {
 	return rows.length === 0
 		? "Nada registrado ainda. O registro começa quando a Kurova observa."
 		: rows.slice(0, 12).map(format).join("\n");
 }
-export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen) {
-	if (screen === "info") return userInfoZanyCard(ctx);
+export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen, legacy = false) {
+	if (screen === "info") return userInfoZanyCard(ctx, legacy);
 	const own = ctx.viewerId === ctx.user.id;
 	const name = escapeMarkdown(ctx.user.displayName);
 	let title: string;
@@ -404,5 +439,5 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen)
 		title = "Histórico";
 		body = "Use os menus abaixo para nomes, ícones, banners, servidores e visualizações.";
 	}
-	return shell(ctx, screen, `-# ${KV_EMOJIS.perfil} ${name}\n## ${title}\n\n${body}`, media);
+	return shell(ctx, screen, `-# ${KV_EMOJIS.perfil} ${name}\n## ${title}\n\n${body}`, media, legacy);
 }

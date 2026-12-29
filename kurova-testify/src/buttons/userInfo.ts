@@ -1,3 +1,4 @@
+import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import {
@@ -39,7 +40,8 @@ export default defineButton({
 			picked = "info";
 		}
 		if (targetId === undefined) throw new UserFacingError("Esse menu não é mais válido.");
-		await interaction.update(userInfoLoading());
+		const legacy = interaction.message.flags.has(MessageFlags.IsComponentsV2);
+		await interaction.update(userInfoLoading(legacy));
 		const fetched = await client.users.fetch(targetId).catch(() => null);
 		if (!fetched) throw new UserFacingError("Não consegui encontrar esse usuário.");
 		const target = await fetched.fetch(true).catch(() => fetched);
@@ -68,6 +70,7 @@ export default defineButton({
 					optedOut,
 				},
 				screen,
+				legacy,
 			),
 		);
 	},

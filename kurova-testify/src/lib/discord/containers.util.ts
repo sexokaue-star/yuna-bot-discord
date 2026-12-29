@@ -25,6 +25,18 @@ import { type ContainerMessage, type ContainerPart } from "@lib/discord/discord.
 import { truncate } from "@lib/format/format.util";
 
 const MAX_COMPONENTS = 40;
+
+/** Payloads a command built in a chosen format (a black embed, a welcome card) that must leave as built. */
+const asBuilt = new WeakSet<object>();
+
+export function markAsBuilt<T extends object>(payload: T): T {
+	asBuilt.add(payload);
+	return payload;
+}
+
+export function isAsBuilt(payload: unknown): boolean {
+	return typeof payload === "object" && payload !== null && asBuilt.has(payload);
+}
 /** Discord caps all TextDisplay content in a V2 message at 4,000 characters; leave room for a tidy note. */
 const MAX_TEXT = 3_900;
 

@@ -3,6 +3,8 @@ import { type CommandOption, defineCommand, subcommandsOf } from "@core/command"
 import { UserFacingError } from "@core/errors";
 import { loadEverything } from "@core/loader";
 import { parseMessage, PrefixInteraction } from "@core/prefix";
+import { markAsBuilt } from "@lib/discord/containers.util";
+import { embed } from "@lib/discord/embeds.util";
 import { createMockClient } from "@tests/helpers/mocks";
 
 const BOT = "111111111111111111";
@@ -395,6 +397,17 @@ describe("replying to a message", () => {
 	});
 
 	/** Stripping every flag took the V2 one too, so Discord refused every panel run with the prefix. */
+	it("leaves a payload marked as built as an embed, for the black /userinfo card", async () => {
+		const message = fakeMessage();
+		const input = new PrefixInteraction(message, ping, []);
+
+		await input.reply(markAsBuilt({ embeds: [embed({ colour: "#000000", description: "perfil" })] }));
+
+		const sent = (message.reply as jest.Mock).mock.calls[0]?.[0] as { embeds?: unknown[]; flags?: number };
+		expect(sent.embeds).toHaveLength(1);
+		expect(sent.flags).toBeUndefined();
+	});
+
 	it("keeps the Components V2 flag, which a panel cannot be sent without", async () => {
 		const message = fakeMessage();
 		const input = new PrefixInteraction(message, ping, []);
