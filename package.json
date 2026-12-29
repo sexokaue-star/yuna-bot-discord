@@ -1,1 +1,25 @@
-{"dependencies":{"@types/node":"^26.6.12","discord.js":"^14.28.1","dotenv":"^18.0.10","typescript":"^6.0.3"},"description":"Kurova — base modular, sem comandos ainda.","engines":{"node":">=20"},"main":"dist/index.js","name":"kurova","scripts":{"build":"tsc","postinstall":"npm run build","start":"node dist/deploy-commands.js && node dist/index.js","test":"npm run build && node --test tests/base.test.mjs","typecheck":"tsc --noEmit"},"type":"module","version":"0.1.0"}
+{
+  "dependencies": {
+    "@types/node": "^26.6.12",
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "typescript": "^6.0.3",
+    "@types/pg": "^8.23.1"
+  },
+  "description": "Kurova \u2014 base modular, sem comandos ainda.",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "dist/index.js",
+  "name": "kurova",
+  "scripts": {
+    "build": "tsc",
+    "postinstall": "npm run build",
+    "start": "node dist/deploy-commands.js && node dist/index.js",
+    "test": "npm run build && node --test tests/base.test.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
