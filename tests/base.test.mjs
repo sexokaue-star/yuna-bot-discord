@@ -486,15 +486,15 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   }
   const user = { id: '111111111111111111', username: 'vitor', displayName: 'Vitor', bot: false,
     createdAt: new Date('2020-01-01T00:00:00Z'), displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/111/abc.png?size=256' };
-  const member = { displayName: 'Vitor', joinedAt: new Date('2024-01-01T00:00:00Z'),
+  const member = { displayName: 'Vitor', premiumSince: new Date('2026-01-01T00:00:00Z'), joinedAt: new Date('2024-01-01T00:00:00Z'),
     displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/111/abc.png?size=256',
     guild: { id: '999' },
     roles: { cache: new Map([['999', { id: '999', name: '@everyone', position: 0 }],
       ['1', { id: '1', name: 'Membro', position: 1 }]]) } };
   const richUser = { ...user, flags: { toArray: () => ['ActiveDeveloper', 'HypeSquadOnlineHouse1', 'Spammer'] },
-    primaryGuild: { tag: 'KUR', identityEnabled: true }, hexAccentColor: '#a98bff', banner: null,
+    primaryGuild: { tag: 'KUR', identityEnabled: true }, hexAccentColor: '#a98bff', banner: 'abc',
     bannerURL: () => null, avatar: 'abc' };
-  assert.deepEqual(badgeNames(richUser), ['Active Developer', 'HypeSquad Bravery']);
+  assert.deepEqual(badgeNames(richUser, member), ['Active Developer', 'HypeSquad Bravery', 'Nitro (?)', 'Server Booster']);
   assert.match(relativeAge(new Date('2021-05-27T00:00:00Z'), 'pt-BR', new Date('2026-12-28T00:00:00Z')), /5 anos 7 meses/);
   const base = { user: richUser, member, xp: { xp: 250, level: 3 }, lang: 'pt-BR',
     requesterId: user.id, requesterName: 'Vitor', guildId: '999', views: 18 };
@@ -503,7 +503,7 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   const text = JSON.stringify(json);
   assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
   assert.match(text, /Menção/); assert.match(text, /<@111111111111111111>/);
-  assert.match(text, /Insígnias/); assert.match(text, /Active Developer/); assert.match(text, /<:badge_activedev:1587318580658049166> Active Developer/); assert.match(text, /<:badge_bravery:1587318593572573376> HypeSquad Bravery/);
+  assert.match(text, /Insígnias/); assert.match(text, /Active Developer/); assert.match(text, /<:badge_activedev:1587318580658049166> Active Developer/); assert.match(text, /<:badge_bravery:1587318593572573376> HypeSquad Bravery/); assert.match(text, /<:badge_nitro:1587321078902947870> Nitro/); assert.match(text, /<:badge_booster:1587321089032454165> Server Booster/);
   assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
   assert.match(text, /Comando executado por: Vitor \| Visualizações: 18/);
   assert.match(text, /Mais informações\./);
