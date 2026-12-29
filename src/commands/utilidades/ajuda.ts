@@ -2,6 +2,7 @@ import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 import type { Command, CommandContext, KurovaClient } from '../../structures/client.js';
 import { getGuildConfig } from '../../database/index.js';
 import { centralContainer } from '../../services/central.js';
+import { descriptionLocalizations, t } from '../../locales/index.js';
 
 async function run(ctx: CommandContext, client: KurovaClient) {
   const cfg = ctx.guildId ? await getGuildConfig(ctx.guildId) : null;
@@ -16,7 +17,9 @@ async function run(ctx: CommandContext, client: KurovaClient) {
 }
 
 const ajuda: Command = {
-  data: new SlashCommandBuilder().setName('ajuda').setDescription('Abre a Central da Kurova.'),
+  data: new SlashCommandBuilder().setName('ajuda')
+    .setDescription(t('pt-BR', 'slash.ajuda.description'))
+    .setDescriptionLocalizations(descriptionLocalizations('slash.ajuda.description')),
   run,
   execute: async (interaction, client) => {
     await run({

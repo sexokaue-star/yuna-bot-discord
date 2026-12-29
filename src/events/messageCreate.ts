@@ -1,7 +1,8 @@
 import { Events, MessageFlags, PermissionFlagsBits, type Message, type TextChannel } from 'discord.js';
 import type { BotEvent, KurovaClient } from '../structures/client.js';
 import { addXp, getGuildConfig, type GuildConfig } from '../database/index.js';
-import { MOD_REASON, checkMessage, isSpam, xpReady, type ModerationHit } from '../services/guildLogic.js';
+import { MOD_REASON_KEY, checkMessage, isSpam, xpReady, type ModerationHit } from '../services/guildLogic.js';
+import { t } from '../locales/index.js';
 import { emoji } from '../config/emojis.js';
 import { isMentionOnly, parsePrefixCommand } from '../services/prefix.js';
 import { logger } from '../utils/logger.js';
@@ -11,7 +12,7 @@ async function logToGuild(message: Message, cfg: GuildConfig, hit: Exclude<Moder
   const channel = message.guild?.channels.cache.get(cfg.logChannelId) as TextChannel | undefined;
   if (!channel?.isTextBased()) return;
   await channel.send({
-    content: `${emoji('shield')} **Moderação** — mensagem de <@${message.author.id}> removida em <#${message.channelId}>: ${MOD_REASON[hit]}.`,
+    content: `${emoji('shield')} ${t(cfg.language, 'mod.log', { userId: message.author.id, channelId: message.channelId, reason: t(cfg.language, MOD_REASON_KEY[hit]) })}`,
     allowedMentions: { parse: [] },
   }).catch(() => undefined);
 }
@@ -37,7 +38,7 @@ const messageCreate: BotEvent = {
     // Menção sozinha: responde o prefixo atual do servidor.
     if (client.user && isMentionOnly(message.content, client.user.id)) {
       await message.reply({
-        content: `Meu prefixo aqui é \`${cfg.prefix}\` — tenta \`${cfg.prefix}ajuda\` ou \`/ajuda\`.`,
+        content: t(cfg.language, 'prefix.mention', { prefix: cfg.prefix }),
         allowedMentions: { repliedUser: false },
       }).catch(() => undefined);
       return;
@@ -49,7 +50,7 @@ const messageCreate: BotEvent = {
     if (parsed && cmd?.run) {
       if (!cfg.modules['utilidades'] || cfg.commandToggles[parsed.name] === false) {
         await message.reply({
-          content: 'Esse comando está desligado neste servidor. Um administrador pode ligar no painel da Kurova.',
+          content: t(cfg.language, 'command.disabled'),
           allowedMentions: { repliedUser: false },
         }).catch(() => undefined);
         return;
@@ -78,7 +79,7 @@ const messageCreate: BotEvent = {
         const channel = message.guild.channels.cache.get(targetId) as TextChannel | undefined;
         if (channel?.isTextBased()) {
           await channel.send({
-            content: `${emoji('star')} <@${message.author.id}> subiu para o nível **${result.level}**!`,
+            content: `${emoji('star')} ${t(cfg.language, 'level.up', { userId: message.author.id, level: result.level })}`,
             allowedMentions: { users: [message.author.id] },
           }).catch(() => undefined);
         }

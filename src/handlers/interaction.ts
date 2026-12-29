@@ -3,19 +3,19 @@ import { findComponent } from '../handlers/loader.js';
 import type { KurovaClient } from '../structures/client.js';
 import { getGuildConfig } from '../database/index.js';
 import { logger } from '../utils/logger.js';
+import { t } from '../locales/index.js';
 
-const ERRO = 'Deu um erro aqui. Tenta de novo daqui a pouco.';
 
 export async function dispatchInteraction(client: KurovaClient, interaction: Interaction): Promise<void> {
   try {
     if (interaction.isChatInputCommand()) {
       const cmd = client.commands.get(interaction.commandName);
-      if (!cmd) { await interaction.reply({ content: 'Esse comando não existe mais.', flags: MessageFlags.Ephemeral }); return; }
+      if (!cmd) { const c = interaction.guildId ? await getGuildConfig(interaction.guildId).catch(() => null) : null; await interaction.reply({ content: t(c?.language, 'command.gone'), flags: MessageFlags.Ephemeral }); return; }
       // Toggle por servidor (painel → Comandos) e módulo utilidades.
       if (interaction.guildId) {
         const cfg = await getGuildConfig(interaction.guildId);
         if (!cfg.modules['utilidades'] || cfg.commandToggles[interaction.commandName] === false) {
-          await interaction.reply({ content: 'Esse comando está desligado neste servidor. Um administrador pode ligar no painel da Kurova.', flags: MessageFlags.Ephemeral });
+          await interaction.reply({ content: t(cfg.language, 'command.disabled'), flags: MessageFlags.Ephemeral });
           return;
         }
       }
@@ -30,7 +30,8 @@ export async function dispatchInteraction(client: KurovaClient, interaction: Int
   } catch (err) {
     logger.error('Erro ao processar interação.', err);
     if (interaction.isRepliable()) {
-      const payload = { content: ERRO, flags: MessageFlags.Ephemeral } as const;
+      const c = interaction.guildId ? await getGuildConfig(interaction.guildId).catch(() => null) : null;
+      const payload = { content: t(c?.language, 'error.generic'), flags: MessageFlags.Ephemeral } as const;
       if (interaction.replied || interaction.deferred) await interaction.followUp(payload).catch(() => undefined);
       else await interaction.reply(payload).catch(() => undefined);
     }

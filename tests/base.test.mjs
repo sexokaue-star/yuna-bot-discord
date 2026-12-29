@@ -277,3 +277,52 @@ test('painel geral mostra campo prefixo com exemplo', () => {
   assert.match(html, /1 a 5 caracteres, sem espaços/);
   assert.doesNotMatch(html, /type="hidden" id="prefix"/);
 });
+
+import { t, normalizeLocale, descriptionLocalizations, LOCALES } from '../dist/locales/index.js';
+import ptBR from '../dist/locales/pt-BR.js';
+import enUS from '../dist/locales/en-US.js';
+import esES from '../dist/locales/es-ES.js';
+import { centralContainer, pingContainer } from '../dist/services/central.js';
+test('idiomas: três arquivos completos, mesmas chaves', () => {
+  assert.deepEqual(LOCALES, ['pt-BR', 'en-US', 'es-ES']);
+  const keys = Object.keys(ptBR).sort();
+  assert.deepEqual(Object.keys(enUS).sort(), keys);
+  assert.deepEqual(Object.keys(esES).sort(), keys);
+  for (const table of [ptBR, enUS, esES])
+    for (const v of Object.values(table)) assert.ok(v.trim().length > 0);
+});
+test('idiomas: tradução, variáveis e fallback pt-BR', () => {
+  assert.equal(t('pt-BR', 'button.panel'), 'Abrir painel');
+  assert.equal(t('en-US', 'button.panel'), 'Open dashboard');
+  assert.equal(t('es-ES', 'button.panel'), 'Abrir panel');
+  assert.match(t('en-US', 'prefix.mention', { prefix: 'k!' }), /k!ajuda/);
+  assert.equal(normalizeLocale('es-ES'), 'es-ES');
+  assert.equal(normalizeLocale('fr-FR'), 'pt-BR');
+  assert.equal(normalizeLocale(null), 'pt-BR');
+  assert.equal(t('xx', 'button.support'), 'Suporte');
+  assert.equal(t('en-US', 'chave.que.nao.existe'), 'chave.que.nao.existe');
+  assert.equal(sanitizeConfig('1', { language: 'es-ES' }).language, 'es-ES');
+  assert.equal(sanitizeConfig('1', { language: 'en-US' }).language, 'en-US');
+  assert.equal(defaultConfig('1').language, 'pt-BR');
+});
+test('idiomas: central/ping e descrições slash nos três', () => {
+  for (const [lang, title, ph] of [['pt-BR','Central da Kurova','Escolha uma categoria'],['en-US','Kurova Central','Choose a category'],['es-ES','Central de Kurova','Elige una categoría']]) {
+    const cfg = { ...defaultConfig('1'), language: lang };
+    const text = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg }).toJSON());
+    assert.match(text, new RegExp(title)); assert.match(text, new RegExp(ph));
+    const ping = JSON.stringify(pingContainer({ avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', pingMs: 42, cfg }).toJSON());
+    assert.match(ping, /42 ms/);
+  }
+  const loc = descriptionLocalizations('slash.ajuda.description');
+  assert.deepEqual(Object.keys(loc).sort(), ['en-US', 'es-ES', 'pt-BR']);
+  assert.match(ajudaCmd.data.toJSON().description_localizations['es-ES'], /Central de Kurova/);
+  assert.match(pingCmd.data.toJSON().description_localizations['en-US'], /latency/);
+});
+test('painel geral oferece os três idiomas', () => {
+  const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'tok'};
+  const guild = {id:'111',name:'Servidor X',icon:null,permissions:'32',owner:true};
+  const cfg = { ...defaultConfig('111'), language: 'es-ES' };
+  const html = panelPage({session, guild, cfg, section:'geral'});
+  assert.match(html, /value="es-ES" selected/);
+  assert.match(html, /Español/);
+});

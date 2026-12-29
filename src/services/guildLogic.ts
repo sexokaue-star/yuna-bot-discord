@@ -50,8 +50,8 @@ export function xpReady(guildId: string, userId: string, now = Date.now()): bool
   return true;
 }
 
-export const MOD_REASON: Record<Exclude<ModerationHit, null>, string> = {
-  link: 'link/convite bloqueado',
-  palavra: 'palavra bloqueada',
-  spam: 'spam (mensagens demais em pouco tempo)',
-};
+export const MOD_REASON_KEY = {
+  link: 'mod.reason.link',
+  palavra: 'mod.reason.palavra',
+  spam: 'mod.reason.spam',
+} as const;

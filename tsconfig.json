@@ -38,6 +38,10 @@
     "src/services/logo.ts",
     "src/services/central.ts",
     "src/components/ajuda.ts",
-    "src/services/prefix.ts"
+    "src/services/prefix.ts",
+    "src/locales/index.ts",
+    "src/locales/pt-BR.ts",
+    "src/locales/en-US.ts",
+    "src/locales/es-ES.ts"
   ]
 }

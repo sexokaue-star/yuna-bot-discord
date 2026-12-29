@@ -636,8 +636,9 @@ export function panelPage(opts: {
         hint.textContent=ok?'De 1 a 5 caracteres, sem espaços. Vale na hora ao salvar, sem reiniciar o bot.':'Prefixo inválido: use de 1 a 5 caracteres, sem espaços.';});})();
       </script>
       <label>Idioma<select id="language">
-        <option value="pt-BR" ${cfg.language !== 'en-US' ? 'selected' : ''}>Português (Brasil)</option>
+        <option value="pt-BR" ${cfg.language !== 'en-US' && cfg.language !== 'es-ES' ? 'selected' : ''}>Português (Brasil)</option>
         <option value="en-US" ${cfg.language === 'en-US' ? 'selected' : ''}>English (US)</option>
+        <option value="es-ES" ${cfg.language === 'es-ES' ? 'selected' : ''}>Español</option>
       </select></label>
       ${channelSelect('logChannelId', 'Canal de logs da moderação', cfg.logChannelId)}
       <h3 style="margin:18px 0 4px">Módulos do servidor</h3>
