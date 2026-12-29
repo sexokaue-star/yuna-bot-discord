@@ -1219,6 +1219,8 @@ const VIP_CSS = `<style>
 .vip-price{font-size:34px;font-weight:900}.vip-qr{display:block;margin:14px auto;max-width:min(280px,80vw);width:100%;background:#fff;border-radius:14px;padding:10px}
 .vip-code{word-break:break-all;background:#0d0d0d;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:13px}
 .vip-status{font-weight:900;font-size:18px}.vip-table{width:100%;border-collapse:collapse}.vip-table td,.vip-table th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
+.vip-error{display:block;background:rgba(255,70,70,.14);border:2px solid #ff5a5a;border-radius:14px;padding:14px 16px;color:#ffd7d7;font-weight:800;font-size:16px;margin:14px 0}
+.vip-error[hidden]{display:none}
 @media(max-width:640px){.vip-grid{grid-template-columns:1fr}}
 </style>`;
 export interface VipGuildOption { id: string; name: string }
@@ -1241,7 +1243,7 @@ export function vipPage(opts: { session: Session; guilds: VipGuildOption[]; conf
     <div class="notice" id="vip-summary"></div>
     <label style="display:flex;gap:10px;align-items:flex-start"><input id="vip-terms" type="checkbox" style="width:auto;margin-top:4px"><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos</a> e a <a href="/reembolso" target="_blank" rel="noopener">política de reembolso</a>.</span></label>
     <p><button class="btn" id="vip-generate" type="button" ${opts.configured ? '' : 'disabled'}>Gerar Pix</button></p>
-    <p id="vip-error" class="muted" role="alert"></p>
+    <p id="vip-error" class="vip-error" role="alert" hidden></p>
     <div id="vip-payment" hidden>
       <p class="vip-status" id="vip-status">Aguardando pagamento…</p>
       <p class="muted" id="vip-countdown"></p>
@@ -1262,7 +1264,7 @@ export function vipPage(opts: { session: Session; guilds: VipGuildOption[]; conf
     function summary(){var g=guild.options[guild.selectedIndex];document.getElementById('vip-summary').textContent='Resumo: VIP '+names[plan]+' por 30 dias em '+(g?g.text:'')+' — '+prices[plan]+' via Pix. Se o mesmo plano ainda estiver ativo, os dias somam.';}
     document.querySelectorAll('.vip-plan').forEach(function(b){b.addEventListener('click',function(){plan=b.dataset.plan;document.querySelectorAll('.vip-plan').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});summary();});});
     guild.addEventListener('change',summary);summary();
-    function err(m){document.getElementById('vip-error').textContent=m||'';}
+    function err(m){var e=document.getElementById('vip-error');e.textContent=m||'';e.hidden=!m;if(m)e.scrollIntoView({block:'nearest'});}
     function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
     function show(o){
       orderId=o.id;expiresAt=o.pixExpiresAt?Date.parse(o.pixExpiresAt):0;

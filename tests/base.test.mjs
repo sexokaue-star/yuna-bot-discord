@@ -636,7 +636,7 @@ test('ticket-message: parseConfig, buildTicketMessage e migração', async () =>
 });
 
 import { createHmac } from 'node:crypto';
-import { VIP_PLANS, verifyMpSignature, parseMpOrder, mpOrderState, mpOrderMatches, nextVipExpiry, createPixOrder } from '../dist/services/vip.js';
+import { VIP_PLANS, verifyMpSignature, parseMpOrder, mpOrderState, mpOrderMatches, nextVipExpiry, createPixOrder, mpErrorDetail } from '../dist/services/vip.js';
 import { vipPage, myVipPage, termsPage, refundPage } from '../dist/services/views.js';
 test('VIP: preços só no servidor, Prata 7,90 e Diamante 14,90 por 30 dias', () => {
   assert.equal(VIP_PLANS.prata.amountCents, 790);
@@ -676,7 +676,7 @@ test('VIP: mesmo plano soma dias, vencido recomeça', () => {
   assert.equal(nextVipExpiry(now, { plan: 'prata', expiresAt: new Date('2026-12-01T00:00:00Z') }, 'prata').toISOString(), '2027-01-28T00:00:00.000Z');
   assert.equal(nextVipExpiry(now, null, 'diamante').toISOString(), '2027-01-28T00:00:00.000Z');
 });
-test('VIP: criação Pix manda valor do servidor, idempotência e expiração 30min', async () => {
+test('VIP: criação Pix manda valor do servidor, idempotência e payload mínimo oficial', async () => {
   let seen;
   const fakeFetch = async (url, init) => { seen = { url, init }; return { ok: true, json: async () => ({ id: 'ORD1', status: 'action_required', external_reference: 'p1', total_amount: '14.90', transactions: { payments: [{ id: 'PAY1', payment_method: { qr_code: 'cc', qr_code_base64: 'aW1n' } }] } }) }; };
   const cfg = { accessToken: 'token-teste', webhookSecret: 's', environment: 'test', simulateApproved: true };
@@ -685,18 +685,36 @@ test('VIP: criação Pix manda valor do servidor, idempotência e expiração 30
   assert.equal(seen.url, 'https://api.mercadopago.com/v1/orders');
   assert.equal(seen.init.headers['X-Idempotency-Key'], 'idem-1');
   assert.equal(body.total_amount, '14.90');
-  assert.equal(body.expiration_time, 'PT30M');
+  // Payload mínimo oficial: sem expiration_time (modo manual),
+  // description nem metadata, que o MP recusava com 400.
+  assert.deepEqual(Object.keys(body).sort(), ['external_reference', 'payer', 'processing_mode', 'total_amount', 'transactions', 'type']);
+  assert.equal(body.processing_mode, 'automatic');
   assert.equal(body.payer.first_name, 'APRO'); // simulação só em teste
   assert.equal(o.qrCode, 'cc');
   const prod = { ...cfg, environment: 'production' };
   await createPixOrder(prod, { orderId: 'p1', guildId: '111', plan: 'prata', payerEmail: 'a@b.com', idempotencyKey: 'idem-2' }, fakeFetch);
   assert.equal(JSON.parse(seen.init.body).payer.first_name, undefined);
 });
+test('VIP: erro do MP capturado sanitizado (errors[], cause, error_description)', async () => {
+  assert.match(mpErrorDetail({ errors: [{ code: 'bad_request', message: 'payer email invalido a@b.com' }] }), /bad_request.*payer email invalido \[e-mail\]/);
+  assert.match(mpErrorDetail({ cause: [{ code: 4390, description: 'payer forbidden' }] }), /4390.*payer forbidden/);
+  assert.match(mpErrorDetail({ error: 'invalid_token', error_description: 'token APP_USR-1234567890abcdef' }), /invalid_token/);
+  assert.match(mpErrorDetail({ error: 'invalid_token', error_description: 'token APP_USR-1234567890abcdef' }), /\[token\]/);
+  assert.doesNotMatch(mpErrorDetail({ message: 'x'.repeat(80) }), /x{40}/);
+  const cfg = { accessToken: 'token-teste', webhookSecret: 's', environment: 'test', simulateApproved: false };
+  const failFetch = async () => ({ ok: false, status: 400, json: async () => ({ errors: [{ code: 'invalid', message: 'campo payer' }] }) });
+  await assert.rejects(
+    createPixOrder(cfg, { orderId: 'p1', guildId: '111', plan: 'prata', payerEmail: 'a@b.com', idempotencyKey: 'idem-3' }, failFetch),
+    /Mercado Pago respondeu 400: invalid \| campo payer/,
+  );
+});
 test('VIP: telas de pagamento, meu VIP, termos e reembolso', () => {
   const session = { user: { id: '1', username: 'v', avatar: null }, guilds: [], expires: Date.now() + 10000, csrf: 'csrf-teste' };
   const html = vipPage({ session, guilds: [{ id: '111', name: 'Servidor <x>' }], configured: false, environment: 'test', csrf: 'csrf-teste' });
   assert.match(html, /R\$ 7,90/); assert.match(html, /R\$ 14,90/);
   assert.match(html, /Copiar código/); assert.match(html, /Gerar outro Pix/);
+  assert.match(html, /id="vip-error" class="vip-error" role="alert" hidden/); // erro destacado, não muted
+  assert.match(html, /\.vip-error\{[^}]*border:2px solid #ff5a5a/);
   assert.match(html, /Servidor &lt;x&gt;/); assert.doesNotMatch(html, /Servidor <x>/);
   assert.match(myVipPage({ session, subscriptions: [], orders: [] }), /Meu VIP/);
   assert.match(termsPage(session), /Termos do VIP/);

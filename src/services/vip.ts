@@ -93,13 +93,45 @@ export function mpOrderMatches(o: MpOrder, order: { id: string; guildId: string;
 }
 
 type FetchFn = typeof fetch;
+/** Detalhe sanitizado do erro do MP (errors[], cause, message,
+ *  error_description...), sem token/e-mail/valores longos, p/ log. */
+export function mpErrorDetail(data: any): string {
+  const parts: string[] = [];
+  const push = (v: unknown) => {
+    if (v === null || v === undefined) return;
+    const s = String(v).trim();
+    if (s && !parts.includes(s)) parts.push(s);
+  };
+  const walk = (node: any, depth: number) => {
+    if (!node || depth > 3) return;
+    if (Array.isArray(node)) { node.slice(0, 5).forEach((n) => walk(n, depth + 1)); return; }
+    if (typeof node !== 'object') return;
+    push(node.code); push(node.error_code);
+    push(node.message); push(node.description); push(node.detail);
+    push(node.error_description); push(node.error);
+    if (node.field) push(`campo: ${node.field}`);
+    walk(node.errors, depth + 1);
+    walk(node.cause, depth + 1);
+    walk(node.causes, depth + 1);
+  };
+  walk(data, 0);
+  return parts.join(' | ')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[e-mail]')
+    .replace(/\b(APP_USR|TEST)-[A-Za-z0-9-]+/g, '[token]')
+    .replace(/\bBearer\s+\S+/gi, 'Bearer [token]')
+    .replace(/\b[A-Za-z0-9_-]{40,}\b/g, '[valor]')
+    .slice(0, 500);
+}
 async function mpFetch(cfg: MpConfig, path: string, init: RequestInit, fetchFn: FetchFn) {
   const res = await fetchFn(`https://api.mercadopago.com${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${cfg.accessToken}`, 'Content-Type': 'application/json', ...(init.headers || {}) },
   });
   const data: any = await res.json().catch(() => null);
-  if (!res.ok) { const code = data?.code || data?.error || data?.cause?.[0]?.code || ''; const detail = String(data?.message || data?.cause?.[0]?.description || '').slice(0,200); throw Object.assign(new Error(`Mercado Pago respondeu ${res.status} ${code} ${detail}`.trim()), { status: 502, mpStatus: res.status }); }
+  if (!res.ok) {
+    const detail = mpErrorDetail(data);
+    throw Object.assign(new Error(`Mercado Pago respondeu ${res.status}${detail ? `: ${detail}` : ''}`), { status: 502, mpStatus: res.status });
+  }
   return data;
 }
 
@@ -119,9 +151,10 @@ export async function createPixOrder(cfg: MpConfig, input: {
       processing_mode: 'automatic',
       external_reference: input.orderId,
       total_amount: centsToAmount(plan.amountCents),
-      description: `Kurova VIP ${plan.name} — 30 dias (servidor ${input.guildId})`,
-      expiration_time: `PT${PIX_EXPIRY_MINUTES}M`,
-      metadata: { guild_id: input.guildId, plan: input.plan, order_id: input.orderId },
+      // Payload mínimo oficial do Pix automático: expiration_time é do
+      // modo manual e description/metadata fora do exemplo recusavam
+      // com 400. Validade de 30 min fica no banco (pix_expires_at) e a
+      // conferência guild/plano é external_reference + valor.
       payer,
       transactions: { payments: [{ amount: centsToAmount(plan.amountCents), payment_method: { id: 'pix', type: 'bank_transfer' } }] },
     }),
