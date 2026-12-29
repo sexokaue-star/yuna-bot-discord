@@ -339,7 +339,14 @@ test('idioma do site: seletor, cookie e páginas nos três idiomas', async () =>
   assert.deepEqual(resolveSiteLang(null, 'a=1; kurova_lang=en-US'), { lang: 'en-US', setCookie: false });
   assert.deepEqual(resolveSiteLang(null, null), { lang: 'pt-BR', setCookie: false });
   const homeEn = homePage({online:true, guildCount:2, invite:'x', session:null, lang:'en-US'});
-  assert.match(homeEn, /<html lang="en-US">/); assert.match(homeEn, /id="langsel"/);
+  assert.match(homeEn, /<html lang="en-US">/); assert.doesNotMatch(homeEn, /<select class="langsel"/);
+  assert.match(homeEn, /id="langbtn"[^>]*aria-haspopup="menu"[^>]*aria-expanded="false"/);
+  assert.match(homeEn, /id="langlist" role="menu"[^>]*hidden/);
+  assert.match(homeEn, /data-lang="pt-BR"[^>]*>.*Português/); assert.match(homeEn, /data-lang="en-US"[^>]*>.*English/); assert.match(homeEn, /data-lang="es-ES"[^>]*>.*Español/);
+  assert.match(homeEn, /aria-checked="true" data-lang="en-US"|data-lang="en-US"[^>]*aria-checked="true"|aria-checked="true"[^>]*data-lang="en-US"/);
+  assert.match(homeEn, /\.lang-list\{[^}]*background:#101010;border:1px solid #2a2a2a;border-radius:10px/);
+  assert.match(homeEn, /select\{color-scheme:dark\}/);
+  assert.match(homeEn, /Escape/);
   assert.match(homeEn, /Online now in 2 servers/); assert.match(homeEn, /What Kurova does/);
   assert.doesNotMatch(homeEn, /O que a Kurova faz/);
   assert.match(commandsPage(null, 2, 'es-ES'), /Comandos de Kurova/);

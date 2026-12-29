@@ -20,7 +20,7 @@ export const esc = (s: string) =>
 export const SUPPORT_URL = 'https://discord.gg/Vvsh3cpQKz';
 
 const CSS = `
-:root{--bg:#050505;--panel:#101010;--panel2:#161616;--line:#2a2a2a;--text:#f5f5f5;--muted:#b8b8b8;--accent:#f5f5f5;--accent2:#c0c0c0;--silver:#c0c0c0;--green:#22c55e;--red:#d4d4d4}
+:root{color-scheme:dark;--bg:#050505;--panel:#101010;--panel2:#161616;--line:#2a2a2a;--text:#f5f5f5;--muted:#b8b8b8;--accent:#f5f5f5;--accent2:#c0c0c0;--silver:#c0c0c0;--green:#22c55e;--red:#d4d4d4}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.55;overflow-x:hidden}
 h1,h2,h3,.logo,.step b,.stat .big,.guild .name,.sidebar .gname{font-family:Unbounded,Inter,system-ui,sans-serif}
@@ -95,7 +95,7 @@ footer{border-top:2px solid var(--line);margin-top:64px;padding:26px 0 8px;color
 .badge.ok{color:#050505;background:#e8e8e8;border:2px solid #c0c0c0}
 .badge.no{color:var(--muted);background:var(--panel2);border:2px solid var(--line)}
 .empty{text-align:center;padding:48px 22px;color:var(--muted)}
-input,textarea,select{width:100%;background:#0d0d0d;color:var(--text);border:2px solid var(--line);border-radius:14px;padding:11px;margin:6px 0 14px;font:inherit;font-weight:600}
+input,textarea,select{color-scheme:dark;width:100%;background:#0d0d0d;color:var(--text);border:2px solid var(--line);border-radius:14px;padding:11px;margin:6px 0 14px;font:inherit;font-weight:600}
 input:focus,textarea:focus,select:focus{outline:3px solid rgba(245,245,245,.5);border-color:transparent}
 label{font-size:14px;color:#e8e8e8;font-weight:700}
 .switch{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px solid rgba(192,192,192,.2)}
@@ -194,7 +194,21 @@ body.no-anim #loader{display:none!important}
 .user-dropdown a{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font-weight:800;font-size:14.5px;padding:10px;border-radius:7px}
 .user-dropdown a:hover{background:#f5f5f5;color:#050505}
 footer .animtoggle{margin-left:auto}
-.langsel{width:auto;margin:0;padding:7px 9px;border-radius:6px;background:rgba(245,245,245,.04);border:1px solid var(--line);color:var(--muted);font-weight:800;font-size:13.5px;cursor:pointer}
+select{color-scheme:dark}
+.lang-menu{position:relative;flex:none}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(245,245,245,.04);border:1px solid var(--line);border-radius:6px;color:var(--muted);padding:7px 10px;cursor:pointer;font:inherit;font-weight:800;font-size:13.5px;transition:.15s}
+.lang-btn:hover,.lang-btn[aria-expanded="true"]{color:#fff;border-color:#c0c0c0}
+.lang-btn .ico-svg{color:var(--silver)}
+.lang-btn .caret{font-size:10px;transition:transform .15s}
+.lang-btn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.lang-list{position:absolute;right:0;top:calc(100% + 8px);z-index:45;min-width:190px;background:#101010;border:1px solid #2a2a2a;border-radius:10px;padding:6px;box-shadow:0 22px 44px rgba(0,0,0,.78)}
+.lang-list[hidden]{display:none}
+.lang-opt{display:flex;align-items:center;gap:9px;width:100%;background:transparent;border:0;border-radius:7px;color:var(--text);padding:10px;cursor:pointer;font:inherit;font-weight:800;font-size:14.5px;text-align:left;transition:.12s}
+.lang-opt:hover,.lang-opt:focus-visible{background:#f5f5f5;color:#050505;outline:none}
+.lang-opt .check{width:18px;flex:none;display:grid;place-items:center;visibility:hidden}
+.lang-opt[aria-checked="true"] .check{visibility:visible}
+.lang-opt:hover .ico-svg,.lang-opt:focus-visible .ico-svg{color:#050505}
+@media(max-width:760px){.lang-menu{align-self:center}.lang-list{right:50%;transform:translateX(50%)}}
 .hero h1{font-size:clamp(30px,4.6vw,50px);max-width:11ch}
 @media(max-width:860px){.navlinks a.link{padding:7px 7px;font-size:13.5px}.logo{font-size:21px}}
 @media(max-width:760px){nav{flex-wrap:wrap}.navlinks{white-space:normal}.hero h1{font-size:clamp(28px,8.5vw,40px)}}
@@ -264,11 +278,36 @@ const CLIENT_JS = `
   if(btn)btn.addEventListener('click',function(){var off=document.body.classList.toggle('no-anim');
     try{localStorage.setItem('kurova-anim',off?'off':'on')}catch(e){}syncBtn();});
   syncBtn();
-  var langSel=document.getElementById('langsel');
-  if(langSel)langSel.addEventListener('change',function(){var v=langSel.value;
-    try{localStorage.setItem('kurova-lang',v)}catch(e){}
-    document.cookie='kurova_lang='+v+'; Secure; SameSite=Lax; Path=/; Max-Age='+(365*86400);
-    var u=new URL(location.href);u.searchParams.set('lang',v);location.href=u.toString();});
+  var langBtn=document.getElementById('langbtn'),langList=document.getElementById('langlist');
+  if(langBtn&&langList){
+    var langOpts=Array.prototype.slice.call(langList.querySelectorAll('.lang-opt'));
+    function langOpen(){return langBtn.getAttribute('aria-expanded')==='true';}
+    function setLang(open,focusIdx){
+      langBtn.setAttribute('aria-expanded',open?'true':'false');
+      if(open)langList.removeAttribute('hidden');else langList.setAttribute('hidden','');
+      if(open&&typeof focusIdx==='number'&&langOpts[focusIdx])langOpts[focusIdx].focus();}
+    function currentIdx(){for(var i=0;i<langOpts.length;i++)if(langOpts[i].getAttribute('aria-checked')==='true')return i;return 0;}
+    langBtn.addEventListener('click',function(){setLang(!langOpen());});
+    langBtn.addEventListener('keydown',function(e){
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setLang(true,currentIdx());}
+      else if(e.key==='Escape'&&langOpen()){e.preventDefault();setLang(false);}});
+    langOpts.forEach(function(opt,idx){
+      opt.addEventListener('click',function(){var v=opt.getAttribute('data-lang');
+        try{localStorage.setItem('kurova-lang',v)}catch(e){}
+        document.cookie='kurova_lang='+v+'; Secure; SameSite=Lax; Path=/; Max-Age='+(365*86400);
+        var u=new URL(location.href);u.searchParams.set('lang',v);location.href=u.toString();});
+      opt.addEventListener('keydown',function(e){
+        if(e.key==='ArrowDown'){e.preventDefault();langOpts[(idx+1)%langOpts.length].focus();}
+        else if(e.key==='ArrowUp'){e.preventDefault();langOpts[(idx-1+langOpts.length)%langOpts.length].focus();}
+        else if(e.key==='Home'){e.preventDefault();langOpts[0].focus();}
+        else if(e.key==='End'){e.preventDefault();langOpts[langOpts.length-1].focus();}
+        else if(e.key==='Escape'){e.preventDefault();setLang(false);langBtn.focus();}
+        else if(e.key==='Tab'){setLang(false);}});});
+    document.addEventListener('click',function(e){
+      if(langOpen()&&!langBtn.contains(e.target)&&!langList.contains(e.target))setLang(false);});
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&langOpen()){setLang(false);langBtn.focus();}});
+  }
   var menuBtn=document.getElementById('menubtn'),navLinks=document.getElementById('navlinks');
   if(menuBtn&&navLinks)menuBtn.addEventListener('click',function(){var open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open?'true':'false');});
   var userMenu=document.getElementById('usermenu');
@@ -355,6 +394,12 @@ export function layout(title: string, body: string, session?: Session | null, pa
        <div class="user-dropdown"><div class="who">${t('discordAccount')}<b>${esc(session.user.username)}</b></div>
        <a href="/dashboard">${ico('gear',16)}${t('myServers')}</a><a href="/auth/logout">${ico('info',16)}${t('logout')}</a></div></details>`
     : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}${t('loginDiscord')}</a>`;
+  const LANGS: Array<[Locale, string, string]> = [['pt-BR','PT','Português'],['en-US','EN','English'],['es-ES','ES','Español']];
+  const langSigla = (LANGS.find(([code]) => code === lang) || LANGS[0])[1];
+  const langMenu = `<div class="lang-menu"><button class="lang-btn" id="langbtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="langlist" aria-label="${esc(t('langLabel'))}">${ico('globe',17)}<span>${langSigla}</span><span class="caret" aria-hidden="true">▾</span></button>`
+    + `<div class="lang-list" id="langlist" role="menu" aria-label="${esc(t('langLabel'))}" hidden>`
+    + LANGS.map(([code, , name]) => `<button class="lang-opt" type="button" role="menuitemradio" aria-checked="${lang === code ? 'true' : 'false'}" data-lang="${code}"><span class="check">${ico('check',16)}</span>${name}</button>`).join('')
+    + `</div></div>`;
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} — Kurova</title><meta name="description" content="${esc(t('metaDesc'))}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
@@ -364,7 +409,7 @@ export function layout(title: string, body: string, session?: Session | null, pa
 <nav><a class="logo" href="/"><img src="${KUROVA_LOGO}" alt="${esc(t('logoAlt'))}" width="40" height="40">Kurova</a>
 <button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="navlinks">${kurovaEmoji('bell',22)}${t('menu')}</button>
 <div class="navlinks" id="navlinks">${link('/', t('navHome'), 'home')}${link('/comandos', t('navCommands'), 'comandos')}${link('/status', t('navStatus'), 'status')}${link('/faq', t('navFaq'), 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">${t('navSupport')}</a>
-<select class="langsel" id="langsel" aria-label="${esc(t('langLabel'))}"><option value="pt-BR" ${lang==='pt-BR'?'selected':''}>PT</option><option value="en-US" ${lang==='en-US'?'selected':''}>EN</option><option value="es-ES" ${lang==='es-ES'?'selected':''}>ES</option></select>
+${langMenu}
 ${user}</div></nav>
 ${body}
 <footer><span>${t('footer')}</span>
