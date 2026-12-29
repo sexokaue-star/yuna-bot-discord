@@ -6,7 +6,7 @@ import { addToStarboard, STARBOARD_COMMAND } from "@lib/starboard";
 
 export default defineContextMenu({
 	name: "Add to starboard",
-	description: "Puts a message on the starboard however many stars it has.",
+	description: "Coloca uma mensagem no quadro de estrelas, não importa quantas estrelas ela tenha.",
 	type: "message",
 	switchedBy: STARBOARD_COMMAND,
 	permissions: [PermissionFlagsBits.ManageMessages],
@@ -17,7 +17,7 @@ export default defineContextMenu({
 
 		await interaction.reply(
 			containerPayload({
-				embeds: [successEmbed(`It is on the board in <#${channelId}>: ${link}`)],
+				embeds: [successEmbed(`Ela está no quadro em <#${channelId}>: ${link}`)],
 				flags: MessageFlags.Ephemeral,
 			}),
 		);

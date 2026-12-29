@@ -76,7 +76,7 @@ function logChannels(audit: AuditLogSettings | null): string[] {
 export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	{
 		key: "levelling",
-		label: "Levelling",
+		label: "Níveis",
 		async read(guild) {
 			const level = normaliseSettings(await getLevelSettings(guild.id));
 			return {
@@ -90,7 +90,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "audit-logging",
-		label: "Audit logging",
+		label: "Registro de auditoria",
 		async read(guild) {
 			const audit = await getAuditLogConfig(guild.id);
 			return {
@@ -102,7 +102,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "welcome",
-		label: "Welcome messages",
+		label: "Mensagens de boas-vindas",
 		async read(guild) {
 			const channelId = (await getWelcome(guild.id, { picture: false }))?.channelId ?? null;
 			return {
@@ -114,7 +114,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "goodbye",
-		label: "Goodbye messages",
+		label: "Mensagens de despedida",
 		async read(guild) {
 			const goodbye = await getGoodbyeSettings(guild.id);
 			const channelId = goodbye?.enabled === true ? goodbye.channelId : null;
@@ -127,7 +127,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "birthdays",
-		label: "Birthdays",
+		label: "Aniversários",
 		async read(guild) {
 			const [settings, shared] = await Promise.all([getBirthdaySettings(guild.id), countBirthdays(guild.id)]);
 			const enabled = settings?.enabled === true && settings.channelId !== null;
@@ -140,7 +140,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "verification",
-		label: "Verification",
+		label: "Verificação",
 		async read(guild) {
 			const verify = normaliseVerify(await getVerifyConfig(guild.id));
 			const enabled = isReady(verify);
@@ -153,7 +153,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "cases",
-		label: "Moderation cases",
+		label: "Casos de moderação",
 		async read(guild) {
 			const channelId = (await getCaseSettings(guild.id))?.logChannelId ?? null;
 			return {
@@ -165,7 +165,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "raid-protection",
-		label: "Raid protection",
+		label: "Proteção contra raid",
 		async read(guild) {
 			const raid = await getRaidSettings(guild.id);
 			const on = raid?.enabled === true;
@@ -203,7 +203,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "counting",
-		label: "Counting",
+		label: "Contagem",
 		async read(guild) {
 			const counting = await getCounting(guild.id);
 			return {
@@ -215,7 +215,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "auto-roles",
-		label: "Auto roles",
+		label: "Cargos automáticos",
 		async read(guild) {
 			const roleIds = (await getAutoRoles(guild.id))?.roleIds ?? null;
 			return {
@@ -227,7 +227,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "role-menus",
-		label: "Role menus",
+		label: "Menus de cargos",
 		async read(guild) {
 			const menus = await listRoleMenus(guild.id);
 			return {
@@ -239,7 +239,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "appeals",
-		label: "Ban appeals",
+		label: "Recursos de banimento",
 		async read(guild) {
 			const appeals = await getAppealSettings(guild.id);
 			const on = appeals?.enabled === true;
@@ -252,7 +252,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "invites",
-		label: "Invite tracking",
+		label: "Rastreamento de convites",
 		async read(guild) {
 			const invites = await getInviteSettings(guild.id);
 			const on = invites?.enabled === true;
@@ -265,7 +265,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "modmail",
-		label: "Mod mail",
+		label: "Correio da moderação",
 		async read(guild) {
 			const modmail = await getModmailSettings(guild.id);
 			const on = modmail?.enabled === true;
@@ -278,7 +278,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "ideas",
-		label: "Idea board",
+		label: "Mural de ideias",
 		async read(guild) {
 			const board = await getIdeaSettings(guild.id);
 			const on = board?.enabled === true;
@@ -307,7 +307,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "temp-voice",
-		label: "Join to create",
+		label: "Entrar para criar",
 		async read(guild) {
 			const lobby = await getTempVoiceSettings(guild.id);
 			const on = lobby?.enabled === true;
@@ -320,7 +320,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "voice-stats",
-		label: "Voice stats",
+		label: "Estatísticas de voz",
 		async read(guild) {
 			const counter = await getVoiceCounter(guild.id);
 			return {
@@ -332,7 +332,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "sticky",
-		label: "Sticky messages",
+		label: "Mensagens fixas",
 		async read(guild) {
 			const stickies = await listSticky(guild.id);
 			return {
@@ -344,7 +344,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "auto-responders",
-		label: "Auto-responders",
+		label: "Respostas automáticas",
 		async read(guild) {
 			const responders = await listAutoResponders(guild.id);
 			return {
@@ -356,7 +356,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "scheduled-messages",
-		label: "Scheduled messages",
+		label: "Mensagens agendadas",
 		async read(guild) {
 			const schedules = await listSchedules(guild.id);
 			return {
@@ -368,7 +368,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "treasure",
-		label: "Treasure drops",
+		label: "Drops de tesouro",
 		async read(guild) {
 			const treasure = await readTreasure(guild.id);
 			return {
@@ -392,7 +392,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "lottery",
-		label: "Lottery",
+		label: "Loteria",
 		async read(guild) {
 			const draw = await readLottery(guild.id);
 			return {
@@ -404,7 +404,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "casino",
-		label: "Casino",
+		label: "Cassino",
 		async read(guild) {
 			const tables = await readCasinoSettings(guild.id);
 			const open = CASINO_GAMES.filter((game) => tables.games[game]).length;
@@ -417,7 +417,7 @@ export const FEATURE_SOURCES: readonly FeatureSource[] = [
 	},
 	{
 		key: "bot-stats",
-		label: "Bot statistics",
+		label: "Estatísticas do bot",
 		async read(guild) {
 			const stats = await getFixedStats(guild.id);
 			return {

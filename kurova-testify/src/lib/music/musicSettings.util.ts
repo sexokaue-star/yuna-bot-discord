@@ -27,12 +27,12 @@ export function musicRefusal(
 	member: { roleIds: readonly string[]; manager: boolean },
 ): string | null {
 	if (!settings.enabled) {
-		return "The music system is switched off in this server. Anybody with Manage Server can turn it back on with `/music system`.";
+		return "O sistema de música está desativado neste servidor. Quem tiver Gerenciar Servidor pode ligar de novo com `/music system`.";
 	}
 
 	if (member.manager || isDj(settings, member.roleIds)) return null;
 
-	return "You need a DJ role to use the music commands here. Ask somebody with Manage Server which role that is.";
+	return "Você precisa de um cargo de DJ para usar os comandos de música aqui. Pergunte a quem tiver Gerenciar Servidor qual cargo é esse.";
 }
 
 export async function readMusicSettings(guildId: string): Promise<MusicSettings> {

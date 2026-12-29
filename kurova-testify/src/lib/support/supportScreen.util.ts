@@ -58,9 +58,9 @@ export function supportScreen(reply: SupportReply, options: SupportScreenOptions
 
 	if (reply.answer === null) {
 		parts.push(
-			text("## No article for that"),
+			text("## Nenhum artigo para isso"),
 			text(
-				`I can only help with ${options.bot}: its dashboard, adding it to a server, setting it up and its commands.\n\nTry asking in other words — \`/ask\` suggests articles as you type${reply.related.length > 0 ? ", or open one of these" : ""}.`,
+				`Só consigo ajudar com ${options.bot}: o painel dele, adicionar ele a um servidor, configurar ele e os comandos dele.\n\nTente perguntar de outro jeito — o \`/ask\` sugere artigos enquanto você digita${reply.related.length > 0 ? ", ou abra um destes" : ""}.`,
 			),
 		);
 	} else {
@@ -72,14 +72,14 @@ export function supportScreen(reply: SupportReply, options: SupportScreenOptions
 	}
 
 	if (reply.related.length > 0) {
-		parts.push(divider(), text("### Related"));
+		parts.push(divider(), text("### Relacionados"));
 		for (const link of reply.related) {
 			parts.push(
 				sectionWithButton(
 					suggestionName(link),
 					button({
 						id: customId(SUPPORT_PANEL_ID, "open", link.id, options.ownerId),
-						label: "Open",
+						label: "Abrir",
 						style: ButtonStyle.Secondary,
 					}),
 				),
@@ -88,11 +88,11 @@ export function supportScreen(reply: SupportReply, options: SupportScreenOptions
 	}
 
 	const links = [
-		...(options.helpPage === null ? [] : [linkButton("Help page", options.helpPage, "📖")]),
+		...(options.helpPage === null ? [] : [linkButton("Página de ajuda", options.helpPage, "📖")]),
 		...(options.supportServer === null ? [] : [linkButton("Servidor de suporte", options.supportServer, "💬")]),
 	];
 	if (links.length > 0) parts.push(divider(), row(...links));
 
-	parts.push(text("-# Every answer is a written help article, so nothing here is made up."));
+	parts.push(text("-# Toda resposta é um artigo de ajuda escrito, então nada aqui é inventado."));
 	return containerMessage(container({ category: "info", parts }));
 }

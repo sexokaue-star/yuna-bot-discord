@@ -42,7 +42,7 @@ describe("addAutoResponder", () => {
 			);
 
 		await expect(addAutoResponder(GUILD, { trigger: "hi", match: "word", reply: "Hello" }, BY)).rejects.toThrow(
-			/can keep 25/,
+			/pode ter 25/,
 		);
 		expect(createAutoResponder).not.toHaveBeenCalled();
 	});
@@ -52,7 +52,7 @@ describe("addAutoResponder", () => {
 		jest.mocked(createAutoResponder).mockResolvedValue("full");
 
 		await expect(addAutoResponder(GUILD, { trigger: "hi", match: "word", reply: "Hello" }, BY)).rejects.toThrow(
-			/can keep 25/,
+			/pode ter 25/,
 		);
 	});
 
@@ -70,7 +70,7 @@ describe("addAutoResponder", () => {
 				{ trigger: "hi", match: "word", reply: "x".repeat(AUTO_RESPONDER_LIMITS.maxReply + 1) },
 				BY,
 			),
-		).rejects.toThrow(/Keep the reply/);
+		).rejects.toThrow(/Mantenha a resposta/);
 	});
 });
 
@@ -88,7 +88,7 @@ describe("reading and removing", () => {
 		jest.mocked(findAutoResponder).mockResolvedValue(null);
 		jest.mocked(deleteAutoResponder).mockResolvedValue(false);
 
-		await expect(readAutoResponder(GUILD, existing.id)).rejects.toThrow(/has been deleted/);
-		await expect(removeAutoResponder(GUILD, existing.id)).rejects.toThrow(/has been deleted/);
+		await expect(readAutoResponder(GUILD, existing.id)).rejects.toThrow(/foi apagada/);
+		await expect(removeAutoResponder(GUILD, existing.id)).rejects.toThrow(/foi apagada/);
 	});
 });

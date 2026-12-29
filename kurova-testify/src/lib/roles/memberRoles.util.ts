@@ -44,8 +44,8 @@ export async function setMemberRoles(
 
 	// Each call answers with the member as Discord now holds them; the one passed in is not updated.
 	let updated = member;
-	if (added.length > 0) updated = await updated.roles.add(added, `Added by ${by}`);
-	if (removed.length > 0) updated = await updated.roles.remove(removed, `Removed by ${by}`);
+	if (added.length > 0) updated = await updated.roles.add(added, `Adicionado por ${by}`);
+	if (removed.length > 0) updated = await updated.roles.remove(removed, `Removido por ${by}`);
 
 	return { added, removed, member: updated };
 }

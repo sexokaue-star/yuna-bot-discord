@@ -66,7 +66,7 @@ describe("/ask's autocomplete", () => {
 	it("puts what was typed first, then the articles it matches", async () => {
 		const choices = await choicesFor("how do I set up tick");
 
-		expect(choices[0]).toEqual({ name: "🔎 Ask: how do I set up tick", value: "how do I set up tick" });
+		expect(choices[0]).toEqual({ name: "🔎 Perguntar: how do I set up tick", value: "how do I set up tick" });
 		expect(choices.map((choice) => choice.value)).toContain("article:tickets");
 	});
 

@@ -25,7 +25,7 @@ export interface OfferedRole {
 }
 
 function holdLine(menu: Pick<StoredRoleMenu, "mode">): string {
-	return menu.mode === "one" ? "You can hold one of these at a time." : "Pick as many as you like.";
+	return menu.mode === "one" ? "Você pode ter um desses por vez." : "Escolha quantos quiser.";
 }
 
 /** The channel post, the same for everybody since each pick happens privately; its role mentions ping nobody. */
@@ -39,12 +39,12 @@ export function roleMenuPost(menu: StoredRoleMenu): ContainerMessage & { allowed
 		row(
 			button({
 				id: customId(ROLE_MENU_ID, "open", menu.id),
-				label: "Choose your roles",
+				label: "Escolha seus cargos",
 				emoji: "🎭",
 				style: ButtonStyle.Primary,
 			}),
 		),
-		text(`-# ${holdLine(menu)} Choosing again changes what you have.`),
+		text(`-# ${holdLine(menu)} Escolher de novo muda o que você tem.`),
 	);
 
 	return withoutPings(containerMessage(container({ category: "settings", parts })));
@@ -54,12 +54,12 @@ export function roleMenuPost(menu: StoredRoleMenu): ContainerMessage & { allowed
 export function roleMenuPicker(menu: StoredRoleMenu, roles: OfferedRole[], note?: string): ContainerMessage {
 	const offered = roles.filter((role) => role.available);
 	const missing = roles.filter((role) => !role.available);
-	const parts: ContainerPart[] = [text(`## ${menu.title}\n${holdLine(menu)} What is ticked is what you have.`)];
+	const parts: ContainerPart[] = [text(`## ${menu.title}\n${holdLine(menu)} O que está marcado é o que você tem.`)];
 
 	if (note !== undefined) parts.push(text(`-# ${note}`));
 
 	if (offered.length === 0) {
-		parts.push(text("None of these roles can be handed out right now. Ask a manager to check the menu."));
+		parts.push(text("Nenhum desses cargos pode ser entregue agora. Peça para um administrador conferir o menu."));
 	} else {
 		// Discord refuses a single-choice menu with two defaults, so only the first held role is shown ticked.
 		const firstHeld = offered.find((role) => role.held)?.id;
@@ -69,7 +69,7 @@ export function roleMenuPicker(menu: StoredRoleMenu, roles: OfferedRole[], note?
 			row(
 				select({
 					id: customId(ROLE_MENU_ID, "pick", menu.id),
-					placeholder: "Your roles…",
+					placeholder: "Seus cargos…",
 					minValues: 0,
 					maxValues: menu.mode === "one" ? 1 : offered.length,
 					options: offered.map((role) => option({ label: role.name, value: role.id, selected: ticked(role) })),
@@ -79,7 +79,7 @@ export function roleMenuPicker(menu: StoredRoleMenu, roles: OfferedRole[], note?
 	}
 
 	if (missing.length > 0) {
-		parts.push(text(`-# Not on offer right now: ${missing.map((role) => escapeMarkdown(role.name)).join(", ")}.`));
+		parts.push(text(`-# Fora de oferta agora: ${missing.map((role) => escapeMarkdown(role.name)).join(", ")}.`));
 	}
 
 	return containerMessage(container({ category: "settings", parts }));
@@ -87,11 +87,11 @@ export function roleMenuPicker(menu: StoredRoleMenu, roles: OfferedRole[], note?
 
 export function pickNote(names: { added: string[]; removed: string[]; refused: string[] }): string {
 	const lines: string[] = [];
-	if (names.added.length > 0) lines.push(`Added ${names.added.join(", ")}.`);
-	if (names.removed.length > 0) lines.push(`Removed ${names.removed.join(", ")}.`);
-	if (names.refused.length > 0) lines.push(`Could not change ${names.refused.join(", ")}.`);
+	if (names.added.length > 0) lines.push(`Adicionei ${names.added.join(", ")}.`);
+	if (names.removed.length > 0) lines.push(`Removi ${names.removed.join(", ")}.`);
+	if (names.refused.length > 0) lines.push(`Não consegui mudar ${names.refused.join(", ")}.`);
 
-	return lines.length === 0 ? "Nothing changed." : lines.join(" ");
+	return lines.length === 0 ? "Nada mudou." : lines.join(" ");
 }
 
 /** Every menu in the server, each with its own Edit button. */
@@ -103,23 +103,23 @@ export function roleMenuHub(
 	const full = menus.length >= ROLE_MENU_LIMITS.maxPerGuild;
 	const parts: ContainerPart[] = [
 		text(
-			`## 🎭 Role menus\n${
+			`## 🎭 Menus de cargos\n${
 				menus.length === 0
-					? "None yet. Make one, then post it where members will see it."
-					: `${String(menus.length)} of ${String(ROLE_MENU_LIMITS.maxPerGuild)} menus.`
+					? "Nenhum ainda. Crie um, depois poste onde os membros vão ver."
+					: `${String(menus.length)} de ${String(ROLE_MENU_LIMITS.maxPerGuild)} menus.`
 			}`,
 		),
 	];
 	if (note !== undefined) parts.push(text(`-# ${note}`));
 
 	for (const menu of menus) {
-		const roles = `${String(menu.roleIds.length)} ${menu.roleIds.length === 1 ? "role" : "roles"}`;
-		const where = menu.messageId === null ? "not posted yet" : "posted";
+		const roles = `${String(menu.roleIds.length)} ${menu.roleIds.length === 1 ? "cargo" : "cargos"}`;
+		const where = menu.messageId === null ? "ainda não postado" : "postado";
 
 		parts.push(
 			sectionWithButton(
 				`**${menu.title}**\n<#${menu.channelId}> · ${roles} · ${where}`,
-				button({ id: customId(ROLE_MENU_ADMIN_ID, "edit", menu.id, ownerId), label: "Edit" }),
+				button({ id: customId(ROLE_MENU_ADMIN_ID, "edit", menu.id, ownerId), label: "Editar" }),
 			),
 		);
 	}
@@ -128,7 +128,7 @@ export function roleMenuHub(
 		row(
 			button({
 				id: customId(ROLE_MENU_ADMIN_ID, "new", ownerId),
-				label: "New menu",
+				label: "Novo menu",
 				emoji: "➕",
 				style: ButtonStyle.Success,
 				disabled: full,
@@ -136,8 +136,8 @@ export function roleMenuHub(
 		),
 		text(
 			full
-				? "-# That is as many menus as a server can have. Delete one to make another."
-				: "-# Members choose from a menu themselves. Roles that moderate or administer can never be offered.",
+				? "-# Esse é o máximo de menus que um servidor pode ter. Apague um para criar outro."
+				: "-# Os membros escolhem num menu por conta própria. Cargos de moderação ou administração nunca podem ser oferecidos.",
 		),
 	);
 
@@ -163,41 +163,41 @@ export function roleMenuEditor(
 
 	const rows: ScreenRow[] = [
 		{
-			label: "Wording",
-			value: menu.description === "" ? "_No description._" : clip(menu.description, 300),
-			action: { action: "text", label: "Edit wording", args },
+			label: "Texto",
+			value: menu.description === "" ? "_Sem descrição._" : clip(menu.description, 300),
+			action: { action: "text", label: "Editar texto", args },
 		},
 		{
-			label: "Members may hold",
-			value: menu.mode === "one" ? "One role from this menu" : "Any number of these roles",
-			action: { action: "mode", label: menu.mode === "one" ? "Allow many" : "Allow only one", args },
+			label: "Os membros podem ter",
+			value: menu.mode === "one" ? "Um cargo deste menu" : "Quantos cargos quiser",
+			action: { action: "mode", label: menu.mode === "one" ? "Permitir vários" : "Permitir só um", args },
 		},
 	];
 	if ((state.refused ?? []).length > 0) {
-		rows.push({ label: "⚠️ Not added", value: (state.refused ?? []).join("\n") });
+		rows.push({ label: "⚠️ Não adicionados", value: (state.refused ?? []).join("\n") });
 	}
 
 	const actions: ScreenAction[] = state.confirmingDelete
 		? [
-				{ action: "delete-yes", label: "Delete it", style: ButtonStyle.Danger, args },
-				{ action: "delete-no", label: "Keep it", args },
+				{ action: "delete-yes", label: "Apagar", style: ButtonStyle.Danger, args },
+				{ action: "delete-no", label: "Manter", args },
 			]
 		: [
 				{
 					action: "post",
-					label: posted ? "Update post" : "Post",
+					label: posted ? "Atualizar postagem" : "Postar",
 					style: ButtonStyle.Success,
 					disabled: menu.roleIds.length === 0,
 					args,
 				},
-				{ action: "delete", label: "Delete", style: ButtonStyle.Danger, args },
-				{ action: "hub", label: "All menus" },
+				{ action: "delete", label: "Apagar", style: ButtonStyle.Danger, args },
+				{ action: "hub", label: "Todos os menus" },
 			];
 
 	let status = posted
-		? `Posted in <#${menu.channelId}>. Every change here updates it.`
-		: `Not posted yet. It goes to <#${menu.channelId}> when you press Post.`;
-	if (state.confirmingDelete) status = "Delete this menu? Its post comes down too, and nobody loses a role they hold.";
+		? `Postado em <#${menu.channelId}>. Toda mudança aqui atualiza a postagem.`
+		: `Ainda não postado. Vai para <#${menu.channelId}> quando você apertar Postar.`;
+	if (state.confirmingDelete) status = "Apagar este menu? A postagem dele sai junto, e ninguém perde cargo que já tem.";
 
 	return withoutPings(
 		settingsScreen({
@@ -210,12 +210,12 @@ export function roleMenuEditor(
 			rows,
 			pickers: [
 				{
-					label: "Roles on offer",
-					hint: "What is ticked is on the menu. A role above yours or mine, or one that moderates, is refused.",
+					label: "Cargos em oferta",
+					hint: "O que está marcado entra no menu. Cargo acima do seu ou do meu, ou de moderação, é recusado.",
 					control: row(
 						roleSelect({
 							id: customId(ROLE_MENU_ADMIN_ID, "roles", menu.id, ownerId),
-							placeholder: "Roles members may pick…",
+							placeholder: "Cargos que os membros podem escolher…",
 							minValues: 0,
 							maxValues: ROLE_MENU_LIMITS.maxRoles,
 							defaultRoleIds: menu.roleIds,
@@ -223,11 +223,11 @@ export function roleMenuEditor(
 					),
 				},
 				{
-					label: "Posted in",
+					label: "Postado em",
 					control: row(
 						channelSelect({
 							id: customId(ROLE_MENU_ADMIN_ID, "channel", menu.id, ownerId),
-							placeholder: "Channel for the menu…",
+							placeholder: "Canal do menu…",
 							defaultChannelIds: [menu.channelId],
 						}),
 					),

@@ -116,7 +116,7 @@ describe("submitAppeal", () => {
 	it("refuses somebody the server has not banned, and posts nothing", async () => {
 		const { client, channel } = world({ banned: false });
 
-		await expect(submitAppeal(client, GUILD, KATE, "Please let me back in, I mean it.")).rejects.toThrow(/not banned/);
+		await expect(submitAppeal(client, GUILD, KATE, "Please let me back in, I mean it.")).rejects.toThrow(/não está banido/);
 		expect(channel.send).not.toHaveBeenCalled();
 	});
 
@@ -124,10 +124,10 @@ describe("submitAppeal", () => {
 		const { client } = world();
 
 		latest.mockResolvedValueOnce(appeal());
-		await expect(submitAppeal(client, GUILD, KATE, "Another try at this.")).rejects.toThrow(/still waiting/);
+		await expect(submitAppeal(client, GUILD, KATE, "Another try at this.")).rejects.toThrow(/ainda aguarda|continua aguardando/);
 
 		latest.mockResolvedValueOnce(appeal({ status: "refused", decidedAt: new Date() }));
-		await expect(submitAppeal(client, GUILD, KATE, "Another try at this.")).rejects.toThrow(/refused/);
+		await expect(submitAppeal(client, GUILD, KATE, "Another try at this.")).rejects.toThrow(/recusada/);
 		expect(created).not.toHaveBeenCalled();
 	});
 
@@ -158,7 +158,7 @@ describe("decideOnAppeal", () => {
 		decided.mockResolvedValue(appeal({ status: "accepted" }));
 		unban.mockRejectedValueOnce(refusal(RESTJSONErrorCodes.MissingPermissions));
 
-		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/Ban Members/);
+		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/Banir membros/);
 		expect(reopenAppeal).toHaveBeenCalledWith(GUILD, appeal().id);
 		expect(send).not.toHaveBeenCalled();
 	});
@@ -169,7 +169,7 @@ describe("decideOnAppeal", () => {
 		decided.mockResolvedValue(appeal({ status: "accepted" }));
 		bans.fetch.mockRejectedValueOnce(new Error("aborted"));
 
-		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/still waiting/);
+		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/ainda aguarda|continua aguardando/);
 		expect(reopenAppeal).toHaveBeenCalledWith(GUILD, appeal().id);
 		expect(send).not.toHaveBeenCalled();
 	});
@@ -177,7 +177,7 @@ describe("decideOnAppeal", () => {
 	it("accepts nothing while it may not lift a ban", async () => {
 		const { client, guild, send } = world({ canBan: false });
 
-		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/Ban Members/);
+		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/Banir membros/);
 		expect(decided).not.toHaveBeenCalled();
 		expect(send).not.toHaveBeenCalled();
 	});
@@ -191,14 +191,14 @@ describe("decideOnAppeal", () => {
 			status: "accepted",
 		});
 		expect(unban).toHaveBeenCalled();
-		expect(JSON.stringify(send.mock.calls)).toContain("accepted");
+		expect(JSON.stringify(send.mock.calls)).toContain("foi aceita");
 	});
 
 	it("refuses a second decision without touching the ban", async () => {
 		const { client, guild } = world();
 		decided.mockResolvedValue(null);
 
-		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/already been decided/);
+		await expect(decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD)).rejects.toThrow(/já foi decidida/);
 		expect(unban).not.toHaveBeenCalled();
 	});
 
@@ -210,7 +210,7 @@ describe("decideOnAppeal", () => {
 		await decideOnAppeal(client, guild, appeal().id, ACCEPT, MOD);
 
 		expect(unban).not.toHaveBeenCalled();
-		expect(JSON.stringify(send.mock.calls)).toContain("accepted");
+		expect(JSON.stringify(send.mock.calls)).toContain("foi aceita");
 	});
 });
 
@@ -221,9 +221,9 @@ describe("applyAppealSettings", () => {
 
 		await expect(
 			applyAppealSettings(world({ dashboard: false }).client, world().guild, { enabled: true }, MOD.id),
-		).rejects.toThrow(/dashboard/);
+		).rejects.toThrow(/painel web/);
 		await expect(applyAppealSettings(world().client, world().guild, { enabled: true }, MOD.id)).rejects.toThrow(
-			/Pick a channel/,
+			/Escolha um canal/,
 		);
 	});
 });

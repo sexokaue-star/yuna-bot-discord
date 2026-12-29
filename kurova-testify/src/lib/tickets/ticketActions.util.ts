@@ -13,8 +13,8 @@ import { pingProblem } from "@lib/roles/roleReach.util";
 import { TICKET_ID } from "@lib/tickets/tickets.constants";
 import { type TicketPatch, type TicketSettings, ticketBlocked } from "@testify/shared";
 
-const DEFAULT_DESCRIPTION = "Press the button below and we will be with you shortly.";
-const DEFAULT_LABEL = "Create ticket";
+const DEFAULT_DESCRIPTION = "Aperte o botão abaixo e já te atendemos.";
+const DEFAULT_LABEL = "Criar ticket";
 
 /** The first records have no `messageId` field at all, rather than a null one. */
 type StoredTicketSetup = Omit<TicketSetupRecord, "messageId"> & { messageId?: string | null };
@@ -48,13 +48,13 @@ export async function publishTicketPanel(
 	settings: TicketSettings,
 	existingMessageId: string | null = null,
 ): Promise<string> {
-	if (settings.panelChannelId === null) throw new UserFacingError("Choose a channel first.");
+	if (settings.panelChannelId === null) throw new UserFacingError("Escolha um canal primeiro.");
 
 	const channel = await requireSendable(guild, settings.panelChannelId);
 	requirePostable(channel, "en", [PermissionFlagsBits.EmbedLinks]);
 
 	const payload = containerPayload({
-		embeds: [embed({ category: "tickets", title: "Need a hand?", description: settings.description })],
+		embeds: [embed({ category: "tickets", title: "Precisa de ajuda?", description: settings.description })],
 		components: [
 			row(
 				button({
@@ -80,9 +80,9 @@ export async function publishTicketPanel(
 
 /** The staff role is pinged as each ticket opens, so it is one its chooser could ping, and never @everyone. */
 export function staffRoleProblem(guild: Guild, roleId: string, mentionsEveryRole: boolean): string | null {
-	if (roleId === guild.id) return "Pick a staff role rather than @everyone, or every member would see every ticket.";
+	if (roleId === guild.id) return "Escolha um cargo da equipe em vez do @everyone, ou todo membro veria todos os tickets.";
 	const role = guild.roles.cache.get(roleId);
-	return role === undefined ? "That role is not in this server." : pingProblem(role, mentionsEveryRole);
+	return role === undefined ? "Esse cargo não está neste servidor." : pingProblem(role, mentionsEveryRole);
 }
 
 /** Merges onto a fresh read, so two admins editing at once cannot overwrite each other's untouched fields. */

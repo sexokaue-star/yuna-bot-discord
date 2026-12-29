@@ -20,7 +20,7 @@ export function nextPlace(
 	if (patch.enabled === true && channelId === null) throw new UserFacingError(nowhere);
 	if (typeof patch.channelId === "string" && !canPostIn(guild, patch.channelId, also)) {
 		throw new UserFacingError(
-			`I cannot post in that channel. Pick one I can send messages ${also.length === 0 ? "to" : "and embed links in"}.`,
+			`Não consigo postar nesse canal. Escolha um onde eu consiga enviar mensagens${also.length === 0 ? "" : " e inserir links"}.`,
 		);
 	}
 	return { enabled: channelId !== null && (patch.enabled ?? current.enabled), channelId };

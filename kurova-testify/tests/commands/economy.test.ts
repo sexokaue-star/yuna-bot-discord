@@ -87,13 +87,13 @@ it("pays a shift at the job's level, counts it, and says when it brought the nex
 		hoursWorked: 1,
 		jobShifts: 1,
 	});
-	expect(JSON.stringify(jest.mocked(interaction.reply).mock.calls[0])).toContain("**level 3** Doctor");
+	expect(JSON.stringify(jest.mocked(interaction.reply).mock.calls[0])).toContain("**nível 3** Doctor");
 });
 
 /** Rehoming twice at once refunded twice, and a feed landing after a rehome wrote the pet back, so both were kept. */
 it("pays out and keeps money only for a pet that is still there", async () => {
 	await expect(run(pet, "rehome")).rejects.toBeInstanceOf(UserFacingError);
-	await expect(run(pet, "feed")).rejects.toThrow(/nothing was taken/);
+	await expect(run(pet, "feed")).rejects.toThrow(/nada foi cobrado/);
 	expect(repository.updatePet.mock.calls[0]?.at(-1)).toBeGreaterThan(0);
 	expect(repository.debitWallet).not.toHaveBeenCalled();
 
@@ -109,7 +109,7 @@ it("pays out and keeps money only for a pet that is still there", async () => {
 /** The reply said "You have been refunded" when the lottery froze mid-entry, but the fee was never given back. */
 it("gives the lottery fee back when the lottery closes before the entry lands", async () => {
 	await expect(run(lottery, "enter", { tickets: 3 })).rejects.toThrow(
-		new UserFacingError("The lottery closed before your entry landed. You have been refunded."),
+		new UserFacingError("A loteria fechou antes da sua entrada cair. Seu dinheiro foi devolvido."),
 	);
 
 	expect(repository.debitWallet).toHaveBeenCalledWith(expect.any(String), expect.any(String), 300);

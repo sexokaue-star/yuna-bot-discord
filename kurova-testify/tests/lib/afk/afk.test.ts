@@ -19,6 +19,6 @@ describe("goAway", () => {
 	});
 
 	it("refuses a note longer than the command allows", async () => {
-		await expect(goAway(GUILD, "1", "x".repeat(AFK.maxNote + 1))).rejects.toThrow("Keep your note to 100 characters.");
+		await expect(goAway(GUILD, "1", "x".repeat(AFK.maxNote + 1))).rejects.toThrow("Mantenha seu recado com no máximo 100 caracteres.");
 	});
 });

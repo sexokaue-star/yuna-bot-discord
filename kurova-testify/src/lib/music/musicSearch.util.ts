@@ -48,7 +48,7 @@ export function interleave<T>(lists: T[][]): T[] {
 
 /** The row offered when there is nothing better: pressing enter searches for exactly what was typed. */
 export function literalChoice(query: string): Choice {
-	return { name: truncate(`Search for “${query}”`, CHOICE_MAX), value: truncate(query, CHOICE_MAX) };
+	return { name: truncate(`Buscar por “${query}”`, CHOICE_MAX), value: truncate(query, CHOICE_MAX) };
 }
 
 export function shouldSearch(query: string): boolean {

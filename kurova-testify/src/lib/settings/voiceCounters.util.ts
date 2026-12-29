@@ -36,7 +36,7 @@ export function refreshVoiceCounters(client: TestifyClient, guild: Guild): void 
 export async function saveVoiceCounters(client: TestifyClient, guild: Guild, patch: VoiceStatsPatch): Promise<void> {
 	const { memberChannelId, botChannelId } = { ...(await getVoiceCounter(guild.id)), ...patch };
 	if (memberChannelId && memberChannelId === botChannelId) {
-		throw new UserFacingError("That channel already shows the other count.");
+		throw new UserFacingError("Esse canal já mostra a outra contagem.");
 	}
 
 	await setVoiceCounter(guild.id, patch);
@@ -50,7 +50,7 @@ async function renameCounters(client: TestifyClient, guild: Guild): Promise<void
 	const { people, bots } = await readMemberCounts(guild);
 
 	await Promise.all([
-		rename(client, guild, settings.memberChannelId, `Members: ${formatNumber(people)}`),
+		rename(client, guild, settings.memberChannelId, `Membros: ${formatNumber(people)}`),
 		rename(client, guild, settings.botChannelId, `Bots: ${formatNumber(bots)}`),
 	]);
 }
@@ -62,7 +62,7 @@ async function rename(client: TestifyClient, guild: Guild, channelId: string | n
 	if (!channel || channel.name === name) return;
 
 	try {
-		await channel.setName(name, "Voice counter update");
+		await channel.setName(name, "Atualização do contador de voz");
 	} catch (error) {
 		client.logger.debug(
 			{ err: toError(error), guildId: guild.id, channelId },

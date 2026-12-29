@@ -13,56 +13,56 @@ import { TEMP_VOICE_LOBBY_NAME, type TempVoiceSettings } from "@testify/shared";
 
 export function tempVoiceSettingsPanel(settings: TempVoiceSettings, ownerId: string, note?: string): ContainerMessage {
 	const status = settings.enabled
-		? `${statusDot(true)} — joining <#${settings.lobbyChannelId ?? ""}> makes a channel of your own.`
+		? `${statusDot(true)} — entrar em <#${settings.lobbyChannelId ?? ""}> cria um canal só seu.`
 		: settings.lobbyChannelId === null
-			? `${statusDot(false)} — pick a lobby below, or make one, then turn it on.`
-			: `${statusDot(false)} — joining the lobby does nothing yet.`;
+			? `${statusDot(false)} — escolha um lobby abaixo, ou crie um, e depois ative.`
+			: `${statusDot(false)} — entrar no lobby ainda não faz nada.`;
 
 	return settingsScreen({
 		id: TEMP_VOICE_SETTINGS_ID,
 		ownerId,
 		category: "community",
-		title: "🔊 Join to create",
+		title: "🔊 Entrar para criar",
 		status,
 		...(note !== undefined ? { note } : {}),
 		rows: [
 			{ label: "Lobby", value: channelValue(settings.lobbyChannelId) },
 			{
-				label: "New channels go in",
-				value: settings.categoryId === null ? "The lobby's own category" : channelValue(settings.categoryId),
+				label: "Novos canais vão em",
+				value: settings.categoryId === null ? "A categoria do próprio lobby" : channelValue(settings.categoryId),
 			},
 			{
-				label: "Named",
-				value: `${inlineCode(settings.nameTemplate)} — \`{user}\` becomes their name`,
-				action: { action: "name", label: "Change" },
+				label: "Nome",
+				value: `${inlineCode(settings.nameTemplate)} — \`{user}\` vira o nome da pessoa`,
+				action: { action: "name", label: "Alterar" },
 			},
 			{
-				label: "People per channel",
-				value: settings.userLimit === 0 ? "No limit" : String(settings.userLimit),
-				action: { action: "limit", label: "Change" },
+				label: "Pessoas por canal",
+				value: settings.userLimit === 0 ? "Sem limite" : String(settings.userLimit),
+				action: { action: "limit", label: "Alterar" },
 			},
-			{ label: "Open right now", value: String(settings.active) },
+			{ label: "Abertos agora", value: String(settings.active) },
 			...(settings.canManage
 				? []
 				: [
 						{
-							label: "⚠️ I cannot make channels",
-							value: "Give me Manage Channels and Move Members, or nothing will happen in the lobby.",
+							label: "⚠️ Não consigo criar canais",
+							value: "Me dê Gerenciar canais e Mover membros, ou nada vai acontecer no lobby.",
 						},
 					]),
 		],
 		pickers: [
 			channelPicker(TEMP_VOICE_SETTINGS_ID, "lobby", ownerId, {
 				label: "Lobby",
-				hint: "The voice channel people join to get a channel of their own.",
-				placeholder: "Lobby voice channel…",
+				hint: "O canal de voz onde as pessoas entram para ganhar um canal próprio.",
+				placeholder: "Canal de voz do lobby…",
 				channelId: settings.lobbyChannelId,
 				channelTypes: [ChannelType.GuildVoice],
 			}),
 			channelPicker(TEMP_VOICE_SETTINGS_ID, "category", ownerId, {
-				label: "Category for new channels",
-				hint: "Leave it empty to put them beside the lobby.",
-				placeholder: "Same category as the lobby",
+				label: "Categoria dos novos canais",
+				hint: "Deixe vazio para colocá-los ao lado do lobby.",
+				placeholder: "Mesma categoria do lobby",
 				channelId: settings.categoryId,
 				channelTypes: [ChannelType.GuildCategory],
 				optional: true,
@@ -72,12 +72,12 @@ export function tempVoiceSettingsPanel(settings: TempVoiceSettings, ownerId: str
 			switchAction(settings.enabled, settings.lobbyChannelId !== null),
 			{
 				action: "make-lobby",
-				label: `Make a "${TEMP_VOICE_LOBBY_NAME}" lobby`,
+				label: `Criar um lobby "${TEMP_VOICE_LOBBY_NAME}"`,
 				style: ButtonStyle.Secondary,
 				disabled: settings.lobbyChannelId !== null || !settings.canManage,
 			},
 		],
 		footer:
-			"Each channel is deleted once its last member leaves. When I have Manage Roles, its owner may rename it or set its limit.",
+			"Cada canal é apagado quando o último membro sai. Quando tenho Gerenciar cargos, o dono pode renomeá-lo ou definir seu limite.",
 	});
 }

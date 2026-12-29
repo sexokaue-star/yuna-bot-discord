@@ -26,9 +26,9 @@ export function openingPost(
 		text(blockquote(firstMessage)),
 		divider(),
 		text(
-			`-# Everything you write in this thread is sent to them, except a message starting with \`${MODMAIL_NOTE_PREFIX}\`, which stays here. Opened ${discordTime(conversation.createdAt, "R")}.`,
+			`-# Tudo que você escrever neste tópico é enviado para a pessoa, exceto uma mensagem começando com \`${MODMAIL_NOTE_PREFIX}\`, que fica aqui. Aberta ${discordTime(conversation.createdAt, "R")}.`,
 		),
-		row(button({ id: customId(MODMAIL_ID, "close", conversation.id), label: "Close", style: ButtonStyle.Danger })),
+		row(button({ id: customId(MODMAIL_ID, "close", conversation.id), label: "Fechar", style: ButtonStyle.Danger })),
 	];
 
 	return containerMessage(container({ category: "moderation", parts }));
@@ -41,9 +41,9 @@ export function writePanel(guildName: string, guildId: string, userId: string): 
 			category: "moderation",
 			parts: [
 				text(
-					`## 📬 Write to the staff of ${escapeMarkdown(guildName)}\nOnly they read it. Their replies come to you in a direct message, and anything you send me there goes back to them until one of you closes it.`,
+					`## 📬 Escreva para a equipe de ${escapeMarkdown(guildName)}\nSó eles leem. As respostas chegam para você em mensagem direta, e tudo que você me enviar lá volta para eles até um de vocês fechar.`,
 				),
-				row(button({ id: customId(MODMAIL_ID, "write", guildId, userId), label: "Write to the staff", emoji: "✏️" })),
+				row(button({ id: customId(MODMAIL_ID, "write", guildId, userId), label: "Escrever para a equipe", emoji: "✏️" })),
 			],
 		}),
 	);
@@ -56,12 +56,12 @@ export function offerPanel(servers: readonly { id: string; name: string }[], use
 			category: "moderation",
 			parts: [
 				text(
-					"## 📬 Write to a server's staff?\nPick the server and write your message. Its staff get it in a private thread, and their replies come back here.",
+					"## 📬 Escrever para a equipe de um servidor?\nEscolha o servidor e escreva sua mensagem. A equipe recebe em um tópico privado e as respostas voltam para cá.",
 				),
 				row(
 					select({
 						id: customId(MODMAIL_ID, "pick", userId),
-						placeholder: "Choose a server…",
+						placeholder: "Escolha um servidor…",
 						options: servers.map((server) => option({ label: server.name.slice(0, 100), value: server.id })),
 					}),
 				),
@@ -77,12 +77,12 @@ export function openedNotice(guildName: string, conversationId: string, userId: 
 			category: "moderation",
 			parts: [
 				text(
-					`## 📬 Sent to the staff of ${escapeMarkdown(guildName)}\nEverything you send me here now goes to them, and their replies come back here, until one of you closes it.`,
+					`## 📬 Enviado para a equipe de ${escapeMarkdown(guildName)}\nTudo que você me enviar aqui agora vai para eles, e as respostas voltam para cá, até um de vocês fechar.`,
 				),
 				row(
 					button({
 						id: customId(MODMAIL_ID, "close-own", conversationId, userId),
-						label: "Close",
+						label: "Fechar",
 						style: ButtonStyle.Secondary,
 					}),
 				),
@@ -96,7 +96,7 @@ export function closedNotice(): ContainerMessage {
 	return containerMessage(
 		container({
 			category: "moderation",
-			parts: [text("📬 Closed. Write to me again whenever you want to start a new one.")],
+			parts: [text("📬 Fechada. Escreva para mim de novo quando quiser começar outra.")],
 		}),
 	);
 }
@@ -104,17 +104,17 @@ export function closedNotice(): ContainerMessage {
 /** How a staff reply is signed in the member's direct messages. */
 export function staffSignature(guildName: string, staffName: string, anonymous: boolean): string {
 	return anonymous
-		? `**Staff of ${escapeMarkdown(guildName)}**`
-		: `**${escapeMarkdown(staffName)}** · staff of ${escapeMarkdown(guildName)}`;
+		? `**Equipe de ${escapeMarkdown(guildName)}**`
+		: `**${escapeMarkdown(staffName)}** · equipe de ${escapeMarkdown(guildName)}`;
 }
 
 /** `/modmail settings`: the switch, the channel threads are made in, who is pinged and how replies are signed. */
 export function modmailSettingsPanel(settings: ModmailSettings, ownerId: string, note?: string): ContainerMessage {
 	const status = settings.enabled
-		? `${statusDot(true)} — members can write to staff, in threads in <#${settings.channelId ?? ""}>.`
+		? `${statusDot(true)} — os membros podem escrever para a equipe, em tópicos em <#${settings.channelId ?? ""}>.`
 		: settings.channelId === null
-			? `${statusDot(false)} — pick a channel below, then turn it on.`
-			: `${statusDot(false)} — members cannot write to staff yet.`;
+			? `${statusDot(false)} — escolha um canal abaixo e depois ative.`
+			: `${statusDot(false)} — os membros ainda não podem escrever para a equipe.`;
 
 	return settingsScreen({
 		id: MODMAIL_SETTINGS_ID,
@@ -124,54 +124,54 @@ export function modmailSettingsPanel(settings: ModmailSettings, ownerId: string,
 		status,
 		...(note !== undefined ? { note } : {}),
 		rows: [
-			{ label: "Open conversations", value: String(settings.open) },
+			{ label: "Conversas abertas", value: String(settings.open) },
 			...(settings.channelId !== null && !settings.canUse
 				? [
 						{
-							label: "⚠️ I cannot work there",
-							value: "Let me send messages, create public threads and manage threads in that channel.",
+							label: "⚠️ Não consigo trabalhar lá",
+							value: "Deixe-me enviar mensagens, criar tópicos públicos e gerenciar tópicos nesse canal.",
 						},
 					]
 				: []),
 		],
 		pickers: [
 			{
-				label: "Threads go in",
-				hint: "Each conversation gets a thread here. Keep the channel to staff.",
+				label: "Tópicos vão em",
+				hint: "Cada conversa ganha um tópico aqui. Deixe o canal só para a equipe.",
 				control: row(
 					channelSelect({
 						id: customId(MODMAIL_SETTINGS_ID, "channel", ownerId),
-						placeholder: "Channel for mod mail…",
+						placeholder: "Canal do mod mail…",
 						...(settings.channelId === null ? {} : { defaultChannelIds: [settings.channelId] }),
 					}),
 				),
 			},
 			{
-				label: "Ping when one opens",
-				hint: "Leave it empty to ping nobody.",
+				label: "Marcar quando uma abrir",
+				hint: "Deixe vazio para não marcar ninguém.",
 				control: row(
 					roleSelect({
 						id: customId(MODMAIL_SETTINGS_ID, "ping", ownerId),
-						placeholder: "Nobody",
+						placeholder: "Ninguém",
 						minValues: 0,
 						...(settings.pingRoleId === null ? {} : { defaultRoleIds: [settings.pingRoleId] }),
 					}),
 				),
 			},
 			{
-				label: "Replies are signed",
+				label: "Respostas são assinadas",
 				control: row(
 					select({
 						id: customId(MODMAIL_SETTINGS_ID, "signed", ownerId),
 						options: [
-							option({ label: "With the staff member's name", value: "named", selected: !settings.anonymous }),
-							option({ label: "As the server's staff", value: "anonymous", selected: settings.anonymous }),
+							option({ label: "Com o nome do membro da equipe", value: "named", selected: !settings.anonymous }),
+							option({ label: "Como a equipe do servidor", value: "anonymous", selected: settings.anonymous }),
 						],
 					}),
 				),
 			},
 		],
 		actions: [switchAction(settings.enabled, settings.channelId !== null)],
-		footer: `Members start with /modmail open, or by messaging me directly. Staff need Manage Messages to close one.`,
+		footer: `Os membros começam com /modmail open ou me mandando mensagem direta. A equipe precisa de Gerenciar mensagens para fechar uma.`,
 	});
 }

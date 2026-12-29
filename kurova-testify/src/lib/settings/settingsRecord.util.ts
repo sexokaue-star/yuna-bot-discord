@@ -13,92 +13,96 @@ type Fields<Action extends RestorableAction> = (typeof RESTORABLE)[Action]["fiel
 
 /** A switch is worded as one; every other field is named in a list of what changed. */
 const SWITCHES = {
-	enabled: (on: boolean, noun: string) => `Turned ${noun} ${on ? "on" : "off"}`,
-	frozen: (on: boolean, noun: string) => `${on ? "Froze" : "Unfroze"} ${noun}`,
+	enabled: (on: boolean, noun: string) => `${on ? "Ativou" : "Desativou"} ${noun}`,
+	frozen: (on: boolean, noun: string) => `${on ? "Congelou" : "Descongelou"} ${noun}`,
 } as const;
 
 type Labelled<Action extends RestorableAction> = Exclude<Fields<Action>, keyof typeof SWITCHES>;
 
 const WORDS: { [Action in RestorableAction]: { noun: string; fields: Record<Labelled<Action>, string> } } = {
 	"welcome.update": {
-		noun: "welcome messages",
-		fields: { channelId: "channel", message: "message", style: "style" },
+		noun: "mensagens de boas-vindas",
+		fields: { channelId: "canal", message: "mensagem", style: "estilo" },
 	},
 	"goodbye.update": {
-		noun: "goodbye messages",
-		fields: { channelId: "channel", message: "message", style: "style" },
+		noun: "mensagens de despedida",
+		fields: { channelId: "canal", message: "mensagem", style: "estilo" },
 	},
-	"birthdays.update": { noun: "birthday posts", fields: { channelId: "channel", message: "message" } },
+	"birthdays.update": { noun: "postagens de aniversário", fields: { channelId: "canal", message: "mensagem" } },
 	"levelling.update": {
-		noun: "levelling",
-		fields: { announce: "announcements", stackRewards: "reward stacking", levelUpChannelId: "level-up channel" },
+		noun: "níveis",
+		fields: {
+			announce: "anúncios",
+			stackRewards: "acúmulo de recompensas",
+			levelUpChannelId: "canal de subida de nível",
+		},
 	},
 	"starboard.update": {
-		noun: "the starboard",
-		fields: { channelId: "channel", threshold: "stars needed", selfStar: "own stars" },
+		noun: "quadro de estrelas",
+		fields: { channelId: "canal", threshold: "estrelas necessárias", selfStar: "estrela própria" },
 	},
-	"ideas.update": { noun: "the idea board", fields: { channelId: "channel" } },
+	"ideas.update": { noun: "mural de ideias", fields: { channelId: "canal" } },
 	"temp-voice.update": {
-		noun: "join to create",
+		noun: "entrar para criar",
 		fields: {
-			lobbyChannelId: "lobby",
-			categoryId: "category",
-			nameTemplate: "channel name",
-			userLimit: "people per channel",
+			lobbyChannelId: "sala de espera",
+			categoryId: "categoria",
+			nameTemplate: "nome do canal",
+			userLimit: "pessoas por canal",
 		},
 	},
 	"raid.update": {
-		noun: "raid protection",
+		noun: "proteção contra raid",
 		fields: {
-			alertChannelId: "alert channel",
-			pingRoleId: "role pinged",
-			minAccountAgeMinutes: "minimum account age",
-			spikeJoins: "joins for a spike",
-			spikeMinutes: "minutes for a spike",
+			alertChannelId: "canal de alerta",
+			pingRoleId: "cargo mencionado",
+			minAccountAgeMinutes: "idade mínima da conta",
+			spikeJoins: "entradas para um pico",
+			spikeMinutes: "minutos para um pico",
 		},
 	},
 	"honeypot.update": {
-		noun: "the honeypot",
+		noun: "honeypot",
 		fields: {
-			channelId: "channel",
-			exemptPermission: "permission that lets somebody post there",
-			cleanupHours: "messages deleted",
-			message: "warning",
+			channelId: "canal",
+			exemptPermission: "permissão que deixa postar lá",
+			cleanupHours: "mensagens apagadas",
+			message: "aviso",
 		},
 	},
-	"cases.settings": { noun: "moderation cases", fields: { logChannelId: "log channel" } },
+	"cases.settings": { noun: "casos de moderação", fields: { logChannelId: "canal de registro" } },
 	"verification.update": {
-		noun: "verification",
-		fields: { channelId: "channel", roleId: "role", message: "message" },
+		noun: "verificação",
+		fields: { channelId: "canal", roleId: "cargo", message: "mensagem" },
 	},
-	"music.update": { noun: "the music system", fields: { djRoleIds: "DJ roles" } },
+	"music.update": { noun: "sistema de música", fields: { djRoleIds: "cargos de DJ" } },
 	"treasure.update": {
-		noun: "treasure drops",
+		noun: "drops de tesouro",
 		fields: {
-			minMessages: "fewest messages",
-			maxMessages: "most messages",
-			minAmount: "smallest drop",
-			maxAmount: "largest drop",
-			cooldownMs: "cooldown",
+			minMessages: "mínimo de mensagens",
+			maxMessages: "máximo de mensagens",
+			minAmount: "menor drop",
+			maxAmount: "maior drop",
+			cooldownMs: "tempo de espera",
 		},
 	},
 	"lottery.update": {
-		noun: "the lottery",
+		noun: "loteria",
 		fields: {
-			entryFee: "ticket price",
-			basePrizePool: "starting pot",
-			maxWinners: "winners",
-			frequency: "draw schedule",
-			announcementChannelId: "announcement channel",
+			entryFee: "preço do bilhete",
+			basePrizePool: "bolo inicial",
+			maxWinners: "ganhadores",
+			frequency: "agenda do sorteio",
+			announcementChannelId: "canal de anúncio",
 		},
 	},
-	"settings.prefix": { noun: "prefix commands", fields: { prefix: "prefix" } },
-	"settings.anti-link": { noun: "link filtering", fields: { bypassPermission: "bypass permission" } },
-	"settings.auto-roles": { noun: "roles on join", fields: { roleIds: "roles" } },
-	"settings.counting": { noun: "counting", fields: { channelId: "channel", maxCount: "target" } },
+	"settings.prefix": { noun: "comandos de prefixo", fields: { prefix: "prefixo" } },
+	"settings.anti-link": { noun: "filtro de links", fields: { bypassPermission: "permissão de exceção" } },
+	"settings.auto-roles": { noun: "cargos ao entrar", fields: { roleIds: "cargos" } },
+	"settings.counting": { noun: "contagem", fields: { channelId: "canal", maxCount: "meta" } },
 	"settings.voice-stats": {
-		noun: "member count channels",
-		fields: { memberChannelId: "member channel", botChannelId: "bot channel" },
+		noun: "canais de contagem de membros",
+		fields: { memberChannelId: "canal de membros", botChannelId: "canal de bots" },
 	},
 };
 
@@ -122,7 +126,7 @@ export function describeChange(
 
 	const named = changed.filter((field) => !Object.hasOwn(SWITCHES, field)).map((field) => words.fields[field] ?? field);
 	if (named.length > 0) {
-		parts.push(`${parts.length > 0 ? "changed" : "Changed"} the ${allOf("en", named)} for ${words.noun}`);
+		parts.push(`${parts.length > 0 ? "alterou" : "Alterou"} ${allOf("pt", named)} (${words.noun})`);
 	}
 
 	return capitalise(parts.join(", "));

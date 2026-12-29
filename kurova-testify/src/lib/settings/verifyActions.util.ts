@@ -28,11 +28,11 @@ export async function publishVerifyPanel(
 	config: VerifyConfig,
 	language: BotLanguage = "en",
 ): Promise<string> {
-	if (config.channelId === null) throw new UserFacingError("Pick a channel first.");
+	if (config.channelId === null) throw new UserFacingError("Escolha um canal primeiro.");
 
 	const channel = await guild.channels.fetch(config.channelId).catch(() => null);
 	if (channel?.isSendable() !== true || !channel.isTextBased()) {
-		throw new UserFacingError("I cannot post in that channel any more. Pick another one.");
+		throw new UserFacingError("Não consigo mais postar nesse canal. Escolha outro.");
 	}
 	// Access can be taken away after the channel was picked, and Discord would refuse the post with "Missing Access".
 	requirePostable(channel, language, [PermissionFlagsBits.EmbedLinks]);
@@ -42,7 +42,7 @@ export async function publishVerifyPanel(
 		embeds: [
 			embed({
 				category: "settings",
-				title: `${theme.emoji.verify} Verification`,
+				title: `${theme.emoji.verify} Verificação`,
 				description: config.message,
 				...(icon === null ? {} : { thumbnail: icon }),
 			}),
@@ -51,7 +51,7 @@ export async function publishVerifyPanel(
 			row(
 				button({
 					id: customId("verify", "start"),
-					label: "Verify",
+					label: "Verificar",
 					emoji: theme.emoji.verify,
 					style: ButtonStyle.Success,
 				}),

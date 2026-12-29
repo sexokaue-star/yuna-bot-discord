@@ -21,29 +21,29 @@ export function autoRolePanel(state: AutoRolePanelState, ownerId: string): Conta
 		id: AUTOROLE_PANEL_ID,
 		ownerId,
 		category: "settings",
-		title: "🎭 Auto-roles",
+		title: "🎭 Cargos automáticos",
 		status:
 			state.roleIds.length === 0
-				? "New members are given nothing yet. Pick the roles below."
-				: `New members are given ${roleValue(state.roleIds)}.`,
+				? "Membros novos ainda não recebem nada. Escolha os cargos abaixo."
+				: `Membros novos recebem ${roleValue(state.roleIds)}.`,
 		...(state.note !== undefined ? { note: state.note } : {}),
 		rows:
 			unusable.length === 0
 				? []
 				: [
 						{
-							label: "⚠️ I cannot assign these",
-							value: `${roleValue(unusable)}\nMove my role above them in Server Settings → Roles, or deselect them.`,
+							label: "⚠️ Não consigo entregar estes",
+							value: `${roleValue(unusable)}\nMova meu cargo para acima deles em Configurações do Servidor → Cargos, ou desmarque eles.`,
 						},
 					],
 		pickers: [
 			{
-				label: "Roles given on join",
-				hint: "What is ticked is what new members get — deselect a role to stop giving it.",
+				label: "Cargos dados ao entrar",
+				hint: "O que está marcado é o que membros novos recebem — desmarque um cargo para parar de entregar.",
 				control: row(
 					roleSelect({
 						id: customId(AUTOROLE_PANEL_ID, "roles", ownerId),
-						placeholder: "Roles to give new members…",
+						placeholder: "Cargos para dar a membros novos…",
 						minValues: 0,
 						maxValues: MAX_AUTO_ROLES,
 						defaultRoleIds: state.roleIds,
@@ -54,11 +54,11 @@ export function autoRolePanel(state: AutoRolePanelState, ownerId: string): Conta
 		actions: [
 			{
 				action: "clear",
-				label: "Give nothing",
+				label: "Não dar nada",
 				style: ButtonStyle.Danger,
 				disabled: state.roleIds.length === 0,
 			},
 		],
-		footer: "Applied the moment someone joins. Integration-managed roles cannot be given out.",
+		footer: "Vale no momento em que alguém entra. Cargos gerenciados por integrações não podem ser entregues.",
 	});
 }

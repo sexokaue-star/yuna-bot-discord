@@ -40,13 +40,13 @@ const POLICY = `default-src 'none'; img-src data: ${IMAGE_HOSTS}; style-src 'uns
 const hex = (color: number): string => `#${color.toString(16).padStart(6, "0")}`;
 
 /** As Discord's own client writes a mention it cannot name. */
-const UNNAMED: UnnamedMentions = { user: "unknown-user", role: "deleted-role", channel: "unknown-channel" };
+const UNNAMED: UnnamedMentions = { user: "usuário-desconhecido", role: "cargo-apagado", channel: "canal-desconhecido" };
 
-const UNDESCRIBED = "Picture without a description";
+const UNDESCRIBED = "Imagem sem descrição";
 
-const DATE_AND_TIME = new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
-const LONG_DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
-const TIME = new Intl.DateTimeFormat("en-GB", { timeStyle: "short", timeZone: "UTC" });
+const DATE_AND_TIME = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: "UTC" });
+const LONG_DATE = new Intl.DateTimeFormat("pt-BR", { dateStyle: "long", timeZone: "UTC" });
+const TIME = new Intl.DateTimeFormat("pt-BR", { timeStyle: "short", timeZone: "UTC" });
 
 const when = (iso: string): string => DATE_AND_TIME.format(new Date(iso));
 
@@ -94,7 +94,7 @@ class Page {
 
 	person(id: string | null): { name: string; color: number; avatar: string | null; bot: boolean } {
 		const person = id === null ? undefined : this.data.people[id];
-		return person ?? { name: "Unknown user", color: 0, avatar: null, bot: false };
+		return person ?? { name: "Usuário desconhecido", color: 0, avatar: null, bot: false };
 	}
 
 	name(id: string | null): string {
@@ -144,7 +144,7 @@ class Page {
 			case "strike":
 				return `<s>${this.nodes(node.children, big)}</s>`;
 			case "spoiler":
-				return `<label class="spoiler"><input type="checkbox" aria-label="Spoiler, select to show"><span>${this.nodes(node.children, big)}</span></label>`;
+				return `<label class="spoiler"><input type="checkbox" aria-label="Spoiler, selecione para mostrar"><span>${this.nodes(node.children, big)}</span></label>`;
 			case "code":
 				return `<code>${escapeHtml(node.text)}</code>`;
 			case "codeBlock":
@@ -196,7 +196,7 @@ class Page {
 					.map((item) =>
 						item.type === "button"
 							? this.button(item)
-							: `<span class="select">${escapeHtml(item.placeholder ?? "Make a selection")}<span class="chevron">⌄</span></span>`,
+							: `<span class="select">${escapeHtml(item.placeholder ?? "Faça uma seleção")}<span class="chevron">⌄</span></span>`,
 					)
 					.join("")}</div>`;
 			case "text":
@@ -233,7 +233,7 @@ class Page {
 
 	spoilered(html: string, spoiler: boolean): string {
 		if (html === "" || !spoiler) return html;
-		return `<label class="spoiler-picture"><input type="checkbox" aria-label="Spoiler, select to show">${html}</label>`;
+		return `<label class="spoiler-picture"><input type="checkbox" aria-label="Spoiler, selecione para mostrar">${html}</label>`;
 	}
 
 	attachment(file: TranscriptAttachment): string {
@@ -311,7 +311,7 @@ class Page {
 		const edited =
 			message.editedAt === null
 				? ""
-				: ` <span class="edited" title="${escapeHtml(when(message.editedAt))}">(edited)</span>`;
+				: ` <span class="edited" title="${escapeHtml(when(message.editedAt))}">(editada)</span>`;
 		const content =
 			message.content === "" ? "" : `<div class="text">${this.markdown(message.content, true)}${edited}</div>`;
 		const files = message.attachments.map((file) => this.attachment(file)).join("");
@@ -340,17 +340,17 @@ class Page {
 	context(message: TranscriptMessage): string {
 		if (message.command !== null) {
 			const command =
-				message.command.name === "" ? "a command" : `<span class="command">/${escapeHtml(message.command.name)}</span>`;
-			return `<div class="context">${this.avatar(message.command.userId, "small")}${this.name(message.command.userId)}<span class="muted"> used </span>${command}</div>`;
+				message.command.name === "" ? "um comando" : `<span class="command">/${escapeHtml(message.command.name)}</span>`;
+			return `<div class="context">${this.avatar(message.command.userId, "small")}${this.name(message.command.userId)}<span class="muted"> usou </span>${command}</div>`;
 		}
 		if (message.replyTo === null) return "";
 		const inTranscript = this.data.messages.some((other) => other.id === message.replyTo);
 		if (message.reply === null) {
-			return `<div class="context"><span class="muted">Original message was deleted</span></div>`;
+			return `<div class="context"><span class="muted">A mensagem original foi apagada</span></div>`;
 		}
 		const preview =
 			escapeHtml(markdownPreview(message.reply.content, this.data, UNNAMED).slice(0, 100)) ||
-			"<em>Click to see attachment</em>";
+			"<em>Clique para ver o anexo</em>";
 		const text = inTranscript ? `<a href="#m${message.replyTo}">${preview}</a>` : `<span>${preview}</span>`;
 		return `<div class="context">${message.reply.authorId === null ? "" : `${this.avatar(message.reply.authorId, "small")}${this.name(message.reply.authorId)}`}${text}</div>`;
 	}
@@ -361,11 +361,11 @@ class Page {
 		const lines: Record<Exclude<TranscriptMessage["kind"], "default">, [string, string]> = {
 			pin: [
 				"📌",
-				`${who} pinned ${message.replyTo !== null && this.data.messages.some((other) => other.id === message.replyTo) ? `<a href="#m${message.replyTo}">a message</a>` : "a message"} to this channel.`,
+				`${who} fixou ${message.replyTo !== null && this.data.messages.some((other) => other.id === message.replyTo) ? `<a href="#m${message.replyTo}">uma mensagem</a>` : "uma mensagem"} neste canal.`,
 			],
-			join: ["➡️", `${who} joined the server.`],
-			boost: ["🚀", `${who} boosted the server.`],
-			thread: ["🧵", `${who} started a thread: <strong>${escapeHtml(message.content)}</strong>`],
+			join: ["➡️", `${who} entrou no servidor.`],
+			boost: ["🚀", `${who} impulsionou o servidor.`],
+			thread: ["🧵", `${who} iniciou um tópico: <strong>${escapeHtml(message.content)}</strong>`],
 		};
 		const [icon, line] = lines[message.kind === "default" ? "pin" : message.kind];
 		return `<div class="message system" id="m${message.id}"><div class="line"><div class="gutter"><span class="system-icon" aria-hidden="true">${icon}</span></div><div class="content"><p>${line} ${time}</p>${this.body({ ...message, content: "" })}</div></div></div>`;
@@ -407,14 +407,14 @@ class Page {
 	}
 
 	header(): string {
-		const name = (id: string | null): string => (id === null ? "Nobody" : escapeHtml(this.person(id).name));
+		const name = (id: string | null): string => (id === null ? "Ninguém" : escapeHtml(this.person(id).name));
 		const rows: [string, string][] = [
-			["Opened by", name(this.data.ownerId)],
-			["Claimed by", name(this.data.claimedById)],
-			["Closed by", name(this.data.closedById)],
-			["Opened", escapeHtml(when(this.data.openedAt))],
-			["Closed", escapeHtml(when(this.data.closedAt))],
-			["Messages", String(this.data.messages.length)],
+			["Aberto por", name(this.data.ownerId)],
+			["Assumido por", name(this.data.claimedById)],
+			["Fechado por", name(this.data.closedById)],
+			["Aberto", escapeHtml(when(this.data.openedAt))],
+			["Fechado", escapeHtml(when(this.data.closedAt))],
+			["Mensagens", String(this.data.messages.length)],
 		];
 		const icon =
 			this.picture(this.data.guildIcon, "", "guild-icon") ||
@@ -549,18 +549,18 @@ export function transcriptHtml(data: TicketTranscript, images: TranscriptImages 
 	const page = new Page(data, images);
 	const count = data.messages.length;
 	const start = data.earlierLeftOut
-		? '<p class="note">This ticket had more messages than a transcript keeps. The earliest are left out.</p>'
-		: `<p class="start">This is the start of the #${escapeHtml(data.channelName)} channel.</p>`;
+		? '<p class="note">Este ticket teve mais mensagens do que uma transcrição guarda. As mais antigas ficaram de fora.</p>'
+		: `<p class="start">Este é o começo do canal #${escapeHtml(data.channelName)}.</p>`;
 	const notes = [
 		data.messages.some((message) => message.attachments.length > 0)
-			? '<p class="note">Files other than pictures are links to Discord, which stop working a while after the ticket’s channel is deleted.</p>'
+			? '<p class="note">Arquivos que não são imagens são links para o Discord, que param de funcionar um tempo depois que o canal do ticket é apagado.</p>'
 			: "",
-		count === 0 ? '<p class="note">Nobody wrote anything in this ticket.</p>' : "",
+		count === 0 ? '<p class="note">Ninguém escreveu nada neste ticket.</p>' : "",
 	];
 
 	return [
 		"<!doctype html>",
-		'<html lang="en">',
+		'<html lang="pt-BR">',
 		"<head>",
 		'<meta charset="utf-8">',
 		`<meta http-equiv="Content-Security-Policy" content="${POLICY}">`,
@@ -573,7 +573,7 @@ export function transcriptHtml(data: TicketTranscript, images: TranscriptImages 
 		"<body>",
 		page.header(),
 		`<main>${start}${notes.join("")}${page.messages()}</main>`,
-		`<footer>Exported ${String(count)} message${count === 1 ? "" : "s"}. Times are in UTC.</footer>`,
+		`<footer>${String(count)} ${count === 1 ? "mensagem exportada" : "mensagens exportadas"}. Horários em UTC.</footer>`,
 		embeddedData(data),
 		"</body>",
 		"</html>",

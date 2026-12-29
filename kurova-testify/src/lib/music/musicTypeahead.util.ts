@@ -86,7 +86,7 @@ export class TrackTypeahead {
 		// A pasted link needs no lookup, and offering one row makes it obvious the paste was understood.
 		if (query.kind === "url") {
 			// A link Discord would refuse as a value is worse than no row at all: picking a cut-off one plays nothing.
-			await interaction.respond(typed.length > CHOICE_MAX ? [] : [{ name: "Play this link", value: typed }]);
+			await interaction.respond(typed.length > CHOICE_MAX ? [] : [{ name: "Tocar este link", value: typed }]);
 			return;
 		}
 

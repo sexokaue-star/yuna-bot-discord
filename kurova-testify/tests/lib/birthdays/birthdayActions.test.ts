@@ -28,10 +28,10 @@ beforeEach(() => {
 
 describe("applyBirthdaySettings", () => {
 	it("refuses to turn on with nowhere to post, and a channel it cannot post in", async () => {
-		await expect(applyBirthdaySettings(guild, { enabled: true }, null)).rejects.toThrow(/Pick a channel/);
+		await expect(applyBirthdaySettings(guild, { enabled: true }, null)).rejects.toThrow(/Escolha um canal/);
 
 		jest.mocked(canPostIn).mockReturnValue(false);
-		await expect(applyBirthdaySettings(guild, { channelId: CHANNEL }, null)).rejects.toThrow(/cannot post/);
+		await expect(applyBirthdaySettings(guild, { channelId: CHANNEL }, null)).rejects.toThrow(/I cannot post/);
 		expect(saveBirthdaySettings).not.toHaveBeenCalled();
 	});
 });
@@ -40,7 +40,7 @@ describe("setOwnBirthday", () => {
 	const sam = { id: "100000000000000001", username: "sam" } as User;
 
 	it("refuses a day the month does not have", async () => {
-		await expect(setOwnBirthday(GUILD, sam, 31, 4)).rejects.toThrow(/not a day in that month/);
+		await expect(setOwnBirthday(GUILD, sam, 31, 4)).rejects.toThrow(/não existe nesse mês/);
 		expect(shareBirthday).not.toHaveBeenCalled();
 	});
 });

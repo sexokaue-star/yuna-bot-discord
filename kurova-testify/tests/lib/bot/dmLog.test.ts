@@ -39,7 +39,7 @@ describe("the DM log post", () => {
 		const field = (posted.embeds![0] as { toJSON(): { fields: { name: string; value: string }[] } }).toJSON()
 			.fields[2]!;
 
-		expect(field.name).toBe("Attachments (10)");
+		expect(field.name).toBe("Anexos (10)");
 		expect(field.value.split("\n").every((line) => /^\[file\d\.txt\]\(https:\S+f\)$/.test(line))).toBe(true);
 	});
 
@@ -55,8 +55,8 @@ describe("the DM log post", () => {
 			}
 		).toJSON();
 
-		expect(json.description).toBe("*No text content.*");
-		expect(json.fields[2]).toMatchObject({ name: "Attachments (2)" });
+		expect(json.description).toBe("*Sem texto.*");
+		expect(json.fields[2]).toMatchObject({ name: "Anexos (2)" });
 		expect(json.fields[2]!.value).toContain("[notes.txt]");
 		expect(json.fields[2]!.value).toContain("[cat photo.png]");
 		expect(json.image?.url).toBe("https://cdn.example/a/cat%20photo.png?ex=2");
@@ -69,7 +69,7 @@ describe("the DM log post", () => {
 	it("offers Back and Reply on the sender's details", () => {
 		const buttons = labelsOf(dmLogRow(AUTHOR, "user"));
 
-		expect(buttons.map((button) => button.label)).toEqual(["Back to message", "Reply"]);
+		expect(buttons.map((button) => button.label)).toEqual(["Voltar à mensagem", "Responder"]);
 		expect(buttons.map((button) => parseCustomId(button.id))).toEqual([
 			{ id: DM_LOG_ID, action: "back", args: [AUTHOR] },
 			{ id: DM_LOG_ID, action: "reply", args: [AUTHOR] },
@@ -118,7 +118,7 @@ describe("the DM log's buttons", () => {
 		expect(submitted.reply).toHaveBeenCalledWith(
 			expect.objectContaining({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 }),
 		);
-		expect(JSON.stringify(submitted.reply.mock.calls)).toContain("Sent to **@kermit**");
+		expect(JSON.stringify(submitted.reply.mock.calls)).toContain("Enviado para **@kermit**");
 	});
 
 	/** A full-length reply was echoed whole after "Sent to", so the confirmation passed 2,000 and failed once it had sent. */

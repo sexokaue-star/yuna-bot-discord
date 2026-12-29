@@ -36,7 +36,7 @@ export interface SetupActor {
 
 const STARTING_STYLE = "card";
 
-const WELCOME_NAMES = [/welcome/i, /general/i, /lobby/i, /chat/i];
+const WELCOME_NAMES = [/boas-vindas|bem-vind/i, /welcome/i, /geral|general/i, /recep|lobby/i, /chat/i];
 const LOG_NAME = /log|audit/i;
 
 /** Text channels the bot can post this in and the person could post in themselves, in the server's own order. */
@@ -126,15 +126,17 @@ export async function readSetupChecklist(
 }
 
 const BLOCKED: Record<"no_channel" | "bot_cannot_create" | "you_cannot_create", string> = {
-	no_channel: "There is no channel both of us can post in. Pick one on the feature's own screen.",
-	bot_cannot_create: "I need the Manage Channels permission to make a private log channel. Pick one instead.",
-	you_cannot_create: "Making a channel needs the Manage Channels permission. Pick an existing channel instead.",
+	no_channel: "Não há canal onde nós dois consigamos postar. Escolha um na tela do próprio recurso.",
+	bot_cannot_create:
+		"Preciso da permissão Gerenciar Canais para criar um canal de registro privado. Escolha um existente.",
+	you_cannot_create: "Criar um canal precisa da permissão Gerenciar Canais. Escolha um canal existente.",
 };
 
 /** The channel is private to the bot, the person who asked, and the administrators Discord always lets through. */
 async function createLogChannel(guild: Guild, actor: SetupActor): Promise<TextChannel> {
 	const me = guild.members.me;
-	if (me === null) throw new UserFacingError("I am not fully connected to this server yet. Try again in a moment.");
+	if (me === null)
+		throw new UserFacingError("Ainda não estou totalmente conectado a este servidor. Tente de novo daqui a pouco.");
 
 	const overwrites: OverwriteResolvable[] = [
 		{ id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
@@ -157,7 +159,7 @@ async function createLogChannel(guild: Guild, actor: SetupActor): Promise<TextCh
 			name: AUDIT_LOG_CHANNEL_NAME,
 			type: ChannelType.GuildText,
 			permissionOverwrites: overwrites,
-			reason: "Audit log set up from the dashboard",
+			reason: "Registro de auditoria configurado pelo painel",
 		});
 	} catch (error) {
 		if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.MissingPermissions) {
@@ -183,7 +185,7 @@ export async function runSetupStep(
 	off: ReadonlySet<BotFeature> = NONE_OFF,
 ): Promise<{ checklist: SetupChecklist; channelId: string | null }> {
 	const before = (await readSetupChecklist(guild, actor, off)).steps.find((candidate) => candidate.step === step);
-	if (before === undefined || before.done) throw new UserFacingError("That is already set up.");
+	if (before === undefined || before.done) throw new UserFacingError("Isso já está configurado.");
 	if (before.blocker !== null) throw new UserFacingError(BLOCKED[before.blocker]);
 
 	let channelId: string | null = null;
@@ -197,7 +199,7 @@ export async function runSetupStep(
 		await saveWelcome(guild.id, { channelId, message, style });
 	} else {
 		channelId = before.channelId ?? (await createLogChannel(guild, actor)).id;
-		if (!(await turnLogOn(guild.id, channelId))) throw new UserFacingError("That is already set up.");
+		if (!(await turnLogOn(guild.id, channelId))) throw new UserFacingError("Isso já está configurado.");
 	}
 
 	return { checklist: await readSetupChecklist(guild, actor, off), channelId };

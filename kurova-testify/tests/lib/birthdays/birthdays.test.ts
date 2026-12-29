@@ -24,6 +24,6 @@ describe("the shared date rules", () => {
 	});
 
 	it("writes the day and month, and never a year", () => {
-		expect(dayMonth(25, 10)).toBe("25 October");
+		expect(dayMonth(25, 10)).toBe("25 de outubro");
 	});
 });

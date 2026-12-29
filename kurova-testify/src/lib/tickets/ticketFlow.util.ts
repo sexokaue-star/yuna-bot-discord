@@ -158,7 +158,7 @@ async function openTicketChannel(guild: Guild, setup: TicketSetupRecord, owner: 
 		);
 	} catch (error) {
 		// Without its record or its buttons nothing could ever close it, and it would hold back the next one.
-		await Promise.allSettled([deleteTicket(channel.id), channel.delete("The ticket could not be opened")]);
+		await Promise.allSettled([deleteTicket(channel.id), channel.delete("Não foi possível abrir o ticket")]);
 		throw error;
 	}
 	return channel;
@@ -179,7 +179,7 @@ export async function claimTicketFor(ticket: TicketRecord, moderatorId: string):
 		// Read before the claim, so a handler who won the race a moment ago is not named yet.
 		throw new UserFacingError(
 			ticket.claimedById === null
-				? "Somebody else has just claimed this ticket."
+				? "Outra pessoa acabou de assumir este ticket."
 				: `${strings.ticket.alreadyClaimed} <@${ticket.claimedById}>.`,
 		);
 	}
@@ -248,12 +248,12 @@ async function fileTranscript(
 				embeds: [
 					embed({
 						category: "tickets",
-						title: `Ticket ${ticket.ticketId} closed`,
+						title: `Ticket ${ticket.ticketId} fechado`,
 						fields: [
 							{ name: strings.ticket.transcriptMember, value: personById(client, ticket.ownerId), inline: true },
 							{
 								name: strings.ticket.transcriptClaimed,
-								value: ticket.claimedById !== null ? personById(client, ticket.claimedById) : "Nobody",
+								value: ticket.claimedById !== null ? personById(client, ticket.claimedById) : "Ninguém",
 								inline: true,
 							},
 							{ name: strings.ticket.transcriptModerator, value: personText(closedBy), inline: true },
@@ -317,6 +317,6 @@ export async function closeTicket(
 	}
 
 	client.timers.after(`ticket:${channel.id}`, TICKET.closeDelayMs, async () => {
-		await channel.delete(`Ticket closed by ${closedBy.username}`).catch(() => null);
+		await channel.delete(`Ticket fechado por ${closedBy.username}`).catch(() => null);
 	});
 }

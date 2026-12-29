@@ -3,11 +3,12 @@ export function parseWholeNumber(
 	label: string,
 	bounds: { min: number; max: number },
 ): { ok: true; value: number } | { ok: false; reason: string } {
-	const value = Number(raw.trim().replace(/[,_\s]/g, ""));
+	const cleaned = raw.trim().replace(/[, _\s]/g, "");
+	const value = Number(/^\d{1,3}(\.\d{3})+$/.test(cleaned) ? cleaned.replace(/\./g, "") : cleaned);
 
-	if (!Number.isInteger(value)) return { ok: false, reason: `**${label}** has to be a whole number.` };
+	if (!Number.isInteger(value)) return { ok: false, reason: `**${label}** precisa ser um número inteiro.` };
 	if (value < bounds.min || value > bounds.max) {
-		return { ok: false, reason: `**${label}** has to be between ${bounds.min} and ${bounds.max}.` };
+		return { ok: false, reason: `**${label}** precisa ficar entre ${bounds.min} e ${bounds.max}.` };
 	}
 
 	return { ok: true, value };

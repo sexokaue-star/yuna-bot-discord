@@ -120,7 +120,7 @@ export function trackFromInfo(info: TrackInfo, requestedBy: string, source: Trac
 
 	return {
 		url,
-		title: nameFrom(info.title) ?? nameFromAddress(url) ?? "Unknown track",
+		title: nameFrom(info.title) ?? nameFromAddress(url) ?? "Faixa desconhecida",
 		author: nameFrom(info.uploader) ?? nameFrom(info.channel),
 		durationMs: durationSeconds === null || durationSeconds <= 0 ? null : Math.round(durationSeconds * 1_000),
 		thumbnail: pictureFrom(info.thumbnail),
@@ -245,7 +245,8 @@ export const SOUNDCLOUD_SEARCH_DEPTH = 5;
 
 const NOTHING_PLAYABLE: DownloadProblem = {
 	kind: "drm",
-	advice: "Everything SoundCloud found for that is DRM-protected, so no bot can play it. Try a different search.",
+	advice:
+		"Tudo que o SoundCloud achou para isso é protegido por DRM, então nenhum bot consegue tocar. Tente outra busca.",
 };
 
 /** A result with no formats is one the service would not hand over: DRM-protected, or blocked where the bot runs. */
@@ -265,7 +266,9 @@ export async function resolveTracks(
 	options: { flat?: boolean; results?: number } = {},
 ): Promise<Track[]> {
 	if (binaries.ytDlp === null) {
-		throw new UserFacingError("Music needs `yt-dlp`, which is not installed. Run `npm run music:setup` on the host.");
+		throw new UserFacingError(
+			"A música precisa do `yt-dlp`, que não está instalado. Rode `npm run music:setup` no servidor.",
+		);
 	}
 
 	const flat = options.flat === true;
@@ -502,9 +505,9 @@ export function openStream(
 	binaries: MusicBinaries,
 	options: StreamOptions = {},
 ): OpenStream {
-	if (binaries.ytDlp === null) throw new UserFacingError("Music needs `yt-dlp`, which is not installed.");
+	if (binaries.ytDlp === null) throw new UserFacingError("A música precisa do `yt-dlp`, que não está instalado.");
 	const ffmpeg = plan.shape === "transcode" ? binaries.ffmpeg : undefined;
-	if (ffmpeg === null) throw new UserFacingError("That track needs FFmpeg to play, and it is not installed.");
+	if (ffmpeg === null) throw new UserFacingError("Essa faixa precisa do FFmpeg para tocar, e ele não está instalado.");
 
 	const scratch = scratchFolder();
 	const source = spawn(binaries.ytDlp, ytDlpStreamArgs(plan.formatId, url), {

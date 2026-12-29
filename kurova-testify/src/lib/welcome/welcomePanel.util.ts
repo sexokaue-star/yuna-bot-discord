@@ -19,12 +19,18 @@ interface WelcomePanelState {
 }
 
 const STYLE_LABELS = {
-	text: "Plain message",
+	text: "Mensagem simples",
 	embed: "Embed",
-	card: "Image card",
+	container: "Container",
+	card: "Cartão com imagem",
 } as const;
 
-const STYLE_AS = { text: "a **plain message**", embed: "an **embed**", card: "an **image card**" } as const;
+const STYLE_AS = {
+	text: "uma **mensagem simples**",
+	embed: "um **embed**",
+	container: "um **container**",
+	card: "um **cartão com imagem**",
+} as const;
 
 export function welcomePanel(
 	state: WelcomePanelState,
@@ -32,16 +38,16 @@ export function welcomePanel(
 ): ContainerMessage & { allowedMentions: { parse: [] } } {
 	const { config } = state;
 	const channel = channelPicker(WELCOME_PANEL_ID, "channel", ownerId, {
-		label: "Greeting channel",
-		hint: "Where the welcome is posted when someone joins.",
-		placeholder: config === null ? "Greet new members in…" : "Move the greeting somewhere else…",
+		label: "Canal de boas-vindas",
+		hint: "Onde as boas-vindas são postadas quando alguém entra.",
+		placeholder: config === null ? "Receber novos membros em…" : "Mover as boas-vindas para outro lugar…",
 		channelId: config?.channelId ?? null,
 	});
 	const screen = {
 		id: WELCOME_PANEL_ID,
 		ownerId,
 		category: "settings",
-		title: "👋 Welcome messages",
+		title: "👋 Mensagens de boas-vindas",
 		...(state.note !== undefined ? { note: state.note } : {}),
 	} as const;
 
@@ -50,8 +56,8 @@ export function welcomePanel(
 			settingsScreen({
 				...screen,
 				status:
-					"Nobody is greeted yet. Pick a channel below and I will start.\n" +
-					"-# You can change the wording and the look afterwards.",
+					"Ninguém é recebido ainda. Escolha um canal abaixo e eu começo.\n" +
+					"-# Você pode mudar o texto e o visual depois.",
 				pickers: [channel],
 			}),
 		);
@@ -60,18 +66,22 @@ export function welcomePanel(
 	return withoutPings(
 		settingsScreen({
 			...screen,
-			status: `New members are greeted in <#${config.channelId}> as ${STYLE_AS[config.style]}.`,
+			status: `Novos membros são recebidos em <#${config.channelId}> como ${STYLE_AS[config.style]}.`,
 			rows: [
-				...cannotPostRows(config.channelId, state.canSend !== false, "send messages, embed links and attach files"),
-				{ label: "The message", value: `>>> ${config.message}`, action: { action: "edit", label: "Edit" } },
+				...cannotPostRows(
+					config.channelId,
+					state.canSend !== false,
+					"enviar mensagens, inserir links e anexar arquivos",
+				),
+				{ label: "A mensagem", value: `>>> ${config.message}`, action: { action: "edit", label: "Editar" } },
 				...(config.style === "card"
 					? [
 							{
-								label: "Background",
+								label: "Fundo",
 								value: config.hasBackground
-									? "Your own picture. Upload another with `/welcome background`."
-									: "The default gradient. Upload your own with `/welcome background`: a PNG or JPG, ideally 1024×400.",
-								action: { action: "clear-bg", label: "Remove background", disabled: !config.hasBackground },
+									? "Sua própria imagem. Envie outra com `/welcome background`."
+									: "O degradê padrão. Envie o seu com `/welcome background`: um PNG ou JPG, de preferência 1024×400.",
+								action: { action: "clear-bg", label: "Remover o fundo", disabled: !config.hasBackground },
 							},
 						]
 					: []),
@@ -79,8 +89,8 @@ export function welcomePanel(
 			pickers: [
 				channel,
 				{
-					label: "Sent as",
-					hint: "The image card is a picture with their name and avatar on it.",
+					label: "Enviada como",
+					hint: "O cartão com imagem é uma foto com o nome e o avatar da pessoa.",
 					control: row(
 						...WELCOME_STYLES.map((style) =>
 							button({
@@ -94,8 +104,8 @@ export function welcomePanel(
 				},
 			],
 			actions: [
-				{ action: "preview", label: "Preview" },
-				{ action: "off", label: "Turn off", style: ButtonStyle.Danger },
+				{ action: "preview", label: "Prévia" },
+				{ action: "off", label: "Desligar", style: ButtonStyle.Danger },
 			],
 			footer: PLACEHOLDER_LINE,
 		}),

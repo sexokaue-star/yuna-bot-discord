@@ -138,22 +138,22 @@ export function statusLines(found: MusicBinaries, forOwner: boolean, now = Date.
 	const age = version === null ? null : ageInDays(version, now);
 
 	if (found.ytDlp === null) {
-		lines.push("✗ **yt-dlp** — not found. Run `npm run music:setup` on the host.");
+		lines.push("✗ **yt-dlp** — não encontrado. Rode `npm run music:setup` no servidor.");
 	} else {
-		const aged = version === null ? "" : ` ${version}${age === null ? "" : ` (${String(age)} days old)`}`;
+		const aged = version === null ? "" : ` ${version}${age === null ? "" : ` (${String(age)} dias)`}`;
 		lines.push(`✓ **yt-dlp**${aged}${where(found.ytDlp)}`);
 	}
 
-	lines.push(found.ffmpeg === null ? "✗ **FFmpeg** — not found" : `✓ **FFmpeg**${where(found.ffmpeg)}`);
+	lines.push(found.ffmpeg === null ? "✗ **FFmpeg** — não encontrado" : `✓ **FFmpeg**${where(found.ffmpeg)}`);
 
 	if (age !== null && age > STALE_AFTER_DAYS) {
 		lines.push(
-			"-# ⚠️ YouTube changes often, and an extractor this old is the usual cause of `HTTP Error 403`. Run `npm run music:setup` on the host, then restart the bot.",
+			"-# ⚠️ O YouTube muda sempre, e um extrator tão antigo é a causa mais comum do `HTTP Error 403`. Rode `npm run music:setup` no servidor e reinicie o bot.",
 		);
 	}
 
 	if (found.ffmpeg === null) {
-		lines.push("-# Without FFmpeg, tracks not already in Opus cannot play and the volume cannot be changed.");
+		lines.push("-# Sem o FFmpeg, faixas que já não estão em Opus não tocam e o volume não muda.");
 	}
 
 	return lines;

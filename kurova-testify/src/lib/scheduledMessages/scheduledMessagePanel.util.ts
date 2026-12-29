@@ -26,10 +26,10 @@ function when(iso: string): string {
 export function scheduleHub(messages: readonly ScheduledMessage[], ownerId: string, note?: string): QuietPanel {
 	const parts: ContainerPart[] = [
 		text(
-			`## ⏰ Scheduled messages\n${
+			`## ⏰ Mensagens agendadas\n${
 				messages.length === 0
-					? "None yet. Use `/schedule add` to post a message later, once or every day or week."
-					: `${String(messages.length)} of ${String(SCHEDULE_LIMITS.maxPerGuild)}.`
+					? "Nenhuma ainda. Use `/schedule add` para postar uma mensagem depois, uma vez só, todo dia ou toda semana."
+					: `${String(messages.length)} de ${String(SCHEDULE_LIMITS.maxPerGuild)}.`
 			}`,
 		),
 	];
@@ -50,12 +50,12 @@ export function scheduleHub(messages: readonly ScheduledMessage[], ownerId: stri
 			row(
 				select({
 					id: customId(SCHEDULE_PANEL_ID, "open", ownerId),
-					placeholder: "Choose one to change or delete…",
+					placeholder: "Escolha uma para alterar ou apagar…",
 					options: messages.map((entry) =>
 						option({
 							label: truncate(flat(entry.message), 100),
 							value: entry.id,
-							description: `${REPEAT_LABELS[entry.repeat]} · next ${utc(entry.nextAt)}`,
+							description: `${REPEAT_LABELS[entry.repeat]} · próxima ${utc(entry.nextAt)}`,
 						}),
 					),
 				}),
@@ -63,7 +63,7 @@ export function scheduleHub(messages: readonly ScheduledMessage[], ownerId: stri
 		);
 	}
 
-	parts.push(text("-# Every post pings nobody, so a mention in it is shown but nobody is notified."));
+	parts.push(text("-# Nenhuma postagem menciona ninguém, então uma menção nela aparece, mas ninguém é notificado."));
 
 	return withoutPings(containerMessage(container({ category: "settings", parts })));
 }
@@ -80,29 +80,29 @@ export function scheduleEditor(state: ScheduleEditorState, ownerId: string): Qui
 	const args = [schedule.id];
 
 	const rows: ScreenRow[] = [
-		{ label: "Next post", value: when(schedule.nextAt), action: { action: "time", label: "Change", args } },
+		{ label: "Próxima postagem", value: when(schedule.nextAt), action: { action: "time", label: "Alterar", args } },
 		{
-			label: "Repeats",
+			label: "Repete",
 			value: REPEAT_LABELS[schedule.repeat],
-			action: { action: "repeat", label: "Change", args },
+			action: { action: "repeat", label: "Alterar", args },
 		},
-		{ label: "Message", value: truncate(schedule.message, 1_000), action: { action: "edit", label: "Edit", args } },
+		{ label: "Mensagem", value: truncate(schedule.message, 1_000), action: { action: "edit", label: "Editar", args } },
 	];
 	if (!schedule.canSend) {
 		rows.push({
-			label: "⚠️ Cannot post",
-			value: `I cannot post in <#${schedule.channelId}>, so this will be skipped. Give me Send Messages there, or move it.`,
+			label: "⚠️ Não dá para postar",
+			value: `Não consigo postar em <#${schedule.channelId}>, então essa vai ser pulada. Me dê Enviar Mensagens lá, ou mova ela.`,
 		});
 	}
 
 	const actions: ScreenAction[] = state.confirmingDelete
 		? [
-				{ action: "delete-yes", label: "Delete it", style: ButtonStyle.Danger, args },
-				{ action: "delete-no", label: "Keep it", args },
+				{ action: "delete-yes", label: "Apagar", style: ButtonStyle.Danger, args },
+				{ action: "delete-no", label: "Manter", args },
 			]
 		: [
-				{ action: "delete", label: "Delete", style: ButtonStyle.Danger, args },
-				{ action: "hub", label: "All scheduled messages" },
+				{ action: "delete", label: "Apagar", style: ButtonStyle.Danger, args },
+				{ action: "hub", label: "Todas as mensagens agendadas" },
 			];
 
 	return withoutPings(
@@ -110,19 +110,19 @@ export function scheduleEditor(state: ScheduleEditorState, ownerId: string): Qui
 			id: SCHEDULE_PANEL_ID,
 			ownerId,
 			category: "settings",
-			title: "⏰ Scheduled message",
+			title: "⏰ Mensagem agendada",
 			status: state.confirmingDelete
-				? "Delete this scheduled message? It will not be posted."
-				: `Posts in <#${schedule.channelId}>. Every change applies the moment you make it.`,
+				? "Apagar esta mensagem agendada? Ela não vai ser postada."
+				: `Posta em <#${schedule.channelId}>. Toda mudança vale no momento em que você faz.`,
 			...(state.note !== undefined ? { note: state.note } : {}),
 			rows,
 			pickers: [
 				{
-					label: "Posted in",
+					label: "Postado em",
 					control: row(
 						channelSelect({
 							id: customId(SCHEDULE_PANEL_ID, "channel", schedule.id, ownerId),
-							placeholder: "Channel to post in…",
+							placeholder: "Canal para postar…",
 							defaultChannelIds: [schedule.channelId],
 						}),
 					),

@@ -3,7 +3,7 @@ import { assertMenuTarget, WARN_MENU, warnForm } from "@lib/moderation";
 
 export default defineContextMenu({
 	name: "Warn",
-	description: "Warns a member, with the reason typed in a form, exactly as `/warn create` does.",
+	description: "Adverte um membro, com o motivo digitado em um formulário, igual ao `/advertir criar`.",
 	type: "user",
 	...WARN_MENU,
 

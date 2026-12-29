@@ -4,9 +4,9 @@ import { PermissionsBitField, type PermissionResolvable } from "discord.js";
 import { z } from "zod";
 import { HIDDEN_CATEGORIES } from "@config/categories";
 import { type Command, type CommandOption } from "@core/command";
-import { allOf } from "@core/language";
+import { allOf, permissionName } from "@core/language";
 import { assetPath } from "@core/paths";
-import { formatDurationLong, permissionNames } from "@lib/format/format.util";
+import { formatDurationLong } from "@lib/format/format.util";
 import { type SupportContext, type SupportEntry } from "@lib/support/support.types";
 import { fillFacts, unknownFacts } from "@lib/support/supportFacts.util";
 import { isSupportTopic, plainLine, SUPPORT_ARTICLE_ID, SUPPORT_LIMITS } from "@testify/shared";
@@ -104,7 +104,9 @@ export function loadArticles(directory = assetPath("support")): ArticleResult[] 
 
 function permissionList(permissions: PermissionResolvable[] | undefined): string[] {
 	if (permissions === undefined || permissions.length === 0) return [];
-	return permissionNames(new PermissionsBitField(permissions).toArray()).map((name) => `**${name}**`);
+	return [...new Set(new PermissionsBitField(permissions).toArray())].map(
+		(name) => `**${permissionName("pt", name)}**`,
+	);
 }
 
 function usage(path: string, options: readonly CommandOption[]): string {
@@ -116,19 +118,19 @@ function optionLine(option: CommandOption): string {
 	const choices =
 		option.choices === undefined || option.choices.length === 0
 			? ""
-			: ` One of ${allOf(
-					"en",
+			: ` Um de ${allOf(
+					"pt",
 					option.choices.map((choice) => `\`${choice.name}\``),
 				)}.`;
 
-	return `- **${option.name}**${option.required === true ? " (required)" : ""}: ${option.description}${choices}`;
+	return `- **${option.name}**${option.required === true ? " (obrigatório)" : ""}: ${option.description}${choices}`;
 }
 
 /** A reference page per command, written from the same metadata Discord is given, so it cannot drift from the bot. */
 export function commandReference(command: Command): string {
 	const subcommands = command.subcommands ?? [];
 	const options = command.options ?? [];
-	const lines = [command.description, "", "### How to use it"];
+	const lines = [command.description, "", "### Como usar"];
 
 	if (subcommands.length === 0) {
 		lines.push(usage(`/${command.name}`, options));
@@ -137,7 +139,7 @@ export function commandReference(command: Command): string {
 		lines.push(
 			...subcommands.map((sub) => {
 				const extra = permissionList(sub.permissions);
-				const needs = extra.length === 0 ? "" : ` Needs ${allOf("en", extra)}.`;
+				const needs = extra.length === 0 ? "" : ` Precisa de ${allOf("pt", extra)}.`;
 				return `- ${usage(`/${command.name} ${sub.name}`, sub.options ?? [])}: ${sub.description}${needs}`;
 			}),
 		);
@@ -147,25 +149,26 @@ export function commandReference(command: Command): string {
 	const alsoAs =
 		aliases.length === 0
 			? ""
-			: `, or ${allOf(
-					"en",
+			: `, ou ${allOf(
+					"pt",
 					aliases.map((alias) => `\`{prefix}${alias}\``),
 				)}`;
-	const notes = [`- Works as a prefix command too: \`{prefix}${command.name}\`${alsoAs}.`];
+	const notes = [`- Funciona como comando de prefixo também: \`{prefix}${command.name}\`${alsoAs}.`];
 
 	const yours = permissionList(command.permissions);
-	if (yours.length > 0) notes.push(`- You need ${allOf("en", yours)}.`);
+	if (yours.length > 0) notes.push(`- Você precisa de ${allOf("pt", yours)}.`);
 	const bots = permissionList(command.botPermissions);
-	if (bots.length > 0) notes.push(`- The bot needs ${allOf("en", bots)}.`);
-	if (command.guildOnly === true) notes.push("- Only works in a server, not in direct messages.");
-	if (command.cooldown !== undefined) notes.push(`- Wait ${formatDurationLong(command.cooldown)} between uses.`);
+	if (bots.length > 0) notes.push(`- O bot precisa de ${allOf("pt", bots)}.`);
+	if (command.guildOnly === true) notes.push("- Só funciona num servidor, não em mensagens diretas.");
+	if (command.cooldown !== undefined)
+		notes.push(`- Espere ${formatDurationLong(command.cooldown)} entre um uso e outro.`);
 
 	lines.push(
 		"",
-		"### Good to know",
+		"### Bom saber",
 		...notes,
 		"",
-		"> In the usage above, `<>` means required and `[]` means optional.",
+		"> No uso acima, `<>` quer dizer obrigatório e `[]` quer dizer opcional.",
 	);
 	return lines.join("\n");
 }
@@ -180,7 +183,7 @@ export function commandEntries(commands: Iterable<Command>): SupportEntry[] {
 
 			return {
 				id: `command-${command.name}`,
-				title: `The /${command.name} command`,
+				title: `O comando /${command.name}`,
 				topic: "commands" as const,
 				keywords: [
 					command.name,

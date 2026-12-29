@@ -42,7 +42,7 @@ describe("/announce", () => {
 
 		await expect(run()).rejects.toThrow(
 			new UserFacingError(
-				`I need these permissions in <#${CHANNEL_ID}>: \`view channel\`, \`send messages\` and \`embed links\``,
+				`Eu preciso destas permissões em <#${CHANNEL_ID}>: \`Ver canais\`, \`Enviar mensagens\` e \`Inserir links\``,
 			),
 		);
 		expect(channel.send).not.toHaveBeenCalled();

@@ -26,8 +26,9 @@ describe("the error triage buttons", () => {
 
 		const [sent] = interaction.update.mock.calls[0] as unknown as [Parameters<typeof textOf>[0]];
 		expect(textOf(sent)).toContain("Button failed · shop");
-		expect(textOf(sent)).toContain("Marked as solved by kate");
+		expect(textOf(sent)).toContain("Marcado como resolvido por kate");
 		expect(textOf(sent)).not.toContain("Marked as pending");
+		expect(textOf(sent)).not.toContain("pendente");
 		expect(JSON.stringify(sent)).toContain('"accent_color":0');
 	});
 });

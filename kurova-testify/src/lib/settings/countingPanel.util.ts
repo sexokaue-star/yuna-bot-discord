@@ -14,38 +14,42 @@ export function countingPanel(state: CountingPanelState, ownerId: string): Conta
 		id: COUNTING_PANEL_ID,
 		ownerId,
 		category: "settings",
-		title: "🔢 Counting",
+		title: "🔢 Contagem",
 		status: off
-			? "Not running yet. Pick a channel and members can start counting from **1**."
-			: `Members are counting in ${channelValue(state.channelId)}.`,
+			? "Ainda não está rodando. Escolha um canal e os membros podem começar a contar do **1**."
+			: `Os membros estão contando em ${channelValue(state.channelId)}.`,
 		...(state.note !== undefined ? { note: state.note } : {}),
 		rows: off
 			? []
 			: [
-					{ label: "Next number", value: formatNumber(state.count + 1), action: { action: "reset", label: "Reset" } },
 					{
-						label: "Goal",
+						label: "Próximo número",
+						value: formatNumber(state.count + 1),
+						action: { action: "reset", label: "Reiniciar" },
+					},
+					{
+						label: "Meta",
 						value: formatNumber(state.goal),
-						action: { action: "goal", label: "Change" },
+						action: { action: "goal", label: "Alterar" },
 					},
 					...(state.canPost
 						? []
 						: [
 								{
-									label: "⚠️ I cannot answer there",
-									value: "Let me send messages, embed links and add reactions in that channel, or pick another.",
+									label: "⚠️ Não consigo responder lá",
+									value: "Me deixe enviar mensagens, inserir links e adicionar reações nesse canal, ou escolha outro.",
 								},
 							]),
 				],
 		pickers: [
 			channelPicker(COUNTING_PANEL_ID, "channel", ownerId, {
-				label: "Counting channel",
-				hint: "Where members count. Moving it keeps the current number.",
-				placeholder: off ? "Count in…" : "Move counting somewhere else…",
+				label: "Canal da contagem",
+				hint: "Onde os membros contam. Mover mantém o número atual.",
+				placeholder: off ? "Contar em…" : "Mover a contagem para outro lugar…",
 				channelId: state.channelId,
 			}),
 		],
-		actions: [{ action: "off", label: "Turn off", style: ButtonStyle.Danger, disabled: off }],
-		footer: "Nobody may count twice in a row, and a wrong number puts everyone back to 1.",
+		actions: [{ action: "off", label: "Desativar", style: ButtonStyle.Danger, disabled: off }],
+		footer: "Ninguém pode contar duas vezes seguidas, e um número errado volta todo mundo para o 1.",
 	});
 }

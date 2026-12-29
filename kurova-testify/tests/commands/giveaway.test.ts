@@ -64,5 +64,5 @@ it("offers this server's giveaways by prize, only the running ones to end", asyn
 
 	await giveaway.autocomplete?.(interaction as never, createMockClient());
 
-	expect(respond).toHaveBeenCalledWith([{ name: "Nitro · running", value: "800000000000000001" }]);
+	expect(respond).toHaveBeenCalledWith([{ name: "Nitro · em andamento", value: "800000000000000001" }]);
 });

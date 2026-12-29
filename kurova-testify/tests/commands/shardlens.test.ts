@@ -33,15 +33,15 @@ describe("/shardlens", () => {
 	/** The collector inside the bot listens on its own machine, so its address is said to open nowhere else. */
 	it("shows where analytics go and what is waiting, or only how to switch them on", () => {
 		const cases = [
-			{ status: sending, shows: ["https://stats.example.com", "Failed sends", "`network`"], hides: [] },
+			{ status: sending, shows: ["https://stats.example.com", "Envios que falharam", "`network`"], hides: [] },
 			{
 				status: { ...sending, state: "off" as const, collector: null, lastProblem: null },
 				shows: ["SHARDLENS_MONGODB=true", "SHARDLENS_URL"],
-				hides: ["Failed sends"],
+				hides: ["Envios que falharam"],
 			},
 			{
 				status: { ...sending, collector: "http://127.0.0.1:8080", inBot: true },
-				shows: ["http://127.0.0.1:8080, on the machine the bot runs on"],
+				shows: ["http://127.0.0.1:8080, na máquina onde o bot roda"],
 				hides: [],
 			},
 		];
@@ -71,9 +71,9 @@ describe("/shardlens", () => {
 
 	it("says what Send now did", () => {
 		const cases = [
-			{ flushed: { sent: 3, problem: null, status: sending }, said: "Sent what was waiting." },
-			{ flushed: { sent: 0, problem: null, status: sending }, said: "Nothing was waiting to send." },
-			{ flushed: { sent: 0, problem: "network", status: sending }, said: "Could not send (`network`)." },
+			{ flushed: { sent: 3, problem: null, status: sending }, said: "Enviei o que estava aguardando." },
+			{ flushed: { sent: 0, problem: null, status: sending }, said: "Nada estava aguardando envio." },
+			{ flushed: { sent: 0, problem: "network", status: sending }, said: "Não consegui enviar (`network`)." },
 		];
 
 		const wrong = cases.filter(({ flushed, said }) => !sendNote(flushed).startsWith(said)).map(({ said }) => said);

@@ -12,11 +12,12 @@ import { sanitiseText } from "@testify/shared";
 export function checkPrefix(raw: string): { ok: true; value: string } | { ok: false; reason: string } {
 	const value = sanitiseText(raw);
 
-	if (value.length === 0) return { ok: false, reason: "The prefix cannot be empty." };
+	if (value.length === 0) return { ok: false, reason: "O prefixo não pode ficar vazio." };
 	if (value.length > PREFIX_LIMITS.maxLength) {
-		return { ok: false, reason: `Keep it to ${PREFIX_LIMITS.maxLength} characters or fewer.` };
+		return { ok: false, reason: `Deixe com até ${PREFIX_LIMITS.maxLength} caracteres.` };
 	}
-	if (/\s/.test(value)) return { ok: false, reason: "A prefix cannot contain spaces — nothing would ever match it." };
+	if (/\s/.test(value))
+		return { ok: false, reason: "Um prefixo não pode ter espaços — nada nunca combinaria com ele." };
 
 	return { ok: true, value };
 }
@@ -26,23 +27,23 @@ export function prefixPanel(state: PrefixPanelState, ownerId: string): Container
 		id: PREFIX_PANEL_ID,
 		ownerId,
 		category: "settings",
-		title: "⌨️ Text command prefix",
+		title: "⌨️ Prefixo dos comandos de texto",
 		status: state.isEnabled
-			? `Members can run commands with ${inlineCode(`${state.prefix}help`)} as well as \`/help\`.`
-			: "Text commands are off here. Slash commands still work.",
+			? `Os membros podem usar comandos com ${inlineCode(`${state.prefix}help`)}, além do \`/help\`.`
+			: "Os comandos de texto estão desligados aqui. Os comandos de barra continuam funcionando.",
 		...(state.note !== undefined ? { note: state.note } : {}),
 		rows: [
-			{ label: "Prefix", value: inlineCode(state.prefix), action: { action: "edit", label: "Change" } },
-			{ label: "Text commands", value: statusDot(state.isEnabled) },
+			{ label: "Prefixo", value: inlineCode(state.prefix), action: { action: "edit", label: "Alterar" } },
+			{ label: "Comandos de texto", value: statusDot(state.isEnabled) },
 		],
 		actions: [
 			switchAction(state.isEnabled),
 			{
 				action: "reset",
-				label: `Reset to ${instanceConfig().defaultPrefix}`,
+				label: `Restaurar para ${instanceConfig().defaultPrefix}`,
 				disabled: state.prefix === instanceConfig().defaultPrefix,
 			},
 		],
-		footer: "Mentioning the bot works as a prefix too, whatever this is set to.",
+		footer: "Mencionar o bot também funciona como prefixo, independente do que estiver aqui.",
 	});
 }

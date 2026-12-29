@@ -21,17 +21,19 @@ export function parseAnswers(input: string): string[] {
 
 	if (answers.length < minAnswers || answers.length > maxAnswers) {
 		throw new UserFacingError(
-			`Give ${String(minAnswers)} to ${String(maxAnswers)} answers, separated by \`${ANSWER_SEPARATOR}\`, like \`Yes ${ANSWER_SEPARATOR} No\`.`,
+			`Dê de ${String(minAnswers)} a ${String(maxAnswers)} respostas, separadas por \`${ANSWER_SEPARATOR}\`, tipo \`Sim ${ANSWER_SEPARATOR} Não\`.`,
 		);
 	}
 
 	const tooLong = answers.find((answer) => answer.length > maxAnswer);
 	if (tooLong !== undefined) {
-		throw new UserFacingError(`Keep each answer to ${String(maxAnswer)} characters. "${tooLong}" is longer.`);
+		throw new UserFacingError(
+			`Deixe cada resposta com até ${String(maxAnswer)} caracteres. "${tooLong}" passou disso.`,
+		);
 	}
 
 	const seen = new Set(answers.map((answer) => answer.toLowerCase()));
-	if (seen.size !== answers.length) throw new UserFacingError("Each answer has to be different.");
+	if (seen.size !== answers.length) throw new UserFacingError("Cada resposta precisa ser diferente.");
 
 	return answers;
 }
@@ -40,15 +42,15 @@ export function pollMessage(request: PollRequest): InteractionReplyOptions {
 	const question = sanitiseLine(request.question);
 	const { maxQuestion, minHours, maxHours, defaultHours } = POLL_LIMITS;
 
-	if (question === "") throw new UserFacingError("Ask a question for the poll.");
+	if (question === "") throw new UserFacingError("Faça uma pergunta para a enquete.");
 	if (question.length > maxQuestion) {
-		throw new UserFacingError(`Keep the question to ${String(maxQuestion)} characters.`);
+		throw new UserFacingError(`Deixe a pergunta com até ${String(maxQuestion)} caracteres.`);
 	}
 
 	const hours = request.hours ?? defaultHours;
 	if (!Number.isInteger(hours) || hours < minHours || hours > maxHours) {
 		throw new UserFacingError(
-			`A poll can stay open from ${String(minHours)} hour to ${String(maxHours)} hours (32 days).`,
+			`Uma enquete pode ficar aberta de ${String(minHours)} hora a ${String(maxHours)} horas (32 dias).`,
 		);
 	}
 

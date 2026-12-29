@@ -29,8 +29,8 @@ it("/permissions names every permission once, however many there are", async () 
 	const bits = new Set(Object.values(PermissionFlagsBits)).size;
 	expect(named).toHaveLength(bits);
 	expect(new Set(named).size).toBe(bits);
-	expect(description).toContain(`Granted (${String(bits)})`);
-	expect(description).toMatch(/Denied \(0\)\nNone$/);
+	expect(description).toContain(`Concedidas (${String(bits)})`);
+	expect(description).toMatch(/Negadas \(0\)\nNenhuma$/);
 });
 
 /** The bot meets members as they speak, so the role's own list said 0 for a role a whole server held. */
@@ -47,7 +47,7 @@ it("/role-info counts everybody holding the role, not only the members the bot h
 
 	await roleInfo.run?.(interaction, createMockClient());
 
-	expect(embedOf(interaction.sent).description).toContain("**Members:** 1,234");
+	expect(embedOf(interaction.sent).description).toContain("**Membros:** 1,234");
 });
 
 /** The help centre leaves the bot owner's commands out, and typing one's name showed it to anybody. */
@@ -57,7 +57,7 @@ it("/help names an owner's command only to an owner", async () => {
 	const interaction = createMockInteraction({ options: { query: "secret" } });
 	const respond = jest.fn(() => Promise.resolve());
 
-	await expect(helpCommand.run?.(interaction, client)).rejects.toThrow(/Nothing matches/);
+	await expect(helpCommand.run?.(interaction, client)).rejects.toThrow(/Nada corresponde/);
 	await helpCommand.autocomplete?.({ options: { getFocused: () => "sec" }, respond } as never, client);
 
 	expect(respond).toHaveBeenCalledWith([]);

@@ -26,7 +26,7 @@ import {
 
 /** Scheduling, changing and posting a server's messages: the one path the panel, the dashboard and the job take. */
 
-const GONE = "That scheduled message has been deleted, or has already been posted.";
+const GONE = "Essa mensagem agendada foi apagada, ou já foi postada.";
 
 function publicSchedule(guild: Guild, stored: StoredSchedule): ScheduledMessage {
 	return {
@@ -67,10 +67,12 @@ function checkedContent<Fields extends Pick<ScheduleFields, "channelId" | "messa
 	const blocked = scheduleContentBlocked(clean);
 	if (blocked !== null) throw new UserFacingError(problemText(blocked));
 	if (clean.message.length > SCHEDULE_LIMITS.maxMessage) {
-		throw new UserFacingError(`Keep the message to ${String(SCHEDULE_LIMITS.maxMessage)} characters.`);
+		throw new UserFacingError(`Deixe a mensagem com até ${String(SCHEDULE_LIMITS.maxMessage)} caracteres.`);
 	}
 	if (!canPostIn(guild, clean.channelId)) {
-		throw new UserFacingError(`I cannot post in <#${clean.channelId}>. Give me Send Messages there, or pick another.`);
+		throw new UserFacingError(
+			`Não consigo postar em <#${clean.channelId}>. Me dê Enviar Mensagens lá, ou escolha outro canal.`,
+		);
 	}
 
 	return clean;
@@ -90,7 +92,7 @@ export async function addSchedule(
 ): Promise<ScheduledMessage> {
 	if ((await countSchedules(guild.id)) >= SCHEDULE_LIMITS.maxPerGuild) {
 		throw new UserFacingError(
-			`A server can keep ${String(SCHEDULE_LIMITS.maxPerGuild)} scheduled messages. Delete one to add another.`,
+			`Um servidor pode guardar ${String(SCHEDULE_LIMITS.maxPerGuild)} mensagens agendadas. Apague uma para adicionar outra.`,
 		);
 	}
 

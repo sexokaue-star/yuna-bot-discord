@@ -30,6 +30,6 @@ it("takes a staff role members cannot ping only from somebody with Mention Every
 	await expect(settingUp([PermissionFlagsBits.ManageGuild])).rejects.toThrow(/Mention Everyone/);
 
 	jest.mocked(getTicketSetup).mockResolvedValue({ handlerRoleId: QUIET.id } as never);
-	await expect(settingUp([PermissionFlagsBits.ManageGuild])).rejects.toThrow(/channel I can post the panel in/);
+	await expect(settingUp([PermissionFlagsBits.ManageGuild])).rejects.toThrow(/canal onde eu possa postar o painel/);
 	expect(saveTicketSetup).not.toHaveBeenCalled();
 });

@@ -1,14 +1,9 @@
-import {
-	type AttachmentBuilder,
-	type EmbedBuilder,
-	type Guild,
-	type GuildMember,
-	PermissionFlagsBits,
-} from "discord.js";
+import { type Guild, type GuildMember, type MessageCreateOptions, MessageFlags, PermissionFlagsBits } from "discord.js";
 import { LIMITS } from "@config/constants";
 import { type WelcomeSettings } from "@database/models/welcome.schema";
 import { renderWelcomeCard } from "@lib/canvas/welcomeCard.util";
 import { canPostIn } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { escapeMarkdown, truncate } from "@lib/format/format.util";
 import { type WelcomeConfig } from "@lib/welcome/welcome.types";
@@ -17,15 +12,13 @@ import { type WelcomeStyle } from "@testify/shared";
 
 /** The greeting, built once for the join event, the Preview button and `/welcome test`. */
 
-interface Greeting {
-	content?: string;
-	embeds?: EmbedBuilder[];
-	files?: AttachmentBuilder[];
-	allowedMentions: { users: string[] };
-}
+type Greeting = Omit<MessageCreateOptions, "flags" | "allowedMentions"> & {
+	flags?: MessageFlags.IsComponentsV2;
+	allowedMentions: { users: string[] } | { parse: [] };
+};
 
 export function postNeeds(style: WelcomeStyle): bigint[] {
-	if (style === "text") return [];
+	if (style === "text" || style === "container") return [];
 	return [style === "card" ? PermissionFlagsBits.AttachFiles : PermissionFlagsBits.EmbedLinks];
 }
 
@@ -52,12 +45,12 @@ export async function greetingFor(
 	// A name fills each placeholder, so a long template can grow past what one message holds.
 	if (config.style === "text") return { content: truncate(message, LIMITS.messageContent), allowedMentions };
 
-	if (config.style === "embed") {
-		return {
+	if (config.style === "embed" || config.style === "container") {
+		const built = {
 			embeds: [
 				embed({
 					category: "community",
-					title: `Welcome to ${escapeMarkdown(member.guild.name)}`,
+					title: `Boas-vindas a ${escapeMarkdown(member.guild.name)}`,
 					description: message,
 					thumbnail: member.user.displayAvatarURL({ size: 256 }),
 				}),
@@ -65,6 +58,7 @@ export async function greetingFor(
 			content: `<@${member.id}>`,
 			allowedMentions,
 		};
+		return config.style === "container" ? containerPayload(built) : built;
 	}
 
 	const card = await renderWelcomeCard({

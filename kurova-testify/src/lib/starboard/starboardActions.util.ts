@@ -68,7 +68,7 @@ export async function applyStarboardSettings(
 	updatedBy: string | null,
 ): Promise<StarboardSettings> {
 	const current = await readStarboardSettings(guild);
-	const nowhere = "Pick a channel for the starboard before turning it on.";
+	const nowhere = "Escolha um canal para os destaques antes de ativá-los.";
 
 	await saveStarboardSettings(
 		guild.id,
@@ -88,7 +88,7 @@ export function parseThreshold(input: string): number {
 	const { minThreshold, maxThreshold } = STARBOARD_LIMITS;
 
 	if (!Number.isInteger(value) || value < minThreshold || value > maxThreshold) {
-		throw new UserFacingError(`Pick a whole number of stars from ${String(minThreshold)} to ${String(maxThreshold)}.`);
+		throw new UserFacingError(`Escolha um número inteiro de estrelas de ${String(minThreshold)} a ${String(maxThreshold)}.`);
 	}
 	return value;
 }
@@ -171,7 +171,7 @@ function shownInPost(component: unknown, found: { texts: string[]; thumbnail: st
  * is rebuilt from what it already shows; a repost from before the containers is converted on this edit.
  */
 function recountPost(message: Message, guildId: string, post: StoredStarPost, stars: number): MessageEditOptions {
-	const jump: ContainerPart = row(linkButton("Jump to message", channelUrl(guildId, post.channelId, post.messageId)));
+	const jump: ContainerPart = row(linkButton("Ir para a mensagem", channelUrl(guildId, post.channelId, post.messageId)));
 	const line = starLine(stars, post.channelId);
 
 	if (message.embeds.length > 0) {
@@ -248,9 +248,9 @@ export async function handleStarChange(
 	};
 
 	const settings = await getStarboardSettings(guild.id);
-	if (settings?.enabled !== true || settings.channelId === null) return trace("The starboard is off in this server.");
+	if (settings?.enabled !== true || settings.channelId === null) return trace("Os destaques estão desligados neste servidor.");
 	// Stars on the board itself would repost the board to itself.
-	if (partial.message.channelId === settings.channelId) return trace("A ⭐ on the board itself does not count.");
+	if (partial.message.channelId === settings.channelId) return trace("Um ⭐ no próprio quadro não conta.");
 
 	const unreadable = (error: unknown): null => {
 		if (lacksAccess(error)) {
@@ -271,10 +271,10 @@ export async function handleStarChange(
 	// Nothing from an age-restricted channel reaches a board that is not one.
 	const board = await guild.channels.fetch(settings.channelId).catch(() => null);
 	if (ageRestricted(message.channel) && !ageRestricted(board))
-		return trace("A ⭐ in an age-restricted channel does not reach a board that is not one.");
+		return trace("Um ⭐ em um canal restrito por idade não chega a um quadro que não é restrito.");
 
 	let existing = await findStarPost(guild.id, message.id);
-	if (existing?.removed === true) return trace("A moderator took this message's repost down, so it stays off.");
+	if (existing?.removed === true) return trace("Um moderador tirou a republicação desta mensagem, então ela fica fora.");
 	if (
 		existing?.boardMessageId === null &&
 		(await releaseStaleClaim(guild.id, message.id, new Date(Date.now() - STALE_CLAIM_MS)))
@@ -283,7 +283,7 @@ export async function handleStarChange(
 	}
 	// Below the line with nothing posted, the exact count cannot matter, so the voters are not fetched.
 	if (existing === null && reaction.count < settings.threshold) {
-		return trace(`It has ${String(reaction.count)} of the ${String(settings.threshold)} ⭐ it needs.`);
+		return trace(`Ela tem ${String(reaction.count)} dos ${String(settings.threshold)} ⭐ de que precisa.`);
 	}
 
 	const { stars, ownStar } = await countStars(reaction, message.author.id, settings.selfStar);
@@ -295,8 +295,8 @@ export async function handleStarChange(
 	if (stars < settings.threshold) {
 		return trace(
 			ownStar
-				? `The author's own ⭐ does not count here, which leaves ${String(stars)} of the ${String(settings.threshold)} it needs.`
-				: `It has ${String(stars)} of the ${String(settings.threshold)} ⭐ it needs.`,
+				? `O ⭐ do próprio autor não conta aqui, o que deixa ${String(stars)} dos ${String(settings.threshold)} de que ela precisa.`
+				: `Ela tem ${String(stars)} dos ${String(settings.threshold)} ⭐ de que precisa.`,
 		);
 	}
 
@@ -332,7 +332,7 @@ export async function handleStarChange(
 	if (sent === null) return;
 	await setBoardMessage(guild.id, message.id, { channelId: board.id, messageId: sent.id });
 	recordAction(client, "star_post", guild.id);
-	trace(`Reposted it with ${String(stars)} ⭐.`);
+	trace(`Republicada com ${String(stars)} ⭐.`);
 
 	// A star that landed while this one was posting moved only the stored count.
 	const latest = await findStarPost(guild.id, message.id);
@@ -364,17 +364,17 @@ export async function addToStarboard(message: Message<true>): Promise<{ channelI
 	const guild = message.guild;
 	const settings = await getStarboardSettings(guild.id);
 	if (settings?.enabled !== true || settings.channelId === null) {
-		throw new UserFacingError("The starboard is off in this server. Turn it on with `/starboard`.");
+		throw new UserFacingError("Os destaques estão desligados neste servidor. Ative com `/starboard`.");
 	}
-	if (message.channelId === settings.channelId) throw new UserFacingError("That message is on the board already.");
-	if (message.system) throw new UserFacingError("Discord's own messages cannot go on the board.");
+	if (message.channelId === settings.channelId) throw new UserFacingError("Essa mensagem já está no quadro.");
+	if (message.system) throw new UserFacingError("Mensagens do próprio Discord não podem ir para o quadro.");
 
 	const board = await guild.channels.fetch(settings.channelId).catch(() => null);
 	if (board?.isSendable() !== true) {
-		throw new UserFacingError("The board's channel is gone. Pick another with `/starboard`.");
+		throw new UserFacingError("O canal do quadro sumiu. Escolha outro com `/starboard`.");
 	}
 	if (ageRestricted(message.channel) && !ageRestricted(board)) {
-		throw new UserFacingError("A message from an age-restricted channel cannot go on a board that is not one.");
+		throw new UserFacingError("Uma mensagem de um canal restrito por idade não pode ir para um quadro que não é restrito.");
 	}
 
 	const existing = await findStarPost(guild.id, message.id);
@@ -385,7 +385,7 @@ export async function addToStarboard(message: Message<true>): Promise<{ channelI
 		const stale =
 			existing.boardMessageId === null &&
 			(await releaseStaleClaim(guild.id, message.id, new Date(Date.now() - STALE_CLAIM_MS)));
-		if (!stale) throw new UserFacingError("That message is on the board already.");
+		if (!stale) throw new UserFacingError("Essa mensagem já está no quadro.");
 	}
 
 	const stars = message.reactions.cache.get(STARBOARD_EMOJI)?.count ?? 0;
@@ -396,7 +396,7 @@ export async function addToStarboard(message: Message<true>): Promise<{ channelI
 		authorId: message.author.id,
 		stars,
 	});
-	if (!created) throw new UserFacingError("That message is on the board already.");
+	if (!created) throw new UserFacingError("Essa mensagem já está no quadro.");
 
 	const sent = await board
 		.send(containerPayload(starboardPost(starred(message), stars)))
@@ -404,7 +404,7 @@ export async function addToStarboard(message: Message<true>): Promise<{ channelI
 			await deleteStarPost(guild.id, message.id);
 			if (lacksAccess(error)) {
 				throw new UserFacingError(
-					"I cannot post on the board. Give me View Channel, Send Messages and Embed Links there.",
+					"Não consigo postar no quadro. Me dê Ver canais, Enviar mensagens e Inserir links lá.",
 				);
 			}
 			throw error;

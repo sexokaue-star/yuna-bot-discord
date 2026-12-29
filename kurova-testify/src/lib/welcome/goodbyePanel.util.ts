@@ -11,7 +11,7 @@ import { GOODBYE_PANEL_ID } from "@lib/welcome/welcome.constants";
 import { PLACEHOLDER_LINE } from "@lib/welcome/welcome.util";
 import { type GoodbyeSettings } from "@testify/shared";
 
-const STYLE_LABELS = { text: "Plain message", embed: "Embed" } as const;
+const STYLE_LABELS = { text: "Mensagem simples", embed: "Embed", container: "Container" } as const;
 
 export function goodbyePanel(
 	settings: GoodbyeSettings,
@@ -23,36 +23,41 @@ export function goodbyePanel(
 			id: GOODBYE_PANEL_ID,
 			ownerId,
 			category: "settings",
-			title: "👋 Goodbye messages",
+			title: "👋 Mensagens de despedida",
 			status: postingStatus(
 				settings,
-				(channel) => `a goodbye is posted in ${channel} when somebody leaves.`,
-				"nobody is said goodbye to yet.",
+				(channel) => `uma despedida é postada em ${channel} quando alguém sai.`,
+				"ninguém recebe despedida ainda.",
 			),
 			...(note !== undefined ? { note } : {}),
 			rows: [
-				{ label: "The message", value: `>>> ${settings.message}`, action: { action: "edit", label: "Edit" } },
+				{ label: "A mensagem", value: `>>> ${settings.message}`, action: { action: "edit", label: "Editar" } },
 				{
-					label: "Sent as",
+					label: "Enviada como",
 					value: STYLE_LABELS[settings.style],
 					action: {
 						action: "style",
-						label: settings.style === "text" ? "Use an embed" : "Use a plain message",
-						args: [settings.style === "text" ? "embed" : "text"],
+						label:
+							settings.style === "text"
+								? "Usar um embed"
+								: settings.style === "embed"
+									? "Usar um container"
+									: "Usar uma mensagem simples",
+						args: [settings.style === "text" ? "embed" : settings.style === "embed" ? "container" : "text"],
 					},
 				},
-				...cannotPostRows(settings.channelId, settings.canSend, "send messages and embed links"),
+				...cannotPostRows(settings.channelId, settings.canSend, "enviar mensagens e inserir links"),
 			],
 			pickers: [
 				channelPicker(GOODBYE_PANEL_ID, "channel", ownerId, {
-					label: "Posted in",
-					hint: "Where the goodbye goes when somebody leaves the server.",
-					placeholder: "Channel for goodbyes…",
+					label: "Postado em",
+					hint: "Para onde vai a despedida quando alguém sai do servidor.",
+					placeholder: "Canal das despedidas…",
 					channelId: settings.channelId,
 				}),
 			],
-			actions: [{ action: "preview", label: "Preview" }, switchAction(settings.enabled, settings.channelId !== null)],
-			footer: `${PLACEHOLDER_LINE} Nobody is pinged, because the member has already left.`,
+			actions: [{ action: "preview", label: "Prévia" }, switchAction(settings.enabled, settings.channelId !== null)],
+			footer: `${PLACEHOLDER_LINE} Ninguém é marcado, porque o membro já saiu.`,
 		}),
 	);
 }

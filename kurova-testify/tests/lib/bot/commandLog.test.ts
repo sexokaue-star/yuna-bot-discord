@@ -118,18 +118,18 @@ describe("a command log entry", () => {
 describe("a command log embed", () => {
 	it("tells a person's own mistake from a failure of the bot's", () => {
 		const resultOf = (outcome: CommandRun["outcome"]) =>
-			fields(commandLogEmbed(entry({}, { outcome })).toJSON()).Result;
+			fields(commandLogEmbed(entry({}, { outcome })).toJSON()).Resultado;
 
-		expect(resultOf("refused")).not.toContain("error log");
-		expect(resultOf("failed")).toContain("error log");
+		expect(resultOf("refused")).not.toContain("registro de erros");
+		expect(resultOf("failed")).toContain("registro de erros");
 	});
 
 	it("uses the server's prefix for a prefix run, and says what was typed", () => {
 		const built = commandLogEmbed(entry({}, { surface: "prefix", prefix: "t?", typed: "T?mp" })).toJSON();
 
-		expect(built.title).toBe("✅ t?music play");
-		expect(fields(built)["Typed as"]).toBe("`T?mp`");
-		expect(built.footer?.text).toBe("Prefix command · Test Server");
+		expect(built.title).toBe("<:kv_sucesso:1587535855172587622> t?music play");
+		expect(fields(built)["Digitado como"]).toBe("`T?mp`");
+		expect(built.footer?.text).toBe("Comando de prefixo · Test Server");
 	});
 });
 

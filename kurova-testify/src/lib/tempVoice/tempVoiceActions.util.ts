@@ -65,21 +65,21 @@ export async function applyTempVoiceSettings(
 	const lobbyChannelId = patch.lobbyChannelId === undefined ? current.lobbyChannelId : patch.lobbyChannelId;
 
 	if (patch.enabled === true && lobbyChannelId === null) {
-		throw new UserFacingError("Pick or make a lobby before turning this on.");
+		throw new UserFacingError("Escolha ou crie um lobby antes de ativar isto.");
 	}
 	if (
 		patch.lobbyChannelId !== undefined &&
 		patch.lobbyChannelId !== null &&
 		guild.channels.cache.get(patch.lobbyChannelId)?.type !== ChannelType.GuildVoice
 	) {
-		throw new UserFacingError("The lobby has to be a voice channel in this server.");
+		throw new UserFacingError("O lobby precisa ser um canal de voz neste servidor.");
 	}
 	if (
 		patch.categoryId !== undefined &&
 		patch.categoryId !== null &&
 		guild.channels.cache.get(patch.categoryId)?.type !== ChannelType.GuildCategory
 	) {
-		throw new UserFacingError("Pick a category in this server for the new channels.");
+		throw new UserFacingError("Escolha uma categoria neste servidor para os novos canais.");
 	}
 
 	await saveTempVoiceSettings(
@@ -100,7 +100,7 @@ export async function applyTempVoiceSettings(
 export function parseNameTemplate(input: string): string {
 	const value = input.trim();
 	if (value === "" || value.length > TEMP_VOICE_LIMITS.maxTemplate) {
-		throw new UserFacingError(`Keep the name between 1 and ${String(TEMP_VOICE_LIMITS.maxTemplate)} characters.`);
+		throw new UserFacingError(`Mantenha o nome entre 1 e ${String(TEMP_VOICE_LIMITS.maxTemplate)} caracteres.`);
 	}
 	return value;
 }
@@ -110,7 +110,7 @@ export function parseUserLimit(input: string): number {
 	const value = trimmed === "" ? 0 : Number(trimmed);
 	if (!Number.isInteger(value) || value < 0 || value > TEMP_VOICE_LIMITS.maxUserLimit) {
 		throw new UserFacingError(
-			`Pick a whole number from 0 to ${String(TEMP_VOICE_LIMITS.maxUserLimit)}, where 0 means no limit.`,
+			`Escolha um número inteiro de 0 a ${String(TEMP_VOICE_LIMITS.maxUserLimit)}, onde 0 significa sem limite.`,
 		);
 	}
 	return value;
@@ -118,16 +118,16 @@ export function parseUserLimit(input: string): number {
 
 /** Makes a voice channel in the category new channels go to, and sets it as the lobby. */
 export async function makeLobby(guild: Guild, updatedBy: string | null): Promise<TempVoiceSettings> {
-	if (!botCanManage(guild)) throw new UserFacingError("I need Manage Channels and Move Members to make a lobby.");
+	if (!botCanManage(guild)) throw new UserFacingError("Preciso de Gerenciar canais e Mover membros para criar um lobby.");
 	const current = await readTempVoiceSettings(guild);
 
 	const lobby = await createChannelIn(guild, current.categoryId, {
 		name: TEMP_VOICE_LOBBY_NAME,
 		type: ChannelType.GuildVoice,
-		reason: "Join-to-create lobby made from the settings",
+		reason: "Lobby de entrar para criar feito pelas configurações",
 	}).catch((error: unknown) => {
 		if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.MissingPermissions) {
-			throw new UserFacingError("Discord would not let me make a channel there. Check my permissions.");
+			throw new UserFacingError("O Discord não me deixou criar um canal lá. Confira minhas permissões.");
 		}
 		throw error;
 	});
@@ -193,7 +193,7 @@ async function openTempChannel(
 		name: tempChannelName(settings.nameTemplate, member.displayName),
 		type: ChannelType.GuildVoice,
 		...(settings.userLimit > 0 ? { userLimit: settings.userLimit } : {}),
-		reason: `Join-to-create channel for ${member.user.username}`,
+		reason: `Canal de entrar para criar de ${member.user.username}`,
 	});
 	await recordTempChannel({ guildId: guild.id, channelId: channel.id, ownerId: member.id });
 
@@ -205,7 +205,7 @@ async function openTempChannel(
 		.then(() => true)
 		.catch(() => false);
 	// They left the lobby before the channel was ready, so it would sit empty.
-	if (!moved) await deleteChannel(guild, channel.id, "Its owner left before it was ready");
+	if (!moved) await deleteChannel(guild, channel.id, "O dono saiu antes de ficar pronto");
 }
 
 /** Only a channel the bot made, and only once nobody is left in it. */
@@ -214,7 +214,7 @@ async function closeIfEmpty(guild: Guild, channelId: string): Promise<void> {
 	if (channel !== undefined && (!channel.isVoiceBased() || channel.members.size > 0)) return;
 	if ((await findTempChannel(guild.id, channelId)) === null) return;
 
-	await deleteChannel(guild, channelId, "Its last member left");
+	await deleteChannel(guild, channelId, "O último membro saiu");
 }
 
 export async function handleVoiceChange(

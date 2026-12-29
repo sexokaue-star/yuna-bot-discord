@@ -65,11 +65,11 @@ export async function closeTicketFrom(
 	reader: GuildMember | undefined,
 ): Promise<void> {
 	const setup = await getTicketSetup(guild.id, { evenIfOff: true });
-	if (setup === null) throw new UserFacingError("The ticket system is not set up here.");
+	if (setup === null) throw new UserFacingError("O sistema de tickets não está configurado aqui.");
 	if (!mayClose(reader, setup.handlerRoleId || null)) throw new UserFacingError(strings.ticket.noPermissions);
 
 	const ticket = await getTicketByChannel(channelId);
-	if (ticket?.guildId !== guild.id) throw new UserFacingError("That ticket is not open in this server.");
+	if (ticket?.guildId !== guild.id) throw new UserFacingError("Esse ticket não está aberto neste servidor.");
 
 	const channel = guild.channels.cache.get(channelId);
 	if (!channel?.viewable) {

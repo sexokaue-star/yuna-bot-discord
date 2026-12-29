@@ -16,13 +16,13 @@ import {
 export { DEFAULT_WELCOME_MESSAGE, fillTemplate, isWelcomeStyle, WELCOME_LIMITS, WELCOME_PLACEHOLDERS };
 
 const PLACEHOLDER_HELP: Record<WelcomePlaceholder, string> = {
-	"{user}": "mentions them",
-	"{username}": "their name, unlinked",
-	"{server}": "this server's name",
-	"{count}": "how many members there are now",
+	"{user}": "menciona a pessoa",
+	"{username}": "o nome da pessoa, sem link",
+	"{server}": "o nome deste servidor",
+	"{count}": "quantos membros há agora",
 };
 
-export const PLACEHOLDER_LINE = `Placeholders: ${WELCOME_PLACEHOLDERS.map((token) => `\`${token}\` ${PLACEHOLDER_HELP[token]}`).join(" · ")}.`;
+export const PLACEHOLDER_LINE = `Variáveis: ${WELCOME_PLACEHOLDERS.map((token) => `\`${token}\` ${PLACEHOLDER_HELP[token]}`).join(" · ")}.`;
 
 const CODE_OR_LINK = /(```[\s\S]*?```|`[^`\n]+`|https?:\/\/\S+)/;
 
@@ -69,16 +69,16 @@ export function checkBackground(file: {
 	width?: number | null;
 }): BackgroundCheck {
 	if (!file.contentType?.startsWith("image/")) {
-		return { ok: false, reason: "That is not an image. Upload a PNG, JPG or WebP." };
+		return { ok: false, reason: "Isso não é uma imagem. Envie um PNG, JPG ou WebP." };
 	}
 
 	if (file.contentType.includes("gif")) {
-		return { ok: false, reason: "Animated GIFs cannot be used — the card is a still image. Try a PNG or JPG." };
+		return { ok: false, reason: "GIFs animados não podem ser usados — o cartão é uma imagem parada. Tente um PNG ou JPG." };
 	}
 
 	if (file.size > WELCOME_LIMITS.maxBackgroundBytes) {
 		const megabytes = Math.round(WELCOME_LIMITS.maxBackgroundBytes / 1024 / 1024);
-		return { ok: false, reason: `That image is too large. Keep it under ${megabytes} MB.` };
+		return { ok: false, reason: `Essa imagem é grande demais. Mantenha abaixo de ${megabytes} MB.` };
 	}
 
 	return { ok: true };

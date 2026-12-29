@@ -22,7 +22,7 @@ export interface ScreenAction {
 export function switchAction(enabled: boolean, ready?: boolean): ScreenAction {
 	return {
 		action: "toggle",
-		label: enabled ? "Turn off" : "Turn on",
+		label: enabled ? "Desativar" : "Ativar",
 		style: enabled ? ButtonStyle.Danger : ButtonStyle.Success,
 		...(ready === undefined ? {} : { disabled: !enabled && !ready }),
 	};
@@ -147,7 +147,7 @@ export function settingsScreen(options: SettingsScreenOptions): ContainerMessage
 }
 
 export function statusDot(enabled: boolean): string {
-	return enabled ? "🟢 On" : "🔴 Off";
+	return enabled ? "🟢 Ligado" : "🔴 Desligado";
 }
 
 export function postingStatus(
@@ -156,18 +156,18 @@ export function postingStatus(
 	off: string,
 ): string {
 	if (place.enabled) return `${statusDot(true)} — ${on(channelValue(place.channelId))}`;
-	return `${statusDot(false)} — ${place.channelId === null ? "pick a channel below, then turn it on." : off}`;
+	return `${statusDot(false)} — ${place.channelId === null ? "escolha um canal abaixo, depois ative." : off}`;
 }
 
-export function cannotPostRows(channelId: string | null, canSend: boolean, needs = "send messages"): ScreenRow[] {
+export function cannotPostRows(channelId: string | null, canSend: boolean, needs = "enviar mensagens"): ScreenRow[] {
 	if (channelId === null || canSend) return [];
-	return [{ label: "⚠️ I cannot post there", value: `Let me ${needs} in that channel, or pick another.` }];
+	return [{ label: "⚠️ Não consigo postar lá", value: `Me deixe ${needs} nesse canal, ou escolha outro.` }];
 }
 
 export function channelValue(channelId: string | null | undefined): string {
-	return channelId === null || channelId === undefined ? "_Not set_" : `<#${channelId}>`;
+	return channelId === null || channelId === undefined ? "_Não definido_" : `<#${channelId}>`;
 }
 
 export function roleValue(roleIds: readonly string[]): string {
-	return roleIds.length === 0 ? "_None_" : roleIds.map((id) => `<@&${id}>`).join(" ");
+	return roleIds.length === 0 ? "_Nenhum_" : roleIds.map((id) => `<@&${id}>`).join(" ");
 }

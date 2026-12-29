@@ -38,7 +38,7 @@ export const MUSIC_SOURCE_NAMES: Record<MusicSource, string> = {
 	youtube: "YouTube",
 	soundcloud: "SoundCloud",
 	spotify: "Spotify",
-	other: "the web",
+	other: "a web",
 };
 
 export const LOOP_MODES = ["off", "track", "queue"] as const;

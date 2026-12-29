@@ -241,7 +241,7 @@ export class MusicSession {
 		} catch (error) {
 			this.#logger.warn({ err: toError(error), guildId: this.guildId }, "[MUSIC] Could not join a voice channel.");
 			if (this.#connection === connection) this.destroy();
-			throw new UserFacingError("I could not connect to that voice channel. Try again, or try another channel.");
+			throw new UserFacingError("Não consegui conectar nesse canal de voz. Tente de novo, ou tente outro canal.");
 		} finally {
 			if (this.#connection === connection) this.#joining = false;
 		}
@@ -288,7 +288,7 @@ export class MusicSession {
 		if (this.#aloneTimer !== null || this.#destroyed) return;
 
 		this.#aloneTimer = setTimeout(
-			() => this.destroy("Everybody left the voice channel, so I did too."),
+			() => this.destroy("Todo mundo saiu do canal de voz, então eu saí também."),
 			LEAVE_AFTER_IDLE_MS,
 		);
 		this.#aloneTimer.unref();
@@ -331,8 +331,8 @@ export class MusicSession {
 			if (plan === null) {
 				failure = {
 					text: this.canSetVolume
-						? "no playable audio was offered for it."
-						: "it is not offered in a format Discord can play, and FFmpeg is not installed.",
+						? "nenhum áudio tocável foi oferecido para ela."
+						: "ela não vem num formato que o Discord toque, e o FFmpeg não está instalado.",
 					problem: "unplayable",
 				};
 			} else {
@@ -361,7 +361,7 @@ export class MusicSession {
 		}
 
 		if (failure !== null) {
-			this.#notify(`Skipped **${escapeMarkdown(track.title)}** — ${failure.text}`);
+			this.#notify(`Pulei **${escapeMarkdown(track.title)}** — ${failure.text}`);
 			this.#emit({ kind: "failed", track, reason: failure.text, problem: failure.problem });
 			await this.#advancePast();
 			return;
@@ -421,11 +421,13 @@ export class MusicSession {
 		// Given up on: the panel is the only place anybody in the channel would find out why.
 		if (brokeEarly && track !== null) {
 			this.#warnGaveUp(track, problem);
-			this.#notify(`Skipped **${escapeMarkdown(track.title)}** — ${problem?.advice ?? "the stream kept breaking."}`);
+			this.#notify(
+				`Pulei **${escapeMarkdown(track.title)}** — ${problem?.advice ?? "a transmissão ficava quebrando."}`,
+			);
 			this.#emit({
 				kind: "failed",
 				track,
-				reason: problem?.advice ?? "the stream kept breaking",
+				reason: problem?.advice ?? "a transmissão ficava quebrando",
 				problem: problem?.kind ?? "broken",
 			});
 			this.#givenUp += 1;
@@ -483,7 +485,7 @@ export class MusicSession {
 			{ err: toError(error), guildId: this.guildId },
 			"[MUSIC] A track could not be opened. Moving on.",
 		);
-		return { text: known?.advice ?? "it could not be opened.", problem: known?.kind ?? "error" };
+		return { text: known?.advice ?? "não deu para abrir ela.", problem: known?.kind ?? "error" };
 	}
 
 	#notify(text: string, now = Date.now()): void {
@@ -727,7 +729,7 @@ export class MusicSession {
 	}
 
 	/** Its last act is on the panel, which would otherwise go on counting down a song nobody is playing. */
-	destroy(farewell = "I have left the voice channel."): void {
+	destroy(farewell = "Saí do canal de voz."): void {
 		if (this.#destroyed) return;
 		this.#destroyed = true;
 		sessions.delete(this.guildId);

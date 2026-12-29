@@ -52,7 +52,7 @@ describe("/rob", () => {
 	it("refuses before anything is read when the server has switched robbing off", async () => {
 		tuning.getTuning.mockResolvedValueOnce({ robbing: false });
 
-		await expect(robbed()).rejects.toThrow(/switched off/);
+		await expect(robbed()).rejects.toThrow(/desativado/);
 		expect(repository.getOrCreateAccount).not.toHaveBeenCalled();
 		expect(repository.debitWallet).not.toHaveBeenCalled();
 	});
@@ -63,11 +63,11 @@ describe("/rob", () => {
 
 		const built = await robbed();
 
-		expect(built.title).toBe("💰 You robbed Bob");
+		expect(built.title).toBe("💰 Você roubou Bob");
 		expect(built.description).toBe("**Bob** lost **1,000**.");
-		expect(fields(built).Target).toContain("[@bob](https://discord.com/users/300000000000000003)");
-		expect(fields(built).Result).toBe("+1,000");
-		expect(fields(built)["Your wallet"]).toBe("2,000");
+		expect(fields(built).Alvo).toContain("[@bob](https://discord.com/users/300000000000000003)");
+		expect(fields(built).Resultado).toBe("+1,000");
+		expect(fields(built)["Sua carteira"]).toBe("2,000");
 		expect(built.thumbnail?.url).toBe("https://cdn.discord/avatar.png");
 		expect(repository.transfer).toHaveBeenCalledWith(expect.any(String), "300000000000000003", USER_ID, 1_000);
 	});
@@ -77,8 +77,8 @@ describe("/rob", () => {
 
 		const built = await robbed();
 
-		expect(built.title).toBe("🚨 Your robbery of Bob failed");
-		expect(fields(built).Result).toBe("−100 to Bob");
+		expect(built.title).toBe("🚨 Seu roubo contra Bob deu errado");
+		expect(fields(built).Resultado).toBe("−100 para Bob");
 		expect(repository.transfer).toHaveBeenCalledWith(expect.any(String), USER_ID, "300000000000000003", 100);
 	});
 
@@ -96,7 +96,7 @@ describe("/rob", () => {
 
 		const built = await robbed();
 
-		expect(fields(built).Result).toBe("Nothing lost");
+		expect(fields(built).Resultado).toBe("Nada perdido");
 		expect(repository.debitWallet).not.toHaveBeenCalled();
 	});
 
@@ -105,7 +105,7 @@ describe("/rob", () => {
 
 		const built = await robbed();
 
-		expect(built.title).toBe("🔒 Bob's padlock held");
+		expect(built.title).toBe("🔒 O cadeado de Bob segurou");
 		expect(planRobbery).not.toHaveBeenCalled();
 	});
 });

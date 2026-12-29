@@ -7,51 +7,52 @@ const PATTERNS: { kind: ProblemKind; pattern: RegExp; advice: string }[] = [
 		// Before the bot check, because YouTube opens both with "Sign in to confirm".
 		kind: "unavailable",
 		pattern: /confirm your age|inappropriate for some users/i,
-		advice: "That video is age-restricted, so it only plays for a signed-in account. Try another upload of it.",
+		advice: "Esse vídeo tem restrição de idade, então só toca para conta logada. Tente outro upload dele.",
 	},
 	{
 		kind: "bot-check",
 		pattern: /sign in to confirm|not a bot/i,
-		advice: "YouTube asked this host to prove it is not a bot, so it would not hand over the audio.",
+		advice: "O YouTube pediu para este servidor provar que não é um robô, então não entregou o áudio.",
 	},
 	{
 		// YouTube's own wording, passed through by yt-dlp, when it stops trusting the session a request came with.
 		kind: "session",
 		pattern: /page needs to be reloaded|rate-limited by YouTube|HTTP Error 429/i,
-		advice: "YouTube would not hand over the audio just now — it stopped trusting this host's session.",
+		advice: "O YouTube não entregou o áudio agora — ele parou de confiar na sessão deste servidor.",
 	},
 	{
 		kind: "drm",
 		pattern: /DRM protected/i,
-		advice: "That track is DRM-protected, so no bot can play it. Try another upload of the same song.",
+		advice: "Essa faixa é protegida por DRM, então nenhum bot consegue tocar. Tente outro upload da mesma música.",
 	},
 	{
 		kind: "unavailable",
 		pattern: /premieres in|live event will begin/i,
-		advice: "That has not started yet. Try it again once it is on.",
+		advice: "Isso ainda não começou. Tente de novo quando estiver no ar.",
 	},
 	{
 		kind: "unavailable",
 		pattern: /unsupported url|no suitable extractor/i,
-		advice: "That is not a link I can play. Use one from YouTube or SoundCloud, or search by name.",
+		advice: "Esse não é um link que eu consiga tocar. Use um do YouTube ou do SoundCloud, ou busque pelo nome.",
 	},
 	{
 		kind: "unavailable",
 		pattern:
 			/video unavailable|private video|(?:video|recording) is not available|video has been removed|removed by the uploader|not made this video available|not available in your country|members-only|HTTP Error 4(?:04|10)/i,
-		advice: "That video is unavailable — private, removed, or blocked where the bot is hosted.",
+		advice: "Esse vídeo está indisponível — privado, removido ou bloqueado onde o bot está hospedado.",
 	},
 	{
 		kind: "forbidden",
 		pattern: /HTTP Error 403|403: Forbidden/i,
 		advice:
-			"YouTube refused the download. An out-of-date yt-dlp is the usual cause — run `npm run music:setup` on the host.",
+			"O YouTube recusou o download. A causa mais comum é o yt-dlp desatualizado — rode `npm run music:setup` no servidor.",
 	},
 	{
 		// yt-dlp's wording when a fragmented stream's pieces cannot be written, which no retry can change.
 		kind: "disk",
 		pattern: /unable to open for writing|permission denied|no space left on device|read-only file system/i,
-		advice: "The bot could not save the download on its host — the system's temporary folder is full or not writable.",
+		advice:
+			"O bot não conseguiu salvar o download no servidor — a pasta temporária do sistema está cheia ou sem permissão de escrita.",
 	},
 ];
 

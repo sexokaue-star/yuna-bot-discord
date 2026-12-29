@@ -3,7 +3,7 @@ import { REPORT_MENU, reportDestination, reportForm } from "@lib/modmail";
 
 export default defineContextMenu({
 	name: "Report message",
-	description: "Sends a message, and what is wrong with it, to the server's mod mail channel.",
+	description: "Envia uma mensagem, e o que há de errado com ela, para o canal de correio da moderação do servidor.",
 	type: "message",
 	...REPORT_MENU,
 

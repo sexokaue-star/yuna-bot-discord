@@ -39,6 +39,6 @@ it("refuses a background claiming more pixels than can be decoded safely, and ke
 	const interaction = createMockInteraction({ subcommand: "background", options: { image: image as never } });
 
 	const background = welcome.subcommands?.find((subcommand) => subcommand.name === "background");
-	await expect(background?.run(interaction, createMockClient())).rejects.toThrow(/pixels wide or high/);
+	await expect(background?.run(interaction, createMockClient())).rejects.toThrow(/pixels de largura ou altura/);
 	expect(saveWelcome).not.toHaveBeenCalled();
 });

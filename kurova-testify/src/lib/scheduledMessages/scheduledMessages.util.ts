@@ -4,9 +4,9 @@ import { SCHEDULE_REPEATS, type ScheduleRepeat } from "@testify/shared";
 /** When a scheduled message posts next, in plain arithmetic so every case is a test rather than a wait. */
 
 export const REPEAT_LABELS: Record<ScheduleRepeat, string> = {
-	once: "Once",
-	daily: "Every day",
-	weekly: "Every week",
+	once: "Uma vez",
+	daily: "Todo dia",
+	weekly: "Toda semana",
 };
 
 const EVERY: Record<Exclude<ScheduleRepeat, "once">, number> = { daily: DAY_MS, weekly: WEEK_MS };

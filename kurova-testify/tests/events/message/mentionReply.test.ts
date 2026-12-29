@@ -12,7 +12,7 @@ describe("mentioning the bot on its own", () => {
 		const message = mention();
 
 		await expect(handler.run(message, createMockClient())).resolves.toBe(true);
-		expect(JSON.stringify(message.sent)).toContain("t?help");
+		expect(JSON.stringify(message.sent)).toContain("t?ajuda");
 	});
 
 	/** The refused reply threw, which logged it as a bug and let the later handlers run on the mention. */

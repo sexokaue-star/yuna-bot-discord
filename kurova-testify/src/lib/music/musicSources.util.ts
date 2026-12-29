@@ -18,9 +18,9 @@ export async function readMusicSources(): Promise<MusicSourceChoice> {
 }
 
 const NAMES: Record<MusicSourceChoice, string> = {
-	both: "YouTube and SoundCloud",
-	youtube: "YouTube only",
-	soundcloud: "SoundCloud only",
+	both: "YouTube e SoundCloud",
+	youtube: "Só YouTube",
+	soundcloud: "Só SoundCloud",
 };
 
 export function sourcesName(sources: MusicSourceChoice): string {
@@ -44,9 +44,9 @@ export function allowsSource(sources: MusicSourceChoice, source: MusicSource): b
 }
 
 const SOURCE_LINES: Record<MusicSourceChoice, string> = {
-	both: "🎵 **Sources** — YouTube and SoundCloud. `/play` suggests from both, and falls back to SoundCloud when YouTube refuses.",
-	youtube: "🎵 **Sources** — YouTube only. The bot's owner has switched SoundCloud off.",
-	soundcloud: "🎵 **Sources** — SoundCloud only. The bot's owner has switched YouTube off.",
+	both: "🎵 **Fontes** — YouTube e SoundCloud. O `/play` sugere dos dois, e cai para o SoundCloud quando o YouTube recusa.",
+	youtube: "🎵 **Fontes** — Só YouTube. O dono do bot desativou o SoundCloud.",
+	soundcloud: "🎵 **Fontes** — Só SoundCloud. O dono do bot desativou o YouTube.",
 };
 
 /** What `/music status` says about the owner's choice. */
@@ -64,9 +64,8 @@ export function fallsBackToSoundCloud(query: Query, sources: MusicSourceChoice):
 }
 
 const OFF: Record<"youtube" | "soundcloud", string> = {
-	youtube: "The bot's owner has switched YouTube off, so music comes from SoundCloud only. Search by name instead.",
-	soundcloud:
-		"The bot's owner has switched SoundCloud off, so music comes from YouTube only. Search by name with `/play`.",
+	youtube: "O dono do bot desativou o YouTube, então a música vem só do SoundCloud. Busque pelo nome.",
+	soundcloud: "O dono do bot desativou o SoundCloud, então a música vem só do YouTube. Busque pelo nome com `/play`.",
 };
 
 /** The query as the owner's choice allows it: an unnamed search goes where they point, and a service they turned off is refused. */

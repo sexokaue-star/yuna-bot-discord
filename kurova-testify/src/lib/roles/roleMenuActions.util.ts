@@ -17,7 +17,7 @@ import { ROLE_MENU_LIMITS, type RoleMenuList } from "@testify/shared";
 
 /** Posting, moving and taking down a menu, and handing a member the roles they picked. */
 
-const MENU_GONE = "That role menu has been deleted.";
+const MENU_GONE = "Esse menu de cargos foi apagado.";
 
 export async function readRoleMenus(guild: Guild): Promise<RoleMenuList> {
 	const menus = await listRoleMenus(guild.id);
@@ -39,11 +39,12 @@ export async function readRoleMenus(guild: Guild): Promise<RoleMenuList> {
 
 /** Posts the menu, or edits the post already there, and answers with the message it left behind. */
 export async function publishRoleMenu(guild: Guild, menu: StoredRoleMenu): Promise<string> {
-	if (menu.roleIds.length === 0) throw new UserFacingError("Pick at least one role to offer before posting.");
+	if (menu.roleIds.length === 0)
+		throw new UserFacingError("Escolha pelo menos um cargo para oferecer antes de postar.");
 
 	const channel = await guild.channels.fetch(menu.channelId).catch(() => null);
 	if (channel?.isSendable() !== true || !canPostIn(guild, channel.id)) {
-		throw new UserFacingError("I cannot post in that channel. Pick another one, or let me send messages there.");
+		throw new UserFacingError("Não consigo postar nesse canal. Escolha outro, ou me deixe enviar mensagens lá.");
 	}
 
 	const payload = roleMenuPost(menu);
@@ -96,7 +97,7 @@ export async function changeRoleMenu(
 		return { menu: { ...updated, messageId }, note: null };
 	} catch (error) {
 		if (error instanceof UserFacingError) {
-			return { menu: updated, note: `Saved, but the post was not updated. ${error.message}` };
+			return { menu: updated, note: `Salvo, mas a postagem não foi atualizada. ${error.message}` };
 		}
 		throw error;
 	}
@@ -109,7 +110,7 @@ export function offeredRoles(guild: Guild, menu: StoredRoleMenu, member: GuildMe
 
 		return {
 			id: roleId,
-			name: role?.name ?? "Deleted role",
+			name: role?.name ?? "Cargo apagado",
 			held: member.roles.cache.has(roleId),
 			available: pickProblem(role, guild) === null,
 		};
@@ -148,14 +149,14 @@ export async function applyRolePicks(
 		if (!want && role.held) outcome.removed.push(role.id);
 	}
 
-	const reason = `Role menu: ${menu.title}`;
+	const reason = `Menu de cargos: ${menu.title}`;
 	try {
 		if (outcome.added.length > 0) await member.roles.add(outcome.added, reason);
 		if (outcome.removed.length > 0) await member.roles.remove(outcome.removed, reason);
 	} catch (error) {
 		if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.MissingPermissions) {
 			throw new UserFacingError(
-				"I need the Manage Roles permission to change your roles. Ask a manager to check mine.",
+				"Preciso da permissão Gerenciar Cargos para mudar seus cargos. Peça para um administrador conferir as minhas.",
 			);
 		}
 		throw error;

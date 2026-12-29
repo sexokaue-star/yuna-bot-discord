@@ -13,12 +13,12 @@ import { sanitiseText } from "@testify/shared";
 export function reminderDelay(input: string): number {
 	const delay = parseDuration(input);
 
-	if (delay === null) throw new UserFacingError("Say when as a length of time, such as `10m`, `2h` or `3d`.");
+	if (delay === null) throw new UserFacingError("Diga quando como um intervalo, como `10m`, `2h` ou `3d`.");
 	if (delay < REMINDER_LIMITS.minMs) {
-		throw new UserFacingError(`A reminder has to be at least ${formatDurationLong(REMINDER_LIMITS.minMs)} away.`);
+		throw new UserFacingError(`Um lembrete precisa ser pelo menos daqui a ${formatDurationLong(REMINDER_LIMITS.minMs)}.`);
 	}
 	if (delay > REMINDER_LIMITS.maxMs) {
-		throw new UserFacingError(`A reminder can be at most ${formatDurationLong(REMINDER_LIMITS.maxMs)} away.`);
+		throw new UserFacingError(`Um lembrete pode ser no máximo daqui a ${formatDurationLong(REMINDER_LIMITS.maxMs)}.`);
 	}
 
 	return delay;
@@ -27,9 +27,9 @@ export function reminderDelay(input: string): number {
 export function reminderText(input: string): string {
 	const value = sanitiseText(input);
 
-	if (value === "") throw new UserFacingError("Say what to remind you of.");
+	if (value === "") throw new UserFacingError("Diga do que devo te lembrar.");
 	if (value.length > REMINDER_LIMITS.maxText) {
-		throw new UserFacingError(`Keep a reminder under ${String(REMINDER_LIMITS.maxText)} characters.`);
+		throw new UserFacingError(`Mantenha o lembrete com menos de ${String(REMINDER_LIMITS.maxText)} caracteres.`);
 	}
 
 	return value;
@@ -48,7 +48,7 @@ export async function setReminder(request: {
 
 	if ((await countReminders(request.userId)) >= REMINDER_LIMITS.maxActive) {
 		throw new UserFacingError(
-			`You already have ${String(REMINDER_LIMITS.maxActive)} reminders. Cancel one with \`/remind list\` first.`,
+			`Você já tem ${String(REMINDER_LIMITS.maxActive)} lembretes. Cancele um com \`/remind list\` primeiro.`,
 		);
 	}
 

@@ -17,47 +17,47 @@ export function voiceStatsPanel(state: VoiceStatsPanelState, ownerId: string): C
 		id: VOICESTATS_PANEL_ID,
 		ownerId,
 		category: "settings",
-		title: "📊 Voice counters",
+		title: "📊 Contadores de voz",
 		status: off
-			? "No counters yet. Pick a voice channel and I will keep its name up to date."
-			: "The channel names below are rewritten whenever the counts change.",
+			? "Nenhum contador ainda. Escolha um canal de voz e eu mantenho o nome dele atualizado."
+			: "Os nomes dos canais abaixo são reescritos sempre que as contagens mudam.",
 		...(state.note !== undefined ? { note: state.note } : {}),
 		rows: off
 			? []
 			: [
-					{ label: "Members", value: channelValue(state.memberChannelId) },
+					{ label: "Membros", value: channelValue(state.memberChannelId) },
 					{ label: "Bots", value: channelValue(state.botChannelId) },
 					...(stuck.length === 0
 						? []
 						: [
 								{
-									label: "⚠️ I cannot rename every channel",
-									value: `Let me see, connect to and manage ${stuck.map(channelValue).join(" and ")}, or pick another.`,
+									label: "⚠️ Não consigo renomear todos os canais",
+									value: `Me deixe ver, conectar e gerenciar ${stuck.map(channelValue).join(" e ")}, ou escolha outro.`,
 								},
 							]),
 				],
 		pickers: [
 			channelPicker(VOICESTATS_PANEL_ID, "members", ownerId, {
-				label: "👥 Member counter",
-				hint: "This channel is renamed to the member count. Deselect it to stop.",
-				placeholder: "Voice channel for the member count…",
+				label: "👥 Contador de membros",
+				hint: "Este canal é renomeado para a contagem de membros. Desmarque para parar.",
+				placeholder: "Canal de voz para a contagem de membros…",
 				channelId: state.memberChannelId,
 				channelTypes: VOICE_TYPES,
 				optional: true,
 			}),
 			channelPicker(VOICESTATS_PANEL_ID, "bots", ownerId, {
-				label: "🤖 Bot counter",
-				hint: "This one is renamed to how many bots are in the server.",
-				placeholder: "Voice channel for the bot count…",
+				label: "🤖 Contador de bots",
+				hint: "Este é renomeado para quantos bots há no servidor.",
+				placeholder: "Canal de voz para a contagem de bots…",
 				channelId: state.botChannelId,
 				channelTypes: VOICE_TYPES,
 				optional: true,
 			}),
 		],
 		actions: [
-			{ action: "refresh", label: "Update now", disabled: off },
-			{ action: "off", label: "Turn off", style: ButtonStyle.Danger, disabled: off },
+			{ action: "refresh", label: "Atualizar agora", disabled: off },
+			{ action: "off", label: "Desativar", style: ButtonStyle.Danger, disabled: off },
 		],
-		footer: "Discord rate-limits channel renames to twice every ten minutes, so counts lag a little.",
+		footer: "O Discord limita renomeações de canal a duas a cada dez minutos, então as contagens atrasam um pouco.",
 	});
 }

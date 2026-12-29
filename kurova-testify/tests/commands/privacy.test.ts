@@ -67,7 +67,7 @@ describe("/privacy", () => {
 
 		expect(mockStored.has(USER)).toBe(true);
 		expect(lens.optOut).toHaveBeenCalledWith(USER);
-		expect(said).toContain("/privacy opt-in");
+		expect(said).toContain("/privacidade aceitar");
 	});
 
 	/** A choice that could not be kept must never be shown as made, or the person believes they are not counted. */
@@ -98,33 +98,37 @@ describe("/privacy", () => {
 	/** `forgetUser` does not opt anybody out, so erasing without it would start counting them again at once. */
 	it("erases what the collector holds and opts them out, and says when the collector could not be reached", async () => {
 		const lens = lensWith("audit");
-		expect(await run("erase", clientWith(lens))).toContain("Deleted what the usage analytics held about you");
+		expect(await run("erase", clientWith(lens))).toContain("Apaguei o que a análise de uso tinha sobre você");
 		expect(lens.forgetUser).toHaveBeenCalledWith(USER);
 		expect(lens.optOut).toHaveBeenCalledWith(USER);
 		expect(mockStored.has(USER)).toBe(true);
 
-		expect(await run("erase", clientWith(lensWith("audit", null)))).toContain("couldn't be reached");
-		expect(await run("erase", clientWith(null))).toContain("nothing to delete");
+		expect(await run("erase", clientWith(lensWith("audit", null)))).toContain(
+			"não deu para alcançar o serviço de análise",
+		);
+		expect(await run("erase", clientWith(null))).toContain("não havia nada para apagar");
 		// Set up but not started this run, the collector still holds what it was sent before.
-		expect(await run("erase", clientWith(null, { SHARDLENS_MONGODB: "true" }))).toContain("couldn't be reached");
+		expect(await run("erase", clientWith(null, { SHARDLENS_MONGODB: "true" }))).toContain(
+			"não deu para alcançar o serviço de análise",
+		);
 	});
 
 	it("says what is sent, in the mode the collector actually agreed to", () => {
 		const text = (sending: "off" | "identified" | "hashed", optedOut = false): string =>
 			JSON.stringify(privacyEmbed({ sending, optedOut }, null).toJSON());
 
-		expect(text("identified")).toContain("user ID, username and picture");
-		expect(text("hashed")).toContain("a code that changes regularly");
-		expect(text("hashed")).not.toContain("username");
-		expect(text("off")).toContain("isn't sending usage analytics anywhere");
-		expect(text("hashed", true)).toContain("opted out");
-		expect(text("hashed")).toContain("/delete-my-data");
+		expect(text("identified")).toContain("ID de usuário do Discord, nome de usuário e foto");
+		expect(text("hashed")).toContain("um código que muda com frequência");
+		expect(text("hashed")).not.toContain("nome de usuário");
+		expect(text("off")).toContain("não está enviando análise de uso para lugar nenhum");
+		expect(text("hashed", true)).toContain("Você recusou");
+		expect(text("hashed")).toContain("/apagar-meus-dados");
 	});
 
 	/** Until the collector is in audit mode too the SDK hashes everybody, so naming them would be untrue. */
 	it("reads the mode from the SDK rather than from the bot's own request", async () => {
-		expect(await run("info", clientWith(lensWith(undefined)))).toContain("a code that changes regularly");
-		expect(await run("info", clientWith(lensWith("audit")))).toContain("username and picture");
+		expect(await run("info", clientWith(lensWith(undefined)))).toContain("um código que muda com frequência");
+		expect(await run("info", clientWith(lensWith("audit")))).toContain("nome de usuário e foto");
 	});
 
 	it("links the privacy notice only where the website serves it", async () => {

@@ -73,7 +73,7 @@ const FACTS: Readonly<Record<string, string>> = {
 	"cooldown.fish": formatDurationLong(ECONOMY_COOLDOWNS.fish),
 	"cooldown.hunt": formatDurationLong(ECONOMY_COOLDOWNS.hunt),
 
-	"casino.slotsReturn": `${(slotsReturnToPlayer() * 100).toFixed(1)}%`,
+	"casino.slotsReturn": `${(slotsReturnToPlayer() * 100).toFixed(1).replace(".", ",")}%`,
 	"casino.slotsTop": `${formatNumber(SLOT_PAYTABLE.diamond)}×`,
 	"casino.coinflipReturn": `${String(COINFLIP_RETURN)}×`,
 	"casino.diceSeven": `${String(DICE_RETURNS.seven)}×`,

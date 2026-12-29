@@ -45,19 +45,19 @@ describe("buildGuildEmbed", () => {
 		expect(guild.invites.create).not.toHaveBeenCalled();
 	});
 
-	/** Asked for as a member, the owner of a server the bot had left was always "Unknown". */
+	/** Asked for as a member, the owner of a server the bot had left was always "Desconhecido". */
 	it("names the owner of a server the bot has left, and says when it joined", async () => {
 		const data = (await buildGuildEmbed(clientWith(1), guildWith(), "left")).toJSON();
 
 		expect(JSON.stringify(data.fields)).toContain("@owner");
-		expect(data.fields?.find((field) => field.name === "Joined")?.value).toMatch(/<t:\d+:R>/);
+		expect(data.fields?.find((field) => field.name === "Entrou")?.value).toMatch(/<t:\d+:R>/);
 	});
 
 	it("falls back to the owner ID when the owner cannot be fetched", async () => {
 		const client = clientWith(1, { users: { fetch: jest.fn(() => Promise.reject(new Error("Unknown user"))) } });
 		const data = (await buildGuildEmbed(client, guildWith(), "joined")).toJSON();
 
-		expect(JSON.stringify(data.fields)).toContain("Unknown");
+		expect(JSON.stringify(data.fields)).toContain("Desconhecido");
 	});
 
 	it("carries on when creating the invite is refused", async () => {

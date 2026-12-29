@@ -41,7 +41,7 @@ function parsed<T>(
 ): T {
 	if (result.success) return result.data;
 	throw new UserFacingError(
-		`That notification cannot be saved: ${result.error.issues[0]?.message ?? "it is not valid"}.`,
+		`Essa notificação não pode ser salva: ${result.error.issues[0]?.message ?? "ela não é válida"}.`,
 	);
 }
 
@@ -67,7 +67,7 @@ export async function postNotice(input: NoticeInput, authorId: string, now = new
 	const notice = await createNotice(valid, authorId);
 	if (notice === null) {
 		throw new UserFacingError(
-			`There are already ${String(NOTICE_LIMITS.maxActive)} notifications up. Remove one before posting another.`,
+			`Já há ${String(NOTICE_LIMITS.maxActive)} notificações no ar. Remova uma antes de postar outra.`,
 		);
 	}
 	return notice;
@@ -79,7 +79,7 @@ export async function changeNotice(id: string, patch: NoticePatch, now = new Dat
 	if (valid.startsAt !== undefined || valid.endsAt !== undefined) {
 		const current = await readNotice(id);
 		if (valid.startsAt !== undefined && !isScheduled(current, now)) {
-			throw new UserFacingError("It is already up, so when it goes up cannot be moved. Remove it and post it again.");
+			throw new UserFacingError("Ela já está no ar, então o horário de publicação não pode ser mudado. Remova e poste de novo.");
 		}
 		refuseTiming(
 			{
@@ -92,12 +92,12 @@ export async function changeNotice(id: string, patch: NoticePatch, now = new Dat
 	}
 
 	const notice = await updateNotice(id, valid);
-	if (notice === null) throw new UserFacingError("That notification has already been removed.");
+	if (notice === null) throw new UserFacingError("Essa notificação já foi removida.");
 	return notice;
 }
 
 export async function removeNotice(id: string): Promise<void> {
-	if (!(await deleteNotice(id))) throw new UserFacingError("That notification has already been removed.");
+	if (!(await deleteNotice(id))) throw new UserFacingError("Essa notificação já foi removida.");
 }
 
 /** For the owners: newest first, the ones still waiting to go up included. */
@@ -107,7 +107,7 @@ export async function allNotices(now = new Date()): Promise<Notice[]> {
 
 export async function readNotice(id: string): Promise<Notice> {
 	const notice = await findNotice(id);
-	if (notice === null) throw new UserFacingError("That notification has already been removed.");
+	if (notice === null) throw new UserFacingError("Essa notificação já foi removida.");
 	return notice;
 }
 

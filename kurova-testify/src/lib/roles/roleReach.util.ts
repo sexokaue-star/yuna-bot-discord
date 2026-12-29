@@ -5,14 +5,14 @@ import { POWERFUL_PERMISSIONS } from "@lib/roles/roles.constants";
 
 /** Why the bot itself cannot give this role, whoever asks, or null when it can. */
 function botGrantProblem(role: Role | undefined, guild: Guild): string | null {
-	if (role === undefined) return "That role is not in this server.";
+	if (role === undefined) return "Esse cargo não está neste servidor.";
 	if (role.id === guild.id || role.managed) {
-		return `${role.name} is managed by Discord or an integration, so nobody can hand it out.`;
+		return `${role.name} é gerenciado pelo Discord ou por uma integração, então ninguém pode entregar ele.`;
 	}
 
 	const ceiling = guild.members.me?.roles.highest.position ?? 0;
 	if (role.position >= ceiling)
-		return `${role.name} sits at or above the bot's own highest role, so it cannot give it.`;
+		return `${role.name} está no mesmo nível ou acima do maior cargo do bot, então ele não consegue entregar.`;
 
 	return null;
 }
@@ -25,7 +25,7 @@ export function grantProblem(member: GuildMember | undefined, roleId: string, gu
 
 	// Discord's own rule for Manage Roles: only below your highest role, unless you own the server.
 	if (member !== undefined && member.id !== guild.ownerId && role.position >= member.roles.highest.position) {
-		return `${role.name} sits at or above your own highest role, so you cannot have the bot hand it out.`;
+		return `${role.name} está no mesmo nível ou acima do seu maior cargo, então você não pode mandar o bot entregar ele.`;
 	}
 
 	return null;
@@ -42,7 +42,7 @@ export function chooserProblem(
 	rule: (member: GuildMember, roleId: string, guild: Guild) => string | null = grantProblem,
 ): string | null {
 	if (!member.permissions.has(PermissionFlagsBits.ManageRoles)) {
-		return "You need the Manage Roles permission to choose a role the bot hands out.";
+		return "Você precisa da permissão Gerenciar Cargos para escolher um cargo que o bot entrega.";
 	}
 
 	return rule(member, roleId, guild);
@@ -59,7 +59,7 @@ export function offerProblem(member: GuildMember | undefined, roleId: string, gu
 
 	const role = guild.roles.cache.get(roleId);
 	if (role !== undefined && isPowerful(role)) {
-		return `${role.name} carries moderation or admin permissions, so members cannot pick it for themselves.`;
+		return `${role.name} tem permissões de moderação ou administração, então os membros não podem escolher ele por conta própria.`;
 	}
 
 	return null;
@@ -70,11 +70,11 @@ export function pickProblem(role: Role | undefined, guild: Guild): string | null
 	const problem = botGrantProblem(role, guild);
 	if (problem !== null || role === undefined) return problem;
 
-	return isPowerful(role) ? `${role.name} now carries moderation or admin permissions.` : null;
+	return isPowerful(role) ? `${role.name} agora tem permissões de moderação ou administração.` : null;
 }
 
 /** Why the bot may not ping this role for somebody: Discord lets anybody ping a mentionable role, and the rest only to Mention Everyone. */
 export function pingProblem(role: Role, mentionsEveryRole: boolean): string | null {
 	if (role.mentionable || mentionsEveryRole) return null;
-	return "Members cannot ping that role, so having the bot ping it needs the Mention Everyone permission.";
+	return "Os membros não podem mencionar esse cargo, então fazer o bot mencionar ele precisa da permissão Mencionar Todos.";
 }

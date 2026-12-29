@@ -72,6 +72,6 @@ describe("the birthday settings panel", () => {
 	it("refuses an empty message in words", async () => {
 		await expect(
 			birthdaySettings.run(pressed("modal", { typed: "  " }) as never, context("save-message")),
-		).rejects.toThrow(/Write something/);
+		).rejects.toThrow(/Escreva algo/);
 	});
 });

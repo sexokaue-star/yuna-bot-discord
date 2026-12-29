@@ -434,7 +434,7 @@ describe("replying to a message", () => {
 		await input.reply({ content: "Collected 500." });
 
 		const sent = (message.reply as jest.Mock).mock.calls[0]?.[0] as { content: string };
-		expect(sent.content).toMatch(/^Collected 500\.\n-# This message will be deleted <t:\d+:R>\.$/);
+		expect(sent.content).toMatch(/^Collected 500\.\n-# Esta mensagem será apagada <t:\d+:R>\.$/);
 		expect(after).toHaveBeenCalledTimes(2);
 		for (const [, waitMs] of after.mock.calls as [string, number][]) {
 			expect(waitMs).toBeGreaterThan(19_000);

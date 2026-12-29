@@ -98,7 +98,7 @@ describe("the buttons under a log post", () => {
 		const held = [PermissionFlagsBits.ModerateMembers];
 
 		expect((await press("timeout", { held, here: true })).showModal).toHaveBeenCalledTimes(1);
-		await expect(press("timeout", { held })).rejects.toThrow(/not in this server/);
+		await expect(press("timeout", { held })).rejects.toThrow(/não está neste servidor/);
 	});
 
 	it("offer to unban only somebody still banned", async () => {

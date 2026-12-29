@@ -43,7 +43,7 @@ describe("appealPost", () => {
 
 		expect(idsOf(appealPost(APPEAL))).toHaveLength(2);
 		expect(idsOf(refused)).toEqual([]);
-		expect(textOf(refused)).toMatch(/Refused.*mod[\s\S]*Not yet\./);
+		expect(textOf(refused)).toMatch(/Recusada.*mod[\s\S]*Not yet\./);
 	});
 
 	/** A server named `**VIP**` closed the bold early, and underscores in a name turned it italic. */
@@ -51,7 +51,7 @@ describe("appealPost", () => {
 		const decided = { ...APPEAL, username: "__kate__", status: "refused" as const, decidedByName: "_mod_" };
 
 		expect(appealDecisionText(decided, "**VIP**")).toContain("**\\*\\*VIP\\*\\***");
-		expect(textOf(appealPost(decided))).toMatch(/\[@\\_\\_kate\\_\\_][\s\S]*by \\_mod\\_/);
+		expect(textOf(appealPost(decided))).toMatch(/\[@\\_\\_kate\\_\\_][\s\S]*por \\_mod\\_/);
 	});
 });
 
@@ -65,7 +65,7 @@ describe("appealSettingsPanel", () => {
 	it("says so, and will not switch on, when the bot runs no dashboard", () => {
 		const panel = appealSettingsPanel({ ...SETTINGS, channelId: "400000000000000001", dashboard: false }, OWNER);
 
-		expect(textOf(panel)).toContain("does not run");
+		expect(textOf(panel)).toContain("não tem");
 		expect(buttonsOf(panel).find((button) => button.label === "Turn on")?.disabled).toBe(true);
 	});
 });

@@ -33,7 +33,7 @@ export function musicBinaries(client: TestifyClient): Promise<MusicBinaries> {
 /** The voice channel the person is in, or advice on what to do about not being in one. */
 export function voiceChannelOf(member: GuildMember): VoiceBasedChannel {
 	const channel = member.voice.channel;
-	if (channel === null) throw new UserFacingError("Join a voice channel first, then try again.");
+	if (channel === null) throw new UserFacingError("Entre num canal de voz antes, depois tente de novo.");
 
 	return channel;
 }
@@ -44,14 +44,14 @@ export function sameChannelAs(session: MusicSession, member: GuildMember): void 
 	if (listening === null) return;
 
 	if (member.voice.channelId !== listening) {
-		throw new UserFacingError("You need to be in the voice channel I am playing in.");
+		throw new UserFacingError("Você precisa estar no canal de voz onde eu estou tocando.");
 	}
 }
 
 /** Refuses a request that would pull the player out of the channel it is playing to; an idle player may move. */
 function refuseOtherChannel(session: MusicSession, channel: VoiceBasedChannel): void {
 	if ((session.active || session.joining) && session.channelId !== null && session.channelId !== channel.id) {
-		throw new UserFacingError("I am already playing in another voice channel. Join that one to add to the queue.");
+		throw new UserFacingError("Já estou tocando em outro canal de voz. Entre nele para adicionar à fila.");
 	}
 }
 
@@ -72,17 +72,17 @@ function requireJoinable(channel: VoiceBasedChannel, language: BotLanguage): voi
 		);
 	}
 	if (channel.full && me.voice.channelId !== channel.id && !held.has(PermissionFlagsBits.MoveMembers)) {
-		throw new UserFacingError("That voice channel is full. Make room for me, or join another one.");
+		throw new UserFacingError("Esse canal de voz está cheio. Abra espaço para mim, ou entre em outro.");
 	}
 }
 
 /** What somebody typed as a song, refused before anything slow happens so the refusal can be the first reply. */
 export function requestedQuery(raw: string): Query {
 	const query = resolveQuery(raw);
-	if (query === null) throw new UserFacingError("Say what to play — a link, or a few words to search for.");
+	if (query === null) throw new UserFacingError("Diga o que tocar — um link, ou algumas palavras para buscar.");
 	if (query.source === "spotify") {
 		throw new UserFacingError(
-			"Spotify streams are DRM-protected, so nothing can play them. Search for the track by name instead.",
+			"As músicas do Spotify são protegidas por DRM, então nada consegue tocar elas. Busque a faixa pelo nome.",
 		);
 	}
 
@@ -153,7 +153,7 @@ async function findTracks(
 
 		if (!fallsBackToSoundCloud(query, sources)) {
 			throw query.source === "youtube" && allowsSource(sources, "soundcloud")
-				? new MusicProblemError(error.problem, "Put `sc:` before your search to use SoundCloud.")
+				? new MusicProblemError(error.problem, "Coloque `sc:` antes da busca para usar o SoundCloud.")
 				: error;
 		}
 	}
@@ -170,7 +170,7 @@ export async function queueRequest(request: TrackRequest): Promise<{ session: Mu
 	requireJoinable(request.channel, request.language);
 	const { found, fellBack } = await findTracks(request, query, sources);
 
-	if (found.length === 0) throw new UserFacingError("Nothing turned up for that.");
+	if (found.length === 0) throw new UserFacingError("Não apareceu nada para isso.");
 
 	const tracks = query.kind === "search" ? found.slice(0, 1) : found;
 
@@ -186,7 +186,7 @@ export async function queueRequest(request: TrackRequest): Promise<{ session: Mu
 	if (added.start !== null) await session.play(added.start);
 
 	const asked = requestNote(tracks, added.start !== null);
-	const note = fellBack ? `${asked} YouTube would not answer, so it came from SoundCloud.` : asked;
+	const note = fellBack ? `${asked} O YouTube não respondeu, então veio do SoundCloud.` : asked;
 
 	const skipped = added.start !== null && session.queue.index !== added.start ? session.notice() : undefined;
 	if (skipped === undefined) return { session, note };
@@ -196,11 +196,12 @@ export async function queueRequest(request: TrackRequest): Promise<{ session: Mu
 
 function requestNote(tracks: Track[], starts: boolean): string {
 	const count = tracks.length;
-	if (count >= PLAYLIST_LIMIT) return `Added the first **${String(count)}** tracks, the most one playlist may add.`;
-	if (count > 1) return `Added **${String(count)}** tracks.`;
+	if (count >= PLAYLIST_LIMIT)
+		return `Adicionei as primeiras **${String(count)}** faixas, o máximo que uma playlist pode adicionar.`;
+	if (count > 1) return `Adicionei **${String(count)}** faixas.`;
 
-	const title = escapeMarkdown(tracks[0]?.title ?? "a track");
-	return starts ? `Playing **${title}**.` : `Added **${title}** to the queue.`;
+	const title = escapeMarkdown(tracks[0]?.title ?? "uma faixa");
+	return starts ? `Tocando **${title}**.` : `Adicionei **${title}** à fila.`;
 }
 
 function openSession(guild: Guild, client: TestifyClient, binaries: MusicBinaries): MusicSession {
@@ -250,14 +251,14 @@ export async function applyMusicSettings(
 
 	await saveMusicSettings(guildId, { enabled: next.enabled, djRoleIds: next.djRoleIds }, actorId);
 	// Every control is refused once it is off, so a player left running could not be stopped by anybody.
-	if (!next.enabled) findSession(guildId)?.destroy("The music system was switched off here.");
+	if (!next.enabled) findSession(guildId)?.destroy("O sistema de música foi desativado aqui.");
 
 	return next;
 }
 
 export function requireSession(guild: Guild): MusicSession {
 	const session = findSession(guild.id);
-	if (session === null) throw new UserFacingError("Nothing is playing. Use `/play` to start something.");
+	if (session === null) throw new UserFacingError("Nada tocando. Use `/play` para começar algo.");
 
 	return session;
 }
@@ -267,7 +268,7 @@ export function requireVolumeControl(session: MusicSession): void {
 	if (session.canSetVolume) return;
 
 	throw new UserFacingError(
-		"Changing the volume needs FFmpeg, which is not installed on this host. Run `npm run music:setup` to check.",
+		"Mudar o volume precisa do FFmpeg, que não está instalado neste servidor. Rode `npm run music:setup` para conferir.",
 	);
 }
 

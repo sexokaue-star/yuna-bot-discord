@@ -50,7 +50,7 @@ describe("the counting message handler", () => {
 		await handler.run(message, createMockClient());
 
 		expect(resetCount).toHaveBeenCalledWith(message.guild!.id, 4);
-		expect(JSON.stringify(message.sent)).toContain("broke the chain");
+		expect(JSON.stringify(message.sent)).toContain("quebrou a sequência");
 	});
 
 	it("starts over from the number reached, not from a goal lowered below it", async () => {
@@ -70,7 +70,7 @@ describe("the counting message handler", () => {
 
 		await handler.run(message, createMockClient());
 
-		expect(JSON.stringify(message.sent)).toContain("cannot count twice in a row");
+		expect(JSON.stringify(message.sent)).toContain("não pode contar duas vezes seguidas");
 		expect(resetCount).not.toHaveBeenCalled();
 	});
 });

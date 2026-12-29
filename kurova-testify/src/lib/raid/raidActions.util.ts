@@ -77,17 +77,17 @@ export async function applyRaidSettings(
 	};
 
 	if (patch.alertChannelId !== undefined && patch.alertChannelId !== null && !canPostIn(guild, patch.alertChannelId)) {
-		throw new UserFacingError("I cannot post in that channel. Pick one I can send messages to.");
+		throw new UserFacingError("Não consigo postar nesse canal. Escolha um onde eu possa enviar mensagens.");
 	}
 	if (patch.pingRoleId !== undefined && patch.pingRoleId !== null) {
-		if (patch.pingRoleId === guild.id) throw new UserFacingError("Pick a staff role rather than @everyone.");
+		if (patch.pingRoleId === guild.id) throw new UserFacingError("Escolha um cargo da equipe em vez do @everyone.");
 		const role = guild.roles.cache.get(patch.pingRoleId);
-		if (role === undefined) throw new UserFacingError("That role is not in this server.");
+		if (role === undefined) throw new UserFacingError("Esse cargo não está neste servidor.");
 		const problem = patch.pingRoleId === current.pingRoleId ? null : pingProblem(role, mentionsEveryRole);
 		if (problem !== null) throw new UserFacingError(problem);
 	}
 	if (patch.enabled === true && !raidHasWork(next)) {
-		throw new UserFacingError("Set a minimum account age or an alert channel before turning raid protection on.");
+		throw new UserFacingError("Defina uma idade mínima de conta ou um canal de alertas antes de ativar a proteção contra raid.");
 	}
 
 	await saveRaidSettings(guild.id, { ...next, enabled: next.enabled && raidHasWork(next) }, updatedBy);
@@ -99,14 +99,14 @@ type HoldOutcome =
 
 /** A length of whole minutes, in words: "12 hours", "1 day, 6 hours", "30 minutes". */
 export function ageWords(minutes: number): string {
-	return minutes < 1 ? "less than a minute" : formatDurationLong(minutes * MINUTE_MS);
+	return minutes < 1 ? "menos de um minuto" : formatDurationLong(minutes * MINUTE_MS);
 }
 
 /** The note a held member is sent, since a timeout on its own does not say why. */
 function heldNotice(guildName: string, minAccountAgeMinutes: number, until: number): string {
 	return [
-		`**${escapeMarkdown(guildName)}** holds back accounts newer than ${ageWords(minAccountAgeMinutes)}, so you can read there but not talk until ${discordTime(until)} (${discordTime(until, "R")}).`,
-		"It lifts on its own, and nothing else is needed. A moderator can lift it sooner.",
+		`**${escapeMarkdown(guildName)}** segura contas mais novas que ${ageWords(minAccountAgeMinutes)}, então você pode ler lá, mas não falar até ${discordTime(until)} (${discordTime(until, "R")}).`,
+		"Ele sai sozinho e nada mais é preciso. Um moderador pode remover antes.",
 	].join("\n");
 }
 
@@ -128,7 +128,7 @@ export async function holdNewAccount(
 	if (!member.moderatable) return { held: false, reason: "outranked" };
 
 	const age = accountAgeMinutes(member.user.createdTimestamp, now);
-	const reason = `Raid protection: the account is ${ageWords(age)} old, and this server asks for ${ageWords(settings.minAccountAgeMinutes)}.`;
+	const reason = `Proteção contra raid: a conta tem ${ageWords(age)} e este servidor pede ${ageWords(settings.minAccountAgeMinutes)}.`;
 	const held = await member.timeout(until - now, reason).then(
 		() => true,
 		() => false,
@@ -142,14 +142,14 @@ export async function holdNewAccount(
 }
 
 const WHY_NOT: Record<Exclude<HoldOutcome, null | { held: true }>["reason"], string> = {
-	permission: "I need the Moderate Members permission to hold anybody back.",
-	outranked: "Their highest role is at or above mine, so I cannot time them out.",
-	refused: "Discord refused the timeout.",
+	permission: "Preciso da permissão Moderar membros para segurar alguém.",
+	outranked: "O maior cargo da pessoa está no meu nível ou acima, então não consigo silenciá-la.",
+	refused: "O Discord recusou o silenciamento.",
 };
 
 function joinLine(join: WatchedJoin, now: number): string {
-	const mark = join.held === true ? " · **held**" : join.held === false ? " · too new, not held" : "";
-	return `${profileLink(join.userId, join.username)} · account ${ageWords(accountAgeMinutes(join.createdAt, now))} old${mark}`;
+	const mark = join.held === true ? " · **segurado**" : join.held === false ? " · novo demais, não segurado" : "";
+	return `${profileLink(join.userId, join.username)} · conta de ${ageWords(accountAgeMinutes(join.createdAt, now))}${mark}`;
 }
 
 /** One young account, told to staff when no spike is already being reported. */
@@ -160,10 +160,10 @@ function holdPost(member: GuildMember, outcome: Exclude<HoldOutcome, null>, now:
 		embeds: [
 			embed({
 				category: "moderation",
-				title: outcome.held ? "🛡️ Held back a new account" : "⚠️ A new account was not held back",
+				title: outcome.held ? "🛡️ Conta nova segurada" : "⚠️ Uma conta nova não foi segurada",
 				description: outcome.held
-					? `${personText(member.user)} (\`${member.id}\`) joined with an account ${age} old, so they cannot talk until ${discordTime(outcome.until)} (${discordTime(outcome.until, "R")}). Lift it sooner with \`/unmute\`.`
-					: `${personText(member.user)} (\`${member.id}\`) joined with an account ${age} old. ${WHY_NOT[outcome.reason]}`,
+					? `${personText(member.user)} (\`${member.id}\`) entrou com uma conta de ${age}, então não pode falar até ${discordTime(outcome.until)} (${discordTime(outcome.until, "R")}). Remova antes com \`/unmute\`.`
+					: `${personText(member.user)} (\`${member.id}\`) entrou com uma conta de ${age}. ${WHY_NOT[outcome.reason]}`,
 				thumbnail: member.user.displayAvatarURL(),
 			}),
 		],
@@ -175,26 +175,26 @@ function holdPost(member: GuildMember, outcome: Exclude<HoldOutcome, null>, now:
 export function spikePost(spike: Spike, settings: Pick<RaidSettings, "pingRoleId">, now: number): MessageCreateOptions {
 	const lines = spike.newest.map((join) => joinLine(join, now));
 	const more = spike.joins - spike.newest.length;
-	if (more > 0) lines.push(`…and ${String(more)} more.`);
+	if (more > 0) lines.push(`…e mais ${String(more)}.`);
 
-	const minutes = spike.minutes === 1 ? "minute" : `${String(spike.minutes)} minutes`;
+	const minutes = spike.minutes === 1 ? "minute" : `${String(spike.minutes)} minutos`;
 	const held =
 		spike.held === 0
 			? ""
-			: `\n${String(spike.held)} of them ${spike.held === 1 ? "was" : "were"} held back as new accounts.`;
+			: `\n${String(spike.held)} ${spike.held === 1 ? "foi segurado" : "foram segurados"} como contas novas.`;
 
 	return {
 		...(settings.pingRoleId === null ? {} : { content: `<@&${settings.pingRoleId}>` }),
 		embeds: [
 			embed({
 				category: "moderation",
-				title: "🚨 Joins are spiking",
-				description: `**${String(spike.joins)}** members joined in the last ${minutes}.${held}\n\n${lines.join("\n")}`,
+				title: "🚨 As entradas dispararam",
+				description: `**${String(spike.joins)}** membros entraram nos últimos ${minutes}.${held}\n\n${lines.join("\n")}`,
 				fields: [
 					{
-						name: "If this is a raid",
+						name: "Se isto for um raid",
 						value:
-							"Pause invites or raise the verification level under **Server Settings → Safety Setup**, or set a minimum account age with `/raid-protection`. Nobody has been kicked or banned.",
+							"Pause os convites ou aumente o nível de verificação em **Configurações do servidor → Configuração de segurança**, ou defina uma idade mínima de conta com `/raid-protection`. Ninguém foi expulso ou banido.",
 					},
 				],
 			}),

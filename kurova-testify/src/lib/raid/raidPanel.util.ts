@@ -7,23 +7,23 @@ import { ageWords } from "@lib/raid/raidActions.util";
 import { type ScreenRow, settingsScreen, statusDot, switchAction } from "@lib/settings/settingsScreen.util";
 import { type RaidOverview, raidHasWork } from "@testify/shared";
 
-const minutes = (count: number): string => (count === 1 ? "minute" : `${String(count)} minutes`);
+const minutes = (count: number): string => (count === 1 ? "minute" : `${String(count)} minutos`);
 
 function warnings(raid: RaidOverview): ScreenRow[] {
 	const rows: ScreenRow[] = [];
 	if (raid.minAccountAgeMinutes > 0 && !raid.canHold) {
-		rows.push({ label: "⚠️ I cannot hold anybody back", value: "Give me the Moderate Members permission." });
+		rows.push({ label: "⚠️ Não consigo segurar ninguém", value: "Me dê a permissão Moderar membros." });
 	}
 	if (raid.alertChannelId !== null && !raid.canSend) {
 		rows.push({
-			label: "⚠️ I cannot post alerts there",
-			value: "Let me send messages in that channel, or pick another.",
+			label: "⚠️ Não consigo postar alertas lá",
+			value: "Deixe-me enviar mensagens nesse canal ou escolha outro.",
 		});
 	}
 	if (!raid.canPing) {
 		rows.push({
-			label: "⚠️ That role will not be pinged",
-			value: "Make it mentionable, or give me Mention Everyone.",
+			label: "⚠️ Esse cargo não será marcado",
+			value: "Torne-o mencionável ou me dê Mencionar @everyone, @here e todos os cargos.",
 		});
 	}
 	return rows;
@@ -35,58 +35,58 @@ export function raidPanel(
 	note?: string,
 ): ContainerMessage & { allowedMentions: { parse: [] } } {
 	const status = raid.enabled
-		? `${statusDot(true)} — new joins are being watched.`
+		? "${statusDot(true)} — as novas entradas estão sendo vigiadas."
 		: raidHasWork(raid)
-			? `${statusDot(false)} — nothing is being watched yet.`
-			: `${statusDot(false)} — set a minimum account age or pick an alert channel, then turn it on.`;
+			? `${statusDot(false)} — nada está sendo vigiado ainda.`
+			: `${statusDot(false)} — defina uma idade mínima de conta ou escolha um canal de alertas e depois ative.`;
 
 	return withoutPings(
 		settingsScreen({
 			id: RAID_PANEL_ID,
 			ownerId,
 			category: "moderation",
-			title: "🛡️ Raid protection",
+			title: "🛡️ Proteção contra raid",
 			status,
 			...(note !== undefined ? { note } : {}),
 			rows: [
 				{
-					label: "Minimum account age",
+					label: "Idade mínima da conta",
 					value:
 						raid.minAccountAgeMinutes === 0
-							? "Off — nobody is held back."
-							: `Accounts newer than **${ageWords(raid.minAccountAgeMinutes)}** are timed out until they are old enough, and told why.`,
-					action: { action: "age", label: "Edit" },
+							? "Desligado — ninguém é segurado."
+							: `Contas mais novas que **${ageWords(raid.minAccountAgeMinutes)}** são silenciadas até terem idade suficiente e avisadas do porquê.`,
+					action: { action: "age", label: "Editar" },
 				},
 				{
-					label: "Spike alert",
+					label: "Alerta de pico",
 					value:
 						raid.alertChannelId === null
-							? `Pick a channel below to be told when **${String(raid.spikeJoins)}** members join within a ${minutes(raid.spikeMinutes)}.`
-							: `Posted in <#${raid.alertChannelId}> when **${String(raid.spikeJoins)}** members join within a ${minutes(raid.spikeMinutes)}${raid.pingRoleId === null ? "" : `, pinging <@&${raid.pingRoleId}>`}.`,
-					action: { action: "spike", label: "Edit" },
+							? `Escolha um canal abaixo para ser avisado quando **${String(raid.spikeJoins)}** membros entrarem em ${minutes(raid.spikeMinutes)}.`
+							: `Postado em <#${raid.alertChannelId}> quando **${String(raid.spikeJoins)}** membros entrarem em ${minutes(raid.spikeMinutes)}${raid.pingRoleId === null ? "" : `, marcando <@&${raid.pingRoleId}>`}.`,
+					action: { action: "spike", label: "Editar" },
 				},
 				...warnings(raid),
 			],
 			pickers: [
 				{
-					label: "Alerts go to",
-					hint: "Where a spike and each held account are reported. Leave it empty for no alerts.",
+					label: "Alertas vão para",
+					hint: "Onde um pico e cada conta segurada são relatados. Deixe vazio para nenhum alerta.",
 					control: row(
 						channelSelect({
 							id: customId(RAID_PANEL_ID, "channel", ownerId),
-							placeholder: "Channel for alerts…",
+							placeholder: "Canal dos alertas…",
 							minValues: 0,
 							...(raid.alertChannelId === null ? {} : { defaultChannelIds: [raid.alertChannelId] }),
 						}),
 					),
 				},
 				{
-					label: "Ping on a spike",
-					hint: "The only thing an alert ever pings. Leave it empty to ping nobody.",
+					label: "Marcar em um pico",
+					hint: "A única coisa que um alerta marca. Deixe vazio para não marcar ninguém.",
 					control: row(
 						roleSelect({
 							id: customId(RAID_PANEL_ID, "role", ownerId),
-							placeholder: "Staff role to ping…",
+							placeholder: "Cargo da equipe para marcar…",
 							minValues: 0,
 							...(raid.pingRoleId === null ? {} : { defaultRoleIds: [raid.pingRoleId] }),
 						}),
@@ -95,7 +95,7 @@ export function raidPanel(
 			],
 			actions: [switchAction(raid.enabled, raidHasWork(raid))],
 			footer:
-				"Nothing here kicks or bans. Lift a hold sooner with `/unmute`. Joins are counted in memory and never stored.",
+				"Nada aqui expulsa ou bane. Remova uma contenção antes com `/unmute`. As entradas são contadas na memória e nunca guardadas.",
 		}),
 	);
 }

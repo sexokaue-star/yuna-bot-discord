@@ -3,7 +3,7 @@ import { assertMenuTarget, TIMEOUT_MENU, timeoutForm } from "@lib/moderation";
 
 export default defineContextMenu({
 	name: "Time out",
-	description: "Times a member out for as long as is typed in a form, exactly as `/mute` does.",
+	description: "Silencia um membro pelo tempo digitado em um formulário, igual ao `/silenciar`.",
 	type: "user",
 	...TIMEOUT_MENU,
 

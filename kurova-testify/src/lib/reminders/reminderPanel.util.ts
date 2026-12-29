@@ -16,8 +16,8 @@ export function canPingHere(reminder: Pick<StoredReminder, "guildId" | "channelI
 
 function whereLine(reminder: Pick<StoredReminder, "guildId" | "channelId" | "deliver">): string {
 	return reminder.deliver === "dm" || !canPingHere(reminder)
-		? "by direct message"
-		: `with a ping in <#${reminder.channelId ?? ""}>`;
+		? "por mensagem direta"
+		: `com uma marcação em <#${reminder.channelId ?? ""}>`;
 }
 
 /** The answer to `/remind me`, which pings nobody because it quotes what was typed and a prefix run is in the open. */
@@ -29,7 +29,7 @@ export function reminderConfirm(
 	const due = reminder.dueAt;
 	const parts: ContainerPart[] = [
 		text(
-			`## ⏰ Reminder set\nI will remind you ${discordTime(due, "R")} (${discordTime(due, "f")}), ${whereLine(reminder)}.`,
+			`## ⏰ Lembrete criado\nVou te lembrar ${discordTime(due, "R")} (${discordTime(due, "f")}), ${whereLine(reminder)}.`,
 		),
 		text(blockquote(reminder.text)),
 	];
@@ -38,7 +38,7 @@ export function reminderConfirm(
 	const controls = [
 		button({
 			id: customId(REMINDER_ID, "cancel", reminder.id, ownerId),
-			label: "Cancel it",
+			label: "Cancelar",
 			style: ButtonStyle.Danger,
 		}),
 	];
@@ -46,12 +46,12 @@ export function reminderConfirm(
 		controls.unshift(
 			button({
 				id: customId(REMINDER_ID, "deliver", reminder.id, ownerId),
-				label: reminder.deliver === "dm" ? "Ping me here instead" : "DM me instead",
+				label: reminder.deliver === "dm" ? "Me marcar aqui em vez disso" : "Me mandar DM em vez disso",
 			}),
 		);
 	}
 
-	parts.push(row(...controls), text("-# `/remind list` shows every reminder you have."));
+	parts.push(row(...controls), text("-# `/remind list` mostra todos os seus lembretes."));
 	return withoutPings(containerMessage(container({ category: "community", parts })));
 }
 
@@ -60,7 +60,7 @@ export function reminderCancelled(
 ): ContainerMessage & { allowedMentions: { parse: [] } } {
 	return withoutPings(
 		containerMessage(
-			container({ category: "community", parts: [text(`## ⏰ Reminder cancelled\n${blockquote(reminder.text)}`)] }),
+			container({ category: "community", parts: [text(`## ⏰ Lembrete cancelado\n${blockquote(reminder.text)}`)] }),
 		),
 	);
 }
@@ -80,10 +80,10 @@ export function reminderList(
 	const shown = Math.min(Math.max(0, page), pages - 1);
 	const parts: ContainerPart[] = [
 		text(
-			`## ⏰ Your reminders\n${
+			`## ⏰ Seus lembretes\n${
 				reminders.length === 0
-					? "None. Set one with `/remind me`, such as `/remind me in:2h about:check the oven`."
-					: `${String(reminders.length)} of ${String(REMINDER_LIMITS.maxActive)}, soonest first.`
+					? "Nenhum. Crie um com `/remind me`, como `/remind me in:2h about:olhar o forno`."
+					: `${String(reminders.length)} de ${String(REMINDER_LIMITS.maxActive)}, o mais próximo primeiro.`
 			}`,
 		),
 	];
@@ -94,7 +94,7 @@ export function reminderList(
 		parts.push(
 			sectionWithButton(
 				`**${discordTime(reminder.dueAt, "R")}** · ${whereLine(reminder)}\n${truncate(reminder.text.replace(/\s+/g, " "), 120)}`,
-				button({ id: customId(REMINDER_ID, "drop", reminder.id, shown, ownerId), label: "Cancel" }),
+				button({ id: customId(REMINDER_ID, "drop", reminder.id, shown, ownerId), label: "Cancelar" }),
 			),
 		);
 	}
@@ -109,13 +109,13 @@ export function deliveredText(reminder: StoredReminder, where: "channel" | "dm")
 	const set = discordTime(reminder.createdAt, "R");
 	const lines = [
 		where === "channel"
-			? `⏰ <@${reminder.userId}>, you asked me to remind you ${set}:`
-			: `⏰ You asked me to remind you ${set}:`,
+			? `⏰ <@${reminder.userId}>, você me pediu para te lembrar ${set}:`
+			: `⏰ Você me pediu para te lembrar ${set}:`,
 		blockquote(reminder.text),
 	];
 
 	if (where === "dm" && reminder.guildId !== null && reminder.channelId !== null) {
-		lines.push(`-# Set in ${channelUrl(reminder.guildId, reminder.channelId)}`);
+		lines.push(`-# Criado em ${channelUrl(reminder.guildId, reminder.channelId)}`);
 	}
 
 	return lines.join("\n");

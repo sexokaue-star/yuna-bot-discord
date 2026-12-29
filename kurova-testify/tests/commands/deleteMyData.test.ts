@@ -51,7 +51,7 @@ describe("/delete-my-data", () => {
 			expect(send).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.IsComponentsV2 }));
 			expect(reply).not.toHaveBeenCalled();
 			expect(replyBriefly.mock.calls[0]?.[0].toJSON().description).toContain(
-				open ? "direct message" : "/delete-my-data",
+				open ? "mensagem direta" : "/apagar-meus-dados",
 			);
 		}
 	});
@@ -65,8 +65,8 @@ describe("the delete-my-data panel", () => {
 		expect(textOf(panel)).toContain("no way to bring it back");
 		expect(textOf(panel)).toContain("blocks against you");
 		expect(buttons.map((button) => [button.label, button.style])).toEqual([
-			["Cancel", ButtonStyle.Secondary],
-			["Delete", ButtonStyle.Danger],
+			["Cancelar", ButtonStyle.Secondary],
+			["Apagar", ButtonStyle.Danger],
 		]);
 		expect(buttons.map((button) => parseCustomId(button.custom_id))).toEqual([
 			{ id: ERASE_PANEL_ID, action: "cancel", args: [USER] },

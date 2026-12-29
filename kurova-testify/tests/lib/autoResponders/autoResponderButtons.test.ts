@@ -77,6 +77,6 @@ describe("the auto-responder panel", () => {
 		await autoResponder.run(confirming as never, context("delete-yes", RULES.id));
 
 		expect(removeAutoResponder).toHaveBeenCalledWith(GUILD, RULES.id);
-		expect(textOf(jest.mocked(confirming.update).mock.calls[0]?.[0] as never)).toContain("Deleted.");
+		expect(textOf(jest.mocked(confirming.update).mock.calls[0]?.[0] as never)).toContain("Apagada.");
 	});
 });

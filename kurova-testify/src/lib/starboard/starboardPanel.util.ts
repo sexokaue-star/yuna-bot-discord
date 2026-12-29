@@ -54,7 +54,7 @@ export function starboardPost(message: StarredMessage, stars: number): MessageCr
 				footer: `#${message.channelName}`,
 			}),
 		],
-		components: [row(linkButton("Jump to message", channelUrl(message.guildId, message.channelId, message.messageId)))],
+		components: [row(linkButton("Ir para a mensagem", channelUrl(message.guildId, message.channelId, message.messageId)))],
 		allowedMentions: { parse: [] },
 	};
 }
@@ -64,36 +64,36 @@ export function starboardSettingsPanel(settings: StarboardSettings, ownerId: str
 		id: STARBOARD_SETTINGS_ID,
 		ownerId,
 		category: "community",
-		title: `${STARBOARD_EMOJI} Starboard`,
+		title: `${STARBOARD_EMOJI} Destaques`,
 		status: postingStatus(
 			settings,
-			(channel) => `messages with ${String(settings.threshold)} ${STARBOARD_EMOJI} are reposted in ${channel}.`,
-			"nothing is reposted yet.",
+			(channel) => `mensagens com ${String(settings.threshold)} ${STARBOARD_EMOJI} são republicadas em ${channel}.`,
+			"nada é republicado ainda.",
 		),
 		...(note !== undefined ? { note } : {}),
 		rows: [
 			{
-				label: "Stars needed",
+				label: "Estrelas necessárias",
 				value: `${String(settings.threshold)} ${STARBOARD_EMOJI}`,
-				action: { action: "threshold", label: "Change" },
+				action: { action: "threshold", label: "Alterar" },
 			},
 			{
-				label: "The author's own star",
-				value: settings.selfStar ? "Counts" : "Does not count",
-				action: { action: "self", label: settings.selfStar ? "Stop counting it" : "Count it" },
+				label: "A estrela do próprio autor",
+				value: settings.selfStar ? "Conta" : "Não conta",
+				action: { action: "self", label: settings.selfStar ? "Parar de contar" : "Contar" },
 			},
-			{ label: "Messages on the board", value: String(settings.posts) },
-			...cannotPostRows(settings.channelId, settings.canSend, "send messages and embed links"),
+			{ label: "Mensagens no quadro", value: String(settings.posts) },
+			...cannotPostRows(settings.channelId, settings.canSend, "enviar mensagens e inserir links"),
 		],
 		pickers: [
 			channelPicker(STARBOARD_SETTINGS_ID, "channel", ownerId, {
-				label: "Reposted in",
-				hint: "A channel for highlights. Stars on the board itself do not count.",
-				placeholder: "Channel for the starboard…",
+				label: "Republicadas em",
+				hint: "Um canal para destaques. Estrelas no próprio quadro não contam.",
+				placeholder: "Canal dos destaques…",
 				channelId: settings.channelId,
 			}),
 		],
 		actions: [switchAction(settings.enabled, settings.channelId !== null)],
-		footer: `React with ${STARBOARD_EMOJI} to a message. Deleting the original takes its repost down too, and a repost a moderator deletes stays off the board.`,
+		footer: `Reaja com ${STARBOARD_EMOJI} a uma mensagem. Apagar a original tira a republicação também, e uma republicação que um moderador apagar fica fora do quadro.`,
 	});
 }

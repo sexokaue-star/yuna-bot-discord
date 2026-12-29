@@ -35,7 +35,7 @@ export async function applyGoodbye(
 ): Promise<GoodbyeSettings> {
 	const current = await readGoodbye(guild);
 	const style = patch.style ?? current.style;
-	const nowhere = "Pick a channel for the goodbye before turning it on.";
+	const nowhere = "Escolha um canal para a despedida antes de ativá-la.";
 
 	await saveGoodbyeSettings(
 		guild.id,
@@ -64,17 +64,18 @@ export function farewellFor(
 
 	if (settings.style === "text") return { content: truncate(message, LIMITS.messageContent), allowedMentions };
 
-	return {
+	const built = {
 		embeds: [
 			embed({
 				category: "community",
-				title: `Goodbye from ${escapeMarkdown(member.guild.name)}`,
+				title: `Despedida de ${escapeMarkdown(member.guild.name)}`,
 				description: message,
 				thumbnail: member.user.displayAvatarURL({ size: 256 }),
 			}),
 		],
 		allowedMentions,
 	};
+	return settings.style === "container" ? containerPayload(built) : built;
 }
 
 export async function sendGoodbye(client: TestifyClient, member: GuildMember | PartialGuildMember): Promise<void> {
@@ -84,7 +85,7 @@ export async function sendGoodbye(client: TestifyClient, member: GuildMember | P
 	const channel = await client.channels.fetch(settings.channelId).catch(() => null);
 	if (channel?.isTextBased() !== true || !channel.isSendable()) return;
 
-	await channel.send(containerPayload(farewellFor(member, settings))).catch((error: unknown) => {
+	await channel.send(farewellFor(member, settings)).catch((error: unknown) => {
 		client.logger.warn(
 			{ err: toError(error), guildId: member.guild.id },
 			"[GOODBYE] Could not post the goodbye. Check the bot can still send messages in that channel.",
