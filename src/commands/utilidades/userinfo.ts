@@ -8,7 +8,7 @@ import {
 import type { Command, CommandContext, KurovaClient } from '../../structures/client.js';
 import { getGuildConfig, getProfileHistory, getProfileViews, getUserXp, recordProfileView, snapshotProfile, type ProfileHistory } from '../../database/index.js';
 import { descriptionLocalizations, t, type LocaleKey } from '../../locales/index.js';
-import { emoji } from '../../config/emojis.js';
+import { emoji, EMOJIS, type EmojiName } from '../../config/emojis.js';
 
 function escapeMarkdown(text: string): string {
   return text.replace(/([\\`*_~|>#\-])/g, '\\$1');
@@ -53,10 +53,31 @@ const BADGES: Record<string, string> = {
 };
 
 export function badgeNames(user: User): string[] {
-  const flags = (user as { flags?: { toArray(): string[] } | null }).flags;
-  if (!flags?.toArray) return [];
-  return flags.toArray().map((f) => BADGES[f]).filter(Boolean);
+  const u = user as { flags?: { toArray(): string[] } | null;
+    publicFlags?: { toArray(): string[] } | null };
+  const names = [...(u.flags?.toArray?.() ?? []), ...(u.publicFlags?.toArray?.() ?? [])];
+  return [...new Set(names.map((f) => BADGES[f]).filter(Boolean))];
 }
+
+/** Data no formato da referência, sem dia da semana: "27 de maio de 2021, às 11:48". */
+export function formatDate(date: Date, lang?: string | null): string {
+  const locale = lang === 'en-US' || lang === 'es-ES' ? lang : 'pt-BR';
+  const parts = new Intl.DateTimeFormat(locale, {
+    day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    hour12: locale === 'en-US', timeZone: 'America/Recife',
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((x) => x.type === type)?.value ?? '';
+  const time = `${get('hour')}:${get('minute')}${get('dayPeriod') ? ` ${get('dayPeriod')}` : ''}`;
+  if (locale === 'en-US') return `${get('month')} ${get('day')}, ${get('year')}, at ${time}`;
+  return `${get('day')} de ${get('month')} de ${get('year')}, ${locale === 'es-ES' ? 'a las' : 'às'} ${time}`;
+}
+
+const OPTION_EMOJI: Record<UserinfoView, EmojiName> = {
+  profile: 'info', avatar: 'wave', banner: 'star', guildTag: 'shield', colors: 'heart',
+  roles: 'crown', level: 'trophy', oldNames: 'clock', oldAvatars: 'clock',
+  oldBanners: 'clock', lastMessages: 'info', lastCall: 'wave', servers: 'gear',
+  viewHistory: 'check',
+};
 
 export function loadingContainer(name: string, lang?: string | null): ContainerBuilder {
   return new ContainerBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(
@@ -96,29 +117,35 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
   const rawName = member?.displayName || user.displayName || user.username;
   const now = data.now ?? new Date();
 
-  const container = new ContainerBuilder()
-    .addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${name}`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(
-        member?.displayAvatarURL({ size: 256 }) || user.displayAvatarURL({ size: 256 }))))
-    .addSeparatorComponents(new SeparatorBuilder());
+  const avatarUrl = member?.displayAvatarURL({ size: 256 }) || user.displayAvatarURL({ size: 256 });
+  const container = new ContainerBuilder();
 
   if (view === 'profile') {
     const badges = badgeNames(user);
-    const lines = [
-      `**@ ${t(lang, 'userinfo.mention')}:** <@${user.id}>`,
-      `**${t(lang, 'userinfo.tag')}:** \`${escapeMarkdown(user.username)}\` · **${t(lang, 'userinfo.id')}:** \`${user.id}\``,
-      `**✦ ${t(lang, 'userinfo.badges')}:** ${badges.length ? badges.join(' · ') : t(lang, 'userinfo.noBadges')}`,
+    const tag = user.discriminator && user.discriminator !== '0'
+      ? `${user.username}#${user.discriminator}` : user.username;
+    const dates = [
+      `${emoji('daily')} **${t(lang, 'userinfo.created')}**\n${formatDate(user.createdAt, lang)} (**${relativeAge(user.createdAt, lang, now)}**)`,
     ];
-    if (user.bot) lines.push(`**${t(lang, 'userinfo.bot')}:** ${t(lang, 'userinfo.yes')}`);
-    lines.push(
-      `**${t(lang, 'userinfo.created')}**\n${ts(user.createdAt)} (**${relativeAge(user.createdAt, lang, now)}**)`,
-    );
     if (member?.joinedAt) {
-      lines.push(`**${t(lang, 'userinfo.joined')}**\n${ts(member.joinedAt)} (**${relativeAge(member.joinedAt, lang, now)}**)`);
+      dates.push(`${emoji('ticket')} **${t(lang, 'userinfo.joined')}**\n${formatDate(member.joinedAt, lang)} (**${relativeAge(member.joinedAt, lang, now)}**)`);
     }
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          `**${name}**${user.bot ? ' `APP`' : ''}\n@ **${t(lang, 'userinfo.mention')}:** <@${user.id}>`),
+        new TextDisplayBuilder().setContent(
+          `${emoji('info')} **${t(lang, 'userinfo.tag')}**　${emoji('check')} **${t(lang, 'userinfo.id')}**　✦ **${t(lang, 'userinfo.badges')}**\n` +
+          `\`${escapeMarkdown(tag)}\`　\`${user.id}\`\n` +
+          (badges.length ? badges.map((b) => `✦ ${b}`).join('　') : `-# ${t(lang, 'userinfo.noBadges')}`)),
+        new TextDisplayBuilder().setContent(dates.join('\n')),
+      )
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)));
   } else if (view === 'avatar') {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
+      .addSeparatorComponents(new SeparatorBuilder());
     const animated = !!(member?.avatar?.startsWith('a_') || user.avatar?.startsWith('a_'));
     const url = member
       ? member.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' })
@@ -129,6 +156,10 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
       .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setLabel(t(lang, 'banner.open')).setStyle(ButtonStyle.Link).setURL(url)));
   } else if (view === 'banner') {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
+      .addSeparatorComponents(new SeparatorBuilder());
     const animated = !!user.banner?.startsWith('a_');
     const url = user.bannerURL({ size: 4096, extension: animated ? 'gif' : 'png' });
     if (!url) {
@@ -141,15 +172,27 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
           new ButtonBuilder().setLabel(t(lang, 'banner.open')).setStyle(ButtonStyle.Link).setURL(url)));
     }
   } else if (view === 'guildTag') {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
+      .addSeparatorComponents(new SeparatorBuilder());
     const tag = user.primaryGuild?.identityEnabled ? user.primaryGuild.tag : null;
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
       tag ? `**${t(lang, 'userinfo.opt.guildTag')}:** \`${escapeMarkdown(tag)}\``
         : t(lang, 'userinfo.guildTag.none')));
   } else if (view === 'colors') {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
+      .addSeparatorComponents(new SeparatorBuilder());
     const hex = user.hexAccentColor;
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
       hex ? `**${t(lang, 'userinfo.colors.accent')}** \`${hex}\`` : t(lang, 'userinfo.colors.none')));
   } else if (view === 'roles') {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
+      .addSeparatorComponents(new SeparatorBuilder());
     const roles = member
       ? [...member.roles.cache.values()].filter((r) => r.id !== member.guild.id)
           .sort((a, b) => b.position - a.position).map((r) => escapeMarkdown(r.name))
@@ -157,10 +200,18 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
       `**${t(lang, 'userinfo.roles')}:** ${roles.length ? roles.join(' · ') : t(lang, 'userinfo.noRoles')}`));
   } else if (view === 'level') {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
+      .addSeparatorComponents(new SeparatorBuilder());
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
       xp ? `**${t(lang, 'userinfo.level')}:** ${xp.level} · **${t(lang, 'userinfo.xp')}:** ${xp.xp}`
         : t(lang, 'userinfo.level.none')));
   } else {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
+      .addSeparatorComponents(new SeparatorBuilder());
     const history = data.history;
     const empty = () => container.addTextDisplayComponents(
       new TextDisplayBuilder().setContent(t(lang, 'userinfo.history.empty')));
@@ -211,7 +262,7 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
   container
     .addSeparatorComponents(new SeparatorBuilder())
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `-# ${t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 })} • ${ts(now, 't')}\n-# ${t(lang, 'userinfo.privacy')}`))
+      `-# ${emoji('info')} ${t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 })} • ${t(lang, 'userinfo.today')} ${ts(now, 't')}`))
     .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(`userinfo:${data.requesterId ?? user.id}:${user.id}:${data.guildId ?? ''}`)
@@ -220,7 +271,8 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
           .setLabel(t(lang, `userinfo.opt.${v}` as LocaleKey))
           .setDescription(t(lang, `userinfo.opt.${v}.desc` as LocaleKey, { name: rawName }).slice(0, 100))
           .setValue(v)
-          .setDefault(v === view)))));
+          .setEmoji({ id: EMOJIS[OPTION_EMOJI[v]].id, name: EMOJIS[OPTION_EMOJI[v]].name })
+          .setDefault(view !== 'profile' && v === view)))));
   return container;
 }
 

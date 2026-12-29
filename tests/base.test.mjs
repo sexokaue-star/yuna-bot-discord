@@ -472,7 +472,7 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.match(util, /k!banner/);
 });
 
-import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer, badgeNames, relativeAge } from '../dist/commands/utilidades/userinfo.js';
+import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer, badgeNames, relativeAge, formatDate } from '../dist/commands/utilidades/userinfo.js';
 test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   for (const [lang, loading, err] of [
     ['pt-BR', /Buscando informações de Vitor\.\.\./, /Não consegui buscar/],
@@ -514,6 +514,15 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
     assert.match(text, new RegExp(opt));
   }
   assert.doesNotMatch(text, /privou o perfil/);
+  assert.doesNotMatch(text, /Histórico próprio da Kurova/); // nota de privacidade fora da vista principal
+  assert.match(text, /`vitor`/); assert.match(text, /Hoje às/);
+  assert.doesNotMatch(text, /quinta-feira|segunda-feira/); // data sem dia da semana
+  assert.equal(formatDate(new Date('2021-05-27T14:48:00Z'), 'pt-BR'), '27 de maio de 2021, às 11:48');
+  assert.deepEqual(badgeNames({ flags: null, publicFlags: { toArray: () => ['HypeSquadOnlineHouse3'] } }), ['HypeSquad Balance']);
+  const menu = json.components.at(-1).components[0];
+  assert.equal(menu.placeholder, 'Mais informações.');
+  assert.equal(menu.options.some((o) => o.default), false); // placeholder visível, não "Perfil"
+  assert.ok(menu.options.every((o) => o.emoji?.id));
   const hist = { entries: [
       { kind: 'username', value: 'vitor_antigo', guildId: '', detectedAt: new Date('2026-01-01T00:00:00Z') },
       { kind: 'avatar', value: 'oldhash', guildId: '', detectedAt: new Date() },

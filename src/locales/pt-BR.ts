@@ -80,7 +80,7 @@ const messages = {
   'userinfo.mention': 'Menção', 'userinfo.tag': 'Tag', 'userinfo.badges': 'Insígnias',
   'userinfo.noBadges': 'Nenhuma insígnia pública.',
   'userinfo.executedBy': 'Comando executado por: {name} | Visualizações: {views}',
-  'userinfo.more': 'Mais informações.',
+  'userinfo.today': 'Hoje às', 'userinfo.more': 'Mais informações.',
   'userinfo.opt.profile': 'Perfil', 'userinfo.opt.profile.desc': 'Voltar às informações principais.',
   'userinfo.opt.avatar': 'Avatar', 'userinfo.opt.avatar.desc': 'Visualize o avatar de {name}.',
   'userinfo.opt.banner': 'Banner', 'userinfo.opt.banner.desc': 'Visualize o banner de {name}.',
