@@ -12,6 +12,7 @@ import { COMMANDS, MODULES } from '../database/index.js';
 import { icon as ico, type IconName } from './icons.js';
 import { kurovaEmoji, type KurovaEmoji } from './emojis.js';
 import { KUROVA_LOGO, KUROVA_BANNER } from './logo.js';
+import { st, type Locale } from '../locales/site/index.js';
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -193,6 +194,7 @@ body.no-anim #loader{display:none!important}
 .user-dropdown a{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font-weight:800;font-size:14.5px;padding:10px;border-radius:7px}
 .user-dropdown a:hover{background:#f5f5f5;color:#050505}
 footer .animtoggle{margin-left:auto}
+.langsel{width:auto;margin:0;padding:7px 9px;border-radius:6px;background:rgba(245,245,245,.04);border:1px solid var(--line);color:var(--muted);font-weight:800;font-size:13.5px;cursor:pointer}
 .hero h1{font-size:clamp(30px,4.6vw,50px);max-width:11ch}
 @media(max-width:860px){.navlinks a.link{padding:7px 7px;font-size:13.5px}.logo{font-size:21px}}
 @media(max-width:760px){nav{flex-wrap:wrap}.navlinks{white-space:normal}.hero h1{font-size:clamp(28px,8.5vw,40px)}}
@@ -258,10 +260,15 @@ const CLIENT_JS = `
   var btn=document.getElementById('animtoggle');
   function syncBtn(){if(!btn)return;var off=document.body.classList.contains('no-anim');
     btn.setAttribute('aria-pressed',off?'true':'false');
-    btn.querySelector('span').textContent=off?'Animações desligadas':'Animações ligadas';}
+    btn.querySelector('span').textContent=off?btn.dataset.off:btn.dataset.on;}
   if(btn)btn.addEventListener('click',function(){var off=document.body.classList.toggle('no-anim');
     try{localStorage.setItem('kurova-anim',off?'off':'on')}catch(e){}syncBtn();});
   syncBtn();
+  var langSel=document.getElementById('langsel');
+  if(langSel)langSel.addEventListener('change',function(){var v=langSel.value;
+    try{localStorage.setItem('kurova-lang',v)}catch(e){}
+    document.cookie='kurova_lang='+v+'; Secure; SameSite=Lax; Path=/; Max-Age='+(365*86400);
+    var u=new URL(location.href);u.searchParams.set('lang',v);location.href=u.toString();});
   var menuBtn=document.getElementById('menubtn'),navLinks=document.getElementById('navlinks');
   if(menuBtn&&navLinks)menuBtn.addEventListener('click',function(){var open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open?'true':'false');});
   var userMenu=document.getElementById('usermenu');
@@ -339,84 +346,87 @@ const CLIENT_JS = `
 
 export type PageKind = 'home' | 'comandos' | 'status' | 'faq' | 'servidores' | 'painel' | 'simples';
 
-export function layout(title: string, body: string, session?: Session | null, page: PageKind = 'simples') {
+export function layout(title: string, body: string, session?: Session | null, page: PageKind = 'simples', lang: Locale = 'pt-BR') {
+  const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const link = (href: string, label: string, kind: PageKind) =>
     `<a class="link${page === kind ? ' active' : ''}" href="${href}">${label}</a>`;
   const user = session
-    ? `<details class="user-menu" id="usermenu"><summary aria-label="Menu da conta de ${esc(session.user.username)}">${session.user.avatar ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : `<span class="avatar-fallback">${esc(session.user.username.trim().charAt(0).toUpperCase() || '?')}</span>`}<span class="caret" aria-hidden="true">▾</span></summary>
-       <div class="user-dropdown"><div class="who">Conta Discord<b>${esc(session.user.username)}</b></div>
-       <a href="/dashboard">${ico('gear',16)}Meus servidores</a><a href="/auth/logout">${ico('info',16)}Sair</a></div></details>`
-    : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}Entrar com Discord</a>`;
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} — Kurova</title><meta name="description" content="Kurova, bot de Discord configurável pelo navegador: economia, níveis, moderação, boas-vindas e tickets.">
+    ? `<details class="user-menu" id="usermenu"><summary aria-label="${esc(t('accountMenu', { name: session.user.username }))}">${session.user.avatar ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : `<span class="avatar-fallback">${esc(session.user.username.trim().charAt(0).toUpperCase() || '?')}</span>`}<span class="caret" aria-hidden="true">▾</span></summary>
+       <div class="user-dropdown"><div class="who">${t('discordAccount')}<b>${esc(session.user.username)}</b></div>
+       <a href="/dashboard">${ico('gear',16)}${t('myServers')}</a><a href="/auth/logout">${ico('info',16)}${t('logout')}</a></div></details>`
+    : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}${t('loginDiscord')}</a>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)} — Kurova</title><meta name="description" content="${esc(t('metaDesc'))}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
 <div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="background:transparent"></div><p>Kurova</p></div></div>
 <div class="bg" aria-hidden="true"><div class="fog f1"></div><div class="fog f2"></div></div>
 <main>
-<nav><a class="logo" href="/"><img src="${KUROVA_LOGO}" alt="Logo da Kurova" width="40" height="40">Kurova</a>
-<button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="navlinks">${kurovaEmoji('bell',22)}Menu</button>
-<div class="navlinks" id="navlinks">${link('/', 'Início', 'home')}${link('/comandos', 'Comandos', 'comandos')}${link('/status', 'Status', 'status')}${link('/faq', 'Perguntas frequentes', 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a>
+<nav><a class="logo" href="/"><img src="${KUROVA_LOGO}" alt="${esc(t('logoAlt'))}" width="40" height="40">Kurova</a>
+<button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="navlinks">${kurovaEmoji('bell',22)}${t('menu')}</button>
+<div class="navlinks" id="navlinks">${link('/', t('navHome'), 'home')}${link('/comandos', t('navCommands'), 'comandos')}${link('/status', t('navStatus'), 'status')}${link('/faq', t('navFaq'), 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">${t('navSupport')}</a>
+<select class="langsel" id="langsel" aria-label="${esc(t('langLabel'))}"><option value="pt-BR" ${lang==='pt-BR'?'selected':''}>PT</option><option value="en-US" ${lang==='en-US'?'selected':''}>EN</option><option value="es-ES" ${lang==='es-ES'?'selected':''}>ES</option></select>
 ${user}</div></nav>
 ${body}
-<footer><span>Kurova — bot de Discord feito no Brasil.</span>
-<span><a href="/">Início</a> · <a href="/comandos">Comandos</a> · <a href="/status">Status</a> · <a href="/faq">Perguntas frequentes</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a> · <a href="/dashboard">Dashboard</a></span>
-<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false" aria-label="Ligar ou desligar animações">${kurovaEmoji('star',22)}<span>Animações ligadas</span></button></footer>
+<footer><span>${t('footer')}</span>
+<span><a href="/">${t('navHome')}</a> · <a href="/comandos">${t('navCommands')}</a> · <a href="/status">${t('navStatus')}</a> · <a href="/faq">${t('navFaq')}</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">${t('navSupport')}</a> · <a href="/dashboard">Dashboard</a></span>
+<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false" aria-label="${esc(t('animToggleLabel'))}" data-on="${esc(t('animOn'))}" data-off="${esc(t('animOff'))}">${kurovaEmoji('star',22)}<span>${t('animOn')}</span></button></footer>
 </main><script>${CLIENT_JS}</script></body></html>`;
 }
 
 const FEATURES: Array<[KurovaEmoji, string, string, string]> = [
-  ['coin', 'Economia', 'Saldo, daily, transferências, trabalhos e loja para movimentar seu servidor.', 'Em breve'],
-  ['star', 'Níveis', 'XP por mensagem, aviso de level-up e ranking do servidor.', 'Funcionando'],
-  ['shield', 'Moderação', 'Anti-spam, bloqueio de links/convites, palavras bloqueadas e canal de logs.', 'Funcionando'],
-  ['envelope', 'Boas-vindas', 'Mensagem de entrada e saída no canal que você escolher, com a cara do servidor.', 'Funcionando'],
-  ['ticket', 'Tickets', 'Suporte organizado com categorias, equipe e transcrição ao fechar.', 'Em breve'],
-  ['heart', 'Dashboard web', 'Configure tudo pelo navegador, sem decorar comando: ligou, salvou, aplicou.', 'Você está aqui'],
+  ['coin', 'featEconomy', 'featEconomyDesc', 'tagSoon'],
+  ['star', 'featLevels', 'featLevelsDesc', 'tagWorking'],
+  ['shield', 'featMod', 'featModDesc', 'tagWorking'],
+  ['envelope', 'featWelcome', 'featWelcomeDesc', 'tagWorking'],
+  ['ticket', 'featTickets', 'featTicketsDesc', 'tagSoon'],
+  ['heart', 'featDashboard', 'featDashboardDesc', 'tagHere'],
 ];
 
-export function homePage(opts: { online: boolean; guildCount: number; invite: string; session: Session | null }) {
+export function homePage(opts: { online: boolean; guildCount: number; invite: string; session: Session | null; lang?: Locale }) {
   const { online, guildCount, invite, session } = opts;
+  const lang = opts.lang || 'pt-BR'; const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const features = FEATURES.map(
-    ([icone, name, desc, tag]) => `<div class="card"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${name}</h3><p>${desc}</p><span class="tag">${tag}</span></div>`,
+    ([icone, name, desc, tag]) => `<div class="card"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${t(name as never)}</h3><p>${t(desc as never)}</p><span class="tag">${t(tag as never)}</span></div>`,
   ).join('');
-  return layout('Início', `
+  return layout(t('navHome'), `
   <div class="hero hero-grid">
     <div>
-    <div class="eyebrow">Bot de Discord</div>
-    <h1>A Kurova cuida<br>do seu servidor,<br>do seu jeito.</h1>
-    <p class="lead">Níveis, moderação e boas-vindas em um bot só, configurável por este painel direto do navegador. Economia e tickets: <b>em breve</b>.</p>
+    <div class="eyebrow">${t('heroEyebrow')}</div>
+    <h1>${t('heroTitle')}</h1>
+    <p class="lead">${t('heroLead')}</p>
     <div class="cta">
-      ${session ? `<a class="btn" href="/dashboard">${ico('gear',17)}Abrir meu dashboard</a>` : `<a class="btn" href="/auth/login">${kurovaEmoji('heart',22)}Entrar com Discord</a>`}
-      <a class="btn ghost" href="${invite}">${ico('plus',17)}Adicionar ao servidor</a>
+      ${session ? `<a class="btn" href="/dashboard">${ico('gear',17)}${t('openDashboard')}</a>` : `<a class="btn" href="/auth/login">${kurovaEmoji('heart',22)}${t('loginDiscord')}</a>`}
+      <a class="btn ghost" href="${invite}">${ico('plus',17)}${t('addServer')}</a>
     </div>
-    <div class="status"><span class="dot${online ? ' on' : ''}"></span>${ico(online ? 'check' : 'clock',17)}${online ? `Online agora em ${guildCount} servidor${guildCount === 1 ? '' : 'es'}` : 'Offline / iniciando…'}</div>
+    <div class="status"><span class="dot${online ? ' on' : ''}"></span>${ico(online ? 'check' : 'clock',17)}${online ? t('onlineIn', { n: guildCount, plural: guildCount === 1 ? '' : (lang === 'pt-BR' ? 'es' : 's') }) : t('offlineStarting')}</div>
     </div>
-    <div class="mascot-wrap hero-logo-wrap" id="hero-logo-wrap"><img class="k-logo-hero" src="${KUROVA_LOGO}" alt="Kurova — cabeça geométrica low poly em preto, branco e prata" width="380" height="380"></div>
+    <div class="mascot-wrap hero-logo-wrap" id="hero-logo-wrap"><img class="k-logo-hero" src="${KUROVA_LOGO}" alt="${esc(t('heroLogoAlt'))}" width="380" height="380"></div>
   </div>
   <section>
-    <h2>O que a Kurova faz</h2>
-    <p class="sub">Cada módulo pode ser ligado ou desligado por servidor. Economia e tickets estão marcados como “em breve”; o resto já funciona.</p>
+    <h2>${t('whatTitle')}</h2>
+    <p class="sub">${t('whatSub')}</p>
     <div class="grid">${features}</div>
   </section>
   <section>
-    <h2>Como funciona</h2>
-    <p class="sub">Três passos e seu servidor está configurado.</p>
+    <h2>${t('howTitle')}</h2>
+    <p class="sub">${t('howSub')}</p>
     <div class="steps">
-      <div class="step"><div class="ico">${kurovaEmoji('heart',56)}</div><b>1. Entre com Discord</b><p>Login seguro pela conta oficial do Discord. A Kurova nunca vê sua senha.</p></div>
-      <div class="step"><div class="ico">${kurovaEmoji('envelope',56)}</div><b>2. Escolha o servidor</b><p>Você só vê os servidores onde tem permissão de gerenciar. Se a Kurova não estiver lá, adiciona com um clique.</p></div>
-      <div class="step"><div class="ico">${kurovaEmoji('gear',56)}</div><b>3. Configure e salve</b><p>Módulos, canais e mensagens salvos no banco e aplicados pelo bot na hora.</p></div>
+      <div class="step"><div class="ico">${kurovaEmoji('heart',56)}</div><b>${t('step1')}</b><p>${t('step1Desc')}</p></div>
+      <div class="step"><div class="ico">${kurovaEmoji('envelope',56)}</div><b>${t('step2')}</b><p>${t('step2Desc')}</p></div>
+      <div class="step"><div class="ico">${kurovaEmoji('gear',56)}</div><b>${t('step3')}</b><p>${t('step3Desc')}</p></div>
     </div>
   </section>
   <section>
-    <h2>Permissões pedidas ao adicionar</h2>
-    <p class="sub">A Kurova <b>não</b> pede Administrador. Só o mínimo para funcionar:</p>
+    <h2>${t('permsTitle')}</h2>
+    <p class="sub">${t('permsSub')}</p>
     <div class="grid">
-      <div class="card"><div class="ico">${kurovaEmoji('envelope',48)}</div><h3>Ver canais e enviar mensagens</h3><p>Para boas-vindas, despedida, avisos de level-up e responder comandos.</p></div>
-      <div class="card"><div class="ico">${kurovaEmoji('shield',48)}</div><h3>Gerenciar mensagens</h3><p>Para a moderação apagar spam, links e palavras bloqueadas.</p></div>
-      <div class="card"><div class="ico">${kurovaEmoji('check',48)}</div><h3>Gerenciar cargos</h3><p>Para entregar o cargo automático a quem entra no servidor.</p></div>
-      <div class="card"><div class="ico">${kurovaEmoji('bell',48)}</div><h3>Embeds e histórico</h3><p>Para mensagens bonitas e ler o contexto recente dos canais.</p></div>
-      <div class="card"><div class="ico">${kurovaEmoji('gear',48)}</div><h3>Lista completa</h3><p>Ver canais · Enviar mensagens · Inserir links (embeds) · Ver histórico de mensagens · Gerenciar mensagens · Gerenciar cargos. Nada além disso, sem Administrador.</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('envelope',48)}</div><h3>${t('perm1')}</h3><p>${t('perm1Desc')}</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('shield',48)}</div><h3>${t('perm2')}</h3><p>${t('perm2Desc')}</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('check',48)}</div><h3>${t('perm3')}</h3><p>${t('perm3Desc')}</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('bell',48)}</div><h3>${t('perm4')}</h3><p>${t('perm4Desc')}</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('gear',48)}</div><h3>${t('perm5')}</h3><p>${t('perm5Desc')}</p></div>
     </div>
-  </section>`, session, 'home');
+  </section>`, session, 'home', lang);
 }
 
 export function guildsPage(opts: {
@@ -424,28 +434,30 @@ export function guildsPage(opts: {
   manageable: SessionGuild[];
   presentIds: Set<string>;
   invite: string;
+  lang?: Locale;
 }) {
   const { session, manageable, presentIds, invite } = opts;
+  const lang = opts.lang || 'pt-BR'; const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const sorted = [...manageable].sort((a, b) =>
-    Number(presentIds.has(b.id)) - Number(presentIds.has(a.id)) || a.name.localeCompare(b.name, 'pt-BR'));
+    Number(presentIds.has(b.id)) - Number(presentIds.has(a.id)) || a.name.localeCompare(b.name, lang));
   const cards = sorted.map((g) => {
     const present = presentIds.has(g.id);
     const icon = g.icon
       ? `<img class="icon" src="https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128" alt="">`
       : `<span class="fallback">${esc(g.name.trim().charAt(0).toUpperCase() || '?')}</span>`;
     return `<div class="card guild" data-name="${esc(g.name.toLowerCase())}">
-      <span class="badge ${present ? 'ok' : 'no'}">${ico(present ? 'check' : 'info',14)}${present ? 'Kurova neste servidor' : 'Kurova ainda não está aqui'}</span>
+      <span class="badge ${present ? 'ok' : 'no'}">${ico(present ? 'check' : 'info',14)}${present ? t('kurovaHere') : t('kurovaNotHere')}</span>
       <div class="top">${icon}<div style="min-width:0"><div class="name">${esc(g.name)}</div>
-      <div class="meta">${g.owner ? 'Você é o dono' : 'Você gerencia este servidor'}</div></div></div>
+      <div class="meta">${g.owner ? t('youOwner') : t('youManage')}</div></div></div>
       ${present
-        ? `<a class="btn" href="/dashboard/${g.id}">${ico('gear',17)}Abrir painel</a>`
-        : `<a class="btn ghost" href="${invite}&guild_id=${g.id}&disable_guild_select=true">${ico('plus',17)}Adicionar Kurova</a>`}
+        ? `<a class="btn" href="/dashboard/${g.id}">${ico('gear',17)}${t('openPanel')}</a>`
+        : `<a class="btn ghost" href="${invite}&guild_id=${g.id}&disable_guild_select=true">${ico('plus',17)}${t('addKurova')}</a>`}
     </div>`;
   }).join('');
   const body = manageable.length
-    ? `<input class="search" id="busca" type="search" placeholder="Buscar servidor…" aria-label="Buscar servidor">
+    ? `<input class="search" id="busca" type="search" placeholder="${esc(t('searchServer'))}" aria-label="${esc(t('searchServer'))}">
        <div class="guildgrid" id="lista">${cards}</div>
-       <p class="muted" id="sem-resultado" hidden>Nenhum servidor com esse nome.</p>
+       <p class="muted" id="sem-resultado" hidden>${t('noServerName')}</p>
        <script>
        const busca=document.getElementById('busca'),cards=[...document.querySelectorAll('#lista .guild')],vazio=document.getElementById('sem-resultado');
        busca.addEventListener('input',()=>{const q=busca.value.trim().toLowerCase();let vis=0;
@@ -453,50 +465,50 @@ export function guildsPage(opts: {
        vazio.hidden=vis>0;});
        </script>`
     : `<div class="card empty"><div style="display:flex;justify-content:center;margin-bottom:8px"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="background:transparent"></div>
-       <h3>Nenhum servidor para gerenciar</h3>
-       <p>Você não tem permissão de “Gerenciar servidor” em nenhum servidor, ou a lista ainda não carregou.<br>
-       Crie um servidor no Discord ou peça permissão a um administrador e entre de novo.</p>
-       <p><a class="btn ghost" href="/auth/login">Entrar de novo</a></p></div>`;
-  return layout('Meus servidores', `
+       <h3>${t('noManageTitle')}</h3>
+       <p>${t('noManageDesc')}</p>
+       <p><a class="btn ghost" href="/auth/login">${t('loginAgain')}</a></p></div>`;
+  return layout(t('myServers'), `
   <div class="hero" style="padding:14px 0 6px">
-    <div class="eyebrow">Dashboard</div>
-    <h1 style="font-size:clamp(21px,3.4vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px">Seus servidores</h1>
-    <p class="lead">Só aparecem os servidores onde você pode gerenciar. Escolha um para configurar a Kurova.</p>
+    <div class="eyebrow">${t('dashEyebrow')}</div>
+    <h1 style="font-size:clamp(21px,3.4vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px">${t('yourServers')}</h1>
+    <p class="lead">${t('yourServersSub')}</p>
   </div>
-  ${body}`, session, 'servidores');
+  ${body}`, session, 'servidores', lang);
 }
 
 const ACTIVE_COMMANDS: Array<[KurovaEmoji, string, string]> = [
-  ['heart', '/ajuda', 'Mostra os comandos e módulos ativos no servidor.'],
-  ['star', '/ping', 'Mostra a latência da Kurova com o Discord.'],
+  ['heart', '/ajuda', 'cmdAjudaDesc'],
+  ['star', '/ping', 'cmdPingDesc'],
 ];
-const PLANNED: Array<[KurovaEmoji, string, string]> = [
-  ['coin', 'Economia', 'Saldo, daily, semanal, transferir, trabalhar, loja e ranking de ricos.'],
-  ['ticket', 'Tickets', 'Atendimento organizado com categorias e transcrição.'],
-  ['star', 'Níveis e XP', 'Já funciona pelo painel: XP por mensagem, level-up e ranking.'],
-  ['shield', 'Moderação', 'Já funciona pelo painel: anti-spam, anti-link, palavras bloqueadas e logs.'],
-  ['envelope', 'Boas-vindas', 'Já funciona pelo painel: entrada, despedida e cargo automático.'],
+// [emoji, chave do nome, chave da descrição, funciona?, módulo]
+const PLANNED: Array<[KurovaEmoji, string, string, boolean, string]> = [
+  ['coin', 'featEconomy', 'modEconomyDesc', false, 'economia'],
+  ['ticket', 'featTickets', 'modTicketsDesc', false, 'tickets'],
+  ['star', 'modLevels', 'modLevelsDesc', true, 'niveis'],
+  ['shield', 'featMod', 'modModDesc', true, 'moderacao'],
+  ['envelope', 'featWelcome', 'modWelcomeDesc', true, 'boas-vindas'],
 ];
 
-export function commandsPage(session: Session | null, commandCount: number) {
+export function commandsPage(session: Session | null, commandCount: number, lang: Locale = 'pt-BR') {
+  const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const card = (icone: KurovaEmoji, name: string, desc: string, tag: string, modulo: string) =>
-    `<div class="card" data-modulo="${modulo}" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${esc(name)}</h3><p>${desc}</p><span class="tag">${tag}</span>${name.startsWith('/') ? `<br><button class="copy-btn" type="button" data-copy="${esc(name)}">Copiar comando</button>` : ''}</div>`;
-  const cards = ACTIVE_COMMANDS.map(([i, n, d]) => card(i, n, d, 'Ativo', 'utilidades')).join('')
-    + PLANNED.map(([i, n, d]) => card(i, n, d, d.startsWith('Já funciona') ? 'Funcionando' : 'Em breve',
-        n === 'Economia' ? 'economia' : n === 'Tickets' ? 'tickets' : n.startsWith('Níveis') ? 'niveis' : n === 'Moderação' ? 'moderacao' : 'boas-vindas')).join('');
-  return layout('Comandos', `
+    `<div class="card" data-modulo="${modulo}" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${esc(name)}</h3><p>${desc}</p><span class="tag">${tag}</span>${name.startsWith('/') ? `<br><button class="copy-btn" type="button" data-copy="${esc(name)}">${t('copyCommand')}</button>` : ''}</div>`;
+  const cards = ACTIVE_COMMANDS.map(([i, n, d]) => card(i, n, t(d as never), t('tagActive'), 'utilidades')).join('')
+    + PLANNED.map(([i, n, d, works, modulo]) => card(i, t(n as never), t(d as never), works ? t('tagWorking') : t('tagSoon'), modulo)).join('');
+  return layout(t('navCommands'), `
   <div class="hero" style="padding:40px 0 8px">
-    <div class="eyebrow">Comandos</div>
-    <h1 style="font-size:clamp(32px,5vw,46px)">Comandos da Kurova</h1>
-    <p class="lead">Comandos de barra (/) que já funcionam e módulos do painel. Economia e tickets: em breve.</p>
+    <div class="eyebrow">${t('navCommands')}</div>
+    <h1 style="font-size:clamp(32px,5vw,46px)">${t('commandsTitle')}</h1>
+    <p class="lead">${t('commandsLead')}</p>
   </div>
-  <div class="notice">${ico('info',20)}<span>Hoje a Kurova tem <b>${commandCount} comando${commandCount === 1 ? '' : 's'}</b> ativo${commandCount === 1 ? '' : 's'} no Discord. Cada servidor pode ligar/desligar cada um no painel. Economia e tickets chegam em breve, marcados abaixo.</span></div>
-  <input class="search" id="busca" type="search" placeholder="Buscar comando ou módulo…" aria-label="Buscar comando ou módulo">
-  <div class="filters" role="group" aria-label="Filtrar por módulo">
-    ${[['todos','Todos'],['utilidades','Utilidades'],['economia','Economia'],['niveis','Níveis'],['moderacao','Moderação'],['boas-vindas','Boas-vindas'],['tickets','Tickets']].map(([v,l],i)=>`<button type="button" data-filter="${v}" class="${i===0?'active':''}">${l}</button>`).join('')}
+  <div class="notice">${ico('info',20)}<span>${t('commandsNotice', { n: commandCount, plural: commandCount === 1 ? '' : 's' })}</span></div>
+  <input class="search" id="busca" type="search" placeholder="${esc(t('searchCommand'))}" aria-label="${esc(t('searchCommand'))}">
+  <div class="filters" role="group" aria-label="${esc(t('filterModule'))}">
+    ${[['todos',t('filterAll')],['utilidades',t('modUtilidades')],['economia',t('featEconomy')],['niveis',t('featLevels')],['moderacao',t('featMod')],['boas-vindas',t('featWelcome')],['tickets',t('featTickets')]].map(([v,l],i)=>`<button type="button" data-filter="${v}" class="${i===0?'active':''}">${l}</button>`).join('')}
   </div>
   <div class="guildgrid" id="lista">${cards}</div>
-  <p class="muted" id="sem-resultado" hidden>Nada com esse nome.</p>
+  <p class="muted" id="sem-resultado" hidden>${t('nothingFound')}</p>
   <script>
   const busca=document.getElementById('busca'),cards=[...document.querySelectorAll('#lista .card')],vazio=document.getElementById('sem-resultado');
   let filtro='todos';
@@ -508,16 +520,17 @@ export function commandsPage(session: Session | null, commandCount: number) {
     document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');filtro=b.dataset.filter;aplicar();}));
   document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
-    try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copiado!';}
+    try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent=${JSON.stringify(t('copied'))};}
     catch(e){b.textContent=b.dataset.copy;}
-    setTimeout(()=>b.textContent='Copiar comando',1600);}));
-  </script>`, session, 'comandos');
+    setTimeout(()=>b.textContent=${JSON.stringify(t('copyCommand'))},1600);}));
+  </script>`, session, 'comandos', lang);
 }
 
 export function statusPage(opts: {
   session: Session | null; online: boolean; guildCount: number;
-  uptimeMs: number | null; pingMs: number | null; commandCount: number;
+  uptimeMs: number | null; pingMs: number | null; commandCount: number; lang?: Locale;
 }) {
+  const lang = opts.lang || 'pt-BR'; const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const fmtUptime = (ms: number | null) => {
     if (ms == null) return '—';
     const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -525,53 +538,40 @@ export function statusPage(opts: {
   };
   const stat = (icone: IconName, big: string, lbl: string) =>
     `<div class="card stat"><div class="ico">${ico(icone,26)}</div><div class="big">${esc(big)}</div><div class="lbl">${lbl}</div></div>`;
-  return layout('Status', `
+  return layout(t('navStatus'), `
   <div class="hero" style="padding:40px 0 8px">
-    <div class="eyebrow">Status</div>
-    <h1 style="font-size:clamp(32px,5vw,46px)">Como a Kurova está agora</h1>
-    <p class="lead">Dados reais, lidos do bot neste instante — atualize a página para ver de novo.</p><p class="muted">Atualizado em ${new Date().toLocaleString('pt-BR',{timeZone:'America/Recife'})} (horário de Recife).</p>
-    <div class="status" style="margin-top:4px"><span class="dot${opts.online ? ' on' : ''}"></span>${ico(opts.online ? 'check' : 'error',17)}${opts.online ? 'Online' : 'Offline / iniciando'}</div>
+    <div class="eyebrow">${t('navStatus')}</div>
+    <h1 style="font-size:clamp(32px,5vw,46px)">${t('statusTitle')}</h1>
+    <p class="lead">${t('statusLead')}</p><p class="muted">${t('updatedAt', { when: new Date().toLocaleString(lang,{timeZone:'America/Recife'}) })}</p>
+    <div class="status" style="margin-top:4px"><span class="dot${opts.online ? ' on' : ''}"></span>${ico(opts.online ? 'check' : 'error',17)}${opts.online ? t('online') : t('offline')}</div>
   </div>
   <div class="statgrid">
-    ${stat('heart', String(opts.guildCount), `servidor${opts.guildCount === 1 ? '' : 'es'} com a Kurova`)}
-    ${stat('clock', fmtUptime(opts.uptimeMs), 'tempo online sem reiniciar')}
-    ${stat('fire', opts.pingMs != null && opts.pingMs >= 0 ? `${Math.round(opts.pingMs)} ms` : '—', 'latência com o Discord')}
-    ${stat('gear', String(opts.commandCount), 'comandos ativos hoje')}
+    ${stat('heart', String(opts.guildCount), t('statGuilds', { plural: opts.guildCount === 1 ? '' : (lang === 'pt-BR' ? 'es' : 's') }))}
+    ${stat('clock', fmtUptime(opts.uptimeMs), t('statUptime'))}
+    ${stat('fire', opts.pingMs != null && opts.pingMs >= 0 ? `${Math.round(opts.pingMs)} ms` : '—', t('statPing'))}
+    ${stat('gear', String(opts.commandCount), t('statCommands'))}
   </div>
-  <section><h2>Algo fora do ar?</h2>
-  <p class="sub">Se a Kurova não responder no seu servidor, chama a gente no servidor de suporte.</p>
-  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${kurovaEmoji('ticket',24)}Servidor de suporte</a></section>`,
-    opts.session, 'status');
+  <section><h2>${t('supportTitle')}</h2>
+  <p class="sub">${t('supportSub')}</p>
+  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${kurovaEmoji('ticket',24)}${t('supportServer')}</a></section>`,
+    opts.session, 'status', lang);
 }
 
-export function faqPage(session: Session | null) {
-  const qa: Array<[string, string]> = [
-    ['Como adiciono a Kurova no meu servidor?',
-     'Clique em “Adicionar ao servidor” na página inicial, escolha o servidor (você precisa poder gerenciar ele) e autorize. Depois entre no dashboard para configurar.'],
-    ['Preciso pagar para usar?',
-     'Não. Tudo que existe hoje na Kurova é gratuito. Se um dia houver algo pago, vai estar explicado aqui antes.'],
-    ['Quais comandos ela tem hoje?',
-     '/ajuda e /ping, além dos módulos que funcionam pelo painel: boas-vindas, despedida, cargo automático, moderação (anti-spam, anti-link, palavras bloqueadas) e níveis com ranking. Economia e tickets chegam em breve.'],
-    ['Como ligo o XP e vejo o ranking?',
-     'No painel do servidor, seção Níveis e XP: ligue o módulo, escolha o XP por mensagem e o canal de level-up. O ranking aparece na mesma seção e na página pública de ranking do servidor.'],
-    ['Quem pode configurar meu servidor no painel?',
-     'Só quem tem permissão de “Gerenciar servidor” (ou é dono/administrador). O painel confere isso no servidor em toda leitura e alteração.'],
-    ['A Kurova vê minha senha do Discord?',
-     'Nunca. O login é feito na página oficial do Discord (OAuth2) e a Kurova só recebe seu nome, avatar e a lista de servidores que você gerencia.'],
-    ['Onde peço ajuda ou sugiro uma função?',
-     `No servidor de suporte: ${SUPPORT_URL} — sugestões são bem-vindas e entram na fila dos módulos.`],
-  ];
+export function faqPage(session: Session | null, lang: Locale = 'pt-BR') {
+  const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
+  const qa: Array<[string, string]> = [1,2,3,4,5,6,7].map((n) =>
+    [t(`faq${n}q` as never), t(`faq${n}a` as never, { url: SUPPORT_URL })]);
   const items = qa.map(([q, a]) => `<details class="faq"><summary>${ico('info',16)} ${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
-  return layout('Perguntas frequentes', `
+  return layout(t('navFaq'), `
   <div class="hero" style="padding:40px 0 8px">
-    <div class="eyebrow">Ajuda</div>
-    <h1 style="font-size:clamp(32px,5vw,46px)">Perguntas frequentes</h1>
-    <p class="lead">Respostas diretas, sem enrolação.</p>
+    <div class="eyebrow">${t('faqEyebrow')}</div>
+    <h1 style="font-size:clamp(32px,5vw,46px)">${t('faqTitle')}</h1>
+    <p class="lead">${t('faqLead')}</p>
   </div>${items}
-  <section><h2>Não achou sua dúvida?</h2>
-  <p class="sub">Chama no suporte que a gente responde por lá.</p>
-  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${kurovaEmoji('ticket',24)}Servidor de suporte</a></section>`,
-    session, 'faq');
+  <section><h2>${t('faqMore')}</h2>
+  <p class="sub">${t('faqMoreSub')}</p>
+  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${kurovaEmoji('ticket',24)}${t('supportServer')}</a></section>`,
+    session, 'faq', lang);
 }
 
 export const PANEL_SECTIONS = [
@@ -585,8 +585,12 @@ export const PANEL_SECTIONS = [
 export type PanelSection = typeof PANEL_SECTIONS[number][0];
 
 const MODULE_LABEL: Record<string, string> = {
-  economia: 'Economia', niveis: 'Níveis', moderacao: 'Moderação',
-  'boas-vindas': 'Boas-vindas', tickets: 'Tickets', sugestoes: 'Sugestões', utilidades: 'Utilidades',
+  economia: 'featEconomy', niveis: 'featLevels', moderacao: 'featMod',
+  'boas-vindas': 'featWelcome', tickets: 'featTickets', sugestoes: 'modSugestoes', utilidades: 'modUtilidades',
+};
+const SECTION_LABEL: Record<string, string> = {
+  geral: 'secGeral', 'boas-vindas': 'secWelcome', moderacao: 'secMod',
+  autorole: 'secAutorole', niveis: 'secLevels', comandos: 'secCommands',
 };
 
 export interface ChannelOption { id: string; name: string }
@@ -594,23 +598,24 @@ export interface RoleOption { id: string; name: string }
 
 export function panelPage(opts: {
   session: Session; guild: SessionGuild; cfg: GuildConfig; section: PanelSection;
-  channels?: ChannelOption[]; roles?: RoleOption[]; ranking?: RankingRow[];
+  channels?: ChannelOption[]; roles?: RoleOption[]; ranking?: RankingRow[]; lang?: Locale;
 }) {
   const { session, guild, cfg, section } = opts;
+  const lang = opts.lang || 'pt-BR'; const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const channels = opts.channels || [];
   const roles = opts.roles || [];
   const ranking = opts.ranking || [];
-  const sidebar = PANEL_SECTIONS.map(([id, icone, label]) =>
-    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${icone.startsWith('ico:') ? ico(icone.slice(4) as never,22) : kurovaEmoji(icone as KurovaEmoji,26)}${label}</a>`).join('')
-    + `<a href="/ranking/${guild.id}">${ico('trophy',18)}Ranking público</a>`;
+  const sidebar = PANEL_SECTIONS.map(([id, icone]) =>
+    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${icone.startsWith('ico:') ? ico(icone.slice(4) as never,22) : kurovaEmoji(icone as KurovaEmoji,26)}${t(SECTION_LABEL[id] as never)}</a>`).join('')
+    + `<a href="/ranking/${guild.id}">${ico('trophy',18)}${t('publicRanking')}</a>`;
   const channelSelect = (id: string, label: string, value: string | null) => `
     <label>${label}<select id="${id}">
-      <option value="">— nenhum —</option>
+      <option value="">${t('noneOption')}</option>
       ${channels.map((c) => `<option value="${c.id}" ${value === c.id ? 'selected' : ''}>#${esc(c.name)}</option>`).join('')}
-      ${value && !channels.some((c) => c.id === value) ? `<option value="${esc(value)}" selected>canal atual (${esc(value)})</option>` : ''}
+      ${value && !channels.some((c) => c.id === value) ? `<option value="${esc(value)}" selected>${esc(t('currentChannel', { id: value }))}</option>` : ''}
     </select></label>`;
   const preview = (id: string, fallback: string) => `
-    <div class="preview" aria-label="Prévia no estilo do Discord">
+    <div class="preview" aria-label="${esc(t('previewLabel'))}">
       <div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div>
       <div id="${id}">${esc(fallback)}</div>
     </div>`;
@@ -618,82 +623,82 @@ export function panelPage(opts: {
   if (section === 'geral') {
     const SOON = ['economia', 'tickets', 'sugestoes'];
     const switches = MODULES.map((m) => SOON.includes(m)
-      ? `<div class="switch soon"><span>${MODULE_LABEL[m] || m}<span class="soon-badge">Em breve</span></span><input type="checkbox" id="mod-${m}" disabled ${cfg.modules[m] ? 'checked' : ''}></div>`
-      : `<div class="switch"><span>${MODULE_LABEL[m] || m}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''}></div>`).join('');
-    content = `<div class="card"><h2 style="font-size:22px">Geral</h2>
-      <label>Prefixo dos comandos
+      ? `<div class="switch soon"><span>${t((MODULE_LABEL[m] || m) as never)}<span class="soon-badge">${t('tagSoon')}</span></span><input type="checkbox" id="mod-${m}" disabled ${cfg.modules[m] ? 'checked' : ''}></div>`
+      : `<div class="switch"><span>${t((MODULE_LABEL[m] || m) as never)}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''}></div>`).join('');
+    content = `<div class="card"><h2 style="font-size:22px">${t('secGeral')}</h2>
+      <label>${t('prefixLabel')}
         <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <input id="prefix" value="${esc(cfg.prefix)}" maxlength="5" pattern="\\S{1,5}" autocomplete="off" spellcheck="false" style="width:110px;margin:6px 0 4px" aria-describedby="prefixHint">
-          <span class="muted">Exemplo: <code id="prefixExample">${esc(cfg.prefix)}ajuda</code></span>
+          <span class="muted">${t('prefixExample')} <code id="prefixExample">${esc(cfg.prefix)}ajuda</code></span>
         </span>
       </label>
-      <p class="muted" id="prefixHint" style="margin:0 0 14px">De 1 a 5 caracteres, sem espaços. Vale na hora ao salvar, sem reiniciar o bot.</p>
+      <p class="muted" id="prefixHint" style="margin:0 0 14px">${t('prefixHint')}</p>
       <script>
       (function(){var el=document.getElementById('prefix'),ex=document.getElementById('prefixExample'),hint=document.getElementById('prefixHint');
       el.addEventListener('input',function(){var v=el.value;ex.textContent=(v||'!')+'ajuda';
         var ok=v.length>=1&&v.length<=5&&!/\\s/.test(v);
         el.style.borderColor=ok?'':'#e5484d';
-        hint.textContent=ok?'De 1 a 5 caracteres, sem espaços. Vale na hora ao salvar, sem reiniciar o bot.':'Prefixo inválido: use de 1 a 5 caracteres, sem espaços.';});})();
+        hint.textContent=ok?${JSON.stringify(t('prefixHint'))}:${JSON.stringify(t('prefixInvalid'))};});})();
       </script>
-      <label>Idioma<select id="language">
+      <label>${t('languageLabel')}<select id="language">
         <option value="pt-BR" ${cfg.language !== 'en-US' && cfg.language !== 'es-ES' ? 'selected' : ''}>Português (Brasil)</option>
         <option value="en-US" ${cfg.language === 'en-US' ? 'selected' : ''}>English (US)</option>
         <option value="es-ES" ${cfg.language === 'es-ES' ? 'selected' : ''}>Español</option>
       </select></label>
-      ${channelSelect('logChannelId', 'Canal de logs da moderação', cfg.logChannelId)}
-      <h3 style="margin:18px 0 4px">Módulos do servidor</h3>
-      <p class="muted">Ligue ou desligue cada módulo. Economia, tickets e sugestões estão em breve.</p>${switches}</div>`;
+      ${channelSelect('logChannelId', t('logChannelLabel'), cfg.logChannelId)}
+      <h3 style="margin:18px 0 4px">${t('modulesTitle')}</h3>
+      <p class="muted">${t('modulesSub')}</p>${switches}</div>`;
   } else if (section === 'boas-vindas') {
-    content = `<div class="card"><h2 style="font-size:22px">Boas-vindas e despedida</h2>
-      <p class="muted">Use <code>{usuario}</code>, <code>{servidor}</code> e <code>{membros}</code> nas mensagens. A prévia atualiza enquanto você digita.</p>
-      ${channelSelect('welcomeChannelId', 'Canal de boas-vindas', cfg.welcomeChannelId)}
-      <label>Mensagem de boas-vindas<textarea id="welcomeMessage" maxlength="500" placeholder="Bem-vindo(a), {usuario}, ao {servidor}!">${esc(cfg.welcomeMessage || '')}</textarea></label>
+    content = `<div class="card"><h2 style="font-size:22px">${t('welcomeTitle')}</h2>
+      <p class="muted">${t('welcomeSub')}</p>
+      ${channelSelect('welcomeChannelId', t('welcomeChannel'), cfg.welcomeChannelId)}
+      <label>${t('welcomeMessage')}<textarea id="welcomeMessage" maxlength="500" placeholder="${esc(t('welcomePlaceholder'))}">${esc(cfg.welcomeMessage || '')}</textarea></label>
       ${preview('previewWelcome', '')}
-      ${channelSelect('goodbyeChannelId', 'Canal de despedida', cfg.goodbyeChannelId)}
-      <label>Mensagem de despedida<textarea id="goodbyeMessage" maxlength="500" placeholder="{usuario} saiu do {servidor}.">${esc(cfg.goodbyeMessage || '')}</textarea></label>
+      ${channelSelect('goodbyeChannelId', t('goodbyeChannel'), cfg.goodbyeChannelId)}
+      <label>${t('goodbyeMessage')}<textarea id="goodbyeMessage" maxlength="500" placeholder="${esc(t('goodbyePlaceholder'))}">${esc(cfg.goodbyeMessage || '')}</textarea></label>
       ${preview('previewGoodbye', '')}</div>
       <script>
       function renderPrev(textareaId, previewId, fallback){
         var ta=document.getElementById(textareaId), pv=document.getElementById(previewId);
         function draw(){var t=(ta.value||fallback)
-          .replaceAll('{usuario}','@NovoMembro').replaceAll('{servidor}',${JSON.stringify(guild.name)}).replaceAll('{membros}','128');
+          .replaceAll('{usuario}',${JSON.stringify(t('newMember'))}).replaceAll('{servidor}',${JSON.stringify(guild.name)}).replaceAll('{membros}','128');
           pv.textContent='';
-          t.split('@NovoMembro').forEach(function(part,i,arr){pv.appendChild(document.createTextNode(part));
-            if(i<arr.length-1){var m=document.createElement('span');m.className='mention';m.textContent='@NovoMembro';pv.appendChild(m);}});}
+          t.split(${JSON.stringify(t('newMember'))}).forEach(function(part,i,arr){pv.appendChild(document.createTextNode(part));
+            if(i<arr.length-1){var m=document.createElement('span');m.className='mention';m.textContent=${JSON.stringify(t('newMember'))};pv.appendChild(m);}});}
         ta.addEventListener('input',draw);draw();
       }
-      renderPrev('welcomeMessage','previewWelcome','Bem-vindo(a), {usuario}, ao {servidor}!');
-      renderPrev('goodbyeMessage','previewGoodbye','{usuario} saiu do {servidor}.');
+      renderPrev('welcomeMessage','previewWelcome',${JSON.stringify(t('welcomePlaceholder'))});
+      renderPrev('goodbyeMessage','previewGoodbye',${JSON.stringify(t('goodbyePlaceholder'))});
       </script>`;
   } else if (section === 'moderacao') {
-    content = `<div class="card"><h2 style="font-size:22px">Moderação</h2>
-      <p class="muted">Vale na hora para quem não tem permissão de gerenciar o servidor. Mensagens removidas são registradas no canal de logs (seção Geral). O módulo Moderação precisa estar ligado em Geral.</p>
-      <div class="switch"><span>Anti-spam (mais de 5 mensagens em 5 segundos)</span><input type="checkbox" id="antiSpam" ${cfg.antiSpam ? 'checked' : ''}></div>
-      <div class="switch"><span>Anti-link / anti-convite (bloqueia links e convites)</span><input type="checkbox" id="antiLink" ${cfg.antiLink ? 'checked' : ''}></div>
-      <label style="display:block;margin-top:14px">Palavras bloqueadas (uma por linha)<textarea id="blockedWords" rows="5" placeholder="palavra1&#10;palavra2">${esc(cfg.blockedWords.join('\n'))}</textarea></label></div>`;
+    content = `<div class="card"><h2 style="font-size:22px">${t('modTitle')}</h2>
+      <p class="muted">${t('modSub')}</p>
+      <div class="switch"><span>${t('antiSpam')}</span><input type="checkbox" id="antiSpam" ${cfg.antiSpam ? 'checked' : ''}></div>
+      <div class="switch"><span>${t('antiLink')}</span><input type="checkbox" id="antiLink" ${cfg.antiLink ? 'checked' : ''}></div>
+      <label style="display:block;margin-top:14px">${t('blockedWords')}<textarea id="blockedWords" rows="5" placeholder="palavra1&#10;palavra2">${esc(cfg.blockedWords.join('\n'))}</textarea></label></div>`;
   } else if (section === 'autorole') {
-    content = `<div class="card"><h2 style="font-size:22px">Cargo automático</h2>
-      <p class="muted">Cargo entregue automaticamente a quem entra no servidor. A Kurova precisa ter permissão de gerenciar cargos e estar acima dele na hierarquia.</p>
-      <label>Cargo ao entrar<select id="autoroleId">
-        <option value="">— nenhum —</option>
+    content = `<div class="card"><h2 style="font-size:22px">${t('autoroleTitle')}</h2>
+      <p class="muted">${t('autoroleSub')}</p>
+      <label>${t('autoroleLabel')}<select id="autoroleId">
+        <option value="">${t('noneOption')}</option>
         ${roles.map((r) => `<option value="${r.id}" ${cfg.autoroleId === r.id ? 'selected' : ''}>@${esc(r.name)}</option>`).join('')}
-        ${cfg.autoroleId && !roles.some((r) => r.id === cfg.autoroleId) ? `<option value="${esc(cfg.autoroleId)}" selected>cargo atual (${esc(cfg.autoroleId)})</option>` : ''}
+        ${cfg.autoroleId && !roles.some((r) => r.id === cfg.autoroleId) ? `<option value="${esc(cfg.autoroleId)}" selected>${esc(t('currentRole', { id: cfg.autoroleId }))}</option>` : ''}
       </select></label></div>`;
   } else if (section === 'niveis') {
     const rows = ranking.length
-      ? ranking.map((r, i) => `<div class="rankrow"><span class="pos">${i + 1}º</span><span class="who2">${esc(r.username || r.userId)}</span><span class="meta2">nível ${r.level} · ${r.xp} XP · ${r.messages} msg</span></div>`).join('')
-      : '<p class="muted">Ninguém ganhou XP ainda neste servidor. Ligue o módulo Níveis em Geral e converse no servidor — o ranking aparece aqui.</p>';
-    content = `<div class="card"><h2 style="font-size:22px">Níveis e XP</h2>
-      <p class="muted">XP por mensagem com cooldown de 1 minuto por pessoa. O módulo Níveis precisa estar ligado em Geral.</p>
-      <label>XP por mensagem (1 a 100)<input id="xpPerMessage" type="number" min="1" max="100" value="${cfg.xpPerMessage}"></label>
-      ${channelSelect('levelUpChannelId', 'Canal do aviso de level-up (vazio = mesmo canal da mensagem)', cfg.levelUpChannelId)}
-      <h3 style="margin:20px 0 6px">${ico('trophy',18)} Ranking do servidor</h3>${rows}
-      <p style="margin-top:14px"><a class="btn ghost small" href="/ranking/${guild.id}">${ico('trophy',15)}Abrir ranking público</a></p></div>`;
+      ? ranking.map((r, i) => `<div class="rankrow"><span class="pos">${i + 1}º</span><span class="who2">${esc(r.username || r.userId)}</span><span class="meta2">${esc(t('rankMeta', { level: r.level, xp: r.xp, messages: r.messages }))}</span></div>`).join('')
+      : `<p class="muted">${t('rankingEmptyPanel')}</p>`;
+    content = `<div class="card"><h2 style="font-size:22px">${t('levelsTitle')}</h2>
+      <p class="muted">${t('levelsSub')}</p>
+      <label>${t('xpPerMessage')}<input id="xpPerMessage" type="number" min="1" max="100" value="${cfg.xpPerMessage}"></label>
+      ${channelSelect('levelUpChannelId', t('levelUpChannel'), cfg.levelUpChannelId)}
+      <h3 style="margin:20px 0 6px">${ico('trophy',18)} ${t('rankingTitle')}</h3>${rows}
+      <p style="margin-top:14px"><a class="btn ghost small" href="/ranking/${guild.id}">${ico('trophy',15)}${t('openPublicRanking')}</a></p></div>`;
   } else {
     const switches = COMMANDS.map((c) =>
       `<div class="switch"><span><code>/${c}</code></span><input type="checkbox" id="cmd-${c}" ${cfg.commandToggles[c] !== false ? 'checked' : ''}></div>`).join('');
-    content = `<div class="card"><h2 style="font-size:22px">Comandos</h2>
-      <p class="muted">Ligue ou desligue cada comando neste servidor. Comando desligado responde avisando que está desligado aqui. O módulo Utilidades também precisa estar ligado em Geral.</p>${switches}</div>`;
+    content = `<div class="card"><h2 style="font-size:22px">${t('secCommands')}</h2>
+      <p class="muted">${t('commandsPanelSub')}</p>${switches}</div>`;
   }
   // Campos ocultos com o restante da config: salvar uma seção não apaga as outras.
   const hiddenVal = (id: string, value: string) => `<input type="hidden" id="${id}" value="${esc(value)}">`;
@@ -709,15 +714,15 @@ export function panelPage(opts: {
   const saveScript = `<script>
   const modules=${JSON.stringify(MODULES)}, commands=${JSON.stringify(COMMANDS)};
   const msg=document.getElementById('msg');let dirty=false;
-  function markDirty(){if(!dirty){dirty=true;msg.className='dirty';msg.textContent='Você tem alterações não salvas';document.getElementById('savebar').classList.add('show');}}
+  function markDirty(){if(!dirty){dirty=true;msg.className='dirty';msg.textContent=${JSON.stringify(t('unsaved'))};document.getElementById('savebar').classList.add('show');}}
   document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',markDirty));
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();}});
   function val(id){const el=document.getElementById(id);return el?el.value:'';}
   function on(id){const el=document.getElementById(id);if(!el)return false;return el.type==='checkbox'?el.checked:el.dataset.checked==='1';}
   async function save(){const pfx=val('prefix');
-    if(!(pfx.length>=1&&pfx.length<=5&&!/\\s/.test(pfx))){msg.className='err';msg.textContent='Prefixo inválido: use de 1 a 5 caracteres, sem espaços.';document.getElementById('savebar').classList.add('show');const pe=document.getElementById('prefix');if(pe)pe.focus();return;}
+    if(!(pfx.length>=1&&pfx.length<=5&&!/\\s/.test(pfx))){msg.className='err';msg.textContent=${JSON.stringify(t('prefixInvalid'))};document.getElementById('savebar').classList.add('show');const pe=document.getElementById('prefix');if(pe)pe.focus();return;}
     const btn=document.getElementById('savebtn');btn.disabled=true;
-    msg.className='';msg.textContent='Salvando…';
+    msg.className='';msg.textContent=${JSON.stringify(t('saving'))};
     const body={modules:{},commandToggles:{},prefix:val('prefix'),language:val('language'),logChannelId:val('logChannelId'),
       welcomeChannelId:val('welcomeChannelId'),welcomeMessage:val('welcomeMessage'),
       goodbyeChannelId:val('goodbyeChannelId'),goodbyeMessage:val('goodbyeMessage'),autoroleId:val('autoroleId'),
@@ -726,57 +731,59 @@ export function panelPage(opts: {
     modules.forEach(m=>body.modules[m]=on('mod-'+m));
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
-      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo e aplicado.';if(window.kurovaHeartRain)window.kurovaHeartRain();setTimeout(()=>document.getElementById('savebar').classList.remove('show'),2600);}
-      else{let m='Erro ao salvar. Tente de novo.';try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}msg.className='err';msg.textContent=m;}}
-    catch(e){msg.className='err';msg.textContent='Erro de conexão ao salvar.';}
+      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}'+${JSON.stringify(t('savedApplied'))};if(window.kurovaHeartRain)window.kurovaHeartRain();setTimeout(()=>document.getElementById('savebar').classList.remove('show'),2600);}
+      else{let m=${JSON.stringify(t('saveError'))};try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}msg.className='err';msg.textContent=m;}}
+    catch(e){msg.className='err';msg.textContent=${JSON.stringify(t('saveConnError'))};}
     btn.disabled=false;}
   </script>`;
   return layout(guild.name, `
-  <p style="margin:10px 0 0"><a class="backbtn" href="/dashboard">${ico('arrowleft',16)}Meus servidores</a></p>
-  <div class="hero" style="padding:6px 0 10px"><div class="eyebrow">Painel do servidor</div>
+  <p style="margin:10px 0 0"><a class="backbtn" href="/dashboard">${ico('arrowleft',16)}${t('myServers')}</a></p>
+  <div class="hero" style="padding:6px 0 10px"><div class="eyebrow">${t('panelEyebrow')}</div>
   <h1 style="font-size:clamp(20px,3.2vw,27px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px">${esc(guild.name)}</h1></div>
   <div class="panel">
     <aside class="sidebar"><div class="gname">${esc(guild.name)}</div>${sidebar}</aside>
     <div>${content}${hidden}
-    <div class="savebar" id="savebar"><span id="msg" role="status">Você tem alterações não salvas</span><button class="btn ghost" type="button" onclick="location.reload()">Descartar</button><button class="btn" id="savebtn" onclick="save()">${ico('check',17)}Salvar</button></div>
+    <div class="savebar" id="savebar"><span id="msg" role="status">${t('unsaved')}</span><button class="btn ghost" type="button" onclick="location.reload()">${t('discard')}</button><button class="btn" id="savebtn" onclick="save()">${ico('check',17)}${t('save')}</button></div>
     </div>
-  </div>${saveScript}`, session, 'painel');
+  </div>${saveScript}`, session, 'painel', lang);
 }
 
-export function rankingPage(opts: { session: Session | null; guildName: string; ranking: RankingRow[] }) {
+export function rankingPage(opts: { session: Session | null; guildName: string; ranking: RankingRow[]; lang?: Locale }) {
+  const lang = opts.lang || 'pt-BR'; const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const rows = opts.ranking.length
-    ? opts.ranking.map((r, i) => `<div class="rankrow"><span class="pos">${i + 1}º</span><span class="who2">${esc(r.username || r.userId)}</span><span class="meta2">nível ${r.level} · ${r.xp} XP · ${r.messages} mensagens</span></div>`).join('')
-    : '<p class="muted">Ninguém ganhou XP ainda neste servidor.</p>';
-  return layout(`Ranking — ${opts.guildName}`, `
+    ? opts.ranking.map((r, i) => `<div class="rankrow"><span class="pos">${i + 1}º</span><span class="who2">${esc(r.username || r.userId)}</span><span class="meta2">${esc(t('rankMetaFull', { level: r.level, xp: r.xp, messages: r.messages }))}</span></div>`).join('')
+    : `<p class="muted">${t('rankingEmpty')}</p>`;
+  return layout(`${t('rankingTop')} — ${opts.guildName}`, `
   <div class="hero" style="padding:40px 0 8px">
-    <div class="eyebrow">Ranking de níveis</div>
+    <div class="eyebrow">${t('rankingEyebrow')}</div>
     <h1 style="font-size:clamp(30px,5vw,44px)">${esc(opts.guildName)}</h1>
-    <p class="lead">Quem mais conversa no servidor, direto do banco da Kurova.</p>
+    <p class="lead">${t('rankingLead')}</p>
   </div>
-  <div class="card"><h2 style="font-size:22px">${ico('trophy',20)} Top do servidor</h2>${rows}</div>`,
-    opts.session, 'status');
+  <div class="card"><h2 style="font-size:22px">${ico('trophy',20)} ${t('rankingTop')}</h2>${rows}</div>`,
+    opts.session, 'status', lang);
 }
 
-export function setupPage(redirectUri: string) {
-  return layout('Configuração pendente', `
+export function setupPage(redirectUri: string, lang: Locale = 'pt-BR') {
+  const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
+  return layout(t('setupTitle'), `
   <div class="hero" style="padding:40px 0 8px">
-    <div class="eyebrow">Login com Discord</div>
-    <h1 style="font-size:clamp(30px,5vw,44px)">Quase lá: faltam 2 passos do dono</h1>
-    <p class="lead">O login já está construído, mas o Discord só libera depois destas duas configurações. Sem elas, não fingimos que o login funciona.</p>
+    <div class="eyebrow">${t('setupEyebrow')}</div>
+    <h1 style="font-size:clamp(30px,5vw,44px)">${t('setupHeading')}</h1>
+    <p class="lead">${t('setupLead')}</p>
   </div>
   <div class="card">
-    <h3>1. Redirect URI no portal do Discord</h3>
-    <p>Discord Developer Portal → aplicativo da Kurova → <b>OAuth2</b> → <b>Redirects</b> → adicionar exatamente:</p>
+    <h3>${t('setup1Title')}</h3>
+    <p>${t('setup1Desc')}</p>
     <p><code>${esc(redirectUri)}</code></p>
-    <h3 style="margin-top:22px">2. Client secret no Render</h3>
-    <p>No mesmo portal, em <b>OAuth2</b>, copie o <b>Client Secret</b>. Depois, no Render → serviço <b>kurova</b> → <b>Environment</b>, adicione a variável:</p>
-    <p><code>DISCORD_CLIENT_SECRET</code> <span class="muted">(valor colado só lá — nunca no chat, nunca no código)</span></p>
-    <p class="muted">Salvar a variável reinicia o serviço e o login passa a funcionar sem mudar código. As sessões ficam salvas no banco, então restart não desloga mais.</p>
-    <p><a class="btn" href="/">${kurovaEmoji('heart',24)}Voltar ao início</a></p>
-  </div>`, null);
+    <h3 style="margin-top:22px">${t('setup2Title')}</h3>
+    <p>${t('setup2Desc')}</p>
+    <p><code>DISCORD_CLIENT_SECRET</code> <span class="muted">${t('setup2Note')}</span></p>
+    <p class="muted">${t('setupFoot')}</p>
+    <p><a class="btn" href="/">${kurovaEmoji('heart',24)}${t('backHome')}</a></p>
+  </div>`, null, 'simples', lang);
 }
 
-export function messagePage(title: string, heading: string, html: string, session?: Session | null) {
+export function messagePage(title: string, heading: string, html: string, session?: Session | null, lang: Locale = 'pt-BR') {
   return layout(title, `<div class="hero"><h1 style="font-size:clamp(28px,5vw,40px)">${esc(heading)}</h1>
-  <div class="card">${html}</div></div>`, session);
+  <div class="card">${html}</div></div>`, session, 'simples', lang);
 }

@@ -326,3 +326,31 @@ test('painel geral oferece os três idiomas', () => {
   assert.match(html, /value="es-ES" selected/);
   assert.match(html, /Español/);
 });
+test('idioma do site: seletor, cookie e páginas nos três idiomas', async () => {
+  const { st, resolveSiteLang } = await import('../dist/locales/site/index.js');
+  const pt = (await import('../dist/locales/site/pt-BR.js')).default;
+  const en = (await import('../dist/locales/site/en-US.js')).default;
+  const es = (await import('../dist/locales/site/es-ES.js')).default;
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(pt).sort());
+  assert.deepEqual(Object.keys(es).sort(), Object.keys(pt).sort());
+  assert.equal(st('en-US', 'navHome'), 'Home');
+  assert.equal(st('xx', 'navHome'), 'Início');
+  assert.deepEqual(resolveSiteLang('es-ES', 'kurova_lang=en-US'), { lang: 'es-ES', setCookie: true });
+  assert.deepEqual(resolveSiteLang(null, 'a=1; kurova_lang=en-US'), { lang: 'en-US', setCookie: false });
+  assert.deepEqual(resolveSiteLang(null, null), { lang: 'pt-BR', setCookie: false });
+  const homeEn = homePage({online:true, guildCount:2, invite:'x', session:null, lang:'en-US'});
+  assert.match(homeEn, /<html lang="en-US">/); assert.match(homeEn, /id="langsel"/);
+  assert.match(homeEn, /Online now in 2 servers/); assert.match(homeEn, /What Kurova does/);
+  assert.doesNotMatch(homeEn, /O que a Kurova faz/);
+  assert.match(commandsPage(null, 2, 'es-ES'), /Comandos de Kurova/);
+  assert.match(statusPage({session:null, online:true, guildCount:2, uptimeMs:1000, pingMs:30, commandCount:2, lang:'en-US'}), /How Kurova is doing/);
+  assert.match(faqPage(null, 'es-ES'), /Preguntas frecuentes/);
+  const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'tok'};
+  const guild = {id:'111',name:'Servidor X',icon:null,permissions:'32',owner:true};
+  const cfg = defaultConfig('111');
+  const panelEn = panelPage({session, guild, cfg, section:'geral', lang:'en-US'});
+  assert.match(panelEn, /Server modules/); assert.match(panelEn, /id="prefix"/); assert.match(panelEn, /id="language"/);
+  assert.match(panelEn, /You have unsaved changes/);
+  // idioma do site não muda o idioma do bot salvo na config
+  assert.equal(cfg.language, 'pt-BR');
+});

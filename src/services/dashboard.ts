@@ -6,6 +6,7 @@ import { ChannelType } from 'discord.js';
 import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
 import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
+import { resolveSiteLang, siteLangCookie, st } from '../locales/site/index.js';
 
 const hits = new Map<string, { n: number; at: number }>();
 function rateLimited(req: IncomingMessage) {
@@ -30,18 +31,21 @@ export function startDashboard(env: Env, client: KurovaClient) {
     try {
       if (rateLimited(req)) return send(res, 429, 'Calma aí.');
       const url = new URL(req.url || '/', baseUrl(req)); const redirectUri = `${baseUrl(req)}/auth/callback`;
+      const { lang, setCookie: langCookie } = resolveSiteLang(url.searchParams.get('lang'), req.headers.cookie);
+      const langHead: Record<string, string> = langCookie ? { 'Set-Cookie': siteLangCookie(lang) } : {};
+      const t = (k: Parameters<typeof st>[1]) => st(lang, k);
       const session = await resolveSession(req.headers.cookie, env.sessionSecret);
 
       if (url.pathname === '/health') return send(res, 200, 'Kurova online', 'text/plain; charset=utf-8');
       if (url.pathname === '/') {
-        return send(res, 200, homePage({ online: client.isReady(), guildCount: client.guilds.cache.size, invite, session }));
+        return send(res, 200, homePage({ online: client.isReady(), guildCount: client.guilds.cache.size, invite, session, lang }), 'text/html; charset=utf-8', langHead);
       }
-      if (url.pathname === '/comandos') return send(res, 200, commandsPage(session, client.commands.size));
-      if (url.pathname === '/status') return send(res, 200, statusPage({ session, online: client.isReady(), guildCount: client.guilds.cache.size, uptimeMs: client.uptime, pingMs: client.ws.ping, commandCount: client.commands.size }));
-      if (url.pathname === '/faq') return send(res, 200, faqPage(session));
+      if (url.pathname === '/comandos') return send(res, 200, commandsPage(session, client.commands.size, lang), 'text/html; charset=utf-8', langHead);
+      if (url.pathname === '/status') return send(res, 200, statusPage({ session, online: client.isReady(), guildCount: client.guilds.cache.size, uptimeMs: client.uptime, pingMs: client.ws.ping, commandCount: client.commands.size, lang }), 'text/html; charset=utf-8', langHead);
+      if (url.pathname === '/faq') return send(res, 200, faqPage(session, lang), 'text/html; charset=utf-8', langHead);
       if (url.pathname === '/suporte') return send(res, 302, '', 'text/plain', { Location: SUPPORT_URL });
       if (url.pathname === '/auth/login') {
-        if (!env.clientSecret) return send(res, 503, setupPage(redirectUri));
+        if (!env.clientSecret) return send(res, 503, setupPage(redirectUri, lang));
         const state = randomState();
         const auth = new URL('https://discord.com/oauth2/authorize');
         auth.search = new URLSearchParams({ client_id: env.clientId, redirect_uri: redirectUri, response_type: 'code', scope: 'identify guilds', state }).toString();
@@ -50,13 +54,13 @@ export function startDashboard(env: Env, client: KurovaClient) {
       if (url.pathname === '/auth/callback') {
         const code = url.searchParams.get('code'); const state = url.searchParams.get('state');
         const cookieState = req.headers.cookie?.match(/(?:^|;\s*)kurova_state=([^;]+)/)?.[1];
-        if (!code || !state || state !== cookieState || !env.clientSecret) return send(res, 400, messagePage('Erro', 'Login inválido', '<p class="muted">O link de login expirou ou não confere. Tente de novo.</p><a class="btn" href="/auth/login">Tentar de novo</a>'));
+        if (!code || !state || state !== cookieState || !env.clientSecret) return send(res, 400, messagePage(t('errTitle'), t('errLogin'), `<p class="muted">${t('errLoginDesc')}</p><a class="btn" href="/auth/login">${t('tryAgain')}</a>`, null, lang));
         const tokenRes = await fetch('https://discord.com/api/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: env.clientId, client_secret: env.clientSecret, grant_type: 'authorization_code', code, redirect_uri: redirectUri }) });
-        if (!tokenRes.ok) return send(res, 502, messagePage('Erro', 'Discord recusou o login', '<p class="muted">Confira o client secret e a redirect URI no portal de desenvolvedores.</p><a class="btn" href="/">Voltar</a>'));
+        if (!tokenRes.ok) return send(res, 502, messagePage(t('errTitle'), t('errDiscord'), `<p class="muted">${t('errDiscordDesc')}</p><a class="btn" href="/">${t('back')}</a>`, null, lang));
         const tok: any = await tokenRes.json();
         const headers = { Authorization: `Bearer ${tok.access_token}` };
         const [u, g] = await Promise.all([fetch('https://discord.com/api/users/@me', { headers }), fetch('https://discord.com/api/users/@me/guilds', { headers })]);
-        if (!u.ok || !g.ok) return send(res, 502, messagePage('Erro', 'Não consegui ler sua conta', '<p class="muted">O Discord não respondeu como esperado. Tente de novo em instantes.</p><a class="btn" href="/">Voltar</a>'));
+        if (!u.ok || !g.ok) return send(res, 502, messagePage(t('errTitle'), t('errAccount'), `<p class="muted">${t('errAccountDesc')}</p><a class="btn" href="/">${t('back')}</a>`, null, lang));
         const user: any = await u.json(); const guilds: any[] = await g.json();
         const s = { user: { id: user.id, username: user.global_name || user.username, avatar: user.avatar }, guilds: guilds.map((x) => ({ id: x.id, name: x.name, icon: x.icon, permissions: x.permissions, owner: !!x.owner })), expires: Date.now() + 7 * 864e5 };
         const cookie = makeSession(s, env.sessionSecret);
@@ -69,13 +73,13 @@ export function startDashboard(env: Env, client: KurovaClient) {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
         const manageable = session.guilds.filter(canManage);
         const presentIds = new Set(manageable.filter((g) => client.guilds.cache.has(g.id)).map((g) => g.id));
-        return send(res, 200, guildsPage({ session, manageable, presentIds, invite }));
+        return send(res, 200, guildsPage({ session, manageable, presentIds, invite, lang }), 'text/html; charset=utf-8', langHead);
       }
       const dashMatch = url.pathname.match(/^\/dashboard\/(\d+)$/);
       if (dashMatch) {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
         const guild = session.guilds.find((g) => g.id === dashMatch[1]);
-        if (!guild || !canManage(guild) || !client.guilds.cache.has(guild.id)) return send(res, 403, messagePage('Sem acesso', 'Sem acesso a este servidor', '<p class="muted">Você precisa da permissão de gerenciar servidor e a Kurova precisa estar nele.</p><a class="btn" href="/dashboard">Voltar</a>', session));
+        if (!guild || !canManage(guild) || !client.guilds.cache.has(guild.id)) return send(res, 403, messagePage(t('noAccessTitle'), t('noAccess'), `<p class="muted">${t('noAccessDesc')}</p><a class="btn" href="/dashboard">${t('back')}</a>`, session, lang));
         const cfg = await getGuildConfig(guild.id);
         const wanted = url.searchParams.get('secao') || 'geral';
         const section: PanelSection = (PANEL_SECTIONS.some(([id]) => id === wanted) ? wanted : 'geral') as PanelSection;
@@ -89,7 +93,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
           .sort((a, b) => b.position - a.position)
           .map((r) => ({ id: r.id, name: r.name }));
         const ranking = section === 'niveis' ? await getRanking(guild.id) : [];
-        return send(res, 200, panelPage({ session, guild, cfg, section, channels, roles, ranking }));
+        return send(res, 200, panelPage({ session, guild, cfg, section, channels, roles, ranking, lang }), 'text/html; charset=utf-8', langHead);
       }
       const apiMatch = url.pathname.match(/^\/api\/guilds\/(\d+)\/config$/);
       if (apiMatch) {
@@ -97,16 +101,16 @@ export function startDashboard(env: Env, client: KurovaClient) {
         const guild = session.guilds.find((g) => g.id === apiMatch[1]);
         if (!guild || !canManage(guild) || !client.guilds.cache.has(guild.id)) return json(res, 403, { error: 'sem acesso' });
         if (req.method === 'GET') return json(res, 200, await getGuildConfig(guild.id));
-        if (req.method === 'POST') { if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' }); const body = await bodyJson(req); if (validatePrefix(body?.prefix) === null) return json(res, 400, { error: 'Prefixo inválido: use de 1 a 5 caracteres, sem espaços.' }); return json(res, 200, await saveGuildConfig(sanitizeConfig(guild.id, body))); }
+        if (req.method === 'POST') { if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' }); const body = await bodyJson(req); if (validatePrefix(body?.prefix) === null) return json(res, 400, { error: t('prefixInvalid') }); return json(res, 200, await saveGuildConfig(sanitizeConfig(guild.id, body))); }
         return json(res, 405, { error: 'método' });
       }
       const rankMatch = url.pathname.match(/^\/ranking\/(\d+)$/);
       if (rankMatch) {
         const discordGuild = client.guilds.cache.get(rankMatch[1]);
-        if (!discordGuild) return send(res, 404, messagePage('404', 'Servidor não encontrado', '<p class="muted">A Kurova não está neste servidor.</p><a class="btn" href="/">Início</a>', session));
-        return send(res, 200, rankingPage({ session, guildName: discordGuild.name, ranking: await getRanking(discordGuild.id) }));
+        if (!discordGuild) return send(res, 404, messagePage('404', t('notFoundGuild'), `<p class="muted">${t('notFoundGuildDesc')}</p><a class="btn" href="/">${t('navHome')}</a>`, session, lang));
+        return send(res, 200, rankingPage({ session, guildName: discordGuild.name, ranking: await getRanking(discordGuild.id), lang }), 'text/html; charset=utf-8', langHead);
       }
-      return send(res, 404, messagePage('404', 'Não achei essa página', '<a class="btn" href="/">Início</a>', session));
+      return send(res, 404, messagePage('404', t('notFoundPage'), `<a class="btn" href="/">${t('navHome')}</a>`, session, lang));
     } catch (e) { logger.error('Dashboard:', e); return send(res, 500, 'Erro interno.'); }
   });
   server.listen(env.port, () => logger.info(`Dashboard + health na porta ${env.port}.`));
