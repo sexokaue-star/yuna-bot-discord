@@ -65,15 +65,43 @@ export function badgeDisplay(name: string): string {
   return e ? `${emoji(e)} ${name}` : `✦ ${name}`;
 }
 
-export function badgeNames(user: User, member?: GuildMember | null): string[] {
+export function badgeNames(
+  user: User, member?: GuildMember | null, boostingElsewhere = false,
+): string[] {
   const u = user as { flags?: { toArray(): string[] } | null;
     publicFlags?: { toArray(): string[] } | null };
   const flags = [...(u.flags?.toArray?.() ?? []), ...(u.publicFlags?.toArray?.() ?? [])];
   const names = flags.map((f) => BADGES[f]).filter(Boolean);
   // Deduzido: avatar animado ou banner costumam indicar Nitro
   if (user.avatar?.startsWith('a_') || user.banner) names.push('Nitro (?)');
-  if (member?.premiumSince) names.push('Server Booster');
+  // Booster: premiumSince só existe por servidor. Vale o servidor atual
+  // ou qualquer outro servidor onde a Kurova está (checkBoostAcrossGuilds).
+  // Boost em servidor sem a Kurova a API do Discord não expõe pra bot nenhum.
+  if (member?.premiumSince || boostingElsewhere) names.push('Server Booster');
   return [...new Set(names)];
+}
+
+export interface BoostCheck { boosting: boolean; servers: string[] }
+
+/**
+ * Procura o usuário em TODOS os servidores onde a Kurova está: usa o cache
+ * de membros e busca (fetch) nos servidores onde ele ainda não está em cache.
+ * Retorna se ele dá boost em algum deles e em quais servidores foi encontrado.
+ */
+export async function checkBoostAcrossGuilds(
+  client: KurovaClient, targetId: string,
+): Promise<BoostCheck> {
+  const guilds = [...client.guilds.cache.values()];
+  const members = await Promise.all(guilds.map(async (guild) => {
+    const cached = guild.members.cache.get(targetId);
+    if (cached) return { guild, member: cached as GuildMember | null };
+    const fetched = await guild.members.fetch(targetId).catch(() => null);
+    return { guild, member: fetched };
+  }));
+  return {
+    boosting: members.some(({ member }) => !!member?.premiumSince),
+    servers: members.filter(({ member }) => member).map(({ guild }) => guild.name),
+  };
 }
 
 /** Data no formato da referência, sem dia da semana: "27 de maio de 2021, às 11:48". */
@@ -121,6 +149,8 @@ export interface UserinfoData {
   view?: UserinfoView;
   history?: ProfileHistory | null;
   servers?: string[];
+  /** Dá boost em algum servidor onde a Kurova está (não só o atual). */
+  boosting?: boolean;
   now?: Date;
 }
 
@@ -138,7 +168,7 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
   const container = new ContainerBuilder();
 
   if (view === 'profile') {
-    const badges = badgeNames(user, member);
+    const badges = badgeNames(user, member, data.boosting);
     const tag = user.discriminator && user.discriminator !== '0'
       ? `${user.username}#${user.discriminator}` : user.username;
     const dates = [
@@ -307,11 +337,12 @@ export async function buildUserinfoData(
     ? await recordProfileView(targetId, requesterId, requesterName, guildId).catch(() => 0)
     : await getProfileViews(targetId).catch(() => 0);
   const history = await getProfileHistory(targetId).catch(() => null);
-  const servers = [...client.guilds.cache.values()]
-    .filter((g) => g.members.cache.has(targetId)).map((g) => g.name);
+  // Boost pode estar em outro servidor da Kurova, não no atual: confere todos.
+  const { boosting, servers } = await checkBoostAcrossGuilds(client, targetId)
+    .catch(() => ({ boosting: !!member?.premiumSince, servers: [] as string[] }));
   return {
     user, member, xp, lang: cfg?.language, requesterId, requesterName, guildId, views, view,
-    history, servers,
+    history, servers, boosting,
   };
 }
 

@@ -472,7 +472,7 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.match(util, /k!banner/);
 });
 
-import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer, badgeNames, relativeAge, formatDate } from '../dist/commands/utilidades/userinfo.js';
+import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer, badgeNames, checkBoostAcrossGuilds, relativeAge, formatDate } from '../dist/commands/utilidades/userinfo.js';
 test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   for (const [lang, loading, err] of [
     ['pt-BR', /Buscando informações de Vitor\.\.\./, /Não consegui buscar/],
@@ -521,6 +521,30 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   assert.deepEqual(badgeNames({ flags: null, publicFlags: { toArray: () => ['HypeSquadOnlineHouse3'] } }), ['HypeSquad Balance']);
   assert.deepEqual(badgeNames({ flags: { toArray: () => ['ActiveDeveloper'] }, publicFlags: { toArray: () => ['ActiveDeveloper'] }, avatar: 'a_anim', banner: null }, { premiumSince: new Date() }), ['Active Developer', 'Nitro (?)', 'Server Booster']);
   assert.deepEqual(badgeNames({ flags: { toArray: () => [] }, avatar: 'static', banner: 'static_banner' }), ['Nitro (?)']);
+  // Booster em OUTRO servidor da Kurova (não o atual) também conta
+  assert.deepEqual(badgeNames({ flags: { toArray: () => [] }, avatar: 'static', banner: null }, { premiumSince: null }, true), ['Server Booster']);
+  const fakeGuild = (name, cached, fetched) => ({ name, members: {
+    cache: new Map(cached ? [[user.id, cached]] : []),
+    fetch: async () => { if (fetched) return fetched; throw new Error('Unknown Member'); } } });
+  const boostingMember = { premiumSince: new Date('2026-06-01T00:00:00Z') };
+  const plainMember = { premiumSince: null };
+  // atual sem boost, outro servidor (cache) com boost
+  let check = await checkBoostAcrossGuilds({ guilds: { cache: new Map([
+    ['1', fakeGuild('Atual', plainMember)], ['2', fakeGuild('Outro', boostingMember)]]) } }, user.id);
+  assert.equal(check.boosting, true); assert.deepEqual(check.servers, ['Atual', 'Outro']);
+  // boost só aparece via fetch (membro fora do cache)
+  check = await checkBoostAcrossGuilds({ guilds: { cache: new Map([
+    ['1', fakeGuild('Atual', plainMember)], ['2', fakeGuild('Longe', null, boostingMember)],
+    ['3', fakeGuild('SemEle', null, null)]]) } }, user.id);
+  assert.equal(check.boosting, true); assert.deepEqual(check.servers, ['Atual', 'Longe']);
+  // sem boost em nenhum servidor da Kurova
+  check = await checkBoostAcrossGuilds({ guilds: { cache: new Map([
+    ['1', fakeGuild('Atual', plainMember)], ['2', fakeGuild('Outro', plainMember)]]) } }, user.id);
+  assert.equal(check.boosting, false);
+  // container: membro atual sem premiumSince + boosting=true mostra badge com emoji original
+  const crossText = JSON.stringify(userinfoContainer({
+    ...base, member: { ...member, premiumSince: null }, boosting: true }).toJSON());
+  assert.match(crossText, /<:badge_booster:\d+> Server Booster/);
   const menu = json.components.at(-1).components[0];
   assert.equal(menu.placeholder, 'Mais informações.');
   assert.equal(menu.options.some((o) => o.default), false); // placeholder visível, não "Perfil"
