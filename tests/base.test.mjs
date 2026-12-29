@@ -252,7 +252,7 @@ test('prefixo: parse de comando e menção sozinha', () => {
   assert.equal(isMentionOnly('<@123> oi', '123'), false);
   assert.equal(isMentionOnly('<@999>', '123'), false);
 });
-test('ajuda/ping: mesma função run gera container V2 sem accent', async () => {
+test('ajuda/ping: mesma função run gera container V2', async () => {
   const client = new KurovaClient();
   let payload;
   await pingCmd.run({ userId: '1', guildId: null, reply: async (p) => { payload = p; } }, client);
@@ -262,9 +262,9 @@ test('ajuda/ping: mesma função run gera container V2 sem accent', async () => 
   let payload2;
   await ajudaCmd.run({ userId: '42', guildId: null, reply: async (p) => { payload2 = p; } }, client);
   const text = JSON.stringify(payload2.components[0].toJSON());
-  assert.match(text, /Central da Kurova/);
-  assert.match(text, /ajuda:42/);
-  assert.match(text, /Escolha uma categoria/);
+  assert.match(text, /◆ Central da Kurova/);
+  assert.match(text, /ajuda:42:inicio/);
+  assert.equal(payload2.components[0].toJSON().accent_color, 0xf5f5f5);
 });
 test('painel geral mostra campo prefixo com exemplo', () => {
   const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'tok'};
@@ -306,7 +306,7 @@ test('idiomas: tradução, variáveis e fallback pt-BR', () => {
   assert.equal(defaultConfig('1').language, 'pt-BR');
 });
 test('idiomas: central/ping e descrições slash nos três', () => {
-  for (const [lang, title, ph] of [['pt-BR','Central da Kurova','Escolha uma categoria'],['en-US','Kurova Central','Choose a category'],['es-ES','Central de Kurova','Elige una categoría']]) {
+  for (const [lang, title, ph] of [['pt-BR','Central da Kurova','Início'],['en-US','Kurova Central','Home'],['es-ES','Central de Kurova','Inicio']]) {
     const cfg = { ...defaultConfig('1'), language: lang };
     const text = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg }).toJSON());
     assert.match(text, new RegExp(title)); assert.match(text, new RegExp(ph));
@@ -317,10 +317,10 @@ test('idiomas: central/ping e descrições slash nos três', () => {
   const cfgK = { ...defaultConfig('1'), prefix: 'k!' };
   const home = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgK }).toJSON());
   assert.doesNotMatch(home, /heart|♥|🖤/);
-  assert.match(home, /Prefixo:\*\* `k!`/); assert.match(home, /Também funciona com `\/`/);
-  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping, avatar e banner do servidor/);
-  assert.match(home, /"value":"utilidades"/); assert.match(home, /Utilidades/);
-  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: cfgK }).toJSON());
+  assert.match(home, /Prefixo: `k!`/); assert.match(home, /Também funciona com `\/`/);
+  assert.match(home, /Sistemas/); assert.doesNotMatch(home, /"label":"VIP"/);
+  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'comandos', cfg: cfgK }).toJSON());
+  assert.match(util, /"value":"utilidades"/); assert.match(util, /Utilidades/);
   assert.match(util, /k!ajuda/); assert.match(util, /k!ping/); assert.match(util, /k!avatar/);
   const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false, banner: false } };
   const homeNoUtil = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgNoUtil }).toJSON());
@@ -468,7 +468,7 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.match(data.description_localizations['en-US'], /banner/);
   assert.equal(defaultConfig('1').commandToggles.banner, true);
   assert.equal(sanitizeConfig('1', { commandToggles: { banner: false } }).commandToggles.banner, false);
-  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
+  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'comandos', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
   assert.match(util, /k!banner/);
 });
 
@@ -476,7 +476,7 @@ test('userinfo removido: só ajuda, ping, avatar e banner', async () => {
   const { COMMANDS } = await import('../dist/database/index.js');
   assert.deepEqual([...COMMANDS], ['ajuda', 'ping', 'avatar', 'banner']);
   assert.equal(defaultConfig('1').commandToggles.userinfo, undefined);
-  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
+  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'comandos', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
   assert.doesNotMatch(util, /userinfo/);
 });
 
@@ -713,4 +713,23 @@ test('VIP: rotas com login, CSRF, permissão e webhook assinado', async () => {
   assert.match(db, /vip_orders_one_pending/);
   assert.match(db, /granted_at/);
   assert.doesNotMatch(src, /console\.log\(.*mpAccessToken/);
+});
+test('central nova: botões inline, ativo azul, sistemas/site/vip', () => {
+  const cfg = { ...defaultConfig('111'), prefix: 'k!', ticketChannelId: '999', autoroleId: '888' };
+  const av = 'https://cdn.discordapp.com/embed/avatars/0.png';
+  const home = centralContainer({ userId: '1', avatarUrl: av, cfg }).toJSON();
+  assert.equal(home.accent_color, 0xf5f5f5);
+  assert.ok(home.components.length <= 10);
+  const row = home.components.find((c) => c.type === 1);
+  assert.deepEqual(row.components.map((b) => b.label), ['Início', 'Comandos', 'Sistemas', 'Site']);
+  assert.equal(row.components[0].style, 1); // ativo azul
+  assert.equal(row.components[1].style, 2); // cinza
+  const sis = JSON.stringify(centralContainer({ userId: '1', avatarUrl: av, category: 'sistemas', cfg }).toJSON());
+  for (const name of ['Tickets', 'Moderação', 'Boas-vindas', 'Cargo automático', 'Níveis e XP']) assert.match(sis, new RegExp(name));
+  assert.match(sis, /configurado/);
+  const site = JSON.stringify(centralContainer({ userId: '1', avatarUrl: av, category: 'site', cfg }).toJSON());
+  assert.match(site, /\/dashboard/); assert.match(site, /\/status/); assert.match(site, /discord\.gg/);
+  const vip = JSON.stringify(centralContainer({ userId: '1', avatarUrl: av, category: 'vip', cfg, vip: { configured: true, plan: 'prata', expiresAt: new Date(Date.now() + 864e5) } }).toJSON());
+  assert.match(vip, /R\$ 7,90/); assert.match(vip, /R\$ 14,90/); assert.match(vip, /\/vip\?servidor=111/);
+  assert.match(vip, /"label":"VIP"/);
 });
