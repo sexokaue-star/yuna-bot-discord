@@ -9,7 +9,7 @@ export const siteRoutes = new Hono<ApiBindings>().get("/", (context) => {
 		dashboard: context.get("env").DASHBOARD_ENABLED,
 		defaultPrefix: instanceConfig().defaultPrefix,
 		operator: instanceConfig().operator,
-		hostingPartner: instanceConfig().hostingPartner,
+		hostingPartner: null,
 		version: botVersion(),
 		featuresOff: BOT_FEATURE_KEYS.filter((key) => context.get("client").featuresOff.has(key)),
 	};

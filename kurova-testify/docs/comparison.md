@@ -1,6 +1,6 @@
 # Kurova compared with MEE6, Dyno and Carl-bot
 
-MEE6, Dyno and Carl-bot are some of the best-known Discord bots. If you are looking for a free, open-source alternative
+MEE6, Dyno and Carl-bot are some of the best-known Discord bots. If you are looking for a free alternative
 to one of them, this page sets out what Kurova is, what it covers and where it differs, so you can decide whether it
 suits your server.
 
@@ -12,22 +12,18 @@ suits your server.
 
 MEE6, Dyno and Carl-bot are hosted bots: a company runs each one, you add it to your server, and each has paid plans.
 They suit you if you want a bot with nothing to look after. Kurova can be added the same way, and covers much of the
-same ground. The differences are that every feature is free, the code is open, and you can run your own copy, with your
-own name and picture, keeping your server's data in a database you control.
+same ground. The difference is that every feature is free, with no premium tier.
 
 ## Questions to ask of any bot
 
-| Question                             | Kurova's answer                                                                                                                                                            |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What does it cost?                   | Nothing. Every feature is free, with no premium tier. Running your own copy costs only what your server or database does                                                   |
-| Can I read the code?                 | Yes. It is open source under the [MIT licence](../LICENSE), so you can read it, change it and share it                                                                     |
-| Can I run my own copy?               | Yes, with npm on Windows, macOS and Linux, or from a Docker image for amd64 and arm64. [Setting up Kurova](setup.md) has every step                                        |
-| Can it have my own name and picture? | Your own copy is your own bot application, so it has the name and picture you give it                                                                                      |
-| Where is my server's data kept?      | In the MongoDB database of whoever runs the copy: yours, if you run it. The privacy notice on the bot's website lists everything it keeps                                  |
-| Is there a dashboard?                | Yes. A web dashboard for server admins, in eight languages, served by the bot itself                                                                                       |
-| Slash commands or a prefix?          | Both. Every command works as a slash command and with a prefix, such as `/ban` and `t?ban`                                                                                 |
-| Can I switch off what I don't use?   | Yes. Any command can be switched off in one server, and whoever runs a copy can switch whole features off                                                                  |
-| Which languages does it speak?       | The dashboard is in eight languages, and so are the slash command menus and common replies, which follow each person's Discord language. Most other replies are in English |
+| Question                           | Kurova's answer                                                                                                                                                            |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What does it cost?                 | Nothing. Every feature is free, with no premium tier                                                                                                                       |
+| Where is my server's data kept?    | The privacy notice on the bot's website lists everything it keeps                                                                                                          |
+| Is there a dashboard?              | Yes. A web dashboard for server admins, in eight languages, served by the bot itself                                                                                       |
+| Slash commands or a prefix?        | Both. Every command works as a slash command and with a prefix, such as `/ban` and `t?ban`                                                                                 |
+| Can I switch off what I don't use? | Yes. Any command can be switched off in one server,                                                                                                                        |
+| Which languages does it speak?     | The dashboard is in eight languages, and so are the slash command menus and common replies, which follow each person's Discord language. Most other replies are in English |
 
 Ask the same questions of any other bot, on its own website, before you choose.
 

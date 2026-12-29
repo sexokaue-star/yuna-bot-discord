@@ -84,31 +84,6 @@ describe("the landing page", () => {
 		expect(screen.queryByText(/affiliate link/i)).toBeNull();
 	});
 
-	it("links to the paid host this copy names, and says beside it that the link is an affiliate one", async () => {
-		const hostingPartner = { name: "Example Host", url: "https://host.example/r/abc" };
-		server.use(http.get("/api/site", () => HttpResponse.json({ ...siteInfo, hostingPartner })));
-		renderWithProviders(<LandingPage />);
-
-		const link = await screen.findByRole("link", { name: "Have Example Host run it for you" });
-		expect(link).toHaveAttribute("href", "/go/partner?from=home");
-		expect(link).toHaveAttribute("rel", "sponsored noreferrer");
-		expect(screen.getByText(/affiliate link to a paid service/i)).toBeVisible();
-	});
-
-	it("shows the host's own badge and artwork when this site carries them, still labelled an affiliate link", async () => {
-		const hostingPartner = { name: "Blip Host", url: "https://bliphost.com/r/abc" };
-		server.use(http.get("/api/site", () => HttpResponse.json({ ...siteInfo, hostingPartner })));
-		renderWithProviders(<LandingPage />);
-
-		const band = await screen.findByRole("region", { name: /rather not run it yourself/i });
-		const link = within(band).getByRole("link", { name: "Partnered with Blip Host" });
-		expect(link).toHaveAttribute("href", "/go/partner?from=home");
-		expect(link).toHaveAttribute("rel", "sponsored noreferrer");
-		expect(link.querySelectorAll("img")).toHaveLength(2);
-		expect(band.querySelectorAll("img")).toHaveLength(3);
-		expect(within(band).getByText(/affiliate link to a paid service/i)).toBeVisible();
-	});
-
 	it("says in words what the moving message box types, and how to type it with the prefix", async () => {
 		renderWithProviders(<LandingPage />);
 
@@ -116,21 +91,6 @@ describe("the landing page", () => {
 			await screen.findByText(/an example of a command typed in discord: \/play query: lofi beats/i),
 		).toBeInTheDocument();
 		expect(screen.getByText("t?play lofi beats")).toBeInTheDocument();
-	});
-
-	/** Running a copy is the one real sequence on the page, so its steps are numbered and each opens its docs page. */
-	it("walks a self-hoster through four docs pages in order", async () => {
-		renderWithProviders(<LandingPage />);
-
-		const steps = within(
-			(await screen.findByRole("heading", { name: /run your own copy/i })).parentElement!,
-		).getAllByRole("link");
-		expect(steps.map((step) => step.getAttribute("href"))).toEqual([
-			"/docs/requirements",
-			"/docs/setup",
-			"/docs/quick-start",
-			"/docs/docker",
-		]);
 	});
 
 	/** A crawler reaches the other languages' versions only by links it can follow, each named in its own language. */

@@ -62,17 +62,17 @@ describe("sectionsOf", () => {
 
 describe("destinationOf", () => {
 	it("opens a docs page for a file one shows whole, and keeps the anchor", () => {
-		expect(destinationOf("docs/hosting.md#-quick-start", context)).toEqual({
+		expect(destinationOf("docs/faq.md#questions", context)).toEqual({
 			kind: "route",
-			to: "/docs/docker#-quick-start",
+			to: "/docs/faq#questions",
 		});
 	});
 
 	/** The setup guide is split across pages, so a link to one of its sections finds the page that shows that section. */
 	it("opens the page showing a section for a link to that section", () => {
-		expect(destinationOf("docs/setup.md#the-npm-scripts", context)).toEqual({
+		expect(destinationOf("docs/features.md#features", context)).toEqual({
 			kind: "route",
-			to: "/docs/scripts#the-npm-scripts",
+			to: "/docs/features#features",
 		});
 	});
 

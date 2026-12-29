@@ -1,5 +1,5 @@
-import { type DashboardUser, type ManageableGuild, partnerHref } from "@testify/shared";
-import { FileText, Handshake, LogOut, Palette, Search, Settings2, ShieldQuestion } from "lucide-react";
+import { type DashboardUser, type ManageableGuild } from "@testify/shared";
+import { FileText, LogOut, Palette, Search, Settings2, ShieldQuestion } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink } from "react-router";
 import { GuildSwitcher } from "@/app/layout/GuildSwitcher";
@@ -13,9 +13,7 @@ import { Avatar, Tooltip } from "@/components/primitives";
 import { navigationFor, type NavAudience } from "@/config/navigation";
 import { useSignOut } from "@/features/auth/useSignOut";
 import { shortcutLabel } from "@/features/search/quickSearch.utils";
-import { PartnerLink } from "@/features/site/components/PartnerLink";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
-import { useSite } from "@/features/site/useSite";
 import { DEFAULT_LOCALE, isLocale, type Locale, LOCALE_NAMES } from "@/i18n";
 import { type BotLook, BUILT_IN_BOT_NAME } from "@/lib/brand";
 import { cn } from "@/lib/cn";
@@ -198,7 +196,6 @@ export function Sidebar({
 						<span className={label()}>{t("nav.signOutFailed")}</span>
 					</Warning>
 				)}
-				<SidebarPartner expanded={expanded} />
 			</div>
 		</nav>
 	);
@@ -241,39 +238,6 @@ function SearchRow({
 				</kbd>
 			</button>
 		</Tooltip>
-	);
-}
-
-/** The icon-only rail has no room for the badge, so it gets a row like the others. */
-function SidebarPartner({ expanded }: { expanded: boolean }): React.JSX.Element | null {
-	const { t } = useTranslation();
-	const partner = useSite().data?.hostingPartner ?? null;
-	if (partner === null) return null;
-
-	const label = `${t("site.partner.badge", { name: partner.name })} · ${t("site.partner.noteShort")}`;
-
-	return (
-		<>
-			{!expanded && (
-				<Tooltip label={label} placement="right">
-					<a
-						href={partnerHref("sidebar")}
-						rel="sponsored noreferrer"
-						className={cn(
-							ROW,
-							"text-muted-foreground hover:text-foreground hover:bg-card/60 text-sm transition-colors duration-150 lg:hidden",
-						)}
-					>
-						<Handshake size={18} aria-hidden="true" className="shrink-0" />
-						<span className="sr-only">{label}</span>
-					</a>
-				</Tooltip>
-			)}
-			<div className={cn("flex-col gap-1 px-2 pt-3", expanded ? "flex" : "hidden lg:flex")}>
-				<PartnerLink partner={partner} placement="sidebar" />
-				<p className="text-muted-foreground text-xs">{t("site.partner.noteShort")}</p>
-			</div>
-		</>
 	);
 }
 

@@ -174,7 +174,7 @@ function main(): void {
 	}
 
 	// Crawlers that run no script read these; a build that skipped them would serve every public page empty.
-	const prerendered = ["prerender/pages.json", "llms.txt", "llms-full.txt", "docs/setup.md"].filter(
+	const prerendered = ["prerender/pages.json", "llms.txt", "llms-full.txt", "docs/faq.md"].filter(
 		(file) => !existsSync(join(DIST, file)),
 	);
 

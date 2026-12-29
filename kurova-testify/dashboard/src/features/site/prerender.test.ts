@@ -95,7 +95,6 @@ describe("the home page in every language", () => {
 			fr.landing.faq.costQuestion,
 			'<a href="/privacy">',
 			'<a href="/docs/faq">',
-			'<a href="/docs/requirements">',
 		].filter((text) => !french.includes(text));
 
 		expect(missing).toEqual([]);

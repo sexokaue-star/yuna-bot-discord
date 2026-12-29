@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { Markdown } from "@/features/docs/components/Markdown";
-import { LOADERS, PAGES_BY_FILE, PAGES_BY_SECTION } from "@/features/docs/docs.pages";
+import { PAGES_BY_FILE, PAGES_BY_SECTION } from "@/features/docs/docs.pages";
 import { prepareDoc } from "@/features/docs/markdownDoc.utils";
 import { expectNoViolations } from "@/test/axe";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -25,14 +25,6 @@ describe("Markdown", () => {
 		expect(page.querySelector("script, img, [onclick], [onerror]")).toBeNull();
 	});
 
-	it("shows no affiliate link or label from the README on the site", async () => {
-		const page = show(await LOADERS["README.md"]());
-
-		await screen.findByRole("heading", { name: "Documentation" });
-		expect(page.querySelector('a[href*="/r/"]')).toBeNull();
-		expect(page.textContent).not.toMatch(/affiliate link/i);
-	});
-
 	/** Safari moves no focus into a scroller, so a wide code sample or table could not be scrolled from a keyboard. */
 	it("lets a keyboard reach a code sample or a table that scrolls sideways", async () => {
 		show("```bash\nnpm ci\n```\n\n| Command | Does |\n| --- | --- |\n| `npm ci` | Installs |");
@@ -43,9 +35,9 @@ describe("Markdown", () => {
 	});
 
 	it("links a file the docs show to its page, any other file to nothing, and the web to the web", async () => {
-		show("[hosting](docs/hosting.md) [loader](src/core/loader.ts) [web](https://discord.com)");
+		show("[faq](docs/faq.md) [loader](src/core/loader.ts) [web](https://discord.com)");
 
-		expect((await screen.findByRole("link", { name: "hosting" })).getAttribute("href")).toBe("/docs/docker");
+		expect((await screen.findByRole("link", { name: "faq" })).getAttribute("href")).toBe("/docs/faq");
 		expect(screen.queryByRole("link", { name: "loader" })).toBeNull();
 		expect(screen.getByText("loader")).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "web" }).getAttribute("href")).toBe("https://discord.com");

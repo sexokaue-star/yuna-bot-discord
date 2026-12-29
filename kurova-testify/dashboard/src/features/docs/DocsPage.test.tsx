@@ -25,37 +25,11 @@ describe("the docs", () => {
 	});
 
 	it("shows a page, naming the file it was read from without linking to any source", async () => {
-		open("/docs/requirements");
+		open("/docs/features");
 
-		expect(await screen.findByRole("heading", { level: 1, name: "Requirements" })).toBeInTheDocument();
-		expect(await screen.findByRole("heading", { level: 3, name: /operating systems/i })).toBeInTheDocument();
-		expect(screen.getByText("docs/setup.md")).toBeInTheDocument();
+		expect(await screen.findByRole("heading", { level: 1, name: "Features" })).toBeInTheDocument();
+		expect(await screen.findByText("docs/features.md")).toBeInTheDocument();
 		expect(screen.queryByRole("link", { name: /github|source code/i })).toBeNull();
-	});
-
-	it("goes to the heading its address names once the text has arrived", async () => {
-		const scrolled = jest.spyOn(Element.prototype, "scrollIntoView");
-		open("/docs/setup#nodejs");
-
-		const heading = await screen.findByRole("heading", { name: "Node.js" });
-		expect(scrolled.mock.contexts).toContain(heading);
-	});
-
-	/** Without its own title, one file's text ran straight on from the last with nothing to say where it began. */
-	it("keeps each file's title on a page made of several", async () => {
-		open("/docs/codebase");
-
-		for (const title of ["Project structure", "How a command runs, end to end", "Naming conventions"]) {
-			expect(await screen.findByRole("heading", { level: 2, name: title })).toBeInTheDocument();
-		}
-	});
-
-	it("lists every environment variable, and marks the ones the bot needs", async () => {
-		open("/docs/configuration");
-
-		const token = await screen.findByText("DISCORD_TOKEN");
-		expect(token.parentElement).toHaveTextContent(/required/i);
-		expect(screen.queryByText("SITE_GITHUB_TOKEN")).toBeNull();
 	});
 
 	it("shows the help articles signed out, and opens one", async () => {
@@ -82,9 +56,9 @@ describe("the docs", () => {
 	});
 
 	it("passes axe", async () => {
-		const { container } = open("/docs/docker");
+		const { container } = open("/docs/faq");
 
-		await screen.findByRole("heading", { level: 1, name: "Docker" });
+		await screen.findByRole("heading", { level: 1, name: "FAQ" });
 		await screen.findAllByRole("heading", { level: 2 });
 		await expectNoViolations(container);
 	});

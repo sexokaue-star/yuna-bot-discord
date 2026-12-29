@@ -44,9 +44,9 @@ describe("the docs pages", () => {
 
 		expect(homes.filter((file, index) => homes.indexOf(file) !== index)).toEqual([]);
 		expect(destinationOf("docs/features.md", context)).toEqual({ kind: "route", to: "/docs/features" });
-		expect(destinationOf("docs/features.md#switching-features-off", context)).toEqual({
+		expect(destinationOf("docs/features.md#slash-and-prefix", context)).toEqual({
 			kind: "route",
-			to: "/docs/feature-switches#switching-features-off",
+			to: "/docs/slash-and-prefix#slash-and-prefix",
 		});
 		expect(destinationOf("docs/faq.md#how-is-kurova-different-from-mee6-dyno-or-carl-bot", context)).toEqual({
 			kind: "route",

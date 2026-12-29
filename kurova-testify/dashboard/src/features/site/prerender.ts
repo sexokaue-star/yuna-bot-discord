@@ -3,7 +3,7 @@ import { createInstance, type TFunction } from "i18next";
 import { commandTotal } from "@/features/docs/commandList.utils";
 import { DOC_PAGES } from "@/features/docs/docs.pages";
 import { type PrerenderedPage } from "@/features/docs/prerender";
-import { FEATURES, QUESTIONS, SELF_HOST_STEPS, START_EXAMPLES } from "@/features/site/landing.content";
+import { FEATURES, QUESTIONS, START_EXAMPLES } from "@/features/site/landing.content";
 import { DEFAULT_LOCALE, homePath, type Locale, LOCALE_NAMES, LOCALES } from "@/i18n/languages";
 import de from "@/i18n/locales/de.json";
 import en from "@/i18n/locales/en.json";
@@ -91,9 +91,6 @@ function homeHtml(t: TFunction, here: Locale): string {
 	const questions = QUESTIONS.map(
 		(question) => `<h3>${escapeHtml(t(question.questionKey))}</h3><p>${rich(t(question.answerKey))}</p>`,
 	);
-	const selfHost = SELF_HOST_STEPS.map(
-		(step) => `<li><a href="/docs/${step.slug}">${escapeHtml(t(step.labelKey))}</a></li>`,
-	);
 	const further = FURTHER_READING.map((slug) => {
 		const page = DOC_PAGES.find((candidate) => candidate.slug === slug);
 		if (page === undefined) throw new Error(`No docs page is called ${slug}.`);
@@ -115,7 +112,7 @@ function homeHtml(t: TFunction, here: Locale): string {
 		`<section><p>${escapeHtml(t("landing.eyebrow"))}</p>`,
 		`<h1>${escapeHtml(t("landing.title"))}</h1>`,
 		`<p>${escapeHtml(t("landing.lede"))}</p>`,
-		`<p>${inviteLink(t("landing.invite"))} <a href="/docs">${escapeHtml(t("landing.runYourOwn"))}</a></p></section>`,
+		`<p>${inviteLink(t("landing.invite"))} <a href="/docs">${escapeHtml(t("site.docs"))}</a></p></section>`,
 		`<section><h2>${escapeHtml(t("landing.featuresTitle"))}</h2><ul>${cards.join("")}</ul>`,
 		total === null
 			? ""
@@ -124,8 +121,6 @@ function homeHtml(t: TFunction, here: Locale): string {
 		`<section><h2>${escapeHtml(t("landing.start.title"))}</h2><ol>${steps.join("")}</ol></section>`,
 		`<section><h2>${escapeHtml(t("landing.faq.title"))}</h2>${questions.join("")}`,
 		`<p><a href="/docs/faq">${escapeHtml(t("landing.faq.more"))}</a></p></section>`,
-		`<section><h2>${escapeHtml(t("landing.selfHost.title"))}</h2><p>${escapeHtml(t("landing.selfHost.body"))}</p>`,
-		`<ol>${selfHost.join("")}</ol></section>`,
 		`<nav aria-label="${escapeHtml(t("site.nav"))}"><ul>${more.join("")}</ul></nav>`,
 		`<nav aria-label="${escapeHtml(t("appearance.language"))}"><ul>${languages.join("")}</ul></nav>`,
 		"</main>",

@@ -6,7 +6,6 @@ import { Link, NavLink, useParams } from "react-router";
 import { Card, CARD_HEADING, SectionHeading, PAGE_TITLE, Skeleton } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { COMMAND_LIST, withoutSwitchedOff } from "@/features/docs/commandList.utils";
-import { ConfigurationTable } from "@/features/docs/components/ConfigurationTable";
 import { Guides } from "@/features/docs/components/Guides";
 import { Markdown } from "@/features/docs/components/Markdown";
 import {
@@ -186,7 +185,6 @@ function DocView({ page, articleId, guided }: DocViewProps): React.JSX.Element {
 			</header>
 
 			{page.kind === "markdown" && <MarkdownDoc page={page} />}
-			{page.kind === "configuration" && <ConfigurationTable />}
 			{page.kind === "guides" && <Guides articleId={articleId ?? null} />}
 		</article>
 	);

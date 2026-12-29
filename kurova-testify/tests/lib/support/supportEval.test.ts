@@ -81,7 +81,6 @@ const PARAPHRASES: [string, string[]][] = [
 	["can i opt out of the analytics", ["privacy", "command-privacy"]],
 	["report a bug", ["report-a-problem"]],
 	["how do I remove the bot", ["remove-the-bot"]],
-	["can I host my own version", ["self-hosting"]],
 	["what can this bot do", ["what-is-the-bot"]],
 	["is testify free", ["what-is-the-bot"]],
 	["do i have to pay for premium", ["what-is-the-bot"]],

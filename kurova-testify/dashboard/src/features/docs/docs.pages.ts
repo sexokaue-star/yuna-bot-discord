@@ -3,95 +3,28 @@ import { type MarkdownSource } from "@/features/docs/markdownDoc.utils";
 import { type TranslationKey } from "@/i18n";
 
 export const DOC_FILES = [
-	"README.md",
-	"docs/conventions/structure.md",
-	"docs/conventions/command-flow.md",
-	"docs/conventions/naming.md",
-	"docs/conventions/imports.md",
-	"docs/conventions/adding-a-command.md",
-	"docs/conventions/adding-an-event.md",
-	"docs/conventions/panels.md",
-	"docs/conventions/components-v2.md",
-	"docs/conventions/verifying.md",
-	"docs/conventions/testing.md",
-	"docs/conventions/style.md",
-	"docs/conventions/git.md",
-	"docs/conventions/ci.md",
-	"docs/setup.md",
 	"docs/features.md",
 	"docs/comparison.md",
 	"docs/showcase.md",
-	"docs/website-and-dashboard.md",
-	"docs/faq.md",
-	"docs/hosting.md",
-	"docs/customising.md",
-	"docs/analytics.md",
 	"docs/commands.md",
-	"docs/contributing.md",
-	"docs/security.md",
-	"docs/dashboard/guide.md",
-	"docs/articles/discord-bot-code-that-works.md",
-	"docs/articles/one-command-two-surfaces.md",
-	"docs/articles/a-negative-number-that-minted-money.md",
-	"docs/articles/switching-features-off.md",
-	"docs/articles/testing-on-three-operating-systems.md",
-	".env.example",
+	"docs/faq.md",
 ] as const;
 
 type DocFile = (typeof DOC_FILES)[number];
 
 export const LOADERS: Record<DocFile, () => Promise<string>> = {
-	"README.md": async () => (await import("@repo/README.md?raw")).default,
-	"docs/conventions/structure.md": async () => (await import("@repo/docs/conventions/structure.md?raw")).default,
-	"docs/conventions/command-flow.md": async () => (await import("@repo/docs/conventions/command-flow.md?raw")).default,
-	"docs/conventions/naming.md": async () => (await import("@repo/docs/conventions/naming.md?raw")).default,
-	"docs/conventions/imports.md": async () => (await import("@repo/docs/conventions/imports.md?raw")).default,
-	"docs/conventions/adding-a-command.md": async () =>
-		(await import("@repo/docs/conventions/adding-a-command.md?raw")).default,
-	"docs/conventions/adding-an-event.md": async () =>
-		(await import("@repo/docs/conventions/adding-an-event.md?raw")).default,
-	"docs/conventions/panels.md": async () => (await import("@repo/docs/conventions/panels.md?raw")).default,
-	"docs/conventions/components-v2.md": async () =>
-		(await import("@repo/docs/conventions/components-v2.md?raw")).default,
-	"docs/conventions/verifying.md": async () => (await import("@repo/docs/conventions/verifying.md?raw")).default,
-	"docs/conventions/testing.md": async () => (await import("@repo/docs/conventions/testing.md?raw")).default,
-	"docs/conventions/style.md": async () => (await import("@repo/docs/conventions/style.md?raw")).default,
-	"docs/conventions/git.md": async () => (await import("@repo/docs/conventions/git.md?raw")).default,
-	"docs/conventions/ci.md": async () => (await import("@repo/docs/conventions/ci.md?raw")).default,
-	"docs/setup.md": async () => (await import("@repo/docs/setup.md?raw")).default,
 	"docs/features.md": async () => (await import("@repo/docs/features.md?raw")).default,
 	"docs/comparison.md": async () => (await import("@repo/docs/comparison.md?raw")).default,
 	"docs/showcase.md": async () => (await import("@repo/docs/showcase.md?raw")).default,
-	"docs/website-and-dashboard.md": async () => (await import("@repo/docs/website-and-dashboard.md?raw")).default,
-	"docs/faq.md": async () => (await import("@repo/docs/faq.md?raw")).default,
-	"docs/hosting.md": async () => (await import("@repo/docs/hosting.md?raw")).default,
-	"docs/customising.md": async () => (await import("@repo/docs/customising.md?raw")).default,
-	"docs/analytics.md": async () => (await import("@repo/docs/analytics.md?raw")).default,
 	"docs/commands.md": async () => (await import("@repo/docs/commands.md?raw")).default,
-	"docs/contributing.md": async () => (await import("@repo/docs/contributing.md?raw")).default,
-	"docs/security.md": async () => (await import("@repo/docs/security.md?raw")).default,
-	"docs/dashboard/guide.md": async () => (await import("@repo/docs/dashboard/guide.md?raw")).default,
-	"docs/articles/discord-bot-code-that-works.md": async () =>
-		(await import("@repo/docs/articles/discord-bot-code-that-works.md?raw")).default,
-	"docs/articles/one-command-two-surfaces.md": async () =>
-		(await import("@repo/docs/articles/one-command-two-surfaces.md?raw")).default,
-	"docs/articles/a-negative-number-that-minted-money.md": async () =>
-		(await import("@repo/docs/articles/a-negative-number-that-minted-money.md?raw")).default,
-	"docs/articles/switching-features-off.md": async () =>
-		(await import("@repo/docs/articles/switching-features-off.md?raw")).default,
-	"docs/articles/testing-on-three-operating-systems.md": async () =>
-		(await import("@repo/docs/articles/testing-on-three-operating-systems.md?raw")).default,
-	".env.example": async () => (await import("@repo/.env.example?raw")).default,
+	"docs/faq.md": async () => (await import("@repo/docs/faq.md?raw")).default,
 };
 
-export const DOC_GROUPS = ["run", "use", "change", "learn"] as const;
+export const DOC_GROUPS = ["use"] as const;
 type DocGroup = (typeof DOC_GROUPS)[number];
 
 export const GROUP_LABELS: Record<DocGroup, TranslationKey> = {
-	run: "docs.groups.run",
 	use: "docs.groups.use",
-	change: "docs.groups.change",
-	learn: "docs.groups.learn",
 };
 
 interface PageBase {
@@ -122,85 +55,6 @@ interface GuidesPage extends PageBase {
 export type DocPage = MarkdownPage | ConfigurationPage | GuidesPage;
 
 export const DOC_PAGES: readonly DocPage[] = [
-	{
-		slug: "requirements",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.requirements",
-		summaryKey: "docs.pages.requirementsSummary",
-		sources: [{ file: "docs/setup.md", sections: ["Requirements"] }],
-	},
-	{
-		slug: "quick-start",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.quickStart",
-		summaryKey: "docs.pages.quickStartSummary",
-		sources: [{ file: "README.md", sections: ["Quick start"] }],
-	},
-	{
-		slug: "setup",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.setup",
-		summaryKey: "docs.pages.setupSummary",
-		sources: [{ file: "docs/setup.md" }],
-	},
-	{
-		slug: "configuration",
-		group: "run",
-		kind: "configuration",
-		titleKey: "docs.pages.configuration",
-		summaryKey: "docs.pages.configurationSummary",
-	},
-	{
-		slug: "feature-switches",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.featuresOff",
-		summaryKey: "docs.pages.featuresOffSummary",
-		sources: [{ file: "docs/features.md", sections: ["Switching features off"] }],
-	},
-	{
-		slug: "make-it-yours",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.customising",
-		summaryKey: "docs.pages.customisingSummary",
-		sources: [{ file: "docs/customising.md" }],
-	},
-	{
-		slug: "docker",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.docker",
-		summaryKey: "docs.pages.dockerSummary",
-		sources: [{ file: "docs/hosting.md" }],
-	},
-	{
-		slug: "analytics",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.analytics",
-		summaryKey: "docs.pages.analyticsSummary",
-		sources: [{ file: "docs/analytics.md" }],
-	},
-	{
-		slug: "dashboard",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.dashboard",
-		summaryKey: "docs.pages.dashboardSummary",
-		sources: [{ file: "docs/website-and-dashboard.md" }],
-	},
-	{
-		slug: "scripts",
-		group: "run",
-		kind: "markdown",
-		titleKey: "docs.pages.scripts",
-		summaryKey: "docs.pages.scriptsSummary",
-		sources: [{ file: "docs/setup.md", sections: ["The npm scripts"] }],
-	},
 	{
 		slug: "features",
 		group: "use",
@@ -263,116 +117,6 @@ export const DOC_PAGES: readonly DocPage[] = [
 		titleKey: "docs.pages.troubleshooting",
 		summaryKey: "docs.pages.troubleshootingSummary",
 		sources: [{ file: "docs/faq.md", sections: ["Troubleshooting"] }],
-	},
-	{
-		slug: "adding-a-command",
-		group: "change",
-		kind: "markdown",
-		titleKey: "docs.pages.addingACommand",
-		summaryKey: "docs.pages.addingACommandSummary",
-		sources: [
-			{ file: "docs/conventions/adding-a-command.md" },
-			{ file: "docs/conventions/adding-an-event.md" },
-			{ file: "docs/conventions/panels.md" },
-			{ file: "docs/conventions/components-v2.md" },
-		],
-	},
-	{
-		slug: "codebase",
-		group: "change",
-		kind: "markdown",
-		titleKey: "docs.pages.codebase",
-		summaryKey: "docs.pages.codebaseSummary",
-		sources: [
-			{ file: "docs/conventions/structure.md" },
-			{ file: "docs/conventions/command-flow.md" },
-			{ file: "docs/conventions/naming.md" },
-			{ file: "docs/conventions/imports.md" },
-		],
-	},
-	{
-		slug: "testing",
-		group: "change",
-		kind: "markdown",
-		titleKey: "docs.pages.testing",
-		summaryKey: "docs.pages.testingSummary",
-		sources: [
-			{ file: "docs/conventions/verifying.md" },
-			{ file: "docs/conventions/testing.md" },
-			{ file: "docs/conventions/style.md" },
-		],
-	},
-	{
-		slug: "ci",
-		group: "change",
-		kind: "markdown",
-		titleKey: "docs.pages.ci",
-		summaryKey: "docs.pages.ciSummary",
-		sources: [{ file: "docs/conventions/git.md" }, { file: "docs/conventions/ci.md" }],
-	},
-	{
-		slug: "contributing",
-		group: "change",
-		kind: "markdown",
-		titleKey: "docs.pages.contributing",
-		summaryKey: "docs.pages.contributingSummary",
-		sources: [{ file: "docs/contributing.md" }],
-	},
-	{
-		slug: "dashboard-development",
-		group: "change",
-		kind: "markdown",
-		titleKey: "docs.pages.dashboardDevelopment",
-		summaryKey: "docs.pages.dashboardDevelopmentSummary",
-		sources: [{ file: "docs/dashboard/guide.md" }],
-	},
-	{
-		slug: "security",
-		group: "change",
-		kind: "markdown",
-		titleKey: "docs.pages.security",
-		summaryKey: "docs.pages.securitySummary",
-		sources: [{ file: "docs/security.md" }],
-	},
-	{
-		slug: "discord-bot-code-that-works",
-		group: "learn",
-		kind: "markdown",
-		titleKey: "docs.pages.workingCode",
-		summaryKey: "docs.pages.workingCodeSummary",
-		sources: [{ file: "docs/articles/discord-bot-code-that-works.md" }],
-	},
-	{
-		slug: "one-command-two-surfaces",
-		group: "learn",
-		kind: "markdown",
-		titleKey: "docs.pages.oneCommand",
-		summaryKey: "docs.pages.oneCommandSummary",
-		sources: [{ file: "docs/articles/one-command-two-surfaces.md" }],
-	},
-	{
-		slug: "a-negative-number-that-minted-money",
-		group: "learn",
-		kind: "markdown",
-		titleKey: "docs.pages.negativeNumber",
-		summaryKey: "docs.pages.negativeNumberSummary",
-		sources: [{ file: "docs/articles/a-negative-number-that-minted-money.md" }],
-	},
-	{
-		slug: "switching-features-off",
-		group: "learn",
-		kind: "markdown",
-		titleKey: "docs.pages.featureSwitch",
-		summaryKey: "docs.pages.featureSwitchSummary",
-		sources: [{ file: "docs/articles/switching-features-off.md" }],
-	},
-	{
-		slug: "testing-on-three-operating-systems",
-		group: "learn",
-		kind: "markdown",
-		titleKey: "docs.pages.threeSystems",
-		summaryKey: "docs.pages.threeSystemsSummary",
-		sources: [{ file: "docs/articles/testing-on-three-operating-systems.md" }],
 	},
 ];
 

@@ -101,13 +101,6 @@ export const QUESTIONS = [
 	{ questionKey: "landing.faq.dataQuestion", answerKey: "landing.faq.dataAnswer" },
 ] as const satisfies readonly { questionKey: TranslationKey; answerKey: TranslationKey; dashboard?: true }[];
 
-export const SELF_HOST_STEPS: readonly { slug: string; labelKey: TranslationKey }[] = [
-	{ slug: "requirements", labelKey: "landing.selfHost.requirements" },
-	{ slug: "setup", labelKey: "landing.selfHost.setup" },
-	{ slug: "quick-start", labelKey: "landing.selfHost.start" },
-	{ slug: "docker", labelKey: "landing.selfHost.host" },
-];
-
 /** A card shows while its feature is on and any of its commands is, and names only the commands still there. */
 export function shownFeatures(
 	features: readonly LandingFeature[],

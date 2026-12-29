@@ -3,7 +3,6 @@ import { Marked, type Tokens } from "marked";
 import {
 	DOC_PAGES,
 	type DocPage,
-	LOADERS,
 	PAGES_BY_FILE,
 	PAGES_BY_SECTION,
 	pagesByHeading,
@@ -15,7 +14,6 @@ import {
 	destinationOf,
 	type LinkContext,
 	REQUIRED_VARIABLES,
-	sectionsOf,
 	variablesIn,
 } from "@/features/docs/markdown.utils";
 import { headingLevel, type MarkdownSource, prepareDoc } from "@/features/docs/markdownDoc.utils";
@@ -199,8 +197,7 @@ export async function prerenderSite(): Promise<PrerenderedSite> {
 		"/docs": { title: "", description: null, html: "" },
 	};
 	const markdown: Record<string, string> = {};
-	const template = await LOADERS[".env.example"]();
-	const readme = await LOADERS["README.md"]();
+	const template = "";
 	const headings = await pagesByHeading();
 
 	for (const page of DOC_PAGES) {
@@ -229,12 +226,7 @@ export async function prerenderSite(): Promise<PrerenderedSite> {
 
 	Object.assign(pages, prerenderLegal());
 
-	const about = sectionsOf(readme, [`What is ${DEFAULT_BOT_NAME}?`])[0] ?? "";
-
-	const summary = withMarkdownLinks(
-		about.replace(/^#+ .*\n/, "").trim(),
-		linkContext("README.md", new Set(), headings),
-	);
+	const summary = english("landing.description");
 	const list = DOC_PAGES.map(
 		(page) => `- [${english(page.titleKey)}](/docs/${page.slug}.md): ${english(page.summaryKey)}`,
 	);

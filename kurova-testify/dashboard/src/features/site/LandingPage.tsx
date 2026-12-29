@@ -1,5 +1,5 @@
 import commandList from "@repo/docs/commands.md?raw";
-import { DEFAULT_PREFIX, type HostingPartner, inviteUrl } from "@testify/shared";
+import { DEFAULT_PREFIX, inviteUrl } from "@testify/shared";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -12,10 +12,8 @@ import { useMe } from "@/features/auth/useMe";
 import { commandTotal, withoutSwitchedOff } from "@/features/docs/commandList.utils";
 import { Composer } from "@/features/site/components/Composer";
 import { LanguageLinks } from "@/features/site/components/LanguageLinks";
-import { PartnerLink } from "@/features/site/components/PartnerLink";
 import { paletteFrom } from "@/features/site/composer.utils";
-import { FEATURES, QUESTIONS, SELF_HOST_STEPS, shownFeatures, START_EXAMPLES } from "@/features/site/landing.content";
-import { partnerArt } from "@/features/site/partnerArt";
+import { FEATURES, QUESTIONS, shownFeatures, START_EXAMPLES } from "@/features/site/landing.content";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { useLanguageHome } from "@/features/site/useLanguageHome";
 import { useSite } from "@/features/site/useSite";
@@ -45,7 +43,6 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 	usePageTitle(t("landing.pageTitle"));
 	const site = useSite();
 	const bot = useBot();
-	const partner = site.data?.hostingPartner ?? null;
 	const featuresOff = useFeaturesOff();
 	const commands = useMemo(() => withoutSwitchedOff(commandList, featuresOff), [featuresOff]);
 	const palette = useMemo(() => paletteFrom(commands), [commands]);
@@ -90,7 +87,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 								</a>
 							)}
 							<Link to="/docs" className={SECONDARY}>
-								{t("landing.runYourOwn")}
+								{t("site.docs")}
 							</Link>
 						</div>
 					)}
@@ -138,29 +135,6 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 			<GettingStarted invite={invite} dashboard={dashboard} prefix={prefix} />
 
 			<Questions dashboard={dashboard} />
-
-			<section aria-label={t("landing.selfHost.title")} className="grid grid-cols-1 gap-4 py-10">
-				<Card className="flex flex-col gap-4">
-					<h2 className={SECTION_TITLE}>{t("landing.selfHost.title")}</h2>
-					<p className="text-muted-foreground text-sm">{t("landing.selfHost.body")}</p>
-					<ol className="flex flex-col gap-2">
-						{SELF_HOST_STEPS.map((step, index) => (
-							<li key={step.slug}>
-								<Link
-									to={`/docs/${step.slug}`}
-									className={cn(INLINE_TARGET, "hover:text-accent group gap-3 text-sm font-medium")}
-								>
-									<span className="text-muted-foreground font-mono text-xs tabular-nums">{index + 1}</span>
-									<span className="min-w-0 wrap-anywhere">{t(step.labelKey)}</span>
-									<ArrowRight size={14} aria-hidden="true" className={ARROW} />
-								</Link>
-							</li>
-						))}
-					</ol>
-				</Card>
-			</section>
-
-			{partner !== null && <PartnerBand partner={partner} />}
 
 			<LanguageLinks />
 		</div>
@@ -273,30 +247,6 @@ function Questions({ dashboard }: { dashboard: boolean }): React.JSX.Element {
 				{t("landing.faq.more")}
 				<ArrowRight size={14} aria-hidden="true" className={ARROW} />
 			</Link>
-		</section>
-	);
-}
-
-/** Only on a copy whose config names a host; the website ships in every copy, so it is never written in. */
-function PartnerBand({ partner }: { partner: HostingPartner }): React.JSX.Element {
-	const { t } = useTranslation();
-	const art = partnerArt(partner.url);
-
-	return (
-		<section aria-labelledby="partner-title" className="pb-10">
-			<Card className={cn("grid items-center gap-6", art !== null && "md:grid-cols-2")}>
-				{art !== null && (
-					<img src={art.scene} alt="" width={480} height={220} className="rounded-field h-auto max-w-full" />
-				)}
-				<div className="flex flex-col gap-3">
-					<h2 id="partner-title" className={SECTION_TITLE}>
-						{t("site.partner.title")}
-					</h2>
-					<p className="text-muted-foreground text-sm">{t("site.partner.body", { name: partner.name })}</p>
-					<PartnerLink partner={partner} placement="home" />
-					<p className="text-muted-foreground text-xs">{t("site.partner.note")}</p>
-				</div>
-			</Card>
 		</section>
 	);
 }
