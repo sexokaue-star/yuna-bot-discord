@@ -59,8 +59,11 @@ const messages = {
   'slash.avatar.description': 'Mostra o avatar de um membro.',
   'slash.avatar.member': 'Membro para mostrar o avatar (padrão: você).',
   'avatar.title': 'Avatar de {name}',
-  'avatar.subtitle': 'Imagem de perfil em tamanho grande.',
-  'avatar.open': 'Abrir imagem',
+  'avatar.menu.placeholder': 'Global / Deste servidor',
+  'avatar.menu.global': 'Global',
+  'avatar.menu.guild': 'Deste servidor',
+  'avatar.requestedBy': 'Pedido por {name}',
+  'avatar.notYours': 'Esse menu é de quem chamou o /avatar. Chama o /avatar pra abrir o teu.',
 } as const;
 export default messages;
 export type LocaleKey = keyof typeof messages;

@@ -59,7 +59,10 @@ const messages = {
   'slash.avatar.description': 'Shows a member\'s avatar.',
   'slash.avatar.member': 'Member whose avatar to show (default: you).',
   'avatar.title': '{name}\'s avatar',
-  'avatar.subtitle': 'Profile picture in large size.',
-  'avatar.open': 'Open image',
+  'avatar.menu.placeholder': 'Global / This server',
+  'avatar.menu.global': 'Global',
+  'avatar.menu.guild': 'This server',
+  'avatar.requestedBy': 'Requested by {name}',
+  'avatar.notYours': 'This menu belongs to whoever ran /avatar. Run /avatar to open yours.',
 } as const;
 export default messages;

@@ -410,16 +410,30 @@ test('dashboard: logout POST+CSRF, headers, IDs do servidor, permissão ao vivo'
 });
 
 import avatarCmd, { avatarContainer } from '../dist/commands/utilidades/avatar.js';
-test('avatar: container V2 MediaGallery sem accent, botão abrir, i18n e toggle', () => {
-  const user = { displayName: 'Vitor', username: 'vitor', displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/1/abc.png?size=1024' };
-  for (const [lang, title, btn] of [['pt-BR','Avatar de Vitor','Abrir imagem'],['en-US',"Vitor's avatar",'Open image'],['es-ES','Avatar de Vitor','Abrir imagen']]) {
-    const json = avatarContainer({ user, lang }).toJSON();
+test('avatar: 4096, formatos, menu global/servidor, pedido por, i18n e toggle', () => {
+  const mkUser = (avatar) => ({ id: '111111111111111111', displayName: 'Vitor', username: 'vitor', avatar,
+    displayAvatarURL: ({ size, extension }) => `https://cdn.discordapp.com/avatars/111/${avatar}.${extension}?size=${size}` });
+  // sem avatar de servidor: sem menu, sem GIF, sem subtítulo
+  for (const [lang, title, req] of [['pt-BR','Avatar de Vitor','Pedido por Vitor'],['en-US',"Vitor's avatar",'Requested by Vitor'],['es-ES','Avatar de Vitor','Pedido por Vitor']]) {
+    const json = avatarContainer({ user: mkUser('abc'), lang, requesterId: '2', requesterName: 'Vitor' }).toJSON();
     assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
     const text = JSON.stringify(json);
-    assert.match(text, new RegExp(title.replace("'", "\\'"))); assert.match(text, new RegExp(btn));
-    assert.match(text, /cdn\.discordapp\.com\/avatars\/1\/abc\.png/);
+    assert.match(text, new RegExp(title.replace("'", "\\'"))); assert.match(text, new RegExp(req));
+    assert.match(text, /size=4096/); assert.doesNotMatch(text, /tamanho grande|large size|Abrir imagem|Open image/);
     assert.ok(json.components.some((c) => c.type === 12)); // MediaGallery
+    for (const f of ['PNG','JPG','WEBP']) assert.match(text, new RegExp(`"label":"${f}"`));
+    assert.doesNotMatch(text, /"label":"GIF"/);
+    assert.ok(!json.components.some((c) => JSON.stringify(c).includes('avatar:2:'))); // sem menu
   }
+  // com avatar de servidor animado: menu presente, GIF, troca de view muda URL
+  const base = { user: mkUser('abc'), lang: 'pt-BR', requesterId: '2', requesterName: 'Vitor', guildId: '999', guildAvatarHash: 'a_xyz' };
+  const guildView = JSON.stringify(avatarContainer(base).toJSON());
+  assert.match(guildView, /avatar:2:111111111111111111:999/);
+  assert.match(guildView, /Deste servidor/); assert.match(guildView, /"label":"GIF"/);
+  assert.match(guildView, /guilds\/999\/users\/111111111111111111\/avatars\/a_xyz\.gif\?size=4096/);
+  const globalView = JSON.stringify(avatarContainer({ ...base, view: 'global' }).toJSON());
+  assert.match(globalView, /avatars\/111\/abc\.png\?size=4096/);
+  assert.doesNotMatch(globalView, /"label":"GIF"/); // global não animado
   const data = avatarCmd.data.toJSON();
   assert.equal(data.name, 'avatar');
   assert.equal(data.options[0].name, 'membro'); assert.equal(data.options[0].required, false);

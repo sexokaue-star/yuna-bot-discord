@@ -39,6 +39,7 @@
     "src/services/logo.ts",
     "src/services/central.ts",
     "src/components/ajuda.ts",
+    "src/components/avatar.ts",
     "src/services/prefix.ts",
     "src/locales/index.ts",
     "src/locales/pt-BR.ts",
