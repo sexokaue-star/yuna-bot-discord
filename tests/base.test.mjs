@@ -527,18 +527,53 @@ test('tickets etapa 1: config, tipos até 5, painel e container de abertura', as
   }
 });
 
-test('tickets etapa 2: container de boas-vindas, botões e chaves i18n', async () => {
-  const { ticketWelcomeContainer } = await import('../dist/components/tickets.js');
-  for (const [lang, claim, close] of [['pt-BR','Assumir','Fechar'],['en-US','Claim','Close'],['es-ES','Asumir','Cerrar']]) {
-    const json = ticketWelcomeContainer(lang, { authorId:'111', typeName:'Dúvida', subject:'Ajuda', description:'Preciso de ajuda' }).toJSON();
+test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', async () => {
+  const { ticketWelcomeContainer, sanitizeMentions, applyTicketVars, buildTranscript } = await import('../dist/services/tickets.js');
+  const { sanitizeButtonEmoji } = await import('../dist/database/index.js');
+  for (const [lang, claim, close, title] of [['pt-BR','Assumir','Fechar','Atendimento'],['en-US','Claim','Close','Support'],['es-ES','Asumir','Cerrar','Atención']]) {
+    const cfg = sanitizeConfig('123', { language: lang });
+    const json = ticketWelcomeContainer(cfg, { authorId:'111', typeName:'Dúvida', subject:'Ajuda', description:'Preciso de ajuda', guildName:'Teste' }).toJSON();
     assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
     const text = JSON.stringify(json);
     assert.match(text, /ticket:claim/); assert.match(text, /ticket:close/);
     assert.match(text, new RegExp(claim)); assert.match(text, new RegExp(close));
-    assert.match(text, /Dúvida/); assert.match(text, /Ajuda/);
+    assert.match(text, new RegExp(title)); assert.match(text, /◆/);
+    assert.match(text, /> Preciso de ajuda/);
   }
-  const claimed = JSON.stringify(ticketWelcomeContainer('pt-BR', { authorId:'111', typeName:'Bug', subject:'Erro', description:'x', claimedBy:'222' }).toJSON());
-  assert.match(claimed, /Assumido por <@222>/);
-  for (const key of ['tickets.modal.title','tickets.alreadyOpen','tickets.created','tickets.staffOnly','tickets.transcriptWarning'])
+  // customizado + título vazio + variáveis + menções neutralizadas
+  const cfg = sanitizeConfig('123', {
+    ticketWelcomeTitle: '', ticketWelcomeText: 'Oi {usuario} @everyone <@&999> {servidor}',
+    ticketClaimLabel: 'Pegar', ticketClaimEmoji: '🙋', ticketCloseEmoji: 'lixo',
+    ticketClaimedText: 'Com {atendente}',
+  });
+  assert.equal(cfg.ticketWelcomeTitle, '');
+  assert.equal(cfg.ticketClaimEmoji, '🙋'); assert.equal(cfg.ticketCloseEmoji, null);
+  assert.equal(sanitizeButtonEmoji('<:ok:123456789>'), '<:ok:123456789>');
+  const text = JSON.stringify(ticketWelcomeContainer(cfg, {
+    authorId:'111', typeName:'Bug', subject:'@here erro', description:'<@&555> quebrou', guildName:'Srv',
+  }).toJSON());
+  assert.doesNotMatch(text, /Atendimento/);
+  assert.match(text, /Pegar/); assert.match(text, /@\\u200beveryone|@\u200beveryone/);
+  assert.doesNotMatch(text, /<@&999>/); assert.doesNotMatch(text, /<@&555>/);
+  assert.equal(sanitizeMentions('@everyone <@&1>'), '@\u200beveryone <@&\u200b1>');
+  assert.equal(applyTicketVars('{assunto}', {usuario:'',tipo:'',assunto:'{usuario}',descricao:'',atendente:'',servidor:''}), '{usuario}');
+  // assumido: botão cinza desativado "Assumido" + status configurado
+  const claimedJson = ticketWelcomeContainer(cfg, { authorId:'111', typeName:'Bug', subject:'Erro', description:'x', claimedBy:'222', guildName:'Srv' }).toJSON();
+  const claimed = JSON.stringify(claimedJson);
+  assert.match(claimed, /Com <@222>/); assert.match(claimed, /Assumido/);
+  assert.match(claimed, /"disabled":true/); assert.match(claimed, /"style":2/); assert.match(claimed, /"style":4/);
+  // transcrição
+  const file = buildTranscript('Cabeçalho', [{ authorTag:'a#1', createdAt:new Date(0), content:'oi', attachments:['https://x/y.png'] }]);
+  assert.equal(file.name, 'transcricao.txt');
+  // painel: campos, variáveis, prévia, restaurar
+  const { panelPage } = await import('../dist/services/views.js');
+  const session = { user: { id: '9', username: 'Vitor', avatar: null }, guilds: [], csrf: 'x', expires: Date.now() + 1e6 };
+  const guild = { id: '123', name: 'Teste', icon: null, permissions: '8', owner: true };
+  const html = panelPage({ session, guild, cfg: sanitizeConfig('123', {}), section: 'tickets' });
+  for (const needle of ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText',
+    'ticketCloseConfirmText','ticketClaimLabel','ticketCloseEmoji','ticketPreview','ticketRestoreBtn',
+    'Restaurar padrão','{usuario}','{atendente}','◆ Atendimento'])
+    assert.match(html, new RegExp(needle.replace(/[{}]/g, '\\$&')));
+  for (const key of ['tickets.modal.title','tickets.alreadyOpen','tickets.created','tickets.staffOnly','tickets.defaultTitle','tickets.defaultCloseConfirm','tickets.closedDm'])
     for (const lang of ['pt-BR','en-US','es-ES']) assert.notEqual(t(lang, key, {type:'X',channel:'#x',user:'@x'}), key);
 });

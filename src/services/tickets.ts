@@ -45,3 +45,88 @@ export function ticketPanelContainer(cfg: GuildConfig): ContainerBuilder {
     .addSeparatorComponents(new SeparatorBuilder())
     .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select));
 }
+
+import { AttachmentBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+
+/** Neutraliza @everyone/@here e menções de cargo em texto configurado ou do membro. */
+export function sanitizeMentions(text: string): string {
+  return text
+    .replace(/@(everyone|here)\b/gi, '@\u200b$1')
+    .replace(/<@&(\d+)>/g, '<@&\u200b$1>');
+}
+
+export interface TicketVars { usuario: string; tipo: string; assunto: string; descricao: string; atendente: string; servidor: string }
+/** Substituição em uma passada: valor inserido não é reprocessado. */
+export function applyTicketVars(template: string, vars: TicketVars): string {
+  return sanitizeMentions(template).replace(/\{(usuario|tipo|assunto|descricao|atendente|servidor)\}/g,
+    (_m, k: keyof TicketVars) => vars[k]);
+}
+
+export interface TicketWelcomeOpts {
+  authorId: string; typeName: string; subject: string; description: string;
+  claimedBy?: string | null; guildName?: string;
+}
+
+/** Snapshot da config usado na abertura: ticket aberto não muda se o painel mudar. */
+export function ticketWelcomeSnapshot(cfg: GuildConfig) {
+  return {
+    language: cfg.language, ticketWelcomeTitle: cfg.ticketWelcomeTitle,
+    ticketWelcomeText: cfg.ticketWelcomeText, ticketTranscriptNotice: cfg.ticketTranscriptNotice,
+    ticketClaimedText: cfg.ticketClaimedText, ticketCloseConfirmText: cfg.ticketCloseConfirmText,
+    ticketClaimLabel: cfg.ticketClaimLabel, ticketCloseLabel: cfg.ticketCloseLabel,
+    ticketClaimEmoji: cfg.ticketClaimEmoji, ticketCloseEmoji: cfg.ticketCloseEmoji,
+  };
+}
+
+/** Mensagem dentro do ticket: container V2 sem cor, textos configuráveis. */
+export function ticketWelcomeContainer(cfg: GuildConfig, opts: TicketWelcomeOpts): ContainerBuilder {
+  const lang = cfg.language;
+  const vars: TicketVars = {
+    usuario: `<@${opts.authorId}>`,
+    tipo: sanitizeMentions(opts.typeName),
+    assunto: sanitizeMentions(opts.subject),
+    descricao: sanitizeMentions(opts.description),
+    atendente: opts.claimedBy ? `<@${opts.claimedBy}>` : '—',
+    servidor: sanitizeMentions(opts.guildName || ''),
+  };
+  const tpl = (v: string | null, key: Parameters<typeof t>[1]) => applyTicketVars(v ?? t(lang, key), vars);
+  const c = new ContainerBuilder();
+  const title = cfg.ticketWelcomeTitle === '' ? '' : tpl(cfg.ticketWelcomeTitle, 'tickets.defaultTitle').trim();
+  const head: string[] = [];
+  if (title) head.push(title.startsWith('#') ? title : `# ${title}`);
+  const welcome = tpl(cfg.ticketWelcomeText, 'tickets.defaultWelcomeText').trim();
+  if (welcome) head.push(welcome);
+  head.push(`-# ${t(lang, 'tickets.authorLine', { user: `<@${opts.authorId}>` })}`);
+  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(head.join('\n').slice(0, 3500)));
+  c.addSeparatorComponents(new SeparatorBuilder());
+  const quote = vars.descricao.split('\n').map((l) => `> ${l}`).join('\n');
+  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${vars.assunto}**\n${quote}`.slice(0, 3500)));
+  c.addSeparatorComponents(new SeparatorBuilder());
+  const status = opts.claimedBy
+    ? tpl(cfg.ticketClaimedText, 'tickets.defaultClaimedText')
+    : t(lang, 'tickets.statusWaiting');
+  const notice = tpl(cfg.ticketTranscriptNotice, 'tickets.defaultTranscriptNotice').replace(/^-#\s*/, '');
+  c.addTextDisplayComponents(new TextDisplayBuilder().setContent(`${status}\n-# ${notice}`.slice(0, 1000)));
+  const claim = new ButtonBuilder().setCustomId('ticket:claim')
+    .setLabel((opts.claimedBy ? t(lang, 'tickets.claimedLabel') : (cfg.ticketClaimLabel || t(lang, 'tickets.claim'))).slice(0, 80))
+    .setStyle(ButtonStyle.Secondary).setDisabled(!!opts.claimedBy);
+  if (cfg.ticketClaimEmoji) { try { claim.setEmoji(cfg.ticketClaimEmoji); } catch { /* emoji inválido */ } }
+  const close = new ButtonBuilder().setCustomId('ticket:close')
+    .setLabel((cfg.ticketCloseLabel || t(lang, 'tickets.close')).slice(0, 80))
+    .setStyle(ButtonStyle.Danger);
+  if (cfg.ticketCloseEmoji) { try { close.setEmoji(cfg.ticketCloseEmoji); } catch { /* emoji inválido */ } }
+  c.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(claim, close));
+  return c;
+}
+
+/** Transcrição em texto: autor, horário, conteúdo e links de anexos. */
+export function buildTranscript(header: string, messages: Array<{
+  authorTag: string; createdAt: Date; content: string; attachments: string[];
+}>): AttachmentBuilder {
+  const lines = [header, ''];
+  for (const m of messages) {
+    lines.push(`[${m.createdAt.toISOString()}] ${m.authorTag}: ${m.content || ''}`);
+    for (const a of m.attachments) lines.push(`  [anexo] ${a}`);
+  }
+  return new AttachmentBuilder(Buffer.from(lines.join('\n'), 'utf8'), { name: 'transcricao.txt' });
+}

@@ -7,34 +7,18 @@ import {
   type ButtonInteraction, type ModalSubmitInteraction, type StringSelectMenuInteraction,
 } from 'discord.js';
 import {
-  claimTicket, createTicket, deleteTicket, getGuildConfig, getOpenTicket,
-  getTicketByChannel, setTicketChannel,
+  claimTicket, closeTicket, createTicket, deleteTicket, getGuildConfig, getOpenTicket,
+  getTicketByChannel, setTicketChannel, type GuildConfig,
 } from '../database/index.js';
 import { t } from '../locales/index.js';
-import { missingTicketPermissions } from '../services/tickets.js';
+import {
+  applyTicketVars, buildTranscript, missingTicketPermissions, sanitizeMentions,
+  ticketWelcomeContainer, ticketWelcomeSnapshot,
+} from '../services/tickets.js';
+export { ticketWelcomeContainer } from '../services/tickets.js';
 import type { ComponentHandler, KurovaClient } from '../structures/client.js';
 
 type AnyInteraction = StringSelectMenuInteraction | ModalSubmitInteraction | ButtonInteraction;
-
-export function ticketWelcomeContainer(lang: string, opts: {
-  authorId: string; typeName: string; subject: string; description: string; claimedBy?: string | null;
-}): ContainerBuilder {
-  const lines = [
-    `# ${t(lang, 'tickets.welcome', { user: `<@${opts.authorId}>` })}`,
-    `**${opts.typeName}** — ${opts.subject}`,
-    opts.description,
-    t(lang, 'tickets.transcriptWarning'),
-  ];
-  if (opts.claimedBy) lines.push(t(lang, 'tickets.claimed', { user: `<@${opts.claimedBy}>` }));
-  const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId('ticket:claim').setLabel(t(lang, 'tickets.claim')).setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('ticket:close').setLabel(t(lang, 'tickets.close')).setStyle(ButtonStyle.Danger),
-  );
-  return new ContainerBuilder()
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')))
-    .addSeparatorComponents(new SeparatorBuilder())
-    .addActionRowComponents(row);
-}
 
 const tickets: ComponentHandler = {
   prefix: 'ticket:',
@@ -77,7 +61,7 @@ const tickets: ComponentHandler = {
       const type = cfg.ticketTypes[idx] ?? cfg.ticketTypes[0];
       const subject = interaction.fields.getTextInputValue('subject').trim().slice(0, 100);
       const description = interaction.fields.getTextInputValue('description').trim().slice(0, 1000);
-      const ticket = await createTicket(interaction.guildId, interaction.user.id, type.name, subject, description);
+      const ticket = await createTicket(interaction.guildId, interaction.user.id, type.name, subject, description, ticketWelcomeSnapshot(cfg));
       if (!ticket) {
         const open = await getOpenTicket(interaction.guildId, interaction.user.id);
         await interaction.editReply(t(lang, 'tickets.alreadyOpen', { channel: open?.channelId ? `<#${open.channelId}>` : '' }));
@@ -89,7 +73,7 @@ const tickets: ComponentHandler = {
           name: `ticket-${slug}`,
           type: ChannelType.GuildText,
           parent: cfg.ticketCategoryId,
-          topic: `${type.name} — ${subject}`.slice(0, 1024),
+          topic: sanitizeMentions(`${type.name} — ${subject}`).slice(0, 1024),
           permissionOverwrites: [
             { id: interaction.guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
             { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory] },
@@ -99,7 +83,7 @@ const tickets: ComponentHandler = {
         });
         await setTicketChannel(ticket.id, channel.id);
         await channel.send({
-          components: [ticketWelcomeContainer(lang, { authorId: interaction.user.id, typeName: type.name, subject, description })],
+          components: [ticketWelcomeContainer(cfg, { authorId: interaction.user.id, typeName: type.name, subject, description, guildName: interaction.guild.name })],
           flags: MessageFlags.IsComponentsV2,
           allowedMentions: { parse: [] },
         });
@@ -123,10 +107,11 @@ const tickets: ComponentHandler = {
       const ok = await claimTicket(ticket.id, interaction.user.id);
       if (!ok) { await interaction.reply({ content: t(lang, 'tickets.claimedAlready'), flags: MessageFlags.Ephemeral }); return; }
       await interaction.deferUpdate();
+      const snapCfg = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
       await interaction.editReply({
-        components: [ticketWelcomeContainer(lang, {
+        components: [ticketWelcomeContainer(snapCfg, {
           authorId: ticket.authorId, typeName: ticket.typeName, subject: ticket.subject,
-          description: ticket.description ?? '', claimedBy: interaction.user.id,
+          description: ticket.description ?? '', claimedBy: interaction.user.id, guildName: interaction.guild.name,
         })],
         flags: MessageFlags.IsComponentsV2,
         allowedMentions: { parse: [] },
@@ -136,8 +121,77 @@ const tickets: ComponentHandler = {
       return;
     }
 
-    if (interaction.isButton() && interaction.customId === 'ticket:close') {
-      await interaction.reply({ content: t(lang, 'tickets.closeSoon'), flags: MessageFlags.Ephemeral });
+    if (interaction.isButton() && (interaction.customId === 'ticket:close' || interaction.customId === 'ticket:close:confirm' || interaction.customId === 'ticket:close:cancel')) {
+      const ticket = await getTicketByChannel(interaction.channelId);
+      if (!ticket) { await interaction.reply({ content: t(lang, 'error.generic'), flags: MessageFlags.Ephemeral }); return; }
+      const member = interaction.member as any;
+      const isStaff = cfg.ticketStaffRoleId && member?.roles?.cache?.has?.(cfg.ticketStaffRoleId);
+      const isAdmin = member?.permissions?.has?.(PermissionFlagsBits.ManageGuild);
+      if (interaction.user.id !== ticket.authorId && !isStaff && !isAdmin) {
+        await interaction.reply({ content: t(lang, 'tickets.closeOnlyAuthorStaff'), flags: MessageFlags.Ephemeral }); return;
+      }
+      if (interaction.customId === 'ticket:close:cancel') {
+        await interaction.update({ content: t(lang, 'tickets.closeCancelled'), components: [] }); return;
+      }
+      if (interaction.customId === 'ticket:close') {
+        const snap = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
+        const confirmText = applyTicketVars(snap.ticketCloseConfirmText ?? t(lang, 'tickets.defaultCloseConfirm'), {
+          usuario: `<@${ticket.authorId}>`, tipo: sanitizeMentions(ticket.typeName),
+          assunto: sanitizeMentions(ticket.subject), descricao: sanitizeMentions(ticket.description ?? ''),
+          atendente: ticket.claimedBy ? `<@${ticket.claimedBy}>` : '—', servidor: sanitizeMentions(interaction.guild.name),
+        });
+        const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder().setCustomId('ticket:close:confirm').setLabel(t(lang, 'tickets.closeConfirmButton')).setStyle(ButtonStyle.Danger),
+          new ButtonBuilder().setCustomId('ticket:close:cancel').setLabel(t(lang, 'tickets.closeCancel')).setStyle(ButtonStyle.Secondary),
+        );
+        await interaction.reply({ content: confirmText.slice(0, 1900), components: [row], flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+        return;
+      }
+      // Confirmado: fecha no banco (só o primeiro clique), transcreve, loga, DM e apaga o canal.
+      await interaction.deferUpdate();
+      const won = await closeTicket(ticket.id, interaction.user.id);
+      if (!won) return;
+      const channel: any = interaction.channel;
+      const msgs: any[] = [];
+      try {
+        let before: string | undefined;
+        for (let page = 0; page < 10; page++) {
+          const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+          if (!batch.size) break;
+          msgs.push(...batch.values());
+          before = batch.last()?.id;
+          if (batch.size < 100) break;
+        }
+      } catch { /* transcrição parcial */ }
+      msgs.reverse();
+      const transcript = buildTranscript(
+        t(lang, 'tickets.transcriptHeader', { servidor: interaction.guild.name }),
+        msgs.map((m: any) => ({
+          authorTag: m.author?.tag || m.author?.username || m.author?.id || '?',
+          createdAt: m.createdAt, content: m.content || '',
+          attachments: [...(m.attachments?.values?.() ?? [])].map((a: any) => a.url),
+        })));
+      const logChannel: any = cfg.ticketLogChannelId ? interaction.guild.channels.cache.get(cfg.ticketLogChannelId) : null;
+      if (logChannel?.isTextBased?.() && !logChannel.isDMBased?.()) {
+        const logContainer = new ContainerBuilder()
+          .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+            `# ${applyTicketVars(t(lang, 'tickets.closedLogTitle'), { usuario: '', tipo: sanitizeMentions(ticket.typeName), assunto: '', descricao: '', atendente: '', servidor: '' })}\n` +
+            t(lang, 'tickets.closedLogBody', {
+              usuario: `<@${ticket.authorId}>`, assunto: sanitizeMentions(ticket.subject),
+              fechadoPor: `<@${interaction.user.id}>`,
+            })));
+        await logChannel.send({ components: [logContainer], files: [transcript], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }).catch(() => undefined);
+      }
+      const author = await interaction.client.users.fetch(ticket.authorId).catch(() => null);
+      await author?.send({
+        content: applyTicketVars(t(lang, 'tickets.closedDm'), {
+          usuario: `<@${ticket.authorId}>`, tipo: sanitizeMentions(ticket.typeName),
+          assunto: sanitizeMentions(ticket.subject), descricao: '', atendente: '',
+          servidor: sanitizeMentions(interaction.guild.name),
+        }).slice(0, 1900),
+        allowedMentions: { parse: [] },
+      }).catch(() => undefined);
+      await channel.delete().catch(() => undefined);
     }
   },
 };

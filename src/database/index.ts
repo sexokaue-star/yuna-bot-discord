@@ -29,6 +29,15 @@ export interface GuildConfig {
   ticketMessage: string | null;
   ticketTypes: TicketType[];
   ticketMessageId: string | null;
+  ticketWelcomeTitle: string | null; // '' = sem título; null = padrão do idioma
+  ticketWelcomeText: string | null;
+  ticketTranscriptNotice: string | null;
+  ticketClaimedText: string | null;
+  ticketCloseConfirmText: string | null;
+  ticketClaimLabel: string | null;
+  ticketCloseLabel: string | null;
+  ticketClaimEmoji: string | null;
+  ticketCloseEmoji: string | null;
 }
 
 export interface TicketType { name: string; description: string }
@@ -73,6 +82,9 @@ export function defaultConfig(guildId: string): GuildConfig {
     ticketChannelId: null, ticketCategoryId: null, ticketStaffRoleId: null,
     ticketLogChannelId: null, ticketMessage: null,
     ticketTypes: [...DEFAULT_TICKET_TYPES], ticketMessageId: null,
+    ticketWelcomeTitle: null, ticketWelcomeText: null, ticketTranscriptNotice: null,
+    ticketClaimedText: null, ticketCloseConfirmText: null,
+    ticketClaimLabel: null, ticketCloseLabel: null, ticketClaimEmoji: null, ticketCloseEmoji: null,
   };
 }
 
@@ -108,7 +120,16 @@ export async function ensureSchema() {
     ADD COLUMN IF NOT EXISTS ticket_log_channel_id TEXT,
     ADD COLUMN IF NOT EXISTS ticket_message TEXT,
     ADD COLUMN IF NOT EXISTS ticket_types JSONB NOT NULL DEFAULT '[]',
-    ADD COLUMN IF NOT EXISTS ticket_message_id TEXT`);
+    ADD COLUMN IF NOT EXISTS ticket_message_id TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_welcome_title TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_welcome_text TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_transcript_notice TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_claimed_text TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_close_confirm_text TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_claim_label TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_close_label TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_claim_emoji TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_close_emoji TEXT`);
   // Tickets (etapa 1: esquema pronto; abertura na etapa 2, fechamento na 3).
   // Guarda só o necessário: quem abriu, tipo, assunto/descrição, canal e estado.
   await pool.query(`CREATE TABLE IF NOT EXISTS tickets(
@@ -116,7 +137,8 @@ export async function ensureSchema() {
     author_id TEXT NOT NULL, type_name TEXT NOT NULL, subject TEXT NOT NULL,
     description TEXT, status TEXT NOT NULL DEFAULT 'open', claimed_by TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    closed_at TIMESTAMPTZ, closed_by TEXT)`);
+    closed_at TIMESTAMPTZ, closed_by TEXT, welcome_snapshot JSONB)`);
+  await pool.query(`ALTER TABLE tickets ADD COLUMN IF NOT EXISTS welcome_snapshot JSONB`);
   await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS tickets_one_open_per_author
     ON tickets(guild_id, author_id) WHERE status='open'`);
   await pool.query(`CREATE TABLE IF NOT EXISTS user_xp(
@@ -173,6 +195,15 @@ function rowToCfg(r: any): GuildConfig {
     ticketMessage: r.ticket_message ?? null,
     ticketTypes: sanitizeTicketTypes(Array.isArray(r.ticket_types) && r.ticket_types.length ? r.ticket_types : undefined),
     ticketMessageId: r.ticket_message_id ?? null,
+    ticketWelcomeTitle: r.ticket_welcome_title ?? null,
+    ticketWelcomeText: r.ticket_welcome_text ?? null,
+    ticketTranscriptNotice: r.ticket_transcript_notice ?? null,
+    ticketClaimedText: r.ticket_claimed_text ?? null,
+    ticketCloseConfirmText: r.ticket_close_confirm_text ?? null,
+    ticketClaimLabel: r.ticket_claim_label ?? null,
+    ticketCloseLabel: r.ticket_close_label ?? null,
+    ticketClaimEmoji: r.ticket_claim_emoji ?? null,
+    ticketCloseEmoji: r.ticket_close_emoji ?? null,
   };
 }
 
@@ -194,18 +225,20 @@ export async function saveGuildConfig(cfgIn: GuildConfig): Promise<GuildConfig> 
     await pool.query(
       `INSERT INTO guild_configs(guild_id,modules,welcome_channel_id,welcome_message,goodbye_channel_id,goodbye_message,autorole_id,
         prefix,language,log_channel_id,anti_spam,anti_link,blocked_words,xp_per_message,level_up_channel_id,command_toggles,
-        ticket_channel_id,ticket_category_id,ticket_staff_role_id,ticket_log_channel_id,ticket_message,ticket_types,ticket_message_id,updated_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,now())
+        ticket_channel_id,ticket_category_id,ticket_staff_role_id,ticket_log_channel_id,ticket_message,ticket_types,ticket_message_id,ticket_welcome_title,ticket_welcome_text,ticket_transcript_notice,ticket_claimed_text,ticket_close_confirm_text,ticket_claim_label,ticket_close_label,ticket_claim_emoji,ticket_close_emoji,updated_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,now())
        ON CONFLICT(guild_id) DO UPDATE SET modules=$2,welcome_channel_id=$3,welcome_message=$4,goodbye_channel_id=$5,
         goodbye_message=$6,autorole_id=$7,prefix=$8,language=$9,log_channel_id=$10,anti_spam=$11,anti_link=$12,
         blocked_words=$13,xp_per_message=$14,level_up_channel_id=$15,command_toggles=$16,
         ticket_channel_id=$17,ticket_category_id=$18,ticket_staff_role_id=$19,ticket_log_channel_id=$20,
-        ticket_message=$21,ticket_types=$22,ticket_message_id=$23,updated_at=now()`,
+        ticket_message=$21,ticket_types=$22,ticket_message_id=$23,ticket_welcome_title=$24,ticket_welcome_text=$25,ticket_transcript_notice=$26,ticket_claimed_text=$27,ticket_close_confirm_text=$28,ticket_claim_label=$29,ticket_close_label=$30,ticket_claim_emoji=$31,ticket_close_emoji=$32,updated_at=now()`,
       [cfg.guildId, JSON.stringify(cfg.modules), cfg.welcomeChannelId, cfg.welcomeMessage, cfg.goodbyeChannelId,
        cfg.goodbyeMessage, cfg.autoroleId, cfg.prefix, cfg.language, cfg.logChannelId, cfg.antiSpam, cfg.antiLink,
        JSON.stringify(cfg.blockedWords), cfg.xpPerMessage, cfg.levelUpChannelId, JSON.stringify(cfg.commandToggles),
        cfg.ticketChannelId, cfg.ticketCategoryId, cfg.ticketStaffRoleId, cfg.ticketLogChannelId,
-       cfg.ticketMessage, JSON.stringify(cfg.ticketTypes), cfg.ticketMessageId]);
+       cfg.ticketMessage, JSON.stringify(cfg.ticketTypes), cfg.ticketMessageId,
+       cfg.ticketWelcomeTitle, cfg.ticketWelcomeText, cfg.ticketTranscriptNotice, cfg.ticketClaimedText,
+       cfg.ticketCloseConfirmText, cfg.ticketClaimLabel, cfg.ticketCloseLabel, cfg.ticketClaimEmoji, cfg.ticketCloseEmoji]);
   }
   cache.set(cfg.guildId, { at: Date.now(), cfg });
   return cfg;
@@ -216,6 +249,16 @@ export function validatePrefix(v: unknown): string | null {
   if (typeof v !== 'string') return null;
   if (v.length < 1 || v.length > 5 || /\s/.test(v)) return null;
   return v;
+}
+
+/** Emoji de botão válido: unicode ou customizado <:nome:id> / <a:nome:id>. */
+export function sanitizeButtonEmoji(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  const e = v.trim();
+  if (!e || e.length > 60) return null;
+  if (/^<a?:[A-Za-z0-9_]{2,32}:\d{5,25}>$/.test(e)) return e;
+  if (/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(e)) return e;
+  return null;
 }
 
 export function sanitizeConfig(guildId: string, input: any): GuildConfig {
@@ -251,6 +294,16 @@ export function sanitizeConfig(guildId: string, input: any): GuildConfig {
     ticketMessage: s(input?.ticketMessage, 1000),
     ticketTypes: sanitizeTicketTypes(input?.ticketTypes),
     ticketMessageId: id(input?.ticketMessageId),
+    // Título: '' é escolha válida (sem título); ausente/null = padrão do idioma.
+    ticketWelcomeTitle: typeof input?.ticketWelcomeTitle === 'string' ? input.ticketWelcomeTitle.trim().slice(0, 100) : null,
+    ticketWelcomeText: s(input?.ticketWelcomeText, 500),
+    ticketTranscriptNotice: s(input?.ticketTranscriptNotice, 300),
+    ticketClaimedText: s(input?.ticketClaimedText, 200),
+    ticketCloseConfirmText: s(input?.ticketCloseConfirmText, 300),
+    ticketClaimLabel: s(input?.ticketClaimLabel, 40),
+    ticketCloseLabel: s(input?.ticketCloseLabel, 40),
+    ticketClaimEmoji: sanitizeButtonEmoji(input?.ticketClaimEmoji),
+    ticketCloseEmoji: sanitizeButtonEmoji(input?.ticketCloseEmoji),
   };
 }
 
@@ -446,19 +499,19 @@ export async function getProfileHistory(userId: string): Promise<ProfileHistory>
   };
 }
 
-export interface TicketRow { id: number; guildId: string; channelId: string | null; authorId: string; typeName: string; subject: string; description: string | null; status: string; claimedBy: string | null }
+export interface TicketRow { id: number; guildId: string; channelId: string | null; authorId: string; typeName: string; subject: string; description: string | null; status: string; claimedBy: string | null; welcomeSnapshot?: any }
 export async function getOpenTicket(guildId: string, authorId: string): Promise<TicketRow | null> {
   if (!pool) return null;
   const { rows } = await pool.query(`SELECT * FROM tickets WHERE guild_id=$1 AND author_id=$2 AND status='open'`, [guildId, authorId]);
   const r = rows[0]; if (!r) return null;
-  return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by };
+  return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by, welcomeSnapshot: r.welcome_snapshot ?? null };
 }
-export async function createTicket(guildId: string, authorId: string, typeName: string, subject: string, description: string): Promise<TicketRow | null> {
+export async function createTicket(guildId: string, authorId: string, typeName: string, subject: string, description: string, welcomeSnapshot?: unknown): Promise<TicketRow | null> {
   if (!pool) return null;
   try {
-    const { rows } = await pool.query(`INSERT INTO tickets(guild_id,author_id,type_name,subject,description) VALUES($1,$2,$3,$4,$5) RETURNING *`, [guildId, authorId, typeName, subject, description]);
+    const { rows } = await pool.query(`INSERT INTO tickets(guild_id,author_id,type_name,subject,description,welcome_snapshot) VALUES($1,$2,$3,$4,$5,$6) RETURNING *`, [guildId, authorId, typeName, subject, description, welcomeSnapshot ? JSON.stringify(welcomeSnapshot) : null]);
     const r = rows[0];
-    return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by };
+    return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by, welcomeSnapshot: r.welcome_snapshot ?? null };
   } catch (e: any) { if (e?.code === '23505') return null; throw e; }
 }
 export async function setTicketChannel(id: number, channelId: string) { if (pool) await pool.query('UPDATE tickets SET channel_id=$2 WHERE id=$1', [id, channelId]); }
@@ -467,10 +520,17 @@ export async function getTicketByChannel(channelId: string): Promise<TicketRow |
   if (!pool) return null;
   const { rows } = await pool.query(`SELECT * FROM tickets WHERE channel_id=$1 AND status='open'`, [channelId]);
   const r = rows[0]; if (!r) return null;
-  return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by };
+  return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by, welcomeSnapshot: r.welcome_snapshot ?? null };
 }
 export async function claimTicket(id: number, userId: string): Promise<boolean> {
   if (!pool) return false;
   const r = await pool.query(`UPDATE tickets SET claimed_by=$2 WHERE id=$1 AND claimed_by IS NULL AND status='open'`, [id, userId]);
+  return (r.rowCount ?? 0) > 0;
+}
+
+/** Fecha atomicamente: só o primeiro clique vence. */
+export async function closeTicket(id: number, closedBy: string): Promise<boolean> {
+  if (!pool) return false;
+  const r = await pool.query(`UPDATE tickets SET status='closed', closed_at=now(), closed_by=$2 WHERE id=$1 AND status='open'`, [id, closedBy]);
   return (r.rowCount ?? 0) > 0;
 }

@@ -149,6 +149,7 @@ const ptBR = {
   ticketPublish: 'Publicar', ticketPublishing: 'Publicando…', ticketPublished: 'Mensagem publicada no canal.',
   ticketPublishError: 'Não consegui publicar. Confira canal, tipos e permissões.',
   ticketWarnPerms: 'Faltam permissões para a Kurova neste servidor: {perms}. Sem elas, criar canais privados de ticket pode falhar.',
+  ticketWelcomeTitle: 'Mensagem dentro do ticket', ticketWelcomeSub: 'Vale para os próximos tickets. Título vazio = sem título.', ticketVarsLabel: 'Variáveis:', ticketFieldTitle: 'Título', ticketFieldWelcome: 'Mensagem de boas-vindas', ticketFieldNotice: 'Aviso de transcrição', ticketFieldClaimed: 'Texto de assumido por', ticketFieldCloseConfirm: 'Confirmação de fechar', ticketClaimLabel: 'Botão Assumir', ticketCloseLabel: 'Botão Fechar', ticketEmojiLabel: 'Emoji (opcional)', ticketRestoreDefault: 'Restaurar padrão', ticketPreviewSubject: 'Preciso de ajuda', ticketPreviewDesc: 'Estou com um problema e preciso de ajuda da equipe.', ticketPreviewType: 'Dúvida',
   permManageChannels: 'Gerenciar canais', permViewChannel: 'Ver canais', permSendMessages: 'Enviar mensagens',
   permReadHistory: 'Ver histórico de mensagens', permManageMessages: 'Gerenciar mensagens',
 } as const;
