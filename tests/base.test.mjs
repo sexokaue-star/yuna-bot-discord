@@ -472,14 +472,14 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.match(util, /k!banner/);
 });
 
-import userinfoCmd, { loadingEmbed, errorEmbed, userinfoPayload, MENU_VIEWS, badgeNames, checkBoostAcrossGuilds, relativeAge, formatDate } from '../dist/commands/utilidades/userinfo.js';
+import userinfoCmd, { loadingEmbed, errorEmbed, userinfoPayload, MENU_VIEWS, badgeNames, checkBoostAcrossGuilds, relativeAge, formatDate, parseGuildTag, EMBED_COLOR } from '../dist/commands/utilidades/userinfo.js';
 test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   for (const [lang, loading, err] of [
     ['pt-BR', /Buscando informações de Vitor\.\.\./, /Não consegui buscar/],
     ['en-US', /Fetching information for Vitor\.\.\./, /couldn't fetch/],
     ['es-ES', /Buscando información de Vitor\.\.\./, /No pude buscar/]]) {
     const lj = loadingEmbed('Vitor', lang).toJSON();
-    assert.equal(lj.color, 0xa259ff);
+    assert.equal(lj.color, 0x000000);
     assert.match(JSON.stringify(lj), loading);
     assert.match(JSON.stringify(lj), /kurova_loading/);
     assert.match(JSON.stringify(errorEmbed(lang).toJSON()), err);
@@ -500,7 +500,7 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
     requesterId: user.id, requesterName: 'Vitor', guildId: '999', views: 18 };
   const payload = userinfoPayload(base);
   const json = payload.embeds[0].toJSON();
-  assert.equal(json.color, 0xa259ff); assert.equal(json.author.name, 'Vitor');
+  assert.equal(json.color, 0x000000); assert.equal(json.author.name, 'Vitor');
   assert.ok(json.thumbnail.url); assert.equal(json.footer.text.includes('Visualizações: 18'), true);
   const text = JSON.stringify({ content: payload.content, embed: json, components: payload.components.map((c) => c.toJSON()) });
   assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
@@ -582,6 +582,29 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /14\.879|14,879/);
   assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /25 \(Nível 3\)/);
   assert.match(JSON.stringify(userinfoPayload({ ...base, view: 'colors' }).embeds[0].toJSON()), /#A98BFF/);
+  // Barra preta em TODAS as views (cores inclusive: HEX só no texto)
+  assert.equal(EMBED_COLOR, 0x000000);
+  for (const view of ['profile', ...MENU_VIEWS]) {
+    assert.equal(userinfoPayload({ ...hb, view }).embeds[0].toJSON().color, 0x000000, view);
+  }
+  assert.equal(errorEmbed('pt-BR').toJSON().color, 0x000000);
+  // Tag de servidor do payload cru: primary_guild/clan, sem identity_enabled
+  assert.deepEqual(parseGuildTag({ primary_guild: { tag: 'GOAT', identity_guild_id: '1170244061760868403', identity_enabled: false, badge: 'x' } }),
+    { tag: 'GOAT', guildId: '1170244061760868403', badge: 'x' });
+  assert.deepEqual(parseGuildTag({ clan: { tag: 'GOAT', identity_guild_id: '1170244061760868403' } }),
+    { tag: 'GOAT', guildId: '1170244061760868403', badge: null });
+  assert.equal(parseGuildTag({ primary_guild: { tag: '', identity_guild_id: '1' } }), null);
+  assert.equal(parseGuildTag({}), null); assert.equal(parseGuildTag(null), null);
+  // identityEnabled false no objeto parseado não esconde mais a tag
+  const tagOff = userinfoPayload({ ...base, view: 'guildTag',
+    user: { ...richUser, primaryGuild: { tag: 'GOAT', identityEnabled: false, identityGuildId: '1170244061760868403' } } });
+  assert.match(JSON.stringify(tagOff.embeds[0].toJSON()), /GOAT/);
+  assert.match(JSON.stringify(tagOff.embeds[0].toJSON()), /1170244061760868403/);
+  // guildTag vindo do REST cru tem prioridade
+  const tagRaw = userinfoPayload({ ...base, view: 'guildTag',
+    guildTag: { tag: 'GOAT', guildId: '1170244061760868403' },
+    user: { ...richUser, primaryGuild: null } });
+  assert.match(JSON.stringify(tagRaw.embeds[0].toJSON()), /GOAT/);
   const avatarView = userinfoPayload({ ...base, view: 'avatar' });
   assert.match(JSON.stringify(avatarView.embeds[0].toJSON()), /avatars\/111\/abc\.png/);
   assert.match(JSON.stringify(avatarView.components.map((c) => c.toJSON())), /Abrir no navegador/);

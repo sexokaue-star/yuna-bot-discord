@@ -1,5 +1,5 @@
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Routes,
   SlashCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder,
   type GuildMember, type User,
 } from 'discord.js';
@@ -116,8 +116,10 @@ export function formatDate(date: Date, lang?: string | null): string {
 }
 
 // /userinfo em embed (autorizado pelo Vitor), visual estilo referência:
-// barra roxa, author com avatar, campos inline e menu "Mais informações.".
-const EMBED_COLOR = 0xa259ff;
+// barra preta (identidade da Kurova), author com avatar, campos inline e
+// menu "Mais informações.". Preto em TODAS as views, inclusive cores do
+// perfil (o HEX vai só no texto).
+export const EMBED_COLOR = 0x000000;
 
 export type UserinfoView = 'profile' | 'avatar' | 'guildTag' | 'colors'
   | 'oldNames' | 'oldAvatars' | 'oldBanners' | 'lastMessages' | 'lastCall'
@@ -134,6 +136,26 @@ const OPTION_EMOJI: Record<Exclude<UserinfoView, 'profile'>, EmojiName> = {
   oldAvatars: 'info', oldBanners: 'star', lastMessages: 'info',
   lastCall: 'wave', servers: 'gear', viewHistory: 'check',
 };
+
+export interface GuildTagInfo { tag: string; guildId: string | null; badge?: string | null }
+
+/**
+ * Tag de servidor a partir do payload CRU da API (GET /users/:id).
+ * O discord.js pode descartar/normalizar o campo e o payload às vezes vem
+ * só no legado `clan`, ou com `identity_enabled: false` mesmo exibindo a
+ * tag no perfil. Se há tag, mostra — sem exigir identity_enabled.
+ * Aceita também o formato já parseado do discord.js (primaryGuild).
+ */
+export function parseGuildTag(raw: unknown): GuildTagInfo | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const u = raw as Record<string, any>;
+  const pg = u.primary_guild ?? u.clan ?? u.primaryGuild ?? null;
+  if (!pg || typeof pg !== 'object') return null;
+  const tag = typeof pg.tag === 'string' ? pg.tag.trim() : '';
+  if (!tag) return null;
+  const guildId = pg.identity_guild_id ?? pg.identityGuildId ?? null;
+  return { tag, guildId: guildId ? String(guildId) : null, badge: pg.badge ?? null };
+}
 
 export interface TagGuildInfo {
   id: string; name: string; iconUrl?: string | null;
@@ -154,6 +176,7 @@ export interface UserinfoData {
   history?: ProfileHistory | null;
   servers?: string[];
   boosting?: boolean;
+  guildTag?: GuildTagInfo | null;
   tagGuild?: TagGuildInfo | null;
   now?: Date;
 }
@@ -243,8 +266,10 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
       embed.setImage(url);
       components.push(linkRow(t(lang, 'userinfo.openBrowser'), url));
     } else if (view === 'guildTag') {
-      const pg = user.primaryGuild;
-      const tag = pg?.identityEnabled ? pg.tag : null;
+      // Tag do payload cru (buildUserinfoData) ou, sem ele, do objeto
+      // parseado — nos dois casos sem exigir identityEnabled.
+      const info = data.guildTag ?? parseGuildTag(user);
+      const tag = info?.tag ?? null;
       if (!tag) {
         embed.setDescription(t(lang, 'userinfo.guildTag.none'));
       } else {
@@ -267,16 +292,16 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
               value: `\`\`\`${g.description.slice(0, 900)}\`\`\`` });
           }
           components.push(linkRow(t(lang, 'userinfo.openServer'), `https://discord.com/channels/${g.id}`));
-        } else if (pg?.identityGuildId) {
+        } else if (info?.guildId) {
           embed.addFields({ name: `${emoji('check')} ${t(lang, 'userinfo.guildTag.serverId')}`,
-            value: `\`${pg.identityGuildId}\``, inline: true });
+            value: `\`${info.guildId}\``, inline: true });
         }
       }
     } else if (view === 'colors') {
       const hex = user.hexAccentColor;
+      // Barra continua preta (Kurova); a cor do perfil vai só no texto.
       if (hex) {
-        embed.setColor(hex as `#${string}`)
-          .setDescription(`${t(lang, 'userinfo.colors.hex')}\n\`${hex.toUpperCase()}\``);
+        embed.setDescription(`${t(lang, 'userinfo.colors.hex')}\n\`${hex.toUpperCase()}\``);
       } else embed.setDescription(t(lang, 'userinfo.colors.none'));
     } else if (view === 'oldNames') {
       const current = new Set([user.username, user.displayName, member?.displayName].filter(Boolean));
@@ -344,9 +369,12 @@ export async function buildUserinfoData(
   const history = await getProfileHistory(targetId).catch(() => null);
   const { boosting, servers } = await checkBoostAcrossGuilds(client, targetId)
     .catch(() => ({ boosting: !!member?.premiumSince, servers: [] as string[] }));
-  // Tag de servidor: detalhes só se a Kurova está naquele servidor.
+  // Tag de servidor: payload CRU via REST (primary_guild/clan), sem exigir
+  // identity_enabled — o objeto parseado do discord.js pode vir sem a tag.
+  const rawUser = await client.rest?.get(Routes.user(targetId)).catch(() => null);
+  const guildTag = parseGuildTag(rawUser) ?? parseGuildTag(user);
   let tagGuild: TagGuildInfo | null = null;
-  const tagGuildId = user.primaryGuild?.identityEnabled ? user.primaryGuild.identityGuildId : null;
+  const tagGuildId = guildTag?.guildId ?? null;
   const tg = tagGuildId ? client.guilds.cache.get(tagGuildId) : undefined;
   if (tg) {
     tagGuild = {
@@ -354,10 +382,27 @@ export async function buildUserinfoData(
       memberCount: tg.memberCount, boostCount: tg.premiumSubscriptionCount,
       boostTier: tg.premiumTier, description: tg.description,
     };
+  } else if (tagGuildId) {
+    // Kurova fora daquele servidor: tenta detalhes via REST de guild
+    // (a API de bot pode recusar — aí fica só tag + ID do servidor).
+    const rawGuild = await client.rest?.get(Routes.guild(tagGuildId), {
+      query: new URLSearchParams({ with_counts: 'true' }),
+    }).catch(() => null) as Record<string, any> | null;
+    if (rawGuild?.id) {
+      tagGuild = {
+        id: String(rawGuild.id), name: String(rawGuild.name ?? tagGuildId),
+        iconUrl: rawGuild.icon
+          ? `https://cdn.discordapp.com/icons/${rawGuild.id}/${rawGuild.icon}.png?size=256` : null,
+        memberCount: rawGuild.approximate_member_count ?? rawGuild.member_count ?? null,
+        boostCount: rawGuild.premium_subscription_count ?? null,
+        boostTier: rawGuild.premium_tier ?? null,
+        description: rawGuild.description ?? null,
+      };
+    }
   }
   return {
     user, member, xp, lang: cfg?.language, requesterId, requesterName, guildId, views, view,
-    history, servers, boosting, tagGuild,
+    history, servers, boosting, guildTag, tagGuild,
   };
 }
 
