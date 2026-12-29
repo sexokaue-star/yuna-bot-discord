@@ -445,3 +445,32 @@ export async function getProfileHistory(userId: string): Promise<ProfileHistory>
     viewLog: v.rows.map((r: any) => ({ viewerId: r.viewer_id, viewerName: r.viewer_name, viewedAt: new Date(r.viewed_at) })),
   };
 }
+
+export interface TicketRow { id: number; guildId: string; channelId: string | null; authorId: string; typeName: string; subject: string; description: string | null; status: string; claimedBy: string | null }
+export async function getOpenTicket(guildId: string, authorId: string): Promise<TicketRow | null> {
+  if (!pool) return null;
+  const { rows } = await pool.query(`SELECT * FROM tickets WHERE guild_id=$1 AND author_id=$2 AND status='open'`, [guildId, authorId]);
+  const r = rows[0]; if (!r) return null;
+  return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by };
+}
+export async function createTicket(guildId: string, authorId: string, typeName: string, subject: string, description: string): Promise<TicketRow | null> {
+  if (!pool) return null;
+  try {
+    const { rows } = await pool.query(`INSERT INTO tickets(guild_id,author_id,type_name,subject,description) VALUES($1,$2,$3,$4,$5) RETURNING *`, [guildId, authorId, typeName, subject, description]);
+    const r = rows[0];
+    return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by };
+  } catch (e: any) { if (e?.code === '23505') return null; throw e; }
+}
+export async function setTicketChannel(id: number, channelId: string) { if (pool) await pool.query('UPDATE tickets SET channel_id=$2 WHERE id=$1', [id, channelId]); }
+export async function deleteTicket(id: number) { if (pool) await pool.query('DELETE FROM tickets WHERE id=$1', [id]); }
+export async function getTicketByChannel(channelId: string): Promise<TicketRow | null> {
+  if (!pool) return null;
+  const { rows } = await pool.query(`SELECT * FROM tickets WHERE channel_id=$1 AND status='open'`, [channelId]);
+  const r = rows[0]; if (!r) return null;
+  return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by };
+}
+export async function claimTicket(id: number, userId: string): Promise<boolean> {
+  if (!pool) return false;
+  const r = await pool.query(`UPDATE tickets SET claimed_by=$2 WHERE id=$1 AND claimed_by IS NULL AND status='open'`, [id, userId]);
+  return (r.rowCount ?? 0) > 0;
+}

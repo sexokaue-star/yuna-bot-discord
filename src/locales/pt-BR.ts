@@ -74,6 +74,21 @@ const messages = {
   'tickets.placeholder': 'Escolha o tipo de ticket',
   'tickets.soon': 'A abertura de tickets chega na próxima etapa. A configuração já está salva no painel.',
   'tickets.disabled': 'Os tickets estão desligados neste servidor.',
+  'tickets.modal.title': 'Abrir ticket: {type}',
+  'tickets.modal.subject': 'Assunto',
+  'tickets.modal.description': 'Descrição',
+  'tickets.alreadyOpen': 'Você já tem um ticket aberto: {channel}',
+  'tickets.created': 'Ticket criado: {channel}',
+  'tickets.notConfigured': 'Os tickets ainda não foram configurados neste servidor. Avise a equipe.',
+  'tickets.missingPerms': 'Faltam permissões para a Kurova criar tickets. Avise a equipe.',
+  'tickets.welcome': 'Ticket de {user}',
+  'tickets.transcriptWarning': '-# Ao fechar, uma transcrição desta conversa será enviada ao canal de logs da equipe.',
+  'tickets.claim': 'Assumir',
+  'tickets.close': 'Fechar',
+  'tickets.claimed': 'Assumido por {user}',
+  'tickets.claimedAlready': 'Este ticket já foi assumido.',
+  'tickets.staffOnly': 'Só a equipe pode assumir tickets.',
+  'tickets.closeSoon': 'O fechamento chega na próxima etapa.',
 } as const;
 export default messages;
 export type LocaleKey = keyof typeof messages;

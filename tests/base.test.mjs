@@ -526,3 +526,19 @@ test('tickets etapa 1: config, tipos até 5, painel e container de abertura', as
     assert.match(text, new RegExp(title)); assert.match(text, /ticket:open/); assert.match(text, /Suporte/);
   }
 });
+
+test('tickets etapa 2: container de boas-vindas, botões e chaves i18n', async () => {
+  const { ticketWelcomeContainer } = await import('../dist/components/tickets.js');
+  for (const [lang, claim, close] of [['pt-BR','Assumir','Fechar'],['en-US','Claim','Close'],['es-ES','Asumir','Cerrar']]) {
+    const json = ticketWelcomeContainer(lang, { authorId:'111', typeName:'Dúvida', subject:'Ajuda', description:'Preciso de ajuda' }).toJSON();
+    assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
+    const text = JSON.stringify(json);
+    assert.match(text, /ticket:claim/); assert.match(text, /ticket:close/);
+    assert.match(text, new RegExp(claim)); assert.match(text, new RegExp(close));
+    assert.match(text, /Dúvida/); assert.match(text, /Ajuda/);
+  }
+  const claimed = JSON.stringify(ticketWelcomeContainer('pt-BR', { authorId:'111', typeName:'Bug', subject:'Erro', description:'x', claimedBy:'222' }).toJSON());
+  assert.match(claimed, /Assumido por <@222>/);
+  for (const key of ['tickets.modal.title','tickets.alreadyOpen','tickets.created','tickets.staffOnly','tickets.transcriptWarning'])
+    for (const lang of ['pt-BR','en-US','es-ES']) assert.notEqual(t(lang, key, {type:'X',channel:'#x',user:'@x'}), key);
+});
