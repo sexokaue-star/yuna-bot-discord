@@ -1,3 +1,4 @@
+import { KV_EMOJIS } from "@config/emojis";
 import { type ColorResolvable } from "discord.js";
 import { CATEGORIES, type Category } from "@config/categories";
 
@@ -16,27 +17,27 @@ export const theme = {
 		notice: "#c0c0c0",
 	} satisfies Record<string, ColorResolvable>,
 
-	/** Plain Unicode only. */
+	/** Emojis personalizados cinza da Kurova; setas seguem unicode. */
 	emoji: {
-		error: "❌",
-		success: "✅",
-		warning: "⚠️",
-		info: "ℹ️",
+		error: KV_EMOJIS.erro,
+		success: KV_EMOJIS.sucesso,
+		warning: KV_EMOJIS.aviso,
+		info: KV_EMOJIS.info,
 		arrow: "➜",
-		auditLog: "📋",
-		coin: "🪙",
-		bank: "🏦",
-		wallet: "👛",
-		confetti: "🎉",
+		auditLog: KV_EMOJIS.log,
+		coin: KV_EMOJIS.moedas,
+		bank: KV_EMOJIS.banco,
+		wallet: KV_EMOJIS.loja,
+		confetti: KV_EMOJIS.presente,
 		counting: "🔢",
-		moderation: "🛡️",
-		verify: "🔓",
+		moderation: KV_EMOJIS.moderacao,
+		verify: KV_EMOJIS.chave,
 		first: "⏮️",
 		previous: "◀️",
 		next: "▶️",
 		last: "⏭️",
-		tick: "✔️",
-		maintenance: "🛠️",
+		tick: KV_EMOJIS.sucesso,
+		maintenance: KV_EMOJIS.engrenagem,
 	},
 } as const;
 

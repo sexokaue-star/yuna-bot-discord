@@ -12,6 +12,7 @@ import {
 	HIDDEN_CATEGORIES,
 	isCategory,
 } from "@config/categories";
+import { KV_EMOJIS } from "@config/emojis";
 import { theme } from "@config/theme";
 import { botName } from "@core/brand";
 import { customId } from "@core/button";
@@ -91,19 +92,19 @@ export function helpHome(client: TestifyClient, surface: Surface, prefix: string
 		thumbnail: client.user?.displayAvatarURL(),
 		fields: [
 			{
-				name: "📊 Comandos",
+				name: `${KV_EMOJIS.grafico} Comandos`,
 				value: `> **${visible.length}** comandos e **${subcommands}** subcomandos em **${categories.length}** categorias.`,
 			},
 			{
-				name: "🔤 Prefixo aqui",
+				name: `${KV_EMOJIS.canal} Prefixo aqui`,
 				value: `> ${inlineCode(prefix)} — mude com \`/prefixo\`. Mencionar a Kurova também funciona.`,
 			},
 			{
-				name: "📂 Categorias",
+				name: `${KV_EMOJIS.ajuda} Categorias`,
 				value: `> ${categories.map((category) => `${categoryEmoji(category)} **${categoryLabel(category)}**`).join(" • ")}`,
 			},
 			...dashboardField(client),
-			{ name: "💬 Feedback", value: "> Use `/sugerir` ou `/relatar-erro` para dizer o que corrigir depois." },
+			{ name: `${KV_EMOJIS.sugestao} Feedback`, value: "> Use `/sugerir` ou `/relatar-erro` para dizer o que corrigir depois." },
 		],
 		footer: `Mostrando comandos ${surface === "slash" ? "slash" : "com prefixo"}`,
 	});
@@ -122,7 +123,7 @@ function dashboardField(client: TestifyClient): { name: string; value: string }[
 
 	return [
 		{
-			name: "🖥️ Configure no navegador",
+			name: `${KV_EMOJIS.servidor} Configure no navegador`,
 			value: `> Tudo abaixo pode ser configurado em ${url} — entre com o Discord e escolha seu servidor.`,
 		},
 	];
@@ -227,7 +228,7 @@ export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Ca
 			label: "Central de ajuda",
 			description: "Voltar para a página inicial.",
 			value: HELP_HOME,
-			emoji: "📚",
+			emoji: KV_EMOJIS.ajuda,
 			selected: chosen === null,
 		}),
 		...populatedCategories(client).map((category) =>
@@ -242,7 +243,7 @@ export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Ca
 	];
 
 	return row(
-		select({ id: customId("help", "pick", surface, ownerId), placeholder: "📚 Escolha uma categoria", options }),
+		select({ id: customId("help", "pick", surface, ownerId), placeholder: "Escolha uma categoria", options }),
 	);
 }
 

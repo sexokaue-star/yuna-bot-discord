@@ -1,19 +1,21 @@
+import { KV_EMOJIS } from "@config/emojis";
+
 /** One colour each, and no two the same: the stripe down an embed is how a reader tells them apart. */
 export const CATEGORIES = {
-	community: { label: "Comunidade", emoji: "👥", colour: "Green" },
-	economy: { label: "Economia", emoji: "💰", colour: "Gold" },
-	casino: { label: "Cassino", emoji: "🎰", colour: "DarkGreen" },
-	fun: { label: "Diversão", emoji: "🎮", colour: "Yellow" },
-	games: { label: "Jogos", emoji: "🎯", colour: "Orange" },
-	info: { label: "Informações", emoji: "📚", colour: "Blurple" },
-	levelling: { label: "Níveis", emoji: "📈", colour: "Fuchsia" },
-	moderation: { label: "Moderação", emoji: "🛡️", colour: "DarkRed" },
-	music: { label: "Música", emoji: "🎵", colour: "LuminousVividPink" },
-	settings: { label: "Configurações", emoji: "⚙️", colour: "Blue" },
-	tickets: { label: "Tickets", emoji: "🎫", colour: "DarkAqua" },
-	giveaway: { label: "Sorteios", emoji: "🎁", colour: "Aqua" },
-	developer: { label: "Feedback", emoji: "💬", colour: "Purple" },
-	owner: { label: "Dono", emoji: "👑", colour: "DarkGrey" },
+	community: { label: "Comunidade", emoji: KV_EMOJIS.clan, colour: "Green" },
+	economy: { label: "Economia", emoji: KV_EMOJIS.moedas, colour: "Gold" },
+	casino: { label: "Cassino", emoji: KV_EMOJIS.dado, colour: "DarkGreen" },
+	fun: { label: "Diversão", emoji: KV_EMOJIS.controle, colour: "Yellow" },
+	games: { label: "Jogos", emoji: KV_EMOJIS.missao, colour: "Orange" },
+	info: { label: "Informações", emoji: KV_EMOJIS.livro, colour: "Blurple" },
+	levelling: { label: "Níveis", emoji: KV_EMOJIS.nivel, colour: "Fuchsia" },
+	moderation: { label: "Moderação", emoji: KV_EMOJIS.moderacao, colour: "DarkRed" },
+	music: { label: "Música", emoji: KV_EMOJIS.musica, colour: "LuminousVividPink" },
+	settings: { label: "Configurações", emoji: KV_EMOJIS.engrenagem, colour: "Blue" },
+	tickets: { label: "Tickets", emoji: KV_EMOJIS.ticket, colour: "DarkAqua" },
+	giveaway: { label: "Sorteios", emoji: KV_EMOJIS.sorteio, colour: "Aqua" },
+	developer: { label: "Feedback", emoji: KV_EMOJIS.sugestao, colour: "Purple" },
+	owner: { label: "Dono", emoji: KV_EMOJIS.coroa, colour: "DarkGrey" },
 } as const;
 
 export type Category = keyof typeof CATEGORIES;
