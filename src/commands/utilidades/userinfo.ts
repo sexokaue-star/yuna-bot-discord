@@ -52,11 +52,15 @@ const BADGES: Record<string, string> = {
   ActiveDeveloper: 'Active Developer',
 };
 
-export function badgeNames(user: User): string[] {
+export function badgeNames(user: User, member?: GuildMember | null): string[] {
   const u = user as { flags?: { toArray(): string[] } | null;
     publicFlags?: { toArray(): string[] } | null };
-  const names = [...(u.flags?.toArray?.() ?? []), ...(u.publicFlags?.toArray?.() ?? [])];
-  return [...new Set(names.map((f) => BADGES[f]).filter(Boolean))];
+  const names = [...(u.flags?.toArray?.() ?? []), ...(u.publicFlags?.toArray?.() ?? [])]
+    .map((f) => BADGES[f]).filter(Boolean);
+  // Nitro não vem nas flags públicas: infere por avatar/banner animado.
+  if (user.avatar?.startsWith('a_') || user.banner?.startsWith('a_')) names.push('Nitro');
+  if (member?.premiumSince) names.push('Server Booster');
+  return [...new Set(names)];
 }
 
 /** Data no formato da referência, sem dia da semana: "27 de maio de 2021, às 11:48". */
@@ -121,7 +125,7 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
   const container = new ContainerBuilder();
 
   if (view === 'profile') {
-    const badges = badgeNames(user);
+    const badges = badgeNames(user, member);
     const tag = user.discriminator && user.discriminator !== '0'
       ? `${user.username}#${user.discriminator}` : user.username;
     const dates = [
