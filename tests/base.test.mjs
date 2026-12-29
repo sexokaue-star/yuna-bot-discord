@@ -472,7 +472,7 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.match(util, /k!banner/);
 });
 
-import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer } from '../dist/commands/utilidades/userinfo.js';
+import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer, badgeNames, relativeAge } from '../dist/commands/utilidades/userinfo.js';
 test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   for (const [lang, loading, err] of [
     ['pt-BR', /Buscando informações de Vitor\.\.\./, /Não consegui buscar/],
@@ -491,13 +491,35 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
     guild: { id: '999' },
     roles: { cache: new Map([['999', { id: '999', name: '@everyone', position: 0 }],
       ['1', { id: '1', name: 'Membro', position: 1 }]]) } };
-  const json = userinfoContainer({ user, member, xp: { xp: 250, level: 3 }, lang: 'pt-BR' }).toJSON();
+  const richUser = { ...user, flags: { toArray: () => ['ActiveDeveloper', 'HypeSquadOnlineHouse1', 'Spammer'] },
+    primaryGuild: { tag: 'KUR', identityEnabled: true }, hexAccentColor: '#a98bff', banner: null,
+    bannerURL: () => null, avatar: 'abc' };
+  assert.deepEqual(badgeNames(richUser), ['Active Developer', 'HypeSquad Bravery']);
+  assert.match(relativeAge(new Date('2021-05-27T00:00:00Z'), 'pt-BR', new Date('2026-12-28T00:00:00Z')), /5 anos 7 meses/);
+  const base = { user: richUser, member, xp: { xp: 250, level: 3 }, lang: 'pt-BR',
+    requesterId: user.id, requesterName: 'Vitor', guildId: '999', views: 18 };
+  const json = userinfoContainer(base).toJSON();
   assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
   const text = JSON.stringify(json);
   assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
+  assert.match(text, /Menção/); assert.match(text, /<@111111111111111111>/);
+  assert.match(text, /Insígnias/); assert.match(text, /Active Developer/);
   assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
-  assert.match(text, /Membro/); assert.doesNotMatch(text, /@everyone/);
-  assert.match(text, /Nível.*3/); assert.match(text, /XP.*250/);
+  assert.match(text, /Comando executado por: Vitor \| Visualizações: 18/);
+  assert.match(text, /Mais informações\./);
+  for (const opt of ['Avatar', 'Banner', 'Tag de servidor', 'Cores do perfil', 'Cargos', 'Nível e XP']) {
+    assert.match(text, new RegExp(opt));
+  }
+  assert.doesNotMatch(text, /Nomes anteriores|Ícones antigos|Banners antigos|Últimas mensagens|call|privou o perfil/);
+  // vistas do menu
+  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'roles' }).toJSON()), /Membro/);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'level' }).toJSON()), /Nível.*3.*XP.*250/);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'guildTag' }).toJSON()), /KUR/);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'colors' }).toJSON()), /#a98bff/);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'banner' }).toJSON()), /não tem banner/);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'avatar' }).toJSON()), /avatars\/111\/abc\.png/);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, lang: 'en-US' }).toJSON()), /More information\./);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, lang: 'es-ES' }).toJSON()), /Más información\./);
   // run: carregamento primeiro, depois edita a mesma mensagem (sem espera)
   const calls = [];
   const fakeClient = { users: { fetch: async () => user }, guilds: { cache: new Map() } };
@@ -506,7 +528,7 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
       return { edit: async ({ components: next }) => calls.push(['edit', JSON.stringify(next[0].toJSON())]) }; } },
     fakeClient);
   assert.equal(calls[0][0], 'reply'); assert.match(calls[0][1], /Buscando informações/);
-  assert.equal(calls[1][0], 'edit'); assert.match(calls[1][1], /Conta criada em/);
+  assert.equal(calls[1][0], 'edit'); assert.match(calls[1][1], /Conta criada em/); assert.match(calls[1][1], /Visualizações: 1/);
   // erro: troca o carregamento por aviso, não fica preso
   const calls2 = [];
   await userinfoCmd.run({ userId: user.id, guildId: null, targetUser: user,

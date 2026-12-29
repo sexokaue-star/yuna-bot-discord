@@ -77,10 +77,13 @@ export async function ensureSchema() {
     level INTEGER NOT NULL DEFAULT 0, messages BIGINT NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (guild_id, user_id))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS profile_views(
+    user_id TEXT PRIMARY KEY, views BIGINT NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await pool.query(`CREATE TABLE IF NOT EXISTS web_sessions(
     id_hash TEXT PRIMARY KEY, data JSONB NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL)`);
-  logger.info('Banco pronto: guild_configs, user_xp, web_sessions.');
+  logger.info('Banco pronto: guild_configs, user_xp, profile_views, web_sessions.');
   return true;
 }
 
@@ -234,4 +237,24 @@ export async function dbLoadSession(idHash: string): Promise<any | null> {
 export async function dbDeleteSession(idHash: string) {
   if (!pool) return;
   await pool.query('DELETE FROM web_sessions WHERE id_hash=$1', [idHash]);
+}
+
+// Visualizações de perfil contadas pela própria Kurova (cada /userinfo no alvo).
+const memoryViews = new Map<string, number>();
+export async function incrementProfileViews(userId: string): Promise<number> {
+  if (!pool) {
+    const next = (memoryViews.get(userId) ?? 0) + 1;
+    memoryViews.set(userId, next);
+    return next;
+  }
+  const { rows } = await pool.query(
+    `INSERT INTO profile_views(user_id,views,updated_at) VALUES($1,1,now())
+     ON CONFLICT(user_id) DO UPDATE SET views=profile_views.views+1, updated_at=now()
+     RETURNING views`, [userId]);
+  return Number(rows[0].views);
+}
+export async function getProfileViews(userId: string): Promise<number> {
+  if (!pool) return memoryViews.get(userId) ?? 0;
+  const { rows } = await pool.query('SELECT views FROM profile_views WHERE user_id=$1', [userId]);
+  return rows[0] ? Number(rows[0].views) : 0;
 }

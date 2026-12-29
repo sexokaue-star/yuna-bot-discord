@@ -1,17 +1,62 @@
 import {
-  ContainerBuilder, MessageFlags, SectionBuilder, SeparatorBuilder,
-  SlashCommandBuilder, TextDisplayBuilder, ThumbnailBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder,
+  MediaGalleryItemBuilder, MessageFlags, SectionBuilder, SeparatorBuilder,
+  SlashCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder,
+  TextDisplayBuilder, ThumbnailBuilder,
   type GuildMember, type User,
 } from 'discord.js';
 import type { Command, CommandContext, KurovaClient } from '../../structures/client.js';
-import { getGuildConfig, getUserXp } from '../../database/index.js';
-import { descriptionLocalizations, t } from '../../locales/index.js';
+import { getGuildConfig, getProfileViews, getUserXp, incrementProfileViews } from '../../database/index.js';
+import { descriptionLocalizations, t, type LocaleKey } from '../../locales/index.js';
 import { emoji } from '../../config/emojis.js';
 
 function escapeMarkdown(text: string): string {
   return text.replace(/([\\`*_~|>#\-])/g, '\\$1');
 }
-const ts = (d: Date | null | undefined) => d ? `<t:${Math.floor(d.getTime() / 1000)}:D>` : '—';
+const ts = (d: Date | null | undefined, style = 'F') =>
+  d ? `<t:${Math.floor(d.getTime() / 1000)}:${style}>` : '—';
+
+/** Idade relativa legível: "5 anos 7 meses 1 dia" / "3 horas". */
+export function relativeAge(from: Date, lang?: string | null, now = new Date()): string {
+  let ms = Math.max(0, now.getTime() - from.getTime());
+  const minute = 60000, hour = 60 * minute, day = 24 * hour;
+  const years = Math.floor(ms / (365.25 * day)); ms -= years * 365.25 * day;
+  const months = Math.floor(ms / (30.44 * day)); ms -= months * 30.44 * day;
+  const days = Math.floor(ms / day); ms -= days * day;
+  const hours = Math.floor(ms / hour); ms -= hours * hour;
+  const minutes = Math.floor(ms / minute);
+  const parts: Array<[number, string]> = [
+    [years, 'year'], [months, 'month'], [days, 'day'], [hours, 'hour'], [minutes, 'minute'],
+  ];
+  const shown = parts.filter(([n]) => n > 0).slice(0, 3);
+  if (!shown.length) shown.push([0, 'minute']);
+  return shown.map(([n, unit]) =>
+    `${n} ${t(lang, `userinfo.unit.${unit}${n === 1 ? '' : 's'}` as LocaleKey)}`).join(' ');
+}
+
+// Insígnias públicas da API (flags). Flags internas (MFASMS, Spammer etc.)
+// ficam de fora — só o que o Discord mostra como badge.
+const BADGES: Record<string, string> = {
+  Staff: 'Discord Staff',
+  Partner: 'Partnered Server Owner',
+  Hypesquad: 'HypeSquad Events',
+  BugHunterLevel1: 'Bug Hunter',
+  BugHunterLevel2: 'Bug Hunter Gold',
+  HypeSquadOnlineHouse1: 'HypeSquad Bravery',
+  HypeSquadOnlineHouse2: 'HypeSquad Brilliance',
+  HypeSquadOnlineHouse3: 'HypeSquad Balance',
+  PremiumEarlySupporter: 'Early Supporter',
+  VerifiedBot: 'Verified Bot',
+  VerifiedDeveloper: 'Early Verified Bot Developer',
+  CertifiedModerator: 'Discord Certified Moderator',
+  ActiveDeveloper: 'Active Developer',
+};
+
+export function badgeNames(user: User): string[] {
+  const flags = (user as { flags?: { toArray(): string[] } | null }).flags;
+  if (!flags?.toArray) return [];
+  return flags.toArray().map((f) => BADGES[f]).filter(Boolean);
+}
 
 export function loadingContainer(name: string, lang?: string | null): ContainerBuilder {
   return new ContainerBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(
@@ -23,35 +68,128 @@ export function errorContainer(lang?: string | null): ContainerBuilder {
     t(lang, 'userinfo.error')));
 }
 
+export type UserinfoView = 'profile' | 'avatar' | 'banner' | 'guildTag' | 'colors' | 'roles' | 'level';
+
 export interface UserinfoData {
   user: User;
   member?: GuildMember | null;
   xp?: { xp: number; level: number } | null;
   lang?: string | null;
+  requesterId?: string;
+  requesterName?: string;
+  guildId?: string | null;
+  views?: number;
+  view?: UserinfoView;
+  now?: Date;
 }
 
-export function userinfoContainer({ user, member, xp, lang }: UserinfoData): ContainerBuilder {
+const VIEWS: UserinfoView[] = ['profile', 'avatar', 'banner', 'guildTag', 'colors', 'roles', 'level'];
+
+export function userinfoContainer(data: UserinfoData): ContainerBuilder {
+  const { user, member, xp, lang } = data;
+  const view: UserinfoView = VIEWS.includes(data.view as UserinfoView) ? data.view! : 'profile';
   const name = escapeMarkdown(member?.displayName || user.displayName || user.username);
-  const roles = member
-    ? [...member.roles.cache.values()].filter((r) => r.id !== member.guild.id)
-        .sort((a, b) => b.position - a.position).map((r) => escapeMarkdown(r.name))
-    : [];
-  const lines = [
-    `**${t(lang, 'userinfo.username')}:** ${escapeMarkdown(user.username)}`,
-    `**${t(lang, 'userinfo.id')}:** \`${user.id}\``,
-    `**${t(lang, 'userinfo.bot')}:** ${t(lang, user.bot ? 'userinfo.yes' : 'userinfo.no')}`,
-    `**${t(lang, 'userinfo.created')}:** ${ts(user.createdAt)}`,
-  ];
-  if (member) lines.push(`**${t(lang, 'userinfo.joined')}:** ${ts(member.joinedAt)}`);
-  if (xp) lines.push(`**${t(lang, 'userinfo.level')}:** ${xp.level} · **${t(lang, 'userinfo.xp')}:** ${xp.xp}`);
-  lines.push(`**${t(lang, 'userinfo.roles')}:** ${roles.length ? roles.join(' · ') : t(lang, 'userinfo.noRoles')}`);
-  return new ContainerBuilder()
+  const rawName = member?.displayName || user.displayName || user.username;
+  const now = data.now ?? new Date();
+
+  const container = new ContainerBuilder()
     .addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`# ${name}`))
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`## ${name}`))
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(
         member?.displayAvatarURL({ size: 256 }) || user.displayAvatarURL({ size: 256 }))))
+    .addSeparatorComponents(new SeparatorBuilder());
+
+  if (view === 'profile') {
+    const badges = badgeNames(user);
+    const lines = [
+      `**@ ${t(lang, 'userinfo.mention')}:** <@${user.id}>`,
+      `**${t(lang, 'userinfo.tag')}:** \`${escapeMarkdown(user.username)}\` · **${t(lang, 'userinfo.id')}:** \`${user.id}\``,
+      `**✦ ${t(lang, 'userinfo.badges')}:** ${badges.length ? badges.join(' · ') : t(lang, 'userinfo.noBadges')}`,
+    ];
+    if (user.bot) lines.push(`**${t(lang, 'userinfo.bot')}:** ${t(lang, 'userinfo.yes')}`);
+    lines.push(
+      `**${t(lang, 'userinfo.created')}**\n${ts(user.createdAt)} (**${relativeAge(user.createdAt, lang, now)}**)`,
+    );
+    if (member?.joinedAt) {
+      lines.push(`**${t(lang, 'userinfo.joined')}**\n${ts(member.joinedAt)} (**${relativeAge(member.joinedAt, lang, now)}**)`);
+    }
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+  } else if (view === 'avatar') {
+    const animated = !!(member?.avatar?.startsWith('a_') || user.avatar?.startsWith('a_'));
+    const url = member
+      ? member.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' })
+      : user.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' });
+    container
+      .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
+        new MediaGalleryItemBuilder().setURL(url)))
+      .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setLabel(t(lang, 'banner.open')).setStyle(ButtonStyle.Link).setURL(url)));
+  } else if (view === 'banner') {
+    const animated = !!user.banner?.startsWith('a_');
+    const url = user.bannerURL({ size: 4096, extension: animated ? 'gif' : 'png' });
+    if (!url) {
+      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(t(lang, 'banner.none')));
+    } else {
+      container
+        .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
+          new MediaGalleryItemBuilder().setURL(url)))
+        .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder().setLabel(t(lang, 'banner.open')).setStyle(ButtonStyle.Link).setURL(url)));
+    }
+  } else if (view === 'guildTag') {
+    const tag = user.primaryGuild?.identityEnabled ? user.primaryGuild.tag : null;
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      tag ? `**${t(lang, 'userinfo.opt.guildTag')}:** \`${escapeMarkdown(tag)}\``
+        : t(lang, 'userinfo.guildTag.none')));
+  } else if (view === 'colors') {
+    const hex = user.hexAccentColor;
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      hex ? `**${t(lang, 'userinfo.colors.accent')}** \`${hex}\`` : t(lang, 'userinfo.colors.none')));
+  } else if (view === 'roles') {
+    const roles = member
+      ? [...member.roles.cache.values()].filter((r) => r.id !== member.guild.id)
+          .sort((a, b) => b.position - a.position).map((r) => escapeMarkdown(r.name))
+      : [];
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      `**${t(lang, 'userinfo.roles')}:** ${roles.length ? roles.join(' · ') : t(lang, 'userinfo.noRoles')}`));
+  } else {
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      xp ? `**${t(lang, 'userinfo.level')}:** ${xp.level} · **${t(lang, 'userinfo.xp')}:** ${xp.xp}`
+        : t(lang, 'userinfo.level.none')));
+  }
+
+  const requesterName = escapeMarkdown(data.requesterName || rawName);
+  container
     .addSeparatorComponents(new SeparatorBuilder())
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n')));
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      `-# ${t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 })} • ${ts(now, 't')}`))
+    .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId(`userinfo:${data.requesterId ?? user.id}:${user.id}:${data.guildId ?? ''}`)
+        .setPlaceholder(t(lang, 'userinfo.more'))
+        .addOptions(VIEWS.map((v) => new StringSelectMenuOptionBuilder()
+          .setLabel(t(lang, `userinfo.opt.${v}` as LocaleKey))
+          .setDescription(t(lang, `userinfo.opt.${v}.desc` as LocaleKey, { name: rawName }).slice(0, 100))
+          .setValue(v)
+          .setDefault(v === view)))));
+  return container;
+}
+
+export async function buildUserinfoData(
+  client: KurovaClient, targetId: string, requesterId: string, requesterName: string,
+  guildId: string | null, view: UserinfoView = 'profile', countView = false,
+): Promise<UserinfoData> {
+  const cfg = guildId ? await getGuildConfig(guildId).catch(() => null) : null;
+  const user = await client.users.fetch(targetId, { force: true });
+  const guild = guildId ? client.guilds.cache.get(guildId) : undefined;
+  const member = guild ? await guild.members.fetch(targetId).catch(() => null) : null;
+  const xp = guildId ? await getUserXp(guildId, targetId).catch(() => null) : null;
+  const views = countView
+    ? await incrementProfileViews(targetId).catch(() => 0)
+    : await getProfileViews(targetId).catch(() => 0);
+  return {
+    user, member, xp, lang: cfg?.language, requesterId, requesterName, guildId, views, view,
+  };
 }
 
 async function run(ctx: CommandContext, client: KurovaClient) {
@@ -65,11 +203,10 @@ async function run(ctx: CommandContext, client: KurovaClient) {
   // assim que os dados chegam (slash: editReply; prefixo: edit).
   const handle = await ctx.reply({ components: [loadingContainer(knownName, lang)], ephemeral: false });
   try {
-    const user = await client.users.fetch(targetId, { force: true });
-    const guild = ctx.guildId ? client.guilds.cache.get(ctx.guildId) : undefined;
-    const member = guild ? await guild.members.fetch(targetId).catch(() => null) : null;
-    const xp = ctx.guildId ? await getUserXp(ctx.guildId, targetId).catch(() => null) : null;
-    const payload = { components: [userinfoContainer({ user, member, xp, lang })], ephemeral: false };
+    const requester = await client.users.fetch(ctx.userId).catch(() => null);
+    const data = await buildUserinfoData(client, targetId, ctx.userId,
+      requester?.displayName || requester?.username || ctx.userId, ctx.guildId, 'profile', true);
+    const payload = { components: [userinfoContainer(data)], ephemeral: false };
     if (handle?.edit) await handle.edit(payload); else await ctx.reply(payload);
   } catch {
     const payload = { components: [errorContainer(lang)], ephemeral: false };

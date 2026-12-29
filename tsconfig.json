@@ -50,6 +50,7 @@
     "src/locales/site/index.ts",
     "src/locales/site/pt-BR.ts",
     "src/locales/site/en-US.ts",
-    "src/locales/site/es-ES.ts"
+    "src/locales/site/es-ES.ts",
+    "src/components/userinfo.ts"
   ]
 }
