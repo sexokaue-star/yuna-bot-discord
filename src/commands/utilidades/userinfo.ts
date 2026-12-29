@@ -52,6 +52,19 @@ const BADGES: Record<string, string> = {
   ActiveDeveloper: 'Active Developer',
 };
 
+const BADGE_EMOJI: Record<string, EmojiName> = {
+  'Discord Staff': 'badgestaff', 'Partnered Server Owner': 'badgepartner',
+  'HypeSquad Events': 'badgebravery', 'Bug Hunter': 'badgebughunter', 'Bug Hunter Gold': 'badgebughunter',
+  'HypeSquad Bravery': 'badgebravery', 'HypeSquad Brilliance': 'badgebrilliance',
+  'HypeSquad Balance': 'badgebalance', 'Early Supporter': 'badgeearlysupporter',
+  'Early Verified Bot Developer': 'badgeverifieddev', 'Discord Certified Moderator': 'badgecertifiedmod',
+  'Active Developer': 'badgeactivedev', 'Nitro (?)': 'badgenitro', 'Server Booster': 'badgebooster',
+};
+export function badgeDisplay(name: string): string {
+  const e = BADGE_EMOJI[name];
+  return e ? `${emoji(e)} ${name}` : `✦ ${name}`;
+}
+
 export function badgeNames(user: User, member?: GuildMember | null): string[] {
   const u = user as { flags?: { toArray(): string[] } | null;
     publicFlags?: { toArray(): string[] } | null };
@@ -141,7 +154,7 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
         new TextDisplayBuilder().setContent(
           `${emoji('info')} **${t(lang, 'userinfo.tag')}**　${emoji('check')} **${t(lang, 'userinfo.id')}**　✦ **${t(lang, 'userinfo.badges')}**\n` +
           `\`${escapeMarkdown(tag)}\`　\`${user.id}\`\n` +
-          (badges.length ? badges.map((b) => `✦ ${b}`).join('　') : `-# ${t(lang, 'userinfo.noBadges')}`)),
+          (badges.length ? badges.map(badgeDisplay).join('　') : `-# ${t(lang, 'userinfo.noBadges')}`)),
         new TextDisplayBuilder().setContent(dates.join('\n')),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)));

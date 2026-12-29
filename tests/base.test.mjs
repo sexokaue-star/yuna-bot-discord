@@ -503,7 +503,7 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   const text = JSON.stringify(json);
   assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
   assert.match(text, /Menção/); assert.match(text, /<@111111111111111111>/);
-  assert.match(text, /Insígnias/); assert.match(text, /Active Developer/);
+  assert.match(text, /Insígnias/); assert.match(text, /Active Developer/); assert.match(text, /<:badge_activedev:1587318580658049166> Active Developer/); assert.match(text, /<:badge_bravery:1587318593572573376> HypeSquad Bravery/);
   assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
   assert.match(text, /Comando executado por: Vitor \| Visualizações: 18/);
   assert.match(text, /Mais informações\./);

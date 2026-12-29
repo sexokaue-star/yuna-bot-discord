@@ -23,6 +23,18 @@ export const EMOJIS = {
   trophy: { id: '1587278507996741703', name: 'kurova_trophy', fallback: '🏆' },
   warning: { id: '1587278513738612930', name: 'kurova_warning', fallback: '⚠️' },
   wave: { id: '1587278521552736419', name: 'kurova_wave', fallback: '👋' },
+  badgeactivedev: { id: '1587318580658049166', name: 'badge_activedev', fallback: '✦' },
+  badgebalance: { id: '1587318585049612489', name: 'badge_balance', fallback: '✦' },
+  badgebooster: { id: '1587318589768212510', name: 'badge_booster', fallback: '✦' },
+  badgebravery: { id: '1587318593572573376', name: 'badge_bravery', fallback: '✦' },
+  badgebrilliance: { id: '1587318597875793950', name: 'badge_brilliance', fallback: '✦' },
+  badgebughunter: { id: '1587318608235724922', name: 'badge_bughunter', fallback: '✦' },
+  badgecertifiedmod: { id: '1587318613818220584', name: 'badge_certifiedmod', fallback: '✦' },
+  badgeearlysupporter: { id: '1587318617320718346', name: 'badge_earlysupporter', fallback: '✦' },
+  badgenitro: { id: '1587318622576185395', name: 'badge_nitro', fallback: '✦' },
+  badgepartner: { id: '1587318626912968734', name: 'badge_partner', fallback: '✦' },
+  badgestaff: { id: '1587318630738034918', name: 'badge_staff', fallback: '✦' },
+  badgeverifieddev: { id: '1587318633607077919', name: 'badge_verifieddev', fallback: '✦' },
 } as const;
 
 export type EmojiName = keyof typeof EMOJIS;
