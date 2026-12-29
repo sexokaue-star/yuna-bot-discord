@@ -25,7 +25,7 @@ async function bodyJson(req: IncomingMessage) {
 
 export function startDashboard(env: Env, client: KurovaClient) {
   const redirectUri = `${env.publicUrl}/auth/callback`;
-  const invite = `https://discord.com/oauth2/authorize?client_id=${env.clientId}&scope=bot%20applications.commands&permissions=8`;
+  const invite = `https://discord.com/oauth2/authorize?client_id=${env.clientId}&scope=bot%20applications.commands&permissions=268528640`; // mínimas: ver canal, enviar msg, embeds, histórico, gerenciar mensagens (anti-spam) e cargos (autorole) — sem Administrador
   const server = createServer(async (req, res) => {
     try {
       if (rateLimited(req)) return send(res, 429, 'Calma aí.');

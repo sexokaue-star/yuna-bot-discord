@@ -98,7 +98,7 @@ test('seleção só lista gerenciáveis com botão certo', () => {
 import { commandsPage, statusPage, faqPage, panelPage } from '../dist/services/views.js';
 test('páginas novas: comandos honesto, status real, faq, tema noite', () => {
   const cmd = commandsPage(null, 2);
-  assert.match(cmd, /2 comandos/); assert.match(cmd, /Em construção/); assert.match(cmd, /Buscar comando ou módulo/);
+  assert.match(cmd, /2 comandos/); assert.match(cmd, /Em breve/); assert.match(cmd, /Buscar comando ou módulo/);
   assert.match(cmd, /\/ajuda/); assert.match(cmd, /\/ping/); assert.match(cmd, /Funcionando/);
   const st = statusPage({session:null, online:true, guildCount:2, uptimeMs:3661000, pingMs:42, commandCount:2});
   assert.match(st, /Online/); assert.match(st, /42 ms/); assert.match(st, /1h 1min/);
@@ -171,18 +171,30 @@ test('setup page lista os 2 passos e ranking mostra dados', () => {
 });
 
 import { kurovaEmoji, heartMascot } from '../dist/services/emojis.js';
-test('6 emojis animados da Kurova aparecem e mexem', () => {
+test('9 emojis animados da Kurova aparecem e mexem', () => {
   const home = homePage({online:true, guildCount:2, invite:'x', session:null});
-  for (const name of ['heart','coin','star','shield','envelope','ticket']) {
+  for (const name of ['heart','coin','star','shield','envelope','ticket','gear','bell','check']) {
     assert.match(kurovaEmoji(name, 64), new RegExp(`k-emoji--${name}`));
     assert.match(kurovaEmoji(name, 64), /width="64"/);
     assert.match(home, new RegExp(`k-emoji--${name}`));
   }
-  for (const anim of ['heartbeat','coinspin','starjump','shieldsway','flapopen','ticketfloat','blink'])
+  for (const anim of ['heartbeat','coinspin','starjump','shieldsway','flapopen','ticketfloat','blink','gearspin','bellswing','checkmark'])
     assert.match(home, new RegExp(`@keyframes ${anim}`));
   assert.match(home, /k-mascot/); assert.match(home, /k-pupils/); assert.match(heartMascot(), /k-pupils/);
   assert.match(home, /rise-heart/); assert.match(home, /star-dot/); assert.match(home, /class="moon"/);
   assert.match(commandsPage(null,2), /shoot/); assert.match(statusPage({session:null,online:true,guildCount:2,uptimeMs:1,pingMs:1,commandCount:2}), /waves/);
   assert.match(faqPage(null), /cloud/);
   assert.doesNotMatch(home, /[\u{1F300}-\u{1FAFF}]/u);
+});
+
+test('spec expandida: cards, filtros, copiar, permissoes, menu mobile', () => {
+  const home = homePage({online:true, guildCount:2, invite:'https://discord.com/oauth2/authorize?permissions=268528640', session:null});
+  assert.match(home, /#1d1530/); assert.match(home, /não<\/b> pede Administrador/);
+  assert.match(home, /Gerenciar mensagens/); assert.match(home, /menubtn/); assert.match(home, /loaderhide/);
+  assert.doesNotMatch(home, /promessa vazia|sem fingir/);
+  const cmd = commandsPage(null, 2);
+  assert.match(cmd, /data-filter="economia"/); assert.match(cmd, /data-copy="\/ajuda"/); assert.match(cmd, /Copiar comando/);
+  assert.match(cmd, /Em breve/); assert.doesNotMatch(cmd, /promessa vazia|sem fingir/);
+  const st = statusPage({session:null, online:true, guildCount:2, uptimeMs:1000, pingMs:30, commandCount:2});
+  assert.match(st, /Atualizado em/); assert.match(st, /30 ms/);
 });

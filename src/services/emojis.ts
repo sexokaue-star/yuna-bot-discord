@@ -1,8 +1,8 @@
-// Emojis próprios da Kurova — "noite da Kurova": 6 SVG animados em CSS,
+// Emojis próprios da Kurova — "noite da Kurova": 9 SVG animados em CSS,
 // mesmo traço arredondado, rostinho fofo, rosa #ff6fae + lilás #a98bff.
 // Sem emoji do sistema e sem ícone cinza. Animação fica no CSS de views.ts
 // (classes k-emoji--*), respeitando o botão de animações e reduced-motion.
-export type KurovaEmoji = 'heart' | 'coin' | 'star' | 'shield' | 'envelope' | 'ticket';
+export type KurovaEmoji = 'heart' | 'coin' | 'star' | 'shield' | 'envelope' | 'ticket' | 'gear' | 'bell' | 'check';
 
 const face = (cx = 32, cy = 34) => `
   <g class="k-face">
@@ -39,6 +39,23 @@ const BODIES: Record<KurovaEmoji, string> = {
     <path class="k-flap" d="M9 19.5 32 38l23-18.5c-.7-1.5-2.2-2.5-4-2.5H13c-1.8 0-3.3 1-4 2.5z"/>
     <path class="k-heart-mini" d="M32 47.5c-4.6-3.4-6.2-5.6-6.2-7.9 0-2.2 1.7-3.7 3.6-3.7 1.1 0 2 .5 2.6 1.4.6-.9 1.5-1.4 2.6-1.4 1.9 0 3.6 1.5 3.6 3.7 0 2.3-1.6 4.5-6.2 7.9z"/>
     ${face(32, 29)}`,
+  gear: `
+    <g class="k-gear-spin">
+      <path class="k-body k-fill-lilac" d="M27 6h10l1.8 8.2 7.8-2.8 7 7-2.8 7.8L59 28v10l-8.2 1.8 2.8 7.8-7 7-7.8-2.8L37 60H27l-1.8-8.2-7.8 2.8-7-7 2.8-7.8L5 38V28l8.2-1.8-2.8-7.8 7-7 7.8 2.8z" transform="scale(.92) translate(2.8,2.8)"/>
+      <circle class="k-inner" cx="32" cy="32" r="13.5"/>
+    </g>
+    ${face(32, 30)}`,
+  bell: `
+    <g class="k-bell-swing">
+      <circle class="k-body k-fill-pink" cx="32" cy="10" r="4.6"/>
+      <path class="k-body k-fill-gold" d="M32 13c8.8 0 14 6.4 14 16.5 0 7.4 2.4 11 5 14.5H13c2.6-3.5 5-7.1 5-14.5C18 19.4 23.2 13 32 13z"/>
+      <circle class="k-body k-fill-pink" cx="32" cy="51" r="5.4"/>
+    </g>
+    ${face(32, 29)}`,
+  check: `
+    <circle class="k-body k-fill-lilac" cx="32" cy="32" r="24"/>
+    <path class="k-checkmark" d="M20 33.5l8 8L45 24"/>
+    ${face(32, 40)}`,
   ticket: `
     <path class="k-body k-fill-pink" d="M10 16h44a4 4 0 0 1 4 4v6a6 6 0 0 0 0 12v6a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-6a6 6 0 0 0 0-12v-6a4 4 0 0 1 4-4z"/>
     <line class="k-dash" x1="43" y1="19" x2="43" y2="45"/>
@@ -49,6 +66,7 @@ const BODIES: Record<KurovaEmoji, string> = {
 const LABELS: Record<KurovaEmoji, string> = {
   heart: 'coração da Kurova', coin: 'moeda da Kurova', star: 'estrela da Kurova',
   shield: 'escudo da Kurova', envelope: 'envelope da Kurova', ticket: 'ticket da Kurova',
+  gear: 'engrenagem da Kurova', bell: 'sininho da Kurova', check: 'certinho da Kurova',
 };
 
 /** Emoji animado da Kurova (SVG inline). 64px nos cartões, menor no menu/botões. */

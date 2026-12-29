@@ -16,7 +16,7 @@ export const esc = (s: string) =>
 export const SUPPORT_URL = 'https://discord.gg/Vvsh3cpQKz';
 
 const CSS = `
-:root{--bg:#120c1f;--panel:rgba(38,26,64,.82);--panel2:#241842;--line:rgba(169,139,255,.34);--text:#fdf7ff;--muted:#cfc2ea;--accent:#ff6fae;--accent2:#a98bff;--green:#5eead4;--red:#ff8fa3}
+:root{--bg:#120c1f;--panel:#1d1530;--panel2:#241842;--line:rgba(169,139,255,.34);--text:#fdf7ff;--muted:#ddd2f5;--accent:#ff6fae;--accent2:#a98bff;--green:#5eead4;--red:#ff8fa3}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.55;overflow-x:hidden}
 h1,h2,h3,.logo,.step b,.stat .big,.guild .name,.sidebar .gname{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
@@ -173,6 +173,28 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 @keyframes ticketfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
 @media(max-width:760px){.panel{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}.sidebar .gname{width:100%}.sidebar a{padding:8px 11px}.hero-grid{grid-template-columns:1fr}.mascot-wrap{order:-1}.k-mascot{max-width:min(210px,58vw)}}
 @media(max-width:560px){.hero{padding:30px 0 24px}.cta .btn{flex:1;justify-content:center}nav{padding:16px 0}.navlinks a.link{padding:7px 8px}.bg .moon{width:62px;height:62px;top:18px}}
+
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.menu-btn{display:none;background:rgba(169,139,255,.16);border:2px solid var(--line);color:var(--text);border-radius:14px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:900}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.filters button{background:rgba(169,139,255,.14);border:2px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:900;transition:.15s}
+.filters button:hover{color:#fff;border-color:var(--accent)}
+.filters button.active{background:linear-gradient(135deg,var(--accent),#ff8fbe);color:#2b0a1a;border-color:transparent}
+.copy-btn{margin-top:14px;background:rgba(169,139,255,.16);border:2px solid var(--line);color:var(--text);border-radius:999px;padding:7px 15px;cursor:pointer;font:inherit;font-weight:900;font-size:13.5px;transition:.15s}
+.copy-btn:hover{border-color:var(--accent);transform:translateY(-2px)}
+.copy-btn:active{transform:translateY(2px)}
+.k-gear-spin{transform-box:fill-box;transform-origin:center;animation:gearspin 9s linear infinite}
+@keyframes gearspin{to{transform:rotate(360deg)}}
+.k-bell-swing{transform-box:fill-box;transform-origin:50% 8%;animation:bellswing 2.4s ease-in-out infinite}
+@keyframes bellswing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.k-checkmark{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;animation:checkmark 2.6s ease-in-out infinite}
+@keyframes checkmark{0%{stroke-dashoffset:40}45%,100%{stroke-dashoffset:0}}
+.k-emoji--check{animation:checkpop 2.6s ease-in-out infinite}
+@keyframes checkpop{0%,100%{transform:scale(1)}18%{transform:scale(1.12)}}
+#loader{animation:loaderhide .4s ease 1.7s forwards}
+@keyframes loaderhide{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(max-width:760px){.menu-btn{display:inline-flex;align-items:center;gap:7px}.navlinks{display:none;width:100%;flex-direction:column;align-items:stretch}.navlinks.open{display:flex}.navlinks a.link,.navlinks .btn,.navlinks .animtoggle{justify-content:center;text-align:center}}
 body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
 body.no-anim .rise-heart,body.no-anim .shoot,body.no-anim .star-dot,body.no-anim .heart-rain,body.no-anim #loader{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise-heart,.shoot,.star-dot,.heart-rain,#loader{display:none!important}}
@@ -189,6 +211,8 @@ const CLIENT_JS = `
   if(btn)btn.addEventListener('click',function(){var off=document.body.classList.toggle('no-anim');
     try{localStorage.setItem('kurova-anim',off?'off':'on')}catch(e){}syncBtn();});
   syncBtn();
+  var menuBtn=document.getElementById('menubtn'),navLinks=document.getElementById('navlinks');
+  if(menuBtn&&navLinks)menuBtn.addEventListener('click',function(){var open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open?'true':'false');});
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var animOff=document.body.classList.contains('no-anim')||reduced;
   if(!animOff){
@@ -254,25 +278,26 @@ export function layout(title: string, body: string, session?: Session | null, pa
     : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}Entrar com Discord</a>`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} — Kurova</title><meta name="description" content="Kurova, bot de Discord configurável pelo navegador: economia, níveis, moderação, boas-vindas e tickets.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>${CSS}</style></head><body data-page="${page}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>${CSS}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
 <div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center">${kurovaEmoji('heart',72)}</div><p>A Kurova está chegando…</p></div></div>
 <div class="bg" aria-hidden="true"><div class="moon"></div><div class="waves"></div></div>
 <main>
 <nav><a class="logo" href="/">${kurovaEmoji('heart',38)}Kurova</a>
-<div class="navlinks">${link('/', 'Início', 'home')}${link('/comandos', 'Comandos', 'comandos')}${link('/status', 'Status', 'status')}${link('/faq', 'Perguntas frequentes', 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a>
-<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false">${kurovaEmoji('star',20)}<span>Animações ligadas</span></button>${user}</div></nav>
+<button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="navlinks">${kurovaEmoji('bell',22)}Menu</button>
+<div class="navlinks" id="navlinks">${link('/', 'Início', 'home')}${link('/comandos', 'Comandos', 'comandos')}${link('/status', 'Status', 'status')}${link('/faq', 'Perguntas frequentes', 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a>
+<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false" aria-label="Ligar ou desligar animações" title="Animações">${kurovaEmoji('star',24)}<span class="sr-only">Animações ligadas</span></button>${user}</div></nav>
 ${body}
-<footer><span>Kurova — bot de Discord em construção, feito no Brasil.</span>
+<footer><span>Kurova — bot de Discord feito no Brasil.</span>
 <span><a href="/">Início</a> · <a href="/comandos">Comandos</a> · <a href="/status">Status</a> · <a href="/faq">Perguntas frequentes</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a> · <a href="/dashboard">Dashboard</a></span></footer>
 </main><script>${CLIENT_JS}</script></body></html>`;
 }
 
 const FEATURES: Array<[KurovaEmoji, string, string, string]> = [
-  ['coin', 'Economia', 'Saldo, daily, transferências, trabalhos e loja para movimentar seu servidor.', 'Em construção'],
+  ['coin', 'Economia', 'Saldo, daily, transferências, trabalhos e loja para movimentar seu servidor.', 'Em breve'],
   ['star', 'Níveis', 'XP por mensagem, aviso de level-up e ranking do servidor.', 'Funcionando'],
   ['shield', 'Moderação', 'Anti-spam, bloqueio de links/convites, palavras bloqueadas e canal de logs.', 'Funcionando'],
   ['envelope', 'Boas-vindas', 'Mensagem de entrada e saída no canal que você escolher, com a cara do servidor.', 'Funcionando'],
-  ['ticket', 'Tickets', 'Suporte organizado com categorias, equipe e transcrição ao fechar.', 'Em construção'],
+  ['ticket', 'Tickets', 'Suporte organizado com categorias, equipe e transcrição ao fechar.', 'Em breve'],
   ['heart', 'Dashboard web', 'Configure tudo pelo navegador, sem decorar comando: ligou, salvou, aplicou.', 'Você está aqui'],
 ];
 
@@ -297,16 +322,26 @@ export function homePage(opts: { online: boolean; guildCount: number; invite: st
   </div>
   <section>
     <h2>O que a Kurova faz</h2>
-    <p class="sub">Cada módulo pode ser ligado ou desligado por servidor. O que ainda está em construção está marcado — nada aqui é promessa vazia.</p>
+    <p class="sub">Cada módulo pode ser ligado ou desligado por servidor. Economia e tickets estão marcados como “em breve”; o resto já funciona.</p>
     <div class="grid">${features}</div>
   </section>
   <section>
     <h2>Como funciona</h2>
     <p class="sub">Três passos e seu servidor está configurado.</p>
     <div class="steps">
-      <div class="step"><b>1. Entre com Discord</b><p>Login seguro pela conta oficial do Discord. A Kurova nunca vê sua senha.</p></div>
-      <div class="step"><b>2. Escolha o servidor</b><p>Você só vê os servidores onde tem permissão de gerenciar. Se a Kurova não estiver lá, adiciona com um clique.</p></div>
-      <div class="step"><b>3. Configure e salve</b><p>Módulos, canais e mensagens salvos no banco e aplicados pelo bot na hora.</p></div>
+      <div class="step"><div class="ico">${kurovaEmoji('heart',56)}</div><b>1. Entre com Discord</b><p>Login seguro pela conta oficial do Discord. A Kurova nunca vê sua senha.</p></div>
+      <div class="step"><div class="ico">${kurovaEmoji('envelope',56)}</div><b>2. Escolha o servidor</b><p>Você só vê os servidores onde tem permissão de gerenciar. Se a Kurova não estiver lá, adiciona com um clique.</p></div>
+      <div class="step"><div class="ico">${kurovaEmoji('gear',56)}</div><b>3. Configure e salve</b><p>Módulos, canais e mensagens salvos no banco e aplicados pelo bot na hora.</p></div>
+    </div>
+  </section>
+  <section>
+    <h2>Permissões pedidas ao adicionar</h2>
+    <p class="sub">A Kurova <b>não</b> pede Administrador. Só o mínimo para funcionar:</p>
+    <div class="grid">
+      <div class="card"><div class="ico">${kurovaEmoji('envelope',48)}</div><h3>Ver canais e enviar mensagens</h3><p>Para boas-vindas, despedida, avisos de level-up e responder comandos.</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('shield',48)}</div><h3>Gerenciar mensagens</h3><p>Para a moderação apagar spam, links e palavras bloqueadas.</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('check',48)}</div><h3>Gerenciar cargos</h3><p>Para entregar o cargo automático a quem entra no servidor.</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('bell',48)}</div><h3>Embeds e histórico</h3><p>Para mensagens bonitas e ler o contexto recente dos canais.</p></div>
     </div>
   </section>`, session, 'home');
 }
@@ -371,25 +406,38 @@ const PLANNED: Array<[KurovaEmoji, string, string]> = [
 ];
 
 export function commandsPage(session: Session | null, commandCount: number) {
-  const card = (icone: KurovaEmoji, name: string, desc: string, tag: string) =>
-    `<div class="card" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${esc(name)}</h3><p>${desc}</p><span class="tag">${tag}</span></div>`;
-  const cards = ACTIVE_COMMANDS.map(([i, n, d]) => card(i, n, d, 'Ativo')).join('')
-    + PLANNED.map(([i, n, d]) => card(i, n, d, d.startsWith('Já funciona') ? 'Funcionando' : 'Em construção')).join('');
+  const card = (icone: KurovaEmoji, name: string, desc: string, tag: string, modulo: string) =>
+    `<div class="card" data-modulo="${modulo}" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${esc(name)}</h3><p>${desc}</p><span class="tag">${tag}</span>${name.startsWith('/') ? `<br><button class="copy-btn" type="button" data-copy="${esc(name)}">Copiar comando</button>` : ''}</div>`;
+  const cards = ACTIVE_COMMANDS.map(([i, n, d]) => card(i, n, d, 'Ativo', 'utilidades')).join('')
+    + PLANNED.map(([i, n, d]) => card(i, n, d, d.startsWith('Já funciona') ? 'Funcionando' : 'Em breve',
+        n === 'Economia' ? 'economia' : n === 'Tickets' ? 'tickets' : n.startsWith('Níveis') ? 'niveis' : n === 'Moderação' ? 'moderacao' : 'boas-vindas')).join('');
   return layout('Comandos', `
   <div class="hero" style="padding:40px 0 8px">
     <div class="eyebrow">Comandos</div>
     <h1 style="font-size:clamp(32px,5vw,46px)">Comandos da Kurova</h1>
-    <p class="lead">Comandos de barra (/) que já funcionam e módulos do painel, sem fingir o que ainda não existe.</p>
+    <p class="lead">Comandos de barra (/) que já funcionam e módulos do painel. Economia e tickets: em breve.</p>
   </div>
-  <div class="notice">${ico('info',20)}<span>Hoje a Kurova tem <b>${commandCount} comando${commandCount === 1 ? '' : 's'}</b> ativo${commandCount === 1 ? '' : 's'} no Discord. Cada servidor pode ligar/desligar cada um no painel. Economia e tickets seguem em construção, marcados abaixo.</span></div>
+  <div class="notice">${ico('info',20)}<span>Hoje a Kurova tem <b>${commandCount} comando${commandCount === 1 ? '' : 's'}</b> ativo${commandCount === 1 ? '' : 's'} no Discord. Cada servidor pode ligar/desligar cada um no painel. Economia e tickets chegam em breve, marcados abaixo.</span></div>
   <input class="search" id="busca" type="search" placeholder="Buscar comando ou módulo…" aria-label="Buscar comando ou módulo">
+  <div class="filters" role="group" aria-label="Filtrar por módulo">
+    ${[['todos','Todos'],['utilidades','Utilidades'],['economia','Economia'],['niveis','Níveis'],['moderacao','Moderação'],['boas-vindas','Boas-vindas'],['tickets','Tickets']].map(([v,l],i)=>`<button type="button" data-filter="${v}" class="${i===0?'active':''}">${l}</button>`).join('')}
+  </div>
   <div class="grid" id="lista">${cards}</div>
   <p class="muted" id="sem-resultado" hidden>Nada com esse nome.</p>
   <script>
   const busca=document.getElementById('busca'),cards=[...document.querySelectorAll('#lista .card')],vazio=document.getElementById('sem-resultado');
-  busca.addEventListener('input',()=>{const q=busca.value.trim().toLowerCase();let vis=0;
-  for(const c of cards){const show=c.dataset.name.includes(q);c.style.display=show?'':'none';if(show)vis++;}
-  vazio.hidden=vis>0;});
+  let filtro='todos';
+  function aplicar(){const q=busca.value.trim().toLowerCase();let vis=0;
+  for(const c of cards){const show=c.dataset.name.includes(q)&&(filtro==='todos'||c.dataset.modulo===filtro);c.style.display=show?'':'none';if(show)vis++;}
+  vazio.hidden=vis>0;}
+  busca.addEventListener('input',aplicar);
+  document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');filtro=b.dataset.filter;aplicar();}));
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copiado!';}
+    catch(e){b.textContent=b.dataset.copy;}
+    setTimeout(()=>b.textContent='Copiar comando',1600);}));
   </script>`, session, 'comandos');
 }
 
@@ -408,7 +456,7 @@ export function statusPage(opts: {
   <div class="hero" style="padding:40px 0 8px">
     <div class="eyebrow">Status</div>
     <h1 style="font-size:clamp(32px,5vw,46px)">Como a Kurova está agora</h1>
-    <p class="lead">Dados reais, lidos do bot neste instante — atualize a página para ver de novo.</p>
+    <p class="lead">Dados reais, lidos do bot neste instante — atualize a página para ver de novo.</p><p class="muted">Atualizado em ${new Date().toLocaleString('pt-BR',{timeZone:'America/Recife'})} (horário de Recife).</p>
     <div class="status" style="margin-top:4px"><span class="dot${opts.online ? ' on' : ''}"></span>${ico(opts.online ? 'check' : 'error',17)}${opts.online ? 'Online' : 'Offline / iniciando'}</div>
   </div>
   <div class="statgrid">
@@ -428,9 +476,9 @@ export function faqPage(session: Session | null) {
     ['Como adiciono a Kurova no meu servidor?',
      'Clique em “Adicionar ao servidor” na página inicial, escolha o servidor (você precisa poder gerenciar ele) e autorize. Depois entre no dashboard para configurar.'],
     ['Preciso pagar para usar?',
-     'Não. A Kurova está em construção e tudo que existe hoje é gratuito. Se um dia houver algo pago, vai estar explicado aqui antes.'],
+     'Não. Tudo que existe hoje na Kurova é gratuito. Se um dia houver algo pago, vai estar explicado aqui antes.'],
     ['Quais comandos ela tem hoje?',
-     '/ajuda e /ping, além dos módulos que funcionam pelo painel: boas-vindas, despedida, cargo automático, moderação (anti-spam, anti-link, palavras bloqueadas) e níveis com ranking. Economia e tickets ainda estão em construção.'],
+     '/ajuda e /ping, além dos módulos que funcionam pelo painel: boas-vindas, despedida, cargo automático, moderação (anti-spam, anti-link, palavras bloqueadas) e níveis com ranking. Economia e tickets chegam em breve.'],
     ['Como ligo o XP e vejo o ranking?',
      'No painel do servidor, seção Níveis e XP: ligue o módulo, escolha o XP por mensagem e o canal de level-up. O ranking aparece na mesma seção e na página pública de ranking do servidor.'],
     ['Quem pode configurar meu servidor no painel?',
@@ -505,7 +553,7 @@ export function panelPage(opts: {
       </select></label>
       ${channelSelect('logChannelId', 'Canal de logs da moderação', cfg.logChannelId)}
       <h3 style="margin:18px 0 4px">Módulos do servidor</h3>
-      <p class="muted">Ligue ou desligue cada módulo. Economia, tickets e sugestões ainda estão em construção — o interruptor já fica guardado.</p>${switches}</div>`;
+      <p class="muted">Ligue ou desligue cada módulo. Economia, tickets e sugestões chegam em breve — o interruptor já fica guardado.</p>${switches}</div>`;
   } else if (section === 'boas-vindas') {
     content = `<div class="card"><h2 style="font-size:22px">Boas-vindas e despedida</h2>
       <p class="muted">Use <code>{usuario}</code>, <code>{servidor}</code> e <code>{membros}</code> nas mensagens. A prévia atualiza enquanto você digita.</p>
