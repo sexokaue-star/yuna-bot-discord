@@ -18,5 +18,4 @@ await loadEvents(client, join(here, 'events'));
 initDatabase(env.databaseUrl);
 await ensureSchema().catch((e)=>logger.error('Banco:',e));
 startDashboard(env, client);
-await client.login(env.token);
-logger.info('Login feito.');
+if (env.noLogin) { logger.info('KUROVA_NO_LOGIN=1: site no ar sem login do bot (troca de serviço).'); } else { await client.login(env.token); logger.info('Login feito.'); }

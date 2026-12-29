@@ -736,7 +736,7 @@ export function setupPage(redirectUri: string) {
     <p>Discord Developer Portal → aplicativo da Kurova → <b>OAuth2</b> → <b>Redirects</b> → adicionar exatamente:</p>
     <p><code>${esc(redirectUri)}</code></p>
     <h3 style="margin-top:22px">2. Client secret no Render</h3>
-    <p>No mesmo portal, em <b>OAuth2</b>, copie o <b>Client Secret</b>. Depois, no Render → serviço <b>yuna-bot-discord-1</b> → <b>Environment</b>, adicione a variável:</p>
+    <p>No mesmo portal, em <b>OAuth2</b>, copie o <b>Client Secret</b>. Depois, no Render → serviço <b>kurova</b> → <b>Environment</b>, adicione a variável:</p>
     <p><code>DISCORD_CLIENT_SECRET</code> <span class="muted">(valor colado só lá — nunca no chat, nunca no código)</span></p>
     <p class="muted">Salvar a variável reinicia o serviço e o login passa a funcionar sem mudar código. As sessões ficam salvas no banco, então restart não desloga mais.</p>
     <p><a class="btn" href="/">${kurovaEmoji('heart',24)}Voltar ao início</a></p>

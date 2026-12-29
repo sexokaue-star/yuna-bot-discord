@@ -163,7 +163,7 @@ test('sanitizeConfig etapa 3: prefixo, palavras, xp, toggles', () => {
   assert.equal(cfg.logChannelId, '123456789');
 });
 test('setup page lista os 2 passos e ranking mostra dados', () => {
-  const setup = setupPage('https://yuna-bot-discord-1.onrender.com/auth/callback');
+  const setup = setupPage('https://kurova.onrender.com/auth/callback');
   assert.match(setup, /DISCORD_CLIENT_SECRET/); assert.match(setup, /auth\/callback/); assert.match(setup, /Redirects/);
   const rank = rankingPage({ session: null, guildName: 'Servidor X', ranking: [{ userId: '9', username: 'Vitor', xp: 120, level: 1, messages: 8 }] });
   assert.match(rank, /Vitor/); assert.match(rank, /120 XP/);

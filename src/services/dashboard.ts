@@ -24,12 +24,12 @@ async function bodyJson(req: IncomingMessage) {
 }
 
 export function startDashboard(env: Env, client: KurovaClient) {
-  const redirectUri = `${env.publicUrl}/auth/callback`;
+  const baseUrl = (req: IncomingMessage) => env.publicUrl || `https://${req.headers.host || 'kurova.onrender.com'}`;
   const invite = `https://discord.com/oauth2/authorize?client_id=${env.clientId}&scope=bot%20applications.commands&permissions=268528640`; // mínimas: ver canal, enviar msg, embeds, histórico, gerenciar mensagens (anti-spam) e cargos (autorole) — sem Administrador
   const server = createServer(async (req, res) => {
     try {
       if (rateLimited(req)) return send(res, 429, 'Calma aí.');
-      const url = new URL(req.url || '/', env.publicUrl);
+      const url = new URL(req.url || '/', baseUrl(req)); const redirectUri = `${baseUrl(req)}/auth/callback`;
       const session = await resolveSession(req.headers.cookie, env.sessionSecret);
 
       if (url.pathname === '/health') return send(res, 200, 'Kurova online', 'text/plain; charset=utf-8');
