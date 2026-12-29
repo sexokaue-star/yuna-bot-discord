@@ -30,6 +30,12 @@ describe("the page's icons", () => {
 		expect(pngSize(resolve(PUBLIC, "apple-touch-icon.png"))).toEqual({ width: 180, height: 180 });
 	});
 
+	/** The Kurova mark sits on transparency, so the tab shows the raven and not a black square. */
+	it("keeps the favicon transparent (RGBA PNG)", () => {
+		const bytes = readFileSync(resolve(PUBLIC, "favicon.png"));
+		expect(bytes[25]).toBe(6);
+	});
+
 	it("lists manifest icons that exist at the sizes they claim", () => {
 		const manifest = JSON.parse(readFileSync(resolve(PUBLIC, "manifest.webmanifest"), "utf8")) as {
 			icons: { src: string; sizes: string }[];

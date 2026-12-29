@@ -104,6 +104,6 @@ describe("framesFor", () => {
 
 describe("prefixLine", () => {
 	it("types the same command with the prefix and the values in order", () => {
-		expect(prefixLine(scene, DEFAULT_PREFIX)).toBe("t?remindme 2h");
+		expect(prefixLine(scene, DEFAULT_PREFIX)).toBe("k!remindme 2h");
 	});
 });

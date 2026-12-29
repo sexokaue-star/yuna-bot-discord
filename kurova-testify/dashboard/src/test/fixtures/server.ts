@@ -53,7 +53,7 @@ export const verificationConfig: VerificationConfigResponse = {
 	enabled: true,
 	channelId: "400000000000000001",
 	roleId: "300000000000000001",
-	message: "Press the button below to verify yourself.",
+	message: "Aperte o botão abaixo para se verificar.",
 	posted: true,
 	verifiedCount: 42,
 	roleTooHigh: false,

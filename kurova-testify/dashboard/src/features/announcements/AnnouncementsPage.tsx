@@ -102,7 +102,7 @@ export function AnnouncementsPage(): React.JSX.Element {
 					))}
 				</FieldGroup>
 
-				{draft.style === "embed" && (
+				{(draft.style === "embed" || draft.style === "container") && (
 					<Field label={t("announcements.titleLabel")} hint={t("announcements.titleHint")} htmlFor="announcement-title">
 						<input
 							id="announcement-title"
@@ -220,10 +220,14 @@ function Preview({ draft }: { draft: AnnouncementDraft }): React.JSX.Element {
 				{ping !== null && (
 					<span className="bg-accent-wash text-accent w-fit rounded-chip px-1.5 text-sm font-medium">{ping}</span>
 				)}
-				{draft.style === "embed" ? (
+				{draft.style === "embed" || draft.style === "container" ? (
 					<div
-						className="border-border bg-card rounded-field border border-l-4 p-3"
-						style={{ borderLeftColor: draft.colour }}
+						className={
+							draft.style === "container"
+								? "rounded-field border border-black bg-black p-3 text-white shadow-sm"
+								: "border-border bg-card rounded-field border border-l-4 p-3"
+						}
+						style={draft.style === "container" ? undefined : { borderLeftColor: draft.colour }}
 					>
 						<p className="text-sm font-semibold break-words">
 							{draft.title.trim() === "" ? t("announcements.defaultTitle") : draft.title}

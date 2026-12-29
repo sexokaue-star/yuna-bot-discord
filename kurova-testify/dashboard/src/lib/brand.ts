@@ -70,14 +70,6 @@ export function rememberBotLook(look: Omit<BotLook, "name">): void {
 	}
 }
 
-export function showBotIcon(url: string, doc: Document = document): void {
-	for (const link of doc.head.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')) {
-		link.removeAttribute("type");
-		link.removeAttribute("sizes");
-		link.href = url;
-	}
-}
-
 export const BUILT_IN_BOT_NAME: string = rememberedBotName() ?? DEFAULT_BOT_NAME;
 
 export function nameHomeScreen(name: string, doc: Document = document): void {

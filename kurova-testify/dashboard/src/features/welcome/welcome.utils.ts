@@ -5,6 +5,7 @@ import { type TranslationKey } from "@/i18n";
 export const STYLE_LABELS: Record<WelcomeStyle, { label: TranslationKey; describes: TranslationKey }> = {
 	text: { label: "welcome.styleText", describes: "welcome.styleTextHint" },
 	embed: { label: "welcome.styleEmbed", describes: "welcome.styleEmbedHint" },
+	container: { label: "welcome.styleContainer", describes: "welcome.styleContainerHint" },
 	card: { label: "welcome.styleCard", describes: "welcome.styleCardHint" },
 };
 

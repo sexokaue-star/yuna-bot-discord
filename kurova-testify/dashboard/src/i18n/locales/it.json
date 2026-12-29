@@ -805,7 +805,9 @@
 		"tokenServer": "Il nome di questo server",
 		"tokenUser": "Le menziona",
 		"tokenUsername": "Il loro nome, senza collegamento",
-		"tooLong": "Quel messaggio è più lungo di quanto Discord accetti. Accorcialo prima di salvare."
+		"tooLong": "Quel messaggio è più lungo di quanto Discord accetti. Accorcialo prima di salvare.",
+		"styleContainer": "Contenitore",
+		"styleContainerHint": "Un contenitore nero Kurova, con titolo e messaggio."
 	},
 	"goodbye": {
 		"summaryOn": "Quando qualcuno se ne va, viene pubblicato un addio in {{channel}}.",
@@ -970,7 +972,9 @@
 		"colourPurple": "Viola",
 		"colourRed": "Rosso",
 		"colourWhite": "Bianco",
-		"colourYellow": "Giallo"
+		"colourYellow": "Giallo",
+		"styleContainer": "Contenitore",
+		"styleContainerHint": "Un contenitore nero Kurova, con titolo, messaggio e autore."
 	},
 	"honeypot": {
 		"title": "Honeypot",

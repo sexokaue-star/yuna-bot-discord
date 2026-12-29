@@ -25,6 +25,7 @@ export function PostPreview({
 				className={cn(
 					"mt-1 text-sm break-words",
 					style === "embed" && "border-primary bg-card rounded-r-field border-l-4 p-3",
+					style === "container" && "rounded-field border border-black bg-black p-3 text-white shadow-sm",
 				)}
 			>
 				{blank && empty !== undefined ? (
@@ -50,6 +51,24 @@ export function MarkedText({ text }: { text: string }): React.JSX.Element {
 	);
 }
 
+/** A custom emoji as Discord draws it, so the bot's own kv_* set shows in previews instead of its raw code. */
+function withEmojis(text: string): ReactNode[] {
+	return text.split(/(<a?:[A-Za-z0-9_]+:\d+>)/g).map((part, index) => {
+		const emoji = /^<(a)?:([A-Za-z0-9_]+):(\d+)>$/.exec(part);
+		if (emoji === null) return part;
+		return (
+			<img
+				key={index}
+				src={`https://cdn.discordapp.com/emojis/${emoji[3]}.${emoji[1] === "a" ? "gif" : "webp"}?size=44`}
+				alt={`:${emoji[2]}:`}
+				title={`:${emoji[2]}:`}
+				className="inline-block h-[1.375em] w-[1.375em] align-[-0.35em]"
+				loading="lazy"
+			/>
+		);
+	});
+}
+
 function Marked({ span }: { span: MarkSpan }): React.JSX.Element {
 	if (span.marks.includes("code"))
 		return <code className="bg-muted rounded-chip px-1 py-0.5 font-mono">{span.text}</code>;
@@ -63,7 +82,7 @@ function Marked({ span }: { span: MarkSpan }): React.JSX.Element {
 				span.marks.includes("strike") && "line-through",
 			)}
 		>
-			{span.text}
+			{withEmojis(span.text)}
 		</span>
 	);
 }

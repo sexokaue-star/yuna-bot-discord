@@ -10,7 +10,6 @@ import {
 	rememberBotLook,
 	rememberBotName,
 	rememberedBotLook,
-	showBotIcon,
 } from "@/lib/brand";
 import { keys } from "@/lib/queries";
 
@@ -69,9 +68,7 @@ export function useBotLook(): BotLook {
 					accentColour: bot.data.accentColour,
 				};
 
-	useEffect(() => {
-		if (look.avatarUrl !== null) showBotIcon(look.avatarUrl);
-	}, [look.avatarUrl]);
+	// The tab icon stays the built-in transparent Kurova mark; the Discord avatar is a square picture.
 
 	return look;
 }

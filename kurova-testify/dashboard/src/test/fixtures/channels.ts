@@ -45,8 +45,8 @@ export const ticketSettings: TicketSettings = {
 	categoryId: "400000000000000005",
 	transcriptChannelId: "400000000000000002",
 	staffRoleId: "300000000000000003",
-	description: "Press the button below and we will be with you shortly.",
-	buttonLabel: "Create ticket",
+	description: "Aperte o botão abaixo e já atendemos você.",
+	buttonLabel: "Criar ticket",
 	posted: true,
 	openTickets: 3,
 };

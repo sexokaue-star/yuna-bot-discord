@@ -9,7 +9,7 @@ const SETTINGS: TicketSettings = {
 	transcriptChannelId: "400000000000000002",
 	staffRoleId: "300000000000000003",
 	description: "Press the button",
-	buttonLabel: "Create ticket",
+	buttonLabel: "Criar ticket",
 	posted: true,
 	openTickets: 3,
 };

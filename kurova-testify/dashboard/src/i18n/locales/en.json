@@ -780,7 +780,9 @@
 		"tokenServer": "This server’s name",
 		"tokenUser": "Mentions them",
 		"tokenUsername": "Their name, unlinked",
-		"tooLong": "That message is longer than Discord will accept. Shorten it before saving."
+		"tooLong": "That message is longer than Discord will accept. Shorten it before saving.",
+		"styleContainer": "Container",
+		"styleContainerHint": "A black Kurova container, with a title and the message."
 	},
 	"goodbye": {
 		"summaryOn": "A goodbye is posted in {{channel}} when somebody leaves.",
@@ -940,7 +942,9 @@
 		"colourPurple": "Purple",
 		"colourRed": "Red",
 		"colourWhite": "White",
-		"colourYellow": "Yellow"
+		"colourYellow": "Yellow",
+		"styleContainer": "Container",
+		"styleContainerHint": "A black Kurova container, with a title, the message and who posted it."
 	},
 	"honeypot": {
 		"title": "Honeypot",

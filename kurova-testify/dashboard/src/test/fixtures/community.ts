@@ -25,7 +25,7 @@ export const levelConfig: LevelConfigResponse = {
 export const welcomeConfig: WelcomeConfigResponse = {
 	enabled: true,
 	channelId: "400000000000000001",
-	message: "Welcome to **{server}**, {user}! You are member **{count}**.",
+	message: "Boas-vindas a **{server}**, {user}! Você é o membro **{count}**.",
 	style: "card",
 	hasBackground: false,
 };
@@ -33,7 +33,7 @@ export const welcomeConfig: WelcomeConfigResponse = {
 export const goodbyeConfig: GoodbyeSettings = {
 	enabled: true,
 	channelId: "400000000000000001",
-	message: "**{username}** has left **{server}**.",
+	message: "**{username}** saiu de **{server}**.",
 	style: "text",
 	canSend: true,
 };
@@ -150,7 +150,7 @@ export const ideaPage: Paged<IdeaRow> = {
 export const birthdayOverview: BirthdayOverview = {
 	enabled: true,
 	channelId: "400000000000000001",
-	message: "Happy birthday, {user}! 🎂",
+	message: "Feliz aniversário, {user}! 🎂",
 	canSend: true,
 	shared: 2,
 	upcoming: [

@@ -19,6 +19,7 @@ export function SendTest({ test }: { test: TestPost }): React.JSX.Element {
 		<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
 			<Button
 				variant="secondary"
+				className="transition duration-150 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] motion-reduce:transform-none"
 				disabled={blank || send.isPending}
 				aria-describedby={statusId}
 				onClick={() => {

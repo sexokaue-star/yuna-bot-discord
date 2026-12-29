@@ -755,7 +755,9 @@
 		"tokenServer": "このサーバーの名前",
 		"tokenUser": "その人をメンション",
 		"tokenUsername": "その人の名前（リンクなし）",
-		"tooLong": "そのメッセージは Discord が受け付ける長さを超えています。保存する前に短くしてください。"
+		"tooLong": "そのメッセージは Discord が受け付ける長さを超えています。保存する前に短くしてください。",
+		"styleContainer": "コンテナ",
+		"styleContainerHint": "タイトルとメッセージ入りの黒いKurovaコンテナ。"
 	},
 	"goodbye": {
 		"summaryOn": "誰かが退出すると {{channel}} にお別れメッセージが投稿されます。",
@@ -910,7 +912,9 @@
 		"colourPurple": "パープル",
 		"colourRed": "レッド",
 		"colourWhite": "ホワイト",
-		"colourYellow": "イエロー"
+		"colourYellow": "イエロー",
+		"styleContainer": "コンテナ",
+		"styleContainerHint": "タイトル、メッセージ、投稿者入りの黒いKurovaコンテナ。"
 	},
 	"honeypot": {
 		"title": "ハニーポット",

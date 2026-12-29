@@ -37,6 +37,7 @@ export const MENTION_LABELS: Record<AnnouncementMentions, { label: TranslationKe
 export const STYLE_LABELS: Record<AnnouncementStyle, { label: TranslationKey; describes: TranslationKey }> = {
 	embed: { label: "announcements.styleEmbed", describes: "announcements.styleEmbedHint" },
 	text: { label: "announcements.styleText", describes: "announcements.styleTextHint" },
+	container: { label: "announcements.styleContainer", describes: "announcements.styleContainerHint" },
 };
 
 export function draftProblem(draft: AnnouncementDraft): TranslationKey | null {
@@ -59,7 +60,11 @@ function contentOf(draft: AnnouncementDraft): Pick<AnnouncementBody, "style" | "
 	return {
 		style: draft.style,
 		message: sanitiseInput(draft.message),
-		...(draft.style === "embed" ? { colour: draft.colour, ...(title === "" ? {} : { title }) } : {}),
+		...(draft.style === "embed"
+			? { colour: draft.colour, ...(title === "" ? {} : { title }) }
+			: draft.style === "container" && title !== ""
+				? { title }
+				: {}),
 	};
 }
 
