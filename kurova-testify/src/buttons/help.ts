@@ -1,13 +1,13 @@
 import { instanceConfig } from "@config/instance";
 import { defineButton } from "@core/button";
 import { getPrefix } from "@database/repositories/prefixRepository";
-import { containerPayload } from "@lib/discord";
 import {
 	categoryControls,
 	categoryMenu,
 	categoryPage,
 	HELP_HOME,
 	helpHome,
+	helpMessage,
 	helpLinks,
 	pagesOf,
 	resolveCategory,
@@ -31,10 +31,10 @@ export default defineButton({
 
 			if (chosen === HELP_HOME) {
 				await interaction.update(
-					containerPayload({
-						embeds: [helpHome(client, surface, prefix)],
-						components: [categoryMenu(client, surface, null, ownerId), ...helpLinks(client)],
-					}),
+					helpMessage(helpHome(client, surface, prefix), [
+						categoryMenu(client, surface, null, ownerId),
+						...helpLinks(client),
+					]),
 				);
 				return;
 			}
@@ -43,13 +43,10 @@ export default defineButton({
 			if (!category) return;
 
 			await interaction.update(
-				containerPayload({
-					embeds: [categoryPage(client, category, 0, surface, prefix)],
-					components: [
-						categoryMenu(client, surface, category, ownerId),
-						categoryControls(category, 0, pagesOf(client, category).length, surface, ownerId),
-					],
-				}),
+				helpMessage(categoryPage(client, category, 0, surface, prefix), [
+					categoryMenu(client, surface, category, ownerId),
+					categoryControls(category, 0, pagesOf(client, category).length, surface, ownerId),
+				]),
 			);
 			return;
 		}
@@ -63,13 +60,10 @@ export default defineButton({
 			const page = Math.min(Math.max(0, Number.parseInt(args[2] ?? "0", 10) || 0), pages.length - 1);
 
 			await interaction.update(
-				containerPayload({
-					embeds: [categoryPage(client, category, page, surface, prefix)],
-					components: [
-						categoryMenu(client, surface, category, ownerId),
-						categoryControls(category, page, pages.length, surface, ownerId),
-					],
-				}),
+				helpMessage(categoryPage(client, category, page, surface, prefix), [
+					categoryMenu(client, surface, category, ownerId),
+					categoryControls(category, page, pages.length, surface, ownerId),
+				]),
 			);
 		}
 	},

@@ -29,7 +29,7 @@ export const theme = {
 		bank: KV_EMOJIS.banco,
 		wallet: KV_EMOJIS.loja,
 		confetti: KV_EMOJIS.presente,
-		counting: "🔢",
+		counting: KV_EMOJIS.grafico,
 		moderation: KV_EMOJIS.moderacao,
 		verify: KV_EMOJIS.chave,
 		first: "⏮️",

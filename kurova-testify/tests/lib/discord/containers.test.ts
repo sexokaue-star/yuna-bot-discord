@@ -55,6 +55,13 @@ describe("container", () => {
 		expect(json(container({ category: "economy", parts: [text("x")] })).accent_color).toBe(0);
 		expect(json(container({ accent: "Red", parts: [text("x")] })).accent_color).toBe(0);
 	});
+
+	/** The help pages wear no stripe at all; `accent: null` is the only way to ask for that. */
+	it("drops the stripe entirely for accent: null", () => {
+		expect(json(container({ accent: null, parts: [text("x")] })).accent_color).toBeUndefined();
+		const payload = containerPayload({ embeds: [embed({ title: "Help" })] }, { accent: null });
+		expect(json(payload.components[0]!).accent_color).toBeUndefined();
+	});
 });
 
 describe("containerPayload", () => {
@@ -90,12 +97,31 @@ describe("containerPayload", () => {
 		}
 	});
 
+	/** Heading, fields and small print sit in bands ruled apart; the footer keeps its -# subtext. */
+	it("separates head, fields and footer with dividers", () => {
+		const payload = containerPayload({ embeds: [built] });
+		const parts = (payload.components[0]!.toJSON() as unknown as { components: { type: number; content?: string }[] })
+			.components;
+		const types = parts.map((part) => part.type);
+		expect(types.filter((type) => type === ComponentType.Separator)).toHaveLength(2);
+		expect(parts.map((part) => part.content ?? "").join("\n")).toContain("-# Page 1");
+	});
+
+	/** Unicode emoji wear the grey custom set; colour circles keep their meaning untouched. */
+	it("swaps mapped unicode emoji for kv_* and leaves colour circles alone", () => {
+		const payload = containerPayload({
+			embeds: [embed({ title: "✅ Feito ⚠️", description: "🔴🟢⚫ ♠" })],
+		});
+		const rendered = JSON.stringify(payload.components[0]!.toJSON());
+		expect(rendered).toContain("kv_sucesso");
+		expect(rendered).toContain("kv_aviso");
+		expect(rendered).toContain("🔴🟢⚫ ♠");
+		expect(rendered).not.toContain("✅");
+	});
+
 	/** Embed text never pinged; content did. The conversion keeps exactly that. */
 	it("pings only the users the content named, never the ones inside the embed", () => {
-		const payload = containerPayload({ content: "hi <@999>", embeds: [built] }) as unknown as Record<
-			string,
-			unknown
-		>;
+		const payload = containerPayload({ content: "hi <@999>", embeds: [built] }) as unknown as Record<string, unknown>;
 		expect(payload.allowedMentions).toEqual({ parse: [], users: ["999"] });
 
 		const embedOnly = containerPayload({ embeds: [built] }) as unknown as Record<string, unknown>;

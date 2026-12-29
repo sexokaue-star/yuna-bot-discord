@@ -11,6 +11,7 @@ import {
 	categoryPage,
 	commandPage,
 	helpHome,
+	helpMessage,
 	helpLinks,
 	isListed,
 	pagesOf,
@@ -35,7 +36,7 @@ export default defineCommand({
 			const command = client.commands.get(query) ?? client.commands.get(alias ?? "");
 
 			if (command !== undefined && (isListed(command) || client.isOwner(interaction.user.id))) {
-				await reply(interaction, { embeds: [commandPage(command, surface, prefix)] });
+				await reply(interaction, helpMessage(commandPage(command, surface, prefix)));
 				return;
 			}
 
@@ -43,13 +44,13 @@ export default defineCommand({
 			// A category whose every command is switched off on this bot is nothing to browse.
 			const pages = category === null ? [] : pagesOf(client, category).filter((page) => page.length > 0);
 			if (category !== null && pages.length > 0) {
-				await reply(interaction, {
-					embeds: [categoryPage(client, category, 0, surface, prefix)],
-					components: [
+				await reply(
+					interaction,
+					helpMessage(categoryPage(client, category, 0, surface, prefix), [
 						categoryMenu(client, surface, category, interaction.user.id),
 						categoryControls(category, 0, pages.length, surface, interaction.user.id),
-					],
-				});
+					]),
+				);
 				return;
 			}
 
@@ -58,10 +59,13 @@ export default defineCommand({
 			);
 		}
 
-		await reply(interaction, {
-			embeds: [helpHome(client, surface, prefix)],
-			components: [categoryMenu(client, surface, null, interaction.user.id), ...helpLinks(client)],
-		});
+		await reply(
+			interaction,
+			helpMessage(helpHome(client, surface, prefix), [
+				categoryMenu(client, surface, null, interaction.user.id),
+				...helpLinks(client),
+			]),
+		);
 	},
 
 	async autocomplete(interaction, client) {

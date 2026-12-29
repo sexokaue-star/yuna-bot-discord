@@ -22,6 +22,7 @@ import { descriptionLocalizationsFor, nameLocalizationsFor } from "@core/command
 import { dashboardUrl } from "@lib/bot/dashboard.util";
 import { partnerButton, partnerLink, partnerNote, projectLinkButtons } from "@lib/bot/projectLinks.util";
 import { button, option, row, select } from "@lib/discord/components.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { formatDuration, inlineCode, truncate } from "@lib/format/format.util";
 import { HELP_HOME } from "@lib/info/info.constants";
@@ -104,7 +105,10 @@ export function helpHome(client: TestifyClient, surface: Surface, prefix: string
 				value: `> ${categories.map((category) => `${categoryEmoji(category)} **${categoryLabel(category)}**`).join(" • ")}`,
 			},
 			...dashboardField(client),
-			{ name: `${KV_EMOJIS.sugestao} Feedback`, value: "> Use `/sugerir` ou `/relatar-erro` para dizer o que corrigir depois." },
+			{
+				name: `${KV_EMOJIS.sugestao} Feedback`,
+				value: "> Use `/sugerir` ou `/relatar-erro` para dizer o que corrigir depois.",
+			},
 		],
 		footer: `Mostrando comandos ${surface === "slash" ? "slash" : "com prefixo"}`,
 	});
@@ -242,9 +246,7 @@ export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Ca
 		),
 	];
 
-	return row(
-		select({ id: customId("help", "pick", surface, ownerId), placeholder: "Escolha uma categoria", options }),
-	);
+	return row(select({ id: customId("help", "pick", surface, ownerId), placeholder: "Escolha uma categoria", options }));
 }
 
 export function categoryControls(
@@ -279,6 +281,11 @@ export function categoryControls(
 			style: ButtonStyle.Primary,
 		}),
 	);
+}
+
+/** A help page as it goes out: a Components V2 container with no coloured stripe down its side. */
+export function helpMessage(page: EmbedBuilder, rows: Row[] = []) {
+	return containerPayload({ embeds: [page], components: rows }, { accent: null });
 }
 
 /** No links configured means no row at all: Discord refuses an empty one. */

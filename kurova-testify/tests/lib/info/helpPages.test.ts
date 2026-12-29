@@ -1,4 +1,4 @@
-import { Collection } from "discord.js";
+import { Collection, MessageFlags } from "discord.js";
 import { INSTANCE_DEFAULTS, useInstance } from "@config/instance";
 import { parseCustomId } from "@core/button";
 import { type TestifyClient } from "@core/client";
@@ -8,6 +8,7 @@ import {
 	categoryPage,
 	commandPage,
 	helpHome,
+	helpMessage,
 	helpLinks,
 	resolveCategory,
 } from "@lib/info/helpPages.util";
@@ -46,6 +47,18 @@ describe("the page controls", () => {
 
 		expect(previous).toMatchObject({ action: "page", args: ["slash", "fun", "0", "prev", OWNER] });
 		expect(next).toMatchObject({ action: "page", args: ["slash", "fun", "2", "next", OWNER] });
+	});
+});
+
+describe("helpMessage", () => {
+	/** A container, select menu inside it, and no coloured stripe down the side. */
+	it("wraps a page in a stripeless V2 container", () => {
+		const client = clientWith(3);
+		const payload = helpMessage(helpHome(client, "slash", "!"));
+		expect(payload.flags).toBe(MessageFlags.IsComponentsV2);
+		const built = payload.components[0]!.toJSON() as unknown as Record<string, unknown>;
+		expect(built.accent_color).toBeUndefined();
+		expect(JSON.stringify(built)).toContain("Central de ajuda");
 	});
 });
 

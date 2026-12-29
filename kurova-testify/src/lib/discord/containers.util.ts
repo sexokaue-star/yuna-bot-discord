@@ -20,6 +20,7 @@ import {
 	ThumbnailBuilder,
 } from "discord.js";
 import { type Category } from "@config/categories";
+import { kvEmojiText } from "@config/emojis";
 import { type ContainerMessage, type ContainerPart } from "@lib/discord/discord.types";
 import { truncate } from "@lib/format/format.util";
 
@@ -54,7 +55,7 @@ export function withoutPings<Message extends object>(message: Message): Message 
 }
 
 export function text(markdown: string): TextDisplayBuilder {
-	return new TextDisplayBuilder().setContent(markdown);
+	return new TextDisplayBuilder().setContent(kvEmojiText(markdown));
 }
 
 export function divider(options: { large?: boolean; spacer?: boolean } = {}): SeparatorBuilder {
@@ -85,15 +86,17 @@ export function gallery(imageUrl: string, description?: string): MediaGalleryBui
 }
 
 /**
- * A black container. `category` and `accent` are accepted so existing panels keep compiling, but the stripe is
- * always black: outcome is carried by the words and emoji, not by a coloured bar.
+ * A black container. `category` and a colour `accent` are accepted so existing panels keep compiling, but the
+ * stripe is always black: outcome is carried by the words and emoji, not by a coloured bar. `accent: null` is
+ * the one opt-out — no stripe at all, as the help pages wear.
  */
 export function container(options: {
 	category?: Category;
-	accent?: ColorResolvable;
+	accent?: ColorResolvable | null | undefined;
 	parts: ContainerPart[];
 }): ContainerBuilder {
-	const built = new ContainerBuilder().setAccentColor(BLACK_ACCENT);
+	const built = new ContainerBuilder();
+	if (options.accent !== null) built.setAccentColor(BLACK_ACCENT);
 
 	for (const part of options.parts) {
 		if (part instanceof TextDisplayBuilder) built.addTextDisplayComponents(part);
@@ -158,16 +161,17 @@ function linked(value: string, url: string | undefined): string {
 	return url !== undefined && /^https?:\/\//.test(url) ? `[${linkText(value)}](${url})` : value;
 }
 
-function embedMarkdown(shape: EmbedShape): string {
-	const lines: string[] = [];
-	if (shape.author.name !== undefined) lines.push(`-# ${linked(shape.author.name, shape.author.url)}`);
-	if (shape.title !== undefined) lines.push(`## ${linked(shape.title, shape.url)}`);
-	if (shape.description !== undefined) lines.push(shape.description);
+/** An embed in three bands — heading, fields, small print — so the container can rule lines between them. */
+function embedSections(shape: EmbedShape): { head: string; fields: string; footer: string } {
+	const head: string[] = [];
+	if (shape.author.name !== undefined) head.push(`-# ${linked(shape.author.name, shape.author.url)}`);
+	if (shape.title !== undefined) head.push(`## ${linked(shape.title, shape.url)}`);
+	if (shape.description !== undefined) head.push(shape.description);
 
-	for (const field of shape.fields ?? []) {
+	const fields = (shape.fields ?? []).map((field) => {
 		const name = field.name.trim();
-		lines.push(name === "" || name === "\u200b" ? field.value : `**${name}**\n${field.value}`);
-	}
+		return name === "" || name === "\u200b" ? field.value : `**${name}**\n${field.value}`;
+	});
 
 	const stamp =
 		shape.timestamp === undefined
@@ -175,9 +179,17 @@ function embedMarkdown(shape: EmbedShape): string {
 			: Math.floor((typeof shape.timestamp === "number" ? shape.timestamp : Date.parse(shape.timestamp)) / 1_000);
 	const shownStamp = stamp !== undefined && Number.isFinite(stamp) ? `<t:${String(stamp)}:f>` : undefined;
 	const footer = [shape.footerText, shownStamp].filter((part) => part !== undefined).join(" • ");
-	if (footer !== "") lines.push(`-# ${footer}`);
 
-	return lines.join("\n\n");
+	return {
+		head: head.join("\n\n"),
+		fields: fields.join("\n\n"),
+		footer: footer === "" ? "" : `-# ${footer}`,
+	};
+}
+
+function embedMarkdown(shape: EmbedShape): string {
+	const { head, fields, footer } = embedSections(shape);
+	return [head, fields, footer].filter((part) => part !== "").join("\n\n");
 }
 
 type Row = ActionRowBuilder<MessageActionRowComponentBuilder>;
@@ -191,6 +203,7 @@ export function embedContainer(
 	embeds: readonly EmbedLike[],
 	rows: readonly Row[] = [],
 	content?: string,
+	accent?: ColorResolvable | null | undefined,
 ): ContainerBuilder {
 	const shapes = embeds.map(shapeOf);
 	const budget = Math.max(400, Math.floor(MAX_TEXT / Math.max(1, shapes.length + (content ? 1 : 0))));
@@ -207,19 +220,38 @@ export function embedContainer(
 			if (all !== "") parts.push(text(truncate(all, MAX_TEXT - (content ? budget : 0))));
 		} else {
 			for (const shape of shapes) {
-				const markdown = truncate(embedMarkdown(shape) || "\u200b", budget);
-				parts.push(
-					withMedia && shape.thumbnailUrl !== undefined
-						? sectionWithThumbnail(markdown, shape.thumbnailUrl, shape.title)
-						: text(markdown),
-				);
+				const sections = embedSections(shape);
+				let remaining = budget;
+				const head = truncate(sections.head, remaining);
+				remaining -= head.length;
+				const fields = truncate(sections.fields, Math.max(0, remaining));
+				remaining -= fields.length;
+				const footer = truncate(sections.footer, Math.max(0, remaining));
+
+				const bands: ContainerPart[] = [];
+				if (head !== "") {
+					bands.push(
+						withMedia && shape.thumbnailUrl !== undefined
+							? sectionWithThumbnail(head, shape.thumbnailUrl, shape.title)
+							: text(head),
+					);
+				}
+				if (fields !== "") {
+					if (bands.length > 0) bands.push(divider());
+					bands.push(text(fields));
+				}
+				if (footer !== "") {
+					if (bands.length > 0) bands.push(divider());
+					bands.push(text(footer));
+				}
+				parts.push(...(bands.length > 0 ? bands : [text("\u200b")]));
 				if (withMedia && shape.imageUrl !== undefined) parts.push(gallery(shape.imageUrl, shape.title));
 			}
 		}
 
 		if (parts.length === 0) parts.push(text("\u200b"));
 		parts.push(...rows);
-		return container({ parts });
+		return container({ accent, parts });
 	};
 
 	// Ten embeds with pictures and five button rows pass Discord's 40-component cap; shed media, then merge text.
@@ -253,7 +285,10 @@ export type ConvertedPayload<T extends object> = Omit<T, "content" | "embeds" | 
 	flags: MessageFlags.IsComponentsV2;
 };
 
-export function containerPayload<T extends object>(options: T): ConvertedPayload<T> {
+export function containerPayload<T extends object>(
+	options: T,
+	convert: { accent?: ColorResolvable | null | undefined } = {},
+): ConvertedPayload<T> {
 	const payload = options as Record<string, unknown>;
 	if ("poll" in payload || "stickers" in payload) return options as unknown as ConvertedPayload<T>;
 
@@ -271,7 +306,7 @@ export function containerPayload<T extends object>(options: T): ConvertedPayload
 	const { content: _content, embeds: _embeds, components: _components, flags: _flags, ...kept } = payload;
 	const converted: Record<string, unknown> = {
 		...kept,
-		components: [embedContainer(embeds, rows, content), ...rest],
+		components: [embedContainer(embeds, rows, content, convert.accent), ...rest],
 		flags: flags.remove(MessageFlags.SuppressEmbeds).add(MessageFlags.IsComponentsV2).bitfield,
 	};
 

@@ -14,6 +14,7 @@ import {
 	UserSelectMenuBuilder,
 	TextInputStyle,
 } from "discord.js";
+import { kvEmoji } from "@config/emojis";
 import { theme } from "@config/theme";
 import { type ComponentInteraction, customId } from "@core/button";
 import { UserFacingError } from "@core/errors";
@@ -37,7 +38,7 @@ export function button(options: ButtonOptions): ButtonBuilder {
 		.setDisabled(options.disabled ?? false);
 
 	if (options.label !== undefined) builder.setLabel(truncate(options.label, CAPS.buttonLabel));
-	if (options.emoji !== undefined) builder.setEmoji(options.emoji);
+	if (options.emoji !== undefined) builder.setEmoji(kvEmoji(options.emoji));
 	return builder;
 }
 
@@ -46,7 +47,7 @@ export function linkButton(label: string, url: string, emoji?: string): ButtonBu
 		.setStyle(ButtonStyle.Link)
 		.setLabel(truncate(label, CAPS.buttonLabel))
 		.setURL(url);
-	if (emoji !== undefined) builder.setEmoji(emoji);
+	if (emoji !== undefined) builder.setEmoji(kvEmoji(emoji));
 	return builder;
 }
 
@@ -150,7 +151,7 @@ export function option(config: {
 	if (config.description !== undefined && config.description.trim() !== "") {
 		builder.setDescription(truncate(config.description, CAPS.optionText));
 	}
-	if (config.emoji !== undefined) builder.setEmoji(config.emoji);
+	if (config.emoji !== undefined) builder.setEmoji(kvEmoji(config.emoji));
 	return builder;
 }
 
