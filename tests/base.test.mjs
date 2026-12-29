@@ -65,3 +65,32 @@ test('sanitizeConfig limpa ids e módulos', () => {
   assert.equal(cfg.welcomeChannelId, null); assert.equal(cfg.autoroleId, '123456789'); assert.equal(cfg.welcomeMessage, 'oi');
   assert.equal(defaultConfig('1').modules.tickets, true);
 });
+
+import { verifyCsrf } from '../dist/services/auth.js';
+import { homePage, guildsPage } from '../dist/services/views.js';
+test('CSRF aceita token da sessão e rejeita outro', () => {
+  const c = makeSession({user:{id:'2',username:'v',avatar:null},guilds:[],expires:Date.now()+10000}, 'segredo-teste');
+  const s = readSession(`kurova_session=${encodeURIComponent(c)}`, 'segredo-teste');
+  assert.ok(s.csrf.length > 10);
+  assert.equal(verifyCsrf(s, s.csrf), true);
+  assert.equal(verifyCsrf(s, 'token-errado-do-mesmo-tamanho!!'), false);
+  assert.equal(verifyCsrf(s, undefined), false);
+});
+test('home mostra status real, rosa e botões', () => {
+  const html = homePage({online:true, guildCount:2, invite:'https://discord.com/oauth2/authorize?x=1', session:null});
+  assert.match(html, /Online agora em 2 servidores/);
+  assert.match(html, /Entrar com Discord/); assert.match(html, /Adicionar ao servidor/);
+  assert.match(html, /#ec4899/); assert.match(html, /Economia/);
+  assert.match(homePage({online:false, guildCount:0, invite:'x', session:null}), /Offline/);
+});
+test('seleção só lista gerenciáveis com botão certo', () => {
+  const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'x'};
+  const manageable = [
+    {id:'111',name:'Com Bot',icon:null,permissions:'32',owner:false},
+    {id:'222',name:'Sem Bot',icon:'abc',permissions:'8',owner:false},
+  ];
+  const html = guildsPage({session, manageable, presentIds:new Set(['111']), invite:'https://invite'});
+  assert.match(html, /Com Bot/); assert.match(html, /Abrir painel/);
+  assert.match(html, /Sem Bot/); assert.match(html, /Adicionar Kurova/);
+  assert.ok(html.indexOf('Com Bot') < html.indexOf('Sem Bot'));
+});

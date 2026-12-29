@@ -24,6 +24,7 @@
     "src/utils/healthServer.ts",
     "src/database/index.ts",
     "src/services/dashboard.ts",
-    "src/services/auth.ts"
+    "src/services/auth.ts",
+    "src/services/views.ts"
   ]
 }
