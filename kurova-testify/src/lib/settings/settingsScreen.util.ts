@@ -1,4 +1,5 @@
 import { ButtonStyle, type ChannelType } from "discord.js";
+import { KV_EMOJIS } from "@config/emojis";
 import { type Category } from "@config/categories";
 import { customId } from "@core/button";
 import { button, channelSelect, row } from "@lib/discord/components.util";
@@ -147,7 +148,7 @@ export function settingsScreen(options: SettingsScreenOptions): ContainerMessage
 }
 
 export function statusDot(enabled: boolean): string {
-	return enabled ? "🟢 Ligado" : "🔴 Desligado";
+	return enabled ? `${KV_EMOJIS.sucesso} Ligado` : `${KV_EMOJIS.erro} Desligado`;
 }
 
 export function postingStatus(

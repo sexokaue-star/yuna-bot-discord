@@ -80,8 +80,8 @@ export type KvEmoji = keyof typeof KV_EMOJIS;
  * Unicode emoji the panels were written with, wearing Kurova's grey set instead. Applied centrally where text
  * becomes a container (`text()` in containers.util) and where a button/select takes an emoji, so every command
  * shows the custom set without each panel naming it. Deliberately unmapped, because the glyph itself is the
- * meaning: roulette/status colour circles, card suits, pet species and other animals, faces, arrows and
- * shop/fun item icons with no grey equivalent.
+ * meaning: roulette and casino colour circles, card suits and pet species. Status circles are
+ * written as kv_* at their source instead, so the casino colours keep theirs.
  */
 const UNICODE_TO_KV: Record<string, string> = {
 	"⚠️": KV_EMOJIS.aviso,
@@ -215,6 +215,42 @@ const UNICODE_TO_KV: Record<string, string> = {
 	"🚚": KV_EMOJIS.trabalho,
 	"🧰": KV_EMOJIS.trabalho,
 	"📡": KV_EMOJIS.ping,
+	"➕": KV_EMOJIS.sucesso,
+	"➖": KV_EMOJIS.erro,
+	"🗑️": KV_EMOJIS.erro,
+	"🗑": KV_EMOJIS.erro,
+	"🎒": KV_EMOJIS.loja,
+	"⬅️": KV_EMOJIS.info,
+	"⬅": KV_EMOJIS.info,
+	"⬇️": KV_EMOJIS.info,
+	"⬇": KV_EMOJIS.info,
+	"➡️": KV_EMOJIS.info,
+	"➡": KV_EMOJIS.info,
+	"🍯": KV_EMOJIS.aviso,
+	"😀": KV_EMOJIS.perfil,
+	"👢": KV_EMOJIS.kick,
+	"🗿": KV_EMOJIS.servidor,
+	"🧪": KV_EMOJIS.ia,
+	"🙏": KV_EMOJIS.coracao,
+	"❄️": KV_EMOJIS.info,
+	"❄": KV_EMOJIS.info,
+	"⏸️": KV_EMOJIS.relogio,
+	"⏸": KV_EMOJIS.relogio,
+	"🌈": KV_EMOJIS.coracao,
+	"🤨": KV_EMOJIS.olho,
+	"🤓": KV_EMOJIS.livro,
+	"🥺": KV_EMOJIS.coracao,
+	"🍺": KV_EMOJIS.presente,
+	"🍁": KV_EMOJIS.estrela,
+	"🙃": KV_EMOJIS.perfil,
+	"🐢": KV_EMOJIS.pet,
+	"🎣": KV_EMOJIS.trabalho,
+	"🏖️": KV_EMOJIS.mapa,
+	"☕": KV_EMOJIS.presente,
+	"🍽️": KV_EMOJIS.presente,
+	"📱": KV_EMOJIS.ping,
+	"☑": KV_EMOJIS.sucesso,
+	"☐": KV_EMOJIS.info,
 };
 
 const UNICODE_EMOJI = new RegExp(

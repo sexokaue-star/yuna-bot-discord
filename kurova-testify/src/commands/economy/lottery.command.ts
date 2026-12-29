@@ -1,4 +1,5 @@
 import { PermissionFlagsBits } from "discord.js";
+import { KV_EMOJIS } from "@config/emojis";
 import { strings } from "@config/strings";
 import { defineCommand, inGuild, textChannelOption } from "@core/command";
 import { UserFacingError } from "@core/errors";
@@ -63,7 +64,11 @@ export default recordsSettings(
 									{ name: "Próximo sorteio", value: discordTime(lottery.nextDrawTime, "R"), inline: true },
 									{
 										name: "Status",
-										value: lottery.isFrozen ? "❄️ Congelada" : lottery.isActive ? "🟢 Rolando" : "⚪ Parada",
+										value: lottery.isFrozen
+											? `${KV_EMOJIS.info} Congelada`
+											: lottery.isActive
+												? `${KV_EMOJIS.sucesso} Rolando`
+												: `${KV_EMOJIS.relogio} Parada`,
 										inline: true,
 									},
 								],

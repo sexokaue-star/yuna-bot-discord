@@ -1,4 +1,5 @@
 import { ButtonStyle } from "discord.js";
+import { KV_EMOJIS } from "@config/emojis";
 import { theme } from "@config/theme";
 import { customId } from "@core/button";
 import { type StoredAppeal } from "@database/repositories/appealRepository";
@@ -11,7 +12,7 @@ import { settingsScreen, statusDot, switchAction } from "@lib/settings/settingsS
 import { APPEAL_LIMITS, type AppealSettings } from "@testify/shared";
 
 function statusLine(appeal: StoredAppeal): string {
-	if (appeal.status === "open") return "🟡 **Aguardando** alguém com Banir membros decidir.";
+	if (appeal.status === "open") return `${KV_EMOJIS.aviso} **Aguardando** alguém com Banir membros decidir.`;
 
 	const word = appeal.status === "accepted" ? "✅ **Aceita** — o banimento foi removido" : "❌ **Recusada**";
 	const by = appeal.decidedByName === null ? "" : ` por ${escapeMarkdown(appeal.decidedByName)}`;

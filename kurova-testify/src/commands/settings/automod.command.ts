@@ -1,4 +1,5 @@
 import { PermissionFlagsBits } from "discord.js";
+import { KV_EMOJIS } from "@config/emojis";
 import { type CommandInput, defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { embed, reply, successEmbed } from "@lib/discord";
@@ -83,7 +84,7 @@ export default defineCommand({
 								rules
 									.map(
 										(rule) =>
-											`${rule.enabled ? "🟢 Ativada" : "⚪ Desativada"} · **${escapeMarkdown(rule.name)}** — ${rule.trigger}`,
+											`${rule.enabled ? `${KV_EMOJIS.sucesso} Ativada` : `${KV_EMOJIS.erro} Desativada`} · **${escapeMarkdown(rule.name)}** — ${rule.trigger}`,
 									)
 									.join("\n") || "Nenhuma regra configurada.",
 						}),

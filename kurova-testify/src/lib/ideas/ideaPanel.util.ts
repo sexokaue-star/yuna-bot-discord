@@ -1,4 +1,5 @@
 import { ButtonStyle } from "discord.js";
+import { KV_EMOJIS } from "@config/emojis";
 import { theme } from "@config/theme";
 import { customId } from "@core/button";
 import { type StoredIdea } from "@database/repositories/ideaRepository";
@@ -24,7 +25,7 @@ const STATUS_WORD: Record<Exclude<IdeaStatus, "open">, string> = {
 const STATUS_ACCENT = { accepted: theme.colours.success, declined: theme.colours.error } as const;
 
 function ideaStatusLine(idea: Pick<StoredIdea, "status" | "reason" | "decidedByName" | "decidedAt">): string {
-	if (idea.status === "open") return "🟡 **Aberta** — vote com os botões abaixo.";
+	if (idea.status === "open") return `${KV_EMOJIS.aviso} **Aberta** — vote com os botões abaixo.`;
 
 	const by = idea.decidedByName === null ? "" : ` por ${escapeMarkdown(idea.decidedByName)}`;
 	const when = idea.decidedAt === null ? "" : ` ${discordTime(idea.decidedAt, "R")}`;
@@ -88,7 +89,11 @@ export function ideaSettingsPanel(settings: IdeaSettings, ownerId: string, note?
 		ownerId,
 		category: "community",
 		title: "💡 Quadro de ideias",
-		status: postingStatus(settings, (channel) => `as ideias são postadas em ${channel}.`, "os membros ainda não podem postar ideias."),
+		status: postingStatus(
+			settings,
+			(channel) => `as ideias são postadas em ${channel}.`,
+			"os membros ainda não podem postar ideias.",
+		),
 		...(note !== undefined ? { note } : {}),
 		rows: [
 			{

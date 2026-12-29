@@ -1,4 +1,5 @@
 import { customId } from "@core/button";
+import { KV_EMOJIS } from "@config/emojis";
 import { channelSelect, option, row, select } from "@lib/discord/components.util";
 import { withoutPings } from "@lib/discord/containers.util";
 import { type ContainerMessage } from "@lib/discord/discord.types";
@@ -65,13 +66,15 @@ function problems(trap: HoneypotOverview, channelGone: boolean): ScreenRow[] {
 	if (!trap.canInvite) {
 		rows.push({
 			label: "⚠️ Não consigo convidar as pessoas de volta",
-			value: "Me dê Criar convite em um canal que o @everyone possa ver, diferente da armadilha, como seu canal de regras.",
+			value:
+				"Me dê Criar convite em um canal que o @everyone possa ver, diferente da armadilha, como seu canal de regras.",
 		});
 	}
 	if (trap.catchHasNoPost) {
 		rows.push({
 			label: "⚠️ O registro de auditoria não tem postagem para uma captura",
-			value: "Ative **Captura do honeypot** em `/audit-logging` para ter uma postagem dizendo quem foi e o que foi feito.",
+			value:
+				"Ative **Captura do honeypot** em `/audit-logging` para ter uma postagem dizendo quem foi e o que foi feito.",
 		});
 	}
 	return rows;
@@ -84,13 +87,13 @@ function statusWords(trap: HoneypotOverview, channelGone: boolean): string {
 		case "none":
 			return `${statusDot(false)} — escolha um canal de armadilha abaixo e depois ative.`;
 		case "gone":
-			return "🟡 Não configurado — o canal de armadilha foi apagado. Escolha outro abaixo.";
+			return `${KV_EMOJIS.aviso} Não configurado — o canal de armadilha foi apagado. Escolha outro abaixo.`;
 		case "off":
 			return `${statusDot(false)} — postar em ${place} ainda não faz nada.`;
 		case "used":
-			return `🟡 Ligado, mas ninguém é removido — **${trap.usedBy?.label ?? ""}** também usa ${place}. Mova um deles para outro canal.`;
+			return `${KV_EMOJIS.aviso} Ligado, mas ninguém é removido — **${trap.usedBy?.label ?? ""}** também usa ${place}. Mova um deles para outro canal.`;
 		case "stuck":
-			return "🟡 Ligado, mas ninguém é removido — o que impede está marcado abaixo.";
+			return `${KV_EMOJIS.aviso} Ligado, mas ninguém é removido — o que impede está marcado abaixo.`;
 		case "oneWay":
 			return `${statusDot(true)} — quem postar em ${place} é removido, sem convite para voltar.`;
 		case "set":

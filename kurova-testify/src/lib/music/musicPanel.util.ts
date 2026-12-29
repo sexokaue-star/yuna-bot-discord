@@ -1,4 +1,5 @@
 import { ButtonStyle } from "discord.js";
+import { KV_EMOJIS } from "@config/emojis";
 import { customId } from "@core/button";
 import { button, row } from "@lib/discord/components.util";
 import {
@@ -39,7 +40,7 @@ const BAR_CELLS = 24;
 const SOURCE_EMOJI: Record<MusicSource, string> = {
 	youtube: "📺",
 	soundcloud: "🔊",
-	spotify: "🟢",
+	spotify: KV_EMOJIS.musica,
 	other: "🎧",
 };
 
@@ -95,7 +96,8 @@ export function musicBar(playedMs: number, durationMs: number, cells = BAR_CELLS
 
 /** The elapsed/total line, or nothing for a stream with no end; a paused track says so rather than counting down. */
 export function progressLine(track: Track, playedMs: number, now = Date.now(), paused = false): string {
-	if (track.durationMs === null) return paused ? "`🔴 ao vivo`\n-# ⏸️ Pausado" : "`🔴 ao vivo`";
+	if (track.durationMs === null)
+		return paused ? `${KV_EMOJIS.fogo} ao vivo\n-# ${KV_EMOJIS.relogio} Pausado` : `${KV_EMOJIS.fogo} ao vivo`;
 
 	const played = Math.min(playedMs, track.durationMs);
 	const endsAt = Math.round((now + track.durationMs - played) / 1_000);

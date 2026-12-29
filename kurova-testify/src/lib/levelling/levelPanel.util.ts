@@ -1,4 +1,5 @@
 import { ButtonStyle } from "discord.js";
+import { KV_EMOJIS } from "@config/emojis";
 import { customId } from "@core/button";
 import { button, channelSelect, option, roleSelect, row, select } from "@lib/discord/components.util";
 import {
@@ -46,7 +47,7 @@ function tabRow(state: LevelPanelState, ownerId: string): ContainerPart {
 }
 
 function heading(state: LevelPanelState): string {
-	const status = state.config.enabled ? "🟢 Ligado" : "🔴 Desligado";
+	const status = state.config.enabled ? `${KV_EMOJIS.sucesso} Ligado` : `${KV_EMOJIS.erro} Desligado`;
 	const boosts = `${String(state.config.boosts.length)} ${state.config.boosts.length === 1 ? "cargo" : "cargos"} com boost`;
 	const rewards = `${String(state.config.rewards.length)} ${state.config.rewards.length === 1 ? "recompensa" : "recompensas"}`;
 	return `## 📈 Níveis — ${TAB_LABELS[state.tab]}\n-# ${status} · ${boosts} · ${rewards}`;
@@ -54,7 +55,8 @@ function heading(state: LevelPanelState): string {
 
 function overview(state: LevelPanelState, ownerId: string): ContainerPart[] {
 	const { config } = state;
-	const where = config.levelUpChannelId === null ? "onde a pessoa estava conversando" : `em <#${config.levelUpChannelId}>`;
+	const where =
+		config.levelUpChannelId === null ? "onde a pessoa estava conversando" : `em <#${config.levelUpChannelId}>`;
 
 	return [
 		text(
