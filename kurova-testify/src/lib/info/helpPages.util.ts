@@ -16,7 +16,8 @@ import { theme } from "@config/theme";
 import { botName } from "@core/brand";
 import { customId } from "@core/button";
 import { type TestifyClient } from "@core/client";
-import { type Command, subcommandsOf } from "@core/command";
+import { type Command, stringKey, subcommandsOf } from "@core/command";
+import { descriptionLocalizationsFor, nameLocalizationsFor } from "@core/commandLocales";
 import { dashboardUrl } from "@lib/bot/dashboard.util";
 import { partnerButton, partnerLink, partnerNote, projectLinkButtons } from "@lib/bot/projectLinks.util";
 import { button, option, row, select } from "@lib/discord/components.util";
@@ -60,8 +61,16 @@ export function pagesOf(client: TestifyClient, category: Category): Command[][] 
 	return pages.length > 0 ? pages : [[]];
 }
 
+function ptName(name: string): string {
+	return nameLocalizationsFor(name)?.pt ?? name;
+}
+
+function ptDescription(key: string, fallback: string): string {
+	return descriptionLocalizationsFor(key)?.pt ?? fallback;
+}
+
 function usage(command: Command, surface: Surface, prefix: string): string {
-	return surface === "slash" ? `/${command.name}` : `${prefix}${command.name}`;
+	return surface === "slash" ? `/${ptName(command.name)}` : `${prefix}${ptName(command.name)}`;
 }
 
 /** The front page: what the bot is, how many commands, and where to get help. */
@@ -72,31 +81,31 @@ export function helpHome(client: TestifyClient, surface: Surface, prefix: string
 
 	return embed({
 		category: "info",
-		title: `${botName()} help centre`,
+		title: `Central de ajuda da ${botName()}`,
 		description: [
-			`Everything here works as a slash command **and** with the ${inlineCode(prefix)} prefix.`,
+			`Tudo aqui funciona como comando slash **e** com o prefixo ${inlineCode(prefix)}.`,
 			"",
-			"Pick a category from the menu below to browse.",
+			"Escolha uma categoria no menu abaixo para navegar.",
 			...partnerLines(client),
 		].join("\n"),
 		thumbnail: client.user?.displayAvatarURL(),
 		fields: [
 			{
-				name: "📊 Commands",
-				value: `> **${visible.length}** commands and **${subcommands}** subcommands across **${categories.length}** categories.`,
+				name: "📊 Comandos",
+				value: `> **${visible.length}** comandos e **${subcommands}** subcomandos em **${categories.length}** categorias.`,
 			},
 			{
-				name: "🔤 Prefix here",
-				value: `> ${inlineCode(prefix)} — change it with \`/prefix\`. Mentioning me works too.`,
+				name: "🔤 Prefixo aqui",
+				value: `> ${inlineCode(prefix)} — mude com \`/prefixo\`. Mencionar a Kurova também funciona.`,
 			},
 			{
-				name: "📂 Categories",
+				name: "📂 Categorias",
 				value: `> ${categories.map((category) => `${categoryEmoji(category)} **${categoryLabel(category)}**`).join(" • ")}`,
 			},
 			...dashboardField(client),
-			{ name: "💬 Feedback", value: "> Use `/suggest` or `/bug-report` to tell me what to fix next." },
+			{ name: "💬 Feedback", value: "> Use `/sugerir` ou `/relatar-erro` para dizer o que corrigir depois." },
 		],
-		footer: `Showing ${surface === "slash" ? "slash" : "prefix"} commands`,
+		footer: `Mostrando comandos ${surface === "slash" ? "slash" : "com prefixo"}`,
 	});
 }
 
@@ -113,8 +122,8 @@ function dashboardField(client: TestifyClient): { name: string; value: string }[
 
 	return [
 		{
-			name: "🖥️ Set it up in a browser",
-			value: `> Everything below can be configured at ${url} — sign in with Discord and pick your server.`,
+			name: "🖥️ Configure no navegador",
+			value: `> Tudo abaixo pode ser configurado em ${url} — entre com o Discord e escolha seu servidor.`,
 		},
 	];
 }
@@ -132,28 +141,30 @@ export function categoryPage(
 	return embed({
 		category,
 		title: `${categoryEmoji(category)} ${categoryLabel(category)}`,
-		description: `Here is everything under ${categoryLabel(category).toLowerCase()}.`,
+		description: `Aqui está tudo em ${categoryLabel(category).toLowerCase()}.`,
 		fields: (pages[current] ?? []).map((command) => {
 			const subs = subcommandsOf(command);
 			const aliases = [...(command.aliases ?? []), ...subs.flatMap((sub) => sub.aliases ?? [])];
 
-			const lines = [`> ${command.description}`];
+			const lines = [`> ${ptDescription(command.name, command.description)}`];
 
 			if (subs.length > 0) {
-				lines.push("", "**Subcommands**");
+				lines.push("", "**Subcomandos**");
 				for (const sub of subs.slice(0, 10)) {
-					lines.push(`> ${inlineCode(`${usage(command, surface, prefix)} ${sub.name}`)} — ${sub.description}`);
+					lines.push(
+						`> ${inlineCode(`${usage(command, surface, prefix)} ${ptName(sub.name)}`)} — ${ptDescription(stringKey(command.name, sub.name), sub.description)}`,
+					);
 				}
-				if (subs.length > 10) lines.push(`> …and ${subs.length - 10} more.`);
+				if (subs.length > 10) lines.push(`> …e mais ${subs.length - 10}.`);
 			}
 
 			if (surface === "prefix" && aliases.length > 0) {
-				lines.push("", `**Also** ${aliases.map((alias) => inlineCode(`${prefix}${alias}`)).join(", ")}`);
+				lines.push("", `**Também** ${aliases.map((alias) => inlineCode(`${prefix}${alias}`)).join(", ")}`);
 			}
 
 			return { name: usage(command, surface, prefix), value: truncate(lines.join("\n"), 1_000), inline: false };
 		}),
-		footer: `${categoryLabel(category)} • Page ${current + 1} of ${pages.length}`,
+		footer: `${categoryLabel(category)} • Página ${current + 1} de ${pages.length}`,
 	});
 }
 
@@ -163,22 +174,29 @@ export function commandPage(command: Command, surface: Surface, prefix: string):
 	return embed({
 		category: command.category,
 		title: usage(command, surface, prefix),
-		description: command.description,
+		description: ptDescription(command.name, command.description),
 		fields: [
-			{ name: "Category", value: categoryLabel(command.category), inline: true },
-			{ name: "Usage", value: `\`/${command.name}\` or ${inlineCode(`${prefix}${command.name}`)}`, inline: true },
+			{ name: "Categoria", value: categoryLabel(command.category), inline: true },
+			{
+				name: "Uso",
+				value: `\`/${ptName(command.name)}\` ou ${inlineCode(`${prefix}${ptName(command.name)}`)}`,
+				inline: true,
+			},
 			...(command.cooldown !== undefined
-				? [{ name: "Cooldown", value: formatDuration(command.cooldown), inline: true }]
+				? [{ name: "Tempo de espera", value: formatDuration(command.cooldown), inline: true }]
 				: []),
 			...(command.aliases?.length
-				? [{ name: "Aliases", value: command.aliases.map((alias) => inlineCode(`${prefix}${alias}`)).join(", ") }]
+				? [{ name: "Apelidos", value: command.aliases.map((alias) => inlineCode(`${prefix}${alias}`)).join(", ") }]
 				: []),
 			...(command.options?.length
 				? [
 						{
-							name: "Options",
+							name: "Opções",
 							value: command.options
-								.map((o) => `\`${o.name}\`${o.required === true ? " (required)" : ""} — ${o.description}`)
+								.map(
+									(o) =>
+										`\`${ptName(o.name)}\`${o.required === true ? " (obrigatória)" : ""} — ${ptDescription(stringKey(command.name, undefined, o.name), o.description)}`,
+								)
 								.join("\n"),
 						},
 					]
@@ -186,8 +204,16 @@ export function commandPage(command: Command, surface: Surface, prefix: string):
 			...(subs.length > 0
 				? [
 						{
-							name: "Subcommands",
-							value: truncate(subs.map((sub) => `\`${sub.name}\` — ${sub.description}`).join("\n"), 1_000),
+							name: "Subcomandos",
+							value: truncate(
+								subs
+									.map(
+										(sub) =>
+											`\`${ptName(sub.name)}\` — ${ptDescription(stringKey(command.name, sub.name), sub.description)}`,
+									)
+									.join("\n"),
+								1_000,
+							),
 						},
 					]
 				: []),
@@ -198,8 +224,8 @@ export function commandPage(command: Command, surface: Surface, prefix: string):
 export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Category | null, ownerId: string): Row {
 	const options = [
 		option({
-			label: "Help centre",
-			description: "Back to the front page.",
+			label: "Central de ajuda",
+			description: "Voltar para a página inicial.",
 			value: HELP_HOME,
 			emoji: "📚",
 			selected: chosen === null,
@@ -207,7 +233,7 @@ export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Ca
 		...populatedCategories(client).map((category) =>
 			option({
 				label: categoryLabel(category),
-				description: `${String(commandsInCategory(client, category).length)} commands`,
+				description: `${String(commandsInCategory(client, category).length)} comandos`,
 				value: category,
 				emoji: categoryEmoji(category),
 				selected: category === chosen,
@@ -215,7 +241,9 @@ export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Ca
 		),
 	];
 
-	return row(select({ id: customId("help", "pick", surface, ownerId), placeholder: "📚 Choose a category", options }));
+	return row(
+		select({ id: customId("help", "pick", surface, ownerId), placeholder: "📚 Escolha uma categoria", options }),
+	);
 }
 
 export function categoryControls(
@@ -246,7 +274,7 @@ export function categoryControls(
 		}),
 		button({
 			id: customId("help", "swap", other, category, page, ownerId),
-			label: other === "slash" ? "Show slash" : "Show prefix",
+			label: other === "slash" ? "Mostrar slash" : "Mostrar prefixo",
 			style: ButtonStyle.Primary,
 		}),
 	);
@@ -260,7 +288,20 @@ export function helpLinks(client: TestifyClient): Row[] {
 }
 
 export function resolveCategory(value: string): Category | null {
-	return isCategory(value) ? value : null;
+	if (isCategory(value)) return value;
+	const folded = value
+		.normalize("NFD")
+		.replace(/\p{Diacritic}/gu, "")
+		.toLowerCase();
+	return (
+		ALL_CATEGORIES.find(
+			(category) =>
+				categoryLabel(category)
+					.normalize("NFD")
+					.replace(/\p{Diacritic}/gu, "")
+					.toLowerCase() === folded,
+		) ?? null
+	);
 }
 
 export function resolveSurface(value: string | undefined): Surface {

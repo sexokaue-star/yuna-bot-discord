@@ -1,12 +1,17 @@
-# The bot speaks eight languages in its menus and its refusals, and English everywhere else
+# Portuguese names and descriptions first, eight more languages in the menus and refusals
 
-The dashboard's eight languages — English, German, Spanish, French, Italian, Russian, Dutch and Japanese — reach the
-bot in two places. Four things about it are load-bearing:
+Portuguese is Kurova's own language and the default everywhere; the dashboard's other languages — English, German,
+Spanish, French, Italian, Russian, Dutch and Japanese — reach the bot in two places. Four things about it are
+load-bearing:
 
-- **Discord's menus are translated, the names never are.** Every command, subcommand and option description and every
-  right-click action's name is registered with Discord's localisations, so a reader whose Discord is in German sees
-  German in the slash menu and under **Apps**. Names stay English, because a prefix command and its aliases are typed
-  and a name that changed per reader would not be one command. `commandStrings` files each description under a key —
+- **Portuguese names are real names, not just labels.** Every command, subcommand, option and choice carries a
+  `pt-BR` name localisation from `assets/locales/command-names/pt.json` (choices from `pt-choices.json`), registered
+  with Discord alongside the description localisations, so a reader whose Discord is in Portuguese sees `/banir`,
+  `/ajuda` and `/advertir criar` in the slash menu. The Portuguese top-level name is also a prefix alias (`k!banir`)
+  and Portuguese subcommand names match after the prefix, so the typed form agrees with the menu. The internal English
+  name stays the one key everything is filed, toggled and searched by; other languages keep English names with
+  translated descriptions. The website's command page and `docs/commands.pt.md` follow the same rule: names and
+  descriptions in the site's language, Portuguese names only in Portuguese. `commandStrings` files each description under a key —
   `warn`, `warn create`, `warn create --reason`, `menu: Warn` — and `npm run i18n:commands` writes them to
   `assets/locales/commands/en.json`, which translators work from. Owner commands are left out; only owners see them.
 - **A translation is checked against the bot, not trusted.** `commandLocales.test.ts` fails when `en.json` no longer
@@ -23,4 +28,4 @@ bot in two places. Four things about it are load-bearing:
   and fails on one a language has no name for. Everything else a command says is still English.
 - **The reader's language comes from Discord.** `readerLanguage` takes an interaction's `locale` — the reader's own
   Discord language — and falls back to the server's `preferredLocale`, which is all a prefix command has, then to
-  English for any language the bot does not speak. Nothing is stored and nothing is asked.
+  Portuguese for any language the bot does not speak. Nothing is stored and nothing is asked.

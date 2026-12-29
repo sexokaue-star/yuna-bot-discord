@@ -2,7 +2,15 @@ import { readFileSync } from "node:fs";
 import { PermissionsBitField, type PermissionsString } from "discord.js";
 import { DISCORD_LOCALES, type TranslatedLanguage } from "@config/languages";
 import { buildSlashCommand, subcommandsOf } from "@core/command";
-import { commandStrings, localiserFor, menuStrings, readCommandTranslations } from "@core/commandLocales";
+import {
+	commandLocalisers,
+	commandStrings,
+	localiserFor,
+	menuStrings,
+	readCommandChoiceTranslations,
+	readCommandNameTranslations,
+	readCommandTranslations,
+} from "@core/commandLocales";
 import { buildContextMenu } from "@core/contextMenu";
 import { permissionName } from "@core/language";
 import { loadEverything } from "@core/loader";
@@ -108,6 +116,41 @@ describe("the command menus in other languages", () => {
 
 		const menu = buildContextMenu(client.contextMenus.get("Warn")!, localise).toJSON();
 		expect(menu.name_localizations?.ja).toBe(translations.ja?.["menu: Warn"]);
+	});
+
+	it("registers Portuguese names for commands, subcommands, options and choices", () => {
+		const warn = buildSlashCommand(client.commands.get("warn")!, commandLocalisers()).toJSON();
+		const create = warn.options?.find((option) => option.name === "create") as
+			| {
+					name_localizations?: Record<string, string>;
+					options?: { name: string; name_localizations?: Record<string, string> }[];
+			  }
+			| undefined;
+
+		expect(warn.name_localizations?.["pt-BR"]).toBe("advertir");
+		expect(create?.name_localizations?.["pt-BR"]).toBe("criar");
+		expect(create?.options?.find((option) => option.name === "user")?.name_localizations?.["pt-BR"]).toBe("usuario");
+
+		const leaderboard = buildSlashCommand(client.commands.get("leaderboard")!, commandLocalisers()).toJSON();
+		const economy = leaderboard.options?.find((option) => option.name === "economy") as
+			| { options?: { name: string; choices?: { name: string; name_localizations?: Record<string, string> }[] }[] }
+			| undefined;
+		const scope = economy?.options?.find((option) => option.name === "scope");
+		expect(scope?.choices?.find((choice) => choice.name === "This server")?.name_localizations?.["pt-BR"]).toBe(
+			"Este servidor",
+		);
+	});
+
+	it("keeps every Portuguese command name within Discord's naming rules", () => {
+		const names = readCommandNameTranslations().pt ?? {};
+		const choices = readCommandChoiceTranslations().pt ?? {};
+		const pattern = /^[a-z0-9_-]{1,32}$/u;
+		const invalid = Object.entries(names).filter(([, name]) => !pattern.test(name));
+		const longChoices = Object.entries(choices).filter(([, name]) => name.length > 100);
+
+		expect(Object.keys(names).length).toBeGreaterThan(250);
+		expect(invalid).toEqual([]);
+		expect(longChoices).toEqual([]);
 	});
 
 	it("registers English alone when nothing is translated", () => {

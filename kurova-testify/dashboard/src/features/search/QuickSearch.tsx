@@ -29,7 +29,7 @@ export function QuickSearch({
 	guilds: readonly ManageableGuild[];
 	onClose: () => void;
 }): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const navigate = useNavigate();
 	const commands = useCommands();
 	const featuresOff = useFeaturesOff();
@@ -43,6 +43,7 @@ export function QuickSearch({
 		() =>
 			searchEntries({
 				t,
+				language: (i18n.resolvedLanguage ?? i18n.language ?? "pt").split("-")[0] ?? "pt",
 				guild,
 				guilds,
 				isOwner,
@@ -51,7 +52,18 @@ export function QuickSearch({
 				commands: commands.data?.commands ?? [],
 				channels: channels.data ?? [],
 			}),
-		[t, guild, guilds, isOwner, mayGrant, featuresOff, commands.data, channels.data],
+		[
+			t,
+			i18n.resolvedLanguage,
+			i18n.language,
+			guild,
+			guilds,
+			isOwner,
+			mayGrant,
+			featuresOff,
+			commands.data,
+			channels.data,
+		],
 	);
 	const results = useMemo(() => searchFor(entries, query), [entries, query]);
 	const current = results[Math.min(active, results.length - 1)];

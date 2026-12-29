@@ -29,6 +29,11 @@ describe("filterCommands", () => {
 	it("finds a command by its prefix alias", () => {
 		expect(filterCommands(commands, { search: "b", category: null }).some((c) => c.name === "ban")).toBe(true);
 	});
+
+	it("finds a command by its Portuguese name and description", () => {
+		expect(filterCommands(commands, { search: "banir", category: null }).map((c) => c.name)).toEqual(["ban"]);
+		expect(filterCommands(commands, { search: "membro", category: null }).map((c) => c.name)).toEqual(["ban"]);
+	});
 });
 
 describe("groupByCategory", () => {

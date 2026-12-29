@@ -70,18 +70,20 @@ describe("the front page's hosting partner", () => {
 		expect(helpHome(client, "slash", "!").toJSON().description).not.toContain("affiliate link");
 	});
 
-	it("shows the button and the affiliate note together on a copy that names one", () => {
+	it("never shows the hosting partner button or note", () => {
 		useInstance({ ...INSTANCE_DEFAULTS, hostingPartner: { name: "Blip Host", url: "https://bliphost.com/r/abc" } });
 		const client = clientWith(1);
 
-		expect(labels(client)).toContain("Run your own copy");
-		expect(helpHome(client, "slash", "!").toJSON().description).toContain("affiliate link to Blip Host");
+		expect(labels(client)).not.toContain("Hospede sua própria cópia");
+		expect(helpHome(client, "slash", "!").toJSON().description).not.toContain("Blip Host");
 	});
 });
 
 describe("resolving what the user asked for", () => {
 	it("accepts a real category and rejects anything else", () => {
 		expect(resolveCategory("fun")).toBe("fun");
+		expect(resolveCategory("Diversão")).toBe("fun");
+		expect(resolveCategory("moderacao")).toBe("moderation");
 		expect(resolveCategory("nonsense")).toBeNull();
 	});
 });
@@ -115,10 +117,10 @@ describe("richer command pages", () => {
 	it("lists cooldown, aliases and options when a command has them", () => {
 		const rendered = JSON.stringify(commandPage(full, "slash", "t?").toJSON());
 
-		expect(rendered).toContain("Cooldown");
+		expect(rendered).toContain("Tempo de espera");
 		expect(rendered).toContain("5s");
 		expect(rendered).toContain("hammer");
-		expect(rendered).toContain("(required)");
+		expect(rendered).toContain("(obrigatória)");
 	});
 
 	/** Discord caps a field at 1024 characters, so a long subcommand list has to stop. */
@@ -129,7 +131,7 @@ describe("richer command pages", () => {
 
 		const rendered = JSON.stringify(categoryPage(client, "settings", 0, "slash", "t?").toJSON());
 
-		expect(rendered).toContain("and 4 more");
+		expect(rendered).toContain("…e mais 4");
 	});
 
 	it("lists prefix aliases only on the prefix surface", () => {
@@ -137,7 +139,7 @@ describe("richer command pages", () => {
 			commands: new Collection([["ban", full]]),
 		});
 
-		expect(JSON.stringify(categoryPage(client, "moderation", 0, "prefix", "t?").toJSON())).toContain("**Also**");
-		expect(JSON.stringify(categoryPage(client, "moderation", 0, "slash", "t?").toJSON())).not.toContain("**Also**");
+		expect(JSON.stringify(categoryPage(client, "moderation", 0, "prefix", "t?").toJSON())).toContain("**Também**");
+		expect(JSON.stringify(categoryPage(client, "moderation", 0, "slash", "t?").toJSON())).not.toContain("**Também**");
 	});
 });

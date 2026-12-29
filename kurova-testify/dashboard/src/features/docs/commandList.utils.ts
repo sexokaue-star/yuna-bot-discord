@@ -1,11 +1,28 @@
 import { type BotFeature, commandIsOff, partIsOff } from "@testify/shared";
+import ptNames from "@repo/assets/locales/command-names/pt.json";
 
 export const COMMAND_LIST = "docs/commands.md";
+export const COMMAND_LIST_PT = "docs/commands.pt.md";
+export const isCommandList = (file: string): boolean => file === COMMAND_LIST || file === COMMAND_LIST_PT;
+
+/** Portuguese rows name commands in Portuguese; feature switches are keyed by the internal English name. */
+const INTERNAL_NAME: Record<string, string> = {};
+for (const [internal, portuguese] of Object.entries(ptNames as Record<string, string>)) {
+	INTERNAL_NAME[portuguese] ??= internal;
+}
+const INTERNAL_MENU: Record<string, string> = {
+	"Adicionar aos destaques": "Add to starboard",
+	"Denunciar mensagem": "Report message",
+	"Silenciar temporariamente": "Time out",
+	Advertir: "Warn",
+};
+const internalName = (name: string): string => INTERNAL_NAME[name] ?? name;
 
 const COMMAND_ROW = /^\|\s*`\/([^`\s]+)`\s*\|/;
 const MENU_ROW = /^\|\s*\*\*(.+?)\*\*\s*\|/;
 const SUMMARY_ROW = /^\|\s*\[(.+?)\]\(#[^)]*\)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*$/;
-const BADGE = /!\[(commands|subcommands|prefix aliases): (\d+)\]\(https:\/\/img\.shields\.io\/badge\/([^-]+)-(\d+)-/g;
+const BADGE =
+	/!\[(commands|subcommands|prefix aliases|comandos|subcomandos|apelidos de prefixo): (\d+)\]\(https:\/\/img\.shields\.io\/badge\/([^-]+)-(\d+)-/g;
 
 // What `npm run docs:commands` writes between chips; the file is shown as written, in English.
 const GENERATED_SEPARATOR = ", ";
@@ -20,14 +37,14 @@ interface Removed {
 }
 
 function trimRow(row: string, off: ReadonlySet<BotFeature>): { row: string | null; removed: Removed } {
-	const name = COMMAND_ROW.exec(row)?.[1] ?? "";
+	const name = internalName(COMMAND_ROW.exec(row)?.[1] ?? "");
 	const cells = cellsOf(row);
 	const subs = chipsOf(cells[3] ?? "");
 	const aliases = chipsOf(cells[4] ?? "").length;
 
 	if (commandIsOff(off, name)) return { row: null, removed: { commands: 1, subcommands: subs.length, aliases } };
 
-	const kept = subs.filter((sub) => !commandIsOff(off, name, sub));
+	const kept = subs.filter((sub) => !commandIsOff(off, name, internalName(sub)));
 	if (kept.length === subs.length) return { row, removed: { commands: 0, subcommands: 0, aliases: 0 } };
 
 	cells[3] = ` ${kept.length === 0 ? "—" : kept.map((sub) => `\`${sub}\``).join(GENERATED_SEPARATOR)} `;
@@ -64,7 +81,7 @@ export function withoutSwitchedOff(markdown: string, off: ReadonlySet<BotFeature
 			const menu = MENU_ROW.exec(line)?.[1];
 			if (menu !== undefined) {
 				rows += 1;
-				if (partIsOff(off, "menus", menu)) return [];
+				if (partIsOff(off, "menus", INTERNAL_MENU[menu] ?? menu)) return [];
 				left += 1;
 			}
 			return [line];
@@ -82,8 +99,11 @@ export function withoutSwitchedOff(markdown: string, off: ReadonlySet<BotFeature
 
 	const lowerBy: Record<string, number> = {
 		commands: total.commands,
+		comandos: total.commands,
 		subcommands: total.subcommands,
+		subcomandos: total.subcommands,
 		"prefix aliases": total.aliases,
+		"apelidos de prefixo": total.aliases,
 	};
 
 	return kept
@@ -108,6 +128,6 @@ export function withoutSwitchedOff(markdown: string, off: ReadonlySet<BotFeature
 
 /** Read from the list's badge, which `withoutSwitchedOff` keeps in step. */
 export function commandTotal(markdown: string): number | null {
-	const count = /!\[commands: (\d+)\]/.exec(markdown)?.[1];
+	const count = /!\[(?:commands|comandos): (\d+)\]/.exec(markdown)?.[1];
 	return count === undefined ? null : Number(count);
 }

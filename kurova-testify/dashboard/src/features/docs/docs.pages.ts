@@ -7,6 +7,7 @@ export const DOC_FILES = [
 	"docs/comparison.md",
 	"docs/showcase.md",
 	"docs/commands.md",
+	"docs/commands.pt.md",
 	"docs/faq.md",
 ] as const;
 
@@ -17,6 +18,7 @@ export const LOADERS: Record<DocFile, () => Promise<string>> = {
 	"docs/comparison.md": async () => (await import("@repo/docs/comparison.md?raw")).default,
 	"docs/showcase.md": async () => (await import("@repo/docs/showcase.md?raw")).default,
 	"docs/commands.md": async () => (await import("@repo/docs/commands.md?raw")).default,
+	"docs/commands.pt.md": async () => (await import("@repo/docs/commands.pt.md?raw")).default,
 	"docs/faq.md": async () => (await import("@repo/docs/faq.md?raw")).default,
 };
 
@@ -170,17 +172,19 @@ export async function pagesByHeading(
 
 export async function sourcesOf(
 	page: MarkdownPage,
+	language = "en",
 	load: (file: DocFile) => Promise<string> = (file) => LOADERS[file](),
 ): Promise<MarkdownSource[]> {
 	return Promise.all(
 		page.sources.map(async (source) => {
-			const markdown = await load(source.file);
+			const file = language === "pt" && source.file === "docs/commands.md" ? "docs/commands.pt.md" : source.file;
+			const markdown = await load(file);
 			const sections = source.sections;
 			// A file shown alone takes the page's title; beside others, its own title says where it starts.
-			if (sections === undefined) return { file: source.file, markdown, dropTitle: page.sources.length === 1 };
+			if (sections === undefined) return { file, markdown, dropTitle: page.sources.length === 1 };
 
 			const found = sectionsOf(markdown, sections).filter((section): section is string => section !== null);
-			return { file: source.file, markdown: found.join("\n\n"), dropTitle: sections.length === 1 };
+			return { file, markdown: found.join("\n\n"), dropTitle: sections.length === 1 };
 		}),
 	);
 }

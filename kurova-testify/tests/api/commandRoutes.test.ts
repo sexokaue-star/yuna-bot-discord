@@ -69,13 +69,18 @@ describe("the command catalogue endpoint", () => {
 			"category",
 			"cooldownMs",
 			"description",
+			"descriptionLocalizations",
 			"guildOnly",
 			"name",
+			"nameLocalizations",
 			"nsfw",
 			"options",
 			"ownerOnly",
 			"permissions",
 			"subcommands",
 		]);
+		const ban = catalogue.commands.find((command) => command.name === "ban");
+		expect(ban?.nameLocalizations?.pt).toBe("banir");
+		expect(ban?.descriptionLocalizations?.pt).toBeTruthy();
 	});
 });

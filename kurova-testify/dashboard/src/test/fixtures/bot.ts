@@ -58,7 +58,9 @@ export const catalogue: CommandCatalogue = {
 	commands: [
 		{
 			name: "ban",
+			nameLocalizations: { pt: "banir" },
 			description: "Bans a member.",
+			descriptionLocalizations: { pt: "Bani um membro." },
 			category: "moderation",
 			aliases: ["b"],
 			subcommands: [],

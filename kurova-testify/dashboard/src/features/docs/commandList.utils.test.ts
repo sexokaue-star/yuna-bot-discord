@@ -1,4 +1,5 @@
 import commandList from "@repo/docs/commands.md?raw";
+import commandListPt from "@repo/docs/commands.pt.md?raw";
 import { switchedOff } from "@testify/shared";
 import { commandTotal, withoutSwitchedOff } from "@/features/docs/commandList.utils";
 
@@ -41,6 +42,15 @@ describe("commandTotal", () => {
 
 		expect(all).toBe(badge(commandList, "commands"));
 		expect(commandTotal(withoutSwitchedOff(commandList, switchedOff(["music"]).off))).toBe((all ?? 0) - 2);
+	});
+
+	it("trims the Portuguese list by its Portuguese names and counts it", () => {
+		const trimmed = withoutSwitchedOff(commandListPt, switchedOff(["music"]).off);
+
+		expect(trimmed).not.toContain("## 🎵 Música");
+		expect(trimmed).not.toContain("`/tocar`");
+		expect(commandTotal(commandListPt)).toBe(commandTotal(commandList));
+		expect(commandTotal(trimmed)).toBe((commandTotal(commandListPt) ?? 0) - 2);
 	});
 
 	it("is null for a list with no count to read", () => {

@@ -1,5 +1,6 @@
 import { PermissionsBitField, type PermissionResolvable } from "discord.js";
-import { type Command, type CommandOption, type Subcommand } from "@core/command";
+import { type Command, type CommandOption, stringKey, type Subcommand } from "@core/command";
+import { descriptionLocalizationsFor, nameLocalizationsFor } from "@core/commandLocales";
 import {
 	type CommandCatalogue,
 	type CommandOptionSummary,
@@ -9,10 +10,12 @@ import {
 
 /** Turns the live command registry into the shape the dashboard reads. */
 
-function optionOf(option: CommandOption): CommandOptionSummary {
+function optionOf(command: string, sub: string | undefined, option: CommandOption): CommandOptionSummary {
 	return {
 		name: option.name,
+		nameLocalizations: nameLocalizationsFor(option.name),
 		description: option.description,
+		descriptionLocalizations: descriptionLocalizationsFor(stringKey(command, sub, option.name)),
 		type: option.type,
 		required: option.required ?? false,
 		choices: option.choices ?? [],
@@ -21,12 +24,14 @@ function optionOf(option: CommandOption): CommandOptionSummary {
 	};
 }
 
-function subcommandOf(subcommand: Subcommand): SubcommandSummary {
+function subcommandOf(command: string, subcommand: Subcommand): SubcommandSummary {
 	return {
 		name: subcommand.name,
+		nameLocalizations: nameLocalizationsFor(subcommand.name),
 		description: subcommand.description,
+		descriptionLocalizations: descriptionLocalizationsFor(stringKey(command, subcommand.name)),
 		aliases: subcommand.aliases ?? [],
-		options: (subcommand.options ?? []).map(optionOf),
+		options: (subcommand.options ?? []).map((option) => optionOf(command, subcommand.name, option)),
 	};
 }
 
@@ -40,11 +45,13 @@ function permissionNames(permissions: PermissionResolvable[] | undefined): strin
 export function summariseCommand(command: Command): CommandSummary {
 	return {
 		name: command.name,
+		nameLocalizations: nameLocalizationsFor(command.name),
 		description: command.description,
+		descriptionLocalizations: descriptionLocalizationsFor(command.name),
 		category: command.category,
 		aliases: command.aliases ?? [],
-		subcommands: (command.subcommands ?? []).map(subcommandOf),
-		options: (command.options ?? []).map(optionOf),
+		subcommands: (command.subcommands ?? []).map((sub) => subcommandOf(command.name, sub)),
+		options: (command.options ?? []).map((option) => optionOf(command.name, undefined, option)),
 		permissions: permissionNames(command.permissions),
 		botPermissions: permissionNames(command.botPermissions),
 		cooldownMs: command.cooldown ?? null,

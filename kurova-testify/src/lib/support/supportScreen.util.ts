@@ -89,7 +89,7 @@ export function supportScreen(reply: SupportReply, options: SupportScreenOptions
 
 	const links = [
 		...(options.helpPage === null ? [] : [linkButton("Help page", options.helpPage, "📖")]),
-		...(options.supportServer === null ? [] : [linkButton("Support server", options.supportServer, "💬")]),
+		...(options.supportServer === null ? [] : [linkButton("Servidor de suporte", options.supportServer, "💬")]),
 	];
 	if (links.length > 0) parts.push(divider(), row(...links));
 

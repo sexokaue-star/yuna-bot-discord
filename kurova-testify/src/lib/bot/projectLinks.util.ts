@@ -6,7 +6,7 @@ import { escapeMarkdown } from "@lib/format/format.util";
 import { type PartnerPlacement } from "@testify/shared";
 
 /** Support, unless the host has no support server, from the copy's own config. */
-export function projectLinkButtons(support = "Support server"): ButtonBuilder[] {
+export function projectLinkButtons(support = "Servidor de suporte"): ButtonBuilder[] {
 	const { supportServer } = instanceConfig();
 	return supportServer === null ? [] : [linkButton(support, supportServer)];
 }
@@ -26,10 +26,10 @@ export function partnerLink(_env: Env, _placement: PartnerPlacement): PartnerLin
 }
 
 export function partnerButton(link: PartnerLink): ButtonBuilder {
-	return linkButton("Run your own copy", link.url);
+	return linkButton("Hospede sua própria cópia", link.url);
 }
 
 /** Said wherever the button is, as the website says it beside its own link. */
 export function partnerNote(link: PartnerLink): string {
-	return `-# **Run your own copy** is an affiliate link to ${escapeMarkdown(link.name)}, a paid host. Whoever runs this bot earns a share if you buy through it.`;
+	return `-# **Hospede sua própria cópia** é um link de afiliado para ${escapeMarkdown(link.name)}, uma hospedagem paga. Quem mantém este bot recebe uma parte se você comprar por ele.`;
 }

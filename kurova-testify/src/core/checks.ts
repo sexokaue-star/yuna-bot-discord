@@ -4,6 +4,7 @@ import { theme } from "@config/theme";
 import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { type Command, type CommandInput, type Subcommand, subcommandsOf, typedText } from "@core/command";
+import { nameLocalizationsFor } from "@core/commandLocales";
 import { UserFacingError } from "@core/errors";
 import { durationIn, eitherOf, permissionList, readerLanguage, say } from "@core/language";
 import { findBlacklistEntry } from "@database/repositories/blacklistRepository";
@@ -84,7 +85,9 @@ export async function checkCommand(
 
 	const subcommand = subcommandRun(interaction, command);
 	if (subcommand === undefined) {
-		const names = subcommandsOf(command).map((sub) => `\`${sub.name}\``);
+		const names = subcommandsOf(command).map(
+			(sub) => `\`${language === "pt" ? (nameLocalizationsFor(sub.name)?.pt ?? sub.name) : sub.name}\``,
+		);
 		return refused("no_subcommand", say(language, "pickSubcommand", { subcommands: eitherOf(language, names) }));
 	}
 

@@ -5,7 +5,7 @@ import { isCategory } from "@config/categories";
 import { type Button } from "@core/button";
 import { type TestifyClient } from "@core/client";
 import { buildSlashCommand, type Command, subcommandsOf } from "@core/command";
-import { localiserFor, readCommandTranslations } from "@core/commandLocales";
+import { commandLocalisers, localiserFor, nameLocalizationsFor, readCommandTranslations } from "@core/commandLocales";
 import { buildContextMenu, type ContextMenu } from "@core/contextMenu";
 import { reportDatabaseTrouble } from "@core/databaseDown";
 import { SetupError, toError } from "@core/errors";
@@ -99,7 +99,11 @@ function loadCommands(client: TestifyClient, off: ReadonlySet<BotFeature>): numb
 		if (loadedCommand === null) continue;
 		client.commands.set(loadedCommand.name, loadedCommand);
 
+		const portuguese = nameLocalizationsFor(loadedCommand.name)?.pt;
 		const named: [string, string][] = [
+			...(portuguese !== undefined && portuguese !== loadedCommand.name
+				? [[portuguese, loadedCommand.name] as [string, string]]
+				: []),
 			...(loadedCommand.aliases ?? []).map((alias): [string, string] => [alias, loadedCommand.name]),
 			// Only aliases a subcommand asks for; registering every subcommand name would collide.
 			...subcommandsOf(loadedCommand).flatMap((sub) =>
@@ -228,8 +232,9 @@ export async function publishCommands(client: TestifyClient): Promise<number> {
 	}
 
 	const localise = localiserFor(readCommandTranslations());
+	const localisers = commandLocalisers();
 	const body = [
-		...[...client.commands.values()].map((command) => buildSlashCommand(command, localise).toJSON()),
+		...[...client.commands.values()].map((command) => buildSlashCommand(command, localisers).toJSON()),
 		...[...client.contextMenus.values()].map((menu) => buildContextMenu(menu, localise).toJSON()),
 	];
 	const rest = new REST({ version: "10" }).setToken(client.env.DISCORD_TOKEN);

@@ -1,5 +1,6 @@
 import { instanceConfig } from "@config/instance";
 import { defineCommand } from "@core/command";
+import { nameLocalizationsFor } from "@core/commandLocales";
 import { UserFacingError } from "@core/errors";
 import { getPrefix } from "@database/repositories/prefixRepository";
 import { reply } from "@lib/discord";
@@ -53,7 +54,7 @@ export default defineCommand({
 			}
 
 			throw new UserFacingError(
-				`Nothing matches ${inlineCode(truncate(query, 100))}. Run \`/help\` on its own to browse everything.`,
+				`Nada corresponde a ${inlineCode(truncate(query, 100))}. Use \`/ajuda\` sozinho para ver tudo.`,
 			);
 		}
 
@@ -65,7 +66,9 @@ export default defineCommand({
 
 	async autocomplete(interaction, client) {
 		const query = interaction.options.getFocused().toLowerCase();
-		const names = [...client.commands.filter(isListed).keys()].filter((name) => name.includes(query)).slice(0, 25);
-		await interaction.respond(names.map((name) => ({ name, value: name })));
+		const names = [...client.commands.filter(isListed).keys()]
+			.filter((name) => name.includes(query) || (nameLocalizationsFor(name)?.pt ?? "").includes(query))
+			.slice(0, 25);
+		await interaction.respond(names.map((name) => ({ name: nameLocalizationsFor(name)?.pt ?? name, value: name })));
 	},
 });

@@ -42,6 +42,7 @@ const config: Config = {
 	moduleNameMapper: {
 		// Vite hands these over as text; `rawText.cjs` does the same for the files they name.
 		"^@repo/(.*)\\?raw$": "<rootDir>/../$1",
+		"^@repo/(.*\\.json)$": "<rootDir>/../$1",
 		// `vite.config.ts` splits a language between the pages that show it; a test gets the whole file.
 		"^(\\./locales/.*\\.json)\\?words=\\w+$": "$1",
 		// Vite hands an imported image over as its address, so a test gets one that names no real file.

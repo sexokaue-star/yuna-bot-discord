@@ -1,19 +1,19 @@
 /** One colour each, and no two the same: the stripe down an embed is how a reader tells them apart. */
 export const CATEGORIES = {
-	community: { label: "Community", emoji: "👥", colour: "Green" },
-	economy: { label: "Economy", emoji: "💰", colour: "Gold" },
-	casino: { label: "Casino", emoji: "🎰", colour: "DarkGreen" },
-	fun: { label: "Fun", emoji: "🎮", colour: "Yellow" },
-	games: { label: "Games", emoji: "🎯", colour: "Orange" },
-	info: { label: "Info", emoji: "📚", colour: "Blurple" },
-	levelling: { label: "Levelling", emoji: "📈", colour: "Fuchsia" },
-	moderation: { label: "Moderation", emoji: "🛡️", colour: "DarkRed" },
-	music: { label: "Music", emoji: "🎵", colour: "LuminousVividPink" },
-	settings: { label: "Settings", emoji: "⚙️", colour: "Blue" },
+	community: { label: "Comunidade", emoji: "👥", colour: "Green" },
+	economy: { label: "Economia", emoji: "💰", colour: "Gold" },
+	casino: { label: "Cassino", emoji: "🎰", colour: "DarkGreen" },
+	fun: { label: "Diversão", emoji: "🎮", colour: "Yellow" },
+	games: { label: "Jogos", emoji: "🎯", colour: "Orange" },
+	info: { label: "Informações", emoji: "📚", colour: "Blurple" },
+	levelling: { label: "Níveis", emoji: "📈", colour: "Fuchsia" },
+	moderation: { label: "Moderação", emoji: "🛡️", colour: "DarkRed" },
+	music: { label: "Música", emoji: "🎵", colour: "LuminousVividPink" },
+	settings: { label: "Configurações", emoji: "⚙️", colour: "Blue" },
 	tickets: { label: "Tickets", emoji: "🎫", colour: "DarkAqua" },
-	giveaway: { label: "Giveaways", emoji: "🎁", colour: "Aqua" },
+	giveaway: { label: "Sorteios", emoji: "🎁", colour: "Aqua" },
 	developer: { label: "Feedback", emoji: "💬", colour: "Purple" },
-	owner: { label: "Owner", emoji: "👑", colour: "DarkGrey" },
+	owner: { label: "Dono", emoji: "👑", colour: "DarkGrey" },
 } as const;
 
 export type Category = keyof typeof CATEGORIES;

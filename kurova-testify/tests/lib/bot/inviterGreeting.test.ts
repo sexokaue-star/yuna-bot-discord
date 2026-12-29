@@ -105,7 +105,7 @@ describe("inviterGreeting", () => {
 	it("points at /help, the prefix and the dashboard's setup checklist", () => {
 		const message = text(
 			inviterGreeting({
-				bot: "Testify",
+				bot: "Kurova",
 				server: "Sam's *Server*",
 				prefix: "!",
 				setupUrl: "https://x.example/guilds/1",
@@ -113,8 +113,8 @@ describe("inviterGreeting", () => {
 			}),
 		);
 
-		expect(message).toContain("/help");
-		expect(message).toContain("!help");
+		expect(message).toContain("/ajuda");
+		expect(message).toContain("!ajuda");
 		expect(message).toContain("https://x.example/guilds/1");
 		expect(message).toContain("Sam's \\\\*Server\\\\*");
 	});
@@ -122,12 +122,12 @@ describe("inviterGreeting", () => {
 	/** A host without a support server must not send people to somebody else's. */
 	it("names the setup commands without a dashboard, and leaves out a support server the host has not got", () => {
 		useInstance({ ...INSTANCE_DEFAULTS, supportServer: null });
-		const message = text(inviterGreeting({ bot: "Testify", server: "S", prefix: "t?", setupUrl: null, partner: null }));
+		const message = text(inviterGreeting({ bot: "Kurova", server: "S", prefix: "t?", setupUrl: null, partner: null }));
 
-		expect(message).toContain("every feature has a setup command");
-		expect(message).not.toContain("Set up the server");
-		expect(message).not.toContain("Support server");
-		expect(message).not.toContain("Source code");
+		expect(message).toContain("cada recurso tem um comando de configuração");
+		expect(message).not.toContain("Configurar o servidor");
+		expect(message).not.toContain("Servidor de suporte");
+		expect(message).not.toContain("Código-fonte");
 	});
 });
 
@@ -137,14 +137,14 @@ describe("the greeting's hosting partner", () => {
 	/** Somebody who just added the bot is who might want a copy of their own, so the host is offered, and labelled. */
 	it("offers Run your own copy with its affiliate note, and nothing of the kind when the copy names no host", () => {
 		const partner = { name: "Blip Host", url: "https://testify.example/go/partner?from=greeting" };
-		const named = inviterGreeting({ bot: "Testify", server: "S", prefix: "t?", setupUrl: null, partner });
-		const none = text(inviterGreeting({ bot: "Testify", server: "S", prefix: "t?", setupUrl: null, partner: null }));
+		const named = inviterGreeting({ bot: "Kurova", server: "S", prefix: "t?", setupUrl: null, partner });
+		const none = text(inviterGreeting({ bot: "Kurova", server: "S", prefix: "t?", setupUrl: null, partner: null }));
 
 		const buttons = JSON.parse(JSON.stringify(named.components)) as { components: { label: string; url: string }[] }[];
-		expect(buttons[0]?.components.at(-1)).toMatchObject({ label: "Run your own copy", url: partner.url });
-		expect(text(named)).toContain("affiliate link to Blip Host");
-		expect(none).not.toContain("Run your own copy");
-		expect(none).not.toContain("affiliate");
+		expect(buttons[0]?.components.at(-1)).toMatchObject({ label: "Hospede sua própria cópia", url: partner.url });
+		expect(text(named)).toContain("link de afiliado para Blip Host");
+		expect(none).not.toContain("Hospede sua própria cópia");
+		expect(none).not.toContain("afiliado");
 	});
 });
 

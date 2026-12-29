@@ -1,4 +1,10 @@
-import { type ChannelSummary, type CommandSummary, type ManageableGuild } from "@testify/shared";
+import {
+	type ChannelSummary,
+	type CommandSummary,
+	localizedCommandDescription,
+	localizedCommandName,
+	type ManageableGuild,
+} from "@testify/shared";
 import { type TFunction } from "i18next";
 import { Columns3, FileText, Hash, type LucideIcon, Palette, ShieldQuestion, Terminal, Volume2 } from "lucide-react";
 import { allNavItems, mayOpen, type NavAudience, navigationFor } from "@/config/navigation";
@@ -27,6 +33,7 @@ const EXTRA_PAGES = [
 
 export function searchEntries({
 	t,
+	language = "pt",
 	guild,
 	guilds,
 	isOwner,
@@ -36,6 +43,7 @@ export function searchEntries({
 	channels = [],
 }: NavAudience & {
 	t: TFunction;
+	language?: string;
 	guilds: readonly ManageableGuild[];
 	commands: readonly CommandSummary[];
 	channels?: readonly ChannelSummary[];
@@ -94,11 +102,17 @@ export function searchEntries({
 		return {
 			id: `command:${command.name}`,
 			kind: "command",
-			label: `/${command.name}`,
-			detail: screen === null ? command.description : t("search.configuredIn", { screen }),
+			label: `/${localizedCommandName(command, language)}`,
+			detail: screen === null ? localizedCommandDescription(command, language) : t("search.configuredIn", { screen }),
 			to: place?.path ?? `${commandList}?q=${encodeURIComponent(command.name)}`,
 			icon: Terminal,
-			terms: [command.description, ...command.aliases, ...command.subcommands.map((sub) => sub.name)],
+			terms: [
+				command.name,
+				command.description,
+				localizedCommandDescription(command, language),
+				...command.aliases,
+				...command.subcommands.flatMap((sub) => [sub.name, localizedCommandName(sub, language)]),
+			],
 		};
 	});
 

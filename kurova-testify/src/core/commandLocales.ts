@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { DISCORD_LOCALES, type TranslatedLanguage } from "@config/languages";
-import { type Command, type CommandOption, type Localise, stringKey, subcommandsOf } from "@core/command";
+import {
+	type Command,
+	type CommandLocalisers,
+	type CommandOption,
+	type Localise,
+	stringKey,
+	subcommandsOf,
+} from "@core/command";
 import { type ContextMenu, menuKey } from "@core/contextMenu";
 import { assetPath } from "@core/paths";
 
@@ -52,4 +59,48 @@ export function localiserFor(translations: CommandTranslations): Localise {
 		});
 		return entries.length === 0 ? undefined : Object.fromEntries<string>(entries);
 	};
+}
+
+export type CommandNameTranslations = Partial<Record<TranslatedLanguage, Readonly<Record<string, string>>>>;
+
+function readNameFile(kind: "pt" | "pt-choices"): Record<string, string> {
+	const file = assetPath("locales", "command-names", `${kind}.json`);
+	return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Record<string, string>) : {};
+}
+
+export function readCommandNameTranslations(): CommandNameTranslations {
+	return { pt: readNameFile("pt") };
+}
+
+export function readCommandChoiceTranslations(): CommandNameTranslations {
+	return { pt: readNameFile("pt-choices") };
+}
+
+export function commandLocalisers(): CommandLocalisers {
+	return {
+		description: localiserFor(readCommandTranslations()),
+		name: localiserFor(readCommandNameTranslations()),
+		choice: localiserFor(readCommandChoiceTranslations()),
+	};
+}
+
+let cachedDescriptions: CommandTranslations | undefined;
+let cachedNames: CommandNameTranslations | undefined;
+
+function siteEntries(table: CommandTranslations, key: string): Record<string, string> | undefined {
+	const entries = (Object.keys(DISCORD_LOCALES) as TranslatedLanguage[]).flatMap((language) => {
+		const text = table[language]?.[key];
+		return typeof text === "string" && text !== "" ? [[language, text] as [string, string]] : [];
+	});
+	return entries.length === 0 ? undefined : Object.fromEntries<string>(entries);
+}
+
+export function descriptionLocalizationsFor(key: string): Record<string, string> | undefined {
+	cachedDescriptions ??= readCommandTranslations();
+	return siteEntries(cachedDescriptions, key);
+}
+
+export function nameLocalizationsFor(name: string): Record<string, string> | undefined {
+	cachedNames ??= readCommandNameTranslations();
+	return siteEntries(cachedNames, name);
 }

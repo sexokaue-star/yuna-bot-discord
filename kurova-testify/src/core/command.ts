@@ -382,6 +382,12 @@ export async function dispatch(interaction: CommandInput, command: Command, clie
 /** Discord's localisation map for the string filed under a key, or undefined when nothing is translated. */
 export type Localise = (key: string) => Record<string, string> | undefined;
 
+export interface CommandLocalisers {
+	description: Localise;
+	name: Localise;
+	choice: Localise;
+}
+
 /** The key a description's translations are filed under: `warn`, `warn create` or `warn create --reason`. */
 export function stringKey(command: string, sub?: string, option?: string): string {
 	return [command, sub, option === undefined ? undefined : `--${option}`]
@@ -393,12 +399,15 @@ const untranslated: Localise = () => undefined;
 
 export function buildSlashCommand(
 	command: Command,
-	localise: Localise = untranslated,
+	localise: Localise | CommandLocalisers = untranslated,
 ): SlashCommandBuilder | SlashCommandOptionsOnlyBuilder | SlashCommandSubcommandsOnlyBuilder {
+	const localisers: CommandLocalisers =
+		typeof localise === "function" ? { description: localise, name: untranslated, choice: untranslated } : localise;
 	const builder = new SlashCommandBuilder()
 		.setName(command.name)
+		.setNameLocalizations(localisers.name(command.name) ?? null)
 		.setDescription(command.description)
-		.setDescriptionLocalizations(localise(command.name) ?? null);
+		.setDescriptionLocalizations(localisers.description(command.name) ?? null);
 
 	builder.setContexts(
 		command.guildOnly
@@ -414,17 +423,18 @@ export function buildSlashCommand(
 	}
 
 	for (const option of command.options ?? [])
-		addOption(builder, option, localise(stringKey(command.name, undefined, option.name)));
+		addOption(builder, option, localisers, stringKey(command.name, undefined, option.name));
 
 	for (const sub of command.subcommands ?? []) {
 		const key = stringKey(command.name, sub.name);
 		builder.addSubcommand((subBuilder) => {
 			subBuilder
 				.setName(sub.name)
+				.setNameLocalizations(localisers.name(sub.name) ?? null)
 				.setDescription(sub.description)
-				.setDescriptionLocalizations(localise(key) ?? null);
+				.setDescriptionLocalizations(localisers.description(key) ?? null);
 			for (const option of sub.options ?? [])
-				addOption(subBuilder, option, localise(stringKey(command.name, sub.name, option.name)));
+				addOption(subBuilder, option, localisers, stringKey(command.name, sub.name, option.name));
 			return subBuilder;
 		});
 	}
@@ -443,22 +453,30 @@ interface OptionHost {
 	addAttachmentOption(build: (option: SlashCommandAttachmentOption) => SlashCommandAttachmentOption): unknown;
 }
 
-function addOption(host: OptionHost, option: CommandOption, translated: Record<string, string> | undefined): void {
+function addOption(host: OptionHost, option: CommandOption, localisers: CommandLocalisers, key: string): void {
 	const required = option.required ?? false;
-	const localised = translated ?? null;
+	const localised = localisers.description(key) ?? null;
+	const nameLocalised = localisers.name(option.name) ?? null;
 
 	switch (option.type) {
 		case "string":
 			host.addStringOption((builder) => {
 				builder
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required);
 				if (option.maxLength !== undefined) builder.setMaxLength(option.maxLength);
 				if (option.autocomplete) builder.setAutocomplete(true);
 				else if (option.choices) {
-					builder.addChoices(...option.choices.map((c) => ({ name: c.name, value: String(c.value) })));
+					builder.addChoices(
+						...option.choices.map((c) => ({
+							name: c.name,
+							name_localizations: localisers.choice(c.name) ?? null,
+							value: String(c.value),
+						})),
+					);
 				}
 				return builder;
 			});
@@ -468,6 +486,7 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 			host.addIntegerOption((builder) => {
 				builder
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required);
@@ -475,7 +494,13 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 				if (option.max !== undefined) builder.setMaxValue(option.max);
 				if (option.autocomplete) builder.setAutocomplete(true);
 				else if (option.choices) {
-					builder.addChoices(...option.choices.map((c) => ({ name: c.name, value: Number(c.value) })));
+					builder.addChoices(
+						...option.choices.map((c) => ({
+							name: c.name,
+							name_localizations: localisers.choice(c.name) ?? null,
+							value: Number(c.value),
+						})),
+					);
 				}
 				return builder;
 			});
@@ -485,6 +510,7 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 			host.addNumberOption((builder) => {
 				builder
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required);
@@ -498,6 +524,7 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 			host.addBooleanOption((b) =>
 				b
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required),
@@ -508,6 +535,7 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 			host.addUserOption((b) =>
 				b
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required),
@@ -518,6 +546,7 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 			host.addChannelOption((b) =>
 				b
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required),
@@ -528,6 +557,7 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 			host.addRoleOption((b) =>
 				b
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required),
@@ -538,6 +568,7 @@ function addOption(host: OptionHost, option: CommandOption, translated: Record<s
 			host.addAttachmentOption((b) =>
 				b
 					.setName(option.name)
+					.setNameLocalizations(nameLocalised)
 					.setDescription(option.description)
 					.setDescriptionLocalizations(localised)
 					.setRequired(required),

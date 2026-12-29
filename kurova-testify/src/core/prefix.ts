@@ -24,6 +24,7 @@ import {
 	OptionReader,
 	subcommandsOf,
 } from "@core/command";
+import { nameLocalizationsFor } from "@core/commandLocales";
 import { UserFacingError } from "@core/errors";
 import { containerPayload } from "@lib/discord/containers.util";
 import { PRIVATE_TIDY_MS } from "@lib/discord/discord.constants";
@@ -177,10 +178,14 @@ class PrefixOptions extends OptionReader implements CommandInputOptions {
 
 		if (subcommands.length > 0 && !bare) {
 			const wanted = remaining[0]?.value.toLowerCase() ?? "";
-			const chosen = subcommands.find((candidate) => candidate.name === wanted);
+			const chosen = subcommands.find(
+				(candidate) => candidate.name === wanted || nameLocalizationsFor(candidate.name)?.pt === wanted,
+			);
 
 			if (!chosen) {
-				throw new UserFacingError(`Pick one of: ${subcommands.map((sub) => `\`${sub.name}\``).join(", ")}.`);
+				throw new UserFacingError(
+					`Escolha um: ${subcommands.map((sub) => `\`${nameLocalizationsFor(sub.name)?.pt ?? sub.name}\``).join(", ")}.`,
+				);
 			}
 
 			subcommand = chosen.name;
@@ -255,7 +260,7 @@ class PrefixOptions extends OptionReader implements CommandInputOptions {
 
 	getSubcommand(required?: boolean): string {
 		const { subcommand } = this.state;
-		if (subcommand === null && required !== false) throw new UserFacingError("That command needs a subcommand.");
+		if (subcommand === null && required !== false) throw new UserFacingError("Esse comando precisa de um subcomando.");
 		return subcommand ?? "";
 	}
 

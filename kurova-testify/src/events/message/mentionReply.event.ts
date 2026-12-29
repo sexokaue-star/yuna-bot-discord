@@ -18,7 +18,7 @@ export default defineMessageHandler({
 
 		const prefix = message.guild === null ? instanceConfig().defaultPrefix : await getPrefix(message.guild.id);
 		const partner = partnerLink(client.env, "mention");
-		const buttons = [...projectLinkButtons("Support"), ...(partner === null ? [] : [partnerButton(partner)])];
+		const buttons = [...projectLinkButtons("Suporte"), ...(partner === null ? [] : [partnerButton(partner)])];
 
 		await message.reply(
 			containerPayload({

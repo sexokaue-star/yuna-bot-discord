@@ -1,4 +1,9 @@
-import { type CommandAvailability, type CommandSummary } from "@testify/shared";
+import {
+	type CommandAvailability,
+	type CommandSummary,
+	localizedCommandDescription,
+	localizedCommandName,
+} from "@testify/shared";
 import { ChevronRight, Lock, Shield } from "lucide-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
@@ -23,7 +28,9 @@ export const CommandCard = memo(function CommandCard({
 	availability?: CommandAvailability;
 	onToggle?: (name: string) => void;
 }): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const language = (i18n.resolvedLanguage ?? i18n.language ?? "pt").split("-")[0] ?? "pt";
+	const displayName = localizedCommandName(command, language);
 	const { icon: Icon, tint } = featureLook(command.category);
 
 	const off = availability === "off-here" || availability === "off-everywhere";
@@ -37,7 +44,7 @@ export const CommandCard = memo(function CommandCard({
 
 				<div className="min-w-0 grow basis-40">
 					<div className="flex flex-wrap items-center gap-2">
-						<code className="font-mono text-sm font-medium">/{command.name}</code>
+						<code className="font-mono text-sm font-medium">/{displayName}</code>
 						{command.aliases.map((alias) => (
 							<Tooltip key={alias} label={t("commands.alsoAnswers", { alias: `${prefix}${alias}` })}>
 								<code
@@ -58,8 +65,8 @@ export const CommandCard = memo(function CommandCard({
 						{command.nsfw && <Badge tone="warning">{t("commands.nsfw")}</Badge>}
 					</div>
 
-					<p lang="en" className="text-muted-foreground mt-1 text-sm">
-						{command.description}
+					<p lang={language} className="text-muted-foreground mt-1 text-sm">
+						{localizedCommandDescription(command, language)}
 					</p>
 				</div>
 
@@ -98,10 +105,10 @@ export const CommandCard = memo(function CommandCard({
 					{command.subcommands.map((subcommand) => (
 						<li key={subcommand.name} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-3 py-2">
 							<code className="font-mono text-xs">
-								/{command.name} {subcommand.name}
+								/{displayName} {localizedCommandName(subcommand, language)}
 							</code>
-							<span lang="en" className="text-muted-foreground min-w-0 flex-1 text-xs">
-								{subcommand.description}
+							<span lang={language} className="text-muted-foreground min-w-0 flex-1 text-xs">
+								{localizedCommandDescription(subcommand, language)}
 							</span>
 						</li>
 					))}
@@ -111,7 +118,7 @@ export const CommandCard = memo(function CommandCard({
 			{command.options.length > 0 && (
 				<ul className="flex flex-wrap gap-2">
 					{command.options.map((option) => (
-						<Tooltip key={option.name} label={`${option.description} (${option.type})`}>
+						<Tooltip key={option.name} label={`${localizedCommandDescription(option, language)} (${option.type})`}>
 							<li
 								tabIndex={0}
 								className={cn(
@@ -119,7 +126,7 @@ export const CommandCard = memo(function CommandCard({
 									option.required ? "bg-accent-wash text-accent" : "bg-muted text-muted-foreground",
 								)}
 							>
-								{option.name}
+								{localizedCommandName(option, language)}
 								{option.required ? "" : "?"}
 							</li>
 						</Tooltip>

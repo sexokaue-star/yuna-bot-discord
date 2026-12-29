@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, useParams } from "react-router";
 import { Card, CARD_HEADING, SectionHeading, PAGE_TITLE, Skeleton } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
-import { COMMAND_LIST, withoutSwitchedOff } from "@/features/docs/commandList.utils";
+import { isCommandList, withoutSwitchedOff } from "@/features/docs/commandList.utils";
 import { Guides } from "@/features/docs/components/Guides";
 import { Markdown } from "@/features/docs/components/Markdown";
 import {
@@ -176,7 +176,7 @@ function DocView({ page, articleId, guided }: DocViewProps): React.JSX.Element {
 				<SectionHeading>{t(GROUP_LABELS[page.group])}</SectionHeading>
 				<Title className={PAGE_TITLE}>{t(page.titleKey)}</Title>
 				<p className="text-muted-foreground">{t(page.summaryKey)}</p>
-				{i18n.resolvedLanguage !== "en" && (
+				{i18n.resolvedLanguage !== "en" && !(page.slug === "commands" && i18n.resolvedLanguage === "pt") && (
 					<p className="text-muted-foreground flex items-center gap-2 text-sm">
 						<Languages size={15} aria-hidden="true" className="shrink-0" />
 						{t("docs.englishOnly")}
@@ -191,16 +191,21 @@ function DocView({ page, articleId, guided }: DocViewProps): React.JSX.Element {
 }
 
 function MarkdownDoc({ page }: { page: MarkdownPage }): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const language = i18n.resolvedLanguage ?? "en";
 	const featuresOff = useFeaturesOff();
-	const sources = useQuery({ queryKey: keys.docs(page.slug), queryFn: () => sourcesOf(page), staleTime: Infinity });
+	const sources = useQuery({
+		queryKey: [...keys.docs(page.slug), language],
+		queryFn: () => sourcesOf(page, language),
+		staleTime: Infinity,
+	});
 	const doc = useMemo(
 		() =>
 			sources.data === undefined
 				? null
 				: prepareDoc(
 						sources.data.map((source) =>
-							source.file === COMMAND_LIST
+							isCommandList(source.file)
 								? { ...source, markdown: withoutSwitchedOff(source.markdown, featuresOff) }
 								: source,
 						),

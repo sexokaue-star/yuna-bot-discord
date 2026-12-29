@@ -98,21 +98,21 @@ export function inviterGreeting(facts: GreetingFacts): MessageCreateOptions {
 	const server = escapeMarkdown(facts.server);
 	const setUp =
 		facts.setupUrl === null
-			? "**Set it up** — every feature has a setup command, and `/help` lists them by category."
-			: "**Set it up** — the dashboard's setup checklist picks channels for welcomes, logs and more in a few clicks.";
+			? "**Configure** — cada recurso tem um comando de configuração, e `/ajuda` lista todos por categoria."
+			: "**Configure** — a lista de configuração do painel escolhe canais de boas-vindas, registros e muito mais em poucos cliques.";
 
 	const lines = [
-		"Here's how to get going:",
+		"Para começar:",
 		"",
-		`**See what it can do** — \`/help\`, or ${inlineCode(`${facts.prefix}help`)} in any channel.`,
+		`**Veja o que ela faz** — \`/ajuda\`, ou ${inlineCode(`${facts.prefix}ajuda`)} em qualquer canal.`,
 		setUp,
-		`**Change the prefix** — \`/prefix\`, if ${inlineCode(facts.prefix)} clashes with another bot.`,
+		`**Mude o prefixo** — \`/prefixo\`, se ${inlineCode(facts.prefix)} entrar em conflito com outro bot.`,
 		"",
-		`-# You're getting this because you added ${facts.bot} to ${server}.`,
+		`-# Você recebeu esta mensagem porque adicionou ${facts.bot} a ${server}.`,
 		...(facts.partner === null ? [] : [partnerNote(facts.partner)]),
 	];
 	const buttons = [
-		...(facts.setupUrl === null ? [] : [linkButton("Set up the server", facts.setupUrl)]),
+		...(facts.setupUrl === null ? [] : [linkButton("Configurar o servidor", facts.setupUrl)]),
 		...projectLinkButtons(),
 		...(facts.partner === null ? [] : [partnerButton(facts.partner)]),
 	];
@@ -121,7 +121,7 @@ export function inviterGreeting(facts: GreetingFacts): MessageCreateOptions {
 		embeds: [
 			embed({
 				category: "info",
-				title: `Thanks for adding ${facts.bot} to ${facts.server}`,
+				title: `Obrigado por adicionar ${facts.bot} a ${facts.server}`,
 				description: lines.join("\n"),
 			}),
 		],
