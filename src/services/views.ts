@@ -1,13 +1,14 @@
-// Páginas do site da Kurova (etapa 1 do site completo: visual + navegação).
-// Tema: corvo de origami preto, monocromático preto/branco — sem rosa, sem roxo.
-// Fundo animado diferente por página, ícones SVG próprios animados, pt-BR,
-// responsivo, botão para desligar animações + prefers-reduced-motion.
+// Páginas do site da Kurova. Tema "noite da Kurova": fundo roxo quase preto
+// #120c1f, destaque rosa #ff6fae e lilás #a98bff, Baloo 2 + Nunito, céu
+// noturno animado por página e 6 emojis SVG próprios (emojis.ts).
+// Botão para desligar animações + prefers-reduced-motion.
 // Sem dados falsos: status/servidores vêm do cliente real; módulos ainda não
 // construídos aparecem marcados como "em construção" / "próxima etapa".
 import type { Session, SessionGuild } from './auth.js';
 import type { GuildConfig, RankingRow } from '../database/index.js';
 import { COMMANDS, MODULES } from '../database/index.js';
 import { icon as ico, type IconName } from './icons.js';
+import { kurovaEmoji, heartMascot, type KurovaEmoji } from './emojis.js';
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -15,122 +16,166 @@ export const esc = (s: string) =>
 export const SUPPORT_URL = 'https://discord.gg/Vvsh3cpQKz';
 
 const CSS = `
-:root{--bg:#070708;--panel:rgba(19,19,24,.86);--panel2:#1a1a21;--line:#2a2a33;--text:#f4f4f6;--muted:#b6b6c0;--accent:#ffffff;--accent2:#d4d4d8;--green:#22c55e;--red:#ef4444}
+:root{--bg:#120c1f;--panel:rgba(38,26,64,.82);--panel2:#241842;--line:rgba(169,139,255,.34);--text:#fdf7ff;--muted:#cfc2ea;--accent:#ff6fae;--accent2:#a98bff;--green:#5eead4;--red:#ff8fa3}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;overflow-x:hidden}
-a{color:var(--accent2)}main{position:relative;z-index:1;max-width:1120px;margin:auto;padding:0 20px 72px;animation:pagein .45s ease both}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.logo,.step b,.stat .big,.guild .name,.sidebar .gname{font-family:"Baloo 2",Nunito,system-ui,sans-serif}
+a{color:#ffc2da}main{position:relative;z-index:1;max-width:1120px;margin:auto;padding:0 20px 72px;animation:pagein .45s ease both}
 @keyframes pagein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 body.leaving main{opacity:0;transform:translateY(-8px);transition:.18s ease}
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(900px 500px at 82% -10%,rgba(255,255,255,.12),transparent 60%),radial-gradient(720px 440px at -12% 22%,rgba(255,255,255,.06),transparent 55%),var(--bg)}
-.bg .moon{position:absolute;top:-90px;right:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fff,#c9c9d1 55%,transparent 72%);opacity:.20;animation:moonglow 7s ease-in-out infinite alternate}
-@keyframes moonglow{from{opacity:.14;transform:scale(1)}to{opacity:.26;transform:scale(1.06)}}
-.bg .gridlines{position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);animation:gridmove 26s linear infinite}
-@keyframes gridmove{to{background-position:56px 56px,56px 56px}}
-body[data-page="comandos"] .gridlines{background-size:34px 34px}
-body[data-page="status"] .gridlines{display:none}
-.bg .rings{position:absolute;top:16%;left:50%;width:520px;height:520px;margin-left:-260px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:none;animation:ringpulse 4.5s ease-out infinite}
-.bg .rings::before,.bg .rings::after{content:"";position:absolute;inset:70px;border-radius:50%;border:1px solid rgba(255,255,255,.12)}
-.bg .rings::after{inset:150px}
-body[data-page="status"] .rings{display:block}
-@keyframes ringpulse{0%{transform:scale(.82);opacity:.9}100%{transform:scale(1.18);opacity:.15}}
-.feather{position:absolute;top:-6vh;color:rgba(255,255,255,.5);animation:fall linear infinite;will-change:transform}
-@keyframes fall{0%{transform:translate3d(0,-6vh,0) rotate(0deg)}50%{transform:translate3d(4vw,52vh,0) rotate(190deg)}100%{transform:translate3d(-2vw,112vh,0) rotate(360deg)}}
-body[data-page="faq"] .moon{right:auto;left:-80px;opacity:.28}
+/* céu noturno */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(900px 520px at 85% -10%,rgba(169,139,255,.34),transparent 60%),radial-gradient(760px 460px at -12% 24%,rgba(255,111,174,.20),transparent 55%),linear-gradient(180deg,#170f2b,#120c1f 55%,#0d0819)}
+.bg .moon{position:absolute;top:34px;right:6vw;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fff8e6,#ffe9b8 58%,#f5d78e);box-shadow:0 0 44px 14px rgba(255,233,184,.34),0 0 120px 46px rgba(169,139,255,.22);animation:moonglow 6s ease-in-out infinite alternate}
+.bg .moon::before,.bg .moon::after{content:"";position:absolute;border-radius:50%;background:rgba(214,178,110,.4)}
+.bg .moon::before{width:16px;height:16px;top:22px;left:20px}.bg .moon::after{width:10px;height:10px;top:48px;left:52px}
+@keyframes moonglow{from{transform:translateY(0)}to{transform:translateY(8px)}}
+body[data-page="faq"] .moon{right:auto;left:5vw}
+.star-dot{position:absolute;border-radius:50%;background:#fff;animation:twinkle ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15;transform:scale(.7)}to{opacity:.95;transform:scale(1.25)}}
+.rise-heart{position:absolute;bottom:-4vh;color:rgba(255,111,174,.55);animation:rise linear infinite;will-change:transform}
+@keyframes rise{0%{transform:translate3d(0,0,0) rotate(-8deg)}50%{transform:translate3d(2.4vw,-52vh,0) rotate(10deg)}100%{transform:translate3d(-1.6vw,-108vh,0) rotate(-8deg)}}
+.shoot{position:absolute;width:120px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(255,111,174,0));transform:rotate(-32deg);animation:shooting linear infinite;opacity:0}
+@keyframes shooting{0%,72%{opacity:0;transform:translate3d(0,0,0) rotate(-32deg)}78%{opacity:1}88%,100%{opacity:0;transform:translate3d(-46vw,26vh,0) rotate(-32deg)}}
+.bg .waves{position:absolute;left:-10%;right:-10%;bottom:-70px;height:190px;display:none;background:radial-gradient(ellipse 55% 100% at 22% 100%,rgba(169,139,255,.38),transparent 70%),radial-gradient(ellipse 55% 100% at 72% 100%,rgba(255,111,174,.30),transparent 70%);animation:waveflow 7s ease-in-out infinite alternate}
+body[data-page="status"] .waves{display:block}
+@keyframes waveflow{from{transform:translateX(-2.4%) translateY(8px)}to{transform:translateX(2.4%) translateY(-8px)}}
+.cloud{position:absolute;width:190px;height:52px;border-radius:999px;background:rgba(207,194,234,.15);filter:blur(2px);display:none;animation:clouddrift linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud::before{width:78px;height:78px;top:-38px;left:28px}.cloud::after{width:56px;height:56px;top:-26px;right:26px}
+body[data-page="faq"] .cloud{display:block}
+@keyframes clouddrift{from{transform:translateX(-16vw)}to{transform:translateX(112vw)}}
 #loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .35s ease}
-#loader .spin{animation:spin 1.1s linear infinite;color:#fff}
-#loader p{color:var(--muted);margin:10px 0 0;text-align:center;font-size:14px}
+#loader p{color:var(--muted);margin:10px 0 0;text-align:center;font-size:15px;font-family:"Baloo 2",Nunito,sans-serif}
 body.loaded #loader{opacity:0;pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
 nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:20px 0}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--text);text-decoration:none}
-.logo .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#3f3f46,#09090b);border:1px solid var(--line);display:grid;place-items:center;transition:.2s}
-.logo:hover .mark{transform:rotate(-6deg) scale(1.06)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:25px;color:var(--text);text-decoration:none}
+.logo .k-emoji{filter:drop-shadow(0 4px 12px rgba(255,111,174,.5))}
 .navlinks{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.navlinks a.link{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:10px;transition:.15s}
-.navlinks a.link:hover,.navlinks a.link.active{color:var(--text);background:rgba(255,255,255,.08)}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#09090b;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:15px;transition:transform .15s,background .15s,box-shadow .15s}
-.btn:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,255,255,.14)}
-.btn:active{transform:translateY(0) scale(.98)}
-.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--accent);box-shadow:none}
+.navlinks a.link{color:var(--muted);text-decoration:none;font-weight:800;font-size:14.5px;padding:8px 12px;border-radius:999px;transition:.15s}
+.navlinks a.link:hover,.navlinks a.link.active{color:#fff;background:rgba(255,111,174,.22)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent),#ff8fbe);color:#2b0a1a;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:900;border:0;cursor:pointer;font-size:15px;font-family:Nunito,sans-serif;box-shadow:0 6px 0 #c2437c,0 12px 26px rgba(255,111,174,.32);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 #c2437c,0 16px 32px rgba(255,111,174,.42)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c2437c}
+.btn.ghost{background:rgba(169,139,255,.16);color:var(--text);border:2px solid var(--line);box-shadow:0 6px 0 rgba(90,64,160,.85)}
+.btn.ghost:hover{border-color:var(--accent2)}
+.btn.ghost:active{box-shadow:0 2px 0 rgba(90,64,160,.85)}
 .btn.small{padding:9px 16px;font-size:14px}
-.animtoggle{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13.5px;display:inline-flex;gap:7px;align-items:center;transition:.15s}
-.animtoggle:hover{color:var(--text);border-color:var(--accent)}
-.hero{padding:52px 0 36px;max-width:780px}
-.eyebrow{color:var(--accent2);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px}
-h1{font-size:clamp(36px,6vw,58px);line-height:1.08;margin:12px 0 16px}
-.lead{color:var(--muted);font-size:clamp(16px,2.4vw,19px);margin:0 0 28px}
+.animtoggle{background:rgba(169,139,255,.12);border:2px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 13px;cursor:pointer;font:inherit;font-weight:800;font-size:13.5px;display:inline-flex;gap:7px;align-items:center;transition:.15s}
+.animtoggle:hover{color:#fff;border-color:var(--accent)}
+.hero{padding:44px 0 30px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center}
+.mascot-wrap{display:grid;place-items:center}
+.k-mascot{max-width:min(320px,72vw);height:auto;filter:drop-shadow(0 22px 38px rgba(255,111,174,.4));animation:mascotfloat 4.2s ease-in-out infinite}
+@keyframes mascotfloat{50%{transform:translateY(-16px) rotate(-2deg)}}
+.eyebrow{color:var(--accent);font-weight:900;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(36px,6vw,58px);line-height:1.06;margin:12px 0 16px}
+.lead{color:var(--muted);font-size:clamp(16px,2.4vw,19px);margin:0 0 28px;max-width:700px}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
-.status{display:inline-flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;margin-top:26px;font-size:14px;color:var(--muted);backdrop-filter:blur(6px)}
+.status{display:inline-flex;align-items:center;gap:9px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:8px 16px;margin-top:26px;font-size:14px;color:var(--muted);backdrop-filter:blur(6px)}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none}
 .dot.on{background:var(--green);box-shadow:0 0 10px var(--green);animation:dotpulse 2s ease-in-out infinite}
 @keyframes dotpulse{50%{box-shadow:0 0 18px var(--green)}}
 section{margin-top:56px}h2{font-size:clamp(24px,4vw,32px);margin:0 0 8px}
 .sub{color:var(--muted);margin:0 0 24px;max-width:660px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:transform .18s,border-color .18s}
-.card:hover{border-color:rgba(255,255,255,.5);transform:translateY(-3px)}
-.card .ico{margin-bottom:12px;color:var(--text);display:flex}
-.ico-svg{flex:none;vertical-align:-3px;transition:transform .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:24px;backdrop-filter:blur(8px);transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{border-color:var(--accent);transform:translateY(-7px);box-shadow:0 18px 38px rgba(255,111,174,.28),0 0 0 4px rgba(169,139,255,.14)}
+.card .ico{margin-bottom:12px;display:flex}
+.ico-svg{flex:none;vertical-align:-3px;color:var(--accent2);transition:transform .2s}
 .card:hover .ico-svg,.btn:hover .ico-svg{transform:scale(1.12) rotate(-4deg)}
-.tag{display:inline-block;margin-top:12px;font-size:12px;font-weight:700;color:var(--accent2);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.35);padding:3px 10px;border-radius:999px}
-.card h3{margin:0 0 6px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:14.5px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
-.step b{color:var(--accent)}.step p{color:var(--muted);margin:6px 0 0;font-size:14.5px}
-footer{border-top:1px solid var(--line);margin-top:64px;padding:26px 0 8px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.userchip{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14.5px}
-.userchip img{width:32px;height:32px;border-radius:50%}
-.search{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px 16px;font-size:15px;margin:6px 0 22px}
-.search:focus{outline:2px solid var(--accent);border-color:transparent}
+.tag{display:inline-block;margin-top:12px;font-size:12px;font-weight:900;color:#ffd7e8;background:rgba(255,111,174,.18);border:2px solid rgba(255,111,174,.45);padding:3px 11px;border-radius:999px}
+.card h3{margin:0 0 6px;font-size:19px}.card p{margin:0;color:var(--muted);font-size:14.5px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:22px;transition:transform .2s,box-shadow .2s}
+.step:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(169,139,255,.3)}
+.step b{color:var(--accent);font-size:17px}.step p{color:var(--muted);margin:6px 0 0;font-size:14.5px}
+footer{border-top:2px solid var(--line);margin-top:64px;padding:26px 0 8px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.userchip{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14.5px;font-weight:800}
+.userchip img{width:32px;height:32px;border-radius:50%;border:2px solid var(--accent)}
+.search{width:100%;background:var(--panel);color:var(--text);border:2px solid var(--line);border-radius:999px;padding:13px 20px;font-size:15px;font-family:Nunito,sans-serif;font-weight:700;margin:6px 0 22px}
+.search:focus{outline:3px solid rgba(255,111,174,.55);border-color:transparent}
 .guild{display:flex;flex-direction:column;gap:12px}
 .guild .top{display:flex;align-items:center;gap:14px;min-width:0}
-.guild img.icon,.guild .fallback{width:56px;height:56px;border-radius:50%;flex:none;background:linear-gradient(135deg,#3f3f46,#09090b);display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;object-fit:cover}
-.guild .name{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.guild img.icon,.guild .fallback{width:56px;height:56px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;object-fit:cover}
+.guild .name{font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guild .meta{color:var(--muted);font-size:13.5px}
-.badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
-.badge.ok{color:var(--green);background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4)}
-.badge.no{color:var(--muted);background:var(--panel2);border:1px solid var(--line)}
+.badge{font-size:12px;font-weight:900;padding:3px 11px;border-radius:999px;align-self:flex-start;display:inline-flex;align-items:center;gap:6px}
+.badge.ok{color:#0b2e2a;background:rgba(94,234,212,.85);border:2px solid rgba(94,234,212,.5)}
+.badge.no{color:var(--muted);background:var(--panel2);border:2px solid var(--line)}
 .empty{text-align:center;padding:48px 22px;color:var(--muted)}
-input,textarea,select{width:100%;background:#0d0d11;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;margin:6px 0 14px;font:inherit}
-label{font-size:14px;color:#d4d4da}
-.switch{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.switch input{width:auto;margin:0;accent-color:var(--accent);transform:scale(1.25)}
+input,textarea,select{width:100%;background:#1a1130;color:var(--text);border:2px solid var(--line);border-radius:14px;padding:11px;margin:6px 0 14px;font:inherit;font-weight:600}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(255,111,174,.5);border-color:transparent}
+label{font-size:14px;color:#e6dbff;font-weight:700}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px solid rgba(169,139,255,.2)}
+.switch input{width:auto;margin:0;accent-color:var(--accent);transform:scale(1.35)}
 .muted{color:var(--muted)}code{background:var(--panel2);padding:2px 7px;border-radius:6px;font-size:13px;word-break:break-all}
-.notice{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:14px 16px;color:var(--muted);font-size:14.5px;margin:0 0 22px}
-.notice .ico-svg{margin-top:2px;color:var(--text);animation:bob 2.4s ease-in-out infinite}
+.notice{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:2px solid rgba(255,111,174,.45);border-radius:18px;padding:14px 16px;color:var(--muted);font-size:14.5px;margin:0 0 22px}
+.notice .ico-svg{margin-top:2px;color:var(--accent);animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
-details.faq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
-details.faq summary{cursor:pointer;font-weight:700;list-style:none}
+details.faq{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:10px;transition:border-color .2s}
+details.faq:hover{border-color:var(--accent)}
+details.faq summary{cursor:pointer;font-weight:800;list-style:none;font-family:"Baloo 2",Nunito,sans-serif;font-size:17px}
 details.faq p{color:var(--muted);margin:10px 0 0}
-.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.stat .big{font-size:34px;font-weight:800;line-height:1.1}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.stat .big{font-size:34px;font-weight:800;line-height:1.1;color:#ffc2da}
 .stat .lbl{color:var(--muted);font-size:14px}
 .panel{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start;margin-top:8px}
-.sidebar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;position:sticky;top:16px;backdrop-filter:blur(6px)}
+.sidebar{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:14px;position:sticky;top:16px;backdrop-filter:blur(8px)}
 .sidebar .gname{font-weight:800;padding:4px 8px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sidebar a{display:flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px;padding:10px 12px;border-radius:11px;transition:.15s}
-.sidebar a:hover{color:var(--text);background:rgba(255,255,255,.07);transform:translateX(3px)}
-.sidebar a.active{color:#09090b;background:var(--accent)}
+.sidebar a{display:flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none;font-weight:800;font-size:14.5px;padding:9px 12px;border-radius:14px;transition:.15s}
+.sidebar a:hover{color:#fff;background:rgba(255,111,174,.18);transform:translateX(3px)}
+.sidebar a.active{color:#2b0a1a;background:linear-gradient(135deg,var(--accent),#ff8fbe)}
 .savebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
-#msg{display:inline-flex;gap:7px;align-items:center;font-weight:600}
+#msg{display:inline-flex;gap:7px;align-items:center;font-weight:800}
 #msg.saved{color:var(--green)}#msg.saved .ico-svg{animation:pop .45s ease}
-#msg.dirty{color:var(--accent2)}#msg.err{color:var(--red)}
+#msg.dirty{color:#ffc2da}#msg.err{color:var(--red)}
 @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
-.preview{background:#313338;border-radius:12px;padding:14px 16px;margin:4px 0 16px;color:#dbdee1;font-size:15px}
+.heart-rain{position:fixed;z-index:60;pointer-events:none;color:var(--accent);animation:heartfall 1.9s ease-in forwards}
+@keyframes heartfall{0%{transform:translateY(-6vh) rotate(-12deg);opacity:0}12%{opacity:1}100%{transform:translateY(72vh) rotate(24deg);opacity:0}}
+.preview{background:#313338;border-radius:14px;padding:14px 16px;margin:4px 0 16px;color:#dbdee1;font-size:15px}
 .preview .who{display:flex;align-items:center;gap:9px;margin-bottom:5px}
-.preview .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3f3f46,#09090b);display:grid;place-items:center;color:#fff;flex:none}
+.preview .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;flex:none;overflow:hidden}
 .preview .bot{background:#5865f2;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px}
 .preview .mention{background:rgba(88,101,242,.35);border-radius:4px;padding:0 3px;color:#c9cdfb}
-.rankrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
-.rankrow .pos{font-weight:800;width:34px;color:var(--accent2)}
-.rankrow .who2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rankrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:2px solid rgba(169,139,255,.2)}
+.rankrow .pos{font-weight:900;width:34px;color:var(--accent)}
+.rankrow .who2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 .rankrow .meta2{color:var(--muted);font-size:13.5px;white-space:nowrap}
-@media(max-width:760px){.panel{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}.sidebar .gname{width:100%}.sidebar a{padding:8px 11px}}
-@media(max-width:560px){.hero{padding:34px 0 26px}.cta .btn{flex:1;justify-content:center}nav{padding:16px 0}.navlinks a.link{padding:7px 8px}}
+/* emojis da Kurova */
+.k-emoji{flex:none;overflow:visible}
+.k-body{stroke:#2b1745;stroke-width:2.6;stroke-linejoin:round}
+.k-fill-pink{fill:#ff6fae}.k-fill-lilac{fill:#a98bff}.k-fill-gold{fill:#ffd166}
+.k-inner{fill:#c4aaff}
+.k-ring{fill:none;stroke:#e8a93d;stroke-width:2.4}
+.k-flap{fill:#ff8fbe;stroke:#2b1745;stroke-width:2.6;stroke-linejoin:round;transform-origin:32px 18px;animation:flapopen 2.8s ease-in-out infinite}
+.k-heart-mini{fill:#ff6fae;stroke:#2b1745;stroke-width:1.6;stroke-linejoin:round}
+.k-dash{stroke:#2b1745;stroke-width:2.4;stroke-dasharray:3 4;stroke-linecap:round}
+.k-hole{fill:#120c1f;stroke:#2b1745;stroke-width:2}
+.k-eye{fill:#2b1745;transform-box:fill-box;transform-origin:center;animation:blink 4.4s ease-in-out infinite}
+.k-eye-white{fill:#fff}
+.k-spark{fill:#fff}
+.k-mouth{fill:none;stroke:#2b1745;stroke-width:2.4;stroke-linecap:round}
+.k-cheek{fill:rgba(255,255,255,.55)}
+.k-shine{fill:rgba(255,255,255,.65)}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.k-emoji--heart{animation:heartbeat 1.7s ease-in-out infinite;transform-origin:center}
+@keyframes heartbeat{0%,100%{transform:scale(1)}18%{transform:scale(1.13)}34%{transform:scale(1.02)}48%{transform:scale(1.1)}}
+.k-emoji--coin .k-spin{transform-box:fill-box;transform-origin:center;animation:coinspin 2.6s ease-in-out infinite}
+@keyframes coinspin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.14)}}
+.k-emoji--star{animation:starjump 1.9s ease-in-out infinite;transform-origin:center}
+@keyframes starjump{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-7deg)}55%{transform:translateY(1px) rotate(3deg)}}
+.k-emoji--shield{animation:shieldsway 2.8s ease-in-out infinite;transform-origin:50% 12%}
+@keyframes shieldsway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes flapopen{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.42)}}
+.k-emoji--envelope{animation:envbob 3s ease-in-out infinite}
+@keyframes envbob{50%{transform:translateY(-5px)}}
+.k-emoji--ticket{animation:ticketfloat 3.2s ease-in-out infinite}
+@keyframes ticketfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@media(max-width:760px){.panel{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}.sidebar .gname{width:100%}.sidebar a{padding:8px 11px}.hero-grid{grid-template-columns:1fr}.mascot-wrap{order:-1}.k-mascot{max-width:min(210px,58vw)}}
+@media(max-width:560px){.hero{padding:30px 0 24px}.cta .btn{flex:1;justify-content:center}nav{padding:16px 0}.navlinks a.link{padding:7px 8px}.bg .moon{width:62px;height:62px;top:18px}}
 body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
-body.no-anim .feather,body.no-anim #loader{display:none!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.feather,#loader{display:none!important}}
+body.no-anim .rise-heart,body.no-anim .shoot,body.no-anim .star-dot,body.no-anim .heart-rain,body.no-anim #loader{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise-heart,.shoot,.star-dot,.heart-rain,#loader{display:none!important}}
 `;
 
 const CLIENT_JS = `
@@ -145,15 +190,50 @@ const CLIENT_JS = `
     try{localStorage.setItem('kurova-anim',off?'off':'on')}catch(e){}syncBtn();});
   syncBtn();
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!document.body.classList.contains('no-anim')&&!reduced){
-    var bg=document.querySelector('.bg');
-    if(bg){var n=window.innerWidth<640?10:18;
-      for(var i=0;i<n;i++){var f=document.createElement('span');f.className='feather';
-        f.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5c-6 .8-11.5 4.6-14 11L3 21l1.6.5 1.7-3.4C12 16 19 10.5 20.5 3.5zM7.2 15.8c2.4-4.6 6.2-8 10.3-9.6-2.9 3.4-6.4 6.4-10.3 9.6z"/></svg>';
-        f.style.left=(Math.random()*100)+'vw';f.style.opacity=(0.18+Math.random()*0.4).toFixed(2);
-        f.style.animationDuration=(11+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*18)+'s';
-        bg.appendChild(f);}}
+  var animOff=document.body.classList.contains('no-anim')||reduced;
+  if(!animOff){
+    var bg=document.querySelector('.bg'), page=document.body.dataset.page, mobile=window.innerWidth<640;
+    if(bg){
+      var ns=mobile?34:70;
+      for(var i=0;i<ns;i++){var st=document.createElement('span');st.className='star-dot';
+        var sz=(Math.random()*2.2+1).toFixed(1);st.style.width=sz+'px';st.style.height=sz+'px';
+        st.style.left=(Math.random()*100)+'vw';st.style.top=(Math.random()*88)+'vh';
+        st.style.animationDuration=(1.6+Math.random()*2.8)+'s';st.style.animationDelay=(-Math.random()*3)+'s';
+        bg.appendChild(st);}
+      var nh=mobile?6:12;
+      for(var j=0;j<nh;j++){var h=document.createElement('span');h.className='rise-heart';
+        var hs=12+Math.round(Math.random()*14);
+        h.innerHTML='<svg width="'+hs+'" height="'+hs+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+        h.style.left=(Math.random()*100)+'vw';h.style.opacity=(0.25+Math.random()*0.5).toFixed(2);
+        h.style.animationDuration=(13+Math.random()*13)+'s';h.style.animationDelay=(-Math.random()*20)+'s';
+        bg.appendChild(h);}
+      if(page==='comandos'){for(var k=0;k<(mobile?2:4);k++){var sh=document.createElement('span');sh.className='shoot';
+        sh.style.left=(38+Math.random()*58)+'vw';sh.style.top=(Math.random()*34)+'vh';
+        sh.style.animationDuration=(5.5+Math.random()*4)+'s';sh.style.animationDelay=(k*2.7+Math.random()*2)+'s';
+        bg.appendChild(sh);}}
+      if(page==='faq'){for(var c=0;c<(mobile?2:4);c++){var cl=document.createElement('span');cl.className='cloud';
+        cl.style.top=(7+c*15+Math.random()*6)+'vh';cl.style.animationDuration=(46+Math.random()*34)+'s';
+        cl.style.animationDelay=(-Math.random()*50)+'s';bg.appendChild(cl);}}
+    }
+    var mascot=document.getElementById('k-mascot');
+    if(mascot){var pupils=mascot.querySelector('.k-pupils');
+      window.addEventListener('mousemove',function(e){if(!pupils||document.body.classList.contains('no-anim'))return;
+        var r=mascot.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+        var dx=Math.max(-1,Math.min(1,(e.clientX-cx)/420)),dy=Math.max(-1,Math.min(1,(e.clientY-cy)/420));
+        pupils.setAttribute('transform','translate('+(dx*1.7).toFixed(2)+' '+(dy*1.4).toFixed(2)+')');},{passive:true});}
   }
+  window.kurovaHeartRain=function(){
+    if(document.body.classList.contains('no-anim')||reduced)return;
+    var n=window.innerWidth<640?14:26;
+    for(var i=0;i<n;i++){var h=document.createElement('span');h.className='heart-rain';
+      var hs=14+Math.round(Math.random()*20);
+      h.innerHTML='<svg width="'+hs+'" height="'+hs+'" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+      h.style.left=(Math.random()*100)+'vw';h.style.top='-4vh';
+      h.style.color=Math.random()<0.6?'#ff6fae':'#a98bff';
+      h.style.animationDelay=(Math.random()*0.55)+'s';
+      document.body.appendChild(h);
+      (function(el){setTimeout(function(){el.remove()},2700);})(h);}
+  };
   requestAnimationFrame(function(){setTimeout(function(){document.body.classList.add('loaded')},220);});
   document.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a'):null;
     if(!a||a.target==='_blank'||document.body.classList.contains('no-anim'))return;
@@ -171,46 +251,49 @@ export function layout(title: string, body: string, session?: Session | null, pa
   const user = session
     ? `<span class="userchip">${session.user.avatar ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : ''}${esc(session.user.username)}</span>
        <a class="btn ghost small" href="/dashboard">${ico('gear',15)}Meus servidores</a><a class="btn ghost small" href="/auth/logout">Sair</a>`
-    : `<a class="btn small" href="/auth/login">${ico('heart',17)}Entrar com Discord</a>`;
+    : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}Entrar com Discord</a>`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} — Kurova</title><meta name="description" content="Kurova, bot de Discord configurável pelo navegador: economia, níveis, moderação, boas-vindas e tickets.">
-<style>${CSS}</style></head><body data-page="${page}">
-<div id="loader" aria-hidden="true"><div><div class="spin" style="display:flex;justify-content:center">${ico('loading',44)}</div><p>A Kurova está chegando…</p></div></div>
-<div class="bg" aria-hidden="true"><div class="moon"></div><div class="gridlines"></div><div class="rings"></div></div>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"><style>${CSS}</style></head><body data-page="${page}">
+<div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center">${kurovaEmoji('heart',72)}</div><p>A Kurova está chegando…</p></div></div>
+<div class="bg" aria-hidden="true"><div class="moon"></div><div class="waves"></div></div>
 <main>
-<nav><a class="logo" href="/"><span class="mark">${ico('heart',20)}</span>Kurova</a>
+<nav><a class="logo" href="/">${kurovaEmoji('heart',38)}Kurova</a>
 <div class="navlinks">${link('/', 'Início', 'home')}${link('/comandos', 'Comandos', 'comandos')}${link('/status', 'Status', 'status')}${link('/faq', 'Perguntas frequentes', 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a>
-<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false">${ico('star',15)}<span>Animações ligadas</span></button>${user}</div></nav>
+<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false">${kurovaEmoji('star',20)}<span>Animações ligadas</span></button>${user}</div></nav>
 ${body}
 <footer><span>Kurova — bot de Discord em construção, feito no Brasil.</span>
 <span><a href="/">Início</a> · <a href="/comandos">Comandos</a> · <a href="/status">Status</a> · <a href="/faq">Perguntas frequentes</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a> · <a href="/dashboard">Dashboard</a></span></footer>
 </main><script>${CLIENT_JS}</script></body></html>`;
 }
 
-const FEATURES: Array<[IconName, string, string, string]> = [
+const FEATURES: Array<[KurovaEmoji, string, string, string]> = [
   ['coin', 'Economia', 'Saldo, daily, transferências, trabalhos e loja para movimentar seu servidor.', 'Em construção'],
   ['star', 'Níveis', 'XP por mensagem, aviso de level-up e ranking do servidor.', 'Funcionando'],
   ['shield', 'Moderação', 'Anti-spam, bloqueio de links/convites, palavras bloqueadas e canal de logs.', 'Funcionando'],
-  ['wave', 'Boas-vindas', 'Mensagem de entrada e saída no canal que você escolher, com a cara do servidor.', 'Funcionando'],
+  ['envelope', 'Boas-vindas', 'Mensagem de entrada e saída no canal que você escolher, com a cara do servidor.', 'Funcionando'],
   ['ticket', 'Tickets', 'Suporte organizado com categorias, equipe e transcrição ao fechar.', 'Em construção'],
-  ['gear', 'Dashboard web', 'Configure tudo pelo navegador, sem decorar comando: ligou, salvou, aplicou.', 'Você está aqui'],
+  ['heart', 'Dashboard web', 'Configure tudo pelo navegador, sem decorar comando: ligou, salvou, aplicou.', 'Você está aqui'],
 ];
 
 export function homePage(opts: { online: boolean; guildCount: number; invite: string; session: Session | null }) {
   const { online, guildCount, invite, session } = opts;
   const features = FEATURES.map(
-    ([icone, name, desc, tag]) => `<div class="card"><div class="ico">${ico(icone,30)}</div><h3>${name}</h3><p>${desc}</p><span class="tag">${tag}</span></div>`,
+    ([icone, name, desc, tag]) => `<div class="card"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${name}</h3><p>${desc}</p><span class="tag">${tag}</span></div>`,
   ).join('');
   return layout('Início', `
-  <div class="hero">
+  <div class="hero hero-grid">
+    <div>
     <div class="eyebrow">Bot de Discord</div>
     <h1>A Kurova cuida do seu servidor, do seu jeito.</h1>
     <p class="lead">Economia, níveis, moderação, boas-vindas e tickets em um bot só — e tudo configurável por este painel, direto do navegador, sem precisar decorar comando nenhum.</p>
     <div class="cta">
-      ${session ? `<a class="btn" href="/dashboard">${ico('gear',17)}Abrir meu dashboard</a>` : `<a class="btn" href="/auth/login">${ico('heart',17)}Entrar com Discord</a>`}
+      ${session ? `<a class="btn" href="/dashboard">${ico('gear',17)}Abrir meu dashboard</a>` : `<a class="btn" href="/auth/login">${kurovaEmoji('heart',22)}Entrar com Discord</a>`}
       <a class="btn ghost" href="${invite}">${ico('plus',17)}Adicionar ao servidor</a>
     </div>
     <div class="status"><span class="dot${online ? ' on' : ''}"></span>${ico(online ? 'check' : 'clock',17)}${online ? `Online agora em ${guildCount} servidor${guildCount === 1 ? '' : 'es'}` : 'Offline / iniciando…'}</div>
+    </div>
+    <div class="mascot-wrap">${heartMascot(300)}</div>
   </div>
   <section>
     <h2>O que a Kurova faz</h2>
@@ -261,7 +344,7 @@ export function guildsPage(opts: {
        for(const c of cards){const show=c.dataset.name.includes(q);c.style.display=show?'':'none';if(show)vis++;}
        vazio.hidden=vis>0;});
        </script>`
-    : `<div class="card empty"><div style="display:flex;justify-content:center;margin-bottom:8px">${ico('heart',44)}</div>
+    : `<div class="card empty"><div style="display:flex;justify-content:center;margin-bottom:8px">${kurovaEmoji('heart',72)}</div>
        <h3>Nenhum servidor para gerenciar</h3>
        <p>Você não tem permissão de “Gerenciar servidor” em nenhum servidor, ou a lista ainda não carregou.<br>
        Crie um servidor no Discord ou peça permissão a um administrador e entre de novo.</p>
@@ -275,21 +358,21 @@ export function guildsPage(opts: {
   ${body}`, session, 'servidores');
 }
 
-const ACTIVE_COMMANDS: Array<[IconName, string, string]> = [
+const ACTIVE_COMMANDS: Array<[KurovaEmoji, string, string]> = [
   ['heart', '/ajuda', 'Mostra os comandos e módulos ativos no servidor.'],
-  ['fire', '/ping', 'Mostra a latência da Kurova com o Discord.'],
+  ['star', '/ping', 'Mostra a latência da Kurova com o Discord.'],
 ];
-const PLANNED: Array<[IconName, string, string]> = [
+const PLANNED: Array<[KurovaEmoji, string, string]> = [
   ['coin', 'Economia', 'Saldo, daily, semanal, transferir, trabalhar, loja e ranking de ricos.'],
   ['ticket', 'Tickets', 'Atendimento organizado com categorias e transcrição.'],
   ['star', 'Níveis e XP', 'Já funciona pelo painel: XP por mensagem, level-up e ranking.'],
   ['shield', 'Moderação', 'Já funciona pelo painel: anti-spam, anti-link, palavras bloqueadas e logs.'],
-  ['wave', 'Boas-vindas', 'Já funciona pelo painel: entrada, despedida e cargo automático.'],
+  ['envelope', 'Boas-vindas', 'Já funciona pelo painel: entrada, despedida e cargo automático.'],
 ];
 
 export function commandsPage(session: Session | null, commandCount: number) {
-  const card = (icone: IconName, name: string, desc: string, tag: string) =>
-    `<div class="card" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${ico(icone,30)}</div><h3>${esc(name)}</h3><p>${desc}</p><span class="tag">${tag}</span></div>`;
+  const card = (icone: KurovaEmoji, name: string, desc: string, tag: string) =>
+    `<div class="card" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${kurovaEmoji(icone,64)}</div><h3>${esc(name)}</h3><p>${desc}</p><span class="tag">${tag}</span></div>`;
   const cards = ACTIVE_COMMANDS.map(([i, n, d]) => card(i, n, d, 'Ativo')).join('')
     + PLANNED.map(([i, n, d]) => card(i, n, d, d.startsWith('Já funciona') ? 'Funcionando' : 'Em construção')).join('');
   return layout('Comandos', `
@@ -336,7 +419,7 @@ export function statusPage(opts: {
   </div>
   <section><h2>Algo fora do ar?</h2>
   <p class="sub">Se a Kurova não responder no seu servidor, chama a gente no servidor de suporte.</p>
-  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${ico('ticket',17)}Servidor de suporte</a></section>`,
+  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${kurovaEmoji('ticket',24)}Servidor de suporte</a></section>`,
     opts.session, 'status');
 }
 
@@ -366,17 +449,17 @@ export function faqPage(session: Session | null) {
   </div>${items}
   <section><h2>Não achou sua dúvida?</h2>
   <p class="sub">Chama no suporte que a gente responde por lá.</p>
-  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${ico('ticket',17)}Servidor de suporte</a></section>`,
+  <a class="btn" href="${SUPPORT_URL}" target="_blank" rel="noopener">${kurovaEmoji('ticket',24)}Servidor de suporte</a></section>`,
     session, 'faq');
 }
 
 export const PANEL_SECTIONS = [
-  ['geral', 'gear', 'Geral'],
-  ['boas-vindas', 'wave', 'Boas-vindas'],
+  ['geral', 'heart', 'Geral'],
+  ['boas-vindas', 'envelope', 'Boas-vindas'],
   ['moderacao', 'shield', 'Moderação'],
-  ['autorole', 'crown', 'Cargo automático'],
+  ['autorole', 'ticket', 'Cargo automático'],
   ['niveis', 'star', 'Níveis e XP'],
-  ['comandos', 'sword', 'Comandos'],
+  ['comandos', 'coin', 'Comandos'],
 ] as const;
 export type PanelSection = typeof PANEL_SECTIONS[number][0];
 
@@ -397,7 +480,7 @@ export function panelPage(opts: {
   const roles = opts.roles || [];
   const ranking = opts.ranking || [];
   const sidebar = PANEL_SECTIONS.map(([id, icone, label]) =>
-    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${ico(icone as IconName,18)}${label}</a>`).join('')
+    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${kurovaEmoji(icone as KurovaEmoji,26)}${label}</a>`).join('')
     + `<a href="/ranking/${guild.id}">${ico('trophy',18)}Ranking público</a>`;
   const channelSelect = (id: string, label: string, value: string | null) => `
     <label>${label}<select id="${id}">
@@ -407,7 +490,7 @@ export function panelPage(opts: {
     </select></label>`;
   const preview = (id: string, fallback: string) => `
     <div class="preview" aria-label="Prévia no estilo do Discord">
-      <div class="who"><span class="av">${ico('heart',18)}</span><b>Kurova</b><span class="bot">BOT</span></div>
+      <div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div>
       <div id="${id}">${esc(fallback)}</div>
     </div>`;
   let content = '';
@@ -504,7 +587,7 @@ export function panelPage(opts: {
     modules.forEach(m=>body.modules[m]=on('mod-'+m));
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
-      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo e aplicado.';}
+      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo e aplicado.';if(window.kurovaHeartRain)window.kurovaHeartRain();}
       else{msg.className='err';msg.textContent='Erro ao salvar. Tente de novo.';}}
     catch(e){msg.className='err';msg.textContent='Erro de conexão ao salvar.';}
     btn.disabled=false;}
@@ -550,7 +633,7 @@ export function setupPage(redirectUri: string) {
     <p>No mesmo portal, em <b>OAuth2</b>, copie o <b>Client Secret</b>. Depois, no Render → serviço <b>yuna-bot-discord-1</b> → <b>Environment</b>, adicione a variável:</p>
     <p><code>DISCORD_CLIENT_SECRET</code> <span class="muted">(valor colado só lá — nunca no chat, nunca no código)</span></p>
     <p class="muted">Salvar a variável reinicia o serviço e o login passa a funcionar sem mudar código. As sessões ficam salvas no banco, então restart não desloga mais.</p>
-    <p><a class="btn" href="/">${ico('heart',17)}Voltar ao início</a></p>
+    <p><a class="btn" href="/">${kurovaEmoji('heart',24)}Voltar ao início</a></p>
   </div>`, null);
 }
 
