@@ -99,7 +99,7 @@ async function mpFetch(cfg: MpConfig, path: string, init: RequestInit, fetchFn: 
     headers: { Authorization: `Bearer ${cfg.accessToken}`, 'Content-Type': 'application/json', ...(init.headers || {}) },
   });
   const data: any = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error(`Mercado Pago respondeu ${res.status}`), { status: 502, mpStatus: res.status });
+  if (!res.ok) { const code = data?.code || data?.error || data?.cause?.[0]?.code || ''; const detail = String(data?.message || data?.cause?.[0]?.description || '').slice(0,200); throw Object.assign(new Error(`Mercado Pago respondeu ${res.status} ${code} ${detail}`.trim()), { status: 502, mpStatus: res.status }); }
   return data;
 }
 
