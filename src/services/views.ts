@@ -74,6 +74,12 @@ section{margin-top:56px}h2{font-size:clamp(24px,4vw,32px);margin:0 0 8px}
 .step{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:22px;transition:transform .2s,box-shadow .2s}
 .step:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(192,192,192,.3)}
 .step b{color:var(--accent);font-size:17px}.step p{color:var(--muted);margin:6px 0 0;font-size:14.5px}
+.backbtn{display:inline-flex;align-items:center;gap:8px;background:#101010;border:2px solid #2a2a2a;border-radius:999px;padding:7px 14px;color:var(--text);text-decoration:none;font-weight:800;font-size:14px;transition:border-color .15s}
+.backbtn:hover{border-color:#8a8a8a}
+.backbtn .ico-svg{transition:transform .15s}
+.backbtn:hover .ico-svg{transform:translateX(-3px)}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
 footer{border-top:2px solid var(--line);margin-top:64px;padding:26px 0 8px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .userchip{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14.5px;font-weight:800}
 .userchip img{width:32px;height:32px;border-radius:50%;border:2px solid var(--accent)}
@@ -710,7 +716,7 @@ export function panelPage(opts: {
     btn.disabled=false;}
   </script>`;
   return layout(guild.name, `
-  <p style="margin:10px 0 0"><a href="/dashboard">← Meus servidores</a></p>
+  <p style="margin:10px 0 0"><a class="backbtn" href="/dashboard">${ico('arrowleft',16)}Meus servidores</a></p>
   <div class="hero" style="padding:6px 0 10px"><div class="eyebrow">Painel do servidor</div>
   <h1 style="font-size:clamp(20px,3.2vw,27px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px">${esc(guild.name)}</h1></div>
   <div class="panel">

@@ -24,6 +24,7 @@ const PATHS: Record<string, string> = {
   sword: '<path d="M19.5 1.8 22.2 4.5 11 15.7 8.3 13z"/><path d="M6.8 11.5l5.7 5.7-1.8 1.8-5.7-5.7z"/><path d="M8.6 15.4l-4 4 1.8 1.8 4-4z"/><circle cx="3.8" cy="20.2" r="1.9"/>',
   loading: '<circle cx="12" cy="3.4" r="2"/><circle cx="18.1" cy="5.9" r="1.8" opacity=".85"/><circle cx="20.6" cy="12" r="1.6" opacity=".7"/><circle cx="18.1" cy="18.1" r="1.4" opacity=".55"/><circle cx="12" cy="20.6" r="1.2" opacity=".4"/><circle cx="5.9" cy="18.1" r="1.1" opacity=".3"/><circle cx="3.4" cy="12" r="1" opacity=".2"/><circle cx="5.9" cy="5.9" r=".9" opacity=".12"/>',
   userplus: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-6.5 7-6.5 1.5 0 2.9.4 4 1.1-.3.7-.5 1.5-.5 2.4H2z"/><path d="M17.8 13.5h2.2v3.3h3.3v2.2H20v3.3h-2.2V19h-3.3v-2.2h3.3z"/>',
+  arrowleft: '<path d="M20 10.8H8.2l4.6-4.6L11.1 4.5 3.6 12l7.5 7.5 1.7-1.7-4.6-4.6H20z"/>',
   plus: '<path d="M10.8 3h2.4v7.8H21v2.4h-7.8V21h-2.4v-7.8H3v-2.4h7.8z"/>',
 };
 
