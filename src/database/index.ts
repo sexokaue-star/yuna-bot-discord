@@ -2,7 +2,7 @@ import pg from 'pg';
 import { logger } from '../utils/logger.js';
 
 export const MODULES = ['economia', 'niveis', 'moderacao', 'boas-vindas', 'tickets', 'sugestoes', 'utilidades'] as const;
-export const COMMANDS = ['ajuda', 'ping', 'avatar'] as const;
+export const COMMANDS = ['ajuda', 'ping', 'avatar', 'banner'] as const;
 export type CommandName = typeof COMMANDS[number];
 
 export interface GuildConfig {

@@ -14,7 +14,7 @@ const messages = {
   'central.catdesc.niveis': 'XP, niveles y ranking',
   'central.catdesc.moderacao': 'Anti-spam, anti-enlaces y palabras bloqueadas',
   'central.catdesc.boas-vindas': 'Entrada, despedida y rol automático',
-  'central.catdesc.utilidades': 'Ayuda, ping y avatar del servidor',
+  'central.catdesc.utilidades': 'Ayuda, ping, avatar y banner del servidor',
   'central.utilities.title': 'Utilidades',
   'central.utilities.on': 'Comandos rápidos del día a día: {commands}.',
   'central.home.prefix': 'Prefijo:',
@@ -63,6 +63,11 @@ const messages = {
   'avatar.menu.global': 'Global',
   'avatar.menu.guild': 'De este servidor',
   'avatar.requestedBy': 'Pedido por {name}',
+  'slash.banner.description': 'Muestra el banner de un miembro.',
+  'slash.banner.member': 'Miembro cuyo banner mostrar (por defecto: tú).',
+  'banner.title': 'Banner de {name}',
+  'banner.open': 'Abrir imagen',
+  'banner.none': 'Este usuario no tiene banner.',
   'avatar.notYours': 'Este menú es de quien usó /avatar. Usa /avatar para abrir el tuyo.',
 } as const;
 export default messages;

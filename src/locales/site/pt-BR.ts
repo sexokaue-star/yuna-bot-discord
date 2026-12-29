@@ -47,6 +47,7 @@ const ptBR = {
   copyCommand: 'Copiar comando', copied: 'Copiado!', nothingFound: 'Nada com esse nome.',
   cmdAjudaDesc: 'Mostra os comandos e módulos ativos no servidor.',
   cmdPingDesc: 'Mostra a latência da Kurova com o Discord.',
+  cmdBannerDesc: 'Mostra o banner de um membro em tamanho grande.',
   cmdAvatarDesc: 'Mostra o avatar de um membro em tamanho grande.',
   modEconomyDesc: 'Saldo, daily, semanal, transferir, trabalhar, loja e ranking de ricos.',
   modTicketsDesc: 'Atendimento organizado com categorias e transcrição.',

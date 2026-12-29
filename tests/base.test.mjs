@@ -318,11 +318,11 @@ test('idiomas: central/ping e descrições slash nos três', () => {
   const home = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgK }).toJSON());
   assert.doesNotMatch(home, /heart|♥|🖤/);
   assert.match(home, /Prefixo:\*\* `k!`/); assert.match(home, /Também funciona com `\/`/);
-  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping e avatar do servidor/);
+  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping, avatar e banner do servidor/);
   assert.match(home, /"value":"utilidades"/); assert.match(home, /Utilidades/);
   const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: cfgK }).toJSON());
   assert.match(util, /k!ajuda/); assert.match(util, /k!ping/); assert.match(util, /k!avatar/);
-  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false } };
+  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false, banner: false } };
   const homeNoUtil = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgNoUtil }).toJSON());
   assert.doesNotMatch(homeNoUtil.split('Módulos ativos:')[1].split('"')[0], /Utilidades/);
   for (const [lang, pref, slash] of [['en-US','Prefix:','Also works with'],['es-ES','Prefijo:','También funciona con']]) {
@@ -440,4 +440,34 @@ test('avatar: 4096, formatos, menu global/servidor, pedido por, i18n e toggle', 
   assert.match(data.description_localizations['en-US'], /avatar/);
   assert.equal(defaultConfig('1').commandToggles.avatar, true);
   assert.equal(sanitizeConfig('1', { commandToggles: { avatar: false } }).commandToggles.avatar, false);
+});
+
+import bannerCmd, { bannerContainer } from '../dist/commands/utilidades/banner.js';
+test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e toggle', () => {
+  const mk = (banner) => ({ id: '111111111111111111', displayName: 'Vitor', username: 'vitor', banner,
+    bannerURL: ({ size, extension }) => banner ? `https://cdn.discordapp.com/banners/111/${banner}.${extension}?size=${size}` : null });
+  for (const [lang, title, open, none] of [
+    ['pt-BR','Banner de Vitor','Abrir imagem','Esse usuário não tem banner.'],
+    ['en-US',"Vitor's banner",'Open image','This user has no banner.'],
+    ['es-ES','Banner de Vitor','Abrir imagen','Este usuario no tiene banner.']]) {
+    const json = bannerContainer(mk('abc'), lang).toJSON();
+    assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
+    const text = JSON.stringify(json);
+    assert.match(text, new RegExp(title.replace("'","\\'"))); assert.match(text, new RegExp(open));
+    assert.match(text, /banners\/111\/abc\.png\?size=4096/);
+    assert.ok(json.components.some((c) => c.type === 12)); // MediaGallery
+    const empty = JSON.stringify(bannerContainer(mk(null), lang).toJSON());
+    assert.match(empty, new RegExp(none.replace('.','\\.')));
+    assert.doesNotMatch(empty, /MediaGallery|banners\//);
+  }
+  // animado usa gif
+  assert.match(JSON.stringify(bannerContainer(mk('a_xyz'), 'pt-BR').toJSON()), /a_xyz\.gif\?size=4096/);
+  const data = bannerCmd.data.toJSON();
+  assert.equal(data.name, 'banner');
+  assert.equal(data.options[0].name, 'membro'); assert.equal(data.options[0].required, false);
+  assert.match(data.description_localizations['en-US'], /banner/);
+  assert.equal(defaultConfig('1').commandToggles.banner, true);
+  assert.equal(sanitizeConfig('1', { commandToggles: { banner: false } }).commandToggles.banner, false);
+  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
+  assert.match(util, /k!banner/);
 });
