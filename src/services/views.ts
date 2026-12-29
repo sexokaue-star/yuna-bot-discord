@@ -235,16 +235,13 @@ body[data-page="home"] .bg{background:
   radial-gradient(820px 520px at 8% 18%,rgba(192,192,192,.07),transparent 60%),
   linear-gradient(180deg,#0b0b0b 0%,#050505 46%,#030303 100%)}
 .bg::before,.bg::after{content:"";position:absolute;pointer-events:none}
-.bg::before{inset:0;background:
-  linear-gradient(115deg,transparent 0 72%,rgba(245,245,245,.045) 72.2% 82%,transparent 82.2%),
-  linear-gradient(245deg,transparent 0 78%,rgba(192,192,192,.05) 78.2% 88%,transparent 88.2%),
-  linear-gradient(160deg,rgba(245,245,245,.035) 0 18%,transparent 18.2%)}
+.bg::before{inset:0;background:radial-gradient(520px 520px at var(--mx,50%) var(--my,38%),rgba(220,220,220,.10),transparent 65%)}
 .bg::after{inset:0;background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.72) 100%)}
 .bg .fog{position:absolute;width:70vw;height:38vh;border-radius:50%;background:radial-gradient(ellipse,rgba(220,220,220,.055),transparent 70%);filter:blur(42px);animation:fogdrift 34s ease-in-out infinite alternate}
 .bg .fog.f2{right:-18vw;top:38vh;animation-duration:34s}
 .bg .fog.f1{left:-16vw;top:8vh}
 @keyframes fogdrift{from{transform:translateX(0)}to{transform:translateX(7vw)}}
-.bg svg.mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.55;animation:meshdrift 55s ease-in-out infinite alternate}
+.bg svg.mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.55;animation:meshdrift 90s ease-in-out infinite alternate}
 body:not([data-page="home"]) .bg svg.mesh{opacity:.3}
 @keyframes meshdrift{from{transform:translateY(0)}to{transform:translateY(-18px)}}
 .logo img{width:40px;height:40px;display:block;object-fit:contain;background:transparent}
@@ -277,6 +274,33 @@ body:not([data-page="home"]) .bg svg.mesh{opacity:.3}
 body.no-anim .shard,body.no-anim .bg .fog,body.no-anim .bg svg.mesh{display:none!important}
 @media(prefers-reduced-motion:reduce){.shard,.bg .fog,.bg svg.mesh{display:none!important}}
 @media(max-width:760px){.k-logo-hero{width:min(250px,68vw)}}
+
+/* ===== upgrade visual: cursor, brilho, sidebar, editor ===== */
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-80%;width:55%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);transition:left .55s ease;pointer-events:none}
+.btn:hover::after{left:130%}
+.btn:active{transform:translateY(4px) scale(.98)}
+.card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-4px)}
+.sidebar a{position:relative;overflow:hidden;z-index:0}
+.sidebar a::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(245,245,245,.20),rgba(192,192,192,.06));transform:translateX(-101%);transition:transform .3s ease;z-index:-1}
+.sidebar a:hover::before,.sidebar a.active::before{transform:translateX(0)}
+.tk-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.tk-editor-grid .preview{position:sticky;top:16px;margin:0}
+.tk-actions{position:sticky;bottom:12px;z-index:40;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(16,16,16,.94);border:1px solid #2a2a2a;border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.65)}
+.cursor-dot,.cursor-ring{display:none}
+@media(pointer:fine){
+  body.has-cursor,body.has-cursor a,body.has-cursor button,body.has-cursor label,body.has-cursor summary{cursor:none}
+  body.has-cursor input,body.has-cursor textarea{cursor:text}
+  body.has-cursor select{cursor:pointer}
+  .cursor-dot{position:fixed;z-index:200;width:6px;height:6px;border-radius:50%;background:#f5f5f5;pointer-events:none;transform:translate(-50%,-50%);display:block}
+  .cursor-ring{position:fixed;z-index:200;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(220,220,220,.75);pointer-events:none;transform:translate(-50%,-50%);display:block;transition:width .18s,height .18s,border-color .18s,background .18s}
+  .cursor-ring.grow{width:52px;height:52px;border-color:#fff;background:rgba(245,245,245,.08)}
+  body.cursor-field .cursor-dot,body.cursor-field .cursor-ring{opacity:0}
+}
+@media(max-width:760px){.tk-editor-grid{grid-template-columns:1fr}.tk-editor-grid .preview{position:static}}
+body.no-anim .cursor-dot,body.no-anim .cursor-ring{display:none!important}
+@media(prefers-reduced-motion:reduce){.cursor-dot,.cursor-ring{display:none!important}.btn::after{display:none}}
 `;
 
 const CLIENT_JS = `
@@ -348,6 +372,13 @@ const CLIENT_JS = `
         if(dist<240)svg+='<line x1="'+pts[i2][0]+'" y1="'+pts[i2][1]+'" x2="'+pts[j][0]+'" y2="'+pts[j][1]+'" stroke="rgba(220,220,220,'+(0.16*(1-dist/240)).toFixed(3)+')" stroke-width="1"/>';}
       for(var k=0;k<pts.length;k++){
         if(Math.random()<0.5)svg+='<circle cx="'+pts[k][0]+'" cy="'+pts[k][1]+'" r="1.4" fill="rgba(245,245,245,.5)"/>';}
+      // triângulos low-poly preenchidos entre pontos próximos
+      for(var ti=0;ti<pts.length;ti++)for(var tj=ti+1;tj<pts.length;tj++)for(var tk=tj+1;tk<pts.length;tk++){
+        var d1=Math.hypot(pts[ti][0]-pts[tj][0],pts[ti][1]-pts[tj][1]);
+        var d2=Math.hypot(pts[tj][0]-pts[tk][0],pts[tj][1]-pts[tk][1]);
+        var d3=Math.hypot(pts[tk][0]-pts[ti][0],pts[tk][1]-pts[ti][1]);
+        if(d1<260&&d2<260&&d3<260&&Math.random()<0.35)
+          svg+='<polygon points="'+pts[ti]+' '+pts[tj]+' '+pts[tk]+'" fill="rgba(220,220,220,'+(0.02+Math.random()*0.045).toFixed(3)+')"/>';}
       // três facetas grandes e quase invisíveis nos cantos
       svg+='<polygon points="0,0 340,0 0,260" fill="rgba(245,245,245,.028)"/>';
       svg+='<polygon points="'+W+',0 '+W+',300 '+(W-380)+',0" fill="rgba(245,245,245,.035)"/>';
@@ -355,6 +386,26 @@ const CLIENT_JS = `
       var mesh=document.createElementNS('http://www.w3.org/2000/svg','svg');
       mesh.setAttribute('class','mesh');mesh.setAttribute('viewBox','0 0 '+W+' '+H);
       mesh.setAttribute('preserveAspectRatio','none');mesh.innerHTML=svg;bg.appendChild(mesh);
+    }
+    // luz prata seguindo o mouse + cursor próprio (só ponteiro fino)
+    if(window.matchMedia('(pointer:fine)').matches){
+      var dot=document.querySelector('.cursor-dot'),ring=document.querySelector('.cursor-ring');
+      var rx=innerWidth/2,ry=innerHeight/2,tx=rx,ty=ry;
+      document.body.classList.add('has-cursor');
+      document.addEventListener('mousemove',function(ev){
+        if(document.body.classList.contains('no-anim'))return;
+        tx=ev.clientX;ty=ev.clientY;
+        if(dot){dot.style.left=tx+'px';dot.style.top=ty+'px';}
+        if(bg){bg.style.setProperty('--mx',(tx/innerWidth*100)+'%');bg.style.setProperty('--my',(ty/innerHeight*100)+'%');}
+        var el=ev.target;
+        var field=el.closest&&el.closest('input,textarea,select');
+        document.body.classList.toggle('cursor-field',!!field);
+        var click=el.closest&&el.closest('a,button,summary,label,.switch');
+        if(ring)ring.classList.toggle('grow',!!click&&!field);
+      },{passive:true});
+      (function loop(){rx+=(tx-rx)*0.16;ry+=(ty-ry)*0.16;
+        if(ring){ring.style.left=rx+'px';ring.style.top=ry+'px';}
+        if(!document.body.classList.contains('no-anim'))requestAnimationFrame(loop);})();
     }
     // brilho prateado seguindo o mouse atrás da logo do hero
     var wrap=document.getElementById('hero-logo-wrap');
@@ -416,7 +467,7 @@ export function layout(title: string, body: string, session?: Session | null, pa
 <title>${esc(title)} — Kurova</title><meta name="description" content="${esc(t('metaDesc'))}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}.user-dropdown .logout-btn{background:none;border:0;width:100%;text-align:left;font:inherit;cursor:pointer}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
 <div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="background:transparent"></div><p>Kurova</p></div></div>
-<div class="bg" aria-hidden="true"><div class="fog f1"></div><div class="fog f2"></div></div>
+<div class="bg" aria-hidden="true"><div class="fog f1"></div><div class="fog f2"></div></div><div class="cursor-dot" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"></div>
 <main>
 <nav><a class="logo" href="/"><img src="${KUROVA_LOGO}" alt="${esc(t('logoAlt'))}" width="40" height="40">Kurova</a>
 <button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="navlinks">${kurovaEmoji('bell',22)}${t('menu')}</button>
@@ -780,9 +831,12 @@ export function panelPage(opts: {
             <span class="switch" style="flex:1"><span>${t('ticketNoColor')}</span><input type="checkbox" id="${prefix}NoColor" ${msg.color ? '' : 'checked'}></span>
           </span></label>
         </div>
+        <div class="tk-editor-grid"><div>
         <label>${t('ticketFieldTitle')} <span class="muted">(100)</span><input id="${prefix}Title" maxlength="100" value="${esc(msg.title)}"></label>
         <label>${t('ticketFieldText')} <span class="muted">(2000)</span><textarea id="${prefix}Text" maxlength="2000" rows="4">${esc(msg.text)}</textarea></label>
+        </div>
         <div class="preview" aria-label="${esc(t('previewLabel'))}"><div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div><div class="tkprev" id="${prefix}Preview"></div></div>
+        </div>
       </div>`;
     const typeCards = [0,1,2,3,4].map((i) => {
       const type = cfg.ticketTypes[i];
@@ -901,10 +955,10 @@ export function panelPage(opts: {
         syncAdd();draw();
       })();
       </script>
-      <p style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <div class="tk-actions" style="margin-top:16px">
         <button class="btn" type="button" id="ticketSaveBtn" onclick="save()">${ico('check',17)}${t('save')}</button>
         <button class="btn ghost" type="button" id="ticketPublishBtn" onclick="publishTickets()">${ico('check',17)}${t('ticketPublish')}</button>
-        <span id="ticketMsg" role="status" class="muted"></span></p></div>`;
+        <span id="ticketMsg" role="status" class="muted"></span></div></div>`;
   } else {
     const switches = COMMANDS.map((c) =>
       `<div class="switch"><span><code>/${c}</code></span><input type="checkbox" id="cmd-${c}" ${cfg.commandToggles[c] !== false ? 'checked' : ''}></div>`).join('');
