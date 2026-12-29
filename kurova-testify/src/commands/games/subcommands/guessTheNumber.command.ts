@@ -21,8 +21,8 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "games",
-					title: "Guess the number",
-					description: `I am thinking of a number between **1** and **${formatNumber(maximum)}**. You have 60 seconds and six guesses.`,
+					title: "Adivinhe o número",
+					description: `Estou pensando em um número entre **1** e **${formatNumber(maximum)}**. Você tem 60 segundos e seis tentativas.`,
 				}),
 			],
 		});
@@ -54,10 +54,10 @@ export default defineCommand({
 				embeds: [
 					embed({
 						category: "games",
-						title: winner ? "Correct" : "Game over",
+						title: winner ? "Acertou" : "Fim de jogo",
 						description: winner
-							? `${winner} got it \u2014 the number was **${formatNumber(target)}**.`
-							: `Nobody guessed it. The number was **${formatNumber(target)}**.`,
+							? `${winner} acertou \u2014 o número era **${formatNumber(target)}**.`
+							: `Ninguém acertou. O número era **${formatNumber(target)}**.`,
 					}),
 				],
 			}),

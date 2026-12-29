@@ -33,9 +33,9 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "moderation",
-					title: "🔒 Channel locked",
-					description: `${channel} has been locked.`,
-					fields: [{ name: "Reason", value: reason }],
+					title: "🔒 Canal trancado",
+					description: `${channel} foi trancado.`,
+					fields: [{ name: "Motivo", value: reason }],
 				}),
 			],
 		});

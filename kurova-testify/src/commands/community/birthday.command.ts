@@ -56,13 +56,13 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "community",
-							title: "🎂 Birthday shared",
+							title: "🎂 Aniversário compartilhado",
 							description: [
-								`This server will wish you a happy birthday on **${dayMonth(shared.day, shared.month)}**. Only the day and month are kept.`,
+								`Este servidor vai te desejar feliz aniversário em **${dayMonth(shared.day, shared.month)}**. Só o dia e o mês ficam guardados.`,
 								settings.enabled
-									? `It is posted in <#${settings.channelId ?? ""}>, in UTC.`
-									: "This server has not turned birthday posts on yet, so nothing is posted until it does.",
-								"Take it back at any time with `/birthday remove`.",
+									? `A mensagem é publicada em <#${settings.channelId ?? ""}>, em UTC.`
+									: "Este servidor ainda não ativou as mensagens de aniversário, então nada é publicado até ativar.",
+								"Retire quando quiser com `/aniversario remover`.",
 							].join("\n"),
 						}),
 					],
@@ -79,8 +79,8 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "community",
-							title: "Birthday removed",
-							description: "This server no longer knows your birthday.",
+							title: "Aniversário removido",
+							description: "Este servidor não sabe mais seu aniversário.",
 						}),
 					],
 				});
@@ -104,10 +104,10 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "community",
-							title: "🎂 Coming up",
+							title: "🎂 Próximos aniversários",
 							description:
 								lines.length === 0
-									? "Nobody has shared a birthday with this server yet. Share yours with `/birthday set`."
+									? "Ninguém compartilhou o aniversário com este servidor ainda. Compartilhe o seu com `/aniversario definir`."
 									: lines.join("\n"),
 						}),
 					],

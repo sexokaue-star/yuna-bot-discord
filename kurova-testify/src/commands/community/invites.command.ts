@@ -9,7 +9,7 @@ import { INVITE_LIMITS } from "@testify/shared";
 /** Nothing counted and nobody counting look the same without this. */
 async function offNote(guildId: string): Promise<string> {
 	if ((await getInviteSettings(guildId))?.enabled === true) return "";
-	return "\n-# Invite tracking is off here. Somebody with Manage Server can turn it on with `/invites settings`.";
+	return "\n-# O rastreamento de convites está desligado aqui. Quem tem Gerenciar Servidor pode ativar com `/convites configuracoes`.";
 }
 
 export default defineCommand({
@@ -34,21 +34,21 @@ export default defineCommand({
 				const inviterId = joined?.inviterId ?? null;
 				const joinedWith =
 					joined?.vanity === true
-						? "The server's own link"
+						? "O link do próprio servidor"
 						: inviterId === null
-							? "Not known"
-							: `${(await peopleById(interaction.client, [inviterId]))(inviterId)}'s invite`;
+							? "Não se sabe"
+							: `Convite de ${(await peopleById(interaction.client, [inviterId]))(inviterId)}`;
 
 				await reply(interaction, {
 					embeds: [
 						embed({
 							category: "community",
-							title: `📨 ${escapeMarkdown(target.username)}'s invites`,
-							description: `Their invites brought in **${formatNumber(standing.joins)}** ${standing.joins === 1 ? "member" : "members"}.${note}`,
+							title: `📨 Convites de ${escapeMarkdown(target.username)}`,
+							description: `Os convites dessa pessoa trouxeram **${formatNumber(standing.joins)}** ${standing.joins === 1 ? "membro" : "membros"}.${note}`,
 							fields: [
-								{ name: "Still here", value: formatNumber(standing.joins - standing.left), inline: true },
-								{ name: "Left since", value: formatNumber(standing.left), inline: true },
-								{ name: "They joined with", value: joinedWith, inline: true },
+								{ name: "Ainda aqui", value: formatNumber(standing.joins - standing.left), inline: true },
+								{ name: "Saíram depois", value: formatNumber(standing.left), inline: true },
+								{ name: "Entrou com", value: joinedWith, inline: true },
 							],
 						}),
 					],
@@ -69,7 +69,7 @@ export default defineCommand({
 				const description = `${standingLines(top, nameOf)}${note}`;
 
 				await reply(interaction, {
-					embeds: [embed({ category: "community", title: "📨 Top inviters", description })],
+					embeds: [embed({ category: "community", title: "📨 Quem mais convidou", description })],
 					allowedMentions: { parse: [] },
 				});
 			},

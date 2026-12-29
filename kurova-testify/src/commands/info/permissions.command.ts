@@ -1,8 +1,9 @@
 import { PermissionFlagsBits } from "discord.js";
+import { permissionNamesIn } from "@core/language";
 import { defineCommand } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { embed, reply } from "@lib/discord";
-import { escapeMarkdown, permissionNames } from "@lib/format";
+import { escapeMarkdown } from "@lib/format";
 
 export default defineCommand({
 	name: "permissions",
@@ -15,21 +16,21 @@ export default defineCommand({
 	async run(interaction) {
 		const target = interaction.options.getUser("user") ?? interaction.user;
 		const member = interaction.guild ? await interaction.guild.members.fetch(target.id).catch(() => null) : null;
-		if (!member) throw new UserFacingError("That member is not in this server.");
+		if (!member) throw new UserFacingError("Esse membro não está neste servidor.");
 
 		const all = Object.keys(PermissionFlagsBits) as (keyof typeof PermissionFlagsBits)[];
 		const list = (heading: string, held: boolean): string => {
-			const names = permissionNames(all.filter((flag) => member.permissions.has(PermissionFlagsBits[flag]) === held));
-			return `### ${heading} (${String(names.length)})\n${names.map((name) => `\`${name}\``).join(", ") || "None"}`;
+			const names = permissionNamesIn("pt", all.filter((flag) => member.permissions.has(PermissionFlagsBits[flag]) === held));
+			return `### ${heading} (${String(names.length)})\n${names.map((name) => `\`${name}\``).join(", ") || "Nenhuma"}`;
 		};
 
 		await reply(interaction, {
 			embeds: [
 				embed({
 					category: "info",
-					title: `Permissions for ${escapeMarkdown(member.displayName)}`,
+					title: `Permissões de ${escapeMarkdown(member.displayName)}`,
 					// Not fields, which are too short to hold every permission there is.
-					description: [list("✅ Granted", true), list("❌ Denied", false)].join("\n"),
+					description: [list("✅ Concedidas", true), list("❌ Negadas", false)].join("\n"),
 					thumbnail: target.displayAvatarURL(),
 					footer: `${target.username} • ${target.id}`,
 				}),

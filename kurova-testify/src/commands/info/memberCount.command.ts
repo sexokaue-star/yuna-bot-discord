@@ -35,10 +35,10 @@ export default defineCommand({
 		const { total, people, bots, joinedDay, joinedWeek } = await readMemberCounts(guild);
 
 		const counts = [
-			["People", people],
+			["Pessoas", people],
 			["Bots", bots],
-			["Joined 24h", joinedDay],
-			["Joined 7d", joinedWeek],
+			["Entraram em 24h", joinedDay],
+			["Entraram em 7 dias", joinedWeek],
 			["Total", total],
 		] as const;
 		// A slice is part of the whole, which the newest members and the total are not.
@@ -49,7 +49,7 @@ export default defineCommand({
 				type: chartType,
 				data: {
 					labels: shown.map(([label]) => label),
-					datasets: [{ label: "Members", data: shown.map(([, value]) => value), backgroundColor: COLOURS }],
+					datasets: [{ label: "Membros", data: shown.map(([, value]) => value), backgroundColor: COLOURS }],
 				},
 			})
 			.setWidth(600)
@@ -60,13 +60,13 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "info",
-					title: `Member count for ${escapeMarkdown(guild.name)}`,
+					title: `Contagem de membros de ${escapeMarkdown(guild.name)}`,
 					description: [
 						`**Total** ${formatNumber(total)}`,
-						`**People** ${formatNumber(people)}`,
+						`**Pessoas** ${formatNumber(people)}`,
 						`**Bots** ${formatNumber(bots)}`,
-						`**Joined in the last 24h** ${formatNumber(joinedDay)}`,
-						`**Joined in the last 7 days** ${formatNumber(joinedWeek)}`,
+						`**Entraram nas últimas 24h** ${formatNumber(joinedDay)}`,
+						`**Entraram nos últimos 7 dias** ${formatNumber(joinedWeek)}`,
 					].join("\n"),
 					image: chart.getUrl(),
 				}),

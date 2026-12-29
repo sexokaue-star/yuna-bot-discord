@@ -46,7 +46,7 @@ export default defineCommand({
 			.filter((message) => !message.pinned)
 			.slice(0, amount);
 
-		if (candidates.length === 0) throw new UserFacingError("There was nothing to delete.");
+		if (candidates.length === 0) throw new UserFacingError("Não havia nada para apagar.");
 
 		// Discord refuses to bulk-delete anything older than 14 days.
 		const deleted = await channel.bulkDelete(candidates, true);
@@ -55,9 +55,9 @@ export default defineCommand({
 		await reply(interaction, {
 			embeds: [
 				successEmbed(
-					`Deleted **${formatNumber(deleted.size)}** ${deleted.size === 1 ? "message" : "messages"}${target ? ` from ${target.toString()}` : ""}.` +
+					`Apaguei **${formatNumber(deleted.size)}** ${deleted.size === 1 ? "mensagem" : "mensagens"}${target ? ` de ${target.toString()}` : ""}.` +
 						(skipped > 0
-							? `\n-# ${formatNumber(skipped)} older than 14 days were left, since Discord will not bulk-delete those.`
+							? `\n-# ${formatNumber(skipped)} com mais de 14 dias ficaram, porque o Discord não apaga essas em massa.`
 							: ""),
 				),
 			],

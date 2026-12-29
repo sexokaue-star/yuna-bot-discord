@@ -46,7 +46,7 @@ export default defineCommand({
 
 		const status = await fetchJson("mcsrvstat", `${base}/${encodeURIComponent(address)}`, statusSchema);
 		if (!status.online) {
-			throw new UserFacingError(`**${escapeMarkdown(address)}** appears to be offline or does not exist.`);
+			throw new UserFacingError(`**${escapeMarkdown(address)}** parece estar offline ou não existe.`);
 		}
 		// Whoever runs the server writes these, so a link in them is shown as text rather than under the bot's name.
 		const motd = escapeMarkdown(status.motd?.clean.join("\n").trim() ?? "");
@@ -56,23 +56,23 @@ export default defineCommand({
 				embed({
 					category: "community",
 					title: status.hostname ?? address,
-					description: truncate(motd === "" ? "No message of the day." : motd, 500),
+					description: truncate(motd === "" ? "Sem mensagem do dia." : motd, 500),
 					fields: [
 						{ name: "Status", value: "\u{1f7e2} Online", inline: true },
 						{
-							name: "Players",
+							name: "Jogadores",
 							value: `${formatNumber(status.players?.online ?? 0)} / ${formatNumber(status.players?.max ?? 0)}`,
 							inline: true,
 						},
-						{ name: "Version", value: escapeMarkdown(status.version ?? "") || "Unknown", inline: true },
+						{ name: "Versão", value: escapeMarkdown(status.version ?? "") || "Desconhecida", inline: true },
 						{
-							name: "Address",
+							name: "Endereço",
 							value: `${escapeMarkdown(status.ip ?? address)}:${status.port ?? 25_565}`,
 							inline: true,
 						},
-						{ name: "Software", value: escapeMarkdown(status.software ?? "") || "Unknown", inline: true },
+						{ name: "Software", value: escapeMarkdown(status.software ?? "") || "Desconhecido", inline: true },
 					],
-					footer: `${edition} edition`,
+					footer: `Edição ${edition === "bedrock" ? "Bedrock" : "Java"}`,
 				}),
 			],
 		});

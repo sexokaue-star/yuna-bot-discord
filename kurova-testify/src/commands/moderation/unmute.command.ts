@@ -27,7 +27,7 @@ export default defineCommand({
 		await reply(interaction, {
 			embeds: [
 				actionEmbed({
-					action: "Timeout removed",
+					action: "Silenciamento removido",
 					emoji: theme.emoji.success,
 					target,
 					moderator: interaction.user,

@@ -11,11 +11,11 @@ function compatibility(firstId: string, secondId: string): number {
 }
 
 function verdict(score: number): string {
-	if (score >= 90) return "A perfect match. 💞";
-	if (score >= 70) return "There is real potential here. 💖";
-	if (score >= 50) return "Could work with some effort. 💗";
-	if (score >= 30) return "It would be complicated. 💔";
-	return "Best left as friends. 🙃";
+	if (score >= 90) return "Combinação perfeita. 💞";
+	if (score >= 70) return "Tem potencial de verdade aqui. 💖";
+	if (score >= 50) return "Pode dar certo com um pouco de esforço. 💗";
+	if (score >= 30) return "Seria complicado. 💔";
+	return "Melhor ficar só na amizade. 🙃";
 }
 
 export default defineCommand({
@@ -33,7 +33,7 @@ export default defineCommand({
 		const first = interaction.options.getUser("first", true);
 		const second = interaction.options.getUser("second") ?? interaction.user;
 
-		if (first.id === second.id) throw new UserFacingError("Pick two different people.");
+		if (first.id === second.id) throw new UserFacingError("Escolhe duas pessoas diferentes.");
 
 		const score = compatibility(first.id, second.id);
 
@@ -41,7 +41,7 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "fun",
-					title: "💘 Compatibility check",
+					title: "💘 Teste de compatibilidade",
 					description: [
 						`**${escapeMarkdown(first.displayName)}** 💞 **${escapeMarkdown(second.displayName)}**`,
 						"",

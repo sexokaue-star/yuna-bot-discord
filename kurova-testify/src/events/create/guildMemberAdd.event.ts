@@ -4,7 +4,7 @@ import { toError } from "@core/errors";
 import { defineEvent } from "@core/event";
 import { getAutoRoles } from "@database/repositories/autoRoleRepository";
 import { getWelcome } from "@database/repositories/welcomeRepository";
-import { canPostNow, containerPayload } from "@lib/discord";
+import { canPostNow } from "@lib/discord";
 import { countMove } from "@lib/info";
 import { trackJoin } from "@lib/invites";
 import { memberJoined, writeAuditLog } from "@lib/moderation";
@@ -39,7 +39,7 @@ export default defineEvent({
 						return;
 					}
 
-					await member.roles.add(roleId, "Auto-role").catch((error: unknown) => {
+					await member.roles.add(roleId, "Cargo automático").catch((error: unknown) => {
 						client.logger.warn(
 							{ err: toError(error), roleId, guildId: member.guild.id },
 							"[AUTO_ROLE] Could not give a role on join. Check the role sits below the bot's highest role.",
@@ -65,7 +65,7 @@ export default defineEvent({
 				});
 
 				if (greeting !== null) {
-					await channel.send(containerPayload(greeting)).catch((error: unknown) => {
+					await channel.send(greeting).catch((error: unknown) => {
 						client.logger.warn(
 							{ err: toError(error), guildId: member.guild.id, channelId: channel.id },
 							"[WELCOME] Could not post the welcome message. Check the bot can post and embed links in that channel.",

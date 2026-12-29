@@ -26,7 +26,8 @@ export default defineCommand({
 
 		const art = figletText(text);
 		// The font draws Latin letters, digits and punctuation; an emoji or another script alone leaves an empty box.
-		if (art.trim() === "") throw new UserFacingError("I can draw letters, numbers and punctuation, but none of that.");
+		if (art.trim() === "")
+			throw new UserFacingError("Eu consigo desenhar letras, números e pontuação, mas isso aí não.");
 
 		await reply(interaction, { embeds: [embed({ category: "fun", description: `\`\`\`\n${art}\n\`\`\`` })] });
 	},

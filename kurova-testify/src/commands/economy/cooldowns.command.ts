@@ -13,13 +13,13 @@ const TRACKED: {
 	/** Listed only while this is owned. */
 	itemId?: string;
 }[] = [
-	{ key: "daily", label: "Daily reward", emoji: "\u{1f4c5}", command: "/daily" },
-	{ key: "work", label: "Work", emoji: "\u{1f4bc}", command: "/work" },
-	{ key: "rob", label: "Rob", emoji: "\u{1f978}", command: "/rob" },
-	{ key: "heist", label: "Heist", emoji: "\u{1f3ad}", command: "/heist" },
-	{ key: "beg", label: "Beg", emoji: "\u{1f450}", command: "/beg" },
-	{ key: "fish", label: "Fishing", emoji: "🎣", command: "/inventory", itemId: "fishing_rod" },
-	{ key: "hunt", label: "Hunting", emoji: "🔫", command: "/inventory", itemId: "hunting_rifle" },
+	{ key: "daily", label: "Recompensa diária", emoji: "\u{1f4c5}", command: "/diario" },
+	{ key: "work", label: "Trabalho", emoji: "\u{1f4bc}", command: "/trabalhar" },
+	{ key: "rob", label: "Roubo", emoji: "\u{1f978}", command: "/roubar" },
+	{ key: "heist", label: "Assalto", emoji: "\u{1f3ad}", command: "/assalto" },
+	{ key: "beg", label: "Mendigar", emoji: "\u{1f450}", command: "/mendigar" },
+	{ key: "fish", label: "Pesca", emoji: "🎣", command: "/inventario", itemId: "fishing_rod" },
+	{ key: "hunt", label: "Caça", emoji: "🔫", command: "/inventario", itemId: "hunting_rifle" },
 ];
 
 export default defineCommand({
@@ -42,7 +42,7 @@ export default defineCommand({
 
 			return {
 				name: `${entry.emoji} ${entry.label}`,
-				value: `${now < ready ? `\u23f3 ${discordTime(ready, "R")}` : "\u2705 Ready"}\n\`${entry.command}\``,
+				value: `${now < ready ? `\u23f3 ${discordTime(ready, "R")}` : "\u2705 Pronto"}\n\`${entry.command}\``,
 				inline: true,
 			};
 		});
@@ -51,8 +51,8 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "economy",
-					title: "Your cooldowns",
-					description: "When each economy command is next available.",
+					title: "Seus tempos de espera",
+					description: "Quando cada comando de economia fica disponível de novo.",
 					fields,
 				}),
 			],

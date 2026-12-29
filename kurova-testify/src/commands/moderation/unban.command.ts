@@ -23,7 +23,7 @@ export default defineCommand({
 		const userId = interaction.options.getString("user-id", true).replace(/\D/g, "");
 		const reason = interaction.options.getString("reason") ?? DEFAULT_REASON;
 
-		if (!SNOWFLAKE.test(userId)) throw new UserFacingError("That is not a valid user ID.");
+		if (!SNOWFLAKE.test(userId)) throw new UserFacingError("Esse não é um ID de usuário válido.");
 
 		await interaction.deferReply();
 		const answer = await unbanAndSay(guild, userId, interaction.user, reason);

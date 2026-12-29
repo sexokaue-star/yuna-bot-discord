@@ -1,7 +1,8 @@
 import { defineCommand, inGuild, roleOption } from "@core/command";
+import { permissionNamesIn } from "@core/language";
 import { UserFacingError } from "@core/errors";
 import { embed, reply, roleColour } from "@lib/discord";
-import { discordTime, escapeMarkdown, formatNumber, permissionNames } from "@lib/format";
+import { discordTime, escapeMarkdown, formatNumber } from "@lib/format";
 
 export default defineCommand({
 	name: "role-info",
@@ -13,11 +14,11 @@ export default defineCommand({
 
 	async run(interaction) {
 		const role = roleOption(interaction, "role");
-		if (role.name === "@everyone") throw new UserFacingError("The `@everyone` role has no useful information.");
+		if (role.name === "@everyone") throw new UserFacingError("O cargo `@everyone` não tem informações úteis.");
 
 		await interaction.deferReply();
 
-		const permissions = permissionNames(role.permissions.toArray());
+		const permissions = permissionNamesIn("pt", role.permissions.toArray());
 		// The role's own list holds only the members the bot has met since it started.
 		const holders = await inGuild(interaction)
 			.roles.fetchMemberCounts()
@@ -26,9 +27,9 @@ export default defineCommand({
 
 		const colour = roleColour(role);
 		const traits = [
-			...(role.hoist ? ["shown separately"] : []),
-			...(role.mentionable ? ["anyone can mention it"] : []),
-			...(role.managed ? ["run by an app"] : []),
+			...(role.hoist ? ["exibido separadamente"] : []),
+			...(role.mentionable ? ["qualquer pessoa pode mencionar"] : []),
+			...(role.managed ? ["gerenciado por um app"] : []),
 		];
 
 		await reply(interaction, {
@@ -36,20 +37,20 @@ export default defineCommand({
 				embed({
 					colour: role.colors.primaryColor === 0 ? undefined : role.hexColor,
 					category: "info",
-					title: `Role: ${escapeMarkdown(role.name)}`,
+					title: `Cargo: ${escapeMarkdown(role.name)}`,
 					description: [
 						`${role} · \`${role.id}\``,
 						"",
-						`**Members:** ${formatNumber(holders)}`,
-						`**Position:** ${String(role.position)}`,
-						...(colour === null ? [] : [`**Colour:** ${colour}`]),
-						`**Created:** ${discordTime(role.createdAt, "D")} (${discordTime(role.createdAt, "R")})`,
-						...(traits.length === 0 ? [] : [`**Settings:** ${traits.join(", ")}`]),
+						`**Membros:** ${formatNumber(holders)}`,
+						`**Posição:** ${String(role.position)}`,
+						...(colour === null ? [] : [`**Cor:** ${colour}`]),
+						`**Criado em:** ${discordTime(role.createdAt, "D")} (${discordTime(role.createdAt, "R")})`,
+						...(traits.length === 0 ? [] : [`**Configurações:** ${traits.join(", ")}`]),
 					].join("\n"),
 					fields: [
 						{
-							name: `Permissions (${permissions.length})`,
-							value: permissions.join(", ") || "None",
+							name: `Permissões (${permissions.length})`,
+							value: permissions.join(", ") || "Nenhuma",
 						},
 					],
 				}),

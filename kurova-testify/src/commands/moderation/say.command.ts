@@ -22,12 +22,12 @@ export default defineCommand({
 
 	async run(interaction) {
 		const message = interaction.options.getString("message", true).trim();
-		if (message === "") throw new UserFacingError("Give me something to say.");
+		if (message === "") throw new UserFacingError("Me passe algo para dizer.");
 		if (containsProfanity(message)) throw new UserFacingError(strings.generic.profanity);
 
 		const target = textChannelOption(interaction, "channel") ?? inTextChannel(interaction);
 		if (!target.isTextBased() || !target.isSendable()) {
-			throw new UserFacingError("I cannot send messages in that channel.");
+			throw new UserFacingError("Não consigo enviar mensagens nesse canal.");
 		}
 
 		const asEmbed = interaction.options.getBoolean("as-embed") ?? false;
@@ -39,6 +39,6 @@ export default defineCommand({
 				: { content: message, allowedMentions: { parse: [] } },
 		);
 
-		await reply(interaction, { embeds: [successEmbed(`Message sent in ${target}.`)] });
+		await reply(interaction, { embeds: [successEmbed(`Mensagem enviada em ${target}.`)] });
 	},
 });

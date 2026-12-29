@@ -22,24 +22,24 @@ export default defineCommand({
 		const now = Date.now();
 
 		const ready = readyAt(account, "beg");
-		if (now < ready) throw new UserFacingError(`Give it a rest. Try again ${discordTime(ready, "R")}.`);
+		if (now < ready) throw new UserFacingError(`Dá um tempo. Tenta de novo ${discordTime(ready, "R")}.`);
 
 		const amount = atRate(randomInt(ECONOMY.begMin, ECONOMY.begMax + 1), (await getTuning(guild.id)).payRate);
 		const gains = { wallet: amount, begged: 1 };
 		if (!(await claimCooldown(guild.id, interaction.user.id, "beg", account.lastBegged, new Date(now), gains))) {
-			throw new UserFacingError("You only just asked. Give it a few minutes.");
+			throw new UserFacingError("Você acabou de pedir. Espera uns minutinhos.");
 		}
 
 		await reply(interaction, {
 			embeds: [
 				embed({
 					category: "economy",
-					title: "🙏 Begging",
+					title: "🙏 Mendigando",
 					description:
 						amount > 0
-							? `Someone took pity on you and handed over **${formatNumber(amount)}**.`
-							: "Nobody gave you anything. Better luck next time.",
-					fields: [{ name: "Next try", value: discordTime(now + ECONOMY_COOLDOWNS.beg, "R"), inline: true }],
+							? `Alguém ficou com dó de você e te deu **${formatNumber(amount)}**.`
+							: "Ninguém te deu nada. Mais sorte da próxima vez.",
+					fields: [{ name: "Próxima tentativa", value: discordTime(now + ECONOMY_COOLDOWNS.beg, "R"), inline: true }],
 				}),
 			],
 		});

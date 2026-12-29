@@ -4,7 +4,7 @@ import { type CommandInput, defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { getWelcome, saveWelcome } from "@database/repositories/welcomeRepository";
 import { MAX_PICTURE_SIDE, safeToDecode } from "@lib/canvas";
-import { reply, successEmbed } from "@lib/discord";
+import { reply, replyAsBuilt, successEmbed } from "@lib/discord";
 import { recordsSettings } from "@lib/settings";
 import {
 	canGreet,
@@ -54,18 +54,18 @@ export default recordsSettings(
 				async run(interaction) {
 					const guild = inGuild(interaction);
 					if ((await getWelcome(guild.id, { picture: false })) === null) {
-						throw new UserFacingError("Set the welcome system up first with `/welcome setup`.");
+						throw new UserFacingError("Configure o sistema de boas-vindas primeiro com `/boas-vindas configurar`.");
 					}
 
 					const file = interaction.options.getAttachment("image", true);
 
 					// Checked before downloading, so a huge upload never reaches memory.
 					const verdict = checkBackground(file);
-					if (!verdict.ok) throw new UserFacingError(verdict.reason ?? "That image cannot be used.");
+					if (!verdict.ok) throw new UserFacingError(verdict.reason ?? "Essa imagem não pode ser usada.");
 
 					await interaction.deferReply();
 
-					const failed = new UserFacingError("I could not download that image. Try uploading it again.");
+					const failed = new UserFacingError("Não consegui baixar essa imagem. Tente enviar de novo.");
 					const response = await fetch(file.url, { signal: AbortSignal.timeout(LIMITS.externalApiTimeoutMs) }).catch(
 						() => null,
 					);
@@ -80,7 +80,7 @@ export default recordsSettings(
 
 					if (!safeToDecode(image)) {
 						throw new UserFacingError(
-							`Use a PNG, JPG or WebP no more than ${String(MAX_PICTURE_SIDE)} pixels wide or high.`,
+							`Use um PNG, JPG ou WebP com no máximo ${String(MAX_PICTURE_SIDE)} pixels de largura ou altura.`,
 						);
 					}
 
@@ -95,7 +95,7 @@ export default recordsSettings(
 					});
 
 					await reply(interaction, {
-						embeds: [successEmbed("Background saved, and the greeting is now an image card. Try `/welcome test`.")],
+						embeds: [successEmbed("Fundo salvo, e a saudação agora é um cartão com imagem. Teste com `/boas-vindas testar`.")],
 					});
 				},
 			},
@@ -116,14 +116,14 @@ export default recordsSettings(
 					const guild = inGuild(interaction);
 					const settings = await getWelcome(guild.id);
 					const config = normaliseWelcome(settings);
-					if (config === null) throw new UserFacingError("The welcome system is not set up. Try `/welcome setup`.");
+					if (config === null) throw new UserFacingError("O sistema de boas-vindas não está configurado. Use `/boas-vindas configurar`.");
 
 					await interaction.deferReply();
 
 					const member = await guild.members.fetch(interaction.user.id).catch(() => null);
-					if (member === null) throw new UserFacingError("I could not read your member profile.");
+					if (member === null) throw new UserFacingError("Não consegui ler o seu perfil de membro.");
 
-					await reply(interaction, await greetingFor(member, config, settings));
+					await replyAsBuilt(interaction, await greetingFor(member, config, settings));
 				},
 			},
 		],

@@ -39,7 +39,7 @@ export default defineCommand({
 		});
 
 		if (!summary || summary.extract.length === 0) {
-			throw new UserFacingError(`Wikipedia has no article matching **${escapeMarkdown(query)}**.`);
+			throw new UserFacingError(`A Wikipédia não tem nenhum artigo correspondente a **${escapeMarkdown(query)}**.`);
 		}
 
 		await reply(interaction, {

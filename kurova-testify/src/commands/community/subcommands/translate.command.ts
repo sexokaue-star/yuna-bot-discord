@@ -61,16 +61,16 @@ export default defineCommand({
 			.join("")
 			.trim();
 
-		if (translated.length === 0) throw new UserFacingError("I could not translate that.");
+		if (translated.length === 0) throw new UserFacingError("Não consegui traduzir isso.");
 
 		await reply(interaction, {
 			embeds: [
 				embed({
 					category: "community",
-					title: "Translation",
+					title: "Tradução",
 					fields: [
 						{ name: `Original (${payload[2]})`, value: truncate(text, 1_000) },
-						{ name: `Translated (${target})`, value: truncate(translated, 1_000) },
+						{ name: `Traduzido (${target})`, value: truncate(translated, 1_000) },
 					],
 				}),
 			],

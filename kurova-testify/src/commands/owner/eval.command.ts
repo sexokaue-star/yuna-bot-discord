@@ -58,11 +58,11 @@ const evalCommand = defineCommand({
 			embeds: [
 				embed({
 					colour: failed ? theme.colours.error : theme.colours.success,
-					title: failed ? "Evaluation failed" : "Evaluation result",
+					title: failed ? "A avaliação falhou" : "Resultado da avaliação",
 					fields: [
-						{ name: "Input", value: codeBlock(code, 900) },
-						{ name: "Output", value: codeBlock(shown, 900) },
-						{ name: "Took", value: `${elapsedMs.toFixed(2)}ms`, inline: true },
+						{ name: "Entrada", value: codeBlock(code, 900) },
+						{ name: "Saída", value: codeBlock(shown, 900) },
+						{ name: "Tempo", value: `${elapsedMs.toFixed(2)}ms`, inline: true },
 					],
 				}),
 			],

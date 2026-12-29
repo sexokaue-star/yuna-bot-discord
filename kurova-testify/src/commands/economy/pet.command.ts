@@ -6,8 +6,24 @@ import { embed, reply, successEmbed } from "@lib/discord";
 import { balancesOf, findPet, isPetRarity, PET_RARITIES, petCondition, petIncome, shopScreen } from "@lib/economy";
 import { discordTime, escapeMarkdown, formatNumber, progressBar } from "@lib/format";
 
-const GONE = "Your pet has just been rehomed, so nothing changed.";
-const NO_PET = "You do not have a pet yet. Adopt one with `/pet shop`.";
+const MOODS: Record<string, string> = {
+	Starving: "Morrendo de fome",
+	Miserable: "Muito triste",
+	Hungry: "Com fome",
+	Bored: "Entediado",
+	Happy: "Feliz",
+};
+
+const RARITIES: Record<string, string> = {
+	common: "Comum",
+	uncommon: "Incomum",
+	rare: "Raro",
+	epic: "Épico",
+	legendary: "Lendário",
+};
+
+const GONE = "Seu pet acabou de ganhar um novo lar, então nada mudou.";
+const NO_PET = "Você ainda não tem um pet. Adota um com `/pet loja`.";
 
 export default defineCommand({
 	name: "pet",
@@ -54,11 +70,11 @@ export default defineCommand({
 				if (!pet?.petId) throw new UserFacingError(NO_PET);
 
 				const name = interaction.options.getString("name", true).trim();
-				if (name.length === 0) throw new UserFacingError("Give it an actual name.");
+				if (name.length === 0) throw new UserFacingError("Dá um nome de verdade para ele.");
 
 				if (!(await updatePet(guild.id, interaction.user.id, pet.petId, { name }))) throw new UserFacingError(GONE);
 				await reply(interaction, {
-					embeds: [successEmbed(`${pet.emoji ?? ""} is now called **${escapeMarkdown(name)}**.`)],
+					embeds: [successEmbed(`${pet.emoji ?? ""} agora se chama **${escapeMarkdown(name)}**.`)],
 				});
 			},
 		},
@@ -71,7 +87,7 @@ export default defineCommand({
 				const guild = inGuild(interaction);
 				const account = await requireAccount(guild.id, interaction.user.id);
 				const pet = account.pet;
-				if (!pet?.petId) throw new UserFacingError("You do not have a pet to rehome.");
+				if (!pet?.petId) throw new UserFacingError("Você não tem um pet para doar.");
 
 				const species = findPet(pet.petId);
 				const refund = Math.floor((species?.price ?? 0) / 2);
@@ -82,7 +98,7 @@ export default defineCommand({
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							`${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "Your pet")}** has found a new home. You received **${formatNumber(refund)}**.`,
+							`${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "Seu pet")}** achou um novo lar. Você recebeu **${formatNumber(refund)}**.`,
 						),
 					],
 				});
@@ -100,32 +116,36 @@ export default defineCommand({
 				const { happiness, hunger, ...status } = petCondition(pet);
 				const species = findPet(pet.petId);
 				const bonus = species?.incomeBonus ?? 0;
-				const paused = `Paused until you ${status.needsFood ? "feed" : "walk"} it`;
+				const paused = `Pausado até você ${status.needsFood ? "alimentar" : "passear com"} ele`;
 
 				await reply(interaction, {
 					embeds: [
 						embed({
 							category: "economy",
-							title: `${pet.emoji ?? ""} ${escapeMarkdown(pet.name ?? "Your pet")}`,
-							description: `${status.emoji} **${status.mood}**`,
+							title: `${pet.emoji ?? ""} ${escapeMarkdown(pet.name ?? "Seu pet")}`,
+							description: `${status.emoji} **${MOODS[status.mood] ?? status.mood}**`,
 							fields: [
-								{ name: "Species", value: species?.name ?? pet.type ?? "Unknown", inline: true },
-								{ name: "Rarity", value: species?.rarity ?? "Unknown", inline: true },
+								{ name: "Espécie", value: species?.name ?? pet.type ?? "Desconhecida", inline: true },
 								{
-									name: "Income",
+									name: "Raridade",
+									value: species ? (RARITIES[species.rarity] ?? species.rarity) : "Desconhecida",
+									inline: true,
+								},
+								{
+									name: "Renda",
 									value:
 										bonus === 0
-											? "None, just for company"
+											? "Nenhuma, só companhia"
 											: petIncome(pet) > 0
-												? `**${formatNumber(bonus)}** an hour`
+												? `**${formatNumber(bonus)}** por hora`
 												: paused,
 									inline: true,
 								},
-								{ name: "Happiness", value: `${progressBar(happiness, 100, 12)} ${happiness}%` },
-								{ name: "Fullness", value: `${progressBar(hunger, 100, 12)} ${hunger}%` },
+								{ name: "Felicidade", value: `${progressBar(happiness, 100, 12)} ${happiness}%` },
+								{ name: "Saciedade", value: `${progressBar(hunger, 100, 12)} ${hunger}%` },
 								{
-									name: "Adopted",
-									value: pet.purchasedAt ? discordTime(pet.purchasedAt, "R") : "Unknown",
+									name: "Adotado",
+									value: pet.purchasedAt ? discordTime(pet.purchasedAt, "R") : "Não se sabe",
 									inline: true,
 								},
 							],
@@ -153,13 +173,13 @@ export default defineCommand({
 
 				const fed = { hunger: 100, lastFed: new Date() };
 				if (!(await updatePet(guild.id, interaction.user.id, pet.petId, fed, cost))) {
-					throw new UserFacingError("Your pet or your wallet changed while I was doing that, so nothing was taken.");
+					throw new UserFacingError("Seu pet ou sua carteira mudou enquanto eu fazia isso, então nada foi cobrado.");
 				}
 
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							`You fed ${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "your pet")}** for **${formatNumber(cost)}**.`,
+							`Você alimentou ${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "seu pet")}** por **${formatNumber(cost)}**.`,
 						),
 					],
 				});
@@ -185,7 +205,7 @@ export default defineCommand({
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							`You took ${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "your pet")}** out. Happiness is now **${happiness}%**.`,
+							`Você passeou com ${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "seu pet")}**. A felicidade agora está em **${happiness}%**.`,
 						),
 					],
 				});

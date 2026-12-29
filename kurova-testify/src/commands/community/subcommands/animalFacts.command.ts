@@ -17,6 +17,15 @@ const SOURCES = {
 
 type Animal = keyof typeof SOURCES;
 
+const ANIMAL_NAMES: Record<Animal, string> = {
+	dog: "Cachorro",
+	cat: "Gato",
+	panda: "Panda",
+	fox: "Raposa",
+	koala: "Coala",
+	bird: "Pássaro",
+};
+
 function isAnimal(value: string): value is Animal {
 	return value in SOURCES;
 }
@@ -47,7 +56,7 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "community",
-					title: `${source.emoji} ${capitalise(animal)} fact`,
+					title: `${source.emoji} Curiosidade sobre ${isAnimal(animal) ? ANIMAL_NAMES[animal].toLowerCase() : "animal"}`,
 					description: `> ${payload.fact}`,
 					...(payload.image !== undefined ? { image: payload.image } : {}),
 				}),

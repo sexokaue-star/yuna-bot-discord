@@ -59,7 +59,7 @@ export default recordsSettings(
 					);
 					if ("problem" in result) throw new UserFacingError(result.problem);
 
-					await reply(interaction, { embeds: [successEmbed("Treasure drop settings saved.")] });
+					await reply(interaction, { embeds: [successEmbed("Configurações dos drops de tesouro salvas.")] });
 				},
 			},
 			{

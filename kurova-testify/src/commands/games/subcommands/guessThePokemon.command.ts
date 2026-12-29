@@ -49,8 +49,8 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "games",
-					title: "Who's that Pokémon?",
-					description: "You have 30 seconds to guess.",
+					title: "Quem é esse Pokémon?",
+					description: "Você tem 30 segundos para adivinhar.",
 					...(artwork !== null ? { image: artwork } : {}),
 				}),
 			],
@@ -71,10 +71,10 @@ export default defineCommand({
 				embeds: [
 					embed({
 						category: "games",
-						title: winner ? "Correct" : "Time is up",
+						title: winner ? "Acertou" : "O tempo acabou",
 						description: winner
-							? `${winner.author} guessed it \u2014 it was **${titleCase(answer)}**.`
-							: `Nobody guessed it. It was **${titleCase(answer)}**.`,
+							? `${winner.author} acertou \u2014 era **${titleCase(answer)}**.`
+							: `Ninguém acertou. Era **${titleCase(answer)}**.`,
 					}),
 				],
 			}),

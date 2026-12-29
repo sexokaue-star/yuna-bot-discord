@@ -24,19 +24,19 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "owner",
-							title: `A message from ${botName()}`,
+							title: `Uma mensagem de ${botName()}`,
 							description: content,
-							footer: `Sent by ${interaction.user.username}`,
+							footer: `Enviado por ${interaction.user.username}`,
 						}),
 					],
 				}),
 			);
 		} catch {
-			throw new UserFacingError("I could not send them a direct message. Their DMs are probably closed.");
+			throw new UserFacingError("Não consegui enviar uma mensagem direta para essa pessoa. As DMs dela provavelmente estão fechadas.");
 		}
 
 		await reply(interaction, {
-			embeds: [successEmbed(`Message delivered to ${personText(target)}.`)],
+			embeds: [successEmbed(`Mensagem entregue para ${personText(target)}.`)],
 		});
 	},
 });

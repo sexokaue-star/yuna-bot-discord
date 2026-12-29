@@ -19,7 +19,7 @@ export default defineCommand({
 		const target = interaction.options.getUser("user") ?? interaction.user;
 
 		const record = await getUserLevel(guild.id, target.id);
-		if (!record) throw new UserFacingError(`${escapeMarkdown(target.username)} has not earned any XP here yet.`);
+		if (!record) throw new UserFacingError(`${escapeMarkdown(target.username)} ainda não ganhou nenhum XP aqui.`);
 
 		// Drawing the card and fetching the avatar outlasts Discord's three-second window.
 		await interaction.deferReply();

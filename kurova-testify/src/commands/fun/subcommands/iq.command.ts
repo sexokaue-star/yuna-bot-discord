@@ -12,16 +12,17 @@ export default defineCommand({
 	async run(interaction) {
 		const target = interaction.options.getUser("user") ?? interaction.user;
 		const iq = randomInt(2, 201);
-		const verdict = iq >= 120 ? "A genius. 🧠" : iq <= 50 ? "Keep learning and growing. 📚" : "Comfortably average.";
+		const verdict =
+			iq >= 120 ? "Um gênio. 🧠" : iq <= 50 ? "Continua aprendendo e evoluindo. 📚" : "Na média, tranquilo.";
 
 		await reply(interaction, {
 			embeds: [
 				embed({
 					category: "fun",
-					title: "IQ test",
-					description: `${target}'s IQ is **${iq}**.\n${verdict}`,
+					title: "Teste de QI",
+					description: `O QI de ${target} é **${iq}**.\n${verdict}`,
 					thumbnail: target.displayAvatarURL(),
-					footer: `Requested by ${interaction.user.username}`,
+					footer: `Pedido por ${interaction.user.username}`,
 				}),
 			],
 		});

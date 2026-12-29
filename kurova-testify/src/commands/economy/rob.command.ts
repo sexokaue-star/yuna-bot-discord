@@ -34,10 +34,10 @@ function robberyEmbed(robber: User, target: User, outcome: RobberyOutcome, nextT
 		description: outcome.line,
 		thumbnail: target.displayAvatarURL(),
 		fields: [
-			{ name: "Target", value: personText(target), inline: true },
-			{ name: "Result", value: outcome.result, inline: true },
-			...(outcome.wallet === null ? [] : [{ name: "Your wallet", value: formatNumber(outcome.wallet), inline: true }]),
-			{ name: "Next try", value: discordTime(nextTry, "R"), inline: true },
+			{ name: "Alvo", value: personText(target), inline: true },
+			{ name: "Resultado", value: outcome.result, inline: true },
+			...(outcome.wallet === null ? [] : [{ name: "Sua carteira", value: formatNumber(outcome.wallet), inline: true }]),
+			{ name: "Próxima tentativa", value: discordTime(nextTry, "R"), inline: true },
 		],
 	});
 }
@@ -54,7 +54,7 @@ export default defineCommand({
 		const target = interaction.options.getUser("user", true);
 
 		if (!(await getTuning(guild.id)).robbing) {
-			throw new UserFacingError("Robbing is switched off in this server.");
+			throw new UserFacingError("Roubar está desativado neste servidor.");
 		}
 		if (target.id === interaction.user.id) throw new UserFacingError(strings.economy.selfTarget);
 		if (target.bot) throw new UserFacingError(strings.economy.botTarget);
@@ -63,16 +63,19 @@ export default defineCommand({
 		const now = Date.now();
 
 		const ready = readyAt(account, "rob");
-		if (now < ready) throw new UserFacingError(`Lay low for now. You can rob again ${discordTime(ready, "R")}.`);
+		if (now < ready)
+			throw new UserFacingError(`Fica na sua por enquanto. Você pode roubar de novo ${discordTime(ready, "R")}.`);
 
 		const victim = await findAccount(guild.id, target.id);
 		if (!victim) throw new UserFacingError(strings.economy.targetNoAccount(escapeMarkdown(target.username)));
 		if (victim.wallet < ECONOMY.robMinTargetWallet) {
-			throw new UserFacingError(`${escapeMarkdown(target.username)} does not have enough on them to be worth robbing.`);
+			throw new UserFacingError(
+				`${escapeMarkdown(target.username)} não tem o suficiente na carteira para valer o roubo.`,
+			);
 		}
 
 		if (!(await claimCooldown(guild.id, interaction.user.id, "rob", account.lastRobbed, new Date(now)))) {
-			throw new UserFacingError("You are already in the middle of a robbery.");
+			throw new UserFacingError("Você já está no meio de um roubo.");
 		}
 		const nextTry = now + ECONOMY_COOLDOWNS.rob;
 		const name = `**${escapeMarkdown(target.displayName)}**`;
@@ -87,9 +90,9 @@ export default defineCommand({
 		if (padlocked) {
 			await incrementCounters(guild.id, interaction.user.id, { robberyFailed: 1 });
 			await send({
-				title: `🔒 ${escapeMarkdown(target.displayName)}'s padlock held`,
-				line: `You went for ${name}'s wallet, but their padlock held. It broke in the process, so next time it will not.`,
-				result: "Nothing taken, nothing lost",
+				title: `🔒 O cadeado de ${escapeMarkdown(target.displayName)} segurou`,
+				line: `Você foi na carteira de ${name}, mas o cadeado segurou. Ele quebrou no processo, então da próxima vez não segura.`,
+				result: "Nada levado, nada perdido",
 				colour: theme.colours.warning,
 				wallet: null,
 			});
@@ -102,12 +105,12 @@ export default defineCommand({
 
 		if (plan.rule.success) {
 			if (!(await transfer(guild.id, target.id, interaction.user.id, plan.amount))) {
-				throw new UserFacingError(`${escapeMarkdown(target.username)} emptied their wallet before you got there.`);
+				throw new UserFacingError(`${escapeMarkdown(target.username)} esvaziou a carteira antes de você chegar.`);
 			}
 			await incrementCounters(guild.id, interaction.user.id, { robberySuccess: 1 });
 			const after = await findAccount(guild.id, interaction.user.id);
 			await send({
-				title: `💰 You robbed ${escapeMarkdown(target.displayName)}`,
+				title: `💰 Você roubou ${escapeMarkdown(target.displayName)}`,
 				line: line(plan.amount),
 				result: `+${formatNumber(plan.amount)}`,
 				colour: theme.colours.success,
@@ -126,15 +129,15 @@ export default defineCommand({
 		const after = lost > 0 ? await findAccount(guild.id, interaction.user.id) : null;
 
 		await send({
-			title: `🚨 Your robbery of ${escapeMarkdown(target.displayName)} failed`,
+			title: `🚨 Seu roubo contra ${escapeMarkdown(target.displayName)} deu errado`,
 			line:
 				lost > 0 || plan.amount === 0
 					? line(lost)
-					: `${line(0)}\n-# Your wallet was already empty, so it cost you nothing.`,
+					: `${line(0)}\n-# Sua carteira já estava vazia, então não te custou nada.`,
 			result:
 				lost > 0
-					? `−${formatNumber(lost)}${plan.rule.toTarget === true ? ` to ${escapeMarkdown(target.displayName)}` : ""}`
-					: "Nothing lost",
+					? `−${formatNumber(lost)}${plan.rule.toTarget === true ? ` para ${escapeMarkdown(target.displayName)}` : ""}`
+					: "Nada perdido",
 			colour: lost > 0 ? theme.colours.error : theme.colours.warning,
 			wallet: after?.wallet ?? null,
 		});

@@ -38,14 +38,14 @@ export default defineCommand({
 		if (member.id !== interaction.user.id) assertModeratable(interaction, member);
 		if (!member.manageable) throw new UserFacingError(strings.moderation.notModeratable);
 
-		await member.setNickname(nickname, `Changed by ${interaction.user.username}`);
+		await member.setNickname(nickname, `Alterado por ${interaction.user.username}`);
 
 		await reply(interaction, {
 			embeds: [
 				successEmbed(
 					nickname === null
-						? `Cleared the nickname of ${personText(target)}.`
-						: `The nickname of ${personText(target)} is now **${escapeMarkdown(nickname)}**.`,
+						? `Apelido de ${personText(target)} removido.`
+						: `O apelido de ${personText(target)} agora é **${escapeMarkdown(nickname)}**.`,
 				),
 			],
 		});

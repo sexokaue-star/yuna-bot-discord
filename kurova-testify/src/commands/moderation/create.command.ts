@@ -33,7 +33,8 @@ function pictureOption(interaction: CommandInput, name: string): string | null {
 	const url = interaction.options.getString(name)?.trim() ?? null;
 	if (url === null || (URL.canParse(url) && /^https?:$/.test(new URL(url).protocol))) return url;
 
-	throw new UserFacingError(`\`${name}\` has to be a link to a picture, starting with \`https://\`.`);
+	const shown = name === "image" ? "imagem" : name === "thumbnail" ? "miniatura" : name;
+	throw new UserFacingError(`\`${shown}\` precisa ser um link para uma imagem, começando com \`https://\`.`);
 }
 
 export default defineCommand({
@@ -97,12 +98,12 @@ export default defineCommand({
 				const length = embedLength(built.toJSON());
 				if (length > LIMITS.embedTotal) {
 					throw new UserFacingError(
-						`That embed is ${String(length)} characters, and Discord takes ${String(LIMITS.embedTotal)} at most. Shorten the description or a field.`,
+						`Esse embed tem ${String(length)} caracteres, e o Discord aceita no máximo ${String(LIMITS.embedTotal)}. Encurte a descrição ou algum campo.`,
 					);
 				}
 
 				await channel.send({ embeds: [built] });
-				await reply(interaction, { embeds: [successEmbed(`Embed posted in ${channel.toString()}.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Embed publicado em ${channel.toString()}.`)] });
 			},
 		},
 		{
@@ -118,15 +119,15 @@ export default defineCommand({
 			],
 			async run(interaction) {
 				const channel = inTextChannel(interaction);
-				if (!("threads" in channel)) throw new UserFacingError("Threads cannot be created in this channel.");
+				if (!("threads" in channel)) throw new UserFacingError("Não dá para criar tópicos neste canal.");
 
 				const isPrivate = interaction.options.getBoolean("private") ?? false;
 				const typed = interaction.options.getString("name")?.trim() ?? "";
-				const name = typed === "" ? `Thread by ${interaction.user.username}` : typed;
-				const reason = `Created by ${interaction.user.username}`;
+				const name = typed === "" ? `Tópico de ${interaction.user.username}` : typed;
+				const reason = `Criado por ${interaction.user.username}`;
 				const isAnnouncement = channel.type === ChannelType.GuildAnnouncement;
 				if (isPrivate && isAnnouncement) {
-					throw new UserFacingError("An announcement channel cannot hold a private thread. Try another channel.");
+					throw new UserFacingError("Um canal de anúncios não pode ter tópico privado. Tente outro canal.");
 				}
 
 				requireBotCan(channel, readerLanguage(interaction), [
@@ -142,7 +143,7 @@ export default defineCommand({
 				if (isPrivate) await thread.members.add(interaction.user.id);
 
 				await reply(interaction, {
-					embeds: [successEmbed(`Thread created: ${thread}.`)],
+					embeds: [successEmbed(`Tópico criado: ${thread}.`)],
 				});
 			},
 		},

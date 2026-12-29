@@ -19,9 +19,9 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "community",
-					title: "Advice",
+					title: "Conselho",
 					description: `> ${payload.slip.advice}`,
-					footer: `Slip #${payload.slip.id}`,
+					footer: `Conselho nº ${payload.slip.id}`,
 				}),
 			],
 		});

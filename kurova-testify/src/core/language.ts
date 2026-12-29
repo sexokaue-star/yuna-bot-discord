@@ -47,6 +47,11 @@ export function permissionName(language: BotLanguage, flag: string): string {
 	return PERMISSION_NAMES[language][current as PermissionsString] ?? humanisePermission(current);
 }
 
+/** Each permission once, named in the reader's language. */
+export function permissionNamesIn(language: BotLanguage, flags: readonly string[]): string[] {
+	return [...new Set(flags.map((flag) => permissionName(language, flag)))];
+}
+
 /** Permission flags as a refusal lists them: each named in the reader's language, once, in code spans. */
 export function permissionList(language: BotLanguage, flags: readonly string[]): string {
 	return allOf(language, [...new Set(flags.map((flag) => `\`${permissionName(language, flag)}\``))]);

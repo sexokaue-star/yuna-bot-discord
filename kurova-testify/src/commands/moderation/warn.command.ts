@@ -52,7 +52,7 @@ export default defineCommand({
 				const target = interaction.options.getUser("user", true);
 				const reason = interaction.options.getString("reason", true);
 
-				if (target.bot) throw new UserFacingError("Bots cannot be warned.");
+				if (target.bot) throw new UserFacingError("Bots não podem ser advertidos.");
 
 				const member = await memberIn(guild, target.id);
 				if (member) assertModeratable(interaction, member);
@@ -93,7 +93,7 @@ export default defineCommand({
 				]);
 
 				if (!record || record.warnings.length === 0) {
-					await reply(interaction, { embeds: [successEmbed(`${personText(target)} has no warnings.`)] });
+					await reply(interaction, { embeds: [successEmbed(`${personText(target)} não tem advertências.`)] });
 					return;
 				}
 
@@ -109,14 +109,14 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "moderation",
-							title: `Warnings for ${escapeMarkdown(target.username)} (${counting === record.warnings.length ? total : `${total}, ${String(counting)} still counting`})`,
+							title: `Advertências de ${escapeMarkdown(target.username)} (${counting === record.warnings.length ? total : `${total}, ${String(counting)} ainda contam`})`,
 							description: record.warnings
 								.slice(-15)
 								.map(
 									(warning) =>
 										`\`${warning.warnId}\` — ${truncate(warning.reason, 80)}\n` +
-										`> by ${nameOf(warning.executorId)} ${discordTime(warning.timestamp, "R")} · ${warningActionText(warning)}` +
-										(expired(warning) ? " · no longer counts" : ""),
+										`> por ${nameOf(warning.executorId)} ${discordTime(warning.timestamp, "R")} · ${warningActionText(warning)}` +
+										(expired(warning) ? " · não conta mais" : ""),
 								)
 								.join("\n\n"),
 							thumbnail: target.displayAvatarURL(),
@@ -139,7 +139,7 @@ export default defineCommand({
 					readWarnLadder(guild.id),
 				]);
 				const warning = record?.warnings.find((candidate) => candidate.warnId === warnId);
-				if (!warning) throw new UserFacingError(`No warning with ID \`${warnId}\` for ${target}.`);
+				if (!warning) throw new UserFacingError(`Nenhuma advertência com o ID \`${warnId}\` para ${target}.`);
 				const nameOf = await peopleById(interaction.client, [
 					warning.executorId,
 					...warning.edits.map(({ editedById }) => editedById),
@@ -149,28 +149,28 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "moderation",
-							title: `Warning ${warning.warnId}`,
+							title: `Advertência ${warning.warnId}`,
 							fields: [
-								{ name: "User", value: personText(target), inline: true },
-								{ name: "Moderator", value: nameOf(warning.executorId), inline: true },
-								{ name: "Issued", value: discordTime(warning.timestamp, "F"), inline: true },
-								{ name: "Action", value: warningActionText(warning), inline: true },
+								{ name: "Usuário", value: personText(target), inline: true },
+								{ name: "Moderador", value: nameOf(warning.executorId), inline: true },
+								{ name: "Emitida", value: discordTime(warning.timestamp, "F"), inline: true },
+								{ name: "Ação", value: warningActionText(warning), inline: true },
 								...(warningExpired(warning.timestamp, expireAfterDays)
-									? [{ name: "Counts", value: `No, it is older than ${String(expireAfterDays)} days`, inline: true }]
+									? [{ name: "Conta", value: `Não, tem mais de ${String(expireAfterDays)} dias`, inline: true }]
 									: []),
-								{ name: "Reason", value: warning.reason },
+								{ name: "Motivo", value: warning.reason },
 								{
-									name: `Edits (${warning.edits.length})`,
+									name: `Edições (${warning.edits.length})`,
 									value:
 										warning.edits
 											.toReversed()
 											.slice(0, EDITS_SHOWN)
 											.map(
 												(edit) =>
-													`${discordTime(edit.editedAt, "R")} by ${nameOf(edit.editedById)}\n` +
+													`${discordTime(edit.editedAt, "R")} por ${nameOf(edit.editedById)}\n` +
 													`> "${truncate(edit.oldReason, 60)}" → "${truncate(edit.newReason, 60)}"`,
 											)
-											.join("\n") || "None",
+											.join("\n") || "Nenhuma",
 								},
 							],
 						}),
@@ -202,9 +202,9 @@ export default defineCommand({
 					id: interaction.user.id,
 					tag: interaction.user.username,
 				});
-				if (!updated) throw new UserFacingError(`No warning with ID \`${warnId}\` for ${target}.`);
+				if (!updated) throw new UserFacingError(`Nenhuma advertência com o ID \`${warnId}\` para ${target}.`);
 
-				await reply(interaction, { embeds: [successEmbed(`Warning \`${warnId}\` has been updated.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Advertência \`${warnId}\` atualizada.`)] });
 			},
 		},
 		{
@@ -217,9 +217,9 @@ export default defineCommand({
 				const warnId = interaction.options.getString("warn-id", true);
 
 				const removed = await removeWarning(guild.id, target.id, warnId);
-				if (!removed) throw new UserFacingError(`No warning with ID \`${warnId}\` for ${target}.`);
+				if (!removed) throw new UserFacingError(`Nenhuma advertência com o ID \`${warnId}\` para ${target}.`);
 
-				await reply(interaction, { embeds: [successEmbed(`Warning \`${warnId}\` has been removed.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Advertência \`${warnId}\` removida.`)] });
 			},
 		},
 		{
@@ -231,9 +231,11 @@ export default defineCommand({
 				const target = interaction.options.getUser("user", true);
 
 				const cleared = await clearWarnings(guild.id, target.id);
-				if (!cleared) throw new UserFacingError(`${target} has no warnings.`);
+				if (!cleared) throw new UserFacingError(`${target} não tem advertências.`);
 
-				await reply(interaction, { embeds: [successEmbed(`Cleared every warning for ${personText(target)}.`)] });
+				await reply(interaction, {
+					embeds: [successEmbed(`Todas as advertências de ${personText(target)} foram apagadas.`)],
+				});
 			},
 		},
 	],

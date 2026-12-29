@@ -4,34 +4,34 @@ import { type AnalyticsChoice, analyticsChoice, chooseAnalytics, eraseAnalytics,
 import { embed, reply, successEmbed, warningEmbed } from "@lib/discord";
 
 const SENT: Record<AnalyticsChoice["sending"], string> = {
-	off: "The bot isn't sending usage analytics anywhere right now. If it starts, it will keep to the choice below.",
+	off: "O bot não está enviando análise de uso para lugar nenhum agora. Se começar, vai respeitar a escolha abaixo.",
 	identified:
-		"When you use a command, button, menu or form, the bot sends which one, when, in which server and whether it worked to an analytics service its owners run. Your Discord user ID, username and picture go with it, kept encrypted for at most 90 days, so the owners can look into problems and abuse.",
+		"Quando você usa um comando, botão, menu ou formulário, o bot envia qual foi, quando, em qual servidor e se funcionou para um serviço de análise mantido pelos donos dele. Seu ID de usuário do Discord, nome de usuário e foto vão junto, guardados criptografados por no máximo 90 dias, para os donos investigarem problemas e abusos.",
 	hashed:
-		"When you use a command, button, menu or form, the bot sends which one, when, in which server and whether it worked to an analytics service its owners run. In place of your user ID it sends a code that changes regularly and can't be traced back to you.",
+		"Quando você usa um comando, botão, menu ou formulário, o bot envia qual foi, quando, em qual servidor e se funcionou para um serviço de análise mantido pelos donos dele. No lugar do seu ID de usuário, ele envia um código que muda com frequência e não pode ser rastreado até você.",
 };
 
 export function privacyEmbed(choice: AnalyticsChoice, policyUrl: string | null) {
 	const lines = [
 		SENT[choice.sending],
-		"It never sends your messages or anything you type into a command.",
+		"Ele nunca envia suas mensagens nem nada do que você digita em um comando.",
 		"",
 		choice.optedOut
-			? "**You're opted out**, so nothing you do is sent. `/privacy opt-in` turns it back on."
-			: "Opt out any time with `/privacy opt-out`. `/privacy erase` also deletes what was already sent.",
+			? "**Você recusou**, então nada do que você faz é enviado. `/privacidade aceitar` liga de novo."
+			: "Recuse quando quiser com `/privacidade recusar`. `/privacidade apagar` também apaga o que já foi enviado.",
 		"",
-		"This covers the usage analytics only. What servers keep through the bot's features, like levels or warnings, is covered by `/delete-my-data`.",
+		"Isso vale só para a análise de uso. O que os servidores guardam pelos recursos do bot, como níveis ou advertências, fica por conta de `/apagar-meus-dados`.",
 	];
-	if (policyUrl !== null) lines.push("", `The privacy notice: ${policyUrl}`);
-	return embed({ category: "info", title: "Usage analytics", description: lines.join("\n") });
+	if (policyUrl !== null) lines.push("", `Aviso de privacidade: ${policyUrl}`);
+	return embed({ category: "info", title: "Análise de uso", description: lines.join("\n") });
 }
 
 const ERASED = {
 	erased:
-		"Deleted what the usage analytics held about you, and you're opted out from now on. Anything they can no longer link to you expires on its own.",
+		"Apaguei o que a análise de uso tinha sobre você, e você recusou daqui em diante. O que não dá mais para ligar a você expira sozinho.",
 	failed:
-		"You're opted out from now on, but the analytics service couldn't be reached to delete what it already holds. Run `/privacy erase` again later.",
-	off: "You're opted out. The bot isn't sending usage analytics anywhere right now, so there was nothing to delete.",
+		"Você recusou daqui em diante, mas não deu para alcançar o serviço de análise para apagar o que ele já tem. Use `/privacidade apagar` de novo depois.",
+	off: "Você recusou. O bot não está enviando análise de uso para lugar nenhum agora, então não havia nada para apagar.",
 } as const;
 
 export default defineCommand({
@@ -60,7 +60,7 @@ export default defineCommand({
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							"Done. Nothing you do with the bot is sent to its usage analytics any more. `/privacy opt-in` turns it back on.",
+							"Pronto. Nada do que você faz com o bot é enviado para a análise de uso. `/privacidade aceitar` liga de novo.",
 						),
 					],
 				});
@@ -72,7 +72,7 @@ export default defineCommand({
 			async run(interaction, client) {
 				await chooseAnalytics(client, interaction.user.id, false);
 				await reply(interaction, {
-					embeds: [successEmbed("Thanks. Your use of the bot is counted in its usage analytics again.")],
+					embeds: [successEmbed("Valeu. Seu uso do bot voltou a contar na análise de uso.")],
 				});
 			},
 		},

@@ -31,6 +31,8 @@ export default defineCommand({
 		const moved = await transfer(guild.id, interaction.user.id, target.id, amount);
 		if (!moved) throw new UserFacingError(strings.economy.insufficientWallet(amount - account.wallet));
 
-		await reply(interaction, { embeds: [successEmbed(`Sent **${formatNumber(amount)}** to ${personText(target)}.`)] });
+		await reply(interaction, {
+			embeds: [successEmbed(`Você enviou **${formatNumber(amount)}** para ${personText(target)}.`)],
+		});
 	},
 });

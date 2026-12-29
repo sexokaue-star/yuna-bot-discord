@@ -1,7 +1,7 @@
 import { model, Schema } from "mongoose";
 
 /** How the greeting is drawn: plain text, an embed, or the rendered image card. */
-export type WelcomeStyle = "text" | "embed" | "card";
+export type WelcomeStyle = "text" | "embed" | "container" | "card";
 
 /** The guild's background image, stored as bytes rather than a URL. */
 interface WelcomeBackground {
@@ -40,7 +40,7 @@ const welcomeSchema = new Schema<WelcomeSettings>(
 		message: { type: String, required: true },
 		enabled: { type: Boolean, default: true },
 		isEmbed: { type: Boolean, required: true, default: false },
-		style: { type: String, enum: ["text", "embed", "card"], default: "card" },
+		style: { type: String, enum: ["text", "embed", "container", "card"], default: "card" },
 		background: { type: welcomeBackgroundSchema, default: null },
 	},
 	{ timestamps: true },

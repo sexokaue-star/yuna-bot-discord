@@ -65,10 +65,10 @@ export default recordsSettings(
 				async run(interaction) {
 					const guild = inGuild(interaction);
 					const removed = await deleteLevelSettings(guild.id);
-					if (!removed) throw new UserFacingError("Levelling is not configured here.");
+					if (!removed) throw new UserFacingError("O sistema de níveis não está configurado aqui.");
 
 					await reply(interaction, {
-						embeds: [successEmbed("Levelling configuration removed. Everyone keeps the XP they earned.")],
+						embeds: [successEmbed("Configuração de níveis removida. Todo mundo mantém o XP que ganhou.")],
 					});
 				},
 			},

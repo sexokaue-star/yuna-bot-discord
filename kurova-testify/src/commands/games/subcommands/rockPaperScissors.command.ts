@@ -7,6 +7,7 @@ type Move = (typeof MOVES)[number];
 
 const EMOJI: Record<Move, string> = { rock: "\u{1faa8}", paper: "\u{1f4c4}", scissors: "\u2702\ufe0f" };
 const BEATS: Record<Move, Move> = { rock: "scissors", paper: "rock", scissors: "paper" };
+const LABEL: Record<Move, string> = { rock: "pedra", paper: "papel", scissors: "tesoura" };
 
 export default defineCommand({
 	name: "rps",
@@ -26,14 +27,14 @@ export default defineCommand({
 		const yours = MOVES.find((move) => move === interaction.options.getString("move", true)) ?? "rock";
 		const mine = MOVES[randomInt(MOVES.length)] ?? "rock";
 
-		const result = yours === mine ? "It is a draw." : BEATS[yours] === mine ? "You win." : "I win.";
+		const result = yours === mine ? "Empate." : BEATS[yours] === mine ? "Você ganhou." : "Eu ganhei.";
 
 		await reply(interaction, {
 			embeds: [
 				embed({
 					category: "games",
-					title: "Rock, paper, scissors",
-					description: `You chose ${EMOJI[yours]} **${yours}**.\nI chose ${EMOJI[mine]} **${mine}**.\n\n**${result}**`,
+					title: "Pedra, papel, tesoura",
+					description: `Você escolheu ${EMOJI[yours]} **${LABEL[yours]}**.\nEu escolhi ${EMOJI[mine]} **${LABEL[mine]}**.\n\n**${result}**`,
 				}),
 			],
 		});

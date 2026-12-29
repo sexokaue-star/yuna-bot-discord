@@ -29,7 +29,7 @@ export default defineCommand({
 	async run(interaction) {
 		const channel = textChannelOption(interaction, "channel");
 		if (!channel?.isTextBased() || !channel.isSendable()) {
-			throw new UserFacingError("Pick a text channel I can send messages in.");
+			throw new UserFacingError("Escolha um canal de texto onde eu possa enviar mensagens.");
 		}
 		requirePostable(channel, readerLanguage(interaction), [PermissionFlagsBits.EmbedLinks]);
 
@@ -41,7 +41,7 @@ export default defineCommand({
 			announcementMessage({
 				style: "embed",
 				title: interaction.options.getString("title") ?? undefined,
-				message: interaction.options.getString("description") ?? "*No description provided.*",
+				message: interaction.options.getString("description") ?? "*Nenhuma descrição informada.*",
 				colour: resolveColour(interaction.options.getString("color")),
 				mentions,
 				by: { name: interaction.user.username, avatarUrl: interaction.user.displayAvatarURL() },
@@ -49,7 +49,7 @@ export default defineCommand({
 		);
 
 		await reply(interaction, {
-			embeds: [successEmbed(`Announcement posted in ${channel}.`)],
+			embeds: [successEmbed(`Anúncio publicado em ${channel}.`)],
 		});
 	},
 });

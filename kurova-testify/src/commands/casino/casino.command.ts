@@ -86,7 +86,7 @@ export default defineCommand({
 				};
 
 				const round = await openRound({ guildId: player.guildId, channelId: channel.id, messageId: null }, host, chip);
-				if (round === null) throw new UserFacingError("Could not open a roulette table. Try again.");
+				if (round === null) throw new UserFacingError("Não consegui abrir uma mesa de roleta. Tente de novo.");
 
 				await reply(interaction, roundBettingMessage(await tableView(round)));
 				await rememberRoundMessage(String(round._id), (await interaction.fetchReply()).id);
@@ -183,7 +183,7 @@ export default defineCommand({
 			async run(interaction, client) {
 				const bet = interaction.options.getString("bet", true).toLowerCase();
 				if (bet !== "under" && bet !== "seven" && bet !== "over") {
-					throw new UserFacingError("Bet `under`, `seven` or `over`.");
+					throw new UserFacingError("Aposte em `under`, `seven` ou `over`.");
 				}
 				await playInstant(
 					interaction,

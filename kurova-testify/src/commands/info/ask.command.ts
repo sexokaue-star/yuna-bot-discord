@@ -47,7 +47,7 @@ export default defineCommand({
 		const parsed = supportQuestion.safeParse({ question: interaction.options.getString("question", true) });
 		if (!parsed.success) {
 			throw new UserFacingError(
-				`Ask in ${String(SUPPORT_LIMITS.questionMin)} to ${String(QUESTION_MAX)} characters of plain text.`,
+				`Pergunte em ${String(SUPPORT_LIMITS.questionMin)} a ${String(QUESTION_MAX)} caracteres de texto simples.`,
 			);
 		}
 
@@ -83,7 +83,7 @@ export default defineCommand({
 
 		// First, so pressing Enter asks exactly what was typed rather than opening the top suggestion.
 		if (typed.trim().length >= SUPPORT_LIMITS.questionMin) {
-			choices.unshift({ name: choiceName(`🔎 Ask: ${typed.trim()}`), value: typed.trim() });
+			choices.unshift({ name: choiceName(`🔎 Perguntar: ${typed.trim()}`), value: typed.trim() });
 		}
 
 		await interaction.respond(choices.slice(0, CHOICES_MAX));

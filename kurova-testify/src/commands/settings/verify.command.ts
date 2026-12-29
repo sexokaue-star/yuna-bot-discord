@@ -41,9 +41,9 @@ export default recordsSettings(
 				async run(interaction) {
 					const guild = inGuild(interaction);
 					const removed = await deleteVerifyConfig(guild.id);
-					if (!removed) throw new UserFacingError("Verification is not set up here.");
+					if (!removed) throw new UserFacingError("A verificação não está configurada aqui.");
 
-					await reply(interaction, { embeds: [successEmbed("Verification has been turned off.")] });
+					await reply(interaction, { embeds: [successEmbed("A verificação foi desativada.")] });
 				},
 			},
 		],

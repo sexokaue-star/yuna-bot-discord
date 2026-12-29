@@ -47,7 +47,7 @@ export default defineCommand({
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							`Gave **${formatNumber(amount)}** to the ${destination} of ${personText(target)}.\nNew balance: **${formatNumber(updated.wallet + updated.bank)}**.`,
+							`Você deu **${formatNumber(amount)}** para ${personText(target)} (${destination === "bank" ? "banco" : "carteira"}).\nNovo saldo: **${formatNumber(updated.wallet + updated.bank)}**.`,
 						),
 					],
 				});
@@ -71,7 +71,7 @@ export default defineCommand({
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							`Gave **${formatNumber(amount)}** XP to ${personText(target)}. They are now level **${updated.level}**.`,
+							`Você deu **${formatNumber(amount)}** de XP para ${personText(target)}. Agora está no nível **${updated.level}**.`,
 						),
 					],
 				});

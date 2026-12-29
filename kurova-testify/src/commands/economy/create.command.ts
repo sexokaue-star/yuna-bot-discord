@@ -21,12 +21,12 @@ export default defineCommand({
 			async run(interaction) {
 				const guild = inGuild(interaction);
 				const account = await createAccount(guild.id, interaction.user.id);
-				if (!account) throw new UserFacingError("You already have an account here.");
+				if (!account) throw new UserFacingError("Você já tem uma conta aqui.");
 
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							`Your account is open with **${formatNumber(account.wallet)}** in your wallet. Try \`/daily\` next.`,
+							`Sua conta foi aberta com **${formatNumber(account.wallet)}** na carteira. Agora tenta o \`/diario\`.`,
 						),
 					],
 				});
@@ -38,19 +38,19 @@ export default defineCommand({
 			async run(interaction) {
 				const guild = inGuild(interaction);
 				const account = await findAccount(guild.id, interaction.user.id);
-				if (!account) throw new UserFacingError("You do not have an account here.");
+				if (!account) throw new UserFacingError("Você não tem uma conta aqui.");
 
 				const readyAt = closableAt(account);
 				if (Date.now() < readyAt) {
 					throw new UserFacingError(
-						`You can close this account ${discordTime(readyAt, "R")}: an account stays open for a day, and until its cooldowns have run.`,
+						`Você pode fechar esta conta ${discordTime(readyAt, "R")}: a conta fica aberta por um dia e até os tempos de espera acabarem.`,
 					);
 				}
 
 				const deleted = await deleteAccount(guild.id, interaction.user.id);
-				if (!deleted) throw new UserFacingError("You do not have an account here.");
+				if (!deleted) throw new UserFacingError("Você não tem uma conta aqui.");
 
-				await reply(interaction, { embeds: [successEmbed("Your economy account has been deleted.")] });
+				await reply(interaction, { embeds: [successEmbed("Sua conta de economia foi apagada.")] });
 			},
 		},
 		{
@@ -86,7 +86,7 @@ export default defineCommand({
 				if (price === 0) {
 					await withdrawShopRole(guild, actor, role.id);
 					await reply(interaction, {
-						embeds: [successEmbed(`**${escapeMarkdown(role.name)}** is no longer for sale.`)],
+						embeds: [successEmbed(`**${escapeMarkdown(role.name)}** não está mais à venda.`)],
 					});
 					return;
 				}
@@ -94,7 +94,7 @@ export default defineCommand({
 				await sellShopRole(guild, actor, role.id, price, interaction.user.id);
 				await reply(interaction, {
 					embeds: [
-						successEmbed(`**${escapeMarkdown(role.name)}** is on sale in the shop for **${formatNumber(price)}**.`),
+						successEmbed(`**${escapeMarkdown(role.name)}** está à venda na loja por **${formatNumber(price)}**.`),
 					],
 				});
 			},
@@ -110,10 +110,10 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "economy",
-							title: "Account status",
+							title: "Status da conta",
 							description: account
-								? `Open since <t:${Math.floor(account.createdAt.getTime() / 1_000)}:D>.`
-								: "You do not have an account yet. Use `/economy create`.",
+								? `Aberta desde <t:${Math.floor(account.createdAt.getTime() / 1_000)}:D>.`
+								: "Você ainda não tem uma conta. Usa o `/economia criar`.",
 						}),
 					],
 				});

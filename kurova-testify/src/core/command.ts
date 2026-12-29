@@ -79,9 +79,9 @@ export abstract class OptionReader {
 		if (raw === undefined) return null;
 
 		const parsed = Number(raw);
-		if (!valid(parsed)) throw new UserFacingError(`\`${name}\` has to be a number.`);
+		if (!valid(parsed)) throw new UserFacingError(`\`${name}\` precisa ser um número.`);
 		// Discord takes nothing past 2^53 for either type, whatever the option's own bounds.
-		if (Math.abs(parsed) > Number.MAX_SAFE_INTEGER) throw new UserFacingError(`\`${name}\` is too large.`);
+		if (Math.abs(parsed) > Number.MAX_SAFE_INTEGER) throw new UserFacingError(`\`${name}\` é grande demais.`);
 
 		return this.withinDeclaration(name, parsed);
 	}
@@ -104,20 +104,20 @@ export abstract class OptionReader {
 			);
 			if (choice === undefined) {
 				const listed = option.choices.map((one) => `\`${String(one.value)}\``).join(", ");
-				throw new UserFacingError(`\`${name}\` has to be one of ${listed}.`);
+				throw new UserFacingError(`\`${name}\` precisa ser um destes: ${listed}.`);
 			}
 			return choice.value as T;
 		}
 
 		if (typeof value === "number") {
 			if (option.min !== undefined && value < option.min) {
-				throw new UserFacingError(`\`${name}\` has to be at least ${String(option.min)}.`);
+				throw new UserFacingError(`\`${name}\` precisa ser no mínimo ${String(option.min)}.`);
 			}
 			if (option.max !== undefined && value > option.max) {
-				throw new UserFacingError(`\`${name}\` has to be ${String(option.max)} or less.`);
+				throw new UserFacingError(`\`${name}\` precisa ser ${String(option.max)} ou menos.`);
 			}
 		} else if (option.maxLength !== undefined && value.length > option.maxLength) {
-			throw new UserFacingError(`\`${name}\` can be ${String(option.maxLength)} characters at most.`);
+			throw new UserFacingError(`\`${name}\` pode ter no máximo ${String(option.maxLength)} caracteres.`);
 		}
 
 		return value;
@@ -125,11 +125,11 @@ export abstract class OptionReader {
 
 	protected found<T>(name: string, value: T | null | undefined): T {
 		if (value !== null && value !== undefined) return value;
-		throw new UserFacingError(`I could not find the \`${name}\` you gave. Use a mention or an ID.`);
+		throw new UserFacingError(`Não encontrei o \`${name}\` que você informou. Use uma menção ou um ID.`);
 	}
 
 	protected require<T>(name: string, value: T | null, required: boolean | undefined): T {
-		if (value === null && required === true) throw new UserFacingError(`You need to give me \`${name}\`.`);
+		if (value === null && required === true) throw new UserFacingError(`Você precisa me informar \`${name}\`.`);
 		return value as T;
 	}
 }
@@ -373,7 +373,7 @@ export async function dispatch(interaction: CommandInput, command: Command, clie
 	}
 
 	if (!command.run) {
-		throw new UserFacingError(`Pick a subcommand: ${subcommands.map((sub) => `\`${sub.name}\``).join(", ")}.`);
+		throw new UserFacingError(`Escolha um subcomando: ${subcommands.map((sub) => `\`${sub.name}\``).join(", ")}.`);
 	}
 
 	await command.run(input, client);
@@ -579,19 +579,19 @@ function addOption(host: OptionHost, option: CommandOption, localisers: CommandL
 
 /** `guildOnly: true` already stops a command reaching a DM, but TypeScript cannot see that. */
 export function inGuild(interaction: CommandInput): Guild {
-	if (!interaction.guild) throw new UserFacingError("This command only works inside a server.");
+	if (!interaction.guild) throw new UserFacingError("Este comando só funciona dentro de um servidor.");
 	return interaction.guild;
 }
 
 export function asMember(interaction: CommandInput): GuildMember {
 	const member = interaction.member;
-	if (!member || !("guild" in member)) throw new UserFacingError("This command only works inside a server.");
+	if (!member || !("guild" in member)) throw new UserFacingError("Este comando só funciona dentro de um servidor.");
 	return member;
 }
 
 export function inTextChannel(interaction: CommandInput): GuildTextBasedChannel {
 	const channel = interaction.channel;
-	if (!channel || !("guild" in channel)) throw new UserFacingError("This command only works inside a server.");
+	if (!channel || !("guild" in channel)) throw new UserFacingError("Este comando só funciona dentro de um servidor.");
 	return channel;
 }
 
@@ -608,7 +608,7 @@ export function textChannelOption(
 	if (!picked) return null;
 
 	const channel = interaction.guild?.channels.cache.get(picked.id);
-	if (!channel?.isTextBased()) throw new UserFacingError(`${picked.name} is not a channel I can send messages in.`);
+	if (!channel?.isTextBased()) throw new UserFacingError(`${picked.name} não é um canal onde eu consiga enviar mensagens.`);
 
 	// Null only for the owner's runner on the website, which reaches every server the bot is in anyway.
 	const member = interaction.member;
@@ -620,8 +620,8 @@ export function textChannelOption(
 		if (missing.length > 0) {
 			throw new UserFacingError(
 				reach === "post"
-					? `You cannot post in ${channel.toString()} yourself, so I will not post there for you.`
-					: "You cannot see that channel yourself, so you cannot point me at it.",
+					? `Você não pode postar em ${channel.toString()}, então não vou postar lá por você.`
+					: "Você não consegue ver esse canal, então não pode me mandar postar nele.",
 			);
 		}
 	}
@@ -643,10 +643,10 @@ export function channelOption(
 	// Null only for the owner's runner on the website, which reaches every server the bot is in anyway.
 	const held = member !== null && "guild" in member ? channel?.permissionsFor(member) : undefined;
 	if (!channel || (needs !== undefined && held?.has(PermissionFlagsBits.ViewChannel) === false)) {
-		throw new UserFacingError("I could not find that channel in this server.");
+		throw new UserFacingError("Não encontrei esse canal neste servidor.");
 	}
 	if (needs !== undefined && held?.has(needs) === false) {
-		throw new UserFacingError(`You cannot manage ${channel.toString()} yourself, so I will not change it for you.`);
+		throw new UserFacingError(`Você não pode gerenciar ${channel.toString()}, então não vou alterá-lo por você.`);
 	}
 
 	return channel;
@@ -654,7 +654,7 @@ export function channelOption(
 
 export function roleOption(interaction: CommandInput, name: string): Role {
 	const role = interaction.guild?.roles.cache.get(interaction.options.getRole(name, true).id);
-	if (!role) throw new UserFacingError("I could not find that role in this server.");
+	if (!role) throw new UserFacingError("Não encontrei esse cargo neste servidor.");
 
 	return role;
 }

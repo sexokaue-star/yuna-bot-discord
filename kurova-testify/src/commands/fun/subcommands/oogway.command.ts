@@ -27,9 +27,9 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "fun",
-					title: "🐢 Master Oogway's wisdom",
-					description: `> *"${quote}"*\n> — Master Oogway`,
-					footer: `Requested by ${interaction.user.username}`,
+					title: "🐢 Sabedoria do Mestre Oogway",
+					description: `> *"${quote}"*\n> — Mestre Oogway`,
+					footer: `Pedido por ${interaction.user.username}`,
 					footerIcon: interaction.user.displayAvatarURL(),
 				}),
 			],

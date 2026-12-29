@@ -28,7 +28,7 @@ const MESSAGE_ID: CommandOption = {
 async function giveawayHere(interaction: CommandInput, client: TestifyClient): Promise<GiveawayRow> {
 	const messageId = interaction.options.getString("message-id", true).trim();
 	const found = await findGiveaway(client, inGuild(interaction).id, messageId);
-	if (found === null) throw new UserFacingError("There is no giveaway with that message ID in this server.");
+	if (found === null) throw new UserFacingError("Não há nenhum sorteio com esse ID de mensagem neste servidor.");
 
 	return found;
 }
@@ -68,12 +68,12 @@ export default defineCommand({
 
 				const durationMs = parseDuration(interaction.options.getString("duration", true));
 				if (durationMs === null || durationMs <= 0) {
-					throw new UserFacingError("That duration is not valid. Try `1h`, `12h` or `3d`.");
+					throw new UserFacingError("Essa duração não é válida. Tente `1h`, `12h` ou `3d`.");
 				}
 
 				const channel = textChannelOption(interaction, "channel") ?? interaction.channel;
 				if (!channel?.isTextBased() || !("guild" in channel)) {
-					throw new UserFacingError("Pick a text channel in this server.");
+					throw new UserFacingError("Escolha um canal de texto neste servidor.");
 				}
 				requirePostable(channel, readerLanguage(interaction), GIVEAWAY_PERMISSIONS);
 
@@ -93,7 +93,7 @@ export default defineCommand({
 				await reply(interaction, {
 					embeds: [
 						successEmbed(
-							`The giveaway for **${escapeMarkdown(prize)}** is up in ${channel.toString()}. It ends ${discordTime(Date.now() + durationMs, "R")}, after **${formatDurationLong(durationMs)}**.`,
+							`O sorteio de **${escapeMarkdown(prize)}** está no ar em ${channel.toString()}. Ele termina ${discordTime(Date.now() + durationMs, "R")}, depois de **${formatDurationLong(durationMs)}**.`,
 						),
 					],
 				});
@@ -107,7 +107,7 @@ export default defineCommand({
 				const giveaway = await giveawayHere(interaction, client);
 				await endGiveaway(client, inGuild(interaction).id, giveaway.messageId);
 
-				await reply(interaction, { embeds: [successEmbed(`Ended the giveaway for ${prizeOf(giveaway)}.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Encerrei o sorteio de ${prizeOf(giveaway)}.`)] });
 			},
 		},
 		{
@@ -118,7 +118,7 @@ export default defineCommand({
 				const giveaway = await giveawayHere(interaction, client);
 				await rerollGiveaway(client, inGuild(interaction).id, giveaway.messageId);
 
-				await reply(interaction, { embeds: [successEmbed(`Drew new winners for ${prizeOf(giveaway)}.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Sorteei novos ganhadores para ${prizeOf(giveaway)}.`)] });
 			},
 		},
 		{
@@ -129,7 +129,7 @@ export default defineCommand({
 				const giveaway = await giveawayHere(interaction, client);
 				await deleteGiveaway(client, inGuild(interaction).id, giveaway.messageId);
 
-				await reply(interaction, { embeds: [successEmbed(`Deleted the giveaway for ${prizeOf(giveaway)}.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Apaguei o sorteio de ${prizeOf(giveaway)}.`)] });
 			},
 		},
 	],
@@ -150,7 +150,7 @@ export default defineCommand({
 
 		await interaction.respond(
 			offered.map((row) => ({
-				name: truncate(`${row.prize} · ${row.ended ? "ended" : "running"}`, 100),
+				name: truncate(`${row.prize} · ${row.ended ? "encerrado" : "em andamento"}`, 100),
 				value: row.messageId,
 			})),
 		);

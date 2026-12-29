@@ -33,7 +33,7 @@ export default defineCommand({
 
 				const link = ideaLink(idea);
 				await reply(interaction, {
-					embeds: [successEmbed(`Posted as idea #${String(idea.number)}${link === null ? "." : `: ${link}`}`)],
+					embeds: [successEmbed(`Publicada como ideia nº ${String(idea.number)}${link === null ? "." : `: ${link}`}`)],
 				});
 			},
 		},

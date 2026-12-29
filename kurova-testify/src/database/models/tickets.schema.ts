@@ -27,7 +27,7 @@ const ticketSetupSchema = new Schema<TicketSetupRecord>(
 		handlerRoleId: { type: String, required: true },
 		everyoneRoleId: { type: String, required: true },
 		description: { type: String, required: true, default: "Click the button below to open a ticket." },
-		buttonLabel: { type: String, required: true, default: "Create ticket" },
+		buttonLabel: { type: String, required: true, default: "Criar ticket" },
 		buttonEmoji: { type: String, required: true, default: "🎫" },
 		messageId: { type: String, default: null },
 	},

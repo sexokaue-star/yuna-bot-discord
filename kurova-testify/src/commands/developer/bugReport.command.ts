@@ -32,7 +32,7 @@ export default defineCommand({
 
 	async run(interaction, client) {
 		const channelId = client.env.CHANNEL_BUG_REPORT_LOG;
-		if (channelId === undefined) throw new SetupError("Bug reporting is not configured on this instance.");
+		if (channelId === undefined) throw new SetupError("O relato de erros não está configurado nesta instância.");
 
 		const user = loggedUser(interaction.user);
 		const landed = await postToLogChannel(client, channelId, {
@@ -40,17 +40,18 @@ export default defineCommand({
 				embed({
 					colour: theme.colours.notice,
 					author: logAuthor(user),
-					title: "🐛 Bug report",
+					title: "🐛 Relato de erro",
 					description: `### ${oneLine(interaction.options.getString("summary", true), 200)}\n${interaction.options.getString("details", true)}`,
 					fields: whoAndWhere(interaction),
 					thumbnail: user.avatarUrl,
 				}),
 			],
 		});
-		if (landed === null) throw new SetupError("Bug reporting is set up with a channel the bot cannot post in.");
+		if (landed === null)
+			throw new SetupError("O relato de erros está configurado com um canal onde o bot não consegue postar.");
 
 		await reply(interaction, {
-			embeds: [successEmbed("Thanks. Your report has been sent.")],
+			embeds: [successEmbed("Obrigado. Seu relato foi enviado.")],
 		});
 	},
 });

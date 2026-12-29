@@ -56,17 +56,17 @@ export default recordsSettings(
 			const guildId = interaction.guildId;
 			const settings = guildId === null ? null : await readMusicSettings(guildId);
 
-			const state = settings === null ? "" : settings.enabled ? " (it is on)" : " (it is off)";
+			const state = settings === null ? "" : settings.enabled ? " (está ligado)" : " (está desligado)";
 			const chosen = settings === null ? 0 : settings.djRoleIds.length;
 
 			const offered = [
-				{ name: `Turn the music system on${state}`, value: SYSTEM_ACTIONS.enable },
-				{ name: `Turn the music system off${state}`, value: SYSTEM_ACTIONS.disable },
+				{ name: `Ligar o sistema de música${state}`, value: SYSTEM_ACTIONS.enable },
+				{ name: `Desligar o sistema de música${state}`, value: SYSTEM_ACTIONS.disable },
 				{
 					name:
 						chosen === 0
-							? "Choose who may use it (anybody can now)"
-							: `Choose who may use it (${String(chosen)} roles)`,
+							? "Escolher quem pode usar (qualquer pessoa pode agora)"
+							: `Escolher quem pode usar (${String(chosen)} cargos)`,
 					value: SYSTEM_ACTIONS.roles,
 				},
 			];
@@ -94,7 +94,7 @@ export default recordsSettings(
 				async run(interaction) {
 					const session = sessionOf(interaction);
 					const track = currentTrack(session.queue);
-					if (track === null) throw new UserFacingError("Nothing is playing.");
+					if (track === null) throw new UserFacingError("Nada está tocando.");
 
 					await showPanel(interaction, session);
 				},
@@ -171,10 +171,10 @@ export default recordsSettings(
 					const at = session.queue.index + offset;
 					const track = session.queue.tracks[at];
 
-					if (track === undefined) throw new UserFacingError("There is no track at that position.");
+					if (track === undefined) throw new UserFacingError("Não há nenhuma faixa nessa posição.");
 
 					session.queue = removeAt(session.queue, at);
-					await showPanel(interaction, session, `Removed **${escapeMarkdown(track.title)}**.`);
+					await showPanel(interaction, session, `Removi **${escapeMarkdown(track.title)}**.`);
 				},
 			},
 			{
@@ -185,7 +185,7 @@ export default recordsSettings(
 					const removed = upcomingPage(session.queue, 0, Number.MAX_SAFE_INTEGER).entries.length;
 
 					session.queue = clearUpcoming(session.queue);
-					await showPanel(interaction, session, `Cleared **${String(removed)}** queued tracks.`);
+					await showPanel(interaction, session, `Limpei **${String(removed)}** faixas da fila.`);
 				},
 			},
 			{
@@ -206,7 +206,7 @@ export default recordsSettings(
 					const wanted = interaction.options.getInteger("percent");
 
 					if (wanted === null) {
-						await showPanel(interaction, session, `Volume is **${String(session.volume)}%**.`);
+						await showPanel(interaction, session, `O volume está em **${String(session.volume)}%**.`);
 						return;
 					}
 
@@ -236,7 +236,7 @@ export default recordsSettings(
 					}
 
 					if (action !== SYSTEM_ACTIONS.enable && action !== SYSTEM_ACTIONS.disable) {
-						throw new UserFacingError("Pick one of the options the box offers — `enable`, `disable` or `roles`.");
+						throw new UserFacingError("Escolha uma das opções oferecidas — `enable`, `disable` ou `roles`.");
 					}
 
 					const enabled = action === SYSTEM_ACTIONS.enable;
@@ -244,7 +244,11 @@ export default recordsSettings(
 
 					await reply(
 						interaction,
-						musicSystemPanel(settings, interaction.user.id, enabled ? "Music is on." : "Music is off."),
+						musicSystemPanel(
+							settings,
+							interaction.user.id,
+							enabled ? "A música está ligada." : "A música está desligada.",
+						),
 					);
 				},
 			},
@@ -256,7 +260,7 @@ export default recordsSettings(
 					const session = sessionOf(interaction);
 					session.destroy();
 
-					await reply(interaction, { embeds: [successEmbed("Left the voice channel and cleared the queue.")] });
+					await reply(interaction, { embeds: [successEmbed("Saí do canal de voz e limpei a fila.")] });
 				},
 			},
 			{

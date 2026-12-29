@@ -50,8 +50,8 @@ export default defineMessageHandler({
 				embeds: [
 					embed({
 						category: "economy",
-						title: "💰 Treasure found",
-						description: `${message.author} stumbled across **${formatNumber(amount)}** and pocketed it.`,
+						title: "💰 Tesouro encontrado",
+						description: `${message.author} encontrou **${formatNumber(amount)}** e guardou no bolso.`,
 					}),
 				],
 			}),

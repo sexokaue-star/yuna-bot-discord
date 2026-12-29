@@ -3,12 +3,12 @@ import { defineCommand, inTextChannel } from "@core/command";
 import { containerPayload, embed, reply } from "@lib/discord";
 
 const SENTENCES = [
-	"The quick brown fox jumps over the lazy dog near the riverbank",
-	"Typing quickly is far easier than typing accurately under pressure",
-	"A well written command is worth a thousand lines of clever code",
-	"Every bug you fix today is a support ticket you never receive",
-	"Consistency in a codebase beats brilliance in any single file",
-	"Reading code carefully is the fastest way to write it correctly",
+	"A raposa marrom pula sobre o cachorro cansado perto do rio",
+	"Digitar rapido e bem mais facil do que digitar certo sob pressao",
+	"Um comando bem escrito vale mais que mil linhas de codigo esperto",
+	"Cada bug que voce corrige hoje e um chamado que nunca chega",
+	"Consistencia no projeto ganha de qualquer arquivo genial sozinho",
+	"Ler o codigo com calma e o jeito mais rapido de escrever certo",
 ] as const;
 
 /** Zero-width spaces stop a copy-paste from matching the prompt exactly. */
@@ -31,8 +31,8 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "games",
-					title: "Fast type",
-					description: `Type this sentence exactly. You have 60 seconds.\n\n> ${obfuscate(sentence)}`,
+					title: "Digitação rápida",
+					description: `Digita esta frase exatamente assim. Você tem 60 segundos.\n\n> ${obfuscate(sentence)}`,
 				}),
 			],
 		});
@@ -51,7 +51,7 @@ export default defineCommand({
 		if (!winner) {
 			await interaction.followUp(
 				containerPayload({
-					embeds: [embed({ category: "games", title: "Time is up", description: "Nobody managed it." })],
+					embeds: [embed({ category: "games", title: "O tempo acabou", description: "Ninguém conseguiu." })],
 				}),
 			);
 			return;
@@ -65,8 +65,8 @@ export default defineCommand({
 				embeds: [
 					embed({
 						category: "games",
-						title: "We have a winner",
-						description: `${winner.author} finished in **${seconds.toFixed(2)}s** \u2014 about **${wpm} WPM**.`,
+						title: "Temos um vencedor",
+						description: `${winner.author} terminou em **${seconds.toFixed(2)}s** \u2014 umas **${wpm} PPM**.`,
 					}),
 				],
 			}),

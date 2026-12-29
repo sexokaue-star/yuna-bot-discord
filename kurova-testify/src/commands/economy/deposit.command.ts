@@ -33,7 +33,7 @@ export default defineCommand({
 		await reply(interaction, {
 			embeds: [
 				successEmbed(
-					`Deposited **${formatNumber(amount)}**.\nWallet: **${formatNumber(updated.wallet)}** • Bank: **${formatNumber(updated.bank)}**`,
+					`Depositado **${formatNumber(amount)}**.\nCarteira: **${formatNumber(updated.wallet)}** • Banco: **${formatNumber(updated.bank)}**`,
 				),
 			],
 		});

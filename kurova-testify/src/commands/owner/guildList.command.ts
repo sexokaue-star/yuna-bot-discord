@@ -26,14 +26,14 @@ export function guildSummaries(client: TestifyClient): GuildSummary[] {
 export function renderGuildPage(items: GuildSummary[]) {
 	return embed({
 		category: "owner",
-		title: "Servers",
+		title: "Servidores",
 		description:
 			items
 				.map(
 					(guild) =>
-						`**${escapeMarkdown(guild.name)}** (\`${guild.id}\`)\n> ${formatNumber(guild.memberCount)} members \u00b7 joined ${discordTime(guild.joinedAt, "R")}`,
+						`**${escapeMarkdown(guild.name)}** (\`${guild.id}\`)\n> ${formatNumber(guild.memberCount)} membros \u00b7 entrou ${discordTime(guild.joinedAt, "R")}`,
 				)
-				.join("\n\n") || "The bot is not in any servers.",
+				.join("\n\n") || "O bot não está em nenhum servidor.",
 	});
 }
 

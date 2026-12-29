@@ -27,13 +27,13 @@ export default defineCommand({
 			],
 			async run(interaction, client) {
 				const channel = textChannelOption(interaction, "channel");
-				if (channel === null) throw new UserFacingError("Pick a text channel I can send messages in.");
+				if (channel === null) throw new UserFacingError("Escolha um canal de texto onde eu possa enviar mensagens.");
 				requirePostable(channel, readerLanguage(interaction), [PermissionFlagsBits.EmbedLinks]);
 
 				await postBotStats(client, inGuild(interaction), channel.id, interaction.user.id);
 
 				await reply(interaction, {
-					embeds: [successEmbed(`Bot statistics will now be posted in ${channel}.`)],
+					embeds: [successEmbed(`As estatísticas do bot agora serão publicadas em ${channel}.`)],
 				});
 			},
 		},
@@ -42,11 +42,11 @@ export default defineCommand({
 			description: "Stop posting the statistics message.",
 			async run(interaction, client) {
 				if (!(await removeBotStats(client, inGuild(interaction).id))) {
-					throw new UserFacingError("There is no statistics message configured here.");
+					throw new UserFacingError("Não há nenhuma mensagem de estatísticas configurada aqui.");
 				}
 
 				await reply(interaction, {
-					embeds: [successEmbed("The statistics message has been removed.")],
+					embeds: [successEmbed("A mensagem de estatísticas foi removida.")],
 				});
 			},
 		},

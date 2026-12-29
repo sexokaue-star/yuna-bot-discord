@@ -31,10 +31,10 @@ function rotatePresence(client: TestifyClient, ready: Client<true>): void {
 	const members = ready.guilds.cache.reduce((total, guild) => total + guild.memberCount, 0);
 
 	const activities = [
-		{ type: ActivityType.Watching, name: `${client.commands.size} commands` },
-		{ type: ActivityType.Watching, name: `${ready.guilds.cache.size} servers` },
-		{ type: ActivityType.Watching, name: `${members} members` },
-		{ type: ActivityType.Listening, name: "/help" },
+		{ type: ActivityType.Watching, name: `${client.commands.size} comandos` },
+		{ type: ActivityType.Watching, name: `${ready.guilds.cache.size} servidores` },
+		{ type: ActivityType.Watching, name: `${members} membros` },
+		{ type: ActivityType.Listening, name: "/ajuda" },
 	] as const;
 
 	const activity = activities[Math.floor(Math.random() * activities.length)];

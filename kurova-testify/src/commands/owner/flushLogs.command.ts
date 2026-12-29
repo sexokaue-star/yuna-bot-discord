@@ -22,11 +22,11 @@ export default defineCommand({
 		const fetched = await channel.messages.fetch({ limit: MAX_FLUSH });
 		const mine = [...fetched.values()].filter((message) => message.author.id === client.user?.id).slice(0, limit);
 
-		if (mine.length === 0) throw new UserFacingError("I have no recent messages to remove here.");
+		if (mine.length === 0) throw new UserFacingError("Não tenho mensagens recentes para remover aqui.");
 
 		const deleted = await channel.bulkDelete(mine, true);
 		await reply(interaction, {
-			embeds: [successEmbed(`Removed **${deleted.size}** of my messages.`)],
+			embeds: [successEmbed(`Removi **${deleted.size}** das minhas mensagens.`)],
 		});
 	},
 });

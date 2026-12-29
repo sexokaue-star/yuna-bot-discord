@@ -21,7 +21,7 @@ export default defineCommand({
 
 	async run(interaction) {
 		const channel = inTextChannel(interaction);
-		if (!("createWebhook" in channel)) throw new UserFacingError("I cannot create a webhook in this channel.");
+		if (!("createWebhook" in channel)) throw new UserFacingError("Não consigo criar um webhook neste canal.");
 
 		const content = interaction.options.getString("message", true);
 		if (containsProfanity(content)) throw new UserFacingError(strings.generic.profanity);
@@ -32,21 +32,21 @@ export default defineCommand({
 		const name = member?.displayName ?? target.username;
 		if (/discord|clyde/i.test(name)) {
 			throw new UserFacingError(
-				"Discord lets no webhook use a name with `Discord` or `Clyde` in it, and theirs has one.",
+				"O Discord não deixa nenhum webhook usar um nome com `Discord` ou `Clyde`, e o dessa pessoa tem.",
 			);
 		}
 
 		const webhook = await channel.createWebhook({
 			name,
-			reason: `Impersonation requested by ${interaction.user.username}`,
+			reason: `Imitação solicitada por ${interaction.user.username}`,
 		});
 
 		try {
 			await webhook.send({ content, avatarURL: target.displayAvatarURL(), allowedMentions: { parse: [] } });
 		} finally {
-			await webhook.delete(`Impersonation cleanup`).catch(() => null);
+			await webhook.delete(`Limpeza da imitação`).catch(() => null);
 		}
 
-		await reply(interaction, { embeds: [successEmbed("Message sent.")] });
+		await reply(interaction, { embeds: [successEmbed("Mensagem enviada.")] });
 	},
 });

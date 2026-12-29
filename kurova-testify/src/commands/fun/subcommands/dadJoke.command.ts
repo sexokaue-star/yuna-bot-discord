@@ -23,9 +23,9 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "fun",
-					title: "Dad joke",
+					title: "Piada de tiozão",
 					description: `> ${joke.joke}`,
-					footer: `Joke ID: ${joke.id}`,
+					footer: `ID da piada: ${joke.id}`,
 				}),
 			],
 		});

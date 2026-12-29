@@ -70,7 +70,7 @@ export default defineCommand({
 		);
 
 		const post = posts.length === 0 ? undefined : posts[randomInt(posts.length)];
-		if (!post) throw new UserFacingError("I could not find a suitable meme just now. Try again.");
+		if (!post) throw new UserFacingError("Não encontrei um meme adequado agora. Tente de novo.");
 
 		await reply(interaction, {
 			embeds: [

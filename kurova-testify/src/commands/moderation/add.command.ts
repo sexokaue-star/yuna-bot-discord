@@ -27,10 +27,10 @@ async function added<T>(create: () => Promise<T>, accepts: string): Promise<T> {
 		return await create();
 	} catch (error) {
 		if (error instanceof DiscordAPIError && NO_ROOM.has(error.code)) {
-			throw new UserFacingError("This server has no room for another one. Remove one first.");
+			throw new UserFacingError("Este servidor não tem espaço para mais um. Remova um primeiro.");
 		}
 		if (error instanceof DiscordAPIError && BAD_FILE.has(error.code)) {
-			throw new UserFacingError(`Discord would not take that file. ${accepts}`);
+			throw new UserFacingError(`O Discord não aceitou esse arquivo. ${accepts}`);
 		}
 		throw error;
 	}
@@ -38,7 +38,7 @@ async function added<T>(create: () => Promise<T>, accepts: string): Promise<T> {
 
 function nameOption(interaction: CommandInput): string {
 	const name = interaction.options.getString("name", true).trim();
-	if (name.length < 2) throw new UserFacingError("The name needs at least two characters.");
+	if (name.length < 2) throw new UserFacingError("O nome precisa ter pelo menos dois caracteres.");
 	return name;
 }
 
@@ -70,7 +70,7 @@ export default defineCommand({
 
 				if (!url.startsWith("https://")) {
 					throw new UserFacingError(
-						"Provide a custom emoji or an `https://` image URL. Default emoji cannot be added.",
+						"Informe um emoji personalizado ou uma URL de imagem `https://`. Emojis padrão não podem ser adicionados.",
 					);
 				}
 
@@ -78,20 +78,20 @@ export default defineCommand({
 				// Fetched here, within a size and a time, since discord.js reads whatever an address sends into memory.
 				const image = await fetchPicture(url);
 				if (image === null) {
-					throw new UserFacingError("I could not fetch a PNG, JPG, WebP or GIF of a sensible size from that address.");
+					throw new UserFacingError("Não consegui baixar um PNG, JPG, WebP ou GIF de tamanho razoável desse endereço.");
 				}
 
 				const created = await added(
-					() => guild.emojis.create({ attachment: image, name, reason: `Added by ${interaction.user.username}` }),
-					"An emoji can be 256 KB at most.",
+					() => guild.emojis.create({ attachment: image, name, reason: `Adicionado por ${interaction.user.username}` }),
+					"Um emoji pode ter no máximo 256 KB.",
 				);
 
 				await reply(interaction, {
 					embeds: [
 						embed({
 							category: "moderation",
-							title: "Emoji added",
-							description: `${created} was added as \`:${created.name}:\`.`,
+							title: "Emoji adicionado",
+							description: `${created} foi adicionado como \`:${created.name}:\`.`,
 							thumbnail: created.imageURL(),
 						}),
 					],
@@ -109,9 +109,9 @@ export default defineCommand({
 			async run(interaction) {
 				const guild = inGuild(interaction);
 				const file = interaction.options.getAttachment("sticker");
-				if (file === null) throw new UserFacingError("Attach an image to use as the sticker.");
+				if (file === null) throw new UserFacingError("Anexe uma imagem para usar como adesivo.");
 				if (file.size > STICKER_MAX_BYTES) {
-					throw new UserFacingError("A sticker can be 512 KB at most. Upload a smaller file.");
+					throw new UserFacingError("Um adesivo pode ter no máximo 512 KB. Envie um arquivo menor.");
 				}
 
 				const name = nameOption(interaction);
@@ -123,17 +123,17 @@ export default defineCommand({
 							file: file.url,
 							name,
 							tags: interaction.options.getString("tags") ?? "⭐",
-							reason: `Added by ${interaction.user.username}`,
+							reason: `Adicionado por ${interaction.user.username}`,
 						}),
-					"A sticker is a PNG, APNG or GIF of 512 KB at most.",
+					"Um adesivo é um PNG, APNG ou GIF de no máximo 512 KB.",
 				);
 
 				await reply(interaction, {
 					embeds: [
 						embed({
 							category: "moderation",
-							title: "Sticker added",
-							description: `**${created.name}** was added to the server.`,
+							title: "Adesivo adicionado",
+							description: `**${created.name}** foi adicionado ao servidor.`,
 						}),
 					],
 				});

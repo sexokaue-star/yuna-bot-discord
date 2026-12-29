@@ -30,14 +30,14 @@ export default defineCommand({
 		const now = Date.now();
 
 		const ready = readyAt(account, "heist");
-		if (now < ready) throw new UserFacingError(`The heat has not died down. Try again ${discordTime(ready, "R")}.`);
+		if (now < ready) throw new UserFacingError(`A poeira ainda não baixou. Tenta de novo ${discordTime(ready, "R")}.`);
 
 		const heists = activeHeists();
-		if (heists.has(guild.id)) throw new UserFacingError("A heist is already being organised in this server.");
+		if (heists.has(guild.id)) throw new UserFacingError("Já tem um assalto sendo organizado neste servidor.");
 
 		const stake = interaction.options.getInteger("stake") ?? DEFAULT_STAKE;
 		if (account.wallet < stake) {
-			throw new UserFacingError(`You need **${formatNumber(stake)}** in your wallet to start this.`);
+			throw new UserFacingError(`Você precisa de **${formatNumber(stake)}** na carteira para começar.`);
 		}
 
 		const state: HeistState = {
@@ -59,7 +59,7 @@ export default defineCommand({
 		client.timers.after(`heist:${guild.id}`, ECONOMY.heistJoinWindowMs, () =>
 			finishHeist(guild.id, async (message) => {
 				// A message somebody deleted has no buttons left to take away.
-				await interaction.editReply(containerPayload({ content: "## 🎭 The heist is on…" })).catch(() => undefined);
+				await interaction.editReply(containerPayload({ content: "## 🎭 O assalto começou…" })).catch(() => undefined);
 				return interaction.followUp(containerPayload({ ...message, allowedMentions: { parse: [] } }));
 			}),
 		);

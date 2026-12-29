@@ -25,9 +25,9 @@ export default defineCommand({
 		);
 		await interaction.replyBriefly(
 			sent
-				? successEmbed("I've sent you a direct message. Carry on there, where only you can see it.")
+				? successEmbed("Te enviei uma mensagem direta. Continue por lá, onde só você vê.")
 				: errorEmbed(
-						"Your direct messages are closed, so run `/delete-my-data` instead. Only you will see its answer.",
+						"Suas mensagens diretas estão fechadas, então use `/apagar-meus-dados`. Só você vai ver a resposta.",
 					),
 		);
 	},

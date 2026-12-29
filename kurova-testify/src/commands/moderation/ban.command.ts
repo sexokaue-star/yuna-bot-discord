@@ -50,7 +50,7 @@ export default defineCommand({
 		await reply(interaction, {
 			embeds: [
 				actionEmbed({
-					action: "User banned",
+					action: "Usuário banido",
 					emoji: theme.emoji.moderation,
 					target,
 					moderator: interaction.user,
@@ -62,8 +62,8 @@ export default defineCommand({
 							? []
 							: [
 									{
-										name: "Messages deleted",
-										value: `The last ${deleteDays === 1 ? "day" : `${String(deleteDays)} days`}`,
+										name: "Mensagens apagadas",
+										value: deleteDays === 1 ? "O último dia" : `Os últimos ${String(deleteDays)} dias`,
 										inline: true,
 									},
 								],

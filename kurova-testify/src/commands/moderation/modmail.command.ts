@@ -18,7 +18,7 @@ export default defineCommand({
 			async run(interaction) {
 				const guild = inGuild(interaction);
 				const settings = await readModmailSettings(guild);
-				if (!settings.enabled) throw new UserFacingError("This server does not take mod mail.");
+				if (!settings.enabled) throw new UserFacingError("Este servidor não aceita correio da moderação.");
 
 				await reply(interaction, writePanel(guild.name, guild.id, interaction.user.id));
 			},
@@ -32,7 +32,7 @@ export default defineCommand({
 				const conversation =
 					interaction.channel?.isThread() === true ? await conversationByThread(interaction.channel.id) : null;
 				if (conversation?.guildId !== guild.id) {
-					throw new UserFacingError("Run this inside an open mod mail thread.");
+					throw new UserFacingError("Use isso dentro de um tópico aberto do correio da moderação.");
 				}
 
 				await closeModmail(
@@ -42,7 +42,7 @@ export default defineCommand({
 					{ id: interaction.user.id, name: interaction.user.username },
 					"staff",
 				);
-				await reply(interaction, { embeds: [successEmbed("🔒 Closed. They have been told.")] });
+				await reply(interaction, { embeds: [successEmbed("🔒 Fechado. A pessoa foi avisada.")] });
 			},
 		},
 		{

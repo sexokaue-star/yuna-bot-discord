@@ -59,7 +59,7 @@ export default defineCommand({
 		});
 
 		await reply(interaction, {
-			files: [toAttachment(canvas, "tweet.png", `A made-up tweet by ${user.displayName}: ${tweet}`)],
+			files: [toAttachment(canvas, "tweet.png", `Um tweet inventado de ${user.displayName}: ${tweet}`)],
 		});
 	},
 });

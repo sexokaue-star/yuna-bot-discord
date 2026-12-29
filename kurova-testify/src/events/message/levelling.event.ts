@@ -10,10 +10,10 @@ import { applyLevelRewards, earnsXp, multiplierFor, normaliseSettings } from "@l
 import { atRate } from "@testify/shared";
 
 const CONGRATULATIONS = [
-	"Congratulations {user}, you reached level **{level}**!",
-	"{user} just hit level **{level}**. Nice work!",
-	"Well done {user} — level **{level}**!",
-	"{user} levelled up to **{level}**!",
+	"Parabéns, {user}! Você alcançou o nível **{level}**!",
+	"{user} acabou de chegar ao nível **{level}**. Mandou bem!",
+	"Muito bem, {user} — nível **{level}**!",
+	"{user} subiu para o nível **{level}**!",
 ];
 
 export default defineMessageHandler({

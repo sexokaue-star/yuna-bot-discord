@@ -17,16 +17,16 @@ export default defineCommand({
 
 	async run(interaction, client) {
 		const target = interaction.options.getUser("user", true);
-		if (target.id === client.user?.id) throw new UserFacingError("Nice try. I already know all my own passwords.");
-		if (target.bot) throw new UserFacingError("Bots have nothing worth hacking. Pick a person.");
+		if (target.id === client.user?.id) throw new UserFacingError("Boa tentativa. Eu já sei todas as minhas senhas.");
+		if (target.bot) throw new UserFacingError("Bot não tem nada que valha hackear. Escolhe uma pessoa.");
 
 		const self = target.id === interaction.user.id;
 		const name = target.username;
 
 		await reply(interaction, {
 			content: self
-				? `Hacking yourself, **${escapeMarkdown(name)}**? Bold. Starting…`
-				: `Starting the process on **${escapeMarkdown(name)}**…`,
+				? `Hackeando você mesmo, **${escapeMarkdown(name)}**? Corajoso. Começando…`
+				: `Começando o processo em **${escapeMarkdown(name)}**…`,
 		});
 
 		for (const [index, stage] of HACK_STAGES.entries()) {
@@ -40,13 +40,13 @@ export default defineCommand({
 
 		const result = embed({
 			category: "fun",
-			title: `${escapeMarkdown(name)}’s “data”`,
-			description: "None of this is real. It is a joke command.",
+			title: `Os “dados” de ${escapeMarkdown(name)}`,
+			description: "Nada disso é real. É só um comando de brincadeira.",
 			fields: hackFields(name, hackData()),
 			thumbnail: target.displayAvatarURL(),
-			footer: `Requested by ${interaction.user.username}`,
+			footer: `Pedido por ${interaction.user.username}`,
 		});
 
-		await interaction.editReply(containerPayload({ content: "✅ Mission complete.", embeds: [result] }));
+		await interaction.editReply(containerPayload({ content: "✅ Missão cumprida.", embeds: [result] }));
 	},
 });

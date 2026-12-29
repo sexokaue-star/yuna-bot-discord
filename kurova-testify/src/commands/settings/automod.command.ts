@@ -10,8 +10,8 @@ async function create(interaction: CommandInput, rule: AutomodCreate): Promise<v
 	const guild = inGuild(interaction);
 	await interaction.deferReply();
 
-	const { name } = await createAutomodRule(guild, rule, `Created by ${interaction.user.username}`);
-	await reply(interaction, { embeds: [successEmbed(`AutoMod rule **${escapeMarkdown(name)}** created.`)] });
+	const { name } = await createAutomodRule(guild, rule, `Criada por ${interaction.user.username}`);
+	await reply(interaction, { embeds: [successEmbed(`Regra do AutoMod **${escapeMarkdown(name)}** criada.`)] });
 }
 
 export default defineCommand({
@@ -63,7 +63,7 @@ export default defineCommand({
 			],
 			async run(interaction) {
 				const word = interaction.options.getString("word", true).trim();
-				if (word === "") throw new UserFacingError("Give a word or phrase to block.");
+				if (word === "") throw new UserFacingError("Informe uma palavra ou frase para bloquear.");
 				await create(interaction, { preset: "keyword", word });
 			},
 		},
@@ -78,14 +78,14 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "settings",
-							title: `AutoMod rules (${String(rules.length)})`,
+							title: `Regras do AutoMod (${String(rules.length)})`,
 							description:
 								rules
 									.map(
 										(rule) =>
-											`${rule.enabled ? "🟢 On" : "⚪ Off"} · **${escapeMarkdown(rule.name)}** — ${rule.trigger}`,
+											`${rule.enabled ? "🟢 Ativada" : "⚪ Desativada"} · **${escapeMarkdown(rule.name)}** — ${rule.trigger}`,
 									)
-									.join("\n") || "No rules configured.",
+									.join("\n") || "Nenhuma regra configurada.",
 						}),
 					],
 				});
@@ -108,20 +108,23 @@ export default defineCommand({
 				const ruleId = interaction.options.getString("rule-id", true).trim();
 
 				const rule = await guild.autoModerationRules.fetch(ruleId).catch(() => null);
-				if (!rule) throw new UserFacingError("No AutoMod rule with that id exists here.");
+				if (!rule) throw new UserFacingError("Não existe nenhuma regra do AutoMod com esse ID aqui.");
 
-				const change = await changeRule(() => rule.delete(`Removed by ${interaction.user.username}`));
+				const change = await changeRule(() => rule.delete(`Removida por ${interaction.user.username}`));
 				if (change.outcome === "refused") {
 					client.logger.warn(
 						{ guildId: guild.id, ruleId, creatorId: rule.creatorId, code: change.code, discordMessage: change.message },
 						"[AUTOMOD] Discord refused to remove an AutoMod rule. Its code says why; the rule can still be removed in Discord.",
 					);
 					throw new UserFacingError(
-						`Discord would not let me remove **${escapeMarkdown(rule.name)}**. Remove it under **Server Settings → AutoMod** instead.`,
+						`O Discord não me deixou remover **${escapeMarkdown(rule.name)}**. Remova em **Configurações do servidor → AutoMod**.`,
 					);
 				}
-				if (change.outcome === "unavailable") throw new UserFacingError("Discord did not answer. Try again shortly.");
-				await reply(interaction, { embeds: [successEmbed(`Deleted AutoMod rule **${escapeMarkdown(rule.name)}**.`)] });
+				if (change.outcome === "unavailable")
+					throw new UserFacingError("O Discord não respondeu. Tente de novo em instantes.");
+				await reply(interaction, {
+					embeds: [successEmbed(`Regra do AutoMod **${escapeMarkdown(rule.name)}** apagada.`)],
+				});
 			},
 		},
 	],

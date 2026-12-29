@@ -21,8 +21,8 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "fun",
-					title: "A wild gift appeared",
-					description: `\`\`\`\nhttps://discord.gift/${fakeCode()}\n\`\`\`\nIt is not a real gift — nobody is getting Nitro today.`,
+					title: "Um presente selvagem apareceu",
+					description: `\`\`\`\nhttps://discord.gift/${fakeCode()}\n\`\`\`\nNão é um presente de verdade — ninguém vai ganhar Nitro hoje.`,
 				}),
 			],
 		});

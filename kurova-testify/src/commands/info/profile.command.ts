@@ -9,7 +9,7 @@ import { PROFILE_LIMITS, profileBody } from "@testify/shared";
 
 const PROBLEM_TEXT: Record<ProfileProblem, string> = {
 	profanity: strings.generic.profanity,
-	birthday: "Write the birthday as a real date, `YYYY-MM-DD`, no later than today.",
+	birthday: "Escreva o aniversário como uma data real, `AAAA-MM-DD`, até hoje no máximo.",
 };
 
 export default defineCommand({
@@ -25,24 +25,24 @@ export default defineCommand({
 			async run(interaction) {
 				const target = interaction.options.getUser("user") ?? interaction.user;
 				const profile = await getProfile(target.id);
-				if (!profile) throw new UserFacingError(`${escapeMarkdown(target.username)} has not set up a profile yet.`);
+				if (!profile) throw new UserFacingError(`${escapeMarkdown(target.username)} ainda não configurou um perfil.`);
 
 				await reply(interaction, {
 					embeds: [
 						embed({
 							category: "info",
-							title: `${escapeMarkdown(target.displayName)}'s profile`,
+							title: `Perfil de ${escapeMarkdown(target.displayName)}`,
 							description: profile.about,
 							fields: [
-								{ name: "Favourite song", value: profile.favouriteSong, inline: true },
-								{ name: "Favourite game", value: profile.favouriteGame ?? "Not set", inline: true },
-								{ name: "Hobbies", value: profile.hobbies ?? "Not set", inline: true },
+								{ name: "Música favorita", value: profile.favouriteSong, inline: true },
+								{ name: "Jogo favorito", value: profile.favouriteGame ?? "Não informado", inline: true },
+								{ name: "Hobbies", value: profile.hobbies ?? "Não informado", inline: true },
 								{
-									name: "Birthday",
-									value: profile.birthday !== null ? discordTime(profile.birthday, "D") : "Not set",
+									name: "Aniversário",
+									value: profile.birthday !== null ? discordTime(profile.birthday, "D") : "Não informado",
 									inline: true,
 								},
-								{ name: "Profile created", value: discordTime(profile.createdAt, "R"), inline: true },
+								{ name: "Perfil criado", value: discordTime(profile.createdAt, "R"), inline: true },
 							],
 							thumbnail: target.displayAvatarURL({ size: 512 }),
 						}),
@@ -87,7 +87,7 @@ export default defineCommand({
 				});
 				if (!parsed.success)
 					throw new UserFacingError(
-						"Write a bio and a favourite song. Every answer has to fit its limit, and none can contain HTML.",
+						"Escreva uma bio e uma música favorita. Cada resposta precisa caber no limite, e nenhuma pode conter HTML.",
 					);
 
 				const problem = profileProblem(parsed.data);
@@ -96,7 +96,7 @@ export default defineCommand({
 				await saveOwnProfile(interaction.user.id, parsed.data);
 
 				await reply(interaction, {
-					embeds: [successEmbed("Your profile has been saved.")],
+					embeds: [successEmbed("Seu perfil foi salvo.")],
 				});
 			},
 		},
@@ -105,10 +105,10 @@ export default defineCommand({
 			description: "Delete your profile.",
 			async run(interaction) {
 				const removed = await deleteProfile(interaction.user.id);
-				if (!removed) throw new UserFacingError("You do not have a profile to delete.");
+				if (!removed) throw new UserFacingError("Você não tem um perfil para apagar.");
 
 				await reply(interaction, {
-					embeds: [successEmbed("Your profile has been deleted.")],
+					embeds: [successEmbed("Seu perfil foi apagado.")],
 				});
 			},
 		},

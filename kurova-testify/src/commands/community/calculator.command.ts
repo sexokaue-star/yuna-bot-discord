@@ -14,7 +14,7 @@ export default defineCommand({
 	async run(interaction) {
 		const expression = interaction.options.getString("expression", true).trim();
 
-		if (expression.length > 200) throw new UserFacingError("That expression is too long.");
+		if (expression.length > 200) throw new UserFacingError("Essa expressão é longa demais.");
 
 		const result = formatResult(calculate(expression));
 
@@ -22,10 +22,10 @@ export default defineCommand({
 			embeds: [
 				embed({
 					category: "community",
-					title: "Calculator",
+					title: "Calculadora",
 					fields: [
-						{ name: "Expression", value: `\`\`\`\n${truncate(expression, 500)}\n\`\`\`` },
-						{ name: "Result", value: `\`\`\`\n${result}\n\`\`\`` },
+						{ name: "Expressão", value: `\`\`\`\n${truncate(expression, 500)}\n\`\`\`` },
+						{ name: "Resultado", value: `\`\`\`\n${result}\n\`\`\`` },
 					],
 				}),
 			],

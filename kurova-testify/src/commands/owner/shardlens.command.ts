@@ -5,38 +5,38 @@ import { discordTime, formatNumber } from "@lib/format";
 import { type ShardlensFlush, type ShardlensState, type ShardlensStatus } from "@testify/shared";
 
 const STATES: Record<ShardlensState, string> = {
-	off: "Off. Nothing is attached and nothing is sent. Set `SHARDLENS_MONGODB=true` to run a collector inside the bot on its MongoDB, or `SHARDLENS_URL` and `SHARDLENS_INGEST_KEY` to send to one you run.",
-	waiting: "Waiting for the collector to answer. Events wait in memory and go once it does.",
+	off: "Desligado. Nada está conectado e nada é enviado. Defina `SHARDLENS_MONGODB=true` para rodar um coletor dentro do bot no MongoDB dele, ou `SHARDLENS_URL` e `SHARDLENS_INGEST_KEY` para enviar para um que você mesmo roda.",
+	waiting: "Aguardando o coletor responder. Os eventos esperam na memória e vão assim que ele responder.",
 	sending:
-		"Sending every few seconds. Who ran each command is named only while the collector is in audit mode, and hashed otherwise.",
+		"Enviando a cada poucos segundos. Quem executou cada comando só é identificado enquanto o coletor está em modo de auditoria; fora isso, vai com hash.",
 };
 
 export function shardlensEmbed(status: ShardlensStatus, note?: string) {
 	const lines = [STATES[status.state]];
 	if (note !== undefined) lines.unshift(note, "");
 	if (status.collector !== null) {
-		lines.push("", `Its dashboard: ${status.collector}${status.inBot ? ", on the machine the bot runs on" : ""}`);
+		lines.push("", `Painel dele: ${status.collector}${status.inBot ? ", na máquina onde o bot roda" : ""}`);
 	}
 
 	const problem = status.lastProblem;
 	return embed({
 		category: "owner",
-		title: "Shardlens analytics",
+		title: "Análises do Shardlens",
 		description: lines.join("\n"),
 		fields:
 			status.state === "off"
 				? []
 				: [
-						{ name: "Mode", value: status.mode ?? "Known once the collector answers", inline: true },
-						{ name: "Waiting to send", value: formatNumber(status.queued), inline: true },
-						{ name: "Still being answered", value: formatNumber(status.waitingForResponse), inline: true },
-						{ name: "Dropped", value: formatNumber(status.dropped), inline: true },
-						{ name: "Failed sends", value: formatNumber(status.failedSends), inline: true },
+						{ name: "Modo", value: status.mode ?? "Só dá para saber quando o coletor responder", inline: true },
+						{ name: "Aguardando envio", value: formatNumber(status.queued), inline: true },
+						{ name: "Ainda sendo respondidos", value: formatNumber(status.waitingForResponse), inline: true },
+						{ name: "Descartados", value: formatNumber(status.dropped), inline: true },
+						{ name: "Envios que falharam", value: formatNumber(status.failedSends), inline: true },
 						{
-							name: "Last problem",
+							name: "Último problema",
 							value:
 								problem === null
-									? "None since the bot started"
+									? "Nenhum desde que o bot iniciou"
 									: `\`${problem.name}\` ${discordTime(Date.parse(problem.at), "R")}`,
 							inline: true,
 						},
@@ -46,10 +46,10 @@ export function shardlensEmbed(status: ShardlensStatus, note?: string) {
 
 export function sendNote(flushed: ShardlensFlush): string {
 	if (flushed.problem !== null) {
-		return `Could not send (\`${flushed.problem}\`). It keeps the events and tries again on its own.`;
+		return `Não consegui enviar (\`${flushed.problem}\`). Ele guarda os eventos e tenta de novo sozinho.`;
 	}
-	if (flushed.sent === 0) return "Nothing was waiting to send.";
-	return "Sent what was waiting.";
+	if (flushed.sent === 0) return "Nada estava aguardando envio.";
+	return "Enviei o que estava aguardando.";
 }
 
 export default defineCommand({

@@ -15,7 +15,7 @@ export default defineMessageHandler({
 
 		const posted = await message.channel.send(
 			containerPayload({
-				embeds: [embed({ category: "settings", title: "Sticky message", description: due.message })],
+				embeds: [embed({ category: "settings", title: "Mensagem fixa", description: due.message })],
 			}),
 		);
 

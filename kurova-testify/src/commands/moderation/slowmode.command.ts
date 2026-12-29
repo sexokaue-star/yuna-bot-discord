@@ -29,23 +29,23 @@ export default defineCommand({
 
 		const raw = interaction.options.getString("duration", true);
 		const durationMs = raw === "0" ? 0 : parseDuration(raw);
-		if (durationMs === null) throw new UserFacingError("That duration is not valid. Try `10s`, `5m` or `0`.");
+		if (durationMs === null) throw new UserFacingError("Essa duração não é válida. Tente `10s`, `5m` ou `0`.");
 
 		const seconds = Math.floor(durationMs / 1_000);
 		if (seconds > CHANNEL_TOOL_LIMITS.maxSlowmodeSeconds)
-			throw new UserFacingError("Slowmode cannot be longer than six hours.");
+			throw new UserFacingError("O modo lento não pode passar de seis horas.");
 
 		requireBotCan(channel, readerLanguage(interaction), [
 			channel.isThread() ? PermissionFlagsBits.ManageThreads : PermissionFlagsBits.ManageChannels,
 		]);
-		await setSlowmode(channel, seconds, `Set by ${interaction.user.username}`);
+		await setSlowmode(channel, seconds, `Definido por ${interaction.user.username}`);
 
 		await reply(interaction, {
 			embeds: [
 				successEmbed(
 					seconds === 0
-						? `Slowmode has been turned off in ${channel}.`
-						: `Slowmode in ${channel} is now **${formatDurationLong(seconds * 1_000)}**.`,
+						? `Modo lento desativado em ${channel}.`
+						: `O modo lento em ${channel} agora é **${formatDurationLong(seconds * 1_000)}**.`,
 				),
 			],
 		});

@@ -50,16 +50,16 @@ async function apply(interaction: CommandInput, mode: "add" | "remove"): Promise
 	if (!member) throw new UserFacingError(strings.moderation.memberNotFound);
 
 	const hasRole = member.roles.cache.has(role.id);
-	if (mode === "add" && hasRole) throw new UserFacingError(`${target} already has ${role}.`);
-	if (mode === "remove" && !hasRole) throw new UserFacingError(`${target} does not have ${role}.`);
+	if (mode === "add" && hasRole) throw new UserFacingError(`${target} já tem ${role}.`);
+	if (mode === "remove" && !hasRole) throw new UserFacingError(`${target} não tem ${role}.`);
 
-	if (mode === "add") await member.roles.add(role, `Added by ${interaction.user.username}`);
-	else await member.roles.remove(role, `Removed by ${interaction.user.username}`);
+	if (mode === "add") await member.roles.add(role, `Adicionado por ${interaction.user.username}`);
+	else await member.roles.remove(role, `Removido por ${interaction.user.username}`);
 
 	await reply(interaction, {
 		embeds: [
 			successEmbed(
-				mode === "add" ? `Added ${role} to ${personText(target)}.` : `Removed ${role} from ${personText(target)}.`,
+				mode === "add" ? `${role} adicionado a ${personText(target)}.` : `${role} removido de ${personText(target)}.`,
 			),
 		],
 	});

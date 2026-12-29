@@ -25,7 +25,7 @@ export default defineCommand({
 
 	async run(interaction, client) {
 		const channelId = client.env.CHANNEL_SUGGESTION_LOG;
-		if (channelId === undefined) throw new SetupError("Suggestions are not configured on this instance.");
+		if (channelId === undefined) throw new SetupError("As sugestões não estão configuradas nesta instância.");
 
 		const suggestion = interaction.options.getString("suggestion", true);
 		if (containsProfanity(suggestion)) throw new UserFacingError(strings.generic.profanity);
@@ -36,17 +36,18 @@ export default defineCommand({
 				embed({
 					colour: theme.colours.info,
 					author: logAuthor(user),
-					title: "💡 Suggestion",
+					title: "💡 Sugestão",
 					description: suggestion,
 					fields: whoAndWhere(interaction),
 					thumbnail: user.avatarUrl,
 				}),
 			],
 		});
-		if (landed === null) throw new SetupError("Suggestions are set up with a channel the bot cannot post in.");
+		if (landed === null)
+			throw new SetupError("As sugestões estão configuradas com um canal onde o bot não consegue postar.");
 
 		await reply(interaction, {
-			embeds: [successEmbed("Thanks. Your suggestion has been sent.")],
+			embeds: [successEmbed("Obrigado. Sua sugestão foi enviada.")],
 		});
 	},
 });

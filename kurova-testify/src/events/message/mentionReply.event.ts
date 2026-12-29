@@ -25,11 +25,11 @@ export default defineMessageHandler({
 				embeds: [
 					embed({
 						category: "info",
-						title: `Hello, I am ${botName()}`,
+						title: `Olá, eu sou a ${botName()}`,
 						description: [
-							`My prefix here is ${inlineCode(prefix)}.`,
+							`Meu prefixo aqui é ${inlineCode(prefix)}.`,
 							"",
-							`Use \`/help\` or ${inlineCode(`${prefix}help`)} to see everything I can do.`,
+							`Use \`/ajuda\` ou ${inlineCode(`${prefix}ajuda`)} para ver tudo o que eu posso fazer.`,
 							...(partner === null ? [] : ["", partnerNote(partner)]),
 						].join("\n"),
 						thumbnail: client.user?.displayAvatarURL(),

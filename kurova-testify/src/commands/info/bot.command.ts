@@ -14,11 +14,11 @@ async function showUptime(interaction: CommandInput, client: TestifyClient): Pro
 		embeds: [
 			embed({
 				category: "info",
-				title: "Uptime",
+				title: "Tempo online",
 				description: [
-					`**Process** ${formatUptime(client.startedAt)}`,
-					`**Gateway** ${client.uptime === null ? "not connected" : formatUptime(Date.now() - client.uptime)}`,
-					`**Started** ${discordTime(client.startedAt, "R")}`,
+					`**Processo** ${formatUptime(client.startedAt)}`,
+					`**Gateway** ${client.uptime === null ? "não conectado" : formatUptime(Date.now() - client.uptime)}`,
+					`**Iniciado** ${discordTime(client.startedAt, "R")}`,
 				].join("\n"),
 			}),
 		],
@@ -33,21 +33,21 @@ async function showSpecs(interaction: CommandInput, client: TestifyClient): Prom
 		embeds: [
 			embed({
 				category: "info",
-				title: "Hardware and runtime",
+				title: "Hardware e ambiente de execução",
 				fields: [
-					{ name: "Platform", value: `${osType()} (${platform()} ${arch()})`, inline: true },
-					{ name: "CPU", value: cpu?.model.trim() ?? "Unknown", inline: true },
-					{ name: "Cores", value: String(cpus().length), inline: true },
-					{ name: "Heap used", value: formatBytes(usage.heapUsed), inline: true },
+					{ name: "Plataforma", value: `${osType()} (${platform()} ${arch()})`, inline: true },
+					{ name: "CPU", value: cpu?.model.trim() ?? "Desconhecido", inline: true },
+					{ name: "Núcleos", value: String(cpus().length), inline: true },
+					{ name: "Heap usado", value: formatBytes(usage.heapUsed), inline: true },
 					{ name: "RSS", value: formatBytes(usage.rss), inline: true },
 					{
-						name: "System memory",
+						name: "Memória do sistema",
 						value: `${formatBytes(totalmem() - freemem())} / ${formatBytes(totalmem())}`,
 						inline: true,
 					},
 					{ name: "Node", value: process.version, inline: true },
 					{ name: "discord.js", value: `v${djsVersion}`, inline: true },
-					{ name: "Latency", value: `${Math.max(0, Math.round(client.ws.ping))}ms`, inline: true },
+					{ name: "Latência", value: `${Math.max(0, Math.round(client.ws.ping))}ms`, inline: true },
 				],
 			}),
 		],
@@ -62,12 +62,12 @@ async function showInfo(interaction: CommandInput, client: TestifyClient): Promi
 		embeds: [
 			embed({
 				category: "info",
-				title: `About ${botName()}`,
+				title: `Sobre ${botName()}`,
 				description: [
-					"An open source, multipurpose Discord bot written in TypeScript.",
+					"Um bot de Discord de código aberto e multifuncional, escrito em TypeScript.",
 					...(partner === null ? [] : ["", partnerNote(partner)]),
 				].join("\n"),
-				fields: [...reachFields(client), { name: "Developer", value: instanceConfig().developer, inline: true }],
+				fields: [...reachFields(client), { name: "Desenvolvedor", value: instanceConfig().developer, inline: true }],
 				thumbnail: client.user?.displayAvatarURL(),
 			}),
 		],

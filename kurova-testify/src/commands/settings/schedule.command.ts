@@ -60,7 +60,7 @@ export default defineCommand({
 					interaction.user.id,
 				);
 
-				await reply(interaction, scheduleEditor({ schedule, note: "Scheduled." }, interaction.user.id));
+				await reply(interaction, scheduleEditor({ schedule, note: "Agendado." }, interaction.user.id));
 			},
 		},
 		{

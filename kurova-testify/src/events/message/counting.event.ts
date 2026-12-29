@@ -43,7 +43,7 @@ export default defineMessageHandler({
 						client,
 						message,
 						errorEmbed(
-							`**${escapeMarkdown(message.author.username)}** broke the chain at **${formatNumber(settings.count)}**. The next number is **1**.`,
+							`**${escapeMarkdown(message.author.username)}** quebrou a sequência no **${formatNumber(settings.count)}**. O próximo número é **1**.`,
 						),
 					);
 					return true;
@@ -61,7 +61,7 @@ export default defineMessageHandler({
 			if (fresh?.channelId !== message.channelId) return true;
 
 			if (parsed === expected && fresh.count === settings.count && fresh.lastUserId === message.author.id) {
-				await replyTemporarily(client, message, errorEmbed("You cannot count twice in a row."));
+				await replyTemporarily(client, message, errorEmbed("Você não pode contar duas vezes seguidas."));
 				return true;
 			}
 			settings = fresh;
@@ -80,8 +80,8 @@ async function celebrate(message: Message, reached: number, guildId: string): Pr
 			embeds: [
 				embed({
 					category: "settings",
-					title: "Goal reached",
-					description: `**${escapeMarkdown(message.author.username)}** counted all the way to **${formatNumber(reached)}**. The counter has been reset.`,
+					title: "Meta alcançada",
+					description: `**${escapeMarkdown(message.author.username)}** contou até **${formatNumber(reached)}**. A contagem foi reiniciada.`,
 				}),
 			],
 		}),

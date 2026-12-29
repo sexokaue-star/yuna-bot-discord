@@ -10,7 +10,7 @@ import { escapeMarkdown } from "@lib/format";
 const confirmation = (what: "economy" | "levels", label: string, ownerId: string) =>
 	row(
 		button({ id: customId("reset", `${what}-yes`, ownerId), label, style: ButtonStyle.Danger }),
-		button({ id: customId("reset", `${what}-no`, ownerId), label: "Cancel" }),
+		button({ id: customId("reset", `${what}-no`, ownerId), label: "Cancelar" }),
 	);
 
 export default defineCommand({
@@ -30,9 +30,9 @@ export default defineCommand({
 				const target = interaction.options.getUser("user", true);
 
 				const deleted = await deleteAccount(guild.id, target.id);
-				if (!deleted) throw new UserFacingError(`${escapeMarkdown(target.username)} does not have an account here.`);
+				if (!deleted) throw new UserFacingError(`${escapeMarkdown(target.username)} não tem uma conta aqui.`);
 
-				await reply(interaction, { embeds: [successEmbed(`Wiped the economy account of ${personText(target)}.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Apaguei a conta de economia de ${personText(target)}.`)] });
 			},
 		},
 		{
@@ -41,9 +41,11 @@ export default defineCommand({
 			async run(interaction) {
 				await reply(interaction, {
 					embeds: [
-						warningEmbed("This will delete **every** economy account in this server. There is no undo. Confirm below."),
+						warningEmbed(
+							"Isso vai apagar **todas** as contas de economia deste servidor. Não tem como desfazer. Confirma aqui embaixo.",
+						),
 					],
-					components: [confirmation("economy", "Delete everything", interaction.user.id)],
+					components: [confirmation("economy", "Apagar tudo", interaction.user.id)],
 				});
 			},
 		},
@@ -52,8 +54,10 @@ export default defineCommand({
 			description: "Wipe every level in this server.",
 			async run(interaction) {
 				await reply(interaction, {
-					embeds: [warningEmbed("This will reset **every** member's level in this server. Confirm below.")],
-					components: [confirmation("levels", "Reset all levels", interaction.user.id)],
+					embeds: [
+						warningEmbed("Isso vai zerar o nível de **todos** os membros deste servidor. Confirma aqui embaixo."),
+					],
+					components: [confirmation("levels", "Zerar todos os níveis", interaction.user.id)],
 				});
 			},
 		},

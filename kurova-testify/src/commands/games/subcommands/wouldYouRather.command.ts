@@ -19,10 +19,10 @@ export default defineCommand({
 	cooldown: 3_000,
 
 	async run(interaction) {
-		const question = pool()[randomInt(pool().length)] ?? "Would you rather?";
+		const question = pool()[randomInt(pool().length)] ?? "Você prefere?";
 
 		await reply(interaction, {
-			embeds: [embed({ category: "games", title: "Would you rather", description: `> ${question}` })],
+			embeds: [embed({ category: "games", title: "Você prefere", description: `> ${question}` })],
 		});
 	},
 });

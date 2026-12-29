@@ -47,7 +47,7 @@ export default defineCommand({
 				const guild = inGuild(interaction);
 				const channel = textChannelOption(interaction, "channel");
 				if (!channel?.isTextBased() || !channel.isSendable()) {
-					throw new UserFacingError("Pick a text channel I can send messages in.");
+					throw new UserFacingError("Escolha um canal de texto onde eu possa enviar mensagens.");
 				}
 				requirePostable(channel, readerLanguage(interaction), [PermissionFlagsBits.EmbedLinks]);
 
@@ -55,14 +55,14 @@ export default defineCommand({
 				const isNew = !existing.some((entry) => entry.channelId === channel.id);
 				if (isNew && existing.length >= STICKY_LIMITS.maxPerGuild) {
 					throw new UserFacingError(
-						`A server can hold ${String(STICKY_LIMITS.maxPerGuild)} sticky messages. Remove one first.`,
+						`Um servidor pode ter no máximo ${String(STICKY_LIMITS.maxPerGuild)} mensagens fixas. Remova uma primeiro.`,
 					);
 				}
 
 				const message = interaction.options.getString("message", true);
 				await setSticky(guild.id, channel.id, message, interaction.options.getInteger("cap", true));
 
-				await reply(interaction, { embeds: [successEmbed(`Sticky message set for ${channel}.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Mensagem fixa definida para ${channel}.`)] });
 			},
 		},
 		{
@@ -79,12 +79,12 @@ export default defineCommand({
 			async run(interaction) {
 				const guild = inGuild(interaction);
 				const channel = textChannelOption(interaction, "channel", "see");
-				if (!channel) throw new UserFacingError("I could not find that channel.");
+				if (!channel) throw new UserFacingError("Não encontrei esse canal.");
 
 				const removed = await takeDownSticky(guild, channel.id);
-				if (!removed) throw new UserFacingError("There is no sticky message in that channel.");
+				if (!removed) throw new UserFacingError("Não há mensagem fixa nesse canal.");
 
-				await reply(interaction, { embeds: [successEmbed(`Sticky message removed from ${channel}.`)] });
+				await reply(interaction, { embeds: [successEmbed(`Mensagem fixa removida de ${channel}.`)] });
 			},
 		},
 		{
@@ -98,14 +98,14 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "settings",
-							title: `Sticky messages (${all.length})`,
+							title: `Mensagens fixas (${all.length})`,
 							description:
 								all
 									.map(
 										(entry) =>
-											`<#${entry.channelId}> — every ${entry.cap === 1 ? "message" : `${String(entry.cap)} messages`}\n> ${oneLine(entry.message, 80)}`,
+											`<#${entry.channelId}> — a cada ${entry.cap === 1 ? "mensagem" : `${String(entry.cap)} mensagens`}\n> ${oneLine(entry.message, 80)}`,
 									)
-									.join("\n\n") || "None yet. Add one with `/sticky-message setup`.",
+									.join("\n\n") || "Nenhuma ainda. Adicione uma com `/mensagem-fixa configurar`.",
 						}),
 					],
 				});

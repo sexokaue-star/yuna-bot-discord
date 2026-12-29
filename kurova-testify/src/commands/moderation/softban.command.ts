@@ -19,7 +19,7 @@ import {
 const SHOWN = 20;
 
 /** An autocomplete row is plain text, so the expiry is written out rather than as a Discord timestamp. */
-const UNTIL = new Intl.DateTimeFormat("en-GB", {
+const UNTIL = new Intl.DateTimeFormat("pt-BR", {
 	day: "numeric",
 	month: "short",
 	hour: "2-digit",
@@ -66,7 +66,7 @@ export default defineCommand({
 				await reply(interaction, {
 					embeds: [
 						actionEmbed({
-							action: "User softbanned",
+							action: "Usuário em banimento temporário",
 							emoji: theme.emoji.moderation,
 							target,
 							moderator: interaction.user,
@@ -97,10 +97,10 @@ export default defineCommand({
 
 				await interaction.deferReply();
 				if (!(await revokeSoftban(guild, userId, moderatorOf(interaction.user)))) {
-					throw new UserFacingError("There is no active softban for that user.");
+					throw new UserFacingError("Não há banimento temporário ativo para esse usuário.");
 				}
 
-				await reply(interaction, { embeds: [successEmbed("The softban has been lifted.")] });
+				await reply(interaction, { embeds: [successEmbed("O banimento temporário foi removido.")] });
 			},
 		},
 		{
@@ -112,7 +112,7 @@ export default defineCommand({
 				const active = await listActiveSoftbans(guild.id);
 
 				if (active.length === 0) {
-					await reply(interaction, { embeds: [successEmbed("There are no active softbans.")] });
+					await reply(interaction, { embeds: [successEmbed("Não há banimentos temporários ativos.")] });
 					return;
 				}
 
@@ -125,11 +125,11 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "moderation",
-							title: `Active softbans (${String(active.length)})`,
+							title: `Banimentos temporários ativos (${String(active.length)})`,
 							description: shown
-								.map((entry) => `${nameOf(entry.userId)} · ends ${discordTime(entry.expiresAt, "R")}`)
+								.map((entry) => `${nameOf(entry.userId)} · termina ${discordTime(entry.expiresAt, "R")}`)
 								.join("\n"),
-							...(active.length > SHOWN ? { footer: `The ${String(SHOWN)} that end soonest` } : {}),
+							...(active.length > SHOWN ? { footer: `Os ${String(SHOWN)} que terminam primeiro` } : {}),
 						}),
 					],
 				});
@@ -147,7 +147,7 @@ export default defineCommand({
 		const typed = interaction.options.getFocused().trim().toLowerCase();
 		const choices = (await listActiveSoftbans(guildId))
 			.map((entry) => ({
-				name: `${client.users.cache.get(entry.userId)?.username ?? entry.userId} · until ${UNTIL.format(entry.expiresAt)} UTC`,
+				name: `${client.users.cache.get(entry.userId)?.username ?? entry.userId} · até ${UNTIL.format(entry.expiresAt)} UTC`,
 				value: entry.userId,
 			}))
 			.filter((choice) => choice.name.toLowerCase().includes(typed))

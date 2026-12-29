@@ -10,11 +10,11 @@ import { discordTime, formatNumber } from "@lib/format";
 import { atRate } from "@testify/shared";
 
 const SCENARIOS = [
-	"You covered a shift and nobody noticed you were on your phone.",
-	"You fixed the coffee machine and everyone treated you like a hero.",
-	"You finished a rush job ahead of schedule.",
-	"You cleared the backlog and got a small bonus.",
-	"You worked a double and regret nothing.",
+	"Você cobriu um turno e ninguém percebeu que você estava no celular.",
+	"Você consertou a máquina de café e todo mundo te tratou como herói.",
+	"Você terminou um trabalho urgente antes do prazo.",
+	"Você zerou as pendências e ganhou um bônus pequeno.",
+	"Você fez turno dobrado e não se arrepende de nada.",
 ];
 
 export default defineCommand({
@@ -31,7 +31,7 @@ export default defineCommand({
 
 		const ready = readyAt(account, "work");
 		if (now < ready) {
-			throw new UserFacingError(`You are still tired. Try again ${discordTime(ready, "R")}.`);
+			throw new UserFacingError(`Você ainda está cansado. Tenta de novo ${discordTime(ready, "R")}.`);
 		}
 
 		const job = findJobByName(account.job);
@@ -42,27 +42,27 @@ export default defineCommand({
 
 		const gains = { wallet: pay, worked: 1, hoursWorked: 1, ...(job === undefined ? {} : { jobShifts: 1 }) };
 		if (!(await claimCooldown(guild.id, interaction.user.id, "work", account.lastWorked, new Date(now), gains))) {
-			throw new UserFacingError("You have only just started a shift.");
+			throw new UserFacingError("Você acabou de começar um turno.");
 		}
 
 		const jobShifts = (account.jobShifts ?? 0) + 1;
 		const reached = jobLevel({ job: account.job, jobShifts });
-		const promoted = reached > level ? `\n\n⬆️ You are now a **level ${String(reached)}** ${account.job}.` : "";
+		const promoted = reached > level ? `\n\n⬆️ Agora você é **nível ${String(reached)}** ${account.job}.` : "";
 		const left = ECONOMY.shiftsPerLevel - (jobShifts % ECONOMY.shiftsPerLevel);
-		const next = `${String(left)} more ${left === 1 ? "shift" : "shifts"} to level ${String(reached + 1)}`;
+		const next = `${left === 1 ? "Falta" : "Faltam"} ${String(left)} ${left === 1 ? "turno" : "turnos"} para o nível ${String(reached + 1)}`;
 
 		await reply(interaction, {
 			embeds: [
 				embed({
 					category: "economy",
-					title: `${job?.emoji ?? "\u{1f4bc}"} ${job?.name ?? "Odd jobs"}`,
-					description: `${SCENARIOS[randomInt(SCENARIOS.length)]}\n\nYou earned **${formatNumber(pay)}**.${promoted}`,
+					title: `${job?.emoji ?? "\u{1f4bc}"} ${job?.name ?? "Bicos"}`,
+					description: `${SCENARIOS[randomInt(SCENARIOS.length)]}\n\nVocê ganhou **${formatNumber(pay)}**.${promoted}`,
 					fields: [
-						{ name: "Base pay", value: formatNumber(base), inline: true },
+						{ name: "Pagamento base", value: formatNumber(base), inline: true },
 						...(job === undefined
 							? []
-							: [{ name: `Level ${String(level)} bonus`, value: formatNumber(bonus), inline: true }]),
-						{ name: "Next shift", value: discordTime(now + ECONOMY_COOLDOWNS.work, "R"), inline: true },
+							: [{ name: `Bônus do nível ${String(level)}`, value: formatNumber(bonus), inline: true }]),
+						{ name: "Próximo turno", value: discordTime(now + ECONOMY_COOLDOWNS.work, "R"), inline: true },
 					],
 					...(reached > 0 && reached < ECONOMY.jobMaxLevel ? { footer: next } : {}),
 				}),

@@ -45,17 +45,17 @@ export default defineCommand({
 				}
 
 				const panelChannel = textChannelOption(interaction, "panel-channel");
-				if (!panelChannel) throw new UserFacingError("Pick a channel I can post the panel in.");
+				if (!panelChannel) throw new UserFacingError("Escolha um canal onde eu possa postar o painel.");
 				const language = readerLanguage(interaction);
 				requirePostable(panelChannel, language, [PermissionFlagsBits.EmbedLinks]);
 
 				const category = channelOption(interaction, "category");
 				if (category?.type !== ChannelType.GuildCategory) {
-					throw new UserFacingError("The category has to be an actual channel category.");
+					throw new UserFacingError("A categoria precisa ser uma categoria de canais de verdade.");
 				}
 
 				const transcripts = textChannelOption(interaction, "transcripts");
-				if (!transcripts) throw new UserFacingError("Pick a channel I can send transcripts to.");
+				if (!transcripts) throw new UserFacingError("Escolha um canal onde eu possa enviar as transcrições.");
 				requirePostable(transcripts, language, [PermissionFlagsBits.EmbedLinks, PermissionFlagsBits.AttachFiles]);
 
 				// Wording left out is kept, so changing the staff role does not reword the panel.
@@ -83,7 +83,7 @@ export default defineCommand({
 				});
 
 				await reply(interaction, {
-					embeds: [successEmbed(`Ticket panel posted in ${panelChannel}.`)],
+					embeds: [successEmbed(`Painel de tickets postado em ${panelChannel}.`)],
 				});
 			},
 		},
@@ -94,18 +94,19 @@ export default defineCommand({
 				const guild = inGuild(interaction);
 				const setup = await getTicketSetup(guild.id);
 
-				if (!setup) throw new UserFacingError("Tickets are not set up yet. Run `/ticket setup` first.");
+				if (!setup)
+					throw new UserFacingError("Os tickets ainda não estão configurados. Use `/ticket configurar` primeiro.");
 
 				await reply(interaction, {
 					embeds: [
 						embed({
 							category: "tickets",
-							title: "Ticket settings",
+							title: "Configurações de tickets",
 							fields: [
-								{ name: "Panel", value: `<#${setup.channelId}>`, inline: true },
-								{ name: "Category", value: `<#${setup.categoryId}>`, inline: true },
-								{ name: "Transcripts", value: `<#${setup.transcriptChannelId}>`, inline: true },
-								{ name: "Staff role", value: `<@&${setup.handlerRoleId}>`, inline: true },
+								{ name: "Painel", value: `<#${setup.channelId}>`, inline: true },
+								{ name: "Categoria", value: `<#${setup.categoryId}>`, inline: true },
+								{ name: "Transcrições", value: `<#${setup.transcriptChannelId}>`, inline: true },
+								{ name: "Cargo da equipe", value: `<@&${setup.handlerRoleId}>`, inline: true },
 							],
 						}),
 					],
@@ -119,11 +120,11 @@ export default defineCommand({
 				const guild = inGuild(interaction);
 
 				if (!(await disableTickets(guild.id))) {
-					throw new UserFacingError("Tickets were not set up in this server.");
+					throw new UserFacingError("Os tickets não estavam configurados neste servidor.");
 				}
 
 				await reply(interaction, {
-					embeds: [successEmbed("Tickets are off. The panel message can be deleted by hand.")],
+					embeds: [successEmbed("Os tickets estão desativados. A mensagem do painel pode ser apagada manualmente.")],
 				});
 			},
 		},

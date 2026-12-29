@@ -33,9 +33,9 @@ export default defineCommand({
 				const target = interaction.options.getUser("user", true);
 				assertBlacklistable(client, target.id);
 
-				await addToBlacklist(target.id, interaction.options.getString("reason") ?? "No reason provided");
+				await addToBlacklist(target.id, interaction.options.getString("reason") ?? "Nenhum motivo informado");
 				await reply(interaction, {
-					embeds: [successEmbed(`${personText(target)} has been blacklisted.`)],
+					embeds: [successEmbed(`${personText(target)} entrou para a lista negra.`)],
 				});
 			},
 		},
@@ -46,10 +46,10 @@ export default defineCommand({
 			async run(interaction) {
 				const target = interaction.options.getUser("user", true);
 				const removed = await removeFromBlacklist(target.id);
-				if (!removed) throw new UserFacingError("That user is not blacklisted.");
+				if (!removed) throw new UserFacingError("Esse usuário não está na lista negra.");
 
 				await reply(interaction, {
-					embeds: [successEmbed(`${personText(target)} has been removed from the blacklist.`)],
+					embeds: [successEmbed(`${personText(target)} foi removido da lista negra.`)],
 				});
 			},
 		},
@@ -67,15 +67,15 @@ export default defineCommand({
 					embeds: [
 						embed({
 							category: "owner",
-							title: `Blacklist (${total})`,
+							title: `Lista negra (${total})`,
 							description:
 								entries
 									.map(
 										(entry) =>
 											`${nameOf(entry.userId)} \u2014 ${escapeMarkdown(truncate(entry.reason, LISTED_REASON))} (${discordTime(entry.createdAt, "R")})`,
 									)
-									.join("\n") || "Nobody is blacklisted.",
-							...(total > entries.length ? { footer: `The newest ${entries.length} of ${total}` } : {}),
+									.join("\n") || "Ninguém está na lista negra.",
+							...(total > entries.length ? { footer: `Os ${entries.length} mais recentes de ${total}` } : {}),
 						}),
 					],
 				});

@@ -10,7 +10,7 @@ export default defineCommand({
 
 	async run(interaction, client) {
 		const sentAt = Date.now();
-		await reply(interaction, { embeds: [embed({ category: "info", description: "Pinging…" })] });
+		await reply(interaction, { embeds: [embed({ category: "info", description: "Medindo o ping…" })] });
 		const roundTrip = Date.now() - sentAt;
 
 		await interaction.editReply(
@@ -21,7 +21,7 @@ export default defineCommand({
 						title: "🏓 Pong",
 						fields: [
 							{ name: "Gateway", value: `${Math.max(0, Math.round(client.ws.ping))}ms`, inline: true },
-							{ name: "Round trip", value: `${String(roundTrip)}ms`, inline: true },
+							{ name: "Ida e volta", value: `${String(roundTrip)}ms`, inline: true },
 						],
 					}),
 				],

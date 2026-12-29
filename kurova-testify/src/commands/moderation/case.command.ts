@@ -58,8 +58,8 @@ export default recordsSettings(
 						embeds: [
 							successEmbed(
 								settings.logChannelId === null
-									? "New cases are no longer posted anywhere. They are still recorded."
-									: `New cases are posted in <#${settings.logChannelId}>.`,
+									? "Os casos novos não são mais publicados em nenhum canal. Eles continuam sendo registrados."
+									: `Os casos novos são publicados em <#${settings.logChannelId}>.`,
 							),
 						],
 					});

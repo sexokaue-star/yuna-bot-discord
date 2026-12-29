@@ -27,7 +27,7 @@ export default defineCommand({
 		await reply(interaction, {
 			embeds: [
 				actionEmbed({
-					action: "Member kicked",
+					action: "Membro expulso",
 					emoji: theme.emoji.moderation,
 					target,
 					moderator: interaction.user,

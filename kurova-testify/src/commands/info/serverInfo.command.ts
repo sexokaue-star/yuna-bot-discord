@@ -8,6 +8,61 @@ const TEXT_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement, Channe
 const VOICE_TYPES = [ChannelType.GuildVoice, ChannelType.GuildStageVoice];
 const THREAD_TYPES = [ChannelType.PublicThread, ChannelType.PrivateThread, ChannelType.AnnouncementThread];
 
+const EXPLICIT_FILTER: Record<GuildExplicitContentFilter, string> = {
+	[GuildExplicitContentFilter.Disabled]: "Desativado",
+	[GuildExplicitContentFilter.MembersWithoutRoles]: "Membros sem cargos",
+	[GuildExplicitContentFilter.AllMembers]: "Todos os membros",
+};
+
+const NSFW_LEVEL: Record<GuildNSFWLevel, string> = {
+	[GuildNSFWLevel.Default]: "Padrão",
+	[GuildNSFWLevel.Explicit]: "Explícito",
+	[GuildNSFWLevel.Safe]: "Seguro",
+	[GuildNSFWLevel.AgeRestricted]: "Restrito por idade",
+};
+
+const VERIFICATION: Record<GuildVerificationLevel, string> = {
+	[GuildVerificationLevel.None]: "Nenhuma",
+	[GuildVerificationLevel.Low]: "Baixa",
+	[GuildVerificationLevel.Medium]: "Média",
+	[GuildVerificationLevel.High]: "Alta",
+	[GuildVerificationLevel.VeryHigh]: "Muito alta",
+};
+
+const FEATURE_NAMES: Record<string, string> = {
+	ANIMATED_BANNER: "Banner animado",
+	ANIMATED_ICON: "Ícone animado",
+	APPLICATION_COMMAND_PERMISSIONS_V2: "Permissões de comandos de app v2",
+	AUTO_MODERATION: "Moderação automática",
+	BANNER: "Banner",
+	COMMUNITY: "Comunidade",
+	CREATOR_MONETIZABLE_PROVISIONAL: "Monetização de criador (provisória)",
+	CREATOR_STORE_PAGE: "Página da loja do criador",
+	DEVELOPER_SUPPORT_SERVER: "Servidor de suporte a desenvolvedores",
+	DISCOVERABLE: "Descobrível",
+	FEATURABLE: "Destacável",
+	GUESTS_ENABLED: "Convidados ativados",
+	GUILD_TAGS: "Etiquetas do servidor",
+	INVITE_SPLASH: "Tela de convite",
+	MEMBER_VERIFICATION_GATE_ENABLED: "Verificação de membros ativada",
+	MORE_EMOJI: "Mais emojis",
+	MORE_SOUNDBOARD: "Mais sons",
+	MORE_STICKERS: "Mais adesivos",
+	NEWS: "Notícias",
+	PARTNERED: "Parceiro",
+	PREVIEW_ENABLED: "Prévia ativada",
+	RAID_ALERTS_DISABLED: "Alertas de raid desativados",
+	ROLE_ICONS: "Ícones de cargo",
+	ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE: "Assinaturas de cargo à venda",
+	ROLE_SUBSCRIPTIONS_ENABLED: "Assinaturas de cargo ativadas",
+	SOUNDBOARD: "Quadro de sons",
+	TICKETED_EVENTS_ENABLED: "Eventos com ingresso ativados",
+	VANITY_URL: "URL personalizada",
+	VERIFIED: "Verificado",
+	VIP_REGIONS: "Regiões VIP",
+	WELCOME_SCREEN_ENABLED: "Tela de boas-vindas ativada",
+};
+
 export default defineCommand({
 	name: "server-info",
 	description: "Displays information about this server.",
@@ -34,62 +89,65 @@ export default defineCommand({
 			description: guild.description ?? undefined,
 			fields: [
 				{
-					name: "General",
+					name: "Geral",
 					value: [
-						`📜 **Created** ${discordTime(guild.createdAt, "D")} (${discordTime(guild.createdAt, "R")})`,
+						`📜 **Criado em** ${discordTime(guild.createdAt, "D")} (${discordTime(guild.createdAt, "R")})`,
 						`💳 **ID** \`${guild.id}\``,
-						`👑 **Owner** ${nameOf(guild.ownerId)}`,
-						`🌍 **Language** ${localeName(guild.preferredLocale)}`,
-						...(guild.vanityURLCode === null ? [] : [`💻 **Vanity URL** discord.gg/${guild.vanityURLCode}`]),
+						`👑 **Dono** ${nameOf(guild.ownerId)}`,
+						`🌍 **Idioma** ${localeName(guild.preferredLocale)}`,
+						...(guild.vanityURLCode === null ? [] : [`💻 **URL personalizada** discord.gg/${guild.vanityURLCode}`]),
 					].join("\n"),
 				},
 				{
-					name: "Security",
+					name: "Segurança",
 					value: [
-						`👀 **Explicit filter** ${titleCase(GuildExplicitContentFilter[guild.explicitContentFilter])}`,
-						`🔞 **NSFW level** ${titleCase(GuildNSFWLevel[guild.nsfwLevel])}`,
-						`🔒 **Verification** ${titleCase(GuildVerificationLevel[guild.verificationLevel])}`,
+						`👀 **Filtro de conteúdo explícito** ${EXPLICIT_FILTER[guild.explicitContentFilter]}`,
+						`🔞 **Nível NSFW** ${NSFW_LEVEL[guild.nsfwLevel]}`,
+						`🔒 **Verificação** ${VERIFICATION[guild.verificationLevel]}`,
 					].join("\n"),
 					inline: true,
 				},
 				{
-					name: `Members (${formatNumber(total)})`,
-					value: [`👥 **People** ${formatNumber(people)}`, `🤖 **Bots** ${formatNumber(bots)}`].join("\n"),
+					name: `Membros (${formatNumber(total)})`,
+					value: [`👥 **Pessoas** ${formatNumber(people)}`, `🤖 **Bots** ${formatNumber(bots)}`].join("\n"),
 					inline: true,
 				},
 				{
-					name: "Boosts",
-					value: [`📈 **Tier** ${guild.premiumTier}`, `💎 **Boosts** ${guild.premiumSubscriptionCount ?? 0}`].join(
+					name: "Impulsos",
+					value: [`📈 **Nível** ${guild.premiumTier}`, `💎 **Impulsos** ${guild.premiumSubscriptionCount ?? 0}`].join(
 						"\n",
 					),
 					inline: true,
 				},
 				{
-					name: `Channels (${guild.channels.cache.size})`,
+					name: `Canais (${guild.channels.cache.size})`,
 					value: [
-						`💬 **Text** ${count(TEXT_TYPES)}`,
-						`🔊 **Voice** ${count(VOICE_TYPES)}`,
-						`🧵 **Threads** ${count(THREAD_TYPES)}`,
-						`📑 **Categories** ${count([ChannelType.GuildCategory])}`,
+						`💬 **Texto** ${count(TEXT_TYPES)}`,
+						`🔊 **Voz** ${count(VOICE_TYPES)}`,
+						`🧵 **Tópicos** ${count(THREAD_TYPES)}`,
+						`📑 **Categorias** ${count([ChannelType.GuildCategory])}`,
 					].join("\n"),
 					inline: true,
 				},
 				{
-					name: `Emojis & stickers (${guild.emojis.cache.size + guild.stickers.cache.size})`,
+					name: `Emojis e adesivos (${guild.emojis.cache.size + guild.stickers.cache.size})`,
 					value: [
-						`📺 **Animated** ${guild.emojis.cache.filter((emoji) => emoji.animated).size}`,
-						`🗿 **Static** ${guild.emojis.cache.filter((emoji) => !emoji.animated).size}`,
-						`🏷 **Stickers** ${guild.stickers.cache.size}`,
+						`📺 **Animados** ${guild.emojis.cache.filter((emoji) => emoji.animated).size}`,
+						`🗿 **Estáticos** ${guild.emojis.cache.filter((emoji) => !emoji.animated).size}`,
+						`🏷 **Adesivos** ${guild.stickers.cache.size}`,
 					].join("\n"),
 					inline: true,
 				},
 				{
-					name: "Features",
-					value: truncate(guild.features.map((feature) => `- ${titleCase(feature)}`).join("\n") || "None", 1_000),
+					name: "Recursos",
+					value: truncate(
+						guild.features.map((feature) => `- ${FEATURE_NAMES[feature] ?? titleCase(feature)}`).join("\n") || "Nenhum",
+						1_000,
+					),
 					inline: true,
 				},
 				{
-					name: `Roles (${roles.count})`,
+					name: `Cargos (${roles.count})`,
 					value: roles.text,
 				},
 			],
@@ -103,7 +161,7 @@ export default defineCommand({
 
 function localeName(locale: string): string {
 	try {
-		return new Intl.DisplayNames(["en"], { type: "language" }).of(locale) ?? locale;
+		return new Intl.DisplayNames(["pt-BR"], { type: "language" }).of(locale) ?? locale;
 	} catch {
 		return locale;
 	}
