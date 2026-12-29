@@ -112,7 +112,7 @@ const messages = {
   'userinfo.lastMessages.line': '{when} in #{channel} ({guild})',
   'userinfo.servers.none': 'Kurova does not see this user in any of her servers besides this one.',
   'userinfo.viewHistory.none': 'Nobody has viewed this profile through Kurova yet.',
-  'userinfo.openBrowser': 'Open in browser', 'userinfo.openServer': 'Open server',
+  'userinfo.openBrowser': 'Open in browser', 'userinfo.openBadge': 'Open Badge', 'userinfo.openServer': 'Open server',
   'userinfo.interactionBy': 'Interaction run by: {name}',
   'userinfo.guildTag.server': 'Server', 'userinfo.guildTag.members': 'Members',
   'userinfo.guildTag.serverId': 'Server ID', 'userinfo.guildTag.boosts': 'Boosts',

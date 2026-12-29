@@ -275,36 +275,37 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
       embed.setImage(url);
       components.push(linkRow(t(lang, 'userinfo.openBrowser'), url));
     } else if (view === 'guildTag') {
-      // Tag do payload cru (buildUserinfoData) ou, sem ele, do objeto
-      // parseado — nos dois casos sem exigir identityEnabled.
       const info = data.guildTag ?? parseGuildTag(user);
       const tag = info?.tag ?? null;
       if (!tag) {
         embed.setDescription(t(lang, 'userinfo.guildTag.none'));
       } else {
         const g = data.tagGuild;
-        embed.setTitle(`${emoji('sword')} ${escapeMarkdown(tag)}`)
-          .addFields({ name: `@ ${t(lang, 'userinfo.username')}:`, value: `\`${escapeMarkdown(user.username)}\``, inline: false });
+        const badgeUrl = info?.guildId && info.badge
+          ? `https://cdn.discordapp.com/clan-badges/${info.guildId}/${info.badge}.png?size=256` : null;
+        embed.setTitle(`${emoji('sword')} ${escapeMarkdown(tag)}`);
+        if (g?.iconUrl) embed.setThumbnail(g.iconUrl);
+        else if (badgeUrl) embed.setThumbnail(badgeUrl);
+        const lines = [`@ **${t(lang, 'userinfo.username')}:** \`${escapeMarkdown(user.username)}\``];
+        if (g) lines.push(`${emoji('ui_id')} **${t(lang, 'userinfo.guildTag.server')}:** \`${escapeMarkdown(g.name)} (${g.id})\``);
+        embed.setDescription(lines.join('\n'));
         if (g) {
-          if (g.iconUrl) embed.setThumbnail(g.iconUrl);
           embed.addFields(
-            { name: `${emoji('ui_id')} ${t(lang, 'userinfo.guildTag.server')}:`,
-              value: `\`${escapeMarkdown(g.name)} (${g.id})\``, inline: false },
             { name: `${emoji('ui_person')} ${t(lang, 'userinfo.guildTag.members')}`,
-              value: g.memberCount != null ? g.memberCount.toLocaleString(lang === 'en-US' ? 'en-US' : 'pt-BR') : '—', inline: true },
-            { name: `${emoji('ui_id')} ${t(lang, 'userinfo.guildTag.serverId')}`, value: `\`${g.id}\``, inline: true },
+              value: '```' + (g.memberCount != null ? g.memberCount.toLocaleString(lang === 'en-US' ? 'en-US' : 'pt-BR') : '—') + '```', inline: true },
+            { name: `${emoji('ui_id')} ${t(lang, 'userinfo.guildTag.serverId')}`, value: '```' + g.id + '```', inline: true },
             { name: `${emoji('badgebooster')} ${t(lang, 'userinfo.guildTag.boosts')}`,
-              value: t(lang, 'userinfo.guildTag.boostValue', { count: g.boostCount ?? 0, tier: g.boostTier ?? 0 }), inline: true },
+              value: '```' + t(lang, 'userinfo.guildTag.boostValue', { count: g.boostCount ?? 0, tier: g.boostTier ?? 0 }) + '```', inline: true },
           );
           if (g.description) {
             embed.addFields({ name: `${emoji('info')} ${t(lang, 'userinfo.guildTag.description')}`,
-              value: `\`\`\`${g.description.slice(0, 900)}\`\`\`` });
+              value: '```' + g.description.slice(0, 900) + '```' });
           }
-          components.push(linkRow(t(lang, 'userinfo.openServer'), `https://discord.com/channels/${g.id}`));
         } else if (info?.guildId) {
           embed.addFields({ name: `${emoji('ui_id')} ${t(lang, 'userinfo.guildTag.serverId')}`,
-            value: `\`${info.guildId}\``, inline: true });
+            value: '```' + info.guildId + '```', inline: true });
         }
+        if (badgeUrl) components.push(linkRow(t(lang, 'userinfo.openBadge'), badgeUrl));
       }
     } else if (view === 'colors') {
       const hex = user.hexAccentColor;
@@ -395,9 +396,10 @@ export async function buildUserinfoData(
   } else if (tagGuildId) {
     // Kurova fora daquele servidor: tenta detalhes via REST de guild
     // (a API de bot pode recusar — aí fica só tag + ID do servidor).
-    const rawGuild = await client.rest?.get(Routes.guild(tagGuildId), {
+    const rawGuild = (await client.rest?.get(Routes.guild(tagGuildId), {
       query: new URLSearchParams({ with_counts: 'true' }),
-    }).catch(() => null) as Record<string, any> | null;
+    }).catch(() => null) ?? await client.rest?.get(`/guilds/${tagGuildId}/preview`)
+      .catch(() => null)) as Record<string, any> | null;
     if (rawGuild?.id) {
       tagGuild = {
         id: String(rawGuild.id), name: String(rawGuild.name ?? tagGuildId),
