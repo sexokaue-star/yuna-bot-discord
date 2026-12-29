@@ -29,7 +29,7 @@
 	},
 	"scripts": {
 		"audit": "better-npm-audit audit --level high",
-		"build": "npm run build:shared && npm run build:bot && npm run build:dashboard",
+		"build": "npm run fonts:card && npm run build:shared && npm run build:bot && npm run build:dashboard",
 		"build:bot": "tsup",
 		"build:dashboard": "npm run build --workspace dashboard && npm run verify:bundle",
 		"build:shared": "npm run build --workspace @testify/shared",
@@ -61,7 +61,8 @@
 		"test:coverage:bot": "jest --coverage",
 		"test:coverage:dashboard": "jest --config dashboard/jest.coverage.config.ts --coverage",
 		"typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc/bot.tsbuildinfo && npm run typecheck --workspace @testify/dashboard",
-		"verify:bundle": "tsx --conditions=development scripts/verifyBundle.ts"
+		"verify:bundle": "tsx --conditions=development scripts/verifyBundle.ts",
+		"fonts:card": "tsx --conditions=development scripts/cardFonts.ts"
 	},
 	"lint-staged": {
 		"*.{ts,tsx,mts,cts,js,mjs,cjs}": [

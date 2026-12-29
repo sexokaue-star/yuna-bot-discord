@@ -54,14 +54,14 @@ describe("userInfoEmbed", () => {
 	it("shows a nickname as text, never as the link it spells", () => {
 		const { description } = cardOf(memberWith([], { nickname: "[Free Nitro](https://phish.example)" }));
 
-		expect(description).toContain("**Nickname:** `[Free Nitro](https://phish.example)`");
+		expect(description).toContain("**Apelido**\n`[Free Nitro](https://phish.example)`");
 	});
 
 	it("leaves out what there is nothing to say about", () => {
 		const { description } = cardOf(memberWith([]));
 
-		expect(description).toMatch(/Account made[^]*Joined/);
-		expect(description).not.toMatch(/Nickname|Boosting|Timed out|Bot|None/);
+		expect(description).toMatch(/Conta criada em[^]*Entrou no servidor em/);
+		expect(description).not.toMatch(/Apelido|Impulsionando|Silenciado|Bot/);
 		expect(cardOf(null)).not.toHaveProperty("fields.0");
 	});
 
@@ -72,9 +72,10 @@ describe("userInfoEmbed", () => {
 		});
 		const card = cardOf(memberWith([named], { joinedAt: null }));
 
-		expect(card.description).toContain("**Joined:** Unknown");
-		expect(card.fields).toMatchObject([{ name: "Roles (1)", value: "<@&2>" }]);
-		expect(cardOf(memberWith([])).fields).toMatchObject([{ name: "Roles (0)", value: "None" }]);
+		expect(card.description).toContain("**Entrou no servidor em**\nDesconhecido");
+		expect(card.fields?.[0]?.name).toContain("Cargos (1)");
+		expect(card.fields?.[0]?.value).toBe("<@&2>");
+		expect(cardOf(memberWith([])).fields?.[0]?.value).toBe("Nenhum");
 	});
 
 	/** Discord rejects a field value over 1024 characters, so the list has to stop, and says how many it left out. */
@@ -85,6 +86,6 @@ describe("userInfoEmbed", () => {
 
 		const value = cardOf(memberWith(roles)).fields?.[0]?.value ?? "";
 		expect(value.match(/<@&/g)).toHaveLength(20);
-		expect(value).toMatch(/and 20 more$/);
+		expect(value).toMatch(/e mais 20$/);
 	});
 });

@@ -1,9 +1,10 @@
-import { ButtonStyle, type Collection, type EmbedBuilder, type GuildMember, type Role, type User } from "discord.js";
+import { type Collection, type EmbedBuilder, type GuildMember, type Role, type User } from "discord.js";
 import { customId } from "@core/button";
-import { button, row } from "@lib/discord/components.util";
+import { KV_EMOJIS } from "@config/emojis";
+import { option, row, select } from "@lib/discord/components.util";
 import { type RenderedScreen } from "@lib/discord/discord.types";
 import { embed } from "@lib/discord/embeds.util";
-import { discordMoment, discordTime, escapeMarkdown, inlineCode, profileLink } from "@lib/format/format.util";
+import { discordMoment, discordTime, escapeMarkdown, inlineCode } from "@lib/format/format.util";
 import { timedOutUntil } from "@lib/moderation/moderationActions.util";
 
 /** Discord caps a field at 1,024 characters, which twenty role mentions stay well inside. */
@@ -17,32 +18,51 @@ export function listRoles(held: Collection<string, Role>, guildId: string): { co
 
 	return {
 		count: roles.length,
-		text: roles.length === 0 ? "None" : left > 0 ? `${shown} and ${String(left)} more` : shown,
+		text: roles.length === 0 ? "Nenhum" : left > 0 ? `${shown} e mais ${String(left)}` : shown,
 	};
 }
 
-const SCREENS = { info: "Userinfo", avatar: "Avatar", banner: "Banner", history: "Histórico" } as const;
+const SCREENS = {
+	info: { label: "Informações", description: "Perfil, datas e cargos", emoji: KV_EMOJIS.perfil },
+	avatar: { label: "Avatar", description: "Foto de perfil em tamanho grande", emoji: KV_EMOJIS.camera },
+	banner: { label: "Banner", description: "Banner do perfil", emoji: KV_EMOJIS.camera },
+	history: { label: "Histórico", description: "Nomes, fotos, boost e visualizações", emoji: KV_EMOJIS.log },
+} as const;
 
+export type UserScreen = keyof typeof SCREENS;
+
+/** Zany-style navigation: one select menu under the card instead of a row of buttons. */
 export function userScreensRow(
 	userId: string,
-	current: keyof typeof SCREENS,
+	current: UserScreen,
 	viewerId: string,
 ): RenderedScreen["components"][number] {
 	return row(
-		...Object.entries(SCREENS).map(([screen, label]) =>
-			button({
-				id: customId("userinfo", screen, userId, viewerId),
-				label,
-				style: screen === current ? ButtonStyle.Primary : ButtonStyle.Secondary,
-				disabled: screen === current,
-			}),
-		),
+		select({
+			id: customId("userinfo", "pick", userId, viewerId),
+			placeholder: "Escolha o que quer ver",
+			options: Object.entries(SCREENS).map(([screen, meta]) =>
+				option({
+					label: meta.label,
+					value: screen,
+					description: meta.description,
+					emoji: meta.emoji,
+					selected: screen === current,
+				}),
+			),
+		}),
 	);
 }
 
 export function avatarEmbed(user: User): EmbedBuilder {
 	const url = user.displayAvatarURL({ size: 1024 });
-	return embed({ category: "info", title: `${escapeMarkdown(user.username)}'s avatar`, url, image: url });
+	return embed({
+		category: "info",
+		author: { name: `Avatar de @${user.username}` },
+		title: escapeMarkdown(user.displayName),
+		url,
+		image: url,
+	});
 }
 
 export async function bannerEmbed(user: User): Promise<EmbedBuilder> {
@@ -52,12 +72,19 @@ export async function bannerEmbed(user: User): Promise<EmbedBuilder> {
 	if (url === null || url === undefined) {
 		return embed({
 			category: "info",
-			title: `${escapeMarkdown(user.username)}'s banner`,
-			description: "This user does not have a banner.",
+			author: { name: `Banner de @${user.username}` },
+			title: escapeMarkdown(user.displayName),
+			description: "Esse usuário não tem banner.",
 		});
 	}
 
-	return embed({ category: "info", title: `${escapeMarkdown(user.username)}'s banner`, url, image: url });
+	return embed({
+		category: "info",
+		author: { name: `Banner de @${user.username}` },
+		title: escapeMarkdown(user.displayName),
+		url,
+		image: url,
+	});
 }
 
 const when = (at: Date): string => `${discordTime(at, "D")} (${discordTime(at, "R")})`;
@@ -65,31 +92,35 @@ const when = (at: Date): string => `${discordTime(at, "D")} (${discordTime(at, "
 /** Lines rather than fields, which a phone stacks one under another. */
 export function userInfoEmbed(user: User, member: GuildMember | null): EmbedBuilder {
 	const facts: [label: string, value: string | null][] = [
-		["Account made", when(user.createdAt)],
+		["Conta criada em", when(user.createdAt)],
 		...(member === null ? [] : memberFacts(member)),
 	];
 	const roles = member === null ? null : listRoles(member.roles.cache, member.guild.id);
 
 	return embed({
 		category: "info",
+		author: { name: `Perfil de @${user.username}` },
 		title: escapeMarkdown(user.displayName),
 		description: [
-			`${profileLink(user.id, user.username)} · \`${user.id}\`${user.bot ? " · Bot" : ""}`,
-			"",
-			...facts.flatMap(([label, value]) => (value === null ? [] : [`**${label}:** ${value}`])),
-		].join("\n"),
-		...(roles === null ? {} : { fields: [{ name: `Roles (${String(roles.count)})`, value: roles.text }] }),
+			`**Tag**\n\`@${user.username}\``,
+			`**ID**\n\`${user.id}\`${user.bot ? " · Bot" : ""}`,
+			...facts.flatMap(([label, value]) => (value === null ? [] : [`**${label}**\n${value}`])),
+		].join("\n\n"),
+		...(roles === null
+			? {}
+			: { fields: [{ name: `${KV_EMOJIS.cargo} Cargos (${String(roles.count)})`, value: roles.text }] }),
 		thumbnail: user.displayAvatarURL({ size: 512 }),
+		footer: "Use o menu abaixo para ver avatar, banner e histórico",
 	});
 }
 
 function memberFacts(member: GuildMember): [label: string, value: string | null][] {
 	const until = timedOutUntil(member);
 	return [
-		["Joined", member.joinedAt === null ? "Unknown" : when(member.joinedAt)],
-		["Nickname", member.nickname === null ? null : inlineCode(member.nickname)],
-		["Boosting since", member.premiumSince === null ? null : when(member.premiumSince)],
-		["Timed out until", until === null ? null : discordMoment(new Date(until))],
+		["Entrou no servidor em", member.joinedAt === null ? "Desconhecido" : when(member.joinedAt)],
+		["Apelido", member.nickname === null ? null : inlineCode(member.nickname)],
+		["Impulsionando desde", member.premiumSince === null ? null : when(member.premiumSince)],
+		["Silenciado até", until === null ? null : discordMoment(new Date(until))],
 	];
 }
 

@@ -144,7 +144,12 @@ export function analyticsProblemOf(error: unknown): AnalyticsProblem | null {
 
 /** Only an http or https origin becomes a link. */
 export function collectorPage(collector: string, path = ""): string | null {
-	return /^https?:\/\/[^/\s]+$/.test(collector) ? `${collector}${path}` : null;
+	if (!/^https?:\/\/[^/\s]+$/.test(collector)) return null;
+	const host = new URL(collector).hostname;
+	// A loopback collector (the one inside the bot) is unreachable from the owner's browser.
+	return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".localhost")
+		? null
+		: `${collector}${path}`;
 }
 
 export const serverButtonId = (guildId: string): string => `server-${guildId}`;

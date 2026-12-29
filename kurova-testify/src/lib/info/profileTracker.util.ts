@@ -22,14 +22,17 @@ export async function snapshotProfile(user: User, member: GuildMember | null): P
 		trackProfile({ userId: user.id, kind: "displayName", value: user.displayName }),
 		trackProfile({ userId: user.id, kind: "avatar", value: user.avatar ?? "sem-foto" }),
 		trackProfile({ userId: user.id, kind: "banner", value: user.banner ?? "sem-banner" }),
-		...(hasNitroSign(user)
-			? [trackProfile({ userId: user.id, kind: "nitroSeen" as const, value: "sim" })]
-			: []),
+		...(hasNitroSign(user) ? [trackProfile({ userId: user.id, kind: "nitroSeen" as const, value: "sim" })] : []),
 		...(member === null
 			? []
 			: [
 					trackProfile({ userId: user.id, guildId, kind: "serverSeen" as const, value: member.guild.name }),
-					trackProfile({ userId: user.id, guildId, kind: "nickname" as const, value: member.nickname ?? "sem-apelido" }),
+					trackProfile({
+						userId: user.id,
+						guildId,
+						kind: "nickname" as const,
+						value: member.nickname ?? "sem-apelido",
+					}),
 					trackProfile({
 						userId: user.id,
 						guildId,
@@ -108,7 +111,8 @@ export function profileHistoryEmbed(
 				[...values(rows, "avatar"), ...values(rows, "banner"), ...values(rows, "guildAvatar")].sort(
 					(a, b) => b.at.getTime() - a.at.getTime(),
 				),
-				(row) => `${row.kind === "banner" ? "Banner" : "Foto"} \`${escapeMarkdown(row.value.slice(0, 24))}\` · ${discordTime(row.at, "R")}`,
+				(row) =>
+					`${row.kind === "banner" ? "Banner" : "Foto"} \`${escapeMarkdown(row.value.slice(0, 24))}\` · ${discordTime(row.at, "R")}`,
 			),
 		},
 		{
@@ -151,12 +155,14 @@ export function profileHistoryEmbed(
 	}
 	return embed({
 		category: "info",
-		title: `Histórico de ${escapeMarkdown(user.displayName)}`,
+		author: { name: `Histórico de @${user.username}` },
+		title: escapeMarkdown(user.displayName),
 		description: optedOut
 			? "O registro está desligado para esta pessoa. Nada novo é guardado."
 			: "Só o que a Kurova observou daqui para frente, por até 1 ano. Nada de antes dela ver, sem conteúdo de mensagem.",
 		fields,
 		thumbnail: user.displayAvatarURL({ size: 512 }),
+		footer: "Use o menu abaixo para voltar às informações, avatar ou banner",
 	});
 }
 

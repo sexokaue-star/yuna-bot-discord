@@ -191,7 +191,8 @@ describe("the owner console's URL readers", () => {
 	/** The collector's address reaches an href, so anything but an http(s) origin is never a link. */
 	it("links only an http or https origin", () => {
 		expect(collectorPage("https://stats.example.com", "/activity")).toBe("https://stats.example.com/activity");
-		expect(collectorPage("http://localhost:8787")).toBe("http://localhost:8787");
+		expect(collectorPage("http://localhost:8787")).toBeNull();
+		expect(collectorPage("http://127.0.0.1:8080", "/activity")).toBeNull();
 		for (const bad of [
 			"ftp://stats.example.com",
 			"https://stats.example.com/x",

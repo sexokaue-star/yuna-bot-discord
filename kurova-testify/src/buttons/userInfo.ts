@@ -14,7 +14,8 @@ export default defineButton({
 	ownerOnly: true,
 
 	async run(interaction, { action, args, client }) {
-		if (!interaction.isButton()) return;
+		if (!interaction.isButton() && !interaction.isStringSelectMenu()) return;
+		const picked = interaction.isStringSelectMenu() ? (interaction.values[0] ?? "info") : action;
 
 		const [targetId, viewerId = interaction.user.id] = args;
 		if (targetId === undefined) throw new UserFacingError("Esse botão não é mais válido.");
@@ -23,26 +24,26 @@ export default defineButton({
 		if (!target) throw new UserFacingError("Não consegui encontrar esse usuário.");
 		const member = (await interaction.guild?.members.fetch(targetId).catch(() => null)) ?? null;
 
-		if (action.startsWith("tracker-")) {
+		if (picked.startsWith("tracker-")) {
 			if (interaction.user.id !== targetId) throw new UserFacingError("Só a própria pessoa pode mexer nisso.");
-			if (action === "tracker-off") await setTrackerOptOut(targetId, true);
-			if (action === "tracker-on") await setTrackerOptOut(targetId, false);
-			if (action === "tracker-erase") await eraseProfileHistory(targetId);
+			if (picked === "tracker-off") await setTrackerOptOut(targetId, true);
+			if (picked === "tracker-on") await setTrackerOptOut(targetId, false);
+			if (picked === "tracker-erase") await eraseProfileHistory(targetId);
 		}
 
-		if (action === "info") {
+		if (picked === "info") {
 			await interaction.update(containerPayload(userInfoCard(target, member, viewerId)));
 			return;
 		}
 
-		if (action === "history" || action.startsWith("tracker-")) {
-			if (action === "history") await snapshotProfile(target, member).catch(() => undefined);
+		if (picked === "history" || picked.startsWith("tracker-")) {
+			if (picked === "history") await snapshotProfile(target, member).catch(() => undefined);
 			const [rows, optedOut] = await Promise.all([readProfileHistory(targetId), trackerOptedOut(targetId)]);
 			await interaction.update(containerPayload(profileHistoryCard(target, member, rows, viewerId, optedOut)));
 			return;
 		}
 
-		const screen = action === "banner" ? action : "avatar";
+		const screen = picked === "banner" ? "banner" : "avatar";
 		await interaction.update(
 			containerPayload({
 				embeds: [screen === "banner" ? await bannerEmbed(target) : avatarEmbed(target)],

@@ -114,10 +114,11 @@ interface ReaderOptions {
 	warn?: (message: string) => void;
 }
 
-type Settings = Partial<Pick<LensTarget, "url" | "readKey" | "activityKey">>;
+type Settings = Partial<Pick<LensTarget, "url" | "readKey" | "activityKey" | "inBot">>;
 
 export class ShardlensReader {
 	readonly #endpoint: string | null;
+	readonly #inBot: boolean;
 	readonly #counts: ShardlensClient | null;
 	readonly #activity: ShardlensClient | null;
 	readonly #warn: (message: string) => void;
@@ -128,6 +129,7 @@ export class ShardlensReader {
 
 	constructor(target: Settings, options: ReaderOptions = {}) {
 		this.#endpoint = collectorOrigin(target.url);
+		this.#inBot = target.inBot != null;
 		this.#now = options.now ?? Date.now;
 		this.#cache = new TimedCache(CACHE_MS, MAX_CACHED, this.#now);
 		this.#warn = options.warn ?? (() => undefined);
@@ -146,9 +148,9 @@ export class ShardlensReader {
 		this.#activity = clientFor(target.activityKey);
 	}
 
-	/** Null until an address a key may go to is set. */
+	/** The collector's public page, or null: the in-bot collector only listens on loopback, so its address is no link. */
 	get collector(): string | null {
-		return this.#endpoint;
+		return this.#inBot ? null : this.#endpoint;
 	}
 
 	/** Whether who ran what can be asked at all, before asking. */
