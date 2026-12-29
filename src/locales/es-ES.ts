@@ -82,7 +82,7 @@ const messages = {
   'userinfo.notice1': 'La información del perfil como **bio**, **pronombres** e **insignias de perfil** puede no aparecer o estar incompleta.',
   'userinfo.notice2': 'El historial de Kurova empieza ahora y solo guarda lo que ve en los servidores donde está. Alguna información puede estar incompleta.',
   'userinfo.executedBy': 'Comando ejecutado por: {name} | Visualizaciones: {views}',
-  'userinfo.today': 'Hoy a las', 'userinfo.more': 'Más información.',
+  'userinfo.today': 'Hoy a las', 'userinfo.more': 'Más información.', 'userinfo.otherMembers': 'Ver información de otros miembros en el servidor.',
   'userinfo.opt.profile': 'Perfil', 'userinfo.opt.profile.desc': 'Volver a la información principal.',
   'userinfo.opt.avatar': 'Avatar', 'userinfo.opt.avatar.desc': 'Mira el avatar de {name}.',
   'userinfo.opt.banner': 'Banner', 'userinfo.opt.banner.desc': 'Mira el banner de {name}.',

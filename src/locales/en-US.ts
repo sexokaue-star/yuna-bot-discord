@@ -82,7 +82,7 @@ const messages = {
   'userinfo.notice1': 'Profile information such as **bio**, **pronouns** and **profile badges** may not appear or may be incomplete.',
   'userinfo.notice2': 'Kurova history starts now and only stores what she sees in servers she is in. Some information may be incomplete.',
   'userinfo.executedBy': 'Command run by: {name} | Views: {views}',
-  'userinfo.today': 'Today at', 'userinfo.more': 'More information.',
+  'userinfo.today': 'Today at', 'userinfo.more': 'More information.', 'userinfo.otherMembers': 'View information about other members in the server.',
   'userinfo.opt.profile': 'Profile', 'userinfo.opt.profile.desc': 'Back to the main information.',
   'userinfo.opt.avatar': 'Avatar', 'userinfo.opt.avatar.desc': "View {name}'s avatar.",
   'userinfo.opt.banner': 'Banner', 'userinfo.opt.banner.desc': "View {name}'s banner.",

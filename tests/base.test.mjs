@@ -553,7 +553,9 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
     ...base, user: { ...user, flags: { toArray: () => [] }, avatar: 'static', banner: null },
     member: { ...member, premiumSince: null }, boosting: false }).embeds[0].toJSON());
   assert.match(noBadgeText, /Nenhuma insígnia pública\./);
-  const menu = payload.components.at(-1).toJSON().components[0];
+  const menu = payload.components[0].toJSON().components[0];
+  const userSelect = payload.components[1].toJSON().components[0];
+  assert.equal(userSelect.type, 5); assert.equal(userSelect.placeholder, 'Ver informações de outros membros no servidor.');
   assert.equal(menu.placeholder, 'Mais informações.');
   assert.deepEqual(menu.options.map((o) => o.label),
     ['Avatar', 'Tag de servidor', 'Cores do perfil', 'Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']);

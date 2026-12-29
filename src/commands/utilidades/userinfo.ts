@@ -1,6 +1,6 @@
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Routes,
-  SlashCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder,
+  SlashCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, UserSelectMenuBuilder,
   type GuildMember, type User,
 } from 'discord.js';
 import type { Command, CommandContext, KurovaClient } from '../../structures/client.js';
@@ -185,7 +185,7 @@ export interface UserinfoData {
 export interface UserinfoPayload {
   content: string;
   embeds: EmbedBuilder[];
-  components: ActionRowBuilder<ButtonBuilder | StringSelectMenuBuilder>[];
+  components: ActionRowBuilder<ButtonBuilder | StringSelectMenuBuilder | UserSelectMenuBuilder>[];
 }
 
 export function loadingEmbed(name: string, lang?: string | null): EmbedBuilder {
@@ -209,6 +209,14 @@ function menuRow(data: UserinfoData, rawName: string, view: UserinfoView) {
         .setValue(v)
         .setEmoji({ id: EMOJIS[OPTION_EMOJI[v]].id, name: EMOJIS[OPTION_EMOJI[v]].name })
         .setDefault(v === view))));
+}
+
+function userSelectRow(data: UserinfoData) {
+  return new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(
+    new UserSelectMenuBuilder()
+      .setCustomId(`userinfo-user:${data.requesterId ?? data.user.id}:${data.guildId ?? ''}`)
+      .setPlaceholder(t(data.lang, 'userinfo.otherMembers'))
+      .setMinValues(1).setMaxValues(1));
 }
 
 function linkRow(label: string, url: string) {
@@ -350,7 +358,7 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
     void name;
   }
 
-  components.push(menuRow(data, rawName, view));
+  if (view === 'profile') components.push(menuRow(data, rawName, view), userSelectRow(data));
   return { content, embeds: [embed], components };
 }
 

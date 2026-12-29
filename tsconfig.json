@@ -52,6 +52,7 @@
     "src/locales/site/en-US.ts",
     "src/locales/site/es-ES.ts",
     "src/components/userinfo.ts",
+    "src/components/userinfo-user.ts",
     "src/events/userUpdate.ts",
     "src/events/guildMemberUpdate.ts",
     "src/events/voiceStateUpdate.ts"
