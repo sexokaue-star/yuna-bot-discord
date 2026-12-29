@@ -143,6 +143,7 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 .tkprev .tk-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tkprev .tk-btn{border-radius:4px;padding:6px 14px;font-weight:600;color:#fff;background:#4e5058}
 .tkprev .tk-btn.red{background:#da373c}
+.tkprev .tk-btn{display:inline-flex;align-items:center;gap:6px}.tkprev .tk-btn img{width:18px;height:18px;object-fit:contain}
 .preview .mention{background:rgba(192,192,192,.35);border-radius:4px;padding:0 3px;color:#f5f5f5}
 .rankrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:2px solid rgba(192,192,192,.2)}
 .rankrow .pos{font-weight:900;width:34px;color:var(--accent)}
@@ -791,11 +792,11 @@ export function panelPage(opts: {
       <label>${t('ticketFieldCloseConfirm')} <span class="muted">(300)</span><textarea id="ticketCloseConfirmText" maxlength="300" rows="2">${esc(cfg.ticketCloseConfirmText ?? bt(cfg.language, 'tickets.defaultCloseConfirm'))}</textarea></label>
       <div style="display:grid;grid-template-columns:1fr 140px;gap:10px">
         <label>${t('ticketClaimLabel')} <span class="muted">(40)</span><input id="ticketClaimLabel" maxlength="40" value="${esc(cfg.ticketClaimLabel ?? bt(cfg.language, 'tickets.claim'))}"></label>
-        <label>${t('ticketEmojiLabel')}<input id="ticketClaimEmoji" maxlength="60" value="${esc(cfg.ticketClaimEmoji || '')}" placeholder="🙋"></label>
+        <label>${t('ticketEmojiLabel')}<input id="ticketClaimEmoji" maxlength="60" value="${esc(cfg.ticketClaimEmoji || '')}" placeholder="🙋 ou &lt;:nome:id&gt;"></label>
       </div>
       <div style="display:grid;grid-template-columns:1fr 140px;gap:10px">
         <label>${t('ticketCloseLabel')} <span class="muted">(40)</span><input id="ticketCloseLabel" maxlength="40" value="${esc(cfg.ticketCloseLabel ?? bt(cfg.language, 'tickets.close'))}"></label>
-        <label>${t('ticketEmojiLabel')}<input id="ticketCloseEmoji" maxlength="60" value="${esc(cfg.ticketCloseEmoji || '')}" placeholder="🔒"></label>
+        <label>${t('ticketEmojiLabel')}<input id="ticketCloseEmoji" maxlength="60" value="${esc(cfg.ticketCloseEmoji || '')}" placeholder="🔒 ou &lt;:nome:id&gt;"></label>
       </div>
       <div class="preview" aria-label="${esc(t('previewLabel'))}"><div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div><div class="tkprev" id="ticketPreview"></div></div>
       <p><button class="btn ghost small" type="button" id="ticketRestoreBtn">${t('ticketRestoreDefault')}</button></p>
@@ -821,8 +822,12 @@ export function panelPage(opts: {
           var notice=val('ticketTranscriptNotice').trim().replace(/^-#\s*/,'');
           if(notice)pv.appendChild(el('div','tk-small',fill(notice)));
           var btns=el('div','tk-btns');
-          btns.appendChild(el('span','tk-btn',(val('ticketClaimEmoji')?val('ticketClaimEmoji')+' ':'')+(val('ticketClaimLabel')||defaults.claim)));
-          btns.appendChild(el('span','tk-btn red',(val('ticketCloseEmoji')?val('ticketCloseEmoji')+' ':'')+(val('ticketCloseLabel')||defaults.close)));
+          function tkBtn(cls,emojiId,labelId,def){var b=el('span',cls);var raw=val(emojiId).trim();var m=raw.match(/^<(a)?:([A-Za-z0-9_]{2,32}):(\d{5,25})>$/);
+            if(m){var img=document.createElement('img');img.alt=':'+m[2]+':';img.src='https://cdn.discordapp.com/emojis/'+m[3]+'.'+(m[1]?'gif':'webp')+'?size=32';b.appendChild(img);}
+            else if(raw)b.appendChild(el('span',null,raw));
+            b.appendChild(el('span',null,val(labelId)||def));return b;}
+          btns.appendChild(tkBtn('tk-btn','ticketClaimEmoji','ticketClaimLabel',defaults.claim));
+          btns.appendChild(tkBtn('tk-btn red','ticketCloseEmoji','ticketCloseLabel',defaults.close));
           pv.appendChild(btns);
         }
         ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText','ticketCloseConfirmText','ticketClaimLabel','ticketCloseLabel','ticketClaimEmoji','ticketCloseEmoji','ticketTypeName0'].forEach(function(id){document.getElementById(id).addEventListener('input',draw);});

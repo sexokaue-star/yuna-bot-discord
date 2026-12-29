@@ -528,7 +528,7 @@ test('tickets etapa 1: config, tipos até 5, painel e container de abertura', as
 });
 
 test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', async () => {
-  const { ticketWelcomeContainer, sanitizeMentions, applyTicketVars, buildTranscript } = await import('../dist/services/tickets.js');
+  const { ticketWelcomeContainer, sanitizeMentions, applyTicketVars, buildTranscript, parseButtonEmoji } = await import('../dist/services/tickets.js');
   const { sanitizeButtonEmoji } = await import('../dist/database/index.js');
   for (const [lang, claim, close, title] of [['pt-BR','Assumir','Fechar','Atendimento'],['en-US','Claim','Close','Support'],['es-ES','Asumir','Cerrar','Atención']]) {
     const cfg = sanitizeConfig('123', { language: lang });
@@ -549,6 +549,12 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
   assert.equal(cfg.ticketWelcomeTitle, '');
   assert.equal(cfg.ticketClaimEmoji, '🙋'); assert.equal(cfg.ticketCloseEmoji, null);
   assert.equal(sanitizeButtonEmoji('<:ok:123456789>'), '<:ok:123456789>');
+  assert.deepEqual(parseButtonEmoji('<:ok:123456789>'), { animated:false, name:'ok', id:'123456789' });
+  assert.deepEqual(parseButtonEmoji('<a:spin:123456789>'), { animated:true, name:'spin', id:'123456789' });
+  assert.equal(parseButtonEmoji('🙋'), '🙋'); assert.equal(parseButtonEmoji('lixo'), null);
+  const emojiJson = JSON.stringify(ticketWelcomeContainer(sanitizeConfig('123',{ticketClaimEmoji:'<a:spin:123456789>',ticketCloseEmoji:'<:ok:987654321>'}),{authorId:'111',typeName:'Bug',subject:'x',description:'y'}).toJSON());
+  assert.match(emojiJson, /"id":"123456789","name":"spin","animated":true/);
+  assert.match(emojiJson, /"id":"987654321","name":"ok","animated":false/);
   const text = JSON.stringify(ticketWelcomeContainer(cfg, {
     authorId:'111', typeName:'Bug', subject:'@here erro', description:'<@&555> quebrou', guildName:'Srv',
   }).toJSON());
@@ -572,7 +578,7 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
   const html = panelPage({ session, guild, cfg: sanitizeConfig('123', {}), section: 'tickets' });
   for (const needle of ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText',
     'ticketCloseConfirmText','ticketClaimLabel','ticketCloseEmoji','ticketPreview','ticketRestoreBtn',
-    'Restaurar padrão','{usuario}','{atendente}','◆ Atendimento'])
+    'Restaurar padrão','{usuario}','{atendente}','◆ Atendimento','cdn.discordapp.com/emojis/'])
     assert.match(html, new RegExp(needle.replace(/[{}]/g, '\\$&')));
   for (const key of ['tickets.modal.title','tickets.alreadyOpen','tickets.created','tickets.staffOnly','tickets.defaultTitle','tickets.defaultCloseConfirm','tickets.closedDm'])
     for (const lang of ['pt-BR','en-US','es-ES']) assert.notEqual(t(lang, key, {type:'X',channel:'#x',user:'@x'}), key);

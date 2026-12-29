@@ -55,6 +55,17 @@ export function sanitizeMentions(text: string): string {
     .replace(/<@&(\d+)>/g, '<@&\u200b$1>');
 }
 
+export type ButtonEmoji = string | { id: string; name: string; animated: boolean };
+/** Aceita unicode ou código customizado <:nome:id> / <a:nome:id> colado no painel. */
+export function parseButtonEmoji(v: string | null | undefined): ButtonEmoji | null {
+  if (!v) return null;
+  const e = v.trim();
+  const m = e.match(/^<(a)?:([A-Za-z0-9_]{2,32}):(\d{5,25})>$/);
+  if (m) return { animated: !!m[1], name: m[2], id: m[3] };
+  if (/^\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*$/u.test(e)) return e;
+  return null;
+}
+
 export interface TicketVars { usuario: string; tipo: string; assunto: string; descricao: string; atendente: string; servidor: string }
 /** Substituição em uma passada: valor inserido não é reprocessado. */
 export function applyTicketVars(template: string, vars: TicketVars): string {
@@ -110,11 +121,11 @@ export function ticketWelcomeContainer(cfg: GuildConfig, opts: TicketWelcomeOpts
   const claim = new ButtonBuilder().setCustomId('ticket:claim')
     .setLabel((opts.claimedBy ? t(lang, 'tickets.claimedLabel') : (cfg.ticketClaimLabel || t(lang, 'tickets.claim'))).slice(0, 80))
     .setStyle(ButtonStyle.Secondary).setDisabled(!!opts.claimedBy);
-  if (cfg.ticketClaimEmoji) { try { claim.setEmoji(cfg.ticketClaimEmoji); } catch { /* emoji inválido */ } }
+  const claimEmoji = parseButtonEmoji(cfg.ticketClaimEmoji); if (claimEmoji) { try { claim.setEmoji(claimEmoji); } catch { /* emoji inválido */ } }
   const close = new ButtonBuilder().setCustomId('ticket:close')
     .setLabel((cfg.ticketCloseLabel || t(lang, 'tickets.close')).slice(0, 80))
     .setStyle(ButtonStyle.Danger);
-  if (cfg.ticketCloseEmoji) { try { close.setEmoji(cfg.ticketCloseEmoji); } catch { /* emoji inválido */ } }
+  const closeEmoji = parseButtonEmoji(cfg.ticketCloseEmoji); if (closeEmoji) { try { close.setEmoji(closeEmoji); } catch { /* emoji inválido */ } }
   c.addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(claim, close));
   return c;
 }
