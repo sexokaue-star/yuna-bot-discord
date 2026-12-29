@@ -76,6 +76,19 @@ export const EMOJIS = {
   badgevoice500h: { id: '1587321055788273824', name: 'badge_voice_500h', fallback: '✦' },
   badgevoice5h: { id: '1587321061496848506', name: 'badge_voice_5h', fallback: '✦' },
   badgevoice75h: { id: '1587321068962582608', name: 'badge_voice_75h', fallback: '✦' },
+  ui_brush: { id: '1587328652104962200', name: 'kurova_ui_brush', fallback: '✦' },
+  ui_calendar: { id: '1587328653706920088', name: 'kurova_ui_calendar', fallback: '✦' },
+  ui_chat: { id: '1587328655221067777', name: 'kurova_ui_chat', fallback: '✦' },
+  ui_door: { id: '1587328657519542398', name: 'kurova_ui_door', fallback: '✦' },
+  ui_eye: { id: '1587328659453120533', name: 'kurova_ui_eye', fallback: '✦' },
+  ui_id: { id: '1587328660904611934', name: 'kurova_ui_id', fallback: '✦' },
+  ui_image: { id: '1587328663047770233', name: 'kurova_ui_image', fallback: '✦' },
+  ui_list: { id: '1587328664989601993', name: 'kurova_ui_list', fallback: '✦' },
+  ui_person: { id: '1587328667112050708', name: 'kurova_ui_person', fallback: '✦' },
+  ui_servers: { id: '1587328669066727494', name: 'kurova_ui_servers', fallback: '✦' },
+  ui_sparkle: { id: '1587328670341529642', name: 'kurova_ui_sparkle', fallback: '✦' },
+  ui_speaker: { id: '1587328672354799730', name: 'kurova_ui_speaker', fallback: '✦' },
+  ui_tag: { id: '1587328675806711818', name: 'kurova_ui_tag', fallback: '✦' },
 } as const;
 
 export type EmojiName = keyof typeof EMOJIS;

@@ -132,9 +132,9 @@ export const MENU_VIEWS: Exclude<UserinfoView, 'profile'>[] = [
 ];
 
 const OPTION_EMOJI: Record<Exclude<UserinfoView, 'profile'>, EmojiName> = {
-  avatar: 'wave', guildTag: 'sword', colors: 'heart', oldNames: 'gear',
-  oldAvatars: 'info', oldBanners: 'star', lastMessages: 'info',
-  lastCall: 'wave', servers: 'gear', viewHistory: 'check',
+  avatar: 'ui_person', guildTag: 'sword', colors: 'ui_brush', oldNames: 'ui_list',
+  oldAvatars: 'ui_person', oldBanners: 'ui_image', lastMessages: 'ui_chat',
+  lastCall: 'ui_speaker', servers: 'ui_list', viewHistory: 'ui_eye',
 };
 
 export interface GuildTagInfo { tag: string; guildId: string | null; badge?: string | null }
@@ -170,6 +170,7 @@ export interface UserinfoData {
   lang?: string | null;
   requesterId?: string;
   requesterName?: string;
+  requesterAvatarUrl?: string;
   guildId?: string | null;
   views?: number;
   view?: UserinfoView;
@@ -241,20 +242,20 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
       .setDescription(`@ **${t(lang, 'userinfo.mention')}:** <@${user.id}>`)
       .setThumbnail(avatarUrl)
       .addFields(
-        { name: `${emoji('wave')} ${t(lang, 'userinfo.tag')}`, value: `\`${escapeMarkdown(tag)}\``, inline: true },
-        { name: `${emoji('check')} ${t(lang, 'userinfo.id')}`, value: `\`${user.id}\``, inline: true },
-        { name: t(lang, 'userinfo.badges'), value: badges.length ? badges.map(badgeDisplay).join(' ') : t(lang, 'userinfo.noBadges'), inline: true },
-        { name: `${emoji('daily')} ${t(lang, 'userinfo.created')}`,
+        { name: `${emoji('ui_person')} ${t(lang, 'userinfo.tag')}`, value: '```' + escapeMarkdown(tag) + '```', inline: true },
+        { name: `${emoji('ui_id')} ${t(lang, 'userinfo.id')}`, value: '```' + user.id + '```', inline: true },
+        { name: `${emoji('ui_sparkle')} ${t(lang, 'userinfo.badges')}`, value: badges.length ? badges.map(badgeDisplay).join(' ') : t(lang, 'userinfo.noBadges'), inline: true },
+        { name: `${emoji('ui_calendar')} ${t(lang, 'userinfo.created')}`,
           value: `${formatDate(user.createdAt, lang)} (**${relativeAge(user.createdAt, lang, now)}**)` },
       );
     if (member?.joinedAt) {
-      embed.addFields({ name: `${emoji('ticket')} ${t(lang, 'userinfo.joined')}`,
+      embed.addFields({ name: `${emoji('ui_door')} ${t(lang, 'userinfo.joined')}`,
         value: `${formatDate(member.joinedAt, lang)} (**${relativeAge(member.joinedAt, lang, now)}**)` });
     }
-    embed.setFooter({ text: t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 }) });
+    embed.setFooter({ text: t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 }), iconURL: data.requesterAvatarUrl || avatarUrl });
   } else {
     embed.setTitle(`${emoji(OPTION_EMOJI[view])} ${t(lang, `userinfo.opt.${view}` as LocaleKey)}`)
-      .setFooter({ text: t(lang, 'userinfo.interactionBy', { name: requesterName }) });
+      .setFooter({ text: t(lang, 'userinfo.interactionBy', { name: requesterName }), iconURL: data.requesterAvatarUrl || avatarUrl });
     const history = data.history;
     const empty = () => embed.setDescription(t(lang, 'userinfo.history.empty'));
 
@@ -279,12 +280,12 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
         if (g) {
           if (g.iconUrl) embed.setThumbnail(g.iconUrl);
           embed.addFields(
-            { name: `${emoji('shield')} ${t(lang, 'userinfo.guildTag.server')}:`,
+            { name: `${emoji('ui_id')} ${t(lang, 'userinfo.guildTag.server')}:`,
               value: `\`${escapeMarkdown(g.name)} (${g.id})\``, inline: false },
-            { name: `${emoji('wave')} ${t(lang, 'userinfo.guildTag.members')}`,
+            { name: `${emoji('ui_person')} ${t(lang, 'userinfo.guildTag.members')}`,
               value: g.memberCount != null ? g.memberCount.toLocaleString(lang === 'en-US' ? 'en-US' : 'pt-BR') : '—', inline: true },
-            { name: `${emoji('check')} ${t(lang, 'userinfo.guildTag.serverId')}`, value: `\`${g.id}\``, inline: true },
-            { name: `${emoji('heart')} ${t(lang, 'userinfo.guildTag.boosts')}`,
+            { name: `${emoji('ui_id')} ${t(lang, 'userinfo.guildTag.serverId')}`, value: `\`${g.id}\``, inline: true },
+            { name: `${emoji('badgebooster')} ${t(lang, 'userinfo.guildTag.boosts')}`,
               value: t(lang, 'userinfo.guildTag.boostValue', { count: g.boostCount ?? 0, tier: g.boostTier ?? 0 }), inline: true },
           );
           if (g.description) {
@@ -293,7 +294,7 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
           }
           components.push(linkRow(t(lang, 'userinfo.openServer'), `https://discord.com/channels/${g.id}`));
         } else if (info?.guildId) {
-          embed.addFields({ name: `${emoji('check')} ${t(lang, 'userinfo.guildTag.serverId')}`,
+          embed.addFields({ name: `${emoji('ui_id')} ${t(lang, 'userinfo.guildTag.serverId')}`,
             value: `\`${info.guildId}\``, inline: true });
         }
       }
@@ -359,6 +360,7 @@ export async function buildUserinfoData(
 ): Promise<UserinfoData> {
   const cfg = guildId ? await getGuildConfig(guildId).catch(() => null) : null;
   const user = await client.users.fetch(targetId, { force: true });
+  const requester = requesterId === targetId ? user : await client.users.fetch(requesterId).catch(() => null);
   const guild = guildId ? client.guilds.cache.get(guildId) : undefined;
   const member = guild ? await guild.members.fetch(targetId).catch(() => null) : null;
   const xp = guildId ? await getUserXp(guildId, targetId).catch(() => null) : null;
@@ -401,7 +403,8 @@ export async function buildUserinfoData(
     }
   }
   return {
-    user, member, xp, lang: cfg?.language, requesterId, requesterName, guildId, views, view,
+    user, member, xp, lang: cfg?.language, requesterId, requesterName,
+    requesterAvatarUrl: requester?.displayAvatarURL({ size: 64 }), guildId, views, view,
     history, servers, boosting, guildTag, tagGuild,
   };
 }
