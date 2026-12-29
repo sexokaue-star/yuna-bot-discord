@@ -62,7 +62,7 @@ const BADGE_EMOJI: Record<string, EmojiName> = {
 };
 export function badgeDisplay(name: string): string {
   const e = BADGE_EMOJI[name];
-  return e ? `${emoji(e)} ${name}` : `✦ ${name}`;
+  return e ? emoji(e) : '✦';
 }
 
 export function badgeNames(
@@ -182,7 +182,7 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
         new TextDisplayBuilder().setContent(
           `**${name}**${user.bot ? ' `APP`' : ''}\n@ **${t(lang, 'userinfo.mention')}:** <@${user.id}>`),
         new TextDisplayBuilder().setContent(
-          `${emoji('info')} **${t(lang, 'userinfo.tag')}**　${emoji('check')} **${t(lang, 'userinfo.id')}**　✦ **${t(lang, 'userinfo.badges')}**\n` +
+          `${emoji('info')} **${t(lang, 'userinfo.tag')}**　${emoji('check')} **${t(lang, 'userinfo.id')}**　**${t(lang, 'userinfo.badges')}**\n` +
           `\`${escapeMarkdown(tag)}\`　\`${user.id}\`\n` +
           (badges.length ? badges.map(badgeDisplay).join('　') : `-# ${t(lang, 'userinfo.noBadges')}`)),
         new TextDisplayBuilder().setContent(dates.join('\n')),

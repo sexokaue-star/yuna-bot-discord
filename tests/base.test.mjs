@@ -503,7 +503,9 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   const text = JSON.stringify(json);
   assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
   assert.match(text, /Menção/); assert.match(text, /<@111111111111111111>/);
-  assert.match(text, /Insígnias/); assert.match(text, /Active Developer/); assert.match(text, /<:badge_activedev:1587318580658049166> Active Developer/); assert.match(text, /<:badge_bravery:1587318593572573376> HypeSquad Bravery/); assert.match(text, /<:badge_nitro:1587321078902947870> Nitro/); assert.match(text, /<:badge_booster:1587321089032454165> Server Booster/);
+  assert.match(text, /Insígnias/); assert.match(text, /<:badge_activedev:1587318580658049166>/); assert.match(text, /<:badge_bravery:1587318593572573376>/); assert.match(text, /<:badge_nitro:1587321078902947870>/); assert.match(text, /<:badge_booster:1587321089032454165>/);
+  assert.doesNotMatch(text, /Active Developer|HypeSquad Bravery|Nitro \(\?\)|Server Booster/); // só imagem, sem nome
+  assert.doesNotMatch(text, /✦ \*\*Insígnias\*\*/);
   assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
   assert.match(text, /Comando executado por: Vitor \| Visualizações: 18/);
   assert.match(text, /Mais informações\./);
@@ -544,7 +546,11 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   // container: membro atual sem premiumSince + boosting=true mostra badge com emoji original
   const crossText = JSON.stringify(userinfoContainer({
     ...base, member: { ...member, premiumSince: null }, boosting: true }).toJSON());
-  assert.match(crossText, /<:badge_booster:\d+> Server Booster/);
+  assert.match(crossText, /<:badge_booster:\d+>/); assert.doesNotMatch(crossText, /Server Booster/);
+  const noBadgeText = JSON.stringify(userinfoContainer({
+    ...base, user: { ...user, flags: { toArray: () => [] }, avatar: 'static', banner: null },
+    member: { ...member, premiumSince: null }, boosting: false }).toJSON());
+  assert.match(noBadgeText, /Nenhuma insígnia pública\./);
   const menu = json.components.at(-1).components[0];
   assert.equal(menu.placeholder, 'Mais informações.');
   assert.equal(menu.options.some((o) => o.default), false); // placeholder visível, não "Perfil"
