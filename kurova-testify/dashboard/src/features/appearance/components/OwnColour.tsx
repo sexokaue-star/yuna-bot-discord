@@ -90,7 +90,10 @@ export function OwnColour({
 							setText(toHex(picked));
 							use(toHex(picked));
 						}}
-						className={cn(FIELD, "h-11 w-14 shrink-0 p-1")}
+						className={cn(
+							FIELD,
+							"h-11 w-14 shrink-0 cursor-pointer p-1 transition duration-200 hover:border-primary/70 hover:shadow-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95",
+						)}
 					/>
 					<input
 						id={id}
@@ -108,9 +111,17 @@ export function OwnColour({
 						onBlur={() => {
 							setUnreadable(text.trim() !== "" && typed === null);
 						}}
-						className={cn(FIELD, "min-w-[min(10rem,100%)] flex-1 font-mono")}
+						className={cn(
+							FIELD,
+							"hover:border-primary/70 min-w-[min(10rem,100%)] flex-1 font-mono transition duration-200 hover:shadow-lg focus-visible:shadow-lg",
+						)}
 					/>
-					<Button type="submit">{t("appearance.ownUse")}</Button>
+					<Button
+						type="submit"
+						className="transition duration-200 hover:shadow-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95"
+					>
+						{t("appearance.ownUse")}
+					</Button>
 				</div>
 				<p id={`${id}-formats`} className="text-muted-foreground text-xs">
 					{t("appearance.ownFormats")}

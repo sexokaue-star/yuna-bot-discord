@@ -37,9 +37,11 @@ export function SegmentedControl<Value extends string | number>({
 							onChange(segment.value);
 						}}
 						className={cn(
-							"rounded-chip px-2.5 py-1 text-sm wrap-anywhere transition-colors duration-150",
+							"rounded-chip cursor-pointer px-2.5 py-1 text-sm wrap-anywhere transition duration-200 hover:shadow-md motion-safe:hover:-translate-y-px motion-safe:active:scale-95",
 							"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
-							value === segment.value ? SELECTED : "text-muted-foreground hover:text-foreground",
+							value === segment.value
+								? `${SELECTED} shadow-md`
+								: "text-muted-foreground hover:bg-muted hover:text-foreground",
 						)}
 					>
 						{segment.label}
