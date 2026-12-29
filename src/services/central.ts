@@ -26,7 +26,7 @@ function categoryText(cat: CentralCategory, cfg: GuildConfig | null): string {
   const on = (m: string) => !cfg || cfg.modules[m] !== false;
   switch (cat) {
     case 'comandos': {
-      const cmds = ['ajuda', 'ping', 'avatar', 'banner', 'userinfo'].filter((c) => !cfg || cfg.commandToggles[c] !== false);
+      const cmds = ['ajuda', 'ping', 'avatar', 'banner'].filter((c) => !cfg || cfg.commandToggles[c] !== false);
       const prefix = cfg?.prefix || '!';
       const list = cmds.map((c) => `\`/${c}\` ${t(lang, 'central.commands.or')} \`${prefix}${c}\``).join(' · ');
       return `**${t(lang, 'central.commands.title')}**\n${list || t(lang, 'central.commands.none')}`;
@@ -40,12 +40,12 @@ function categoryText(cat: CentralCategory, cfg: GuildConfig | null): string {
     case 'utilidades': {
       if (!on('utilidades')) return `**${t(lang, 'central.utilities.title')}**\n${t(lang, 'central.moduleOff')}`;
       const prefix = cfg?.prefix || '!';
-      const cmds = ['ajuda', 'ping', 'avatar', 'banner', 'userinfo'].filter((c) => !cfg || cfg.commandToggles[c] !== false)
+      const cmds = ['ajuda', 'ping', 'avatar', 'banner'].filter((c) => !cfg || cfg.commandToggles[c] !== false)
         .map((c) => `\`/${c}\` ${t(lang, 'central.commands.or')} \`${prefix}${c}\``).join(' · ');
       return `**${t(lang, 'central.utilities.title')}**\n${cmds ? t(lang, 'central.utilities.on', { commands: cmds }) : t(lang, 'central.commands.none')}`;
     }
     default: {
-      const hasUtilityCommands = ['ajuda', 'ping', 'avatar', 'banner', 'userinfo'].some((c) => !cfg || cfg.commandToggles[c] !== false);
+      const hasUtilityCommands = ['ajuda', 'ping', 'avatar', 'banner'].some((c) => !cfg || cfg.commandToggles[c] !== false);
       const ativos = (['niveis', 'moderacao', 'boas-vindas', 'utilidades'] as const)
         .filter((m) => on(m) && (m !== 'utilidades' || hasUtilityCommands))
         .map((m) => t(lang, `module.${m}`)).join(' · ');

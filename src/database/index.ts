@@ -2,7 +2,7 @@ import pg from 'pg';
 import { logger } from '../utils/logger.js';
 
 export const MODULES = ['economia', 'niveis', 'moderacao', 'boas-vindas', 'tickets', 'sugestoes', 'utilidades'] as const;
-export const COMMANDS = ['ajuda', 'ping', 'avatar', 'banner', 'userinfo'] as const;
+export const COMMANDS = ['ajuda', 'ping', 'avatar', 'banner'] as const;
 export type CommandName = typeof COMMANDS[number];
 
 export interface GuildConfig {
@@ -22,6 +22,34 @@ export interface GuildConfig {
   xpPerMessage: number;
   levelUpChannelId: string | null;
   commandToggles: Record<string, boolean>;
+  ticketChannelId: string | null;
+  ticketCategoryId: string | null;
+  ticketStaffRoleId: string | null;
+  ticketLogChannelId: string | null;
+  ticketMessage: string | null;
+  ticketTypes: TicketType[];
+  ticketMessageId: string | null;
+}
+
+export interface TicketType { name: string; description: string }
+export const DEFAULT_TICKET_TYPES: TicketType[] = [
+  { name: 'Dúvida', description: 'Perguntas gerais sobre o servidor' },
+  { name: 'Bug', description: 'Algo não está funcionando' },
+  { name: 'Denúncia', description: 'Reportar um membro ou situação' },
+];
+
+/** Até 5 tipos, nome 1-50 e descrição até 100 (limites do select do Discord). */
+export function sanitizeTicketTypes(input: unknown): TicketType[] {
+  if (!Array.isArray(input)) return [...DEFAULT_TICKET_TYPES];
+  const seen = new Set<string>(); const out: TicketType[] = [];
+  for (const raw of input) {
+    const name = typeof raw?.name === 'string' ? raw.name.trim().slice(0, 50) : '';
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push({ name, description: typeof raw?.description === 'string' ? raw.description.trim().slice(0, 100) : '' });
+    if (out.length >= 5) break;
+  }
+  return out.length ? out : [...DEFAULT_TICKET_TYPES];
 }
 
 export function defaultConfig(guildId: string): GuildConfig {
@@ -42,6 +70,9 @@ export function defaultConfig(guildId: string): GuildConfig {
     xpPerMessage: 15,
     levelUpChannelId: null,
     commandToggles: Object.fromEntries(COMMANDS.map((c) => [c, true])),
+    ticketChannelId: null, ticketCategoryId: null, ticketStaffRoleId: null,
+    ticketLogChannelId: null, ticketMessage: null,
+    ticketTypes: [...DEFAULT_TICKET_TYPES], ticketMessageId: null,
   };
 }
 
@@ -70,7 +101,24 @@ export async function ensureSchema() {
     ADD COLUMN IF NOT EXISTS blocked_words JSONB NOT NULL DEFAULT '[]',
     ADD COLUMN IF NOT EXISTS xp_per_message INTEGER NOT NULL DEFAULT 15,
     ADD COLUMN IF NOT EXISTS level_up_channel_id TEXT,
-    ADD COLUMN IF NOT EXISTS command_toggles JSONB NOT NULL DEFAULT '{}'`);
+    ADD COLUMN IF NOT EXISTS command_toggles JSONB NOT NULL DEFAULT '{}',
+    ADD COLUMN IF NOT EXISTS ticket_channel_id TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_category_id TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_staff_role_id TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_log_channel_id TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_message TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_types JSONB NOT NULL DEFAULT '[]',
+    ADD COLUMN IF NOT EXISTS ticket_message_id TEXT`);
+  // Tickets (etapa 1: esquema pronto; abertura na etapa 2, fechamento na 3).
+  // Guarda só o necessário: quem abriu, tipo, assunto/descrição, canal e estado.
+  await pool.query(`CREATE TABLE IF NOT EXISTS tickets(
+    id BIGSERIAL PRIMARY KEY, guild_id TEXT NOT NULL, channel_id TEXT UNIQUE,
+    author_id TEXT NOT NULL, type_name TEXT NOT NULL, subject TEXT NOT NULL,
+    description TEXT, status TEXT NOT NULL DEFAULT 'open', claimed_by TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    closed_at TIMESTAMPTZ, closed_by TEXT)`);
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS tickets_one_open_per_author
+    ON tickets(guild_id, author_id) WHERE status='open'`);
   await pool.query(`CREATE TABLE IF NOT EXISTS user_xp(
     guild_id TEXT NOT NULL, user_id TEXT NOT NULL,
     username TEXT, xp BIGINT NOT NULL DEFAULT 0,
@@ -118,6 +166,13 @@ function rowToCfg(r: any): GuildConfig {
     xpPerMessage: Number(r.xp_per_message ?? d.xpPerMessage),
     levelUpChannelId: r.level_up_channel_id ?? null,
     commandToggles: { ...d.commandToggles, ...(r.command_toggles || {}) },
+    ticketChannelId: r.ticket_channel_id ?? null,
+    ticketCategoryId: r.ticket_category_id ?? null,
+    ticketStaffRoleId: r.ticket_staff_role_id ?? null,
+    ticketLogChannelId: r.ticket_log_channel_id ?? null,
+    ticketMessage: r.ticket_message ?? null,
+    ticketTypes: sanitizeTicketTypes(Array.isArray(r.ticket_types) && r.ticket_types.length ? r.ticket_types : undefined),
+    ticketMessageId: r.ticket_message_id ?? null,
   };
 }
 
@@ -138,14 +193,19 @@ export async function saveGuildConfig(cfgIn: GuildConfig): Promise<GuildConfig> 
   if (pool) {
     await pool.query(
       `INSERT INTO guild_configs(guild_id,modules,welcome_channel_id,welcome_message,goodbye_channel_id,goodbye_message,autorole_id,
-        prefix,language,log_channel_id,anti_spam,anti_link,blocked_words,xp_per_message,level_up_channel_id,command_toggles,updated_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,now())
+        prefix,language,log_channel_id,anti_spam,anti_link,blocked_words,xp_per_message,level_up_channel_id,command_toggles,
+        ticket_channel_id,ticket_category_id,ticket_staff_role_id,ticket_log_channel_id,ticket_message,ticket_types,ticket_message_id,updated_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,now())
        ON CONFLICT(guild_id) DO UPDATE SET modules=$2,welcome_channel_id=$3,welcome_message=$4,goodbye_channel_id=$5,
         goodbye_message=$6,autorole_id=$7,prefix=$8,language=$9,log_channel_id=$10,anti_spam=$11,anti_link=$12,
-        blocked_words=$13,xp_per_message=$14,level_up_channel_id=$15,command_toggles=$16,updated_at=now()`,
+        blocked_words=$13,xp_per_message=$14,level_up_channel_id=$15,command_toggles=$16,
+        ticket_channel_id=$17,ticket_category_id=$18,ticket_staff_role_id=$19,ticket_log_channel_id=$20,
+        ticket_message=$21,ticket_types=$22,ticket_message_id=$23,updated_at=now()`,
       [cfg.guildId, JSON.stringify(cfg.modules), cfg.welcomeChannelId, cfg.welcomeMessage, cfg.goodbyeChannelId,
        cfg.goodbyeMessage, cfg.autoroleId, cfg.prefix, cfg.language, cfg.logChannelId, cfg.antiSpam, cfg.antiLink,
-       JSON.stringify(cfg.blockedWords), cfg.xpPerMessage, cfg.levelUpChannelId, JSON.stringify(cfg.commandToggles)]);
+       JSON.stringify(cfg.blockedWords), cfg.xpPerMessage, cfg.levelUpChannelId, JSON.stringify(cfg.commandToggles),
+       cfg.ticketChannelId, cfg.ticketCategoryId, cfg.ticketStaffRoleId, cfg.ticketLogChannelId,
+       cfg.ticketMessage, JSON.stringify(cfg.ticketTypes), cfg.ticketMessageId]);
   }
   cache.set(cfg.guildId, { at: Date.now(), cfg });
   return cfg;
@@ -184,6 +244,13 @@ export function sanitizeConfig(guildId: string, input: any): GuildConfig {
     xpPerMessage: Number.isFinite(xp) ? Math.min(100, Math.max(1, Math.round(xp))) : d.xpPerMessage,
     levelUpChannelId: id(input?.levelUpChannelId),
     commandToggles: Object.fromEntries(COMMANDS.map((c) => [c, input?.commandToggles?.[c] !== false])),
+    ticketChannelId: id(input?.ticketChannelId),
+    ticketCategoryId: id(input?.ticketCategoryId),
+    ticketStaffRoleId: id(input?.ticketStaffRoleId),
+    ticketLogChannelId: id(input?.ticketLogChannelId),
+    ticketMessage: s(input?.ticketMessage, 1000),
+    ticketTypes: sanitizeTicketTypes(input?.ticketTypes),
+    ticketMessageId: id(input?.ticketMessageId),
   };
 }
 
@@ -251,7 +318,7 @@ export async function dbDeleteSession(idHash: string) {
   await pool.query('DELETE FROM web_sessions WHERE id_hash=$1', [idHash]);
 }
 
-// Visualizações de perfil contadas pela própria Kurova (cada /userinfo no alvo).
+// Visualizações de perfil contadas pela própria Kurova (histórico mantido).
 const memoryViews = new Map<string, number>();
 export async function incrementProfileViews(userId: string): Promise<number> {
   if (!pool) {

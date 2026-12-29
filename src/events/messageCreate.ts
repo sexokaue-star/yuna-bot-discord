@@ -69,7 +69,7 @@ const messageCreate: BotEvent = {
             content: content || undefined,
             embeds: embeds as never,
             components: components as never,
-            // Embed (userinfo) não usa Components V2; os demais comandos sim.
+            // Resposta com embed não usa Components V2; container sim.
             ...(embeds?.length ? {} : { flags: MessageFlags.IsComponentsV2 }),
             allowedMentions: { parse: [], repliedUser: false },
           });

@@ -528,7 +528,6 @@ const ACTIVE_COMMANDS: Array<[KurovaEmoji, string, string]> = [
   ['star', '/ping', 'cmdPingDesc'],
   ['heart', '/avatar', 'cmdAvatarDesc'],
   ['heart', '/banner', 'cmdBannerDesc'],
-  ['check', '/userinfo', 'cmdUserinfoDesc'],
 ];
 // [emoji, chave do nome, chave da descrição, funciona?, módulo]
 const PLANNED: Array<[KurovaEmoji, string, string, boolean, string]> = [
@@ -608,7 +607,7 @@ export function statusPage(opts: {
 
 export function faqPage(session: Session | null, lang: Locale = 'pt-BR') {
   const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
-  const qa: Array<[string, string]> = [1,2,3,4,5,6,7,8].map((n) =>
+  const qa: Array<[string, string]> = [1,2,3,4,5,6,7].map((n) =>
     [t(`faq${n}q` as never), t(`faq${n}a` as never, { url: SUPPORT_URL })]);
   const items = qa.map(([q, a]) => `<details class="faq"><summary>${ico('info',16)} ${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   return layout(t('navFaq'), `
@@ -629,6 +628,7 @@ export const PANEL_SECTIONS = [
   ['moderacao', 'shield', 'Moderação'],
   ['autorole', 'ico:userplus', 'Cargo automático'],
   ['niveis', 'star', 'Níveis e XP'],
+  ['tickets', 'ticket', 'Tickets'],
   ['comandos', 'coin', 'Comandos'],
 ] as const;
 export type PanelSection = typeof PANEL_SECTIONS[number][0];
@@ -639,7 +639,7 @@ const MODULE_LABEL: Record<string, string> = {
 };
 const SECTION_LABEL: Record<string, string> = {
   geral: 'secGeral', 'boas-vindas': 'secWelcome', moderacao: 'secMod',
-  autorole: 'secAutorole', niveis: 'secLevels', comandos: 'secCommands',
+  autorole: 'secAutorole', niveis: 'secLevels', tickets: 'secTickets', comandos: 'secCommands',
 };
 
 export interface ChannelOption { id: string; name: string }
@@ -648,12 +648,16 @@ export interface RoleOption { id: string; name: string }
 export function panelPage(opts: {
   session: Session; guild: SessionGuild; cfg: GuildConfig; section: PanelSection;
   channels?: ChannelOption[]; roles?: RoleOption[]; ranking?: RankingRow[]; lang?: Locale;
+  categories?: ChannelOption[]; staffRoles?: RoleOption[]; ticketWarnings?: string[];
 }) {
   const { session, guild, cfg, section } = opts;
   const lang = opts.lang || 'pt-BR'; const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
   const channels = opts.channels || [];
   const roles = opts.roles || [];
   const ranking = opts.ranking || [];
+  const categories = opts.categories || [];
+  const staffRoles = opts.staffRoles || roles;
+  const ticketWarnings = opts.ticketWarnings || [];
   const sidebar = PANEL_SECTIONS.map(([id, icone]) =>
     `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${icone.startsWith('ico:') ? ico(icone.slice(4) as never,22) : kurovaEmoji(icone as KurovaEmoji,26)}${t(SECTION_LABEL[id] as never)}</a>`).join('')
     + `<a href="/ranking/${guild.id}">${ico('trophy',18)}${t('publicRanking')}</a>`;
@@ -663,6 +667,12 @@ export function panelPage(opts: {
       ${channels.map((c) => `<option value="${c.id}" ${value === c.id ? 'selected' : ''}>#${esc(c.name)}</option>`).join('')}
       ${value && !channels.some((c) => c.id === value) ? `<option value="${esc(value)}" selected>${esc(t('currentChannel', { id: value }))}</option>` : ''}
     </select></label>`;
+  const optionSelect = (id: string, label: string, value: string | null, options: ChannelOption[], prefix = '') => `
+    <label>${label}<select id="${id}">
+      <option value="">${t('noneOption')}</option>
+      ${options.map((c) => `<option value="${c.id}" ${value === c.id ? 'selected' : ''}>${prefix}${esc(c.name)}</option>`).join('')}
+      ${value && !options.some((c) => c.id === value) ? `<option value="${esc(value)}" selected>${esc(value)}</option>` : ''}
+    </select></label>`;
   const preview = (id: string, fallback: string) => `
     <div class="preview" aria-label="${esc(t('previewLabel'))}">
       <div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div>
@@ -670,7 +680,7 @@ export function panelPage(opts: {
     </div>`;
   let content = '';
   if (section === 'geral') {
-    const SOON = ['economia', 'tickets', 'sugestoes'];
+    const SOON = ['economia', 'sugestoes'];
     const switches = MODULES.map((m) => SOON.includes(m)
       ? `<div class="switch soon"><span>${t((MODULE_LABEL[m] || m) as never)}<span class="soon-badge">${t('tagSoon')}</span></span><input type="checkbox" id="mod-${m}" disabled ${cfg.modules[m] ? 'checked' : ''}></div>`
       : `<div class="switch"><span>${t((MODULE_LABEL[m] || m) as never)}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''}></div>`).join('');
@@ -743,6 +753,28 @@ export function panelPage(opts: {
       ${channelSelect('levelUpChannelId', t('levelUpChannel'), cfg.levelUpChannelId)}
       <h3 style="margin:20px 0 6px">${ico('trophy',18)} ${t('rankingTitle')}</h3>${rows}
       <p style="margin-top:14px"><a class="btn ghost small" href="/ranking/${guild.id}">${ico('trophy',15)}${t('openPublicRanking')}</a></p></div>`;
+  } else if (section === 'tickets') {
+    const typeRows = [0,1,2,3,4].map((i) => {
+      const type = cfg.ticketTypes[i];
+      return `<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+        <label>${t('ticketTypeName', { n: i + 1 })}<input id="ticketTypeName${i}" maxlength="50" value="${esc(type?.name || '')}"></label>
+        <label>${t('ticketTypeDesc', { n: i + 1 })}<input id="ticketTypeDesc${i}" maxlength="100" value="${esc(type?.description || '')}"></label>
+      </div>`;
+    }).join('');
+    const warn = ticketWarnings.length
+      ? `<div class="notice">${ico('info',20)}<span>${esc(t('ticketWarnPerms', { perms: ticketWarnings.join(', ') }))}</span></div>` : '';
+    content = `<div class="card"><h2 style="font-size:22px">${t('ticketsTitle')}</h2>
+      <p class="muted">${t('ticketsSub')}</p>${warn}
+      <div class="switch"><span>${t('ticketsEnabled')}</span><input type="checkbox" id="mod-tickets" ${cfg.modules['tickets'] !== false ? 'checked' : ''}></div>
+      ${channelSelect('ticketChannelId', t('ticketChannel'), cfg.ticketChannelId)}
+      ${optionSelect('ticketCategoryId', t('ticketCategory'), cfg.ticketCategoryId, categories)}
+      ${optionSelect('ticketStaffRoleId', t('ticketStaffRole'), cfg.ticketStaffRoleId, staffRoles, '@')}
+      ${channelSelect('ticketLogChannelId', t('ticketLogChannel'), cfg.ticketLogChannelId)}
+      <label>${t('ticketMessageLabel')}<textarea id="ticketMessage" maxlength="1000" rows="4" placeholder="${esc(t('ticketMessagePlaceholder'))}">${esc(cfg.ticketMessage || '')}</textarea></label>
+      <h3 style="margin:18px 0 4px">${t('ticketTypesTitle')}</h3>${typeRows}
+      <p style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn" type="button" id="ticketPublishBtn" onclick="publishTickets()">${ico('check',17)}${t('ticketPublish')}</button>
+        <span id="ticketMsg" role="status" class="muted"></span></p></div>`;
   } else {
     const switches = COMMANDS.map((c) =>
       `<div class="switch"><span><code>/${c}</code></span><input type="checkbox" id="cmd-${c}" ${cfg.commandToggles[c] !== false ? 'checked' : ''}></div>`).join('');
@@ -757,7 +789,10 @@ export function panelPage(opts: {
     section !== 'autorole' ? hiddenVal('autoroleId', cfg.autoroleId || '') : '',
     section !== 'moderacao' ? `<input type="hidden" id="antiSpam" data-checked="${cfg.antiSpam ? '1' : ''}"><input type="hidden" id="antiLink" data-checked="${cfg.antiLink ? '1' : ''}">` + hiddenVal('blockedWords', cfg.blockedWords.join('\n')) : '',
     section !== 'niveis' ? hiddenVal('xpPerMessage', String(cfg.xpPerMessage)) + hiddenVal('levelUpChannelId', cfg.levelUpChannelId || '') : '',
-    section !== 'geral' ? MODULES.map((m) => `<input type="hidden" id="mod-${m}" data-checked="${cfg.modules[m] ? '1' : ''}">`).join('') : '',
+    section !== 'geral' && section !== 'tickets' ? MODULES.map((m) => `<input type="hidden" id="mod-${m}" data-checked="${cfg.modules[m] ? '1' : ''}">`).join('')
+      : section === 'tickets' ? MODULES.filter((m) => m !== 'tickets').map((m) => `<input type="hidden" id="mod-${m}" data-checked="${cfg.modules[m] ? '1' : ''}">`).join('') : '',
+    section !== 'tickets' ? hiddenVal('ticketChannelId', cfg.ticketChannelId || '') + hiddenVal('ticketCategoryId', cfg.ticketCategoryId || '') + hiddenVal('ticketStaffRoleId', cfg.ticketStaffRoleId || '') + hiddenVal('ticketLogChannelId', cfg.ticketLogChannelId || '') + hiddenVal('ticketMessage', cfg.ticketMessage || '') + hiddenVal('ticketMessageId', cfg.ticketMessageId || '')
+      + [0,1,2,3,4].map((i) => hiddenVal(`ticketTypeName${i}`, cfg.ticketTypes[i]?.name || '') + hiddenVal(`ticketTypeDesc${i}`, cfg.ticketTypes[i]?.description || '')).join('') : hiddenVal('ticketMessageId', cfg.ticketMessageId || ''),
     section !== 'comandos' ? COMMANDS.map((c) => `<input type="hidden" id="cmd-${c}" data-checked="${cfg.commandToggles[c] !== false ? '1' : ''}">`).join('') : '',
   ].join('');
   const saveScript = `<script>
@@ -776,14 +811,27 @@ export function panelPage(opts: {
       welcomeChannelId:val('welcomeChannelId'),welcomeMessage:val('welcomeMessage'),
       goodbyeChannelId:val('goodbyeChannelId'),goodbyeMessage:val('goodbyeMessage'),autoroleId:val('autoroleId'),
       antiSpam:on('antiSpam'),antiLink:on('antiLink'),blockedWords:val('blockedWords'),
-      xpPerMessage:Number(val('xpPerMessage')),levelUpChannelId:val('levelUpChannelId')};
+      xpPerMessage:Number(val('xpPerMessage')),levelUpChannelId:val('levelUpChannelId'),
+      ticketChannelId:val('ticketChannelId'),ticketCategoryId:val('ticketCategoryId'),
+      ticketStaffRoleId:val('ticketStaffRoleId'),ticketLogChannelId:val('ticketLogChannelId'),
+      ticketMessage:val('ticketMessage'),ticketMessageId:val('ticketMessageId'),
+      ticketTypes:[0,1,2,3,4].map(i=>({name:val('ticketTypeName'+i),description:val('ticketTypeDesc'+i)}))};
     modules.forEach(m=>body.modules[m]=on('mod-'+m));
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
       if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}'+${safeJson(t('savedApplied'))};if(window.kurovaHeartRain)window.kurovaHeartRain();setTimeout(()=>document.getElementById('savebar').classList.remove('show'),2600);}
       else{let m=${safeJson(t('saveError'))};try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}msg.className='err';msg.textContent=m;}}
     catch(e){msg.className='err';msg.textContent=${safeJson(t('saveConnError'))};}
-    btn.disabled=false;}
+    btn.disabled=false;return !dirty;}
+  async function publishTickets(){const tm=document.getElementById('ticketMsg');const pb=document.getElementById('ticketPublishBtn');
+    if(pb)pb.disabled=true;if(tm)tm.textContent=${safeJson(t('ticketPublishing'))};
+    const saved=await save();
+    if(!saved){if(tm)tm.textContent=${safeJson(t('ticketPublishError'))};if(pb)pb.disabled=false;return;}
+    try{const r=await fetch('/api/guilds/${guild.id}/tickets/publish',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:'{}'});
+      if(r.ok){if(tm)tm.textContent=${safeJson(t('ticketPublished'))};if(window.kurovaHeartRain)window.kurovaHeartRain();}
+      else{let m=${safeJson(t('ticketPublishError'))};try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}if(tm)tm.textContent=m;}}
+    catch(e){if(tm)tm.textContent=${safeJson(t('ticketPublishError'))};}
+    if(pb)pb.disabled=false;}
   </script>`;
   return layout(guild.name, `
   <p style="margin:10px 0 0"><a class="backbtn" href="/dashboard">${ico('arrowleft',16)}${t('myServers')}</a></p>

@@ -36,7 +36,6 @@
     "src/commands/utilidades/ping.ts",
     "src/commands/utilidades/avatar.ts",
     "src/commands/utilidades/banner.ts",
-    "src/commands/utilidades/userinfo.ts",
     "src/services/emojis.ts",
     "src/services/logo.ts",
     "src/services/central.ts",
@@ -51,10 +50,10 @@
     "src/locales/site/pt-BR.ts",
     "src/locales/site/en-US.ts",
     "src/locales/site/es-ES.ts",
-    "src/components/userinfo.ts",
-    "src/components/userinfo-user.ts",
     "src/events/userUpdate.ts",
     "src/events/guildMemberUpdate.ts",
-    "src/events/voiceStateUpdate.ts"
+    "src/events/voiceStateUpdate.ts",
+    "src/services/tickets.ts",
+    "src/components/tickets.ts"
   ]
 }

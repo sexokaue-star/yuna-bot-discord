@@ -318,11 +318,11 @@ test('idiomas: central/ping e descrições slash nos três', () => {
   const home = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgK }).toJSON());
   assert.doesNotMatch(home, /heart|♥|🖤/);
   assert.match(home, /Prefixo:\*\* `k!`/); assert.match(home, /Também funciona com `\/`/);
-  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping, avatar, banner e userinfo do servidor/);
+  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping, avatar e banner do servidor/);
   assert.match(home, /"value":"utilidades"/); assert.match(home, /Utilidades/);
   const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: cfgK }).toJSON());
   assert.match(util, /k!ajuda/); assert.match(util, /k!ping/); assert.match(util, /k!avatar/);
-  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false, banner: false, userinfo: false } };
+  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false, banner: false } };
   const homeNoUtil = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgNoUtil }).toJSON());
   assert.doesNotMatch(homeNoUtil.split('Módulos ativos:')[1].split('"')[0], /Utilidades/);
   for (const [lang, pref, slash] of [['en-US','Prefix:','Also works with'],['es-ES','Prefijo:','También funciona con']]) {
@@ -472,166 +472,57 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.match(util, /k!banner/);
 });
 
-import userinfoCmd, { loadingEmbed, errorEmbed, userinfoPayload, MENU_VIEWS, badgeNames, checkBoostAcrossGuilds, relativeAge, formatDate, parseGuildTag, EMBED_COLOR } from '../dist/commands/utilidades/userinfo.js';
-test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
-  for (const [lang, loading, err] of [
-    ['pt-BR', /Buscando informações de Vitor\.\.\./, /Não consegui buscar/],
-    ['en-US', /Fetching information for Vitor\.\.\./, /couldn't fetch/],
-    ['es-ES', /Buscando información de Vitor\.\.\./, /No pude buscar/]]) {
-    const lj = loadingEmbed('Vitor', lang).toJSON();
-    assert.equal(lj.color, 0x000000);
-    assert.match(JSON.stringify(lj), loading);
-    assert.match(JSON.stringify(lj), /kurova_loading/);
-    assert.match(JSON.stringify(errorEmbed(lang).toJSON()), err);
-  }
-  const user = { id: '111111111111111111', username: 'vitor', displayName: 'Vitor', bot: false,
-    createdAt: new Date('2020-01-01T00:00:00Z'), displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/111/abc.png?size=256' };
-  const member = { displayName: 'Vitor', premiumSince: new Date('2026-01-01T00:00:00Z'), joinedAt: new Date('2024-01-01T00:00:00Z'),
-    displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/111/abc.png?size=256',
-    guild: { id: '999' },
-    roles: { cache: new Map([['999', { id: '999', name: '@everyone', position: 0 }],
-      ['1', { id: '1', name: 'Membro', position: 1 }]]) } };
-  const richUser = { ...user, flags: { toArray: () => ['ActiveDeveloper', 'HypeSquadOnlineHouse1', 'Spammer'] },
-    primaryGuild: { tag: 'KUR', identityEnabled: true }, hexAccentColor: '#a98bff', banner: 'abc',
-    bannerURL: () => null, avatar: 'abc' };
-  assert.deepEqual(badgeNames(richUser, member), ['Active Developer', 'HypeSquad Bravery', 'Nitro (?)', 'Server Booster']);
-  assert.match(relativeAge(new Date('2021-05-27T00:00:00Z'), 'pt-BR', new Date('2026-12-28T00:00:00Z')), /5 anos 7 meses/);
-  const base = { user: richUser, member, xp: { xp: 250, level: 3 }, lang: 'pt-BR',
-    requesterId: user.id, requesterName: 'Vitor', guildId: '999', views: 18 };
-  const payload = userinfoPayload(base);
-  const json = payload.embeds[0].toJSON();
-  assert.equal(json.color, 0x000000); assert.equal(json.author.name, 'Vitor');
-  assert.ok(json.thumbnail.url); assert.equal(json.footer.text.includes('Visualizações: 18'), true);
-  const text = JSON.stringify({ content: payload.content, embed: json, components: payload.components.map((c) => c.toJSON()) });
-  assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
-  assert.match(text, /Menção/); assert.match(text, /<@111111111111111111>/);
-  assert.match(text, /Insígnias/); assert.match(text, /<:badge_activedev:1587318580658049166>/); assert.match(text, /<:badge_bravery:1587318593572573376>/); assert.match(text, /<:badge_nitro:1587321078902947870>/); assert.match(text, /<:badge_booster:1587321089032454165>/);
-  assert.doesNotMatch(text, /Active Developer|HypeSquad Bravery|Nitro \(\?\)|Server Booster/); // só imagem, sem nome
-  assert.doesNotMatch(text, /✦ \*\*Insígnias\*\*/);
-  assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
-  assert.match(text, /Comando executado por: Vitor \| Visualizações: 18/);
-  assert.match(text, /Mais informações\./);
-  assert.deepEqual(MENU_VIEWS, ['avatar', 'banner', 'boostEvolution', 'nitroEvolution', 'guildTag', 'colors', 'oldNames', 'oldAvatars', 'oldBanners', 'lastMessages', 'lastCall', 'servers', 'viewHistory']);
-  assert.doesNotMatch(text, /"label":"(Cargos|Nível e XP|Perfil)"/);
-  for (const opt of ['Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']) {
-    assert.match(text, new RegExp(opt));
-  }
-  assert.doesNotMatch(text, /privou o perfil/);
-  assert.doesNotMatch(text, /Histórico próprio da Kurova/); // nota de privacidade fora da vista principal
-  assert.match(text, /`vitor`/); assert.match(text, /`111111111111111111`/);
-  assert.match(text, /-# .*Informações de perfil como \*\*bio\*\*/); assert.match(text, /-# .*histórico da Kurova começa agora/); assert.ok(json.timestamp);
-  assert.doesNotMatch(text, /quinta-feira|segunda-feira/); // data sem dia da semana
-  assert.equal(formatDate(new Date('2021-05-27T14:48:00Z'), 'pt-BR'), '27 de maio de 2021, às 11:48');
-  assert.deepEqual(badgeNames({ flags: null, publicFlags: { toArray: () => ['HypeSquadOnlineHouse3'] } }), ['HypeSquad Balance']);
-  assert.deepEqual(badgeNames({ flags: { toArray: () => ['ActiveDeveloper'] }, publicFlags: { toArray: () => ['ActiveDeveloper'] }, avatar: 'a_anim', banner: null }, { premiumSince: new Date() }), ['Active Developer', 'Nitro (?)', 'Server Booster']);
-  assert.deepEqual(badgeNames({ flags: { toArray: () => [] }, avatar: 'static', banner: 'static_banner' }), ['Nitro (?)']);
-  // Booster em OUTRO servidor da Kurova (não o atual) também conta
-  assert.deepEqual(badgeNames({ flags: { toArray: () => [] }, avatar: 'static', banner: null }, { premiumSince: null }, true), ['Server Booster']);
-  const fakeGuild = (name, cached, fetched) => ({ name, members: {
-    cache: new Map(cached ? [[user.id, cached]] : []),
-    fetch: async () => { if (fetched) return fetched; throw new Error('Unknown Member'); } } });
-  const boostingMember = { premiumSince: new Date('2026-06-01T00:00:00Z') };
-  const plainMember = { premiumSince: null };
-  // atual sem boost, outro servidor (cache) com boost
-  let check = await checkBoostAcrossGuilds({ guilds: { cache: new Map([
-    ['1', fakeGuild('Atual', plainMember)], ['2', fakeGuild('Outro', boostingMember)]]) } }, user.id);
-  assert.equal(check.boosting, true); assert.deepEqual(check.servers, ['Atual', 'Outro']);
-  // boost só aparece via fetch (membro fora do cache)
-  check = await checkBoostAcrossGuilds({ guilds: { cache: new Map([
-    ['1', fakeGuild('Atual', plainMember)], ['2', fakeGuild('Longe', null, boostingMember)],
-    ['3', fakeGuild('SemEle', null, null)]]) } }, user.id);
-  assert.equal(check.boosting, true); assert.deepEqual(check.servers, ['Atual', 'Longe']);
-  // sem boost em nenhum servidor da Kurova
-  check = await checkBoostAcrossGuilds({ guilds: { cache: new Map([
-    ['1', fakeGuild('Atual', plainMember)], ['2', fakeGuild('Outro', plainMember)]]) } }, user.id);
-  assert.equal(check.boosting, false);
-  // container: membro atual sem premiumSince + boosting=true mostra badge com emoji original
-  const crossText = JSON.stringify(userinfoPayload({
-    ...base, member: { ...member, premiumSince: null }, boosting: true }).embeds[0].toJSON());
-  assert.match(crossText, /<:badge_booster:\d+>/); assert.doesNotMatch(crossText, /Server Booster/);
-  const noBadgeText = JSON.stringify(userinfoPayload({
-    ...base, user: { ...user, flags: { toArray: () => [] }, avatar: 'static', banner: null },
-    member: { ...member, premiumSince: null }, boosting: false }).embeds[0].toJSON());
-  assert.match(noBadgeText, /Nenhuma insígnia pública\./);
-  const menu = payload.components[0].toJSON().components[0];
-  const userSelect = payload.components[1].toJSON().components[0];
-  assert.equal(userSelect.type, 5); assert.equal(userSelect.placeholder, 'Ver informações de outros membros no servidor.');
-  assert.equal(menu.placeholder, 'Mais informações.');
-  assert.deepEqual(menu.options.map((o) => o.label),
-    ['Avatar', 'Banner', 'Evolução do Impulso', 'Evolução do Nitro', 'Tag de servidor', 'Cores do perfil', 'Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']);
-  assert.equal(menu.options.some((o) => o.default), false); // placeholder visível, não "Perfil"
-  assert.ok(menu.options.every((o) => o.emoji?.id));
-  const hist = { entries: [
-      { kind: 'username', value: 'vitor_antigo', guildId: '', detectedAt: new Date('2026-01-01T00:00:00Z') },
-      { kind: 'avatar', value: 'oldhash', guildId: '', detectedAt: new Date() },
-      { kind: 'banner', value: 'a_oldbanner', guildId: '', detectedAt: new Date() }],
-    activity: [{ guildId: '999', guildName: 'Suporte', lastMessageAt: new Date(), lastMessageChannel: 'geral',
-      lastVoiceAt: new Date(), lastVoiceChannel: 'Call 1' }],
-    viewLog: [{ viewerId: '222', viewerName: 'Maria', viewedAt: new Date() }] };
-  const hb = { ...base, history: hist, servers: ['Kurova Suporte'] };
-  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'oldNames' }).embeds[0].toJSON()), /vitor\\\\_antigo/);
-  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'oldAvatars' }).embeds[0].toJSON()), /avatars\/111111111111111111\/oldhash\.png/);
-  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'oldBanners' }).embeds[0].toJSON()), /banners\/111111111111111111\/a_oldbanner\.gif/);
-  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'lastMessages' }).embeds[0].toJSON()), /#geral \(Suporte\)/);
-  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'lastCall' }).embeds[0].toJSON()), /#Call 1 \(Suporte\)/);
-  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'servers' }).embeds[0].toJSON()), /Kurova Suporte/);
-  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'viewHistory' }).embeds[0].toJSON()), /Maria/);
-  assert.match(JSON.stringify(userinfoPayload({ ...base, view: 'oldNames' }).embeds[0].toJSON()), /histórico da Kurova começa agora/);
-  // vistas do menu
-  assert.match(JSON.stringify(userinfoPayload({ ...base, view: 'guildTag' }).embeds[0].toJSON()), /KUR/);
-  const tagFull = userinfoPayload({ ...base, view: 'guildTag', tagGuild: { id: '1170244061760868403', name: 'Advanced', iconUrl: 'https://cdn.discordapp.com/icons/1/a.png', memberCount: 14879, boostCount: 25, boostTier: 3, description: 'Filmes e séries' } });
-  assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /Advanced \(1170244061760868403\)/);
-  assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /14\.879|14,879/);
-  assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /25 \(Nível 3\)/);
-  assert.match(JSON.stringify(userinfoPayload({ ...base, view: 'colors' }).embeds[0].toJSON()), /#A98BFF/);
-  // Barra preta em TODAS as views (cores inclusive: HEX só no texto)
-  assert.equal(EMBED_COLOR, 0x000000);
-  for (const view of ['profile', ...MENU_VIEWS]) {
-    assert.equal(userinfoPayload({ ...hb, view }).embeds[0].toJSON().color, 0x000000, view);
-  }
-  assert.equal(errorEmbed('pt-BR').toJSON().color, 0x000000);
-  // Tag de servidor do payload cru: primary_guild/clan, sem identity_enabled
-  assert.deepEqual(parseGuildTag({ primary_guild: { tag: 'GOAT', identity_guild_id: '1170244061760868403', identity_enabled: false, badge: 'x' } }),
-    { tag: 'GOAT', guildId: '1170244061760868403', badge: 'x' });
-  assert.deepEqual(parseGuildTag({ clan: { tag: 'GOAT', identity_guild_id: '1170244061760868403' } }),
-    { tag: 'GOAT', guildId: '1170244061760868403', badge: null });
-  assert.equal(parseGuildTag({ primary_guild: { tag: '', identity_guild_id: '1' } }), null);
-  assert.equal(parseGuildTag({}), null); assert.equal(parseGuildTag(null), null);
-  // identityEnabled false no objeto parseado não esconde mais a tag
-  const tagOff = userinfoPayload({ ...base, view: 'guildTag',
-    user: { ...richUser, primaryGuild: { tag: 'GOAT', identityEnabled: false, identityGuildId: '1170244061760868403' } } });
-  assert.match(JSON.stringify(tagOff.embeds[0].toJSON()), /GOAT/);
-  assert.match(JSON.stringify(tagOff.embeds[0].toJSON()), /1170244061760868403/);
-  // guildTag vindo do REST cru tem prioridade
-  const tagRaw = userinfoPayload({ ...base, view: 'guildTag',
-    guildTag: { tag: 'GOAT', guildId: '1170244061760868403' },
-    user: { ...richUser, primaryGuild: null } });
-  assert.match(JSON.stringify(tagRaw.embeds[0].toJSON()), /GOAT/);
-  const avatarView = userinfoPayload({ ...base, view: 'avatar' });
-  assert.match(JSON.stringify(avatarView.embeds[0].toJSON()), /avatars\/111\/abc\.png/);
-  assert.match(JSON.stringify(avatarView.components.map((c) => c.toJSON())), /Abrir no navegador/);
-  assert.match(JSON.stringify(userinfoPayload({ ...base, lang: 'en-US' }).components.map((c) => c.toJSON())), /More information\./);
-  assert.match(JSON.stringify(userinfoPayload({ ...base, lang: 'es-ES' }).components.map((c) => c.toJSON())), /Más información\./);
-  // run: carregamento primeiro, depois edita a mesma mensagem (sem espera)
-  const calls = [];
-  const fakeClient = { users: { fetch: async () => user }, guilds: { cache: new Map() } };
-  await userinfoCmd.run({ userId: user.id, guildId: null, targetUser: user,
-    reply: async ({ embeds }) => { calls.push(['reply', JSON.stringify(embeds[0].toJSON())]);
-      return { edit: async ({ embeds: next }) => calls.push(['edit', JSON.stringify(next[0].toJSON())]) }; } },
-    fakeClient);
-  assert.equal(calls[0][0], 'reply'); assert.match(calls[0][1], /Buscando informações/);
-  assert.equal(calls[1][0], 'edit'); assert.match(calls[1][1], /Conta criada em/); assert.match(calls[1][1], /Visualizações: 1/);
-  // erro: troca o carregamento por aviso, não fica preso
-  const calls2 = [];
-  await userinfoCmd.run({ userId: user.id, guildId: null, targetUser: user,
-    reply: async () => ({ edit: async ({ embeds }) => calls2.push(JSON.stringify(embeds[0].toJSON())) }) },
-    { users: { fetch: async () => { throw new Error('x'); } }, guilds: { cache: new Map() } });
-  assert.match(calls2[0], /Não consegui buscar/);
-  const data = userinfoCmd.data.toJSON();
-  assert.equal(data.name, 'userinfo'); assert.equal(data.options[0].name, 'membro');
-  assert.match(data.description_localizations['en-US'], /information/);
-  assert.equal(defaultConfig('1').commandToggles.userinfo, true);
-  assert.equal(sanitizeConfig('1', { commandToggles: { userinfo: false } }).commandToggles.userinfo, false);
+test('userinfo removido: só ajuda, ping, avatar e banner', async () => {
+  const { COMMANDS } = await import('../dist/database/index.js');
+  assert.deepEqual([...COMMANDS], ['ajuda', 'ping', 'avatar', 'banner']);
+  assert.equal(defaultConfig('1').commandToggles.userinfo, undefined);
   const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
-  assert.match(util, /k!userinfo/);
+  assert.doesNotMatch(util, /userinfo/);
+});
+
+test('tickets etapa 1: config, tipos até 5, painel e container de abertura', async () => {
+  const { sanitizeTicketTypes, DEFAULT_TICKET_TYPES } = await import('../dist/database/index.js');
+  assert.equal(DEFAULT_TICKET_TYPES.length, 3);
+  const many = sanitizeTicketTypes([
+    { name: ' A ', description: 'x'.repeat(150) }, { name: 'a', description: 'dup' },
+    { name: 'B' }, { name: 'C' }, { name: 'D' }, { name: 'E' }, { name: 'F' }, { name: '' },
+  ]);
+  assert.equal(many.length, 5);
+  assert.equal(many[0].name, 'A'); assert.equal(many[0].description.length, 100);
+  assert.deepEqual(sanitizeTicketTypes('lixo'), DEFAULT_TICKET_TYPES);
+  const cfg = sanitizeConfig('123', {
+    ticketChannelId: '111111111', ticketCategoryId: '222222222',
+    ticketStaffRoleId: '333333333', ticketLogChannelId: '444444444',
+    ticketMessage: ' Abre aí ', ticketTypes: [{ name: 'Suporte', description: 'Ajuda' }],
+    ticketMessageId: 'abc',
+  });
+  assert.equal(cfg.ticketChannelId, '111111111');
+  assert.equal(cfg.ticketCategoryId, '222222222');
+  assert.equal(cfg.ticketStaffRoleId, '333333333');
+  assert.equal(cfg.ticketLogChannelId, '444444444');
+  assert.equal(cfg.ticketMessage, 'Abre aí');
+  assert.deepEqual(cfg.ticketTypes, [{ name: 'Suporte', description: 'Ajuda' }]);
+  assert.equal(cfg.ticketMessageId, null);
+  // painel: seção tickets com toggle, selects, tipos e Publicar
+  const { panelPage } = await import('../dist/services/views.js');
+  const session = { user: { id: '9', username: 'Vitor', avatar: null }, guilds: [], csrf: 'x', expires: Date.now() + 1e6 };
+  const guild = { id: '123', name: 'Teste', icon: null, permissions: '8', owner: true };
+  const html = panelPage({ session, guild, cfg, section: 'tickets',
+    channels: [{ id: '111111111', name: 'abrir-ticket' }, { id: '444444444', name: 'logs' }],
+    categories: [{ id: '222222222', name: 'Tickets' }],
+    staffRoles: [{ id: '333333333', name: 'Equipe' }],
+    ticketWarnings: ['Gerenciar canais'] });
+  for (const needle of ['mod-tickets', 'ticketChannelId', 'ticketCategoryId', 'ticketStaffRoleId',
+    'ticketLogChannelId', 'ticketMessage', 'ticketTypeName0', 'ticketTypeDesc4',
+    'ticketPublishBtn', 'Publicar', 'Gerenciar canais', 'Suporte']) assert.match(html, new RegExp(needle));
+  const htmlEn = panelPage({ session, guild, cfg, section: 'tickets', lang: 'en-US' });
+  assert.match(htmlEn, /Support tickets/); assert.match(htmlEn, /Publish/);
+  // container de abertura V2 sem accent, menu ticket:open com os tipos
+  const { ticketPanelContainer } = await import('../dist/services/tickets.js');
+  for (const [lang, title] of [['pt-BR', 'Tickets de suporte'], ['en-US', 'Support tickets'], ['es-ES', 'Tickets de soporte']]) {
+    const json = ticketPanelContainer({ ...cfg, language: lang }).toJSON();
+    assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
+    const text = JSON.stringify(json);
+    assert.match(text, new RegExp(title)); assert.match(text, /ticket:open/); assert.match(text, /Suporte/);
+  }
 });

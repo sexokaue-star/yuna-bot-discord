@@ -2,7 +2,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
 import { getGuildConfig, getRanking, saveGuildConfig, sanitizeConfig, validatePrefix } from '../database/index.js';
-import { ChannelType, PermissionFlagsBits } from 'discord.js';
+import { ChannelType, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { missingTicketPermissions, ticketPanelContainer } from './tickets.js';
 import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
 import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
@@ -50,7 +51,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
       const url = new URL(req.url || '/', baseUrl(req)); const redirectUri = `${baseUrl(req)}/auth/callback`;
       const { lang, setCookie: langCookie } = resolveSiteLang(url.searchParams.get('lang'), req.headers.cookie);
       const langHead: Record<string, string> = langCookie ? { 'Set-Cookie': siteLangCookie(lang) } : {};
-      const t = (k: Parameters<typeof st>[1]) => st(lang, k);
+      const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
       const session = await resolveSession(req.headers.cookie, env.sessionSecret);
 
       if (url.pathname === '/health') return send(res, 200, 'Kurova online', 'text/plain; charset=utf-8');
@@ -113,8 +114,18 @@ export function startDashboard(env: Env, client: KurovaClient) {
           .filter((r) => r.id !== discordGuild.id && !r.managed && isSafeAutorole(r.permissions.bitfield))
           .sort((a, b) => b.position - a.position)
           .map((r) => ({ id: r.id, name: r.name }));
+        const categories = [...discordGuild.channels.cache.values()]
+          .filter((c) => c.type === ChannelType.GuildCategory)
+          .sort((a, b) => a.position - b.position)
+          .map((c) => ({ id: c.id, name: c.name }));
+        const staffRoles = [...discordGuild.roles.cache.values()]
+          .filter((r) => r.id !== discordGuild.id && !r.managed)
+          .sort((a, b) => b.position - a.position)
+          .map((r) => ({ id: r.id, name: r.name }));
+        const permKey: Record<string, string> = { ManageChannels: 'permManageChannels', ViewChannel: 'permViewChannel', SendMessages: 'permSendMessages', ReadMessageHistory: 'permReadHistory', ManageMessages: 'permManageMessages' };
+        const ticketWarnings = missingTicketPermissions(discordGuild).map((name) => t((permKey[name] || name) as never));
         const ranking = section === 'niveis' ? await getRanking(guild.id) : [];
-        return send(res, 200, panelPage({ session, guild, cfg, section, channels, roles, ranking, lang }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
+        return send(res, 200, panelPage({ session, guild, cfg, section, channels, roles, ranking, lang, categories, staffRoles, ticketWarnings }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
       }
       const apiMatch = url.pathname.match(/^\/api\/guilds\/(\d+)\/config$/);
       if (apiMatch) {
@@ -129,9 +140,14 @@ export function startDashboard(env: Env, client: KurovaClient) {
           const cfg = sanitizeConfig(guild.id, body);
           const dg = client.guilds.cache.get(guild.id)!;
           // IDs precisam ser canais/cargo DESTE servidor (não de outro).
-          for (const cid of [cfg.logChannelId, cfg.welcomeChannelId, cfg.goodbyeChannelId, cfg.levelUpChannelId]) {
-            if (cid && !dg.channels.cache.has(cid)) return json(res, 400, { error: 'canal inválido' });
+          for (const cid of [cfg.logChannelId, cfg.welcomeChannelId, cfg.goodbyeChannelId, cfg.levelUpChannelId, cfg.ticketChannelId, cfg.ticketLogChannelId]) {
+            if (cid) { const ch = dg.channels.cache.get(cid);
+              if (!ch || (ch.type !== ChannelType.GuildText && ch.type !== ChannelType.GuildAnnouncement)) return json(res, 400, { error: 'canal inválido' }); }
           }
+          if (cfg.ticketCategoryId) { const cat = dg.channels.cache.get(cfg.ticketCategoryId);
+            if (!cat || cat.type !== ChannelType.GuildCategory) return json(res, 400, { error: 'categoria inválida' }); }
+          if (cfg.ticketStaffRoleId) { const role = dg.roles.cache.get(cfg.ticketStaffRoleId);
+            if (!role || role.id === dg.id) return json(res, 400, { error: 'cargo da equipe inválido' }); }
           if (cfg.autoroleId) {
             const role = dg.roles.cache.get(cfg.autoroleId);
             if (!role || role.managed || role.id === dg.id || !isSafeAutorole(role.permissions.bitfield)) return json(res, 400, { error: 'cargo inválido ou com permissões perigosas' });
@@ -139,6 +155,34 @@ export function startDashboard(env: Env, client: KurovaClient) {
           return json(res, 200, await saveGuildConfig(cfg));
         }
         return json(res, 405, { error: 'método' });
+      }
+      const publishMatch = url.pathname.match(/^\/api\/guilds\/(\d+)\/tickets\/publish$/);
+      if (publishMatch) {
+        if (req.method !== 'POST') return json(res, 405, { error: 'método' });
+        if (!session) return json(res, 401, { error: 'login' });
+        const guild = session.guilds.find((g) => g.id === publishMatch[1]);
+        if (!guild || !canManage(guild) || !(await liveCanManage(guild.id, session.user.id))) return json(res, 403, { error: 'sem acesso' });
+        if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' });
+        await bodyJson(req);
+        const cfg = await getGuildConfig(guild.id);
+        if (cfg.modules['tickets'] === false) return json(res, 400, { error: t('ticketPublishError') });
+        if (!cfg.ticketChannelId || !cfg.ticketTypes.length) return json(res, 400, { error: t('ticketPublishError') });
+        const dg = client.guilds.cache.get(guild.id)!;
+        const channel = dg.channels.cache.get(cfg.ticketChannelId);
+        if (!channel || !channel.isTextBased() || channel.isDMBased()) return json(res, 400, { error: t('ticketPublishError') });
+        const me = dg.members.me;
+        const perms = me ? channel.permissionsFor(me) : null;
+        if (!perms?.has(PermissionFlagsBits.ViewChannel) || !perms?.has(PermissionFlagsBits.SendMessages)) {
+          return json(res, 400, { error: t('ticketWarnPerms', { perms: `${t('permViewChannel')}, ${t('permSendMessages')}` }) });
+        }
+        const payload = { components: [ticketPanelContainer(cfg)], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] as never[] } };
+        let message = cfg.ticketMessageId
+          ? await channel.messages.fetch(cfg.ticketMessageId).catch(() => null) : null;
+        if (message && message.author.id === client.user?.id) await message.edit(payload as never);
+        else message = await channel.send(payload as never);
+        cfg.ticketMessageId = message.id;
+        await saveGuildConfig(cfg);
+        return json(res, 200, { ok: true, messageId: message.id, channelId: channel.id });
       }
       const rankMatch = url.pathname.match(/^\/ranking\/(\d+)$/);
       if (rankMatch) {
