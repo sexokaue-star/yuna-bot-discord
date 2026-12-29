@@ -23,7 +23,7 @@ import {
 import { jobLevel, levelBonus } from "@lib/economy/income.util";
 import { ALL_PETS, PETS_BY_RARITY } from "@lib/economy/pets.util";
 import { BUSINESSES, findShopItem, HOUSES, JOBS, SHOP_ITEMS } from "@lib/economy/shop.util";
-import { capitalise, escapeMarkdown, formatNumber } from "@lib/format/format.util";
+import { escapeMarkdown, formatNumber } from "@lib/format/format.util";
 
 /** The shop, as a drill-down rather than a list of IDs to copy. */
 
@@ -31,12 +31,12 @@ import { capitalise, escapeMarkdown, formatNumber } from "@lib/format/format.uti
 export const SHOP_PAGE_SIZE = 5;
 
 const SECTION_LABELS: Record<ShopSection, string> = {
-	items: "Items",
-	houses: "Houses",
-	businesses: "Businesses",
-	jobs: "Jobs",
+	items: "Itens",
+	houses: "Casas",
+	businesses: "Negócios",
+	jobs: "Empregos",
 	pets: "Pets",
-	roles: "Roles",
+	roles: "Cargos",
 };
 
 /** `-` stands in for an absent part, because a custom ID cannot hold an empty one. */
@@ -122,9 +122,11 @@ function petEntry(pet: PetSpecies, balances: Balances): Entry {
 		price: pet.price,
 		description: pet.description,
 		detail:
-			`Feeding costs **${formatNumber(pet.feedCost)}** · ` +
-			(pet.incomeBonus > 0 ? `Earns **${formatNumber(pet.incomeBonus)}/hour** while happy` : "Just for company"),
-		...(balances.hasPet ? { blocked: "You already have a pet. Rehome it first." } : {}),
+			`Alimentar custa **${formatNumber(pet.feedCost)}** · ` +
+			(pet.incomeBonus > 0
+				? `Rende **${formatNumber(pet.incomeBonus)}/hora** enquanto estiver feliz`
+				: "Só pela companhia"),
+		...(balances.hasPet ? { blocked: "Você já tem um pet. Arrume um novo lar para ele antes." } : {}),
 	};
 }
 
@@ -133,11 +135,11 @@ function itemStanding(item: (typeof SHOP_ITEMS)[number], balances: Balances): Pi
 	if (item.id === BANK_UPGRADE_ID) {
 		const max = ECONOMY.bankUpgradeMax;
 		return balances.bankUpgrades >= max
-			? { blocked: `Your bank has all ${String(max)} upgrades.` }
-			: { detail: `Your bank has **${String(balances.bankUpgrades)} of ${String(max)}** upgrades` };
+			? { blocked: `Seu banco já tem todos os ${String(max)} upgrades.` }
+			: { detail: `Seu banco tem **${String(balances.bankUpgrades)} de ${String(max)}** upgrades` };
 	}
-	if (item.category === "tools" && balances.ownedItemIds.includes(item.id)) return { blocked: "You already have one." };
-	return item.trip === undefined ? {} : { detail: "Yours to keep · use it from `/inventory`" };
+	if (item.category === "tools" && balances.ownedItemIds.includes(item.id)) return { blocked: "Você já tem um." };
+	return item.trip === undefined ? {} : { detail: "É seu para ficar · use pelo `/inventory`" };
 }
 
 /** Everything on sale in one section, already annotated with what you cannot buy. */
@@ -153,9 +155,9 @@ export function entriesFor(state: ShopState, balances: Balances): Entry[] {
 					emoji: house.emoji,
 					price: house.price,
 					description: house.description,
-					detail: `Passive income **${formatNumber(house.income)}/hour**`,
+					detail: `Renda passiva de **${formatNumber(house.income)}/hora**`,
 					...(isMine ? { owned: true, refund: Math.floor(house.price / 2) } : {}),
-					...(balances.ownsHouse && !isMine ? { blocked: "You already own a house. Sell it first." } : {}),
+					...(balances.ownsHouse && !isMine ? { blocked: "Você já tem uma casa. Venda ela antes." } : {}),
 				};
 			});
 
@@ -166,8 +168,8 @@ export function entriesFor(state: ShopState, balances: Balances): Entry[] {
 				emoji: business.emoji,
 				price: business.price,
 				description: business.description,
-				detail: `Passive income **${formatNumber(business.income)}/hour**`,
-				...(balances.ownedBusinessIds.includes(business.id) ? { blocked: "You already own this." } : {}),
+				detail: `Renda passiva de **${formatNumber(business.income)}/hora**`,
+				...(balances.ownedBusinessIds.includes(business.id) ? { blocked: "Você já tem isso." } : {}),
 			}));
 
 		case "jobs": {
@@ -181,16 +183,16 @@ export function entriesFor(state: ShopState, balances: Balances): Entry[] {
 					price: 0,
 					description: job.description,
 					detail:
-						`Pays **${formatNumber(job.basePay + levelBonus(job.basePay, 1))}** a shift, ` +
-						`rising to **${formatNumber(job.basePay + levelBonus(job.basePay, ECONOMY.jobMaxLevel))}** ` +
-						`at level ${String(ECONOMY.jobMaxLevel)}`,
+						`Paga **${formatNumber(job.basePay + levelBonus(job.basePay, 1))}** por turno, ` +
+						`subindo para **${formatNumber(job.basePay + levelBonus(job.basePay, ECONOMY.jobMaxLevel))}** ` +
+						`no nível ${String(ECONOMY.jobMaxLevel)}`,
 					...(balances.job === job.name
-						? { blocked: `This is your job, at level ${String(balances.jobLevel)}.` }
+						? { blocked: `Esse é seu emprego, no nível ${String(balances.jobLevel)}.` }
 						: missing.length > 0
-							? { blocked: `You need to own: ${missing.map((id) => findShopItem(id)?.name ?? id).join(", ")}` }
+							? { blocked: `Você precisa ter: ${missing.map((id) => findShopItem(id)?.name ?? id).join(", ")}` }
 							: balances.jobLevel > 1
 								? {
-										warning: `You are a level ${String(balances.jobLevel)} ${balances.job}. A new job starts again at level 1.`,
+										warning: `Você é ${balances.job} nível ${String(balances.jobLevel)}. Um emprego novo começa de novo no nível 1.`,
 									}
 								: {}),
 				};
@@ -208,9 +210,9 @@ export function entriesFor(state: ShopState, balances: Balances): Entry[] {
 				name: escapeMarkdown(role.name),
 				emoji: "🎭",
 				price: role.price,
-				description: "A role in this server, yours to keep.",
+				description: "Um cargo neste servidor, seu para ficar.",
 				...(role.held
-					? { blocked: "You already have this role." }
+					? { blocked: "Você já tem esse cargo." }
 					: role.problem !== null
 						? { blocked: escapeMarkdown(role.problem) }
 						: {}),
@@ -233,7 +235,7 @@ export function findEntry(state: ShopState, balances: Balances, id: string): Ent
 }
 
 function priceLabel(entry: Entry): string {
-	return entry.price > 0 ? formatNumber(entry.price) : "Free";
+	return entry.price > 0 ? formatNumber(entry.price) : "Grátis";
 }
 
 function catalogue(state: ShopState, balances: Balances, ownerId: string, note?: string): ContainerMessage {
@@ -244,9 +246,9 @@ function catalogue(state: ShopState, balances: Balances, ownerId: string, note?:
 
 	const parts: ContainerPart[] = [
 		text(
-			`## 🛒 Shop — ${SECTION_LABELS[state.section]}\n` +
-				`Wallet **${formatNumber(balances.wallet)}** · ${entries.length} for sale` +
-				(pages > 1 ? ` · Page ${page + 1} of ${pages}` : ""),
+			`## 🛒 Loja — ${SECTION_LABELS[state.section]}\n` +
+				`Carteira **${formatNumber(balances.wallet)}** · ${entries.length} à venda` +
+				(pages > 1 ? ` · Página ${page + 1} de ${pages}` : ""),
 		),
 		divider(),
 	];
@@ -256,7 +258,7 @@ function catalogue(state: ShopState, balances: Balances, ownerId: string, note?:
 	for (const entry of shown) {
 		const owned = entry.owned === true;
 		const hint = owned
-			? `You own this · sells for **${formatNumber(entry.refund ?? 0)}**`
+			? `Você já tem · vende por **${formatNumber(entry.refund ?? 0)}**`
 			: (entry.blocked ?? entry.detail);
 
 		parts.push(
@@ -266,12 +268,12 @@ function catalogue(state: ShopState, balances: Balances, ownerId: string, note?:
 				owned
 					? button({
 							id: encodeShopState("sell", { ...state, selectedId: entry.id, page }, ownerId),
-							label: "Sell",
+							label: "Vender",
 							style: ButtonStyle.Danger,
 						})
 					: button({
 							id: encodeShopState("buy", { ...state, selectedId: entry.id, page, price: entry.price }, ownerId),
-							label: entry.blocked !== undefined ? "Unavailable" : entry.price > 0 ? "Buy" : "Take",
+							label: entry.blocked !== undefined ? "Indisponível" : entry.price > 0 ? "Comprar" : "Pegar",
 							style: ButtonStyle.Success,
 							disabled: entry.blocked !== undefined || balances.wallet < entry.price,
 						}),
@@ -279,7 +281,7 @@ function catalogue(state: ShopState, balances: Balances, ownerId: string, note?:
 		);
 	}
 
-	if (shown.length === 0) parts.push(text("_Nothing for sale here yet._"));
+	if (shown.length === 0) parts.push(text("_Nada à venda por aqui ainda._"));
 
 	parts.push(divider());
 
@@ -289,18 +291,18 @@ function catalogue(state: ShopState, balances: Balances, ownerId: string, note?:
 			? [
 					button({
 						id: encodeShopState("page", { ...state, page: page - 1 }, ownerId),
-						label: "Previous",
+						label: "Anterior",
 						disabled: page <= 0,
 					}),
 					button({
 						id: encodeShopState("page", { ...state, page: page + 1 }, ownerId),
-						label: "Next",
+						label: "Próxima",
 						disabled: page >= pages - 1,
 					}),
 				]
 			: []),
 		...(state.from === "balance"
-			? [button({ id: customId(BALANCE_PANEL_ID, "refresh", ownerId), label: "Back to balance", emoji: "⬅️" })]
+			? [button({ id: customId(BALANCE_PANEL_ID, "refresh", ownerId), label: "Voltar ao saldo", emoji: "⬅️" })]
 			: []),
 	];
 	if (footer.length > 0) parts.push(row(...footer));
@@ -313,7 +315,7 @@ function catalogue(state: ShopState, balances: Balances, ownerId: string, note?:
 				...PET_RARITIES.map((rarity) =>
 					button({
 						id: encodeShopState("nav", { section: "pets", rarity, ...origin(state) }, ownerId),
-						label: capitalise(rarity),
+						label: { common: "Comum", uncommon: "Incomum", rare: "Raro", epic: "Épico", legendary: "Lendário" }[rarity],
 						disabled: rarity === state.rarity,
 					}),
 				),
@@ -326,7 +328,7 @@ function catalogue(state: ShopState, balances: Balances, ownerId: string, note?:
 
 function detail(state: ShopState, balances: Balances, entry: Entry, ownerId: string): ContainerMessage {
 	const affordable = balances.wallet >= entry.price;
-	const reason = entry.blocked ?? (affordable ? undefined : "You cannot afford this yet.");
+	const reason = entry.blocked ?? (affordable ? undefined : "Você ainda não tem saldo para isso.");
 	const caution = reason ?? entry.warning;
 	const action = entry.warning === undefined ? "buy" : "buy-yes";
 	const moved = state.price !== undefined && state.price !== entry.price;
@@ -337,16 +339,16 @@ function detail(state: ShopState, balances: Balances, entry: Entry, ownerId: str
 			parts: [
 				text(
 					`## ${entry.emoji} ${entry.name}\n${entry.description}\n\n` +
-						`**Price** ${priceLabel(entry)}  ·  **Wallet** ${formatNumber(balances.wallet)}` +
+						`**Preço** ${priceLabel(entry)}  ·  **Carteira** ${formatNumber(balances.wallet)}` +
 						(entry.detail !== undefined ? `\n${entry.detail}` : "") +
-						(moved ? `\n\nThe price was ${formatNumber(state.price ?? 0)} when you opened the shop.` : "") +
+						(moved ? `\n\nO preço era ${formatNumber(state.price ?? 0)} quando você abriu a loja.` : "") +
 						(caution !== undefined ? `\n\n⚠️ ${caution}` : ""),
 				),
 				divider(),
 				row(
 					button({
 						id: encodeShopState(action, { ...state, selectedId: entry.id, price: entry.price }, ownerId),
-						label: entry.price > 0 ? `Buy — ${formatNumber(entry.price)}` : "Take this job",
+						label: entry.price > 0 ? `Comprar — ${formatNumber(entry.price)}` : "Pegar esse emprego",
 						style: ButtonStyle.Success,
 						disabled: reason !== undefined,
 					}),
@@ -356,7 +358,7 @@ function detail(state: ShopState, balances: Balances, entry: Entry, ownerId: str
 							{ section: state.section, ...(state.rarity ? { rarity: state.rarity } : {}), ...origin(state) },
 							ownerId,
 						),
-						label: "Back",
+						label: "Voltar",
 						style: ButtonStyle.Secondary,
 					}),
 				),
@@ -380,20 +382,20 @@ export function sellConfirmScreen(
 			category: "economy",
 			parts: [
 				text(
-					`## ${entry.emoji} Sell ${entry.name}?\n` +
-						`You paid **${formatNumber(entry.price)}** and get **${formatNumber(refund)}** back — half.\n` +
-						`-# Wallet after selling: **${formatNumber(balances.wallet + refund)}**`,
+					`## ${entry.emoji} Vender ${entry.name}?\n` +
+						`Você pagou **${formatNumber(entry.price)}** e recebe **${formatNumber(refund)}** de volta — metade.\n` +
+						`-# Carteira depois da venda: **${formatNumber(balances.wallet + refund)}**`,
 				),
 				divider(),
 				row(
 					button({
 						id: encodeShopState("sell-yes", houses, ownerId),
-						label: `Sell for ${formatNumber(refund)}`,
+						label: `Vender por ${formatNumber(refund)}`,
 						style: ButtonStyle.Danger,
 					}),
 					button({
 						id: encodeShopState("sell-no", houses, ownerId),
-						label: "Keep it",
+						label: "Ficar com ele",
 						style: ButtonStyle.Secondary,
 					}),
 				),

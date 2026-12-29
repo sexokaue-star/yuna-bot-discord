@@ -89,25 +89,25 @@ export function commandLogEntry(
 }
 
 const RESULTS = {
-	ok: { text: "Worked", emoji: theme.emoji.success, colour: theme.colours.success },
-	refused: { text: "Refused · they were told why", emoji: theme.emoji.warning, colour: theme.colours.warning },
-	failed: { text: "Failed · see the error log", emoji: theme.emoji.error, colour: theme.colours.error },
+	ok: { text: "Funcionou", emoji: theme.emoji.success, colour: theme.colours.success },
+	refused: { text: "Recusado · a pessoa foi avisada do motivo", emoji: theme.emoji.warning, colour: theme.colours.warning },
+	failed: { text: "Falhou · veja o registro de erros", emoji: theme.emoji.error, colour: theme.colours.error },
 } as const satisfies Record<ActivityOutcome, object>;
 
 export function commandLogEmbed(entry: CommandLogEntry): EmbedBuilder {
 	const result = RESULTS[entry.outcome];
 	const fields = personFields(entry.user, entry.guild, entry.channel);
 	if (entry.options.length > 0)
-		fields.push({ name: "Options", value: loggedOptionsText(entry.options), inline: false });
+		fields.push({ name: "Opções", value: loggedOptionsText(entry.options), inline: false });
 	fields.push(
 		{
-			name: "Result",
+			name: "Resultado",
 			value: entry.reference === null ? result.text : `Failed · reference \`${entry.reference}\``,
 			inline: true,
 		},
-		{ name: "Took", value: formatMs(entry.durationMs), inline: true },
+		{ name: "Durou", value: formatMs(entry.durationMs), inline: true },
 	);
-	if (entry.typed !== null) fields.push({ name: "Typed as", value: inlineCode(entry.typed), inline: true });
+	if (entry.typed !== null) fields.push({ name: "Digitado como", value: inlineCode(entry.typed), inline: true });
 
 	return embed({
 		colour: result.colour,
@@ -115,7 +115,7 @@ export function commandLogEmbed(entry: CommandLogEntry): EmbedBuilder {
 		title: `${result.emoji} ${entry.prefix}${entry.name}`,
 		fields,
 		thumbnail: entry.user.avatarUrl,
-		footer: `${entry.surface === "slash" ? "Slash" : "Prefix"} command · ${entry.guild?.name ?? "Direct message"}`,
+		footer: `${entry.surface === "slash" ? "Comando slash" : "Comando de prefixo"} · ${entry.guild?.name ?? "Mensagem direta"}`,
 		footerIcon: entry.guild?.iconUrl ?? undefined,
 	}).setTimestamp(entry.at);
 }
@@ -201,7 +201,7 @@ export async function flushCommandLog(client: TestifyClient, logs: CommandLogs =
 		for (const [index, embeds] of batches.entries()) {
 			const landed = await postToLogChannel(client, channelId, {
 				...(index === 0 && dropped > 0
-					? { content: `-# ${String(dropped)} more were dropped while the log was backed up.` }
+					? { content: `-# ${String(dropped)} a mais foram descartadas enquanto o registro estava acumulado.` }
 					: {}),
 				embeds,
 			});

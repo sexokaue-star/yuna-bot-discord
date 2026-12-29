@@ -50,7 +50,7 @@ export function optionsFor(command: Command, subcommand: string | null): Command
 	if (subcommand === null) return command.options ?? [];
 
 	const found = subcommandsOf(command).find((candidate) => candidate.name === subcommand);
-	if (found === undefined) throw new UserFacingError(`\`${command.name}\` has no \`${subcommand}\` subcommand.`);
+	if (found === undefined) throw new UserFacingError(`\`${command.name}\` não tem o subcomando \`${subcommand}\`.`);
 
 	return found.options ?? [];
 }
@@ -85,7 +85,7 @@ export class DashboardOptions extends OptionReader implements CommandInputOption
 	}
 
 	getSubcommand(required = true): string {
-		if (this.subcommand === null && required) throw new UserFacingError("Pick which part of this command to run.");
+		if (this.subcommand === null && required) throw new UserFacingError("Escolha qual parte deste comando executar.");
 		return this.subcommand ?? "";
 	}
 
@@ -148,7 +148,7 @@ export class DashboardOptions extends OptionReader implements CommandInputOption
 	getAttachment(name: string, required: true): CommandAttachment;
 	getAttachment(name: string, required?: boolean): CommandAttachment | null;
 	getAttachment(name: string, required?: boolean): CommandAttachment | null {
-		if (required === true) throw new UserFacingError(`\`${name}\` is a file, which cannot be sent from here.`);
+		if (required === true) throw new UserFacingError(`\`${name}\` é um arquivo, que não pode ser enviado daqui.`);
 		return null;
 	}
 
@@ -166,7 +166,7 @@ export class DashboardOptions extends OptionReader implements CommandInputOption
 		if (raw === undefined) return null;
 
 		const text = String(raw);
-		if (!/^\d{17,20}$/.test(text)) throw new UserFacingError(`\`${name}\` has to be a Discord ID.`);
+		if (!/^\d{17,20}$/.test(text)) throw new UserFacingError(`\`${name}\` precisa ser um ID do Discord.`);
 
 		return text;
 	}
@@ -231,7 +231,7 @@ export class DashboardInteraction implements CommandInput {
 	}
 
 	showModal(): Promise<never> {
-		throw new UserFacingError("That command asks a follow-up question, which only works inside Discord.");
+		throw new UserFacingError("Esse comando faz uma pergunta de acompanhamento, que só funciona dentro do Discord.");
 	}
 }
 

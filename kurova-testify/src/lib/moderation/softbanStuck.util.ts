@@ -14,23 +14,23 @@ const told = new TimedCache<void>(Number.POSITIVE_INFINITY, 1_000);
 
 function whyNot(error: DiscordAPIError): string {
 	return error.code === RESTJSONErrorCodes.MissingPermissions || error.code === RESTJSONErrorCodes.MissingAccess
-		? "I do not have the **Ban Members** permission."
-		: "Discord refused it.";
+		? "Não tenho a permissão **Banir membros**."
+		: "O Discord recusou.";
 }
 
 function stuckNotice(guild: Guild, softban: SoftbanEntry, error: DiscordAPIError): EmbedBuilder {
 	const { userId, moderatorId, reason } = softban;
 	return embed({
 		colour: theme.colours.warning,
-		title: `${theme.emoji.warning} Somebody is still banned after their softban ended`,
+		title: `${theme.emoji.warning} Alguém continua banido depois que o softban acabou`,
 		fields: [
-			{ name: "Member", value: `${personById(guild.client, userId)}\n\`${userId}\``, inline: true },
-			{ name: "Softbanned by", value: personById(guild.client, moderatorId), inline: true },
-			{ name: "Reason", value: reason },
-			{ name: "Why it was not lifted", value: whyNot(error) },
+			{ name: "Membro", value: `${personById(guild.client, userId)}\n\`${userId}\``, inline: true },
+			{ name: "Softban aplicado por", value: personById(guild.client, moderatorId), inline: true },
+			{ name: "Motivo", value: reason },
+			{ name: "Por que não foi removido", value: whyNot(error) },
 			{
-				name: "What to do",
-				value: `Check that I have **Ban Members**, and I will lift it within ten minutes. Or lift it yourself in Server Settings, under Bans.`,
+				name: "O que fazer",
+				value: `Confira se tenho **Banir membros** e eu removo em até dez minutos. Ou remova você mesmo em Configurações do servidor, em Banimentos.`,
 			},
 		],
 		footer: guild.name,
@@ -46,7 +46,7 @@ async function tellSomebody(guild: Guild, softban: SoftbanEntry, notice: EmbedBu
 		const member = await memberIn(guild, id);
 		if (member !== null && (await notifyTarget(member.user, notice)) !== null) return;
 	}
-	throw new Error("There is no case log I can post in, and neither the moderator nor the owner takes my messages.");
+	throw new Error("Não há registro de casos onde eu possa postar, e nem o moderador nem o dono aceitam minhas mensagens.");
 }
 
 /** Once for each softban Discord refused to end. Never throws, so the ones after it in the queue are still lifted. */

@@ -30,7 +30,7 @@ export async function filterLinks(message: Message, client: TestifyClient): Prom
 		user: message.author,
 		member: message.member,
 		moderator: { id: client.user?.id ?? "0", tag: botName() },
-		reason: "Posted a forbidden link",
+		reason: "Postou um link proibido",
 		quietly: true,
 	});
 
@@ -41,8 +41,8 @@ export async function filterLinks(message: Message, client: TestifyClient): Prom
 			embeds: [
 				embed({
 					category: "moderation",
-					title: deleted ? "Link removed" : "No links here",
-					description: `${message.author}, links are not allowed in **${escapeMarkdown(message.guild.name)}**. This was warning ${String(outcome.count)}.`,
+					title: deleted ? "Link removido" : "Sem links aqui",
+					description: `${message.author}, links não são permitidos em **${escapeMarkdown(message.guild.name)}**. Este foi o aviso ${String(outcome.count)}.`,
 					footer: cleanupFooter(),
 				}),
 			],

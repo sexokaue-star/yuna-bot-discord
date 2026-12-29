@@ -67,13 +67,13 @@ export async function applyAppealSettings(
 	const enabled = patch.enabled ?? current.enabled;
 
 	if (patch.enabled === true && !current.dashboard) {
-		throw new UserFacingError("Appeals are written on the web dashboard, and this bot does not run one.");
+		throw new UserFacingError("As apelações são escritas no painel web, e este bot não tem um.");
 	}
 	if (patch.enabled === true && channelId === null) {
-		throw new UserFacingError("Pick a channel for appeals before turning them on.");
+		throw new UserFacingError("Escolha um canal para as apelações antes de ativá-las.");
 	}
 	if (patch.channelId !== undefined && patch.channelId !== null && !canPostIn(guild, patch.channelId)) {
-		throw new UserFacingError("I cannot post in that channel. Pick one I can send messages to.");
+		throw new UserFacingError("Não consigo postar nesse canal. Escolha um onde eu possa enviar mensagens.");
 	}
 
 	await saveAppealSettings(
@@ -174,23 +174,23 @@ export async function submitAppeal(
 	const guild = client.guilds.cache.get(guildId);
 	const settings = guild === undefined ? null : await getAppealSettings(guild.id);
 	if (guild === undefined || settings?.enabled !== true || settings.channelId === null || !takesAppeals(client)) {
-		throw new UserFacingError("That server does not take appeals.");
+		throw new UserFacingError("Esse servidor não aceita apelações.");
 	}
-	if (!(await isBanned(guild, user.id))) throw new UserFacingError("You are not banned from that server.");
+	if (!(await isBanned(guild, user.id))) throw new UserFacingError("Você não está banido desse servidor.");
 
 	const { open, againAt } = await appealBlock(guild, user.id, settings.cooldownDays);
-	if (open !== null) throw new UserFacingError("Your appeal to that server is still waiting for a decision.");
+	if (open !== null) throw new UserFacingError("Sua apelação para esse servidor ainda aguarda uma decisão.");
 	if (againAt !== null) {
-		throw new UserFacingError("Your last appeal was refused. You can appeal again once the server's wait is over.");
+		throw new UserFacingError("Sua última apelação foi recusada. Você poderá apelar de novo quando o prazo de espera do servidor acabar.");
 	}
 
 	const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
 	if (channel?.isSendable() !== true) {
-		throw new UserFacingError("That server cannot take appeals right now. Try again later.");
+		throw new UserFacingError("Esse servidor não pode receber apelações agora. Tente mais tarde.");
 	}
 
 	const appeal = await createAppeal({ guildId: guild.id, userId: user.id, username: user.username, text });
-	if (appeal === null) throw new UserFacingError("Your appeal to that server is still waiting for a decision.");
+	if (appeal === null) throw new UserFacingError("Sua apelação para esse servidor ainda aguarda uma decisão.");
 
 	try {
 		const sent = await channel.send({ ...appealPost(appeal), ...SILENT });
@@ -225,7 +225,7 @@ export async function decideOnAppeal(
 	by: { id: string; username: string },
 ): Promise<StoredAppeal> {
 	if (decision.status === "accepted" && !canLiftBans(guild)) {
-		throw new UserFacingError("I need the Ban Members permission to lift their ban.");
+		throw new UserFacingError("Preciso da permissão Banir membros para remover o banimento.");
 	}
 
 	const decided = await decideAppeal(guild.id, appealId, {
@@ -234,12 +234,12 @@ export async function decideOnAppeal(
 		byName: by.username,
 		at: new Date(),
 	});
-	if (decided === null) throw new UserFacingError("That appeal has already been decided.");
+	if (decided === null) throw new UserFacingError("Essa apelação já foi decidida.");
 
 	if (decided.status === "accepted") {
 		try {
 			if (await isBanned(guild, decided.userId)) {
-				await unbanUser(guild, decided.userId, moderatorOf(by), decision.reason || "Appeal accepted");
+				await unbanUser(guild, decided.userId, moderatorOf(by), decision.reason || "Apelação aceita");
 			}
 		} catch (error) {
 			await reopenAppeal(guild.id, appealId);
@@ -247,8 +247,8 @@ export async function decideOnAppeal(
 				error instanceof UserFacingError
 					? error.message
 					: error instanceof DiscordAPIError
-						? "Discord refused the unban. Check that I have Ban Members."
-						: "Discord is not answering, so the appeal is still waiting. Try again in a moment.",
+						? "O Discord recusou o desbanimento. Confira se eu tenho a permissão Banir membros."
+						: "O Discord não está respondendo, então a apelação continua aguardando. Tente de novo em instantes.",
 			);
 		}
 	}

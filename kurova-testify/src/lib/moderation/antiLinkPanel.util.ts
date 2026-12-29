@@ -1,7 +1,7 @@
 import { customId } from "@core/button";
+import { permissionName } from "@core/language";
 import { option, row, select } from "@lib/discord/components.util";
 import { type ContainerMessage } from "@lib/discord/discord.types";
-import { humanisePermission } from "@lib/format/format.util";
 import { ANTILINK_PANEL_ID } from "@lib/moderation/moderation.constants";
 import { type AntiLinkPanelState } from "@lib/moderation/moderation.types";
 import { settingsScreen, switchAction } from "@lib/settings/settingsScreen.util";
@@ -17,25 +17,25 @@ export function antiLinkPanel(state: AntiLinkPanelState, ownerId: string): Conta
 		id: ANTILINK_PANEL_ID,
 		ownerId,
 		category: "settings",
-		title: "🔗 Link removal",
+		title: "🔗 Remoção de links",
 		status: state.enabled
-			? `Links posted by members without **${humanisePermission(state.bypass)}** are deleted, and the member is warned.`
-			: "Members can post links freely. Turn it on below.",
+			? `Links postados por membros sem **${permissionName("pt", state.bypass)}** são apagados e o membro é avisado.`
+			: "Os membros podem postar links livremente. Ative abaixo.",
 		...(state.note !== undefined ? { note: state.note } : {}),
 		pickers: [
 			{
-				label: "Bypass permission",
-				hint: "Members holding this may post links. Everyone else has theirs removed.",
+				label: "Permissão que ignora",
+				hint: "Quem tiver esta permissão pode postar links. Os links dos outros são removidos.",
 				control: row(
 					select({
 						id: customId(ANTILINK_PANEL_ID, "bypass", ownerId),
-						placeholder: "Who may still post links…",
+						placeholder: "Quem ainda pode postar links…",
 						disabled: !state.enabled,
 						options: BYPASS_PERMISSIONS.map((permission) =>
 							option({
-								label: humanisePermission(permission),
+								label: permissionName("pt", permission),
 								value: permission,
-								description: `Members with ${humanisePermission(permission)} are not filtered`,
+								description: `Membros com ${permissionName("pt", permission)} não são filtrados`,
 								selected: permission === state.bypass,
 							}),
 						),
@@ -44,6 +44,6 @@ export function antiLinkPanel(state: AntiLinkPanelState, ownerId: string): Conta
 			},
 		],
 		actions: [switchAction(state.enabled)],
-		footer: "Every removal is recorded as a warning, so repeat offenders are visible in `/warn list`.",
+		footer: "Cada remoção é registrada como um aviso, então quem repete aparece em `/warn list`.",
 	});
 }

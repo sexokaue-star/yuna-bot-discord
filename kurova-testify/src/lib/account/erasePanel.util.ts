@@ -22,28 +22,28 @@ export function erasePanel(userId: string, notice?: string): ContainerMessage {
 
 	parts.push(
 		text(
-			`## 🗑️ Delete my data\nThis deletes everything ${botName()} keeps about you, in every server, straight away. **It can’t be undone, and there is no way to bring it back.**`,
+			`## 🗑️ Apagar meus dados\nIsso apaga tudo que ${botName()} guarda sobre você, em todos os servidores, na hora. **Não tem como desfazer, nem trazer de volta.**`,
 		),
 		divider(),
 		text(
 			[
-				"### What goes",
-				"- Your wallet, bank, items and pets, your casino records, your levels and XP, and your lottery tickets.",
-				"- Your birthdays, reminders, away notes and profile, the ideas you posted and their posts, your votes on other ideas, and the thumbs up you gave the bot’s notifications.",
-				`- The commands you ran, how many messages you sent each day, when you joined or left, the messages you sent ${botName()} directly, and every dashboard sign-in.`,
+				"### O que sai",
+				"- Sua carteira, banco, itens e pets, seus registros do cassino, seus níveis e XP, e seus bilhetes de loteria.",
+				"- Seus aniversários, lembretes, recados de ausência e perfil, as ideias que você postou e as postagens delas, seus votos em outras ideias, e os joinhas que você deu nas notificações do bot.",
+				`- Os comandos que você usou, quantas mensagens enviou por dia, quando entrou ou saiu, as mensagens que mandou direto para ${botName()}, e todos os logins no painel.`,
 			].join("\n"),
 		),
 		text(
 			[
-				"### What stays",
-				"- Warnings, cases, softbans and blocks against you, or anybody could wipe their own record.",
-				"- Anything you did for a server, such as a case you opened or a setting you changed, with your name taken off.",
+				"### O que fica",
+				"- Advertências, casos, softbans e bloqueios contra você, senão qualquer pessoa apagaria o próprio histórico.",
+				"- Qualquer coisa que você fez por um servidor, como um caso que abriu ou uma configuração que mudou, sem o seu nome.",
 			].join("\n"),
 		),
 		divider(),
 		row(
-			button({ id: customId(ERASE_PANEL_ID, "cancel", userId), label: "Cancel", style: ButtonStyle.Secondary }),
-			button({ id: customId(ERASE_PANEL_ID, "confirm", userId), label: "Delete", style: ButtonStyle.Danger }),
+			button({ id: customId(ERASE_PANEL_ID, "cancel", userId), label: "Cancelar", style: ButtonStyle.Secondary }),
+			button({ id: customId(ERASE_PANEL_ID, "confirm", userId), label: "Apagar", style: ButtonStyle.Danger }),
 		),
 	);
 
@@ -55,7 +55,7 @@ export function eraseCancelled(): ContainerMessage {
 		container({
 			category: "info",
 			parts: [
-				text("## Nothing was deleted\nYour data is just as it was. Run `/delete-my-data` again whenever you want."),
+				text("## Nada foi apagado\nSeus dados continuam como estavam. Rode `/delete-my-data` de novo quando quiser."),
 			],
 		}),
 	);
@@ -63,11 +63,11 @@ export function eraseCancelled(): ContainerMessage {
 
 /** Never says everything is gone while the usage analytics still hold something about them. */
 export function eraseDone(analytics: AnalyticsErasure): ContainerMessage {
-	const kept = "Warnings, cases and blocks against you stay with the servers they protect.";
+	const kept = "Advertências, casos e bloqueios contra você ficam com os servidores que eles protegem.";
 	const said =
 		analytics === "failed"
-			? `## ${theme.emoji.warning} Your data has been deleted, except the usage analytics\nEverything else ${botName()} kept about you is gone, in every server, and you have been signed out of the dashboard everywhere. The usage analytics couldn’t be reached, so what they hold about you is still there: run \`/privacy erase\` later to delete it. ${kept}`
-			: `## ${theme.emoji.success} Your data has been deleted\nEverything ${botName()} kept about you is gone, in every server, and you have been signed out of the dashboard everywhere. ${kept}`;
+			? `## ${theme.emoji.warning} Seus dados foram apagados, menos as estatísticas de uso\nTodo o resto que ${botName()} guardava sobre você sumiu, em todos os servidores, e você foi deslogado do painel em todo lugar. Não deu para alcançar as estatísticas de uso, então o que elas guardam sobre você ainda está lá: rode \`/privacy erase\` depois para apagar. ${kept}`
+			: `## ${theme.emoji.success} Seus dados foram apagados\nTudo que ${botName()} guardava sobre você sumiu, em todos os servidores, e você foi deslogado do painel em todo lugar. ${kept}`;
 
 	return containerMessage(
 		container({
@@ -81,16 +81,16 @@ export function eraseDone(analytics: AnalyticsErasure): ContainerMessage {
 export function eraseConfirmForm(userId: string, username: string): ModalBuilder {
 	return new ModalBuilder()
 		.setCustomId(customId(ERASE_PANEL_ID, "erase", userId))
-		.setTitle("Delete my data for good")
+		.setTitle("Apagar meus dados de vez")
 		.addTextDisplayComponents(
 			new TextDisplayBuilder().setContent(
-				`**This is the last step.** Everything ${botName()} keeps about you is deleted the moment you press Submit, and there is no getting it back.`,
+				`**Esse é o último passo.** Tudo que ${botName()} guarda sobre você é apagado no momento em que você apertar Enviar, e não tem volta.`,
 			),
 		)
 		.addLabelComponents(
 			new LabelBuilder()
-				.setLabel("Type your username to confirm")
-				.setDescription(`Your username is ${username}. Your Discord ID works too.`.slice(0, 100))
+				.setLabel("Digite seu nome de usuário para confirmar")
+				.setDescription(`Seu nome de usuário é ${username}. Seu ID do Discord também serve.`.slice(0, 100))
 				.setTextInputComponent(
 					new TextInputBuilder()
 						.setCustomId(ERASE_CONFIRM_FIELD)

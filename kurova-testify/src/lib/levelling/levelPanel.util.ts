@@ -17,10 +17,10 @@ import { LEVEL_LIMITS } from "@lib/levelling/levelling.util";
 /** The levelling configuration as four tabs of controls. */
 
 const TAB_LABELS: Record<LevelTab, string> = {
-	overview: "Overview",
-	boosts: "XP boosts",
-	rewards: "Role rewards",
-	ignores: "Ignored",
+	overview: "Visão geral",
+	boosts: "Boosts de XP",
+	rewards: "Recompensas de cargo",
+	ignores: "Ignorados",
 };
 
 export function isLevelTab(value: string): value is LevelTab {
@@ -46,31 +46,31 @@ function tabRow(state: LevelPanelState, ownerId: string): ContainerPart {
 }
 
 function heading(state: LevelPanelState): string {
-	const status = state.config.enabled ? "🟢 On" : "🔴 Off";
-	const boosts = `${String(state.config.boosts.length)} boost ${state.config.boosts.length === 1 ? "role" : "roles"}`;
-	const rewards = `${String(state.config.rewards.length)} ${state.config.rewards.length === 1 ? "reward" : "rewards"}`;
-	return `## 📈 Levelling — ${TAB_LABELS[state.tab]}\n-# ${status} · ${boosts} · ${rewards}`;
+	const status = state.config.enabled ? "🟢 Ligado" : "🔴 Desligado";
+	const boosts = `${String(state.config.boosts.length)} ${state.config.boosts.length === 1 ? "cargo" : "cargos"} com boost`;
+	const rewards = `${String(state.config.rewards.length)} ${state.config.rewards.length === 1 ? "recompensa" : "recompensas"}`;
+	return `## 📈 Níveis — ${TAB_LABELS[state.tab]}\n-# ${status} · ${boosts} · ${rewards}`;
 }
 
 function overview(state: LevelPanelState, ownerId: string): ContainerPart[] {
 	const { config } = state;
-	const where = config.levelUpChannelId === null ? "wherever they were talking" : `in <#${config.levelUpChannelId}>`;
+	const where = config.levelUpChannelId === null ? "onde a pessoa estava conversando" : `em <#${config.levelUpChannelId}>`;
 
 	return [
 		text(
 			config.enabled
-				? `Members earn XP for talking.\nLevel-ups are announced **${config.announce ? where : "nowhere — announcements are off"}**.`
-				: "Levelling is off. Nobody is earning XP.\n-# Turn it on below; everything else can be set up afterwards.",
+				? `Os membros ganham XP conversando.\nAs subidas de nível são anunciadas **${config.announce ? where : "em lugar nenhum — os anúncios estão desligados"}**.`
+				: "Os níveis estão desligados. Ninguém está ganhando XP.\n-# Ative abaixo; o resto pode ser configurado depois.",
 		),
 		divider(),
 		...(state.canSend
 			? []
-			: [text("⚠️ **I cannot post there**\nLet me send messages in that channel, or pick another.")]),
-		text("**Announcement channel**\n-# Leave it unset to reply wherever they were talking."),
+			: [text("⚠️ **Não consigo postar lá**\nDeixe-me enviar mensagens nesse canal ou escolha outro.")]),
+		text("**Canal de anúncios**\n-# Deixe sem definir para responder onde a pessoa estava conversando."),
 		row(
 			channelSelect({
 				id: control("channel", state, ownerId),
-				placeholder: "Announce level-ups in…",
+				placeholder: "Anunciar subidas de nível em…",
 				disabled: !config.enabled || !config.announce,
 				...(config.levelUpChannelId !== null ? { defaultChannelIds: [config.levelUpChannelId] } : {}),
 			}),
@@ -78,22 +78,22 @@ function overview(state: LevelPanelState, ownerId: string): ContainerPart[] {
 		row(
 			button({
 				id: control("toggle", state, ownerId),
-				label: config.enabled ? "Turn off" : "Turn on",
+				label: config.enabled ? "Desligar" : "Ligar",
 				style: config.enabled ? ButtonStyle.Danger : ButtonStyle.Success,
 			}),
 			button({
 				id: control("announce", state, ownerId),
-				label: config.announce ? "Silence level-ups" : "Announce level-ups",
+				label: config.announce ? "Silenciar subidas de nível" : "Anunciar subidas de nível",
 				disabled: !config.enabled,
 			}),
 			button({
 				id: control("here", state, ownerId),
-				label: "Announce in chat",
+				label: "Anunciar no chat",
 				disabled: !config.enabled || !config.announce || config.levelUpChannelId === null,
 			}),
 			button({
 				id: control("reset", state, ownerId),
-				label: "Reset everything",
+				label: "Resetar tudo",
 				style: ButtonStyle.Danger,
 				disabled: !config.enabled && config.boosts.length === 0 && config.rewards.length === 0,
 			}),
@@ -106,8 +106,8 @@ function boosts(state: LevelPanelState, ownerId: string): ContainerPart[] {
 	const parts: ContainerPart[] = [
 		text(
 			config.boosts.length === 0
-				? `Pick roles that should earn XP faster. Up to ${LEVEL_LIMITS.maxBoosts}.\n-# A member with several boost roles gets the best one, not all of them multiplied together.`
-				: "Press a multiplier to change it. Deselect a role in the menu to stop it boosting.",
+				? `Escolha cargos que devem ganhar XP mais rápido. Até ${LEVEL_LIMITS.maxBoosts}.\n-# Um membro com vários cargos de boost fica com o melhor, não com todos multiplicados.`
+				: "Pressione um multiplicador para alterá-lo. Desmarque um cargo no menu para parar o boost dele.",
 		),
 	];
 
@@ -129,11 +129,11 @@ function boosts(state: LevelPanelState, ownerId: string): ContainerPart[] {
 
 	parts.push(
 		divider(),
-		text("**Boost roles**\n-# What is ticked earns extra XP. Deselect a role to stop boosting it."),
+		text("**Cargos com boost**\n-# O que estiver marcado ganha XP extra. Desmarque um cargo para parar o boost dele."),
 		row(
 			roleSelect({
 				id: control("boost-roles", state, ownerId),
-				placeholder: "Which roles earn bonus XP…",
+				placeholder: "Quais cargos ganham XP bônus…",
 				minValues: 0,
 				maxValues: LEVEL_LIMITS.maxBoosts,
 				defaultRoleIds: config.boosts.map((boost) => boost.roleId),
@@ -149,10 +149,10 @@ function rewards(state: LevelPanelState, ownerId: string): ContainerPart[] {
 	const parts: ContainerPart[] = [
 		text(
 			config.rewards.length === 0
-				? `Hand out a role when someone reaches a level. Up to ${LEVEL_LIMITS.maxRewards}.\n-# Pick a role below and it will ask which level.`
+				? `Entregue um cargo quando alguém alcançar um nível. Até ${LEVEL_LIMITS.maxRewards}.\n-# Escolha um cargo abaixo e será perguntado qual nível.`
 				: config.stackRewards
-					? "Members keep every reward they have earned."
-					: "Members keep only their highest reward; lower ones are taken back.",
+					? "Os membros mantêm todas as recompensas que ganharam."
+					: "Os membros mantêm só a maior recompensa; as menores são retiradas.",
 		),
 	];
 
@@ -160,13 +160,13 @@ function rewards(state: LevelPanelState, ownerId: string): ContainerPart[] {
 	if (config.rewards.length > 0) {
 		parts.push(
 			divider(),
-			text(config.rewards.map((reward) => `**Level ${reward.level}** → <@&${reward.roleId}>`).join("\n")),
+			text(config.rewards.map((reward) => `**Nível ${reward.level}** → <@&${reward.roleId}>`).join("\n")),
 			row(
 				select({
 					id: control("unreward", state, ownerId),
-					placeholder: "Remove a reward…",
+					placeholder: "Remover uma recompensa…",
 					options: config.rewards.map((reward) =>
-						option({ label: `Remove the level ${reward.level} reward`, value: String(reward.level) }),
+						option({ label: `Remover a recompensa do nível ${reward.level}`, value: String(reward.level) }),
 					),
 				}),
 			),
@@ -175,18 +175,18 @@ function rewards(state: LevelPanelState, ownerId: string): ContainerPart[] {
 
 	parts.push(
 		divider(),
-		text("**Add a reward**\n-# Pick a role and I will ask which level earns it."),
+		text("**Adicionar uma recompensa**\n-# Escolha um cargo e eu pergunto qual nível o concede."),
 		row(
 			roleSelect({
 				id: control("reward-role", state, ownerId),
-				placeholder: "Give a role at a certain level…",
+				placeholder: "Dar um cargo em certo nível…",
 				disabled: config.rewards.length >= LEVEL_LIMITS.maxRewards,
 			}),
 		),
 		row(
 			button({
 				id: control("stack", state, ownerId),
-				label: config.stackRewards ? "Keep only the highest" : "Keep every reward",
+				label: config.stackRewards ? "Manter só a maior" : "Manter todas as recompensas",
 				disabled: config.rewards.length === 0,
 			}),
 		),
@@ -200,18 +200,18 @@ function ignores(state: LevelPanelState, ownerId: string): ContainerPart[] {
 
 	return [
 		text(
-			"Channels and roles that earn no XP at all.\n-# Useful for a spam channel, a bot-commands channel, or a muted role.",
+			"Canais e cargos que não dão XP nenhum.\n-# Útil para um canal de spam, um canal de comandos de bots ou um cargo silenciado.",
 		),
 		divider(),
 		text(
 			config.ignoredChannelIds.length === 0
-				? "**Ignored channels**\n-# None — every channel earns XP."
-				: `**Ignored channels**\n${config.ignoredChannelIds.map((id) => `<#${id}>`).join(" ")}`,
+				? "**Canais ignorados**\n-# Nenhum — todo canal dá XP."
+				: `**Canais ignorados**\n${config.ignoredChannelIds.map((id) => `<#${id}>`).join(" ")}`,
 		),
 		row(
 			channelSelect({
 				id: control("ignore-channels", state, ownerId),
-				placeholder: "Channels that earn no XP…",
+				placeholder: "Canais que não dão XP…",
 				minValues: 0,
 				maxValues: LEVEL_LIMITS.maxIgnoredChannels,
 				defaultChannelIds: config.ignoredChannelIds,
@@ -220,13 +220,13 @@ function ignores(state: LevelPanelState, ownerId: string): ContainerPart[] {
 		divider({ spacer: true }),
 		text(
 			config.ignoredRoleIds.length === 0
-				? "**Ignored roles**\n-# None — every member earns XP."
-				: `**Ignored roles**\n${config.ignoredRoleIds.map((id) => `<@&${id}>`).join(" ")}`,
+				? "**Cargos ignorados**\n-# Nenhum — todo membro ganha XP."
+				: `**Cargos ignorados**\n${config.ignoredRoleIds.map((id) => `<@&${id}>`).join(" ")}`,
 		),
 		row(
 			roleSelect({
 				id: control("ignore-roles", state, ownerId),
-				placeholder: "Roles that earn no XP…",
+				placeholder: "Cargos que não dão XP…",
 				minValues: 0,
 				maxValues: LEVEL_LIMITS.maxIgnoredRoles,
 				defaultRoleIds: config.ignoredRoleIds,

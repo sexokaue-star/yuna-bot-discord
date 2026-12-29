@@ -21,32 +21,32 @@ export function birthdaySettingsPanel(
 			id: BIRTHDAY_PANEL_ID,
 			ownerId,
 			category: "settings",
-			title: "🎂 Birthdays",
+			title: "🎂 Aniversários",
 			status: postingStatus(
 				settings,
-				(channel) => `birthdays are posted in ${channel} on the day.`,
-				"no birthdays are posted yet.",
+				(channel) => `os aniversários são postados em ${channel} no dia.`,
+				"nenhum aniversário é postado ainda.",
 			),
 			...(note !== undefined ? { note } : {}),
 			rows: [
-				{ label: "The message", value: `>>> ${settings.message}`, action: { action: "edit", label: "Edit" } },
+				{ label: "A mensagem", value: `>>> ${settings.message}`, action: { action: "edit", label: "Editar" } },
 				{
-					label: "Shared with this server",
-					value: `${String(shared)} ${shared === 1 ? "member" : "members"}, each by running \`/birthday set\` here.`,
+					label: "Compartilharam com este servidor",
+					value: `${String(shared)} ${shared === 1 ? "membro" : "membros"}, cada um usando \`/birthday set\` aqui.`,
 				},
 				...cannotPostRows(settings.channelId, settings.canSend),
 			],
 			pickers: [
 				channelPicker(BIRTHDAY_PANEL_ID, "channel", ownerId, {
-					label: "Posted in",
-					hint: "Where a birthday is posted, on the day, in UTC.",
-					placeholder: "Channel for birthdays…",
+					label: "Postado em",
+					hint: "Onde o aniversário é postado, no dia, em UTC.",
+					placeholder: "Canal dos aniversários…",
 					channelId: settings.channelId,
 				}),
 			],
 			actions: [switchAction(settings.enabled, settings.channelId !== null)],
 			footer:
-				"Placeholders: `{user}` mentions them, `{username}` names them, `{server}` is this server. Only the member is pinged, and never their age, which is not kept.",
+				"Variáveis: `{user}` menciona a pessoa, `{username}` mostra o nome dela, `{server}` é este servidor. Só o membro é marcado, e a idade nunca aparece, pois não é guardada.",
 		}),
 	);
 }

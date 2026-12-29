@@ -17,12 +17,12 @@ import {
 export { CASINO_GAMES, CASINO_LIMITS };
 
 export const CASINO_GAME_LABELS: Record<CasinoGame, string> = {
-	roulette: "Roulette",
+	roulette: "Roleta",
 	blackjack: "Blackjack",
-	slots: "Slots",
+	slots: "Caça-níqueis",
 	hilo: "Hi-Lo",
-	coinflip: "Coinflip",
-	dice: "Dice",
+	coinflip: "Cara ou coroa",
+	dice: "Dados",
 };
 
 export const CASINO_GAME_EMOJI: Record<CasinoGame, string> = {
@@ -50,20 +50,20 @@ export function normaliseCasinoSettings(stored: StoredCasinoSettings): CasinoSet
 /** Why a new game is refused, or null; a hand already on the table is always allowed to finish. */
 export function casinoRefusal(settings: CasinoSettings, game: CasinoGame | null): string | null {
 	if (!settings.enabled) {
-		return "The casino is closed in this server. Anybody with Manage Server can open it again with `/casino settings`.";
+		return "O cassino está fechado neste servidor. Quem tiver Gerenciar Servidor pode abrir de novo com `/casino settings`.";
 	}
 
 	if (game !== null && !settings.games[game]) {
-		return `${CASINO_GAME_LABELS[game]} is switched off in this server. Try another game at the casino.`;
+		return `${CASINO_GAME_LABELS[game]} está desativado neste servidor. Tente outro jogo do cassino.`;
 	}
 
 	return null;
 }
 
 export function betLimitRefusal(settings: Pick<CasinoSettings, "minBet" | "maxBet">, bet: number): string | null {
-	if (bet < settings.minBet) return `The smallest bet at this casino is **${formatNumber(settings.minBet)}**.`;
+	if (bet < settings.minBet) return `A menor aposta deste cassino é **${formatNumber(settings.minBet)}**.`;
 	if (settings.maxBet !== null && bet > settings.maxBet) {
-		return `The largest bet at this casino is **${formatNumber(settings.maxBet)}**.`;
+		return `A maior aposta deste cassino é **${formatNumber(settings.maxBet)}**.`;
 	}
 
 	return null;
@@ -71,8 +71,8 @@ export function betLimitRefusal(settings: Pick<CasinoSettings, "minBet" | "maxBe
 
 export function limitsLine(settings: Pick<CasinoSettings, "minBet" | "maxBet">): string {
 	return settings.maxBet === null
-		? `Bets from **${formatNumber(settings.minBet)}**, with no upper limit.`
-		: `Bets from **${formatNumber(settings.minBet)}** to **${formatNumber(settings.maxBet)}**.`;
+		? `Apostas a partir de **${formatNumber(settings.minBet)}**, sem limite máximo.`
+		: `Apostas de **${formatNumber(settings.minBet)}** a **${formatNumber(settings.maxBet)}**.`;
 }
 
 export async function readCasinoSettings(guildId: string): Promise<CasinoSettings> {

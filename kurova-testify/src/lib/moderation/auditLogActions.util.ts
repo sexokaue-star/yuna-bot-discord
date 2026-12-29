@@ -72,7 +72,7 @@ export async function readAuditLogOverview(guild: Guild): Promise<AuditLogConfig
 	};
 }
 
-export const AUDIT_LOG_OFF = "Audit logging has been turned off since. Turn it on again before changing it.";
+export const AUDIT_LOG_OFF = "O registro de auditoria foi desligado desde então. Ligue-o de novo antes de alterá-lo.";
 
 /** Checks only the channels the patch names, so one that broke since never blocks changing something else. */
 export async function applyAuditLog(
@@ -89,7 +89,7 @@ export async function applyAuditLog(
 	const on = (await getAuditLogConfig(guild.id)) !== null;
 	if (!on && patch.enabled !== true) throw new UserFacingError(AUDIT_LOG_OFF);
 	if (!on && channelId === undefined) {
-		throw new UserFacingError("Choose a channel for the log before turning it on.");
+		throw new UserFacingError("Escolha um canal para o registro antes de ligá-lo.");
 	}
 
 	const chosen = routes.filter((route): route is AuditRoute => route.channelId !== null);
@@ -127,11 +127,11 @@ export async function sendAuditLogTest(
 ): Promise<AuditLogTestResult> {
 	const stored = await getAuditLogConfig(guild.id);
 	if (stored === null) {
-		throw new UserFacingError("Audit logging is off, so there is nowhere to send a test. Turn it on first.");
+		throw new UserFacingError("O registro de auditoria está desligado, então não há para onde enviar um teste. Ligue-o primeiro.");
 	}
 	const events = resolveEnabled(stored.enabledLogs);
 	if (events.length === 0) {
-		throw new UserFacingError("Every event is off, so nothing is posted anywhere. Turn some on first.");
+		throw new UserFacingError("Todos os eventos estão desligados, então nada é postado em lugar nenhum. Ligue alguns primeiro.");
 	}
 
 	const at = Date.now();
@@ -152,14 +152,14 @@ function testEntry(here: AuditEvent[], askedBy: string): AuditEntry {
 	return {
 		event,
 		emoji: "📋",
-		title: "Audit log test",
+		title: "Teste do registro de auditoria",
 		tone: "plain",
 		lines: [
 			{
-				label: "Posted here",
-				value: every ? "Everything" : here.map((one) => AUDIT_EVENT_LABELS[one].label).join(", "),
+				label: "Postado aqui",
+				value: every ? "Tudo" : here.map((one) => AUDIT_EVENT_LABELS[one].label).join(", "),
 			},
-			{ label: "Asked for by", value: askedBy },
+			{ label: "Pedido por", value: askedBy },
 		],
 	};
 }
@@ -177,7 +177,7 @@ async function tried(
 
 	const missing = missingToPost(channel, AUDIT_LOG_NEEDS);
 	if (missing.length > 0) return lost(`${say(language, "iNeed", { permissions: permissionList(language, missing) })}.`);
-	if (!canPostNow(channel)) return lost("I am in a timeout in this server, so I cannot post anywhere.");
+	if (!canPostNow(channel)) return lost("Estou silenciado neste servidor, então não consigo postar em lugar nenhum.");
 
 	try {
 		await channel.send(sample);
@@ -187,6 +187,6 @@ async function tried(
 			{ err: toError(error), guildId: guild.id, channelId },
 			"[AUDIT_LOG] A test post did not arrive.",
 		);
-		return lost("Discord did not take the message. Try again in a moment.");
+		return lost("O Discord não aceitou a mensagem. Tente de novo em instantes.");
 	}
 }

@@ -48,27 +48,27 @@ interface JobItem {
 	emoji: string;
 }
 
-const FISHING: Trip = { cooldown: "fish", verb: "You cast a line and reeled in a decent haul", min: 100, max: 900 };
+const FISHING: Trip = { cooldown: "fish", verb: "Você jogou a linha e fisgou uma boa pescaria", min: 100, max: 900 };
 const HUNTING: Trip = {
 	cooldown: "hunt",
-	verb: "You went hunting and came back with something worth selling",
+	verb: "Você foi caçar e voltou com algo que vale uma grana",
 	min: 250,
 	max: 1_800,
 };
 
 function worth({ cooldown, min, max }: Trip): string {
-	return `worth ${formatNumber(min)} to ${formatNumber(max)}, once every ${formatDurationLong(ECONOMY_COOLDOWNS[cooldown])}`;
+	return `vale de ${formatNumber(min)} a ${formatNumber(max)}, uma vez a cada ${formatDurationLong(ECONOMY_COOLDOWNS[cooldown])}`;
 }
 
-const INTEREST = `${String(ECONOMY.bankInterestPerDay * 100)}% interest a day on ${formatNumber(ECONOMY.bankUpgradeCovers)} more of your bank balance`;
+const INTEREST = `${String(ECONOMY.bankInterestPerDay * 100)}% de juros por dia sobre mais ${formatNumber(ECONOMY.bankUpgradeCovers)} do seu saldo no banco`;
 
-export const BANK_UPGRADE_FITTED = `Your bank now earns ${INTEREST}.`;
+export const BANK_UPGRADE_FITTED = `Agora seu banco rende ${INTEREST}.`;
 
 export const SHOP_ITEMS: readonly ShopItem[] = [
 	{
 		id: "fishing_rod",
-		name: "Fishing Rod",
-		description: `Catch fish ${worth(FISHING)}`,
+		name: "Vara de pesca",
+		description: `Pesque peixes que ${worth(FISHING)}`,
 		price: 2500,
 		category: "tools",
 		emoji: "🎣",
@@ -78,7 +78,7 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
 	{
 		id: "laptop",
 		name: "Laptop",
-		description: "Needed for the better paid jobs",
+		description: "Necessário para os empregos que pagam melhor",
 		price: 5000,
 		category: "tools",
 		emoji: "💻",
@@ -86,8 +86,8 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
 	},
 	{
 		id: "hunting_rifle",
-		name: "Hunting Rifle",
-		description: `Hunt for game ${worth(HUNTING)}`,
+		name: "Rifle de caça",
+		description: `Cace animais que ${worth(HUNTING)}`,
 		price: 7500,
 		category: "tools",
 		emoji: "🔫",
@@ -96,8 +96,8 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
 	},
 	{
 		id: "padlock",
-		name: "Padlock",
-		description: "Protects your wallet from robberies (one-time use)",
+		name: "Cadeado",
+		description: "Protege sua carteira de roubos (uso único)",
 		price: 1000,
 		category: "protection",
 		emoji: "🔒",
@@ -105,8 +105,8 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
 	},
 	{
 		id: BANK_UPGRADE_ID,
-		name: "Bank Upgrade",
-		description: `Earns ${INTEREST}`,
+		name: "Upgrade do banco",
+		description: `Rende ${INTEREST}`,
 		price: 10_000,
 		category: "upgrades",
 		emoji: "🏦",
@@ -117,32 +117,32 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
 export const HOUSES: readonly HouseItem[] = [
 	{
 		id: "small_apartment",
-		name: "Small Apartment",
-		description: "A modest place to call home",
+		name: "Apartamento pequeno",
+		description: "Um lugar simples para chamar de lar",
 		price: 25_000,
 		income: 100,
 		emoji: "🏢",
 	},
 	{
 		id: "suburban_house",
-		name: "Suburban House",
-		description: "A comfortable home in the suburbs",
+		name: "Casa no subúrbio",
+		description: "Uma casa confortável no subúrbio",
 		price: 75_000,
 		income: 250,
 		emoji: "🏡",
 	},
 	{
 		id: "beach_house",
-		name: "Beach House",
-		description: "A beautiful house with ocean views",
+		name: "Casa de praia",
+		description: "Uma casa linda, com vista para o mar",
 		price: 150_000,
 		income: 500,
 		emoji: "🏖️",
 	},
 	{
 		id: "mansion",
-		name: "Mansion",
-		description: "A luxury home with all amenities",
+		name: "Mansão",
+		description: "Uma casa de luxo, com tudo que você imaginar",
 		price: 500_000,
 		income: 1500,
 		emoji: "🏰",
@@ -152,32 +152,32 @@ export const HOUSES: readonly HouseItem[] = [
 export const BUSINESSES: readonly BusinessItem[] = [
 	{
 		id: "coffee_shop",
-		name: "Coffee Shop",
-		description: "A small café that generates passive income",
+		name: "Cafeteria",
+		description: "Um cafezinho que gera renda passiva",
 		price: 50_000,
 		income: 200,
 		emoji: "☕",
 	},
 	{
 		id: "restaurant",
-		name: "Restaurant",
-		description: "A popular eatery that generates good passive income",
+		name: "Restaurante",
+		description: "Um restaurante popular que gera uma boa renda passiva",
 		price: 150_000,
 		income: 750,
 		emoji: "🍽️",
 	},
 	{
 		id: "supermarket",
-		name: "Supermarket",
-		description: "A large store with steady passive income",
+		name: "Supermercado",
+		description: "Uma loja grande, com renda passiva estável",
 		price: 300_000,
 		income: 1200,
 		emoji: "🛒",
 	},
 	{
 		id: "tech_company",
-		name: "Tech Company",
-		description: "A high-value business with significant passive income",
+		name: "Empresa de tecnologia",
+		description: "Um negócio de alto valor, com renda passiva considerável",
 		price: 1_000_000,
 		income: 5000,
 		emoji: "📱",
@@ -187,32 +187,32 @@ export const BUSINESSES: readonly BusinessItem[] = [
 export const JOBS: readonly JobItem[] = [
 	{
 		id: "cashier",
-		name: "Cashier",
-		description: "Entry level job with minimal requirements",
+		name: "Caixa",
+		description: "Emprego de entrada, com poucos requisitos",
 		basePay: 250,
 		requirements: [],
 		emoji: "💰",
 	},
 	{
 		id: "delivery_driver",
-		name: "Delivery Driver",
-		description: "Deliver goods around the city",
+		name: "Entregador",
+		description: "Entregue encomendas pela cidade",
 		basePay: 400,
 		requirements: [],
 		emoji: "🚚",
 	},
 	{
 		id: "programmer",
-		name: "Programmer",
-		description: "Write code for companies",
+		name: "Programador",
+		description: "Escreva código para empresas",
 		basePay: 800,
 		requirements: ["laptop"],
 		emoji: "💻",
 	},
 	{
 		id: "doctor",
-		name: "Doctor",
-		description: "Save lives, earn big",
+		name: "Médico",
+		description: "Salve vidas e ganhe bem",
 		basePay: 1500,
 		requirements: ["laptop"],
 		emoji: "👨‍⚕️",
@@ -237,5 +237,11 @@ export function findJob(id: string): JobItem | undefined {
 
 /** An account keeps its job by name. */
 export function findJobByName(name: string): JobItem | undefined {
-	return findJob(name.toLowerCase().replace(/\s+/g, "_"));
+	const legacy: Record<string, string> = {
+		Cashier: "cashier",
+		Entregador: "delivery_driver",
+		Programmer: "programmer",
+		Doctor: "doctor",
+	};
+	return JOBS.find((job) => job.name === name) ?? findJob(legacy[name] ?? name.toLowerCase().replace(/\s+/g, "_"));
 }

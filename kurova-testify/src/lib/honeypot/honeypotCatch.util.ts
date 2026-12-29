@@ -14,7 +14,7 @@ import { otherFeatureIn } from "@lib/honeypot/honeypotOverview.util";
 import { mayPostInTrap, normaliseHoneypot } from "@lib/honeypot/honeypotSettings.util";
 import { expectCatch, expectWayBack } from "@lib/moderation/auditCatches.util";
 import { writeAuditLog } from "@lib/moderation/auditLog.util";
-import { banInOrder, banOn, giveBan, HONEYPOT_BAN, NoAnswer } from "@lib/moderation/bans.util";
+import { banInOrder, banOn, giveBan, HONEYPOT_BAN, isHoneypotBanReason, NoAnswer } from "@lib/moderation/bans.util";
 import { recordCase } from "@lib/moderation/caseActions.util";
 import { memberIn, unlessUnknown } from "@lib/moderation/moderationActions.util";
 import { type HoneypotSettings } from "@testify/shared";
@@ -45,9 +45,9 @@ function isFromBeforeWarning({ createdTimestamp }: TrapMessage, trap: StoredHone
 export async function liftHoneypotBan(guild: Guild, userId: string): Promise<"lifted" | "theirs"> {
 	const ban = await banOn(guild, userId);
 	if (ban === null) return "lifted";
-	if (ban.reason?.startsWith(HONEYPOT_BAN) !== true) return "theirs";
+	if (!isHoneypotBanReason(ban.reason)) return "theirs";
 
-	const lifting = guild.bans.remove(userId, "Honeypot: removed once, and free to come back.");
+	const lifting = guild.bans.remove(userId, "Honeypot: removido uma vez e livre para voltar.");
 	await unlessUnknown(lifting, RESTJSONErrorCodes.UnknownBan);
 	return "lifted";
 }
@@ -129,9 +129,9 @@ async function softbanPoster(message: TrapMessage, trapId: string, client: Testi
 	const takeBack = () => Promise.allSettled([note?.delete(), invite?.delete()]);
 
 	const reason = [
-		`${HONEYPOT_BAN}: posted in #${trapName}.`,
-		...(note === null ? ["They could not be messaged, so they have no invite back."] : []),
-		...(note !== null && invite === null ? ["No invite could be made, so they were told to ask for one."] : []),
+		`${HONEYPOT_BAN}: postou em #${trapName}.`,
+		...(note === null ? ["Não foi possível mandar mensagem para a pessoa, então ela não tem convite para voltar."] : []),
+		...(note !== null && invite === null ? ["Não foi possível criar um convite, então a pessoa foi avisada para pedir um."] : []),
 	].join(" ");
 	try {
 		const removal = await banInOrder(guild.id, author.id, () => banAndLift(message, trapId, member, reason, client));
@@ -143,7 +143,7 @@ async function softbanPoster(message: TrapMessage, trapId: string, client: Testi
 			...removal,
 			reason: removal.lifted
 				? reason
-				: `${reason} The ban could not be lifted straight away, so it is being tried again.`,
+				: `${reason} O banimento não pôde ser removido na hora, então estamos tentando de novo.`,
 			noted: note !== null,
 			invited: note !== null && invite !== null,
 		};

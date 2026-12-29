@@ -35,7 +35,7 @@ export async function createWayBack(guild: Guild, trapId: string, username: stri
 			maxUses: 1,
 			maxAge: (HONEYPOT_LIMITS.inviteDays * DAY_MS) / SECOND_MS,
 			unique: true,
-			reason: `Honeypot: a way back for ${username}`,
+			reason: `Honeypot: um caminho de volta para ${username}`,
 		})
 		.catch(() => null);
 }

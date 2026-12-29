@@ -25,13 +25,13 @@ export function hackData(): HackData {
 }
 
 export const HACK_STAGES = [
-	"💻 Getting the process ready…",
-	"📦 Installing the payload on their devices…",
-	"🔑 Recovering device passwords…",
-	"📡 Breaking into their Wi-Fi…",
-	"💳 Locating their mum’s credit card…",
-	"🔍 Reading their search history…",
-	"☁️ Uploading everything to the cloud…",
+	"💻 Preparando o processo…",
+	"📦 Instalando a carga nos dispositivos…",
+	"🔑 Recuperando as senhas dos dispositivos…",
+	"📡 Invadindo o Wi-Fi…",
+	"💳 Localizando o cartão de crédito da mãe…",
+	"🔍 Lendo o histórico de buscas…",
+	"☁️ Enviando tudo para a nuvem…",
 ] as const;
 
 /** An upper bound, exclusive, like `crypto.randomInt`; injected so a test can choose each value. */
@@ -52,14 +52,14 @@ export function hackFields(username: string, data: HackData, roll: Roll = random
 	const card = pick(data.cards, roll);
 
 	return [
-		{ name: "Password", value: `\`${pick(data.passwords, roll).replaceAll("{name}", () => username)}\``, inline: true },
-		{ name: "IP address", value: `\`${pick(data.ipAddresses, roll)}\``, inline: true },
-		{ name: "Email", value: `\`${username}${String(10 + roll(90))}@example.com\``, inline: true },
-		{ name: "Wi-Fi", value: `\`${wifi.name}\` · password \`${wifi.password}\`` },
-		{ name: "Home address", value: pick(data.addresses, roll) },
-		{ name: "Date of birth", value: pick(data.birthdays, roll), inline: true },
-		{ name: "Card", value: `\`${card.number}\` · expires ${card.expiry} · CVV ${card.cvv}` },
-		{ name: "Last search", value: `“${pick(data.searches, roll)}”` },
+		{ name: "Senha", value: `\`${pick(data.passwords, roll).replaceAll("{name}", () => username)}\``, inline: true },
+		{ name: "Endereço IP", value: `\`${pick(data.ipAddresses, roll)}\``, inline: true },
+		{ name: "E-mail", value: `\`${username}${String(10 + roll(90))}@example.com\``, inline: true },
+		{ name: "Wi-Fi", value: `\`${wifi.name}\` · senha \`${wifi.password}\`` },
+		{ name: "Endereço de casa", value: pick(data.addresses, roll) },
+		{ name: "Data de nascimento", value: pick(data.birthdays, roll), inline: true },
+		{ name: "Cartão", value: `\`${card.number}\` · vence ${card.expiry} · CVV ${card.cvv}` },
+		{ name: "Última busca", value: `“${pick(data.searches, roll)}”` },
 	];
 }
 

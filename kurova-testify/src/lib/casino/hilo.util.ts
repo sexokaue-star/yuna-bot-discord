@@ -43,7 +43,8 @@ export function guessHiLo(
 	roll: Roll = randomInt,
 ): { state: HiLoState; won: boolean } {
 	const step = hiloStep(state.current, guess);
-	if (step === null) throw new Error(`Guessing ${guess} on ${state.current.rank} can never win`);
+	if (step === null)
+		throw new Error(`Apostar em ${guess === "higher" ? "maior" : "menor"} com ${state.current.rank} nunca ganha`);
 
 	const next = randomCard(roll);
 	const difference = cardValue(next) - cardValue(state.current);

@@ -16,8 +16,8 @@ export function warnForm(target: User, ownerId: string): ModalBuilder {
 		id: MODERATION_FORM_ID,
 		action: "warn",
 		args: [target.id, ownerId],
-		title: `Warn ${target.username}`,
-		fields: [{ id: "reason", label: "Why they are being warned", paragraph: true, maxLength: REASON_LENGTH }],
+		title: `Avisar ${target.username}`,
+		fields: [{ id: "reason", label: "Por que a pessoa está sendo avisada", paragraph: true, maxLength: REASON_LENGTH }],
 	});
 }
 
@@ -26,10 +26,10 @@ export function timeoutForm(target: User, ownerId: string): ModalBuilder {
 		id: MODERATION_FORM_ID,
 		action: "timeout",
 		args: [target.id, ownerId],
-		title: `Time out ${target.username}`,
+		title: `Silenciar ${target.username}`,
 		fields: [
-			{ id: "duration", label: "How long", placeholder: "10m, 2h or 3d", maxLength: 20 },
-			{ id: "reason", label: "Why", paragraph: true, required: false, maxLength: REASON_LENGTH },
+			{ id: "duration", label: "Por quanto tempo", placeholder: "10m, 2h ou 3d", maxLength: 20 },
+			{ id: "reason", label: "Por quê", paragraph: true, required: false, maxLength: REASON_LENGTH },
 		],
 	});
 }
@@ -39,8 +39,8 @@ export function unbanForm(target: User): ModalBuilder {
 		id: AUDIT_POST_ID,
 		action: "unban",
 		args: [target.id],
-		title: `Unban ${target.username}`,
-		fields: [{ id: "reason", label: "Why", paragraph: true, required: false, maxLength: REASON_LENGTH }],
+		title: `Desbanir ${target.username}`,
+		fields: [{ id: "reason", label: "Por quê", paragraph: true, required: false, maxLength: REASON_LENGTH }],
 	});
 }
 
@@ -52,7 +52,7 @@ export function assertMenuTarget(
 	botId: string,
 	needsMember: boolean,
 ): void {
-	if (target.bot) throw new UserFacingError("Bots cannot be warned or timed out.");
+	if (target.bot) throw new UserFacingError("Bots não podem ser avisados nem silenciados.");
 	if (member === null) {
 		if (needsMember) throw new UserFacingError(strings.moderation.memberNotFound);
 		return;
@@ -63,7 +63,7 @@ export function assertMenuTarget(
 }
 
 export async function warnFromMenu(moderator: GuildMember, target: User, reason: string): Promise<EmbedBuilder> {
-	if (reason === "") throw new UserFacingError("A warning needs a reason, which is sent to them.");
+	if (reason === "") throw new UserFacingError("Um aviso precisa de um motivo, que é enviado para a pessoa.");
 	const guild = moderator.guild;
 	const member = await memberIn(guild, target.id);
 	assertMenuTarget(moderator, target, member, guild.client.user.id, false);

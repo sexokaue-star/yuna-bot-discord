@@ -59,7 +59,9 @@ export function row(
 ): ActionRowBuilder<MessageActionRowComponentBuilder> {
 	const most = components.every((component) => component instanceof ButtonBuilder) ? ROW_BUTTONS : 1;
 	if (components.length === 0 || components.length > most) {
-		throw new Error(`An action row holds 1 to 5 buttons or one menu, not ${String(components.length)} controls.`);
+		throw new Error(
+			`Uma linha de ação comporta de 1 a 5 botões ou um menu, não ${String(components.length)} controles.`,
+		);
 	}
 	return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(...components);
 }
@@ -72,7 +74,7 @@ export function select(options: {
 	maxValues?: number;
 	disabled?: boolean;
 }): StringSelectMenuBuilder {
-	if (options.options.length === 0) throw new Error(`The menu ${options.id} has nothing to choose from.`);
+	if (options.options.length === 0) throw new Error(`O menu ${options.id} não tem nada para escolher.`);
 
 	const builder = new StringSelectMenuBuilder()
 		.setCustomId(options.id)
@@ -162,8 +164,8 @@ export function confirmRow(
 	...args: string[]
 ): ActionRowBuilder<MessageActionRowComponentBuilder> {
 	return row(
-		button({ id: customId(id, `${action}-yes`, ...args, ownerId), label: "Confirm", style: ButtonStyle.Success }),
-		button({ id: customId(id, `${action}-no`, ...args, ownerId), label: "Cancel", style: ButtonStyle.Danger }),
+		button({ id: customId(id, `${action}-yes`, ...args, ownerId), label: "Confirmar", style: ButtonStyle.Success }),
+		button({ id: customId(id, `${action}-no`, ...args, ownerId), label: "Cancelar", style: ButtonStyle.Danger }),
 	);
 }
 
@@ -210,11 +212,11 @@ export function quickAmountRow(
 		button({ id: amount("half", half), label: `50% — ${format(half)}`, disabled: half <= 0 }),
 		button({
 			id: amount("all", max),
-			label: `All — ${format(max)}`,
+			label: `Tudo — ${format(max)}`,
 			style: ButtonStyle.Success,
 			disabled: max <= 0,
 		}),
-		button({ id: customId(id, `${action}-custom`, ownerId), label: "Custom…", style: ButtonStyle.Secondary }),
+		button({ id: customId(id, `${action}-custom`, ownerId), label: "Personalizado…", style: ButtonStyle.Secondary }),
 	);
 }
 
@@ -261,6 +263,6 @@ export function modalForm(options: {
 
 /** What was typed into a `modalForm` field; any other press is told to open the form again. */
 export function formValue(interaction: ComponentInteraction, fieldId: string): string {
-	if (!interaction.isModalSubmit()) throw new UserFacingError("Open the form again and fill it in.");
+	if (!interaction.isModalSubmit()) throw new UserFacingError("Abra o formulário de novo e preencha.");
 	return interaction.fields.getTextInputValue(fieldId);
 }

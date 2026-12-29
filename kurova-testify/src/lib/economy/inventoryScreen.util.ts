@@ -28,10 +28,10 @@ export function heldItems(account: EconomyAccount): InventoryEntry[] {
 }
 
 function usage(account: EconomyAccount, definition: ReturnType<typeof findShopItem>): string {
-	if (definition?.usable !== true) return "\n-# Cannot be used directly";
+	if (definition?.usable !== true) return "\n-# Não dá para usar direto";
 	if (definition.trip === undefined) return "";
 	const ready = readyAt(account, definition.trip.cooldown);
-	return `\n-# Ready ${ready <= Date.now() ? "now" : discordTime(ready, "R")}`;
+	return `\n-# Pronto ${ready <= Date.now() ? "agora" : discordTime(ready, "R")}`;
 }
 
 export function inventoryScreen(
@@ -50,10 +50,10 @@ export function inventoryScreen(
 
 	const parts: ContainerPart[] = [
 		text(
-			`## 🎒 ${escapeMarkdown(username)}'s inventory\n` +
+			`## 🎒 Inventário de ${escapeMarkdown(username)}\n` +
 				(items.length === 0
-					? "Nothing here yet — buy something from the shop."
-					: `${formatNumber(items.length)} kind${items.length === 1 ? "" : "s"} of item · Wallet **${formatNumber(account.wallet)}**`),
+					? "Nada por aqui ainda — compre algo na loja."
+					: `${formatNumber(items.length)} ${items.length === 1 ? "tipo" : "tipos"} de item · Carteira **${formatNumber(account.wallet)}**`),
 		),
 		divider(),
 	];
@@ -70,7 +70,7 @@ export function inventoryScreen(
 					`${definition?.description ?? "​"}${usage(account, definition)}`,
 				button({
 					id: customId(INVENTORY_PANEL_ID, "use", item.itemId, current, ownerId),
-					label: "Use",
+					label: "Usar",
 					style: ButtonStyle.Success,
 					disabled: !usable || !own,
 				}),
@@ -82,16 +82,16 @@ export function inventoryScreen(
 
 	if (pages > 1) {
 		parts.push(
-			text(`-# Page ${current + 1} of ${pages}`),
+			text(`-# Página ${current + 1} de ${pages}`),
 			row(
 				button({
 					id: customId(INVENTORY_PANEL_ID, "page", String(current - 1), ownerId),
-					label: "Previous",
+					label: "Anterior",
 					disabled: current <= 0,
 				}),
 				button({
 					id: customId(INVENTORY_PANEL_ID, "page", String(current + 1), ownerId),
-					label: "Next",
+					label: "Próxima",
 					disabled: current >= pages - 1,
 				}),
 			),
@@ -101,8 +101,8 @@ export function inventoryScreen(
 	if (own) {
 		parts.push(
 			row(
-				button({ id: customId(INVENTORY_PANEL_ID, "shop", ownerId), label: "Shop", emoji: "🛒" }),
-				button({ id: customId(INVENTORY_PANEL_ID, "bal", ownerId), label: "Balance", emoji: "💰" }),
+				button({ id: customId(INVENTORY_PANEL_ID, "shop", ownerId), label: "Loja", emoji: "🛒" }),
+				button({ id: customId(INVENTORY_PANEL_ID, "bal", ownerId), label: "Saldo", emoji: "💰" }),
 			),
 		);
 	}

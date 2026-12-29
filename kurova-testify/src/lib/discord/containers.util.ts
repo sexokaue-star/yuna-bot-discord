@@ -168,10 +168,26 @@ function embedSections(shape: EmbedShape): { head: string; fields: string; foote
 	if (shape.title !== undefined) head.push(`## ${linked(shape.title, shape.url)}`);
 	if (shape.description !== undefined) head.push(shape.description);
 
-	const fields = (shape.fields ?? []).map((field) => {
+	// Inline fields stay inline: label and value on one line, neighbours sharing it, as an embed laid them out.
+	const fieldLines: string[] = [];
+	let inlineRun: string[] = [];
+	const flushInline = (): void => {
+		if (inlineRun.length > 0) fieldLines.push(inlineRun.join("  •  "));
+		inlineRun = [];
+	};
+	for (const field of shape.fields ?? []) {
 		const name = field.name.trim();
-		return name === "" || name === "\u200b" ? field.value : `**${name}**\n${field.value}`;
-	});
+		const labelled = name === "" || name === "\u200b" ? field.value : `**${name}:** ${field.value}`;
+		if (field.inline === true && !field.value.includes("\n")) {
+			if (inlineRun.length === 3 || inlineRun.join("  •  ").length + labelled.length > 110) flushInline();
+			inlineRun.push(labelled);
+		} else {
+			flushInline();
+			fieldLines.push(name === "" || name === "\u200b" ? field.value : `**${name}**\n${field.value}`);
+		}
+	}
+	flushInline();
+	const fields = fieldLines;
 
 	const stamp =
 		shape.timestamp === undefined

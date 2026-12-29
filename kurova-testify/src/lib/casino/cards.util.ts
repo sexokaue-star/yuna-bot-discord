@@ -28,7 +28,7 @@ export function shuffledDeck(roll: Roll = randomInt): Card[] {
 
 export function draw(deck: Card[]): Card {
 	const card = deck.pop();
-	if (card === undefined) throw new Error("The deck ran out of cards");
+	if (card === undefined) throw new Error("O baralho ficou sem cartas");
 
 	return card;
 }

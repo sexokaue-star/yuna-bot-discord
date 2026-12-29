@@ -20,25 +20,25 @@ import { type CasinoGame, type CasinoSettings } from "@testify/shared";
 /** The casino's switch, its games and its limits, applied the moment each control is used. */
 
 export function casinoSettingsPanel(settings: CasinoSettings, userId: string, note?: string): ContainerMessage {
-	const parts: ContainerPart[] = [text("## 🎰 Casino settings")];
+	const parts: ContainerPart[] = [text("## 🎰 Configurações do cassino")];
 	if (note !== undefined) parts.push(text(`-# ${note}`));
 
 	parts.push(
 		text(
 			settings.enabled
-				? "**Open.** Anybody with an economy account can play with their wallet here."
-				: "**Closed.** Every casino game is refused here until it is opened again. Hands already dealt can still finish.",
+				? "**Aberto.** Quem tiver conta na economia pode jogar com a carteira aqui."
+				: "**Fechado.** Todos os jogos do cassino ficam bloqueados aqui até abrir de novo. Mãos já distribuídas ainda podem terminar.",
 		),
 		row(
 			button({
 				id: customId(CASINO_SETTINGS_ID, settings.enabled ? "close" : "open", userId),
-				label: settings.enabled ? "Close the casino" : "Open the casino",
+				label: settings.enabled ? "Fechar o cassino" : "Abrir o cassino",
 				emoji: settings.enabled ? "🚫" : "✅",
 				style: settings.enabled ? ButtonStyle.Danger : ButtonStyle.Success,
 			}),
 		),
 		divider(),
-		text("### 🎲 Games\nPress a game to switch it on or off."),
+		text("### 🎲 Jogos\nAperte um jogo para ligar ou desligar."),
 	);
 
 	const gameButton = (game: CasinoGame): ReturnType<typeof button> =>
@@ -54,11 +54,11 @@ export function casinoSettingsPanel(settings: CasinoSettings, userId: string, no
 		row(...CASINO_GAMES.slice(0, 3).map(gameButton)),
 		row(...CASINO_GAMES.slice(3).map(gameButton)),
 		divider(),
-		text(`### 💰 Bet limits\n${limitsLine(settings)}`),
+		text(`### 💰 Limites de aposta\n${limitsLine(settings)}`),
 		row(
 			button({
 				id: customId(CASINO_SETTINGS_ID, "limits", userId),
-				label: "Change the limits",
+				label: "Alterar os limites",
 				emoji: "✏️",
 				style: ButtonStyle.Secondary,
 			}),
@@ -77,44 +77,45 @@ export function parseLimits(
 		const value = Number(raw.trim().replace(/[,_\s]/g, ""));
 		return Number.isInteger(value) && value >= CASINO_LIMITS.minBet && value <= CASINO_LIMITS.maxBet ? value : null;
 	};
-	const range = `a whole number from ${formatNumber(CASINO_LIMITS.minBet)} to ${formatNumber(CASINO_LIMITS.maxBet)}`;
+	const range = `um número inteiro de ${formatNumber(CASINO_LIMITS.minBet)} a ${formatNumber(CASINO_LIMITS.maxBet)}`;
 
 	const minBet = whole(min);
-	if (minBet === null) return { ok: false, reason: `The smallest bet has to be ${range}.` };
+	if (minBet === null) return { ok: false, reason: `A menor aposta precisa ser ${range}.` };
 
 	if (max.trim() === "") return { ok: true, minBet, maxBet: null };
 
 	const maxBet = whole(max);
-	if (maxBet === null) return { ok: false, reason: `The largest bet has to be ${range}, or left blank for no limit.` };
+	if (maxBet === null)
+		return { ok: false, reason: `A maior aposta precisa ser ${range}, ou ficar em branco para não ter limite.` };
 
 	return { ok: true, minBet, maxBet };
 }
 
-const percent = (fraction: number): string => `${(fraction * 100).toFixed(1)}%`;
+const percent = (fraction: number): string => `${(fraction * 100).toFixed(1).replace(".", ",")}%`;
 
 /** What each game pays and keeps, so a player can see the odds before sitting down. */
 export function casinoLobby(settings: CasinoSettings): ContainerMessage {
 	const lines: Record<CasinoGame, string> = {
 		roulette:
-			"Single zero. A number pays 35 to 1, a dozen or column 2 to 1, red, black, odd, even, low and high evens.",
-		blackjack: "Dealer stands on every 17. A natural pays 3 to 2, and you can double on your first two cards.",
-		slots: `Three reels. Three diamonds pay 500×, and the machine returns ${percent(slotsReturnToPlayer())} over time.`,
-		hilo: `Call the next card higher or lower. Each right call pays its odds less ${percent(1 - HILO_EDGE)}; cash out any time.`,
-		coinflip: `Call it. A right call pays ${COINFLIP_RETURN}× your bet.`,
-		dice: `Two dice. Under or over 7 pays ${DICE_RETURNS.under}×, exactly 7 pays ${DICE_RETURNS.seven}×.`,
+			"Um zero só. Número paga 35 para 1, dúzia ou coluna 2 para 1, e vermelho, preto, ímpar, par, baixo e alto pagam o dobro.",
+		blackjack: "O dealer para em todo 17. Um natural paga 3 para 2, e dá para dobrar nas duas primeiras cartas.",
+		slots: `Três rolos. Três diamantes pagam 500×, e a máquina devolve ${percent(slotsReturnToPlayer())} ao longo do tempo.`,
+		hilo: `Diga se a próxima carta é maior ou menor. Cada acerto paga suas chances menos ${percent(1 - HILO_EDGE)}; saque quando quiser.`,
+		coinflip: `Escolha um lado. Acertar paga ${String(COINFLIP_RETURN).replace(".", ",")}× a sua aposta.`,
+		dice: `Dois dados. Abaixo ou acima de 7 paga ${DICE_RETURNS.under}×, exatamente 7 paga ${DICE_RETURNS.seven}×.`,
 	};
 
 	const parts: ContainerPart[] = [
-		text("## 🎰 The casino"),
+		text("## 🎰 O cassino"),
 		text(
 			settings.enabled
-				? "Every bet comes straight out of your wallet, and every win goes straight back in."
-				: "**The casino is closed in this server.**",
+				? "Toda aposta sai direto da sua carteira, e todo prêmio volta direto para ela."
+				: "**O cassino está fechado neste servidor.**",
 		),
 		divider(),
 		...CASINO_GAMES.map((game) =>
 			text(
-				`**${CASINO_GAME_EMOJI[game]} ${CASINO_GAME_LABELS[game]}**${settings.games[game] ? "" : " · switched off here"}\n${lines[game]}`,
+				`**${CASINO_GAME_EMOJI[game]} ${CASINO_GAME_LABELS[game]}**${settings.games[game] ? "" : " · desativado aqui"}\n${lines[game]}`,
 			),
 		),
 		divider(),

@@ -28,26 +28,30 @@ export function heistForming(state: HeistState): HeistPost {
 		embeds: [
 			embed({
 				category: "economy",
-				title: "🎭 A heist is forming",
-				description: `<@${state.leaderId}> is putting a crew together. It starts ${discordTime(closesAt, "R")}, or when they press **Start now**.`,
+				title: "🎭 Um assalto está se formando",
+				description: `<@${state.leaderId}> está montando uma equipe. Começa ${discordTime(closesAt, "R")}, ou quando apertar **Começar agora**.`,
 				fields: [
-					{ name: "Stake", value: `**${formatNumber(state.stake)}** each`, inline: true },
+					{ name: "Aposta", value: `**${formatNumber(state.stake)}** de cada um`, inline: true },
 					{
-						name: "Crew",
-						value: `${String(state.participants.size)} of ${String(ECONOMY.heistMaxPlayers)}`,
+						name: "Equipe",
+						value: `${String(state.participants.size)} de ${String(ECONOMY.heistMaxPlayers)}`,
 						inline: true,
 					},
-					{ name: "Needs", value: `At least ${String(ECONOMY.heistMinPlayers)}`, inline: true },
-					{ name: "In the crew", value: [...state.participants].map((id) => `<@${id}>`).join(", ") },
+					{ name: "Precisa de", value: `Pelo menos ${String(ECONOMY.heistMinPlayers)}`, inline: true },
+					{ name: "Na equipe", value: [...state.participants].map((id) => `<@${id}>`).join(", ") },
 				],
 			}),
 		],
 		components: [
 			row(
-				button({ id: customId(HEIST_ID, "join", state.guildId), label: "Join the crew", style: ButtonStyle.Success }),
+				button({
+					id: customId(HEIST_ID, "join", state.guildId),
+					label: "Entrar na equipe",
+					style: ButtonStyle.Success,
+				}),
 				button({
 					id: customId(HEIST_ID, "start", state.guildId, state.leaderId),
-					label: "Start now",
+					label: "Começar agora",
 					style: ButtonStyle.Primary,
 				}),
 			),
@@ -63,7 +67,11 @@ export async function finishHeist(guildId: string, post: (message: HeistPost) =>
 	heists.delete(guildId);
 
 	if (state.participants.size < ECONOMY.heistMinPlayers) {
-		await post(calledOff(`Not enough people joined. A heist needs at least ${String(ECONOMY.heistMinPlayers)}.`));
+		await post(
+			calledOff(
+				`Não entrou gente suficiente. Um assalto precisa de pelo menos ${String(ECONOMY.heistMinPlayers)} pessoas.`,
+			),
+		);
 		return;
 	}
 
@@ -77,7 +85,7 @@ export async function finishHeist(guildId: string, post: (message: HeistPost) =>
 			state.guildId,
 			paid.map((userId) => ({ userId, gains: { wallet: state.stake } })),
 		);
-		await post(calledOff("Too many of the crew could not cover the stake, so everybody has been refunded."));
+		await post(calledOff("Muita gente da equipe não conseguiu cobrir a aposta, então todo mundo foi reembolsado."));
 		return;
 	}
 
@@ -95,16 +103,16 @@ export async function finishHeist(guildId: string, post: (message: HeistPost) =>
 		{ lastHeist: new Date() },
 	);
 
-	const crew = { name: "Crew", value: paid.map((id) => `<@${id}>`).join(", ") };
+	const crew = { name: "Equipe", value: paid.map((id) => `<@${id}>`).join(", ") };
 
 	if (!succeeded) {
 		await post({
 			embeds: [
 				embed({
 					category: "economy",
-					title: "🚨 The heist failed",
-					description: `Security caught the crew, and the pot of **${formatNumber(pot)}** is gone.`,
-					fields: [{ name: "Each member lost", value: formatNumber(state.stake), inline: true }, crew],
+					title: "🚨 O assalto deu errado",
+					description: `A segurança pegou a equipe, e o bolo de **${formatNumber(pot)}** já era.`,
+					fields: [{ name: "Cada um perdeu", value: formatNumber(state.stake), inline: true }, crew],
 				}),
 			],
 		});
@@ -115,11 +123,11 @@ export async function finishHeist(guildId: string, post: (message: HeistPost) =>
 		embeds: [
 			embed({
 				category: "economy",
-				title: "💰 The heist succeeded",
-				description: `The crew got away with **${formatNumber(payout * paid.length)}**.`,
+				title: "💰 O assalto deu certo",
+				description: `A equipe fugiu com **${formatNumber(payout * paid.length)}**.`,
 				fields: [
-					{ name: "Each member gets", value: `**${formatNumber(payout)}**`, inline: true },
-					{ name: "Profit each", value: `+${formatNumber(payout - state.stake)}`, inline: true },
+					{ name: "Cada um recebe", value: `**${formatNumber(payout)}**`, inline: true },
+					{ name: "Lucro de cada um", value: `+${formatNumber(payout - state.stake)}`, inline: true },
 					crew,
 				],
 			}),
@@ -128,5 +136,5 @@ export async function finishHeist(guildId: string, post: (message: HeistPost) =>
 }
 
 function calledOff(reason: string): HeistPost {
-	return { embeds: [embed({ category: "economy", title: "🎭 Heist called off", description: reason })] };
+	return { embeds: [embed({ category: "economy", title: "🎭 Assalto cancelado", description: reason })] };
 }

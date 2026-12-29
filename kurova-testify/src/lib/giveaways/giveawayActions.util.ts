@@ -23,7 +23,7 @@ async function answered<T>(work: Promise<T>): Promise<T> {
 	let timer: NodeJS.Timeout | undefined;
 	const late = new Promise<never>((_, reject) => {
 		timer = setTimeout(() => {
-			reject(new UserFacingError("Discord did not finish that. Look at the giveaway’s channel, then try again."));
+			reject(new UserFacingError("O Discord não terminou isso. Olhe o canal do sorteio e tente de novo."));
 		}, ANSWER_WITHIN_MS);
 	});
 
@@ -34,7 +34,10 @@ async function answered<T>(work: Promise<T>): Promise<T> {
 
 function loadedManager(client: TestifyClient): GiveawaysManager {
 	const manager = giveaways(client);
-	if (!manager.ready) throw new UserFacingError("Giveaways are still loading after a restart. Try again in a moment.");
+	if (!manager.ready)
+		throw new UserFacingError(
+			"Os sorteios ainda estão carregando depois da reinicialização. Tente de novo daqui a pouco.",
+		);
 	return manager;
 }
 
@@ -73,7 +76,7 @@ function managerFor(client: TestifyClient, guildId: string, messageId: string, m
 }
 
 export async function endGiveaway(client: TestifyClient, guildId: string, messageId: string): Promise<void> {
-	const missing = "I could not find a running giveaway with that message id.";
+	const missing = "Não achei um sorteio em andamento com esse id de mensagem.";
 	await answered(
 		managerFor(client, guildId, messageId, missing)
 			.end(messageId)
@@ -84,7 +87,7 @@ export async function endGiveaway(client: TestifyClient, guildId: string, messag
 }
 
 export async function rerollGiveaway(client: TestifyClient, guildId: string, messageId: string): Promise<void> {
-	const missing = "I could not reroll that giveaway. Check the message id.";
+	const missing = "Não consegui refazer esse sorteio. Confira o id da mensagem.";
 	await answered(
 		managerFor(client, guildId, messageId, missing)
 			.reroll(messageId)
@@ -95,7 +98,7 @@ export async function rerollGiveaway(client: TestifyClient, guildId: string, mes
 }
 
 export async function deleteGiveaway(client: TestifyClient, guildId: string, messageId: string): Promise<void> {
-	const missing = "I could not find a giveaway with that message id.";
+	const missing = "Não achei um sorteio com esse id de mensagem.";
 	await answered(
 		managerFor(client, guildId, messageId, missing)
 			.delete(messageId)

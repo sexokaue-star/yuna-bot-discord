@@ -21,45 +21,45 @@ export async function buildGuildEmbed(
 
 	const fields = [
 		{
-			name: "Server",
-			value: `**${escapeMarkdown(guild.name)}**\n\`${guild.id}\`\n-# Made ${discordTime(SnowflakeUtil.timestampFrom(guild.id), "R")}`,
+			name: "Servidor",
+			value: `**${escapeMarkdown(guild.name)}**\n\`${guild.id}\`\n-# Criado ${discordTime(SnowflakeUtil.timestampFrom(guild.id), "R")}`,
 			inline: true,
 		},
 		{
-			name: "Owner",
-			value: owner ? `${personText(owner)}\n\`${owner.id}\`` : `Unknown\n\`${guild.ownerId}\``,
+			name: "Dono",
+			value: owner ? `${personText(owner)}\n\`${owner.id}\`` : `Desconhecido\n\`${guild.ownerId}\``,
 			inline: true,
 		},
-		{ name: "Members", value: formatNumber(guild.memberCount), inline: true },
+		{ name: "Membros", value: formatNumber(guild.memberCount), inline: true },
 		// discord.js empties a server's channel list as the bot leaves it.
 		kind === "joined"
-			? { name: "Channels", value: formatNumber(guild.channels.cache.size), inline: true }
-			: { name: "Joined", value: discordMoment(guild.joinedAt), inline: true },
-		{ name: "Roles", value: formatNumber(guild.roles.cache.size), inline: true },
+			? { name: "Canais", value: formatNumber(guild.channels.cache.size), inline: true }
+			: { name: "Entrou", value: discordMoment(guild.joinedAt), inline: true },
+		{ name: "Cargos", value: formatNumber(guild.roles.cache.size), inline: true },
 		{
 			name: "Boosts",
-			value: `Level ${String(guild.premiumTier)} · ${formatNumber(guild.premiumSubscriptionCount ?? 0)}`,
+			value: `Nível ${String(guild.premiumTier)} · ${formatNumber(guild.premiumSubscriptionCount ?? 0)}`,
 			inline: true,
 		},
-		{ name: "Language", value: guild.preferredLocale, inline: true },
+		{ name: "Idioma", value: guild.preferredLocale, inline: true },
 	];
 
-	if (inviteUrl !== null) fields.push({ name: "Invite", value: inviteUrl, inline: false });
+	if (inviteUrl !== null) fields.push({ name: "Convite", value: inviteUrl, inline: false });
 
 	const icon = guild.iconURL();
 	const banner = guild.bannerURL({ size: 1024 });
 
 	return embed({
 		colour: kind === "joined" ? theme.colours.success : theme.colours.error,
-		title: kind === "joined" ? "📥 Joined a new server" : "📤 Left a server",
+		title: kind === "joined" ? "📥 Entrou em um novo servidor" : "📤 Saiu de um servidor",
 		description:
 			kind === "joined"
-				? `**${escapeMarkdown(guild.name)}** added ${bot} to their server.`
-				: `${bot} is no longer in **${escapeMarkdown(guild.name)}**.`,
+				? `**${escapeMarkdown(guild.name)}** adicionou ${bot} ao servidor.`
+				: `${bot} não está mais em **${escapeMarkdown(guild.name)}**.`,
 		fields,
 		...(icon !== null ? { thumbnail: icon } : {}),
 		...(banner !== null ? { image: banner } : {}),
-		footer: `Now in ${formatNumber(total)} ${total === 1 ? "server" : "servers"}`,
+		footer: `Agora em ${formatNumber(total)} ${total === 1 ? "servidor" : "servidores"}`,
 	});
 }
 

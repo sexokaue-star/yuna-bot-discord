@@ -17,7 +17,7 @@ interface AwayMember {
 export async function goAway(guildId: string, userId: string, note: string | null): Promise<StoredAfk> {
 	const cleaned = sanitiseLine(note ?? "");
 	if (cleaned.length > AFK.maxNote) {
-		throw new UserFacingError(`Keep your note to ${String(AFK.maxNote)} characters.`);
+		throw new UserFacingError(`Mantenha seu recado com no máximo ${String(AFK.maxNote)} caracteres.`);
 	}
 	return setAfk(guildId, userId, cleaned);
 }
@@ -25,12 +25,12 @@ export async function goAway(guildId: string, userId: string, note: string | nul
 export function awayConfirm(record: StoredAfk): EmbedBuilder {
 	return embed({
 		category: "community",
-		title: "💤 You are away",
+		title: "💤 Você está ausente",
 		description: [
 			record.note === ""
-				? "Anybody who mentions you here is told you are away."
-				: `Anybody who mentions you here is told: ${record.note}`,
-			"It comes off the next time you send a message in this server.",
+				? "Quem mencionar você aqui vai saber que você está ausente."
+				: `Quem mencionar você aqui vai saber: ${record.note}`,
+			"Ele sai na próxima vez que você enviar uma mensagem neste servidor.",
 		].join("\n"),
 	});
 }
@@ -42,7 +42,7 @@ export function awayNotice(members: readonly AwayMember[]): EmbedBuilder {
 		description: members
 			.map((member) => {
 				const note = member.note === "" ? "" : `: ${member.note}`;
-				return `💤 **${escapeMarkdown(member.name)}** is away${note} · ${discordTime(member.since, "R")}`;
+				return `💤 **${escapeMarkdown(member.name)}** está ausente${note} · ${discordTime(member.since, "R")}`;
 			})
 			.join("\n"),
 	});
@@ -51,7 +51,7 @@ export function awayNotice(members: readonly AwayMember[]): EmbedBuilder {
 export function welcomeBack(record: StoredAfk, now: number = Date.now()): EmbedBuilder {
 	return embed({
 		category: "community",
-		description: `👋 Welcome back. Your away note is off — you were away for ${formatDurationLong(now - record.updatedAt.getTime())}.`,
+		description: `👋 Bem-vindo de volta. Seu recado de ausência foi removido — você ficou ausente por ${formatDurationLong(now - record.updatedAt.getTime())}.`,
 	});
 }
 

@@ -10,9 +10,9 @@ export const COINFLIP_RETURN = 1.95;
 export const DICE_RETURNS: Record<DiceBet, number> = { under: 2, seven: 5, over: 2 };
 
 export const DICE_BET_LABELS: Record<DiceBet, string> = {
-	under: "Under 7",
-	seven: "Exactly 7",
-	over: "Over 7",
+	under: "Abaixo de 7",
+	seven: "Exatamente 7",
+	over: "Acima de 7",
 };
 
 export function flipCoin(roll: Roll = randomInt): CoinSide {

@@ -33,29 +33,29 @@ function betName(bet: RouletteBet): string {
 		case "number":
 			return String(bet.number ?? 0);
 		case "red":
-			return "Red";
+			return "Vermelho";
 		case "black":
-			return "Black";
+			return "Preto";
 		case "odd":
-			return "Odd";
+			return "Ímpar";
 		case "even":
-			return "Even";
+			return "Par";
 		case "low":
 			return "1–18";
 		case "high":
 			return "19–36";
 		case "dozen1":
-			return "1st 12";
+			return "1ª dúzia";
 		case "dozen2":
-			return "2nd 12";
+			return "2ª dúzia";
 		case "dozen3":
-			return "3rd 12";
+			return "3ª dúzia";
 		case "column1":
-			return "Col 1";
+			return "Coluna 1";
 		case "column2":
-			return "Col 2";
+			return "Coluna 2";
 		case "column3":
-			return "Col 3";
+			return "Coluna 3";
 	}
 }
 
@@ -63,7 +63,7 @@ function playerLine(player: RoundPlayer): string {
 	const spots = player.bets.map((placed) => betName(placed.bet)).join(", ");
 	return (
 		`${seatEmoji(player.seat)} **${escapeMarkdown(player.name)}** · ${String(player.bets.length)}/${String(ROULETTE_ROUND.maxBets)} ` +
-		`bets · **${formatNumber(staked(player))}** — ${spots}`
+		`apostas · **${formatNumber(staked(player))}** — ${spots}`
 	);
 }
 
@@ -75,7 +75,7 @@ function fitted(lines: string[], gap: string, limit: number): string {
 	let body = "";
 	for (const [index, line] of lines.entries()) {
 		if (body.length + gap.length + line.length > limit - 40) {
-			return `${body}\n-# …and ${String(lines.length - index)} more`;
+			return `${body}\n-# …e mais ${String(lines.length - index)}`;
 		}
 		body += `${index === 0 ? "" : gap}${line}`;
 	}
@@ -84,15 +84,15 @@ function fitted(lines: string[], gap: string, limit: number): string {
 
 function playersText(view: RoundView): string {
 	const betting = view.players.filter((player) => player.bets.length > 0);
-	if (betting.length === 0) return "*No bets yet. Be the first to put a chip down.*";
+	if (betting.length === 0) return "*Nenhuma aposta ainda. Seja o primeiro a colocar uma ficha.*";
 	return fitted(betting.map(playerLine), "\n", LIST_TEXT);
 }
 
 /** Says who may bet, so a reader knows whether the buttons are for them. */
 function accessLine(view: RoundView): string {
-	if (!view.private) return "🌐 **Public table** · anybody in the channel can join";
-	const host = view.hostName === "" ? "the host" : `**${escapeMarkdown(view.hostName)}**`;
-	return `🔒 **Private table** · only ${host} can bet`;
+	if (!view.private) return "🌐 **Mesa pública** · qualquer pessoa no canal pode entrar";
+	const host = view.hostName === "" ? "de quem abriu" : `**${escapeMarkdown(view.hostName)}**`;
+	return `🔒 **Mesa privada** · só ${host} pode apostar`;
 }
 
 function tableTotal(view: RoundView): number {
@@ -126,9 +126,9 @@ const BET_ROWS: readonly [outside: BetRow, bands: BetRow, columns: BetRow] = [
 export function chipChosenLine(chip: number, wallet: number): string {
 	const chips = Math.floor(wallet / chip);
 	return (
-		`Your chips are now worth **${formatNumber(chip)}** each on this round. ` +
-		`You have **${formatNumber(wallet)}** in your wallet, enough for **${formatNumber(chips)}** ` +
-		`${chips === 1 ? "chip" : "chips"}.`
+		`Suas fichas agora valem **${formatNumber(chip)}** cada nessa rodada. ` +
+		`Você tem **${formatNumber(wallet)}** na carteira, o bastante para **${formatNumber(chips)}** ` +
+		`${chips === 1 ? "ficha" : "fichas"}.`
 	);
 }
 
@@ -142,7 +142,7 @@ const POCKET_EMOJI = { red: "🔴", black: "⚫", green: "🟢" } as const;
 function historyLine(history: readonly number[]): string | null {
 	if (history.length === 0) return null;
 	const spins = history.map((pocket) => `${POCKET_EMOJI[pocketColour(pocket)]} **${String(pocket)}**`);
-	return `-# Last spins, newest first: ${spins.join(" · ")}`;
+	return `-# Últimos giros, do mais novo para o mais antigo: ${spins.join(" · ")}`;
 }
 
 function historyParts(view: RoundView): ContainerPart[] {
@@ -170,30 +170,30 @@ export function roundBettingMessage(view: RoundView): ContainerMessageWithFiles 
 	const total = tableTotal(view);
 
 	const parts: ContainerPart[] = [
-		text(`## ${CASINO_GAME_EMOJI.roulette} Place your bets!\n${accessLine(view)}`),
+		text(`## ${CASINO_GAME_EMOJI.roulette} Façam suas apostas!\n${accessLine(view)}`),
 		text(
 			(view.closesAt === null
-				? `Waiting for the first bet. The wheel spins ${String(ROULETTE_ROUND.bettingMs / SECOND_MS)} seconds after it lands.`
-				: `The wheel spins ${discordTime(view.closesAt, "R")}. **${formatNumber(total)}** on the table.`) +
-				(view.private ? " The host can press **Spin now** once a chip is down." : ""),
+				? `Esperando a primeira aposta. A roleta gira ${String(ROULETTE_ROUND.bettingMs / SECOND_MS)} segundos depois dela entrar.`
+				: `A roleta gira ${discordTime(view.closesAt, "R")}. **${formatNumber(total)}** na mesa.`) +
+				(view.private ? " Quem abriu a mesa pode apertar **Girar agora** depois de colocar uma ficha." : ""),
 		),
-		gallery("attachment://roulette-table.png", "The roulette table, with every chip placed so far."),
+		gallery("attachment://roulette-table.png", "A mesa de roleta, com todas as fichas colocadas até agora."),
 		...historyParts(view),
 		text(playersText(view)),
 		row(
 			...outside.map((choice) => betButton(view.id, choice.bet, choice.style)),
-			button({ id: customId(ROULETTE_ID, "num", view.id), label: "Number…", emoji: "🎯", style: ButtonStyle.Success }),
+			button({ id: customId(ROULETTE_ID, "num", view.id), label: "Número…", emoji: "🎯", style: ButtonStyle.Success }),
 		),
 		row(...bands.map((choice) => betButton(view.id, choice.bet, choice.style))),
 		row(
 			...columns.map((choice) => betButton(view.id, choice.bet, choice.style)),
 			button({
 				id: customId(ROULETTE_ID, "chip", view.id),
-				label: "Other…",
+				label: "Outras…",
 				emoji: "🪙",
 				style: ButtonStyle.Secondary,
 			}),
-			button({ id: customId(ROULETTE_ID, "clear", view.id), label: "Clear mine", style: ButtonStyle.Danger }),
+			button({ id: customId(ROULETTE_ID, "clear", view.id), label: "Limpar as minhas", style: ButtonStyle.Danger }),
 		),
 		row(
 			...ROULETTE_ROUND.chips.map((amount) =>
@@ -210,7 +210,7 @@ export function roundBettingMessage(view: RoundView): ContainerMessageWithFiles 
 					row(
 						button({
 							id: customId(ROULETTE_ID, "spin", view.id),
-							label: "Spin now",
+							label: "Girar agora",
 							emoji: CASINO_GAME_EMOJI.roulette,
 							style: ButtonStyle.Success,
 							disabled: roundChips(view).length === 0,
@@ -219,9 +219,9 @@ export function roundBettingMessage(view: RoundView): ContainerMessageWithFiles 
 				]
 			: []),
 		text(
-			`-# Each press puts one chip down, **${formatNumber(view.chip)}** unless you pick another size with the 🪙 ` +
-				`buttons, and takes it from your wallet as it lands. Up to ${String(ROULETTE_ROUND.maxBets)} bets each. ` +
-				"A number pays 35 to 1, a dozen or column 2 to 1, the rest evens.",
+			`-# Cada toque coloca uma ficha, de **${formatNumber(view.chip)}** a menos que você escolha outro valor nos botões 🪙, ` +
+				`e o valor sai da sua carteira na hora. Até ${String(ROULETTE_ROUND.maxBets)} apostas por pessoa. ` +
+				"Número paga 35 para 1, dúzia ou coluna 2 para 1, e o resto paga o dobro.",
 		),
 	];
 
@@ -231,12 +231,12 @@ export function roundBettingMessage(view: RoundView): ContainerMessageWithFiles 
 /** No more bets: the wheel turning over the table as it stood when betting closed. */
 export function roundSpinningMessage(view: RoundView, gif: Buffer): ContainerMessageWithFiles {
 	const parts: ContainerPart[] = [
-		text(`## ${CASINO_GAME_EMOJI.roulette} No more bets!\n${accessLine(view)}`),
-		gallery("attachment://roulette.gif", "The wheel spinning."),
-		gallery("attachment://roulette-table.png", "The table as betting closed."),
+		text(`## ${CASINO_GAME_EMOJI.roulette} Apostas encerradas!\n${accessLine(view)}`),
+		gallery("attachment://roulette.gif", "A roleta girando."),
+		gallery("attachment://roulette-table.png", "A mesa quando as apostas fecharam."),
 		...historyParts(view),
 		text(playersText(view)),
-		text("-# The ball is rolling…"),
+		text("-# A bolinha está rolando…"),
 	];
 
 	return finish(parts, [new AttachmentBuilder(gif, { name: "roulette.gif" }), boardFile(view)]);
@@ -258,10 +258,10 @@ function betLines(player: RoundPlayer, pocket: number): string[] {
 
 	return [...spots.values()].map(({ bet, amount }) => {
 		const pays = rouletteReturn(bet.kind);
-		const spot = `**${betName(bet)}** (${String(pays - 1)} to 1)`;
+		const spot = `**${betName(bet)}** (${String(pays - 1)} para 1)`;
 		return betWins(bet, pocket)
 			? `> ✅ ${spot} · ${formatNumber(amount)} → **${formatNumber(amount * pays)}**`
-			: `> ❌ ${spot} · ${formatNumber(amount)} lost`;
+			: `> ❌ ${spot} · ${formatNumber(amount)} perdidos`;
 	});
 }
 
@@ -276,16 +276,16 @@ function playerBlock(result: PlayerResult, pocket: number): string {
 	const profit = profitOf(result);
 	const headline =
 		profit > 0
-			? `${name} won **${formatNumber(profit)}** 🎉`
+			? `${name} ganhou **${formatNumber(profit)}** 🎉`
 			: profit < 0
-				? `${name} lost **${formatNumber(-profit)}**`
-				: `${name} broke even`;
+				? `${name} perdeu **${formatNumber(-profit)}**`
+				: `${name} ficou no zero a zero`;
 	const spots = new Set(player.bets.map((placed) => spotKey(placed.bet))).size;
-	const collected = result.returned === 0 ? "nothing came back" : `**${formatNumber(result.returned)}** came back`;
+	const collected = result.returned === 0 ? "nada voltou" : `**${formatNumber(result.returned)}** voltaram`;
 
 	return [
 		headline,
-		`-# Bet ${formatNumber(result.staked)} on ${String(spots)} ${spots === 1 ? "spot" : "spots"} · ${collected}`,
+		`-# Apostou ${formatNumber(result.staked)} em ${String(spots)} ${spots === 1 ? "casa" : "casas"} · ${collected}`,
 		...betLines(player, pocket),
 	].join("\n");
 }
@@ -306,17 +306,17 @@ function resultsText(view: RoundView, pocket: number): string[] {
 
 	const parts: string[] = [
 		winners.length > 0
-			? section("### 🏆 Winners", winners)
-			: "### 🏆 Winners\n*Nobody came out ahead this time. The house takes the table.*",
+			? section("### 🏆 Ganhadores", winners)
+			: "### 🏆 Ganhadores\n*Ninguém saiu na frente dessa vez. A casa leva a mesa.*",
 	];
-	if (even.length > 0) parts.push(section("### 🤝 Broke even", even));
-	if (losers.length > 0) parts.push(section("### 💸 Losers", losers));
+	if (even.length > 0) parts.push(section("### 🤝 No zero a zero", even));
+	if (losers.length > 0) parts.push(section("### 💸 Perdedores", losers));
 
 	const paid = results.reduce((sum, result) => sum + result.returned, 0);
-	const players = results.length === 1 ? "1 player" : `${String(results.length)} players`;
+	const players = results.length === 1 ? "1 jogador" : `${String(results.length)} jogadores`;
 	parts.push(
-		`-# ${accessLine(view)} · ${players} · ${formatNumber(tableTotal(view))} on the table · ` +
-			`${formatNumber(paid)} paid out. Winnings are already in your wallet.`,
+		`-# ${accessLine(view)} · ${players} · ${formatNumber(tableTotal(view))} na mesa · ` +
+			`${formatNumber(paid)} pagos. Os prêmios já estão na sua carteira.`,
 	);
 	return parts;
 }
@@ -328,7 +328,7 @@ function playAgainRow(view: Pick<RoundView, "chip" | "private" | "hostId">): Con
 			id: view.private
 				? customId(ROULETTE_ID, "again", String(view.chip), "private", view.hostId)
 				: customId(ROULETTE_ID, "again", String(view.chip), "public"),
-			label: `New round · ${formatNumber(view.chip)} chip`,
+			label: `Nova rodada · ficha de ${formatNumber(view.chip)}`,
 			emoji: CASINO_GAME_EMOJI.roulette,
 			style: ButtonStyle.Primary,
 		}),
@@ -341,8 +341,8 @@ export function roundSettledMessage(view: RoundView, still: Buffer | null): Cont
 	if (pocket === null || roundChips(view).length === 0) {
 		return finish(
 			[
-				text(`## ${CASINO_GAME_EMOJI.roulette} Roulette\n${accessLine(view)}`),
-				text("Nobody placed a bet before the wheel was due, so it did not spin."),
+				text(`## ${CASINO_GAME_EMOJI.roulette} Roleta\n${accessLine(view)}`),
+				text("Ninguém apostou antes da hora de girar, então a roleta não girou."),
 				playAgainRow(view),
 			],
 			[],
@@ -354,15 +354,15 @@ export function roundSettledMessage(view: RoundView, still: Buffer | null): Cont
 	const parts: ContainerPart[] = [
 		text(
 			`# 🎯 ${String(pocket)} ${pocketColour(pocket)}` +
-				(also.length === 0 ? "\n-# Zero: only a chip on 0 pays." : `\n-# Also paid: ${also.join(" · ")}`),
+				(also.length === 0 ? "\n-# Zero: só paga quem tiver ficha no 0." : `\n-# Também pagou: ${also.join(" · ")}`),
 		),
 	];
 	if (still !== null) {
 		files.unshift(new AttachmentBuilder(still, { name: "roulette.png" }));
-		parts.push(gallery("attachment://roulette.png", `The ball landed on ${String(pocket)}.`));
+		parts.push(gallery("attachment://roulette.png", `A bolinha caiu no ${String(pocket)}.`));
 	}
 	parts.push(
-		gallery("attachment://roulette-table.png", "The table, with the winning chips ringed in gold."),
+		gallery("attachment://roulette-table.png", "A mesa, com as fichas vencedoras cercadas de dourado."),
 		...historyParts(view),
 		...resultsText(view, pocket).map((block) => text(block)),
 		playAgainRow(view),

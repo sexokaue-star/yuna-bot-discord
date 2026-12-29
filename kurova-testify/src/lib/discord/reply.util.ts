@@ -20,6 +20,19 @@ export async function reply(interaction: CommandInput, options: InteractionReply
 	noteAnswered(interaction);
 }
 
+/**
+ * Answers exactly as built, for a message whose format the server chose (welcome text/embed/card):
+ * converting it to a container would erase the choice the test is meant to show.
+ */
+export async function replyAsBuilt(interaction: CommandInput, options: InteractionReplyOptions): Promise<void> {
+	if (interaction.deferred || interaction.replied) {
+		await interaction.editReply(options as InteractionEditReplyOptions);
+	} else {
+		await interaction.reply(options);
+	}
+	noteAnswered(interaction);
+}
+
 /** Redraws a panel in place, or answers privately when its form was opened from somewhere the panel cannot be edited. */
 export async function redrawPanel(interaction: ComponentInteraction, panel: ContainerMessage): Promise<void> {
 	if (!interaction.isModalSubmit() || interaction.isFromMessage()) {

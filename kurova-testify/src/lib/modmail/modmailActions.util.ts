@@ -92,21 +92,21 @@ export async function applyModmailSettings(
 	const channelId = patch.channelId === undefined ? current.channelId : patch.channelId;
 
 	if (patch.enabled === true && channelId === null) {
-		throw new UserFacingError("Pick a channel for mod mail before turning it on.");
+		throw new UserFacingError("Escolha um canal para o mod mail antes de ativá-lo.");
 	}
 	if (patch.channelId !== undefined && patch.channelId !== null) {
 		const channel = guild.channels.cache.get(patch.channelId);
-		if (channel?.type !== ChannelType.GuildText) throw new UserFacingError("Pick a text channel for mod mail.");
+		if (channel?.type !== ChannelType.GuildText) throw new UserFacingError("Escolha um canal de texto para o mod mail.");
 		if (!usableChannel(guild, channel)) {
 			throw new UserFacingError(
-				"I need to send messages, create public threads and manage threads in that channel. Pick another, or let me.",
+				"Preciso enviar mensagens, criar tópicos públicos e gerenciar tópicos nesse canal. Escolha outro ou me permita.",
 			);
 		}
 	}
 	if (patch.pingRoleId !== undefined && patch.pingRoleId !== null) {
-		if (patch.pingRoleId === guild.id) throw new UserFacingError("Mod mail will not ping everybody. Pick a role.");
+		if (patch.pingRoleId === guild.id) throw new UserFacingError("O mod mail não vai marcar todo mundo. Escolha um cargo.");
 		const role = guild.roles.cache.get(patch.pingRoleId);
-		if (role === undefined) throw new UserFacingError("That role is not in this server.");
+		if (role === undefined) throw new UserFacingError("Esse cargo não está neste servidor.");
 		const problem = patch.pingRoleId === current.pingRoleId ? null : pingProblem(role, mentionsEveryRole);
 		if (problem !== null) throw new UserFacingError(problem);
 	}
@@ -138,25 +138,25 @@ export async function startConversation(
 
 	const settings = await getModmailSettings(guild.id);
 	if (settings?.enabled !== true || settings.channelId === null) {
-		throw new UserFacingError(`**${escapeMarkdown(guild.name)}** does not take mod mail.`);
+		throw new UserFacingError(`**${escapeMarkdown(guild.name)}** não aceita mod mail.`);
 	}
 	if ((await guild.members.fetch(user.id).catch(() => null)) === null) {
-		throw new UserFacingError(`You are not in **${escapeMarkdown(guild.name)}**.`);
+		throw new UserFacingError(`Você não está em **${escapeMarkdown(guild.name)}**.`);
 	}
 
 	const channel = guild.channels.cache.get(settings.channelId);
 	if (!usableChannel(guild, channel)) {
 		throw new UserFacingError(
-			`**${escapeMarkdown(guild.name)}**'s mod mail cannot take messages right now. Try again later.`,
+			`O mod mail de **${escapeMarkdown(guild.name)}** não pode receber mensagens agora. Tente mais tarde.`,
 		);
 	}
 
 	const claimed = await claimConversation({ guildId: guild.id, userId: user.id, username: user.username });
 	if (claimed === null) {
 		const open = await openConversationOf(user.id);
-		const where = client.guilds.cache.get(open?.guildId ?? "")?.name ?? "another server";
+		const where = client.guilds.cache.get(open?.guildId ?? "")?.name ?? "outro servidor";
 		throw new UserFacingError(
-			`You already have a conversation open with the staff of **${escapeMarkdown(where)}**. Close it first, from the message I sent you.`,
+			`Você já tem uma conversa aberta com a equipe de **${escapeMarkdown(where)}**. Feche-a primeiro, pela mensagem que te enviei.`,
 		);
 	}
 
@@ -180,7 +180,7 @@ export async function startConversation(
 		if (threadId !== null) await guild.channels.delete(threadId).catch(() => undefined);
 		await dropConversation(guild.id, claimed.id);
 		client.logger.warn({ err: toError(error), guildId: guild.id }, "[MODMAIL] Could not open a thread for mod mail.");
-		throw new UserFacingError("I could not open a thread for that. Try again later.");
+		throw new UserFacingError("Não consegui abrir um tópico para isso. Tente mais tarde.");
 	}
 
 	const told = await user.send(openedNotice(guild.name, claimed.id, user.id)).then(
@@ -255,7 +255,7 @@ export async function relayFromMember(
 
 	// A thread still being made, or one Discord failed to fetch for a moment, is not one staff closed.
 	const notNow = (): Promise<unknown> =>
-		message.reply(containerPayload({ content: "⚠️ I could not pass that on. Try again in a moment.", ...SILENT }));
+		message.reply(containerPayload({ content: "⚠️ Não consegui repassar isso. Tente de novo em instantes.", ...SILENT }));
 	if (conversation.threadId === null) {
 		await notNow();
 		return;
@@ -283,7 +283,7 @@ export async function relayFromMember(
 		offered.delete(conversation.userId);
 		await message.reply(
 			containerPayload({
-				content: "📬 That conversation was closed by the server's staff. Write to me again to start a new one.",
+				content: "📬 Essa conversa foi fechada pela equipe do servidor. Escreva para mim de novo para começar outra.",
 				...SILENT,
 			}),
 		);
@@ -328,8 +328,8 @@ export async function relayFromStaff(
 		);
 		const why =
 			error instanceof DiscordAPIError
-				? "I could not deliver that: they have closed their direct messages, or no longer share a server with me."
-				: "Discord did not answer, so I cannot tell whether that reached them. Send it again if they do not reply.";
+				? "Não consegui entregar: a pessoa fechou as mensagens diretas ou não compartilha mais um servidor comigo."
+				: "O Discord não respondeu, então não sei se isso chegou. Envie de novo se não responderem.";
 		await message.reply(containerPayload({ content: `⚠️ ${why}`, ...SILENT }));
 		return;
 	}
@@ -346,7 +346,7 @@ export async function closeModmail(
 	side: "staff" | "member",
 ): Promise<StoredConversation> {
 	const closed = await closeConversation(guildId, conversationId, by.id);
-	if (closed === null) throw new UserFacingError("That conversation is already closed.");
+	if (closed === null) throw new UserFacingError("Essa conversa já está fechada.");
 	offered.delete(closed.userId);
 
 	const guild = client.guilds.cache.get(guildId);
@@ -355,7 +355,7 @@ export async function closeModmail(
 			? null
 			: await guild.channels.fetch(closed.threadId).catch(() => null);
 	if (thread?.isThread() === true) {
-		const line = side === "member" ? "🔒 They closed the conversation." : `🔒 Closed by ${escapeMarkdown(by.name)}.`;
+		const line = side === "member" ? "🔒 A pessoa fechou a conversa." : `🔒 Fechada por ${escapeMarkdown(by.name)}.`;
 		await thread.send(containerPayload({ content: line, ...SILENT })).catch(() => undefined);
 		await thread.edit({ locked: true, archived: true }).catch(() => undefined);
 	}
@@ -366,7 +366,7 @@ export async function closeModmail(
 			.then((user) =>
 				user.send(
 					containerPayload({
-						content: `📬 Your conversation with the staff of **${escapeMarkdown(guild?.name ?? "that server")}** is closed. Write to me again to start a new one.`,
+						content: `📬 Sua conversa com a equipe de **${escapeMarkdown(guild?.name ?? "esse servidor")}** está fechada. Escreva para mim de novo para começar outra.`,
 						...SILENT,
 					}),
 				),

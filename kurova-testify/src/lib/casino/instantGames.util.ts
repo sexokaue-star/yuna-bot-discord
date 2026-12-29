@@ -12,7 +12,7 @@ type InstantGame = Extract<CasinoGame, "slots" | "coinflip" | "dice">;
 
 export interface InstantOutcome {
 	game: InstantGame;
-	/** What was bet on, in words, e.g. "Red" or "Exactly 7". */
+	/** What was bet on, in words, e.g. "Red" or "Exatamente 7". */
 	betLine: string;
 	/** Everything handed back, stake included; zero on a loss. */
 	returned: number;
@@ -26,13 +26,13 @@ export interface InstantOutcome {
 }
 
 const SYMBOL_NAMES: Record<SlotSymbol, string> = {
-	cherry: "Cherry",
-	lemon: "Lemon",
-	bell: "Bell",
+	cherry: "Cereja",
+	lemon: "Limão",
+	bell: "Sino",
 	bar: "BAR",
-	star: "Star",
-	seven: "Seven",
-	diamond: "Diamond",
+	star: "Estrela",
+	seven: "Sete",
+	diamond: "Diamante",
 };
 
 export function slotsOutcome(stake: number, roll: Roll = randomInt): InstantOutcome {
@@ -41,12 +41,12 @@ export function slotsOutcome(stake: number, roll: Roll = randomInt): InstantOutc
 
 	return {
 		game: "slots",
-		betLine: "One line",
+		betLine: "Uma linha",
 		returned: stake * multiple,
 		result:
 			multiple > 0
-				? `${reels.map((symbol) => SYMBOL_NAMES[symbol]).join(" · ")} pays **${multiple}×**.`
-				: `${reels.map((symbol) => SYMBOL_NAMES[symbol]).join(" · ")} pays nothing.`,
+				? `${reels.map((symbol) => SYMBOL_NAMES[symbol]).join(" · ")} paga **${multiple}×**.`
+				: `${reels.map((symbol) => SYMBOL_NAMES[symbol]).join(" · ")} não paga nada.`,
 		again: "line",
 		file: "slots",
 		animate: () => slotsSpin(reels),
@@ -59,9 +59,9 @@ export function coinflipOutcome(call: CoinSide, stake: number, roll: Roll = rand
 
 	return {
 		game: "coinflip",
-		betLine: call === "heads" ? "Heads" : "Tails",
+		betLine: call === "heads" ? "Cara" : "Coroa",
 		returned: landed === call ? Math.floor(stake * COINFLIP_RETURN) : 0,
-		result: `The coin landed on **${landed}**.`,
+		result: `A moeda caiu em **${landed === "heads" ? "cara" : "coroa"}**.`,
 		again: call,
 		file: "coinflip",
 		animate: () => coinToss(landed),
@@ -76,7 +76,7 @@ export function diceOutcome(bet: DiceBet, stake: number, roll: Roll = randomInt)
 		game: "dice",
 		betLine: DICE_BET_LABELS[bet],
 		returned: diceWins(bet, dice) ? stake * DICE_RETURNS[bet] : 0,
-		result: `The dice show **${dice[0]}** and **${dice[1]}**, for **${dice[0] + dice[1]}**.`,
+		result: `Os dados mostram **${dice[0]}** e **${dice[1]}**, somando **${dice[0] + dice[1]}**.`,
 		again: bet,
 		file: "dice",
 		animate: () => diceRoll(dice),

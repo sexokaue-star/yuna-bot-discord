@@ -80,7 +80,8 @@ export async function playInstant(
 	settle: (stake: number) => InstantOutcome,
 ): Promise<void> {
 	const key = `${player.guildId}:${player.userId}`;
-	if (drawing.has(key)) throw new UserFacingError("Your last game is still being dealt. Give it a second.");
+	if (drawing.has(key))
+		throw new UserFacingError("Seu último jogo ainda está sendo distribuído. Espera um segundinho.");
 
 	const deal = async (): Promise<{ outcome: InstantOutcome; bet: number; wallet: number; durationMs: number }> => {
 		const { bet, held } = await readBet(player, amount);

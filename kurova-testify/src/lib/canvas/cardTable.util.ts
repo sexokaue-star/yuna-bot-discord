@@ -75,7 +75,7 @@ interface BlackjackTable {
 
 // The dealer sits across the table from the player, so their label is at the top and the player's at the bottom.
 const BLACKJACK = { height: 440, dealerLabel: 34, dealerCards: 58, middle: 222, playerCards: 258, playerLabel: 410 };
-const BLACKJACK_RULES = "BLACKJACK PAYS 3 TO 2 · DEALER STANDS ON 17";
+const BLACKJACK_RULES = "BLACKJACK PAGA 3 PARA 2 · DEALER PARA NO 17";
 
 export function blackjackTable(table: BlackjackTable): Buffer {
 	const { canvas, ctx } = blankCanvas(TABLE_WIDTH, BLACKJACK.height);
@@ -100,7 +100,7 @@ export function blackjackTable(table: BlackjackTable): Buffer {
 	}
 
 	drawHand(ctx, table.player, BLACKJACK.playerCards, room);
-	drawPill(ctx, "You", table.playerTotal, centre, BLACKJACK.playerLabel, { align: "center" });
+	drawPill(ctx, "Você", table.playerTotal, centre, BLACKJACK.playerLabel, { align: "center" });
 
 	return pngOf(canvas);
 }
@@ -126,12 +126,15 @@ export function hiloTable(table: HiLoTable): Buffer {
 
 	// The pot and the result share the space beside the card, both centred in it.
 	const beside = (cardRight + TABLE_WIDTH - 24) / 2;
-	drawPill(ctx, "Pot", `×${table.multiplier.toFixed(2)}`, beside, 76, { align: "center", accent: GOLD });
+	drawPill(ctx, "Bolo", `×${table.multiplier.toFixed(2).replace(".", ",")}`, beside, 76, {
+		align: "center",
+		accent: GOLD,
+	});
 	if (table.banner !== undefined) drawBanner(ctx, table.banner, beside, 146);
 
 	const shown = table.history.slice(-HILO_HISTORY_SHOWN);
 	if (shown.length > 0) {
-		drawText(ctx, "Earlier cards", 36, 236, { size: 14, weight: 600, colour: "rgba(255, 255, 255, 0.75)" });
+		drawText(ctx, "Cartas anteriores", 36, 236, { size: 14, weight: 600, colour: "rgba(255, 255, 255, 0.75)" });
 
 		shown.forEach((card, index) => {
 			drawCard(ctx, card, 36 + index * 50, 252, CARD_WIDTH * 0.48, CARD_HEIGHT * 0.48);

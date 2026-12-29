@@ -38,7 +38,7 @@ const POCKET_FILL = { red: "#c0262d", black: "#17181c", green: "#16813d" } as co
 /** Zero sits at the top and the pockets run clockwise from it. */
 export function pocketAngle(pocket: number): number {
 	const index = WHEEL_ORDER.indexOf(pocket as (typeof WHEEL_ORDER)[number]);
-	if (index === -1) throw new Error(`${pocket} is not a pocket on the wheel`);
+	if (index === -1) throw new Error(`${pocket} não é uma casa da roleta`);
 
 	return -Math.PI / 2 + index * STEP;
 }

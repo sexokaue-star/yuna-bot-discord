@@ -47,15 +47,15 @@ interface Rect {
 const OUTSIDE_ROW: RouletteBet["kind"][] = ["low", "even", "red", "black", "odd", "high"];
 const OUTSIDE_LABEL: Partial<Record<RouletteBet["kind"], string>> = {
 	low: "1–18",
-	even: "EVEN",
-	odd: "ODD",
+	even: "PAR",
+	odd: "ÍMPAR",
 	high: "19–36",
-	dozen1: "1st 12",
-	dozen2: "2nd 12",
-	dozen3: "3rd 12",
-	column1: "2 to 1",
-	column2: "2 to 1",
-	column3: "2 to 1",
+	dozen1: "1ª 12",
+	dozen2: "2ª 12",
+	dozen3: "3ª 12",
+	column1: "2 para 1",
+	column2: "2 para 1",
+	column3: "2 para 1",
 };
 
 /** Where a spot sits on the layout: numbers in three rows with 3, 6, 9… along the top, as on a real table. */
@@ -235,7 +235,7 @@ export function historySpots(count: number): { x: number; y: number; radius: num
 
 function drawHistory(ctx: SKRSContext2D, history: readonly number[]): void {
 	const spots = historySpots(history.length);
-	drawText(ctx, "LAST SPINS", LAYOUT.margin, spots[0]?.y ?? 0, {
+	drawText(ctx, "ÚLTIMOS GIROS", LAYOUT.margin, spots[0]?.y ?? 0, {
 		size: 15,
 		weight: 700,
 		colour: "#f4efe3",

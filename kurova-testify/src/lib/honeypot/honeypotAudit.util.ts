@@ -24,20 +24,20 @@ export function honeypotCaught(message: Message<true>, caught: Caught): AuditEnt
 	return {
 		event: "honeypotCatch",
 		emoji: "🍯",
-		title: "Caught by the honeypot",
+		title: "Pego pelo honeypot",
 		tone: "moderated",
 		lines: [
-			...line("Member", personText(author)),
-			...line("Posted in", `<#${channelId}>`),
-			...line("Account made", madeAt(author.id)),
+			...line("Membro", personText(author)),
+			...line("Postado em", `<#${channelId}>`),
+			...line("Conta criada", madeAt(author.id)),
 			...line(
-				"Ban",
+				"Banimento",
 				caught.lifted
-					? "Given and lifted straight away, so they can come back"
-					: "Given, but Discord would not lift it. I try again within two minutes",
+					? "Aplicado e removido na hora, para a pessoa poder voltar"
+					: "Aplicado, mas o Discord não removeu. Tento de novo em até dois minutos",
 			),
-			...line("Deleted", `Everything they posted in this server in ${cleanupWords(caught.cleanupHours)}`),
-			...line("Note to them", noteSent(caught)),
+			...line("Apagadas", `Tudo que a pessoa postou neste servidor ${cleanupWords(caught.cleanupHours)}`),
+			...line("Recado para a pessoa", noteSent(caught)),
 			...said.lines,
 		],
 		quotes: said.quotes,
@@ -48,8 +48,8 @@ export function honeypotCaught(message: Message<true>, caught: Caught): AuditEnt
 }
 
 function noteSent({ noted, invited }: Caught): string {
-	if (!noted) return "Not sent, as I cannot message them, so they have no invite back";
+	if (!noted) return "Não enviado, pois não consigo mandar mensagem para a pessoa, então ela não tem convite para voltar";
 	return invited
-		? "Sent, with an invite back that works once"
-		: "Sent without an invite, as I could not make one, so it says to ask for one";
+		? "Enviado, com um convite de retorno que funciona uma vez"
+		: "Enviado sem convite, pois não consegui criar um, então pede para a pessoa solicitar um";
 }

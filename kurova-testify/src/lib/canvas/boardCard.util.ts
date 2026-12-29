@@ -174,11 +174,11 @@ function rankBadge(draw: SKRSContext2D, rank: number, x: number, y: number): voi
 }
 
 function youPill(draw: SKRSContext2D, x: number, y: number, accent: string): void {
-	const width = measureText(draw, "YOU", { size: 13, weight: 700, colour: accent }) + 20;
+	const width = measureText(draw, "VOCÊ", { size: 13, weight: 700, colour: accent }) + 20;
 	draw.fillStyle = accent;
 	roundedRect(draw, x, y - 12, width, 24, 12);
 	draw.fill();
-	drawText(draw, "YOU", x + width / 2, y + 1, { size: 13, weight: 700, colour: INK.onMedal, align: "center" });
+	drawText(draw, "VOCÊ", x + width / 2, y + 1, { size: 13, weight: 700, colour: INK.onMedal, align: "center" });
 }
 
 function row(draw: SKRSContext2D, entry: BoardRow, top: number, avatar: Image | null, theme: BoardTheme): void {
@@ -280,7 +280,7 @@ export async function renderBoardImage(card: BoardCard): Promise<AttachmentBuild
 	}
 
 	if (layout.viewer !== null) {
-		drawText(draw, card.viewer === null ? "WHERE YOU STAND" : "YOUR RANK", PADDING + 6, layout.viewer - 20, {
+		drawText(draw, card.viewer === null ? "SUA POSIÇÃO" : "SEU RANK", PADDING + 6, layout.viewer - 20, {
 			size: 14,
 			weight: 700,
 			colour: INK.faint,

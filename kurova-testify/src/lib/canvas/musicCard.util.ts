@@ -52,10 +52,10 @@ export function musicCardText(track: Track): MusicCardText {
 	const author = track.author?.trim() ?? "";
 
 	return {
-		eyebrow: `NOW PLAYING · ${source.toUpperCase()}`,
-		title: track.title.trim() === "" ? "Untitled" : track.title.trim(),
-		author: author === "" ? `From ${source}` : author,
-		length: track.durationMs === null ? "LIVE" : formatClock(track.durationMs),
+		eyebrow: `TOCANDO AGORA · ${source.toUpperCase()}`,
+		title: track.title.trim() === "" ? "Sem título" : track.title.trim(),
+		author: author === "" ? `De ${source}` : author,
+		length: track.durationMs === null ? "AO VIVO" : formatClock(track.durationMs),
 	};
 }
 

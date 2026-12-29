@@ -1,5 +1,19 @@
 import { DAY_MS } from "@config/constants";
-import { MONTHS } from "@testify/shared";
+
+const MONTH_NAMES = [
+	"janeiro",
+	"fevereiro",
+	"março",
+	"abril",
+	"maio",
+	"junho",
+	"julho",
+	"agosto",
+	"setembro",
+	"outubro",
+	"novembro",
+	"dezembro",
+] as const;
 
 /** Which birthdays fall today and which come next, in UTC, as arithmetic every case of which is a test. */
 
@@ -17,7 +31,7 @@ export function birthdaysOn(now: Date): { day: number; month: number }[] {
 }
 
 export function dayMonth(day: number, month: number): string {
-	return `${String(day)} ${MONTHS[month - 1] ?? ""}`;
+	return `${String(day)} de ${MONTH_NAMES[month - 1] ?? ""}`;
 }
 
 /** Whole days until the birthday next comes round, counting today as 0. */

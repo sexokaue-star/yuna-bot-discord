@@ -44,13 +44,13 @@ const MOST_THREADS = 10;
 /** Discord names no more members than this in one request, and far fewer already make a channel busy. */
 const MOST_ASKED_ABOUT = 100;
 
-const MADE_FOR_IT = "Pick a channel made only for the trap.";
+const MADE_FOR_IT = "Escolha um canal feito só para a armadilha.";
 
 function requireTrapChannel(guild: Guild, channelId: string): TrapChannel {
 	const channel = guild.channels.cache.get(channelId);
-	if (channel === undefined) throw new UserFacingError("The trap channel has been deleted. Pick another one first.");
+	if (channel === undefined) throw new UserFacingError("O canal de armadilha foi apagado. Escolha outro primeiro.");
 	if (channel.type !== ChannelType.GuildText && channel.type !== ChannelType.GuildAnnouncement) {
-		throw new UserFacingError(`${channel} is not a text or announcement channel. ${MADE_FOR_IT}`);
+		throw new UserFacingError(`${channel} não é um canal de texto ou de anúncios. ${MADE_FOR_IT}`);
 	}
 	// Without the history, a busy channel would read as an empty one.
 	requirePostable(channel, "en", [PermissionFlagsBits.ReadMessageHistory]);
@@ -59,10 +59,10 @@ function requireTrapChannel(guild: Guild, channelId: string): TrapChannel {
 
 /** The channels Discord itself points members or staff at. */
 function discordsUseOf(guild: Guild, channelId: string): string | null {
-	if (channelId === guild.rulesChannelId) return "rules channel";
-	if (channelId === guild.systemChannelId) return "system messages channel";
-	if (channelId === guild.publicUpdatesChannelId) return "community updates channel";
-	if (channelId === guild.safetyAlertsChannelId) return "safety alerts channel";
+	if (channelId === guild.rulesChannelId) return "canal de regras";
+	if (channelId === guild.systemChannelId) return "canal de mensagens do sistema";
+	if (channelId === guild.publicUpdatesChannelId) return "canal de novidades da comunidade";
+	if (channelId === guild.safetyAlertsChannelId) return "canal de alertas de segurança";
 	return null;
 }
 
@@ -104,17 +104,17 @@ async function refuseUsedChannel(channel: TrapChannel, exempt: HoneypotExempt): 
 	const { guild } = channel;
 
 	const use = discordsUseOf(guild, channel.id);
-	if (use !== null) throw new UserFacingError(`${channel} is this server's ${use}. ${MADE_FOR_IT}`);
+	if (use !== null) throw new UserFacingError(`${channel} é o ${use} deste servidor. ${MADE_FOR_IT}`);
 
 	const feature = await otherFeatureIn(guild, channel.id);
 	if (feature !== null) {
-		throw new UserFacingError(`${feature.label} already uses ${channel}. ${MADE_FOR_IT}`);
+		throw new UserFacingError(`${feature.label} já usa ${channel}. ${MADE_FOR_IT}`);
 	}
 
 	const people = await peopleTalkingIn(channel, exempt);
 	if (people >= HONEYPOT_LIMITS.busyPosters) {
 		throw new UserFacingError(
-			`${String(people)} members posted in ${channel} in the last ${String(HONEYPOT_LIMITS.busyHours)} hours, and each of them would be removed the next time they did. ${MADE_FOR_IT}`,
+			`${String(people)} membros postaram em ${channel} nas últimas ${String(HONEYPOT_LIMITS.busyHours)} horas, e cada um deles seria removido da próxima vez. ${MADE_FOR_IT}`,
 		);
 	}
 }
@@ -177,7 +177,7 @@ export async function applyHoneypot(
 		};
 
 		if (next.channelId === null) {
-			if (patch.enabled === true) throw new UserFacingError("Pick a trap channel before turning the honeypot on.");
+			if (patch.enabled === true) throw new UserFacingError("Escolha um canal de armadilha antes de ativar o honeypot.");
 			next.enabled = false;
 		}
 
@@ -186,7 +186,7 @@ export async function applyHoneypot(
 		const reworded = next.message !== current.message;
 
 		if (turnedOn && guild.members.me?.permissions.has(PermissionFlagsBits.BanMembers) !== true) {
-			throw new UserFacingError("I need the Ban Members permission before the honeypot can remove anybody.");
+			throw new UserFacingError("Preciso da permissão Banir membros para o honeypot poder remover alguém.");
 		}
 		const channel =
 			next.channelId !== null && (turnedOn || moved || (next.enabled && reworded))
@@ -217,7 +217,7 @@ export async function repostHoneypotWarning(guild: Guild): Promise<HoneypotOverv
 		const stored = await getHoneypot(guild.id);
 		const { enabled, channelId, message } = normaliseHoneypot(stored);
 		if (!enabled || channelId === null) {
-			throw new UserFacingError("The honeypot is off, so there is no warning to post. Turn it on first.");
+			throw new UserFacingError("O honeypot está desligado, então não há aviso para postar. Ative-o primeiro.");
 		}
 
 		const posted = await postWarning(requireTrapChannel(guild, channelId), message);

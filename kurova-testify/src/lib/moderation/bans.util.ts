@@ -28,10 +28,10 @@ export async function confirmed(work: Promise<unknown>, isDone: () => Promise<bo
 		const done = await isDone().catch(() => null);
 		if (done === null) {
 			throw new NoAnswer(
-				"Discord did not answer, so I cannot tell whether that went through. Look in Server Settings before you try again.",
+				"O Discord não respondeu, então não sei se isso foi feito. Confira em Configurações do servidor antes de tentar de novo.",
 			);
 		}
-		if (!done) throw new UserFacingError("Discord is not answering, so nothing was done. Try again in a moment.");
+		if (!done) throw new UserFacingError("O Discord não está respondendo, então nada foi feito. Tente de novo em instantes.");
 	}
 }
 
@@ -43,14 +43,19 @@ export async function giveBan(guild: Guild, userId: string, reason: string, dele
 }
 
 /** How the reason for every ban of the honeypot's own starts, which is what tells one from a moderator's. */
-export const HONEYPOT_BAN = "Caught by the honeypot";
+export const HONEYPOT_BAN = "Pego pelo honeypot";
+
+/** Bans given before the wording changed still carry the English start. */
+export function isHoneypotBanReason(reason: string | null | undefined): boolean {
+	return reason?.startsWith(HONEYPOT_BAN) === true || reason?.startsWith("Caught by the honeypot") === true;
+}
 
 export function softbanReason(moderator: string, durationMs: number, reason: string): string {
 	return `${moderator} (softban ${formatDurationLong(durationMs)}): ${reason}`;
 }
 
 function endsByItself({ reason }: GuildBan): boolean {
-	return reason?.startsWith(HONEYPOT_BAN) === true || /^.{1,40} \(softban [^)]+\): /.test(reason ?? "");
+	return isHoneypotBanReason(reason) || /^.{1,40} \(softban [^)]+\): /.test(reason ?? "");
 }
 
 /** An unban's event can arrive after the next ban. A softban given since keeps its record; any other ban outlasts it. */

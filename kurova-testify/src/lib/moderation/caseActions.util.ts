@@ -29,13 +29,13 @@ import {
 /** Numbered moderation cases: recorded wherever an action is taken, and read back with the warnings from before them. */
 
 export const CASE_ACTION_LABELS: Record<CaseAction, string> = {
-	warn: "Warning",
-	timeout: "Timeout",
-	untimeout: "Timeout removed",
-	kick: "Kick",
-	ban: "Ban",
+	warn: "Aviso",
+	timeout: "Silenciamento",
+	untimeout: "Silenciamento removido",
+	kick: "Expulsão",
+	ban: "Banimento",
 	softban: "Softban",
-	unban: "Unban",
+	unban: "Desbanimento",
 };
 
 export interface CaseInput {
@@ -63,23 +63,23 @@ function toModCase(stored: StoredCase): ModCase {
 export function caseEmbed(modCase: ModCase): EmbedBuilder {
 	return embed({
 		category: "moderation",
-		title: `${theme.emoji.moderation} ${modCase.number === null ? "Earlier warning" : `Case ${String(modCase.number)}`} · ${CASE_ACTION_LABELS[modCase.action]}`,
+		title: `${theme.emoji.moderation} ${modCase.number === null ? "Aviso anterior" : `Caso ${String(modCase.number)}`} · ${CASE_ACTION_LABELS[modCase.action]}`,
 		fields: [
 			{
-				name: "Member",
+				name: "Membro",
 				value: `${profileLink(modCase.userId, modCase.username)}\n\`${modCase.userId}\``,
 				inline: false,
 			},
 			{
-				name: "Moderator",
+				name: "Moderador",
 				value: profileLink(modCase.moderatorId, modCase.moderatorName),
 				inline: true,
 			},
 			...(modCase.durationMs === null
 				? []
-				: [{ name: "For", value: formatDurationLong(modCase.durationMs), inline: true }]),
-			{ name: "When", value: discordTime(new Date(modCase.at), "f"), inline: true },
-			{ name: "Reason", value: modCase.reason, inline: false },
+				: [{ name: "Duração", value: formatDurationLong(modCase.durationMs), inline: true }]),
+			{ name: "Quando", value: discordTime(new Date(modCase.at), "f"), inline: true },
+			{ name: "Motivo", value: modCase.reason, inline: false },
 		],
 	});
 }
@@ -97,11 +97,11 @@ export function caseListEmbed(page: CasePage, username: string | null): EmbedBui
 
 	return embed({
 		category: "moderation",
-		title: username === null ? "Latest cases" : `Cases for ${escapeMarkdown(username)}`,
-		description: lines.length === 0 ? "No cases yet." : lines.join("\n"),
+		title: username === null ? "Casos recentes" : `Casos de ${escapeMarkdown(username)}`,
+		description: lines.length === 0 ? "Nenhum caso ainda." : lines.join("\n"),
 		...(page.total > page.items.length
 			? {
-					footer: `The ${String(page.items.length)} newest of ${String(page.total)}. The dashboard lists them all.`,
+					footer: `Os ${String(page.items.length)} mais recentes de ${String(page.total)}. O painel lista todos.`,
 				}
 			: {}),
 	});
@@ -219,7 +219,7 @@ export async function readCases(
 
 export async function readCase(guildId: string, number: number): Promise<ModCase> {
 	const stored = await findCase(guildId, number);
-	if (stored === null) throw new UserFacingError(`There is no case ${String(number)} in this server.`);
+	if (stored === null) throw new UserFacingError(`Não há caso ${String(number)} neste servidor.`);
 	return toModCase(stored);
 }
 
@@ -234,7 +234,7 @@ export async function applyCaseSettings(
 	updatedBy: string | null,
 ): Promise<CaseSettings> {
 	if (logChannelId !== null && !canPostIn(guild, logChannelId)) {
-		throw new UserFacingError("I cannot post in that channel. Pick one I can send messages to.");
+		throw new UserFacingError("Não consigo postar nesse canal. Escolha um onde eu possa enviar mensagens.");
 	}
 	await saveCaseSettings(guild.id, logChannelId, updatedBy);
 	return readCaseSettings(guild);

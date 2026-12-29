@@ -29,9 +29,9 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		weight: 18,
 		take: [0.05, 0.15],
 		lines: [
-			"You brushed past {target} in the crowd and walked off **{amount}** richer.",
-			"A quick hand in {target}'s pocket, and **{amount}** is yours.",
-			"{target} never felt a thing. You lifted **{amount}**.",
+			"Você esbarrou em {target} no meio da multidão e saiu **{amount}** mais rico.",
+			"Mão rápida no bolso de {target}, e **{amount}** é seu.",
+			"{target} não sentiu nada. Você levou **{amount}**.",
 		],
 	},
 	{
@@ -40,9 +40,9 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		weight: 16,
 		take: [0.15, 0.3],
 		lines: [
-			"A clean job. You slipped away from {target} with **{amount}**.",
-			"You waited for {target} to look away and took **{amount}**.",
-			"In and out before {target} noticed. **{amount}** stolen.",
+			"Serviço limpo. Você saiu de fininho de perto de {target} com **{amount}**.",
+			"Você esperou {target} olhar para o outro lado e pegou **{amount}**.",
+			"Entrou e saiu antes de {target} perceber. **{amount}** roubados.",
 		],
 	},
 	{
@@ -51,8 +51,8 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		weight: 4,
 		take: [0.3, 0.45],
 		lines: [
-			"Jackpot! {target} was carrying a fat wallet, and **{amount}** of it is now yours.",
-			"{target} left their wallet wide open. You cleared out **{amount}**.",
+			"Jackpot! {target} estava com a carteira cheia, e **{amount}** dela agora é seu.",
+			"{target} deixou a carteira escancarada. Você limpou **{amount}**.",
 		],
 	},
 	{
@@ -61,8 +61,8 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		weight: 2,
 		take: [0.01, 0.05],
 		lines: [
-			"You got away, but only with **{amount}** of {target}'s loose change.",
-			"{target} spotted you at the last second. You escaped with just **{amount}**.",
+			"Você escapou, mas só com **{amount}** do trocado de {target}.",
+			"{target} te viu no último segundo. Você escapou só com **{amount}**.",
 		],
 	},
 	{
@@ -71,9 +71,9 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		weight: 20,
 		fine: ECONOMY.robFinePercent,
 		lines: [
-			"The police caught you going through {target}'s pockets. You were fined **{amount}**.",
-			"{target} called for help and a guard grabbed you. That cost you **{amount}** in fines.",
-			"Caught on camera robbing {target}. The fine is **{amount}**.",
+			"A polícia te pegou mexendo nos bolsos de {target}. Você levou uma multa de **{amount}**.",
+			"{target} chamou ajuda e um guarda te pegou. Isso te custou **{amount}** em multas.",
+			"Pego na câmera roubando {target}. A multa é de **{amount}**.",
 		],
 	},
 	{
@@ -83,8 +83,8 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		fine: 0.1,
 		toTarget: true,
 		lines: [
-			"{target} fought back and took **{amount}** off you instead.",
-			"You picked the wrong target. {target} turned the tables and robbed you of **{amount}**.",
+			"{target} revidou e levou **{amount}** de você.",
+			"Você escolheu o alvo errado. {target} virou o jogo e te roubou **{amount}**.",
 		],
 	},
 	{
@@ -93,8 +93,8 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		weight: 8,
 		fine: 0.08,
 		lines: [
-			"{target}'s guard dog chased you down the street. Patching yourself up cost **{amount}**.",
-			"A dog you did not see coming bit you while you went for {target}. The doctor charged **{amount}**.",
+			"O cachorro de guarda de {target} te perseguiu pela rua. Se remendar custou **{amount}**.",
+			"Um cachorro que você não viu te mordeu enquanto você ia para cima de {target}. O médico cobrou **{amount}**.",
 		],
 	},
 	{
@@ -102,9 +102,9 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		success: false,
 		weight: 12,
 		lines: [
-			"You tripped over your own feet and {target} walked off. You got nothing, but lost nothing either.",
-			"{target} crossed the road before you could get close. Empty-handed this time.",
-			"You lost your nerve at the last moment and left {target} alone.",
+			"Você tropeçou nos próprios pés e {target} foi embora. Não ganhou nada, mas também não perdeu nada.",
+			"{target} atravessou a rua antes de você chegar perto. De mãos vazias dessa vez.",
+			"Você perdeu a coragem no último momento e deixou {target} em paz.",
 		],
 	},
 	{
@@ -112,8 +112,8 @@ export const ROBBERY_SCENES: readonly SceneRule[] = [
 		success: false,
 		weight: 8,
 		lines: [
-			"You grabbed {target}'s wallet, then dropped it running away. Nothing gained.",
-			"{target}'s wallet was empty apart from receipts. You threw it back.",
+			"Você pegou a carteira de {target}, mas derrubou na fuga. Nada ganho.",
+			"A carteira de {target} estava vazia, só com recibos. Você devolveu.",
 		],
 	},
 ];

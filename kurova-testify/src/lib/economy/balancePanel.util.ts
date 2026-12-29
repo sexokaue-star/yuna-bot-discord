@@ -21,14 +21,14 @@ export function balancePanel(
 	const total = account.wallet + account.bank;
 
 	const body =
-		`## 💰 ${escapeMarkdown(whose.username)}'s balance\n` +
-		`${theme.emoji.wallet} **Wallet** ${formatNumber(account.wallet)}\n` +
-		`${theme.emoji.bank} **Bank** ${formatNumber(account.bank)}\n` +
+		`## 💰 Saldo de ${escapeMarkdown(whose.username)}\n` +
+		`${theme.emoji.wallet} **Carteira** ${formatNumber(account.wallet)}\n` +
+		`${theme.emoji.bank} **Banco** ${formatNumber(account.bank)}\n` +
 		`${theme.emoji.coin} **Total** ${formatNumber(total)}`;
 
 	const parts: ContainerPart[] = [
 		...(note === undefined ? [] : [text(`✅ ${note}`), divider()]),
-		sectionWithThumbnail(body, whose.displayAvatarURL(), `${whose.username}'s avatar`),
+		sectionWithThumbnail(body, whose.displayAvatarURL(), `Avatar de ${whose.username}`),
 	];
 
 	if (whose.id !== ownerId) return containerMessage(container({ category: "economy", parts }));
@@ -42,27 +42,27 @@ export function balancePanel(
 				row(
 					button({
 						id: customId(BALANCE_PANEL_ID, "dep", ownerId),
-						label: "Deposit",
+						label: "Depositar",
 						emoji: theme.emoji.bank,
 						disabled: account.wallet <= 0,
 					}),
 					button({
 						id: customId(BALANCE_PANEL_ID, "wit", ownerId),
-						label: "Withdraw",
+						label: "Sacar",
 						emoji: theme.emoji.wallet,
 						disabled: account.bank <= 0,
 					}),
 					button({
 						id: customId(BALANCE_PANEL_ID, "daily", ownerId),
-						label: "Daily",
+						label: "Diário",
 						style: ButtonStyle.Success,
 						disabled: Date.now() < readyAt(account, "daily"),
 					}),
 				),
 				row(
-					button({ id: customId(BALANCE_PANEL_ID, "shop", ownerId), label: "Shop", emoji: "🛒" }),
-					button({ id: customId(BALANCE_PANEL_ID, "inv", ownerId), label: "Inventory", emoji: "🎒" }),
-					button({ id: customId(BALANCE_PANEL_ID, "refresh", ownerId), label: "Refresh", emoji: "🔄" }),
+					button({ id: customId(BALANCE_PANEL_ID, "shop", ownerId), label: "Loja", emoji: "🛒" }),
+					button({ id: customId(BALANCE_PANEL_ID, "inv", ownerId), label: "Inventário", emoji: "🎒" }),
+					button({ id: customId(BALANCE_PANEL_ID, "refresh", ownerId), label: "Atualizar", emoji: "🔄" }),
 				),
 			],
 		}),

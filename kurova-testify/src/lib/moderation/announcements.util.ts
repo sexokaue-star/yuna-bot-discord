@@ -6,6 +6,7 @@ import {
 	PermissionFlagsBits,
 } from "discord.js";
 import { UserFacingError } from "@core/errors";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { type AnnouncementMentions, type AnnouncementStyle } from "@testify/shared";
 
@@ -31,11 +32,11 @@ export function mentionProblem(
 ): string | null {
 	if (mentions === "none") return null;
 	if (reader !== undefined && !channel.permissionsFor(reader).has(PermissionFlagsBits.MentionEveryone)) {
-		return "You need the Mention Everyone permission in that channel to ping everybody.";
+		return "Você precisa da permissão Mencionar @everyone, @here e todos os cargos nesse canal para marcar todo mundo.";
 	}
 	const me = guild.members.me;
 	if (me === null || !channel.permissionsFor(me).has(PermissionFlagsBits.MentionEveryone)) {
-		return "I need the Mention Everyone permission in that channel to ping everybody.";
+		return "Preciso da permissão Mencionar @everyone, @here e todos os cargos nesse canal para marcar todo mundo.";
 	}
 	return null;
 }
@@ -52,25 +53,26 @@ export function announcementMessage(announcement: Announcement): MessageCreateOp
 		};
 	}
 
-	return {
+	const built = {
 		...(ping === null ? {} : { content: ping }),
 		embeds: [
 			embed({
 				colour: announcement.colour ?? "#7289da",
-				title: announcement.title ?? "Announcement",
+				title: announcement.title ?? "Anúncio",
 				description: announcement.message,
-				footer: `Posted by ${announcement.by.name}`,
+				footer: `Postado por ${announcement.by.name}`,
 				...(announcement.by.avatarUrl === null ? {} : { footerIcon: announcement.by.avatarUrl }),
 			}),
 		],
 		allowedMentions,
 	};
+	return announcement.style === "container" ? containerPayload(built) : built;
 }
 
 export function sendableChannel(guild: Guild, channelId: string): GuildTextBasedChannel {
 	const channel = guild.channels.cache.get(channelId);
 	if (channel?.isTextBased() !== true || !channel.isSendable()) {
-		throw new UserFacingError("Pick a text channel I can send messages in.");
+		throw new UserFacingError("Escolha um canal de texto onde eu possa enviar mensagens.");
 	}
 	return channel;
 }

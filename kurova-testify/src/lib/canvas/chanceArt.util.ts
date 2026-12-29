@@ -56,8 +56,8 @@ function drawCoin(ctx: SKRSContext2D, width: number, side: CoinSide, lift: numbe
 	if (width > 0.35) {
 		ctx.translate(centre, y);
 		ctx.scale(width, 1);
-		drawText(ctx, side === "heads" ? "H" : "T", 0, 3, {
-			size: 58,
+		drawText(ctx, side === "heads" ? "CARA" : "COROA", 0, 3, {
+			size: 34,
 			weight: 700,
 			family: DISPLAY,
 			colour: side === "heads" ? "#8a5e10" : "#4d505a",

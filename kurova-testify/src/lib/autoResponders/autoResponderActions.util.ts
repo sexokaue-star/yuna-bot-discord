@@ -22,8 +22,8 @@ import {
 
 /** Adding, changing and removing a server's responders: the one path the panel and the dashboard both take. */
 
-const GONE = "That auto-responder has been deleted.";
-const FULL = `A server can keep ${String(AUTO_RESPONDER_LIMITS.maxPerGuild)} auto-responders. Delete one to add another.`;
+const GONE = "Essa resposta automática foi apagada.";
+const FULL = `Um servidor pode ter ${String(AUTO_RESPONDER_LIMITS.maxPerGuild)} respostas automáticas. Apague uma para adicionar outra.`;
 
 export async function readAutoResponders(guildId: string): Promise<AutoResponderList> {
 	return { responders: await listAutoResponders(guildId), limit: AUTO_RESPONDER_LIMITS.maxPerGuild };
@@ -42,10 +42,10 @@ function cleaned(input: AutoResponderInput, others: readonly AutoResponder[]): A
 	const blocked = autoResponderBlocked(clean, others);
 	if (blocked !== null) throw new UserFacingError(problemText(blocked));
 	if (clean.trigger.length > AUTO_RESPONDER_LIMITS.maxTrigger) {
-		throw new UserFacingError(`Keep the words it answers to ${String(AUTO_RESPONDER_LIMITS.maxTrigger)} characters.`);
+		throw new UserFacingError(`Mantenha as palavras que ativam a resposta com no máximo ${String(AUTO_RESPONDER_LIMITS.maxTrigger)} caracteres.`);
 	}
 	if (clean.reply.length > AUTO_RESPONDER_LIMITS.maxReply) {
-		throw new UserFacingError(`Keep the reply to ${String(AUTO_RESPONDER_LIMITS.maxReply)} characters.`);
+		throw new UserFacingError(`Mantenha a resposta com no máximo ${String(AUTO_RESPONDER_LIMITS.maxReply)} caracteres.`);
 	}
 
 	return clean;

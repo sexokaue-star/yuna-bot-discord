@@ -49,7 +49,7 @@ export async function rolesForSale(guild: Guild, member: GuildMember | null): Pr
 /** Only Manage Roles may change what the shop sells, on every surface; no member means a bot owner on the dashboard. */
 function assertManagesRoles(actor: GuildMember | undefined): void {
 	if (actor !== undefined && !actor.permissions.has(PermissionFlagsBits.ManageRoles)) {
-		throw new UserFacingError("Changing which roles the shop sells needs the Manage Roles permission.");
+		throw new UserFacingError("Para mudar os cargos que a loja vende, precisa da permissão Gerenciar Cargos.");
 	}
 }
 
@@ -65,10 +65,10 @@ export async function sellShopRole(
 	const problem = offerProblem(actor, roleId, guild);
 	if (problem !== null) throw new UserFacingError(problem);
 	if (price < SHOP_ROLE_LIMITS.minPrice || price > SHOP_ROLE_LIMITS.maxPrice) {
-		throw new UserFacingError(`A price is between 1 and ${formatNumber(SHOP_ROLE_LIMITS.maxPrice)}.`);
+		throw new UserFacingError(`O preço precisa ficar entre 1 e ${formatNumber(SHOP_ROLE_LIMITS.maxPrice)}.`);
 	}
 	if ((await findShopRole(guild.id, roleId)) === null && (await countShopRoles(guild.id)) >= SHOP_ROLE_LIMITS.max) {
-		throw new UserFacingError(`The shop already sells ${String(SHOP_ROLE_LIMITS.max)} roles. Take one off first.`);
+		throw new UserFacingError(`A loja já vende ${String(SHOP_ROLE_LIMITS.max)} cargos. Tire um antes.`);
 	}
 
 	await saveShopRole(guild.id, roleId, price, updatedBy);
@@ -81,7 +81,7 @@ export async function withdrawShopRole(
 	roleId: string,
 ): Promise<ShopRole[]> {
 	assertManagesRoles(actor);
-	if (!(await removeShopRole(guild.id, roleId))) throw new UserFacingError("That role is not on sale.");
+	if (!(await removeShopRole(guild.id, roleId))) throw new UserFacingError("Esse cargo não está à venda.");
 	return readShopRoles(guild);
 }
 
@@ -91,7 +91,7 @@ const buying = new Set<string>();
 /** The money moves first and comes back if Discord refuses the role, so nobody pays for a role they never got. */
 export async function buyShopRole(guild: Guild, member: GuildMember, roleId: string): Promise<string> {
 	const key = `${guild.id}:${member.id}:${roleId}`;
-	if (buying.has(key)) throw new UserFacingError("That purchase is already going through.");
+	if (buying.has(key)) throw new UserFacingError("Essa compra já está sendo processada.");
 	buying.add(key);
 	try {
 		return await chargeForRole(guild, member, roleId);
@@ -102,23 +102,23 @@ export async function buyShopRole(guild: Guild, member: GuildMember, roleId: str
 
 async function chargeForRole(guild: Guild, member: GuildMember, roleId: string): Promise<string> {
 	const entry = await findShopRole(guild.id, roleId);
-	if (entry === null) throw new UserFacingError("That role is no longer for sale.");
+	if (entry === null) throw new UserFacingError("Esse cargo não está mais à venda.");
 
 	const role = guild.roles.cache.get(roleId);
 	const problem = pickProblem(role, guild);
-	if (problem !== null || role === undefined) throw new UserFacingError(problem ?? "That role is no longer for sale.");
-	if (member.roles.cache.has(roleId)) throw new UserFacingError("You already have that role.");
+	if (problem !== null || role === undefined) throw new UserFacingError(problem ?? "Esse cargo não está mais à venda.");
+	if (member.roles.cache.has(roleId)) throw new UserFacingError("Você já tem esse cargo.");
 
 	if (!(await debitWallet(guild.id, member.id, entry.price))) {
-		throw new UserFacingError("You cannot afford that any more.");
+		throw new UserFacingError("Você não tem mais saldo para isso.");
 	}
 
 	try {
-		await member.roles.add(role, "Bought in the shop");
+		await member.roles.add(role, "Comprado na loja");
 	} catch {
 		await adjustWallet(guild.id, member.id, entry.price);
-		throw new UserFacingError("Discord refused the role, so your money has been given back.");
+		throw new UserFacingError("O Discord recusou o cargo, então seu dinheiro foi devolvido.");
 	}
 
-	return `You bought the **${escapeMarkdown(role.name)}** role for **${formatNumber(entry.price)}**.`;
+	return `Você comprou o cargo **${escapeMarkdown(role.name)}** por **${formatNumber(entry.price)}**.`;
 }

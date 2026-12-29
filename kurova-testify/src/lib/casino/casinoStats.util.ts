@@ -18,7 +18,7 @@ interface Sums {
 
 /** One decimal place, and never a division by nothing. */
 export function percentOf(part: number, whole: number): string {
-	return whole === 0 ? "0%" : `${(Math.round((part / whole) * 1_000) / 10).toLocaleString("en-GB")}%`;
+	return whole === 0 ? "0%" : `${(Math.round((part / whole) * 1_000) / 10).toLocaleString("pt-BR")}%`;
 }
 
 function signed(amount: number): string {
@@ -28,14 +28,14 @@ function signed(amount: number): string {
 /** What the house kept, or how far ahead the players are when it kept nothing. */
 function houseLine(sums: Pick<Sums, "wagered" | "returned">): string {
 	const take = sums.wagered - sums.returned;
-	if (take >= 0) return `**${formatNumber(take)}** · ${percentOf(take, sums.wagered)} of every bet`;
-	return `**${signed(take)}** · the players are ahead`;
+	if (take >= 0) return `**${formatNumber(take)}** · ${percentOf(take, sums.wagered)} de todas as apostas`;
+	return `**${signed(take)}** · os jogadores estão na frente`;
 }
 
 function winRate(sums: Sums): string {
 	return (
 		`**${percentOf(sums.wins, sums.plays)}**\n` +
-		`-# ${formatNumber(sums.wins)} won · ${formatNumber(sums.pushes)} even · ${formatNumber(sums.losses)} lost`
+		`-# ${formatNumber(sums.wins)} vitórias · ${formatNumber(sums.pushes)} empates · ${formatNumber(sums.losses)} derrotas`
 	);
 }
 
@@ -49,23 +49,23 @@ function standoutLine(
 	show: (amount: number) => string,
 	nameGame: boolean,
 ): string {
-	if (standout === null) return "*Nobody yet*";
-	const where = nameGame && standout.game !== undefined ? ` at ${CASINO_GAME_LABELS[standout.game]}` : "";
-	return `${show(standout.amount)} by ${nameOf(standout.userId)}${where}`;
+	if (standout === null) return "*Ninguém ainda*";
+	const where = nameGame && standout.game !== undefined ? ` em ${CASINO_GAME_LABELS[standout.game]}` : "";
+	return `${show(standout.amount)} de ${nameOf(standout.userId)}${where}`;
 }
 
 function gameRow(row: CasinoStatsReport["byGame"][number]): string {
 	return (
-		`${gameName(row.game)} · **${formatNumber(row.plays)}** ${row.plays === 1 ? "play" : "plays"} · ` +
-		`${formatNumber(row.wagered)} bet · house ${signed(row.wagered - row.returned)} · ${percentOf(row.wins, row.plays)} won`
+		`${gameName(row.game)} · **${formatNumber(row.plays)}** ${row.plays === 1 ? "partida" : "partidas"} · ` +
+		`${formatNumber(row.wagered)} apostados · casa ${signed(row.wagered - row.returned)} · ${percentOf(row.wins, row.plays)} de vitórias`
 	);
 }
 
 function mineLine(mine: CasinoStatsReport["mine"]): string {
-	if (mine === null) return "You have not played here yet.";
+	if (mine === null) return "Você ainda não jogou aqui.";
 	return (
-		`**${formatNumber(mine.plays)}** ${mine.plays === 1 ? "play" : "plays"} · ${formatNumber(mine.wagered)} bet · ` +
-		`**${signed(mine.returned - mine.wagered)}** overall · ${percentOf(mine.wins, mine.plays)} won`
+		`**${formatNumber(mine.plays)}** ${mine.plays === 1 ? "partida" : "partidas"} · ${formatNumber(mine.wagered)} apostados · ` +
+		`**${signed(mine.returned - mine.wagered)}** no total · ${percentOf(mine.wins, mine.plays)} de vitórias`
 	);
 }
 
@@ -74,51 +74,51 @@ export function casinoStatsEmbed(
 	options: { game: CasinoGame | null; guildName: string; nameOf: (userId: string) => string },
 ): EmbedBuilder {
 	const { game, nameOf } = options;
-	const title = game === null ? "🎰 Casino stats" : `${gameName(game)} stats`;
+	const title = game === null ? "🎰 Estatísticas do cassino" : `Estatísticas de ${gameName(game)}`;
 	const { totals } = report;
 
 	if (totals.plays === 0) {
-		const what = game === null ? "the casino" : CASINO_GAME_LABELS[game];
+		const what = game === null ? "no cassino" : CASINO_GAME_LABELS[game];
 		return embed({
 			category: "casino",
 			title,
-			description: `Nobody has played ${what} in **${escapeMarkdown(options.guildName)}** yet. Every game from now on is counted here.`,
+			description: `Ninguém jogou ${what} em **${escapeMarkdown(options.guildName)}** ainda. Todo jogo daqui para frente conta aqui.`,
 		});
 	}
 
 	const fields = [
 		{
-			name: "🎲 Games played",
-			value: `**${formatNumber(totals.plays)}**\n-# by ${formatNumber(totals.players)} ${totals.players === 1 ? "player" : "players"}`,
+			name: "🎲 Partidas jogadas",
+			value: `**${formatNumber(totals.plays)}**\n-# por ${formatNumber(totals.players)} ${totals.players === 1 ? "jogador" : "jogadores"}`,
 			inline: true,
 		},
-		{ name: "💰 Wagered", value: `**${formatNumber(totals.wagered)}**`, inline: true },
-		{ name: "🏦 Paid out", value: `**${formatNumber(totals.returned)}**`, inline: true },
-		{ name: "🏠 House take", value: houseLine(totals), inline: true },
-		{ name: "📈 Win rate", value: winRate(totals), inline: true },
+		{ name: "💰 Apostado", value: `**${formatNumber(totals.wagered)}**`, inline: true },
+		{ name: "🏦 Pago", value: `**${formatNumber(totals.returned)}**`, inline: true },
+		{ name: "🏠 Parte da casa", value: houseLine(totals), inline: true },
+		{ name: "📈 Taxa de vitória", value: winRate(totals), inline: true },
 		{
-			name: "🔁 Paid back",
-			value: `**${percentOf(totals.returned, totals.wagered)}** of every coin bet`,
+			name: "🔁 Devolvido",
+			value: `**${percentOf(totals.returned, totals.wagered)}** de cada moeda apostada`,
 			inline: true,
 		},
 		{
-			name: "🏆 Biggest win",
+			name: "🏆 Maior prêmio",
 			value: standoutLine(report.biggestWin, nameOf, (amount) => `**${formatNumber(amount)}**`, game === null),
 			inline: true,
 		},
 		{
-			name: "💎 Biggest bet",
+			name: "💎 Maior aposta",
 			value: standoutLine(report.biggestBet, nameOf, (amount) => `**${formatNumber(amount)}**`, game === null),
 			inline: true,
 		},
 		{ name: "​", value: "​", inline: true },
 		{
-			name: "🍀 Furthest ahead",
+			name: "🍀 Mais no lucro",
 			value: standoutLine(report.topWinner, nameOf, (amount) => `**${signed(amount)}**`, false),
 			inline: true,
 		},
 		{
-			name: "💸 Furthest behind",
+			name: "💸 Mais no prejuízo",
 			value: standoutLine(report.topLoser, nameOf, (amount) => `**${signed(amount)}**`, false),
 			inline: true,
 		},
@@ -129,20 +129,20 @@ export function casinoStatsEmbed(
 		const played = new Set(report.byGame.map((row) => row.game));
 		const unplayed = CASINO_GAMES.filter((each) => !played.has(each)).map((each) => CASINO_GAME_LABELS[each]);
 		fields.push({
-			name: "🎮 By game",
+			name: "🎮 Por jogo",
 			value:
 				report.byGame.map(gameRow).join("\n") +
-				(unplayed.length === 0 ? "" : `\n-# Not played yet: ${unplayed.join(", ")}`),
+				(unplayed.length === 0 ? "" : `\n-# Ainda não jogados: ${unplayed.join(", ")}`),
 			inline: false,
 		});
 	}
-	fields.push({ name: "🙋 Your record", value: mineLine(report.mine), inline: false });
+	fields.push({ name: "🙋 Seu histórico", value: mineLine(report.mine), inline: false });
 
-	const since = totals.since === null ? "" : ` since ${discordTime(totals.since.getTime(), "D")}`;
+	const since = totals.since === null ? "" : ` desde ${discordTime(totals.since.getTime(), "D")}`;
 	return embed({
 		category: "casino",
 		title,
-		description: `Everything played at **${escapeMarkdown(options.guildName)}**'s ${game === null ? "casino" : "table"}${since}.`,
+		description: `Tudo que foi jogado ${game === null ? "no cassino" : "na mesa"} de **${escapeMarkdown(options.guildName)}**${since}.`,
 		fields,
 	});
 }

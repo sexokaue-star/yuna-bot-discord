@@ -81,7 +81,7 @@ export async function encodeAnimation(
 ): Promise<Buffer> {
 	const [opening] = frames;
 	const closing = frames.at(-1);
-	if (opening === undefined || closing === undefined) throw new Error("An animation needs at least one frame");
+	if (opening === undefined || closing === undefined) throw new Error("Uma animação precisa de pelo menos um quadro");
 
 	const ctx = createCanvas(width, height).getContext("2d");
 	const sample = new Uint32Array(width * height * 2);

@@ -27,11 +27,11 @@ const TRIGGER_PRESET = new Map<AutoModerationRuleTriggerType, AutomodPreset>([
 ]);
 
 const TRIGGER_LABEL = new Map<AutoModerationRuleTriggerType, string>([
-	[AutoModerationRuleTriggerType.KeywordPreset, "Discord's word lists"],
+	[AutoModerationRuleTriggerType.KeywordPreset, "Listas de palavras do Discord"],
 	[AutoModerationRuleTriggerType.Spam, "Spam"],
-	[AutoModerationRuleTriggerType.MentionSpam, "Mention spam"],
-	[AutoModerationRuleTriggerType.Keyword, "A word you chose"],
-	[AutoModerationRuleTriggerType.MemberProfile, "A member's profile"],
+	[AutoModerationRuleTriggerType.MentionSpam, "Spam de menções"],
+	[AutoModerationRuleTriggerType.Keyword, "Uma palavra que você escolheu"],
+	[AutoModerationRuleTriggerType.MemberProfile, "O perfil de um membro"],
 ]);
 
 const ACTION: Record<number, AutomodAction> = {
@@ -50,7 +50,7 @@ export function toRuleSummary(rule: AutoModerationRule, botId: string): AutomodR
 		name: rule.name,
 		enabled: rule.enabled,
 		preset: TRIGGER_PRESET.get(rule.triggerType) ?? null,
-		trigger: TRIGGER_LABEL.get(rule.triggerType) ?? "Something else",
+		trigger: TRIGGER_LABEL.get(rule.triggerType) ?? "Outra coisa",
 		actions: [...new Set(rule.actions.map((action) => ACTION[action.type] ?? "other"))],
 		fromBot: rule.creatorId === botId,
 	};
@@ -92,8 +92,8 @@ async function requireRoom(guild: Guild, preset: AutomodPreset): Promise<void> {
 
 	throw new UserFacingError(
 		most === 1
-			? "This server already has a rule of that kind, and Discord allows only one. Delete it first to make another."
-			: `This server already has ${String(most)} rules that block a word, the most Discord allows. Delete one first.`,
+			? "Este servidor já tem uma regra desse tipo, e o Discord permite só uma. Apague-a primeiro para criar outra."
+			: `Este servidor já tem ${String(most)} regras que bloqueiam uma palavra, o máximo que o Discord permite. Apague uma primeiro.`,
 	);
 }
 
@@ -107,7 +107,7 @@ export async function createAutomodRule(
 
 	const block = {
 		type: AutoModerationActionType.BlockMessage,
-		metadata: { customMessage: "That message was blocked by AutoMod." },
+		metadata: { customMessage: "Essa mensagem foi bloqueada pelo AutoMod." },
 	} as const;
 	const base = { enabled: true, eventType: AutoModerationRuleEventType.MessageSend, actions: [block], reason };
 
@@ -115,7 +115,7 @@ export async function createAutomodRule(
 		case "flagged-words":
 			return guild.autoModerationRules.create({
 				...base,
-				name: "Blocked words",
+				name: "Palavras bloqueadas",
 				triggerType: AutoModerationRuleTriggerType.KeywordPreset,
 				triggerMetadata: {
 					presets: [
@@ -128,20 +128,20 @@ export async function createAutomodRule(
 		case "spam":
 			return guild.autoModerationRules.create({
 				...base,
-				name: "Block spam",
+				name: "Bloquear spam",
 				triggerType: AutoModerationRuleTriggerType.Spam,
 			});
 		case "mention-spam":
 			return guild.autoModerationRules.create({
 				...base,
-				name: "Mention spam",
+				name: "Spam de menções",
 				triggerType: AutoModerationRuleTriggerType.MentionSpam,
 				triggerMetadata: { mentionTotalLimit: input.limit },
 			});
 		case "keyword":
 			return guild.autoModerationRules.create({
 				...base,
-				name: `Blocked: ${input.word}`,
+				name: `Bloqueado: ${input.word}`,
 				triggerType: AutoModerationRuleTriggerType.Keyword,
 				triggerMetadata: { keywordFilter: [input.word] },
 			});

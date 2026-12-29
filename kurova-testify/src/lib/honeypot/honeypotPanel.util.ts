@@ -16,12 +16,12 @@ import {
 } from "@testify/shared";
 
 const EXEMPT_NAMES: Record<HoneypotExempt, string> = {
-	ManageMessages: "Manage Messages",
-	ModerateMembers: "Timeout Members",
-	KickMembers: "Kick Members",
-	BanMembers: "Ban Members",
-	ManageGuild: "Manage Server",
-	Administrator: "Administrator",
+	ManageMessages: "Gerenciar mensagens",
+	ModerateMembers: "Moderar membros",
+	KickMembers: "Expulsar membros",
+	BanMembers: "Banir membros",
+	ManageGuild: "Gerenciar servidor",
+	Administrator: "Administrador",
 };
 
 const PREVIEW = 300;
@@ -29,49 +29,49 @@ const PREVIEW = 300;
 const DAY_HOURS = 24;
 
 export function cleanupWords(hours: number): string {
-	if (hours === 1) return "the last hour";
-	return hours <= DAY_HOURS ? `the last ${String(hours)} hours` : `the last ${String(hours / DAY_HOURS)} days`;
+	if (hours === 1) return "na última hora";
+	return hours <= DAY_HOURS ? `nas últimas ${String(hours)} horas` : `nos últimos ${String(hours / DAY_HOURS)} dias`;
 }
 
 function exemptWords(exempt: HoneypotExempt): string {
 	const [, ...stronger] = honeypotExemptions(exempt).map((permission) => EXEMPT_NAMES[permission]);
-	return stronger.length === 0 ? "Nobody else, apart from the owner" : `Or ${stronger.join(", ")}`;
+	return stronger.length === 0 ? "Ninguém mais, além do dono" : `Ou ${stronger.join(", ")}`;
 }
 
 /** Each thing stopping the trap from working, with what puts it right. */
 function problems(trap: HoneypotOverview, channelGone: boolean): ScreenRow[] {
 	const rows: ScreenRow[] = [];
-	if (!trap.canBan) rows.push({ label: "⚠️ I cannot remove anybody", value: "Give me the Ban Members permission." });
+	if (!trap.canBan) rows.push({ label: "⚠️ Não consigo remover ninguém", value: "Me dê a permissão Banir membros." });
 	if (trap.channelId !== null && !channelGone) {
 		if (!trap.canPost) {
 			rows.push({
-				label: "⚠️ I cannot post the warning there",
-				value: "Let me see that channel and send messages in it.",
+				label: "⚠️ Não consigo postar o aviso lá",
+				value: "Deixe-me ver esse canal e enviar mensagens nele.",
 			});
 		}
 		if (!trap.isOpen) {
 			rows.push({
-				label: "⚠️ Nobody could fall for it",
-				value: "Let @everyone see that channel and send messages in it.",
+				label: "⚠️ Ninguém poderia cair nela",
+				value: "Deixe o @everyone ver esse canal e enviar mensagens nele.",
 			});
 		}
 		if (trap.enabled && trap.canPost && !trap.warningPosted) {
 			rows.push({
-				label: "⚠️ The warning has been deleted",
-				value: "Press **Post the warning again**, so members know not to post there.",
+				label: "⚠️ O aviso foi apagado",
+				value: "Pressione **Postar o aviso de novo**, para os membros saberem que não devem postar lá.",
 			});
 		}
 	}
 	if (!trap.canInvite) {
 		rows.push({
-			label: "⚠️ I cannot invite people back",
-			value: "Give me Create Invite in a channel @everyone can see, other than the trap, such as your rules channel.",
+			label: "⚠️ Não consigo convidar as pessoas de volta",
+			value: "Me dê Criar convite em um canal que o @everyone possa ver, diferente da armadilha, como seu canal de regras.",
 		});
 	}
 	if (trap.catchHasNoPost) {
 		rows.push({
-			label: "⚠️ The audit log has no post for a catch",
-			value: "Turn on **Honeypot catch** in `/audit-logging` for one post that says who it was and what was done.",
+			label: "⚠️ O registro de auditoria não tem postagem para uma captura",
+			value: "Ative **Captura do honeypot** em `/audit-logging` para ter uma postagem dizendo quem foi e o que foi feito.",
 		});
 	}
 	return rows;
@@ -82,26 +82,26 @@ function statusWords(trap: HoneypotOverview, channelGone: boolean): string {
 	const place = `<#${trap.channelId ?? ""}>`;
 	switch (honeypotState(trap, channelGone)) {
 		case "none":
-			return `${statusDot(false)} — pick a trap channel below, then turn it on.`;
+			return `${statusDot(false)} — escolha um canal de armadilha abaixo e depois ative.`;
 		case "gone":
-			return "🟡 Not set — the trap channel has been deleted. Pick another one below.";
+			return "🟡 Não configurado — o canal de armadilha foi apagado. Escolha outro abaixo.";
 		case "off":
-			return `${statusDot(false)} — posting in ${place} does nothing yet.`;
+			return `${statusDot(false)} — postar em ${place} ainda não faz nada.`;
 		case "used":
-			return `🟡 On, but nobody is removed — **${trap.usedBy?.label ?? ""}** uses ${place} too. Move one of them to another channel.`;
+			return `🟡 Ligado, mas ninguém é removido — **${trap.usedBy?.label ?? ""}** também usa ${place}. Mova um deles para outro canal.`;
 		case "stuck":
-			return "🟡 On, but nobody is removed — what stops it is marked below.";
+			return "🟡 Ligado, mas ninguém é removido — o que impede está marcado abaixo.";
 		case "oneWay":
-			return `${statusDot(true)} — anybody who posts in ${place} is removed, with no invite back.`;
+			return `${statusDot(true)} — quem postar em ${place} é removido, sem convite para voltar.`;
 		case "set":
-			return `${statusDot(true)} — anybody who posts in ${place} is removed.`;
+			return `${statusDot(true)} — quem postar em ${place} é removido.`;
 	}
 }
 
 function caughtWords({ caught, lastCaughtAt }: HoneypotOverview): string {
-	if (caught === 0) return "Nobody yet.";
-	const last = lastCaughtAt === null ? "" : `, the last ${discordTime(new Date(lastCaughtAt), "R")}`;
-	return `**${formatNumber(caught)}** ${caught === 1 ? "person" : "people"}${last}.`;
+	if (caught === 0) return "Ninguém ainda.";
+	const last = lastCaughtAt === null ? "" : `, a última ${discordTime(new Date(lastCaughtAt), "R")}`;
+	return `**${formatNumber(caught)}** ${caught === 1 ? "pessoa" : "pessoas"}${last}.`;
 }
 
 export function honeypotPanel(
@@ -118,30 +118,30 @@ export function honeypotPanel(
 			status: statusWords(trap, channelGone),
 			...(note !== undefined ? { note } : {}),
 			rows: [
-				{ label: "Caught so far", value: caughtWords(trap) },
+				{ label: "Pegos até agora", value: caughtWords(trap) },
 				{
-					label: "The warning in the channel",
+					label: "O aviso no canal",
 					value: blockquote(truncate(trap.message, PREVIEW)),
-					action: { action: "message", label: "Edit" },
+					action: { action: "message", label: "Editar" },
 				},
 				...problems(trap, channelGone),
 			],
 			pickers: [
 				{
-					label: "Trap channel",
-					hint: "Make a new channel for it. One that members already use is refused.",
+					label: "Canal de armadilha",
+					hint: "Crie um canal novo para isso. Um que os membros já usam é recusado.",
 					control: row(
 						channelSelect({
 							id: customId(HONEYPOT_PANEL_ID, "channel", ownerId),
-							placeholder: "Channel nobody should post in…",
+							placeholder: "Canal onde ninguém deve postar…",
 							minValues: 0,
 							...(trap.channelId === null || channelGone ? {} : { defaultChannelIds: [trap.channelId] }),
 						}),
 					),
 				},
 				{
-					label: "Who may post there",
-					hint: "Members with this permission, or a more powerful one, are left alone.",
+					label: "Quem pode postar lá",
+					hint: "Membros com esta permissão, ou uma mais poderosa, são deixados em paz.",
 					control: row(
 						select({
 							id: customId(HONEYPOT_PANEL_ID, "exempt", ownerId),
@@ -157,14 +157,14 @@ export function honeypotPanel(
 					),
 				},
 				{
-					label: "Messages to delete",
-					hint: "How much of what they posted anywhere in the server goes with them.",
+					label: "Mensagens a apagar",
+					hint: "Quanto do que a pessoa postou no servidor inteiro vai junto com ela.",
 					control: row(
 						select({
 							id: customId(HONEYPOT_PANEL_ID, "cleanup", ownerId),
 							options: HONEYPOT_CLEANUP_HOURS.map((hours) =>
 								option({
-									label: `From ${cleanupWords(hours)}`,
+									label: `Mensagens ${cleanupWords(hours)}`,
 									value: String(hours),
 									selected: hours === trap.cleanupHours,
 								}),
@@ -176,9 +176,9 @@ export function honeypotPanel(
 			actions: [
 				// Says which it wants, so a second manager's press, or one on an old panel, cannot undo the first.
 				{ ...switchAction(trap.enabled, trap.channelId !== null), action: trap.enabled ? "off" : "on" },
-				{ action: "repost", label: "Post the warning again", disabled: !trap.enabled },
+				{ action: "repost", label: "Postar o aviso de novo", disabled: !trap.enabled },
 			],
-			footer: `Whoever posts there is banned and unbanned at once, and sent an invite back that works once within ${String(HONEYPOT_LIMITS.inviteDays)} days. Bots and webhooks are ignored.`,
+			footer: `Quem postar lá é banido e desbanido na hora e recebe um convite de retorno que funciona uma vez em até ${String(HONEYPOT_LIMITS.inviteDays)} dias. Bots e webhooks são ignorados.`,
 		}),
 	);
 }

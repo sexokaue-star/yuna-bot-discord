@@ -164,13 +164,13 @@ async function postJoin(
 	}
 
 	const inviterId = how.invite?.inviterId ?? null;
-	let line = `📨 ${personText(member.user)} joined`;
-	if (how.vanity) line += " with the server's own link.";
-	else if (how.mine) line += ` with an invite I made, \`${how.code ?? ""}\`.`;
-	else if (inviterId === null) line += ", but I could not tell which invite they used.";
+	let line = `📨 ${personText(member.user)} entrou`;
+	if (how.vanity) line += " com o link do próprio servidor.";
+	else if (how.mine) line += ` com um convite que eu criei, \`${how.code ?? ""}\`.`;
+	else if (inviterId === null) line += ", mas não consegui saber qual convite a pessoa usou.";
 	else {
 		const { joins, left } = await standingOf(guild.id, inviterId);
-		line += ` with the invite \`${how.code ?? ""}\` from ${personById(guild.client, inviterId)}, whose invites have brought ${formatNumber(joins)} (${formatNumber(joins - left)} still here).`;
+		line += ` com o convite \`${how.code ?? ""}\` de ${personById(guild.client, inviterId)}, cujos convites trouxeram ${formatNumber(joins)} (${formatNumber(joins - left)} ainda aqui).`;
 	}
 
 	await channel.send(containerPayload({ content: line, allowedMentions: { parse: [] } })).catch(() => undefined);

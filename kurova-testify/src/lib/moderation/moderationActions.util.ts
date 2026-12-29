@@ -65,10 +65,10 @@ export function moderationBlock(moderator: GuildMember, target: GuildMember, bot
 const BLOCK_TEXT: Record<MemberBlock, string> = {
 	you: strings.moderation.selfTarget,
 	bot: strings.moderation.botTarget,
-	owner: "You cannot moderate the server owner.",
+	owner: "Você não pode moderar o dono do servidor.",
 	outranked: strings.moderation.hierarchyUser,
 	botOutranked: strings.moderation.hierarchyBot,
-	notMember: "Only somebody in this server can moderate its members.",
+	notMember: "Só alguém deste servidor pode moderar seus membros.",
 };
 
 export function blockText(block: MemberBlock): string {
@@ -112,8 +112,8 @@ interface Field {
 
 export function lengthFields(durationMs: number, endsAt: Date): Field[] {
 	return [
-		{ name: "Duration", value: formatDurationLong(durationMs), inline: true },
-		{ name: "Ends", value: discordTime(endsAt, "R"), inline: true },
+		{ name: "Duração", value: formatDurationLong(durationMs), inline: true },
+		{ name: "Termina", value: discordTime(endsAt, "R"), inline: true },
 	];
 }
 
@@ -131,16 +131,16 @@ export function actionEmbed(options: {
 		category: "moderation",
 		title: `${options.emoji} ${options.action}`,
 		fields: [
-			{ name: "User", value: `${personText(options.target)}\n\`${options.target.id}\``, inline: true },
-			{ name: "Moderator", value: personText(options.moderator), inline: true },
-			{ name: "Reason", value: options.reason },
+			{ name: "Usuário", value: `${personText(options.target)}\n\`${options.target.id}\``, inline: true },
+			{ name: "Moderador", value: personText(options.moderator), inline: true },
+			{ name: "Motivo", value: options.reason },
 			...(options.extra ?? []),
 			...(options.notified === undefined
 				? []
-				: [{ name: "Notified", value: options.notified ? "Yes" : "No", inline: true }]),
+				: [{ name: "Avisado", value: options.notified ? "Sim" : "Não", inline: true }]),
 		],
 		thumbnail: options.target.displayAvatarURL(),
-		...(options.caseNumber === null ? {} : { footer: `Case ${String(options.caseNumber)}` }),
+		...(options.caseNumber === null ? {} : { footer: `Caso ${String(options.caseNumber)}` }),
 	});
 }
 
@@ -157,11 +157,11 @@ export function dmEmbed(
 	const { emoji = theme.emoji.moderation, guild, by, reason, extra = [] } = options;
 	return embed({
 		category: "moderation",
-		title: `${emoji} ${"headline" in options ? options.headline : `You were ${options.action}`}`,
+		title: `${emoji} ${"headline" in options ? options.headline : `Você foi ${options.action}`}`,
 		fields: [
-			{ name: "Server", value: escapeMarkdown(guild.name), inline: true },
-			{ name: "Moderator", value: escapeMarkdown(by), inline: true },
-			{ name: "Reason", value: reason },
+			{ name: "Servidor", value: escapeMarkdown(guild.name), inline: true },
+			{ name: "Moderador", value: escapeMarkdown(by), inline: true },
+			{ name: "Motivo", value: reason },
 			...extra,
 		],
 		footer: guild.name,

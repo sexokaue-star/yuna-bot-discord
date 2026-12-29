@@ -48,7 +48,7 @@ export async function readMemberDetail(options: {
 
 	return {
 		userId,
-		displayName: member?.displayName ?? user?.displayName ?? warnings?.userTag ?? "Left the server",
+		displayName: member?.displayName ?? user?.displayName ?? warnings?.userTag ?? "Saiu do servidor",
 		username: user?.username ?? warnings?.userTag ?? userId,
 		avatarUrl: (member ?? user)?.displayAvatarURL({ extension: "png", size: 128 }) ?? null,
 		inGuild: member !== null,
@@ -90,7 +90,7 @@ export async function readMemberDetail(options: {
 		// A member who has left cannot be acted on through Discord, and neither can one the caller sits below.
 		moderationProblem:
 			member === null
-				? "They are no longer in this server."
+				? "Essa pessoa não está mais neste servidor."
 				: moderator === null
 					? blockText("notMember")
 					: moderationProblem(moderator, member, botId),

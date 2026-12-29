@@ -9,7 +9,7 @@ export const AUDIT_POST_ID = "auditpost";
 /** Beyond seeing a log channel and posting there. */
 export const AUDIT_LOG_NEEDS = [PermissionFlagsBits.EmbedLinks] as const;
 
-export const DEFAULT_REASON = "No reason provided";
+export const DEFAULT_REASON = "Nenhum motivo informado";
 
 export const WARN_LADDER_ID = "warnladder";
 

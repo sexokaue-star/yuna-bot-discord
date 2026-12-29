@@ -18,5 +18,5 @@ async function appealLink(client: TestifyClient, guildId: string): Promise<strin
 
 export async function appealFields(guild: Guild): Promise<APIEmbedField[]> {
 	const link = await appealLink(guild.client as TestifyClient, guild.id);
-	return link === null ? [] : [{ name: "Appeal", value: `Sign in at ${link} to ask for the ban to be lifted.` }];
+	return link === null ? [] : [{ name: "Apelar", value: `Entre em ${link} para pedir a remoção do banimento.` }];
 }

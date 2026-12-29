@@ -8,5 +8,5 @@ export function shownIn(message: Shown & Pick<Message, "messageSnapshots">): Sho
 	if (original === undefined) return message;
 
 	const { content, attachments, embeds, components, stickers } = original;
-	return { content: `-# Forwarded\n${content}`.trimEnd(), attachments, embeds, components, stickers };
+	return { content: `-# Encaminhado\n${content}`.trimEnd(), attachments, embeds, components, stickers };
 }

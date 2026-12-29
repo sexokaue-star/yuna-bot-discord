@@ -12,13 +12,13 @@ import { WARN_EXPIRY_DAYS, WARN_LIMITS, WARN_STEP_CHOICES, type WarnLadder, step
 export function warnLadderPanel(ladder: WarnLadder, userId: string, note?: string): ContainerMessage {
 	const { steps } = ladder;
 	const parts: ContainerPart[] = [
-		text("## ⚖️ Warning punishments"),
+		text("## ⚖️ Punições por avisos"),
 		text(
 			[
 				...(note === undefined ? [] : [`-# ${note}`]),
 				steps.length === 0
-					? "No punishments are set, so a warning is only a warning. Add a step to start."
-					: "What each warning does to the member. Past the last step, the last one repeats.",
+					? "Nenhuma punição está configurada, então um aviso é só um aviso. Adicione um passo para começar."
+					: "O que cada aviso faz com o membro. Depois do último passo, ele se repete.",
 			].join("\n"),
 		),
 		divider(),
@@ -33,7 +33,7 @@ export function warnLadderPanel(ladder: WarnLadder, userId: string, note?: strin
 					id: customId(WARN_LADDER_ID, "set", String(index), userId),
 					options: WARN_STEP_CHOICES.map((choice) =>
 						option({
-							label: `Warning ${String(number)} · ${stepLabel(choice)}`,
+							label: `Aviso ${String(number)} · ${stepLabel(choice)}`,
 							value: stepValue(choice),
 							selected: stepValue(choice) === stepValue(step),
 						}),
@@ -64,14 +64,14 @@ export function warnLadderPanel(ladder: WarnLadder, userId: string, note?: strin
 		row(
 			button({
 				id: customId(WARN_LADDER_ID, "add", userId),
-				label: "Add a step",
+				label: "Adicionar um passo",
 				emoji: "➕",
 				style: ButtonStyle.Secondary,
 				disabled: steps.length >= WARN_LIMITS.maxSteps,
 			}),
 			button({
 				id: customId(WARN_LADDER_ID, "pop", userId),
-				label: "Remove the last step",
+				label: "Remover o último passo",
 				emoji: "🗑️",
 				style: ButtonStyle.Danger,
 				disabled: steps.length === 0,

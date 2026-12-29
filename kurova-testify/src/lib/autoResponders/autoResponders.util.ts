@@ -4,9 +4,9 @@ import { AUTO_RESPONDER_LIMITS, type AutoResponder, type AutoResponderMatch, tri
 /** Which responder a message sets off, and whether it may answer in that channel yet. */
 
 export const MATCH_LABELS: Record<AutoResponderMatch, string> = {
-	word: "Anywhere in a message, as whole words",
-	exact: "Only the whole message",
-	starts: "At the start of a message",
+	word: "Em qualquer lugar da mensagem, como palavras inteiras",
+	exact: "Só a mensagem inteira",
+	starts: "No começo de uma mensagem",
 };
 
 const WORD_CHARACTER = /[\p{L}\p{N}]/u;

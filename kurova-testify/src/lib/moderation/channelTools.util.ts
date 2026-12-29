@@ -26,7 +26,7 @@ export async function setLocked(
 	reason: string,
 ): Promise<void> {
 	if (!("permissionOverwrites" in channel)) {
-		throw new UserFacingError(`That channel cannot be ${locked ? "locked" : "unlocked"}.`);
+		throw new UserFacingError(`Esse canal não pode ser ${locked ? "trancado" : "destrancado"}.`);
 	}
 	const me = guild.members.me;
 	// First, since Discord lets nobody grant a permission they have just lost. An administrator is never locked out.
@@ -45,7 +45,7 @@ export async function setLocked(
 }
 
 export async function setSlowmode(channel: GuildBasedChannel, seconds: number, reason: string): Promise<void> {
-	if (!("setRateLimitPerUser" in channel)) throw new UserFacingError("That channel does not support slowmode.");
+	if (!("setRateLimitPerUser" in channel)) throw new UserFacingError("Esse canal não suporta modo lento.");
 	await channel.setRateLimitPerUser(seconds, auditReason(reason));
 }
 
@@ -73,7 +73,7 @@ export function toolChannel(channel: TextChannel, guild: Guild, reader: GuildMem
 export function textChannelOf(guild: Guild, channelId: string, reader?: GuildMember): TextChannel {
 	const channel = guild.channels.cache.get(channelId);
 	if (channel?.type !== ChannelType.GuildText || !readerSees(channel, reader)) {
-		throw new UserFacingError("That is not a text channel in this server.");
+		throw new UserFacingError("Isso não é um canal de texto neste servidor.");
 	}
 	return channel;
 }

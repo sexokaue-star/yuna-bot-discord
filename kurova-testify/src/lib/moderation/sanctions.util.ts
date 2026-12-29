@@ -47,7 +47,7 @@ const MAX_TIMEOUT_MS = 28 * DAY_MS;
 
 const MAX_SOFTBAN_MS = 5 * 365 * DAY_MS;
 
-export const NOT_BANNED = "That user is not banned in this server.";
+export const NOT_BANNED = "Esse usuário não está banido neste servidor.";
 
 /** Somebody else may have got there first, which is for the moderator to know rather than a fault. */
 async function unlessBeaten(action: Promise<unknown>): Promise<void> {
@@ -90,7 +90,7 @@ export async function kickMember(
 	if (!member.kickable) throw new UserFacingError(strings.moderation.notModeratable);
 
 	const note = dmEmbed({
-		action: `kicked from ${escapeMarkdown(guild.name)}`,
+		action: `expulso de ${escapeMarkdown(guild.name)}`,
 		guild,
 		by: moderator.name,
 		reason,
@@ -116,11 +116,11 @@ export async function banUser(
 
 	return banInOrder(guild.id, user.id, async () => {
 		if ((await standingBan(guild, user.id)) === "permanent") {
-			throw new UserFacingError("That user is already banned.");
+			throw new UserFacingError("Esse usuário já está banido.");
 		}
 
 		const note = dmEmbed({
-			action: `banned from ${escapeMarkdown(guild.name)}`,
+			action: `banido de ${escapeMarkdown(guild.name)}`,
 			guild,
 			by: moderator.name,
 			reason,
@@ -149,16 +149,16 @@ export async function softbanUser(
 	durationMs: number,
 	reason: string,
 ): Promise<Sanctioned & { expiresAt: Date }> {
-	if (durationMs <= 0) throw new UserFacingError("That duration is not valid. Try something like `12h` or `7d`.");
+	if (durationMs <= 0) throw new UserFacingError("Essa duração não é válida. Tente algo como `12h` ou `7d`.");
 	if (durationMs > MAX_SOFTBAN_MS) {
-		throw new UserFacingError("A softban can last five years at most. Use `/ban` for longer.");
+		throw new UserFacingError("Um softban pode durar no máximo cinco anos. Use `/ban` para mais tempo.");
 	}
 	if (member !== null && !member.bannable) throw new UserFacingError(strings.moderation.notModeratable);
 
 	return banInOrder(guild.id, user.id, async () => {
 		const standing = await standingBan(guild, user.id);
 		if (standing === "permanent") {
-			throw new UserFacingError("That user is already banned for good. Lift that with `/unban` first.");
+			throw new UserFacingError("Esse usuário já está banido de vez. Remova isso com `/unban` primeiro.");
 		}
 
 		const expiresAt = new Date(Date.now() + durationMs);
@@ -166,11 +166,11 @@ export async function softbanUser(
 
 		const ends = discordTime(expiresAt, "R");
 		const note = dmEmbed({
-			action: `temporarily banned from ${escapeMarkdown(guild.name)}`,
+			action: `banido temporariamente de ${escapeMarkdown(guild.name)}`,
 			guild,
 			by: moderator.name,
 			reason,
-			extra: [{ name: "Ends", value: `${ends}, and you can join again after that.` }],
+			extra: [{ name: "Termina", value: `${ends}, e você poderá entrar de novo depois disso.` }],
 		});
 		let notified: boolean;
 		try {
@@ -180,7 +180,7 @@ export async function softbanUser(
 		} catch (error) {
 			// The ban may stand, and then this record is all that ends it.
 			if (error instanceof NoAnswer)
-				throw new UserFacingError(`${error.message} If it did, the ban still ends ${ends}.`);
+				throw new UserFacingError(`${error.message} Se foi, o banimento ainda termina ${ends}.`);
 			await deactivateSoftban(guild.id, user.id);
 			throw error;
 		}
@@ -222,7 +222,7 @@ export async function unbanAndSay(
 ): Promise<EmbedBuilder> {
 	const { user, caseNumber } = await liftBan(guild, userId, moderatorOf(moderator), reason);
 	return actionEmbed({
-		action: "User unbanned",
+		action: "Usuário desbanido",
 		emoji: theme.emoji.success,
 		target: user,
 		moderator,
@@ -238,8 +238,8 @@ export async function timeoutMember(
 	durationMs: number,
 	reason: string,
 ): Promise<Sanctioned & { endsAt: Date }> {
-	if (durationMs <= 0) throw new UserFacingError("That duration is not valid. Try something like `10m`, `2h` or `3d`.");
-	if (durationMs > MAX_TIMEOUT_MS) throw new UserFacingError("Discord only allows timeouts of up to 28 days.");
+	if (durationMs <= 0) throw new UserFacingError("Essa duração não é válida. Tente algo como `10m`, `2h` ou `3d`.");
+	if (durationMs > MAX_TIMEOUT_MS) throw new UserFacingError("O Discord só permite silenciamentos de até 28 dias.");
 	if (!member.moderatable) throw new UserFacingError(strings.moderation.notModeratable);
 
 	const endsAt = new Date(Date.now() + durationMs);
@@ -247,7 +247,7 @@ export async function timeoutMember(
 	const sent = await notifyTarget(
 		member.user,
 		dmEmbed({
-			action: `timed out in ${escapeMarkdown(guild.name)}`,
+			action: `silenciado em ${escapeMarkdown(guild.name)}`,
 			guild,
 			by: moderator.name,
 			reason,
@@ -273,7 +273,7 @@ export async function timeoutAndSay(
 		reason,
 	);
 	return actionEmbed({
-		action: "Member timed out",
+		action: "Membro silenciado",
 		emoji: theme.emoji.moderation,
 		target: member.user,
 		moderator,
@@ -292,7 +292,7 @@ export async function removeTimeout(
 ): Promise<Sanctioned> {
 	// Discord leaves a timeout that has run out in the past rather than clearing it.
 	if ((member.communicationDisabledUntilTimestamp ?? 0) <= Date.now()) {
-		throw new UserFacingError("That member is not currently timed out.");
+		throw new UserFacingError("Esse membro não está silenciado no momento.");
 	}
 	if (!member.moderatable) throw new UserFacingError(strings.moderation.notModeratable);
 
@@ -300,7 +300,7 @@ export async function removeTimeout(
 	const sent = await notifyTarget(
 		member.user,
 		dmEmbed({
-			headline: `Your timeout in ${escapeMarkdown(guild.name)} was lifted`,
+			headline: `Seu silenciamento em ${escapeMarkdown(guild.name)} foi removido`,
 			emoji: theme.emoji.success,
 			guild,
 			by: moderator.name,
@@ -316,7 +316,7 @@ export async function revokeSoftban(
 	guild: Guild,
 	userId: string,
 	by: Moderator,
-	reason = "Softban lifted early",
+	reason = "Softban removido antes do prazo",
 ): Promise<boolean> {
 	if ((await getActiveSoftban(guild.id, userId)) === null) return false;
 

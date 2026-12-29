@@ -69,29 +69,29 @@ export async function writeWarnLadder(
 
 export function expiryLabel(expireAfterDays: WarnExpiry | null): string {
 	return expireAfterDays === null
-		? "Warnings count for ever"
-		: `Warnings stop counting after ${String(expireAfterDays)} days`;
+		? "Os avisos contam para sempre"
+		: `Os avisos param de contar após ${String(expireAfterDays)} dias`;
 }
 
 export function stepLabel(step: WarnStep): string {
 	switch (step.action) {
 		case "warn":
-			return "Warning only";
+			return "Só aviso";
 		case "timeout":
-			return `Time out for ${formatDurationLong(step.minutes * MINUTE_MS)}`;
+			return `Silenciar por ${formatDurationLong(step.minutes * MINUTE_MS)}`;
 		case "kick":
-			return "Kick";
+			return "Expulsão";
 		case "ban":
-			return "Ban";
+			return "Banimento";
 	}
 }
 
 /** What a stored warning did, in the words `/warn list` and `/warn info` show. */
 export function warningActionText(entry: Pick<WarnEntry, "step" | "stepProblem">): string {
 	const { step, stepProblem } = storedStep(entry.step, entry.stepProblem);
-	if (step === null) return "Warning only";
+	if (step === null) return "Só aviso";
 
-	return stepProblem === null ? stepLabel(step) : `${stepLabel(step)} (not carried out)`;
+	return stepProblem === null ? stepLabel(step) : `${stepLabel(step)} (não executado)`;
 }
 
 function isPunishment(step: WarnStep | null): step is Exclude<WarnStep, { action: "warn" }> {
@@ -141,9 +141,9 @@ export async function applyWarnStep(
 }
 
 const PERMISSION: Record<Exclude<WarnStep["action"], "warn">, string> = {
-	timeout: "Moderate Members",
-	kick: "Kick Members",
-	ban: "Ban Members",
+	timeout: "Moderar membros",
+	kick: "Expulsar membros",
+	ban: "Banir membros",
 };
 
 /** The bot's own English for a step that could not be carried out. */
@@ -152,13 +152,13 @@ export function warnProblemText(problem: WarnProblem, step: WarnStep): string {
 
 	switch (problem) {
 		case "left":
-			return "they are no longer in the server.";
+			return "a pessoa não está mais no servidor.";
 		case "outranked":
-			return `their highest role is not below mine, or I lack ${PERMISSION[step.action]}.`;
+			return `o maior cargo da pessoa não está abaixo do meu, ou me falta ${PERMISSION[step.action]}.`;
 		case "longer":
-			return "they are already timed out for longer.";
+			return "a pessoa já está silenciada por mais tempo.";
 		case "refused":
-			return `Discord refused it. Check that I have ${PERMISSION[step.action]}.`;
+			return `O Discord recusou. Confira se tenho ${PERMISSION[step.action]}.`;
 	}
 }
 
@@ -169,27 +169,27 @@ interface Issued {
 }
 
 function consequenceLine(outcome: WarnOutcome): string {
-	if (outcome.step === null) return "No punishment is set for warnings here. `/warn punishments` sets them up.";
+	if (outcome.step === null) return "Nenhuma punição está configurada para avisos aqui. `/warn punishments` configura.";
 	if (outcome.problem !== null) {
-		return `${stepLabel(outcome.step)} was due, but ${warnProblemText(outcome.problem, outcome.step)}`;
+		return `${stepLabel(outcome.step)} era devido, mas ${warnProblemText(outcome.problem, outcome.step)}`;
 	}
 
-	return outcome.step.action === "warn" ? "Warning only." : `${stepLabel(outcome.step)}: done.`;
+	return outcome.step.action === "warn" ? "Só aviso." : `${stepLabel(outcome.step)}: feito.`;
 }
 
 /** What `/warn create` and the Warn action answer with, so the two cannot describe one warning differently. */
 export function warnedEmbed(target: User, reason: string, { entry, outcome, notified }: Issued): EmbedBuilder {
 	return embed({
 		category: "moderation",
-		title: `${theme.emoji.warning} Member warned`,
+		title: `${theme.emoji.warning} Membro avisado`,
 		fields: [
-			{ name: "User", value: personText(target), inline: true },
-			{ name: "Warning ID", value: `\`${entry.warnId}\``, inline: true },
-			{ name: "Notified", value: notified ? "Yes" : "No", inline: true },
-			{ name: "Reason", value: reason },
-			{ name: `Warning ${String(outcome.count)}`, value: consequenceLine(outcome) },
+			{ name: "Usuário", value: personText(target), inline: true },
+			{ name: "ID do aviso", value: `\`${entry.warnId}\``, inline: true },
+			{ name: "Avisado", value: notified ? "Sim" : "Não", inline: true },
+			{ name: "Motivo", value: reason },
+			{ name: `Aviso ${String(outcome.count)}`, value: consequenceLine(outcome) },
 		],
-		...(typeof entry.caseNumber === "number" ? { footer: `Case ${String(entry.caseNumber)}` } : {}),
+		...(typeof entry.caseNumber === "number" ? { footer: `Caso ${String(entry.caseNumber)}` } : {}),
 	});
 }
 
@@ -224,18 +224,18 @@ export async function issueWarning(options: {
 	const punished = isPunishment(step) && stepBlock(member, step) === null;
 	const note = (consequence: APIEmbedField[]): EmbedBuilder =>
 		dmEmbed({
-			action: `warned in ${escapeMarkdown(guild.name)}`,
+			action: `avisado em ${escapeMarkdown(guild.name)}`,
 			emoji: theme.emoji.warning,
 			guild,
 			by: moderator.tag,
 			reason,
 			extra: [
-				{ name: "Warning ID", value: `\`${entry.warnId}\``, inline: true },
+				{ name: "ID do aviso", value: `\`${entry.warnId}\``, inline: true },
 				{
 					name:
 						ladder.expireAfterDays === null
-							? "Warnings so far"
-							: `Warnings in the last ${String(ladder.expireAfterDays)} days`,
+							? "Avisos até agora"
+							: `Avisos nos últimos ${String(ladder.expireAfterDays)} dias`,
 					value: String(count),
 					inline: true,
 				},
@@ -244,7 +244,7 @@ export async function issueWarning(options: {
 		});
 	const consequence = punished
 		? [
-				{ name: "Consequence", value: stepLabel(step), inline: true },
+				{ name: "Consequência", value: stepLabel(step), inline: true },
 				...(step.action === "ban" ? await appealFields(guild) : []),
 			]
 		: [];
@@ -257,7 +257,7 @@ export async function issueWarning(options: {
 		user,
 		member,
 		step,
-		`${moderator.tag}: ${reason} (warning ${String(count)})`,
+		`${moderator.tag}: ${reason} (aviso ${String(count)})`,
 	);
 	if (punished && problem !== null) await sent?.edit(containerPayload({ embeds: [note([])] })).catch(() => undefined);
 
@@ -266,7 +266,7 @@ export async function issueWarning(options: {
 			action: step.action,
 			user,
 			moderator: byModerator,
-			reason: `Warning ${String(count)}: ${reason}`,
+			reason: `Aviso ${String(count)}: ${reason}`,
 			durationMs: step.action === "timeout" ? step.minutes * MINUTE_MS : null,
 		});
 	}

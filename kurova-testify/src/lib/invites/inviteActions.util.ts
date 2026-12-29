@@ -36,10 +36,10 @@ export async function applyInviteSettings(
 	updatedBy: string | null,
 ): Promise<InviteSettings> {
 	if (patch.enabled === true && !canReadInvites(guild)) {
-		throw new UserFacingError("I need the Manage Server permission to see which invite each member used.");
+		throw new UserFacingError("Preciso da permissão Gerenciar servidor para ver qual convite cada membro usou.");
 	}
 	if (patch.logChannelId !== undefined && patch.logChannelId !== null && !canPostIn(guild, patch.logChannelId)) {
-		throw new UserFacingError("I cannot post in that channel. Pick one I can send messages to.");
+		throw new UserFacingError("Não consigo postar nesse canal. Escolha um onde eu possa enviar mensagens.");
 	}
 
 	await saveInviteSettings(

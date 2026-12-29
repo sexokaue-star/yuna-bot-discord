@@ -100,7 +100,7 @@ export function warningEmbed(message: string): EmbedBuilder {
 /** Puts "Page 2 of 5" in front of whatever the footer already says. */
 export function withPageFooter(builder: EmbedBuilder, page: number, total: number): EmbedBuilder {
 	const { text: existing, icon_url: iconURL } = builder.data.footer ?? {};
-	const pageText = `Page ${page + 1} of ${Math.max(1, total)}`;
+	const pageText = `Página ${page + 1} de ${Math.max(1, total)}`;
 	return builder.setFooter({
 		text: existing ? `${pageText} • ${existing}` : pageText,
 		...(iconURL === undefined ? {} : { iconURL }),

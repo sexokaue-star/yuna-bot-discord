@@ -54,20 +54,20 @@ function resultTone(staked: number, returned: number): ResultTone {
 function resultHeadline(staked: number, returned: number): string {
 	switch (resultTone(staked, returned)) {
 		case "win":
-			return `# ${theme.emoji.confetti} Congratulations, you won ${formatNumber(returned - staked)}!`;
+			return `# ${theme.emoji.confetti} Parabéns, você ganhou ${formatNumber(returned - staked)}!`;
 		case "even":
-			return `# 🤝 Your ${formatNumber(staked)} came back`;
+			return `# 🤝 Seus ${formatNumber(staked)} voltaram`;
 		case "lose":
-			return `# 💸 You lost ${formatNumber(staked - returned)}`;
+			return `# 💸 Você perdeu ${formatNumber(staked - returned)}`;
 	}
 }
 
 /** The arithmetic behind the headline, or nothing when the whole bet went. */
 function payoutLine(staked: number, returned: number): string | null {
 	if (returned === 0 || returned === staked) return null;
-	if (returned < staked) return `**${formatNumber(returned)}** of your **${formatNumber(staked)}** came back.`;
+	if (returned < staked) return `**${formatNumber(returned)}** dos seus **${formatNumber(staked)}** voltaram.`;
 
-	return `**${formatNumber(returned)}** paid on a **${formatNumber(staked)}** bet.`;
+	return `**${formatNumber(returned)}** pagos numa aposta de **${formatNumber(staked)}**.`;
 }
 
 function detail(line: string, staked: number, returned: number): string {
@@ -76,14 +76,14 @@ function detail(line: string, staked: number, returned: number): string {
 }
 
 function walletLine(wallet: number | null): string | null {
-	return wallet === null ? null : `-# Wallet: ${formatNumber(wallet)}`;
+	return wallet === null ? null : `-# Carteira: ${formatNumber(wallet)}`;
 }
 
 function againRow(game: CasinoGame, call: string, stake: number, userId: string): ContainerPart {
 	return row(
 		button({
 			id: customId(CASINO_ID, "again", game, call, String(stake), userId),
-			label: `Play again · ${formatNumber(stake)}`,
+			label: `Jogar de novo · ${formatNumber(stake)}`,
 			emoji: CASINO_GAME_EMOJI[game],
 			style: ButtonStyle.Primary,
 		}),
@@ -96,9 +96,9 @@ export function instantSpinningMessage(outcome: InstantOutcome, stake: number, g
 	return withFile(
 		[
 			text(heading(outcome.game)),
-			text(`Bet **${formatNumber(stake)}** on **${outcome.betLine}**`),
-			gallery(`attachment://${outcome.file}.gif`, "The game being played."),
-			text("-# Good luck…"),
+			text(`Aposta de **${formatNumber(stake)}** em **${outcome.betLine}**`),
+			gallery(`attachment://${outcome.file}.gif`, "O jogo em andamento."),
+			text("-# Boa sorte…"),
 		],
 		file,
 	);
@@ -114,7 +114,7 @@ export function instantSettledMessage(
 	const files = [new AttachmentBuilder(still, { name: `${outcome.file}.png` })];
 	const parts: ContainerPart[] = [
 		text(resultHeadline(stake, outcome.returned)),
-		text(gameLine(outcome.game, `Bet **${formatNumber(stake)}** on **${outcome.betLine}**`)),
+		text(gameLine(outcome.game, `Aposta de **${formatNumber(stake)}** em **${outcome.betLine}**`)),
 		gallery(`attachment://${outcome.file}.png`, outcome.result.replaceAll("*", "")),
 	];
 
@@ -127,21 +127,21 @@ export function instantSettledMessage(
 }
 
 const VERDICT_TEXT: Record<BlackjackVerdict, string> = {
-	blackjack: "**Blackjack!** A natural pays 3 to 2.",
-	win: "**You win.**",
-	push: "**Push.** Neither hand beats the other.",
-	lose: "**The dealer wins.**",
-	bust: "**Bust.** Over 21.",
-	"dealer-blackjack": "**The dealer has blackjack.**",
+	blackjack: "**Blackjack!** Um natural paga 3 para 2.",
+	win: "**Você ganhou.**",
+	push: "**Empate.** Nenhuma mão vence a outra.",
+	lose: "**O dealer ganhou.**",
+	bust: "**Estourou.** Passou de 21.",
+	"dealer-blackjack": "**O dealer fez blackjack.**",
 };
 
 const VERDICT_BANNER: Record<BlackjackVerdict, TableBanner> = {
 	blackjack: { text: "Blackjack!", tone: "win" },
-	win: { text: "You win", tone: "win" },
-	push: { text: "Push", tone: "push" },
-	lose: { text: "Dealer wins", tone: "lose" },
-	bust: { text: "Bust", tone: "lose" },
-	"dealer-blackjack": { text: "Dealer blackjack", tone: "lose" },
+	win: { text: "Você ganhou", tone: "win" },
+	push: { text: "Empate", tone: "push" },
+	lose: { text: "Dealer ganhou", tone: "lose" },
+	bust: { text: "Estourou", tone: "lose" },
+	"dealer-blackjack": { text: "Blackjack do dealer", tone: "lose" },
 };
 
 export interface BlackjackView {
@@ -168,34 +168,32 @@ export function blackjackMessage(view: BlackjackView, userId: string): Container
 	});
 
 	const bet = view.state.doubled
-		? `Bet **${formatNumber(view.bet)}**, doubled to **${formatNumber(view.staked)}**`
-		: `Bet **${formatNumber(view.staked)}**`;
+		? `Aposta de **${formatNumber(view.bet)}**, dobrada para **${formatNumber(view.staked)}**`
+		: `Aposta de **${formatNumber(view.staked)}**`;
 	const parts: ContainerPart[] = [
 		...(view.verdict === null
 			? [text(heading("blackjack")), text(bet)]
 			: [text(resultHeadline(view.staked, view.returned)), text(gameLine("blackjack", bet))]),
-		gallery("attachment://blackjack.png", `You hold ${view.state.player.map(cardLabel).join(" ")}.`),
+		gallery("attachment://blackjack.png", `Você tem ${view.state.player.map(cardLabel).join(" ")}.`),
 	];
 
 	if (view.verdict === null) {
 		parts.push(
 			row(
-				button({ id: customId(CASINO_ID, "bj-hit", userId), label: "Hit", style: ButtonStyle.Primary }),
-				button({ id: customId(CASINO_ID, "bj-stand", userId), label: "Stand", style: ButtonStyle.Secondary }),
+				button({ id: customId(CASINO_ID, "bj-hit", userId), label: "Pedir carta", style: ButtonStyle.Primary }),
+				button({ id: customId(CASINO_ID, "bj-stand", userId), label: "Parar", style: ButtonStyle.Secondary }),
 				button({
 					id: customId(CASINO_ID, "bj-double", userId),
-					label: `Double · ${formatNumber(view.bet)}`,
+					label: `Dobrar · ${formatNumber(view.bet)}`,
 					style: ButtonStyle.Success,
 					disabled: !canDouble(view.state),
 				}),
 			),
-			text(
-				`-# Left alone for ${formatDurationLong(CASINO_TIMING.handIdleMs)}, the hand stands on its own and is paid.`,
-			),
+			text(`-# Se ficar parado por ${formatDurationLong(CASINO_TIMING.handIdleMs)}, a mão para sozinha e é paga.`),
 		);
 	} else {
 		parts.push(divider(), text(detail(VERDICT_TEXT[view.verdict], view.staked, view.returned)));
-		if (view.auto === true) parts.push(text("-# You left the hand alone, so it stood for you."));
+		if (view.auto === true) parts.push(text("-# Você deixou a mão parada, então ela parou por você."));
 		const walletText = walletLine(view.wallet);
 		if (walletText !== null) parts.push(text(walletText));
 		parts.push(againRow("blackjack", "deal", view.bet, userId));
@@ -221,18 +219,18 @@ export interface HiLoView {
 }
 
 function stepLabel(step: number | null): string {
-	return step === null ? "—" : `×${step.toFixed(2)}`;
+	return step === null ? "—" : `×${step.toFixed(2).replace(".", ",")}`;
 }
 
 export function hiloMessage(view: HiLoView, userId: string): ContainerMessageWithFiles {
 	const pot = hiloPayout(view.state, view.staked);
 	const banner: TableBanner | undefined =
 		view.phase === "lost"
-			? { text: "Wrong call", tone: "lose" }
+			? { text: "Palpite errado", tone: "lose" }
 			: view.phase === "cashed"
-				? { text: `Cashed out ${formatNumber(view.returned)}`, tone: "win" }
+				? { text: `Sacou ${formatNumber(view.returned)}`, tone: "win" }
 				: view.lastCall === true
-					? { text: "Correct!", tone: "win" }
+					? { text: "Acertou!", tone: "win" }
 					: undefined;
 
 	const image = hiloTable({
@@ -246,9 +244,12 @@ export function hiloMessage(view: HiLoView, userId: string): ContainerMessageWit
 	const returned = view.phase === "lost" ? 0 : view.returned;
 	const parts: ContainerPart[] = [
 		...(open
-			? [text(heading("hilo")), text(`Bet **${formatNumber(view.staked)}** · Pot **${formatNumber(pot)}**`)]
-			: [text(resultHeadline(view.staked, returned)), text(gameLine("hilo", `Bet **${formatNumber(view.staked)}**`))]),
-		gallery("attachment://hilo.png", `The card showing is ${cardLabel(view.state.current)}.`),
+			? [text(heading("hilo")), text(`Aposta de **${formatNumber(view.staked)}** · Bolo de **${formatNumber(pot)}**`)]
+			: [
+					text(resultHeadline(view.staked, returned)),
+					text(gameLine("hilo", `Aposta de **${formatNumber(view.staked)}**`)),
+				]),
+		gallery("attachment://hilo.png", `A carta virada é ${cardLabel(view.state.current)}.`),
 	];
 
 	if (open) {
@@ -256,45 +257,45 @@ export function hiloMessage(view: HiLoView, userId: string): ContainerMessageWit
 		const lower = hiloStep(view.state.current, "lower");
 
 		parts.push(
-			text("Will the next card be **higher** or **lower**? A tie loses, and aces are high."),
+			text("A próxima carta vai ser **maior** ou **menor**? Empate perde, e o ás vale alto."),
 			row(
 				button({
 					id: customId(CASINO_ID, "hl-higher", userId),
-					label: `Higher ${stepLabel(higher)}`,
+					label: `Maior ${stepLabel(higher)}`,
 					emoji: "⬆️",
 					style: ButtonStyle.Primary,
 					disabled: higher === null,
 				}),
 				button({
 					id: customId(CASINO_ID, "hl-lower", userId),
-					label: `Lower ${stepLabel(lower)}`,
+					label: `Menor ${stepLabel(lower)}`,
 					emoji: "⬇️",
 					style: ButtonStyle.Primary,
 					disabled: lower === null,
 				}),
 				button({
 					id: customId(CASINO_ID, "hl-cash", userId),
-					label: `Cash out · ${formatNumber(pot)}`,
+					label: `Sacar · ${formatNumber(pot)}`,
 					emoji: "💰",
 					style: ButtonStyle.Success,
 				}),
 			),
-			text(`-# Left alone for ${formatDurationLong(CASINO_TIMING.handIdleMs)}, the pot is cashed out for you.`),
+			text(`-# Se ficar parado por ${formatDurationLong(CASINO_TIMING.handIdleMs)}, o bolo é sacado para você.`),
 		);
 	} else {
 		parts.push(
 			divider(),
 			text(
 				view.phase === "lost"
-					? `The next card was **${cardLabel(view.state.current)}**. The pot is gone.`
+					? `A próxima carta era **${cardLabel(view.state.current)}**. O bolo já era.`
 					: detail(
-							`You cashed out after **${view.state.rounds}** ${view.state.rounds === 1 ? "call" : "calls"}.`,
+							`Você sacou depois de **${view.state.rounds}** ${view.state.rounds === 1 ? "palpite" : "palpites"}.`,
 							view.staked,
 							view.returned,
 						),
 			),
 		);
-		if (view.auto === true) parts.push(text("-# You left the table, so the pot was cashed out for you."));
+		if (view.auto === true) parts.push(text("-# Você saiu da mesa, então o bolo foi sacado para você."));
 		const walletText = walletLine(view.wallet);
 		if (walletText !== null) parts.push(text(walletText));
 		parts.push(againRow("hilo", "deal", view.staked, userId));

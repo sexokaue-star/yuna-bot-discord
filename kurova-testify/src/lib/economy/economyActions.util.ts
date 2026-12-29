@@ -24,7 +24,7 @@ interface DailyResult {
 
 const alreadyClaimed = (ready: number): DailyResult => ({
 	claimed: false,
-	message: `You have already claimed today. Come back ${discordTime(ready, "R")}.`,
+	message: `Você já coletou hoje. Volte ${discordTime(ready, "R")}.`,
 });
 
 export async function claimDaily(guildId: string, userId: string, now = Date.now()): Promise<DailyResult> {
@@ -46,7 +46,7 @@ export async function claimDaily(guildId: string, userId: string, now = Date.now
 		claimed: true,
 		reward,
 		streak,
-		message: `You collected **${formatNumber(reward)}** — day **${streak}** of your streak.`,
+		message: `Você coletou **${formatNumber(reward)}** — dia **${streak}** da sua sequência.`,
 	};
 }
 
@@ -65,30 +65,30 @@ export async function useItem(
 	now = Date.now(),
 ): Promise<UseResult> {
 	const definition = findShopItem(itemId);
-	if (!definition) return { used: false, message: `There is no item with the id \`${itemId}\`.` };
-	if (!definition.usable) return { used: false, message: `${definition.name} is not something you can use.` };
+	if (!definition) return { used: false, message: `Não existe item com o id \`${itemId}\`.` };
+	if (!definition.usable) return { used: false, message: `${definition.name} não é algo que dá para usar.` };
 
 	const { name, emoji, trip } = definition;
 	const account = await findAccount(guildId, userId);
 	if (!account?.inventory.some((item) => item.itemId === itemId && item.quantity > 0)) {
-		return { used: false, message: `You do not own a ${name}.` };
+		return { used: false, message: `Você não tem ${name}.` };
 	}
 
 	if (trip === undefined) {
 		return (await fitBankUpgrade(guildId, userId, itemId))
 			? { used: true, message: `${emoji} ${BANK_UPGRADE_FITTED}` }
-			: { used: false, message: `Your bank already has all ${String(ECONOMY.bankUpgradeMax)} upgrades.` };
+			: { used: false, message: `Seu banco já tem todos os ${String(ECONOMY.bankUpgradeMax)} upgrades.` };
 	}
 
 	const ready = readyAt(account, trip.cooldown);
 	if (now < ready) {
-		return { used: false, message: `You can use your ${name} again ${discordTime(ready, "R")}.` };
+		return { used: false, message: `Você pode usar ${name} de novo ${discordTime(ready, "R")}.` };
 	}
 
 	const last = account[ECONOMY_COOLDOWN_FIELDS[trip.cooldown]] ?? null;
 	const reward = roll(trip.min, trip.max);
 	if (!(await claimCooldown(guildId, userId, trip.cooldown, last, new Date(now), { wallet: reward }))) {
-		return { used: false, message: `You have only just used your ${name}.` };
+		return { used: false, message: `Você acabou de usar ${name}.` };
 	}
 
 	return { used: true, reward, message: `${emoji} ${trip.verb} — **${formatNumber(reward)}**.` };

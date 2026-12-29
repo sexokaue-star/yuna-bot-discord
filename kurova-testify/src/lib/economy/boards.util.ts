@@ -141,7 +141,7 @@ export async function decorateRows(
 			userId: entry.userId,
 			rank: firstRank + index,
 			displayName:
-				member?.displayName ?? user?.displayName ?? (scope === "global" ? "Unknown user" : "Left the server"),
+				member?.displayName ?? user?.displayName ?? (scope === "global" ? "Usuário desconhecido" : "Saiu do servidor"),
 			avatarUrl:
 				member?.displayAvatarURL({ extension: "png", size: 64 }) ??
 				user?.displayAvatarURL({ extension: "png", size: 64 }) ??

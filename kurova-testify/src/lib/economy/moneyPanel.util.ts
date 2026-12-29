@@ -11,8 +11,8 @@ import { formatNumber } from "@lib/format/format.util";
 /** Choosing how much to move between wallet and bank, as a V2 panel so it can replace the balance panel in place. */
 
 const LABELS: Record<MoneyAction, { title: string; done: string; source: string; emoji: string }> = {
-	dep: { title: "Deposit", done: "Deposited", source: "wallet", emoji: theme.emoji.bank },
-	wit: { title: "Withdraw", done: "Withdrew", source: "bank", emoji: theme.emoji.wallet },
+	dep: { title: "Depositar", done: "Depositado", source: "carteira", emoji: theme.emoji.bank },
+	wit: { title: "Sacar", done: "Sacado", source: "banco", emoji: theme.emoji.wallet },
 };
 
 const FROM_BALANCE = "bal";
@@ -48,8 +48,8 @@ export function moneyTitle(action: MoneyAction): string {
 
 function balancesLine(balances: { wallet: number; bank: number }): string {
 	return (
-		`${theme.emoji.wallet} **Wallet** ${formatNumber(balances.wallet)}  ·  ` +
-		`${theme.emoji.bank} **Bank** ${formatNumber(balances.bank)}`
+		`${theme.emoji.wallet} **Carteira** ${formatNumber(balances.wallet)}  ·  ` +
+		`${theme.emoji.bank} **Banco** ${formatNumber(balances.bank)}`
 	);
 }
 
@@ -67,8 +67,8 @@ export function amountPanel(
 		text(
 			`## ${label.emoji} ${label.title}\n` +
 				(available > 0
-					? `How much would you like to move from your ${label.source}?`
-					: `You have nothing in your ${label.source} to move.`),
+					? `Quanto você quer tirar da sua ${label.source === "carteira" ? "carteira" : "conta no banco"}?`
+					: `Você não tem nada ${label.source === "carteira" ? "na carteira" : "no banco"} para mover.`),
 		),
 		text(balancesLine(balances)),
 		divider(),
@@ -80,7 +80,7 @@ export function amountPanel(
 			row(
 				button({
 					id: customId(BALANCE_PANEL_ID, "refresh", ownerId),
-					label: "Back",
+					label: "Voltar",
 					emoji: "⬅️",
 					style: ButtonStyle.Secondary,
 				}),

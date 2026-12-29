@@ -11,10 +11,10 @@ import { settingsScreen, statusDot, switchAction } from "@lib/settings/settingsS
 import { APPEAL_LIMITS, type AppealSettings } from "@testify/shared";
 
 function statusLine(appeal: StoredAppeal): string {
-	if (appeal.status === "open") return "🟡 **Waiting** for somebody with Ban Members to decide.";
+	if (appeal.status === "open") return "🟡 **Aguardando** alguém com Banir membros decidir.";
 
-	const word = appeal.status === "accepted" ? "✅ **Accepted** — the ban was lifted" : "❌ **Refused**";
-	const by = appeal.decidedByName === null ? "" : ` by ${escapeMarkdown(appeal.decidedByName)}`;
+	const word = appeal.status === "accepted" ? "✅ **Aceita** — o banimento foi removido" : "❌ **Recusada**";
+	const by = appeal.decidedByName === null ? "" : ` por ${escapeMarkdown(appeal.decidedByName)}`;
 	const when = appeal.decidedAt === null ? "" : ` ${discordTime(appeal.decidedAt, "R")}`;
 	const line = `${word}${by}${when}`;
 
@@ -24,9 +24,9 @@ function statusLine(appeal: StoredAppeal): string {
 /** What staff are shown in the appeals channel; the buttons go once it is decided. */
 export function appealPost(appeal: StoredAppeal): ContainerMessage {
 	const parts: ContainerPart[] = [
-		text(`## ⚖️ Ban appeal\n${blockquote(appeal.text)}`),
+		text(`## ⚖️ Apelação de banimento\n${blockquote(appeal.text)}`),
 		text(
-			`-# From ${profileLink(appeal.userId, appeal.username)} · ${appeal.userId} · ${discordTime(appeal.createdAt, "R")}`,
+			`-# De ${profileLink(appeal.userId, appeal.username)} · ${appeal.userId} · ${discordTime(appeal.createdAt, "R")}`,
 		),
 		divider(),
 		text(statusLine(appeal)),
@@ -37,10 +37,10 @@ export function appealPost(appeal: StoredAppeal): ContainerMessage {
 			row(
 				button({
 					id: customId(APPEAL_ID, "accept", appeal.id),
-					label: "Accept and unban",
+					label: "Aceitar e desbanir",
 					style: ButtonStyle.Success,
 				}),
-				button({ id: customId(APPEAL_ID, "refuse", appeal.id), label: "Refuse", style: ButtonStyle.Danger }),
+				button({ id: customId(APPEAL_ID, "refuse", appeal.id), label: "Recusar", style: ButtonStyle.Danger }),
 			),
 		);
 	}
@@ -54,8 +54,8 @@ export function appealDecisionText(appeal: StoredAppeal, guildName: string): str
 	const server = escapeMarkdown(guildName);
 	const lines = [
 		appeal.status === "accepted"
-			? `⚖️ Your appeal to **${server}** was accepted, and your ban has been lifted.`
-			: `⚖️ Your appeal to **${server}** was refused.`,
+			? `⚖️ Sua apelação para **${server}** foi aceita e seu banimento foi removido.`
+			: `⚖️ Sua apelação para **${server}** foi recusada.`,
 	];
 	if (appeal.reason !== "") lines.push(blockquote(appeal.reason));
 
@@ -63,47 +63,47 @@ export function appealDecisionText(appeal: StoredAppeal, guildName: string): str
 }
 
 function cooldownLabel(days: number): string {
-	return `${String(days)} days after a refusal`;
+	return `${String(days)} dias após uma recusa`;
 }
 
 /** `/appeals`: the switch, the staff channel and the pause after a refusal, each applied on the press. */
 export function appealSettingsPanel(settings: AppealSettings, ownerId: string, note?: string): ContainerMessage {
 	const status = !settings.dashboard
-		? `${statusDot(false)} — appeals are written on the web dashboard, which this bot does not run.`
+		? `${statusDot(false)} — as apelações são escritas no painel web, que este bot não tem.`
 		: settings.enabled
-			? `${statusDot(true)} — appeals are shown to staff in <#${settings.channelId ?? ""}>.`
+			? `${statusDot(true)} — as apelações são mostradas para a equipe em <#${settings.channelId ?? ""}>.`
 			: settings.channelId === null
-				? `${statusDot(false)} — pick a channel below, then turn it on.`
-				: `${statusDot(false)} — banned members cannot appeal yet.`;
+				? `${statusDot(false)} — escolha um canal abaixo e depois ative.`
+				: `${statusDot(false)} — membros banidos ainda não podem apelar.`;
 
 	return settingsScreen({
 		id: APPEAL_SETTINGS_ID,
 		ownerId,
 		category: "moderation",
-		title: "⚖️ Ban appeals",
+		title: "⚖️ Apelações de banimento",
 		status,
 		...(note !== undefined ? { note } : {}),
 		rows: [
-			{ label: "Waiting for a decision", value: String(settings.open) },
+			{ label: "Aguardando uma decisão", value: String(settings.open) },
 			...(settings.channelId !== null && !settings.canSend
-				? [{ label: "⚠️ I cannot post there", value: "Let me send messages in that channel, or pick another." }]
+				? [{ label: "⚠️ Não consigo postar lá", value: "Deixe-me enviar mensagens nesse canal ou escolha outro." }]
 				: []),
 		],
 		pickers: [
 			{
-				label: "Shown to staff in",
-				hint: "Each appeal is posted here, with buttons to accept or refuse it. Keep it to staff.",
+				label: "Mostradas para a equipe em",
+				hint: "Cada apelação é postada aqui, com botões para aceitar ou recusar. Deixe só para a equipe.",
 				control: row(
 					channelSelect({
 						id: customId(APPEAL_SETTINGS_ID, "channel", ownerId),
-						placeholder: "Channel for appeals…",
+						placeholder: "Canal das apelações…",
 						...(settings.channelId === null ? {} : { defaultChannelIds: [settings.channelId] }),
 					}),
 				),
 			},
 			{
-				label: "After a refusal",
-				hint: "How long somebody waits before they can appeal again.",
+				label: "Após uma recusa",
+				hint: "Quanto tempo a pessoa espera antes de poder apelar de novo.",
 				control: row(
 					select({
 						id: customId(APPEAL_SETTINGS_ID, "cooldown", ownerId),
@@ -120,6 +120,6 @@ export function appealSettingsPanel(settings: AppealSettings, ownerId: string, n
 		],
 		actions: [switchAction(settings.enabled, settings.channelId !== null && settings.dashboard)],
 		footer:
-			"A banned member signs in to the dashboard and writes an appeal there. Staff with Ban Members accept or refuse it, and accepting lifts the ban.",
+			"Um membro banido entra no painel e escreve uma apelação lá. A equipe com Banir membros aceita ou recusa, e aceitar remove o banimento.",
 	});
 }

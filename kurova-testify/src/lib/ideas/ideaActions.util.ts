@@ -30,7 +30,7 @@ import {
 
 /** Posting, voting on and deciding ideas, shared by `/idea`, the buttons on each post and the dashboard. */
 
-const NOT_SET_UP = "This server has no idea board yet. A manager can set one up with `/idea settings`.";
+const NOT_SET_UP = "Este servidor ainda não tem quadro de ideias. Um administrador pode configurar um com `/idea settings`.";
 
 export async function readIdeaSettings(guild: Guild): Promise<IdeaSettings> {
 	const [stored, counts] = await Promise.all([getIdeaSettings(guild.id), countIdeas(guild.id)]);
@@ -50,7 +50,7 @@ export async function applyIdeaSettings(
 	updatedBy: string | null,
 ): Promise<IdeaSettings> {
 	const current = await readIdeaSettings(guild);
-	const nowhere = "Pick a channel for ideas before turning the board on.";
+	const nowhere = "Escolha um canal para as ideias antes de ativar o quadro.";
 
 	await saveIdeaSettings(guild.id, nextPlace(guild, current, patch, nowhere), updatedBy);
 	return readIdeaSettings(guild);
@@ -59,9 +59,9 @@ export async function applyIdeaSettings(
 function ideaText(input: string): string {
 	const value = sanitiseText(input);
 
-	if (value === "") throw new UserFacingError("Say what your idea is.");
+	if (value === "") throw new UserFacingError("Diga qual é sua ideia.");
 	if (value.length > IDEA_LIMITS.maxText) {
-		throw new UserFacingError(`Keep an idea under ${formatNumber(IDEA_LIMITS.maxText)} characters.`);
+		throw new UserFacingError(`Mantenha a ideia com menos de ${formatNumber(IDEA_LIMITS.maxText)} caracteres.`);
 	}
 
 	return value;
@@ -69,7 +69,7 @@ function ideaText(input: string): string {
 
 function pauseError(until: Date): UserFacingError {
 	const ready = Math.ceil(until.getTime() / 1_000);
-	return new UserFacingError(`You posted an idea a moment ago. You can post another <t:${String(ready)}:R>.`);
+	return new UserFacingError(`Você postou uma ideia há pouco. Poderá postar outra <t:${String(ready)}:R>.`);
 }
 
 export async function submitIdea(
@@ -87,7 +87,7 @@ export async function submitIdea(
 
 	const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
 	if (channel?.isSendable() !== true || !canPostIn(guild, channel.id)) {
-		throw new UserFacingError("I cannot post in the idea channel any more. Ask a manager to check `/idea settings`.");
+		throw new UserFacingError("Não consigo mais postar no canal de ideias. Peça a um administrador para conferir `/idea settings`.");
 	}
 
 	const until = new Date(now.getTime() + IDEA_PAUSE_MS);
@@ -139,7 +139,7 @@ export async function decideOnIdea(
 	by: { id: string; name: string },
 ): Promise<StoredIdea> {
 	const decided = await decideIdea(guild.id, ideaId, { ...decision, by: by.id, byName: by.name, at: new Date() });
-	if (decided === null) throw new UserFacingError("That idea has been deleted.");
+	if (decided === null) throw new UserFacingError("Essa ideia foi apagada.");
 
 	await refreshIdeaPost(guild, decided);
 

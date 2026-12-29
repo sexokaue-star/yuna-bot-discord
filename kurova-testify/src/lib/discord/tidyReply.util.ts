@@ -16,7 +16,7 @@ import { TIDY_AFTER_MS } from "@lib/discord/discord.constants";
 
 export function cleanupFooter(afterMs: number = TIDY_AFTER_MS): string {
 	const seconds = Math.max(1, Math.round(afterMs / 1_000));
-	return `This message disappears in ${seconds} second${seconds === 1 ? "" : "s"}.`;
+	return `Esta mensagem desaparece em ${seconds} segundo${seconds === 1 ? "" : "s"}.`;
 }
 
 /**
@@ -47,7 +47,7 @@ export async function replyTemporarily(
 
 /** Counted down by the reader's own client, so it stays right while the message sits there. */
 export function tidyNote(deadline: number): string {
-	return `-# This message will be deleted <t:${String(Math.ceil(deadline / 1_000))}:R>.`;
+	return `-# Esta mensagem será apagada <t:${String(Math.ceil(deadline / 1_000))}:R>.`;
 }
 
 /** Adds the note where the message can show it: as content, or as the last component of a V2 message. */

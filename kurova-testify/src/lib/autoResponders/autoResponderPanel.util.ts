@@ -16,9 +16,9 @@ export function autoResponderHub(responders: readonly AutoResponder[], ownerId: 
 	const full = responders.length >= AUTO_RESPONDER_LIMITS.maxPerGuild;
 	const parts: ContainerPart[] = [
 		text(
-			`## 💬 Auto-responders\n${
+			`## 💬 Respostas automáticas\n${
 				responders.length === 0
-					? "None yet. Add one, and it answers the words you choose with the reply you write."
+					? "Nenhuma ainda. Adicione uma e ela responde às palavras que você escolher com a resposta que você escrever."
 					: `${String(responders.length)} of ${String(AUTO_RESPONDER_LIMITS.maxPerGuild)}.`
 			}`,
 		),
@@ -39,7 +39,7 @@ export function autoResponderHub(responders: readonly AutoResponder[], ownerId: 
 			row(
 				select({
 					id: customId(AUTO_RESPONDER_PANEL_ID, "open", ownerId),
-					placeholder: "Choose one to change or delete…",
+					placeholder: "Escolha uma para alterar ou apagar…",
 					options: responders.map((responder) =>
 						option({
 							label: truncate(responder.trigger, 100),
@@ -56,7 +56,7 @@ export function autoResponderHub(responders: readonly AutoResponder[], ownerId: 
 		row(
 			button({
 				id: customId(AUTO_RESPONDER_PANEL_ID, "new", ownerId),
-				label: "New auto-responder",
+				label: "Nova resposta automática",
 				emoji: "➕",
 				style: ButtonStyle.Success,
 				disabled: full,
@@ -64,8 +64,8 @@ export function autoResponderHub(responders: readonly AutoResponder[], ownerId: 
 		),
 		text(
 			full
-				? "-# That is as many as a server can keep. Delete one to add another."
-				: `-# They answer members, never bots, at most once every ${formatDurationLong(ANSWER_EVERY_MS)} in a channel, and never ping anybody.`,
+				? "-# Esse é o máximo que um servidor pode ter. Apague uma para adicionar outra."
+				: `-# Elas respondem a membros, nunca a bots, no máximo uma vez a cada ${formatDurationLong(ANSWER_EVERY_MS)} em um canal, e nunca marcam ninguém.`,
 		),
 	);
 
@@ -85,12 +85,12 @@ export function autoResponderEditor(state: AutoResponderEditorState, ownerId: st
 
 	const actions: ScreenAction[] = state.confirmingDelete
 		? [
-				{ action: "delete-yes", label: "Delete it", style: ButtonStyle.Danger, args },
-				{ action: "delete-no", label: "Keep it", args },
+				{ action: "delete-yes", label: "Apagar", style: ButtonStyle.Danger, args },
+				{ action: "delete-no", label: "Manter", args },
 			]
 		: [
-				{ action: "delete", label: "Delete", style: ButtonStyle.Danger, args },
-				{ action: "hub", label: "All auto-responders" },
+				{ action: "delete", label: "Apagar", style: ButtonStyle.Danger, args },
+				{ action: "hub", label: "Todas as respostas automáticas" },
 			];
 
 	return withoutPings(
@@ -98,23 +98,23 @@ export function autoResponderEditor(state: AutoResponderEditorState, ownerId: st
 			id: AUTO_RESPONDER_PANEL_ID,
 			ownerId,
 			category: "settings",
-			title: "💬 Auto-responder",
+			title: "💬 Resposta automática",
 			status: state.confirmingDelete
-				? "Delete this auto-responder? It stops answering straight away."
-				: "Every change applies the moment you make it.",
+				? "Apagar esta resposta automática? Ela para de responder na hora."
+				: "Toda alteração vale no momento em que você faz.",
 			...(state.note !== undefined ? { note: state.note } : {}),
 			rows: [
 				{
-					label: "Answers",
+					label: "Responde",
 					value: escapeMarkdown(responder.trigger),
-					action: { action: "edit", label: "Edit", args },
+					action: { action: "edit", label: "Editar", args },
 				},
 				{
-					label: "Matches",
+					label: "Combina",
 					value: MATCH_LABELS[responder.match],
-					action: { action: "match", label: "Change", args },
+					action: { action: "match", label: "Alterar", args },
 				},
-				{ label: "Replies with", value: truncate(responder.reply, 1_000) },
+				{ label: "Responde com", value: truncate(responder.reply, 1_000) },
 			],
 			actions,
 		}),

@@ -112,19 +112,19 @@ function withActor(entry: AuditEntry, act: AuditAct | null): AuditLine[] {
 		...(act === null ? [] : actorLine(act, entry.person?.id)),
 		...(reason === undefined
 			? []
-			: [{ label: "Reason", value: reason === null ? "None given" : oneLine(reason, MOST_REASON) }]),
+			: [{ label: "Motivo", value: reason === null ? "Nenhum informado" : oneLine(reason, MOST_REASON) }]),
 		...rest,
 	];
 }
 
 function actorLine(act: AuditAct, about: string | undefined): AuditLine[] {
 	if (act.rule !== null)
-		return [{ label: "Done by", value: `AutoMod, for the rule ${oneLine(act.rule, NAME_LENGTH)}` }];
+		return [{ label: "Feito por", value: `AutoMod, pela regra ${oneLine(act.rule, NAME_LENGTH)}` }];
 	if (act.by === null) return [];
-	if (act.by.id === about) return [{ label: "Done by", value: "Themselves" }];
+	if (act.by.id === about) return [{ label: "Feito por", value: "A própria pessoa" }];
 
 	const { id, name } = act.by;
-	return [{ label: "Done by", value: profileLink(id, name) }];
+	return [{ label: "Feito por", value: profileLink(id, name) }];
 }
 
 function footer(entry: AuditEntry, at: number): string {
@@ -142,7 +142,7 @@ function fitLines(lines: AuditLine[], room: number): string {
 		kept.push(line);
 		left -= line.length + 1;
 	}
-	return [...kept, ...(kept.length < lines.length ? ["-# There was more, which does not fit here."] : [])].join("\n");
+	return [...kept, ...(kept.length < lines.length ? ["-# Havia mais, mas não cabe aqui."] : [])].join("\n");
 }
 
 /** The shortest first, so what it does not use goes to the longer one. */
@@ -161,7 +161,7 @@ function fitQuotes(quotes: { label: string; text: string }[], room: number): str
 
 /** Escaping and quoting add characters, so it is cut until what comes out fits. */
 function quoteWithin(typed: string, room: number): string {
-	if (typed.trim() === "") return "> *No text*";
+	if (typed.trim() === "") return "> *Sem texto*";
 
 	let kept = typed;
 	let shown = blockquote(escapeMarkdown(kept));
@@ -175,7 +175,7 @@ function quoteWithin(typed: string, room: number): string {
 function buttonRows(entry: AuditEntry, screenUrl: string | null): ContainerPart[] {
 	const links = [
 		...(entry.jump === undefined ? [] : [linkButton(entry.jump.label, entry.jump.url)]),
-		...(screenUrl === null ? [] : [linkButton("Dashboard", screenUrl)]),
+		...(screenUrl === null ? [] : [linkButton("Painel", screenUrl)]),
 	];
 	const about = entry.person === undefined ? [] : personButtons(entry.person);
 	const rows = about.length + links.length > MOST_IN_ROW ? [about, links] : [[...about, ...links]];
@@ -188,8 +188,8 @@ function personButtons({ id, bot, is }: AuditPerson): ReturnType<typeof button>[
 
 	return [
 		press("info", "Info"),
-		press("cases", "Cases"),
-		...(is === "here" && !bot ? [press("warn", "Warn"), press("timeout", "Time out")] : []),
-		...(is === "banned" ? [press("unban", "Unban", ButtonStyle.Success)] : []),
+		press("cases", "Casos"),
+		...(is === "here" && !bot ? [press("warn", "Avisar"), press("timeout", "Silenciar")] : []),
+		...(is === "banned" ? [press("unban", "Desbanir", ButtonStyle.Success)] : []),
 	];
 }

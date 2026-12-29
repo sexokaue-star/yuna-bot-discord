@@ -78,7 +78,7 @@ export function applyBlackjack(
 	if (action === "stand") return { state: next, done: true };
 
 	if (action === "double") {
-		if (!canDouble(state)) throw new Error("A hand can only be doubled on its first two cards");
+		if (!canDouble(state)) throw new Error("Só dá para dobrar uma mão nas duas primeiras cartas");
 		next.player.push(draw(next.deck));
 		next.doubled = true;
 		return { state: next, done: true };

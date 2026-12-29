@@ -17,16 +17,16 @@ import {
 import { type IdeaSettings, type IdeaStatus } from "@testify/shared";
 
 const STATUS_WORD: Record<Exclude<IdeaStatus, "open">, string> = {
-	accepted: "✅ **Accepted**",
-	declined: "❌ **Declined**",
+	accepted: "✅ **Aceita**",
+	declined: "❌ **Recusada**",
 };
 
 const STATUS_ACCENT = { accepted: theme.colours.success, declined: theme.colours.error } as const;
 
 function ideaStatusLine(idea: Pick<StoredIdea, "status" | "reason" | "decidedByName" | "decidedAt">): string {
-	if (idea.status === "open") return "🟡 **Open** — vote with the buttons below.";
+	if (idea.status === "open") return "🟡 **Aberta** — vote com os botões abaixo.";
 
-	const by = idea.decidedByName === null ? "" : ` by ${escapeMarkdown(idea.decidedByName)}`;
+	const by = idea.decidedByName === null ? "" : ` por ${escapeMarkdown(idea.decidedByName)}`;
 	const when = idea.decidedAt === null ? "" : ` ${discordTime(idea.decidedAt, "R")}`;
 	const line = `${STATUS_WORD[idea.status]}${by}${when}`;
 
@@ -41,20 +41,20 @@ export function ideaPost(idea: StoredIdea): ContainerMessage & { allowedMentions
 
 	const staff = open
 		? [
-				button({ id: customId(IDEA_ID, "accept", idea.id), label: "Accept", style: ButtonStyle.Success }),
-				button({ id: customId(IDEA_ID, "decline", idea.id), label: "Decline", style: ButtonStyle.Danger }),
+				button({ id: customId(IDEA_ID, "accept", idea.id), label: "Aceitar", style: ButtonStyle.Success }),
+				button({ id: customId(IDEA_ID, "decline", idea.id), label: "Recusar", style: ButtonStyle.Danger }),
 			]
 		: [
 				button({
 					id: customId(IDEA_ID, idea.status === "accepted" ? "decline" : "accept", idea.id),
-					label: idea.status === "accepted" ? "Decline" : "Accept",
+					label: idea.status === "accepted" ? "Recusar" : "Aceitar",
 				}),
-				button({ id: customId(IDEA_ID, "reopen", idea.id), label: "Reopen" }),
+				button({ id: customId(IDEA_ID, "reopen", idea.id), label: "Reabrir" }),
 			];
 
 	const parts: ContainerPart[] = [
-		text(`## 💡 Idea #${String(idea.number)}\n${idea.text}`),
-		text(`-# From ${profileLink(idea.authorId, idea.authorName)} · ${discordTime(idea.createdAt, "R")}`),
+		text(`## 💡 Ideia #${String(idea.number)}\n${idea.text}`),
+		text(`-# De ${profileLink(idea.authorId, idea.authorName)} · ${discordTime(idea.createdAt, "R")}`),
 		divider(),
 		text(ideaStatusLine(idea)),
 		row(vote("up", idea.upVoters.length, "👍"), vote("down", idea.downVoters.length, "👎"), ...staff),
@@ -71,8 +71,8 @@ export function ideaPost(idea: StoredIdea): ContainerMessage & { allowedMentions
 
 /** The private note staff get on deciding, and the DM the idea's author gets. */
 export function decisionText(idea: StoredIdea, guildName: string, link: string | null): string {
-	const verb = idea.status === "accepted" ? "accepted" : idea.status === "declined" ? "declined" : "reopened";
-	const lines = [`💡 Your idea #${String(idea.number)} in **${escapeMarkdown(guildName)}** was ${verb}.`];
+	const verb = idea.status === "accepted" ? "aceita" : idea.status === "declined" ? "recusada" : "reaberta";
+	const lines = [`💡 Sua ideia #${String(idea.number)} em **${escapeMarkdown(guildName)}** foi ${verb}.`];
 	if (idea.reason !== "") lines.push(blockquote(idea.reason));
 	if (link !== null) lines.push(`-# ${link}`);
 
@@ -87,26 +87,26 @@ export function ideaSettingsPanel(settings: IdeaSettings, ownerId: string, note?
 		id: IDEA_SETTINGS_ID,
 		ownerId,
 		category: "community",
-		title: "💡 Idea board",
-		status: postingStatus(settings, (channel) => `ideas are posted in ${channel}.`, "members cannot post ideas yet."),
+		title: "💡 Quadro de ideias",
+		status: postingStatus(settings, (channel) => `as ideias são postadas em ${channel}.`, "os membros ainda não podem postar ideias."),
 		...(note !== undefined ? { note } : {}),
 		rows: [
 			{
-				label: "Ideas so far",
-				value: `${String(counts.open)} open · ${String(counts.accepted)} accepted · ${String(counts.declined)} declined`,
+				label: "Ideias até agora",
+				value: `${String(counts.open)} abertas · ${String(counts.accepted)} aceitas · ${String(counts.declined)} recusadas`,
 			},
 			...cannotPostRows(settings.channelId, settings.canSend),
 		],
 		pickers: [
 			channelPicker(IDEA_SETTINGS_ID, "channel", ownerId, {
-				label: "Posted in",
-				hint: "Each idea becomes a post here, with buttons to vote on it.",
-				placeholder: "Channel for ideas…",
+				label: "Postado em",
+				hint: "Cada ideia vira uma postagem aqui, com botões para votar nela.",
+				placeholder: "Canal das ideias…",
 				channelId: settings.channelId,
 			}),
 		],
 		actions: [switchAction(settings.enabled, settings.channelId !== null)],
 		footer:
-			"Members post with `/idea submit`. Staff with Manage Server accept or decline them. `/suggest` is different: it goes to the bot's developers.",
+			"Os membros postam com `/idea submit`. A equipe com Gerenciar servidor aceita ou recusa. `/suggest` é diferente: vai para os desenvolvedores do bot.",
 	});
 }

@@ -22,8 +22,8 @@ import {
 } from "@lib/economy/boards.util";
 import { LEADERBOARD_ID } from "@lib/economy/economy.constants";
 import { type BoardKind } from "@lib/economy/economy.types";
-import { formatNumber, ordinal, truncate } from "@lib/format/format.util";
-import { BOARD_SCOPES, type BoardScope, MONEY_SORT_LABELS, MONEY_SORTS, type MoneySort } from "@testify/shared";
+import { formatNumber, truncate } from "@lib/format/format.util";
+import { BOARD_SCOPES, type BoardScope, MONEY_SORTS, type MoneySort } from "@testify/shared";
 
 /** The leaderboards as one picture: the top ten, the reader's own place, and buttons to change what is ranked. */
 
@@ -37,55 +37,55 @@ export interface BoardState {
 }
 
 function boardTitle(state: BoardState): string {
-	if (state.kind === "levels") return "Top levels";
-	return state.sort === "total" ? "Richest members" : MONEY_SORT_LABELS[state.sort].heading;
+	if (state.kind === "levels") return "Maiores níveis";
+	return { total: "Membros mais ricos", wallet: "Maiores carteiras", bank: "Maiores bancos" }[state.sort];
 }
 
 export function boardSubtitle(state: BoardState, guildName: string): string {
-	if (state.kind === "levels") return `${guildName} · Ranked by level`;
+	if (state.kind === "levels") return `${guildName} · Ranking por nível`;
 
-	const where = state.scope === "global" ? "Every server" : guildName;
-	return `${where} · Ranked by ${state.sort === "total" ? "wallet and bank together" : state.sort}`;
+	const where = state.scope === "global" ? "Todos os servidores" : guildName;
+	return `${where} · Ranking por ${{ total: "carteira e banco juntos", wallet: "carteira", bank: "banco" }[state.sort]}`;
 }
 
 function emptyMessage(kind: BoardKind, scope: BoardScope = "server"): string {
-	if (kind === "levels") return "Nobody has earned any XP here yet.";
-	return scope === "global" ? "Nobody has an account anywhere yet." : "Nobody has an account here yet.";
+	if (kind === "levels") return "Ninguém ganhou XP aqui ainda.";
+	return scope === "global" ? "Ninguém tem conta em lugar nenhum ainda." : "Ninguém tem conta aqui ainda.";
 }
 
 function unrankedMessage(kind: BoardKind): string {
 	return kind === "levels"
-		? "You are not on this board yet. Chat here to earn XP."
-		: "You are not on this board yet. Open an account with /economy create.";
+		? "Você ainda não está neste ranking. Converse aqui para ganhar XP."
+		: "Você ainda não está neste ranking. Abra uma conta com /economy create.";
 }
 
 function footerText(kind: BoardKind, scope: BoardScope, total: number): string {
-	if (kind === "levels") return `${formatNumber(total)} ${total === 1 ? "member" : "members"} ranked`;
+	if (kind === "levels") return `${formatNumber(total)} ${total === 1 ? "membro" : "membros"} no ranking`;
 	if (scope === "global")
-		return `${formatNumber(total)} ${total === 1 ? "person" : "people"} ranked across every server`;
-	return `${formatNumber(total)} ${total === 1 ? "account" : "accounts"} ranked`;
+		return `${formatNumber(total)} ${total === 1 ? "pessoa" : "pessoas"} no ranking de todos os servidores`;
+	return `${formatNumber(total)} ${total === 1 ? "conta" : "contas"} no ranking`;
 }
 
 function describe(kind: BoardKind, entry: BoardEntry, sort: MoneySort): Pick<BoardRow, "primary" | "secondary"> {
 	if (kind === "levels") {
-		return { primary: `Level ${formatNumber(entry.primary)}`, secondary: `${formatNumber(entry.secondary)} XP` };
+		return { primary: `Nível ${formatNumber(entry.primary)}`, secondary: `${formatNumber(entry.secondary)} XP` };
 	}
 
 	return {
 		primary: formatNumber(entry.primary),
-		secondary: `${formatNumber(entry.secondary)} ${sort === "bank" ? "in wallet" : "banked"}`,
+		secondary: `${formatNumber(entry.secondary)} ${sort === "bank" ? "na carteira" : "no banco"}`,
 	};
 }
 
 const SCOPE_BUTTONS: Record<BoardScope, { label: string; emoji: string }> = {
-	server: { label: "This server", emoji: "🏠" },
-	global: { label: "Every server", emoji: "🌍" },
+	server: { label: "Este servidor", emoji: "🏠" },
+	global: { label: "Todos os servidores", emoji: "🌍" },
 };
 
 const SORT_BUTTONS: Record<MoneySort, { label: string; emoji: string }> = {
 	total: { label: "Total", emoji: theme.emoji.coin },
-	wallet: { label: "Wallet", emoji: theme.emoji.wallet },
-	bank: { label: "Bank", emoji: theme.emoji.bank },
+	wallet: { label: "Carteira", emoji: theme.emoji.wallet },
+	bank: { label: "Banco", emoji: theme.emoji.bank },
 };
 
 /** The money board's switches, each carrying the whole state it leads to; the levels board has none. */
@@ -127,8 +127,8 @@ export function boardDescription(
 	rank: number | null,
 	total: number,
 ): string {
-	const where = rank === null ? "You are not on it yet." : `You are ${ordinal(rank)} of ${formatNumber(total)}.`;
-	const people = rows.map((row) => `${ordinal(row.rank)}: ${row.displayName}, ${row.primary}, ${row.secondary}.`);
+	const where = rank === null ? "Você ainda não está nele." : `Você está em ${rank}º de ${formatNumber(total)}.`;
+	const people = rows.map((row) => `${row.rank}º: ${row.displayName}, ${row.primary}, ${row.secondary}.`);
 	return truncate(
 		[`${boardTitle(state)}, ${boardSubtitle(state, guildName)}. ${where}`, ...people].join(" "),
 		MAX_ALT_TEXT,

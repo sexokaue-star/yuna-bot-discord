@@ -37,7 +37,7 @@ function landOn(position: number): SlotSymbol {
 		if (remaining < 0) return symbol;
 	}
 
-	throw new Error(`No slot symbol at position ${position}`);
+	throw new Error(`Nenhum símbolo de caça-níqueis na posição ${position}`);
 }
 
 export function spinSlots(roll: Roll = randomInt): Reels {

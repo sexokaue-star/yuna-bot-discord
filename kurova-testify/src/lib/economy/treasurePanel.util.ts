@@ -12,29 +12,29 @@ export function treasurePanel(settings: TreasureSettings, ownerId: string): Cont
 		id: TREASURE_PANEL_ID,
 		ownerId,
 		category: "economy",
-		title: "⚙️ Treasure drops",
+		title: "⚙️ Drops de tesouro",
 		status: statusDot(settings.enabled),
 		note: settings.configured
-			? "Random money drops in chat."
-			: "Not set up yet. These are the defaults. Press **Turn on** to switch drops on.",
+			? "Drops aleatórios de dinheiro no chat."
+			: "Ainda não configurado. Estes são os padrões. Aperte **Ativar** para ligar os drops.",
 		rows: [
 			{
-				label: "Messages between drops",
+				label: "Mensagens entre drops",
 				value: range(settings.minMessages, settings.maxMessages),
-				action: { action: "edit-messages", label: "Change" },
+				action: { action: "edit-messages", label: "Alterar" },
 			},
 			{
-				label: "Drop size",
+				label: "Valor do drop",
 				value: range(settings.minAmount, settings.maxAmount),
-				action: { action: "edit-amount", label: "Change" },
+				action: { action: "edit-amount", label: "Alterar" },
 			},
 			{
-				label: "Cooldown",
+				label: "Tempo de espera",
 				value: formatDuration(settings.cooldownMs),
-				action: { action: "edit-cooldown", label: "Change" },
+				action: { action: "edit-cooldown", label: "Alterar" },
 			},
 		],
-		actions: [switchAction(settings.enabled), { action: "reset", label: "Reset to defaults" }],
+		actions: [switchAction(settings.enabled), { action: "reset", label: "Restaurar padrões" }],
 	});
 }
 
@@ -43,11 +43,11 @@ export function treasureResetPanel(ownerId: string): ContainerMessage {
 		id: TREASURE_PANEL_ID,
 		ownerId,
 		category: "economy",
-		title: "⚙️ Reset treasure drops?",
-		status: "Every number goes back to its default. Whether drops are on stays as it is.",
+		title: "⚙️ Restaurar os drops de tesouro?",
+		status: "Todos os números voltam ao padrão. Se os drops estão ligados, continua como está.",
 		actions: [
-			{ action: "reset-yes", label: "Reset", style: ButtonStyle.Danger },
-			{ action: "reset-no", label: "Cancel" },
+			{ action: "reset-yes", label: "Restaurar", style: ButtonStyle.Danger },
+			{ action: "reset-no", label: "Cancelar" },
 		],
 	});
 }

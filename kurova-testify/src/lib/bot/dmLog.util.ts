@@ -40,14 +40,14 @@ export function dmLogRow(authorId: string, view: DmLogView): ReturnType<typeof r
 	return [
 		row(
 			view === "message"
-				? button({ id: customId(DM_LOG_ID, "info", authorId), label: "User info", style: ButtonStyle.Primary })
+				? button({ id: customId(DM_LOG_ID, "info", authorId), label: "Info do usuário", style: ButtonStyle.Primary })
 				: button({
 						id: customId(DM_LOG_ID, "back", authorId),
-						label: "Back to message",
+						label: "Voltar à mensagem",
 						emoji: "↩️",
 						style: ButtonStyle.Secondary,
 					}),
-			button({ id: customId(DM_LOG_ID, "reply", authorId), label: "Reply", style: ButtonStyle.Success }),
+			button({ id: customId(DM_LOG_ID, "reply", authorId), label: "Responder", style: ButtonStyle.Success }),
 		),
 	];
 }
@@ -63,17 +63,17 @@ export function dmLogMessage(author: LoggedUser, dm: LoggedDirectMessage): BaseM
 			embed({
 				category: "info",
 				author: logAuthor(author),
-				title: "📨 Direct message received",
-				description: dm.content || "*No text content.*",
+				title: "📨 Mensagem direta recebida",
+				description: dm.content || "*Sem texto.*",
 				fields: [
-					{ name: "User", value: loggedUserText(author), inline: true },
+					{ name: "Usuário", value: loggedUserText(author), inline: true },
 					{
-						name: "Sent",
+						name: "Enviada",
 						value: `${discordTime(dm.sentAt, "F")}\n-# ${discordTime(dm.sentAt, "R")}`,
 						inline: true,
 					},
 					...(dm.attachmentUrls.length > 0
-						? [{ name: `Attachments (${String(dm.attachmentUrls.length)})`, value: links.join("\n") }]
+						? [{ name: `Anexos (${String(dm.attachmentUrls.length)})`, value: links.join("\n") }]
 						: []),
 				],
 				thumbnail: author.avatarUrl,

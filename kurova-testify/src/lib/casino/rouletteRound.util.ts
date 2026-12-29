@@ -86,7 +86,7 @@ export function roundResults(view: RoundView, pocket: number): PlayerResult[] {
 
 /** Reads "7", "7, 17 32" or "0 and 36"; null when nothing, or anything that is not a number on the wheel, was given. */
 export function parseNumbers(raw: string): number[] | null {
-	const parts = raw.split(/[\s,;/]+|\band\b/i).filter((part) => part !== "");
+	const parts = raw.split(/[\s,;/]+|\b(?:and|e)\b/i).filter((part) => part !== "");
 	if (parts.length === 0) return null;
 
 	const numbers: number[] = [];

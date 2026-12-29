@@ -21,7 +21,7 @@ export async function pickedChannelId(
 	// The bot posts there for whoever chose it, so it reaches no further than they could post themselves.
 	const chooser = await guild.members.fetch(interaction.user.id).catch(() => null);
 	if (chooser === null || memberMissingToPost(channel, chooser).length > 0) {
-		throw new UserFacingError("Pick a channel you can post in yourself.");
+		throw new UserFacingError("Escolha um canal onde você mesmo consiga postar.");
 	}
 
 	return channelId;
@@ -37,7 +37,7 @@ export async function requireSendable(
 	const channel = await guild.channels.fetch(channelId).catch(() => null);
 
 	if (channel?.isSendable() !== true || !channel.isTextBased()) {
-		throw new UserFacingError("I cannot post in that channel. Pick one I can send messages to.");
+		throw new UserFacingError("Não consigo postar nesse canal. Escolha um onde eu consiga enviar mensagens.");
 	}
 	requirePostable(channel, language, also);
 	return channel;

@@ -48,28 +48,28 @@ function pickWinners(lottery: LotteryRecord, held: Map<string, { userTag: string
 }
 
 function drawEmbed(lottery: LotteryRecord, winners: readonly LotteryWinner[], tickets: number): EmbedBuilder {
-	const nextDraw = { name: "Next draw", value: `<t:${String(Math.floor(lottery.nextDrawTime.getTime() / 1_000))}:R>` };
+	const nextDraw = { name: "Próximo sorteio", value: `<t:${String(Math.floor(lottery.nextDrawTime.getTime() / 1_000))}:R>` };
 
 	if (winners.length === 0) {
 		return embed({
 			category: "economy",
-			title: "🎟️ Lottery draw",
-			description: "Nobody entered this round, so the prize pool rolls over.",
+			title: "🎟️ Sorteio da loteria",
+			description: "Ninguém entrou nesta rodada, então o prêmio acumula para a próxima.",
 			fields: [{ ...nextDraw, inline: true }],
 		});
 	}
 
-	const shared = winners.length === 1 ? "went to one winner" : `was shared between ${String(winners.length)} winners`;
+	const shared = winners.length === 1 ? "foi para um ganhador" : `foi dividido entre ${String(winners.length)} ganhadores`;
 	return embed({
 		category: "economy",
-		title: "🎟️ Lottery draw",
+		title: "🎟️ Sorteio da loteria",
 		description: `**${formatNumber(lottery.prizePool)}** ${shared}.`,
 		fields: [
 			{
-				name: "Winners",
+				name: "Ganhadores",
 				value: winners.map((winner) => `<@${winner.userId}> — **${formatNumber(winner.prizeAmount)}**`).join("\n"),
 			},
-			{ name: "Tickets sold", value: formatNumber(tickets), inline: true },
+			{ name: "Bilhetes vendidos", value: formatNumber(tickets), inline: true },
 			{ ...nextDraw, inline: true },
 		],
 	});

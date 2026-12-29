@@ -48,7 +48,7 @@ export async function applyBirthdaySettings(
 	updatedBy: string | null,
 ): Promise<BirthdaySettings> {
 	const current = await readBirthdaySettings(guild);
-	const nowhere = "Pick a channel for birthdays before turning them on.";
+	const nowhere = "Escolha um canal para os aniversários antes de ativá-los.";
 
 	await saveBirthdaySettings(
 		guild.id,
@@ -63,13 +63,13 @@ export async function applyBirthdaySettings(
 
 /** Sharing in a server is the member's own say-so for that server, and nothing but the day and month is kept. */
 export async function setOwnBirthday(guildId: string, user: User, day: number, month: number): Promise<StoredBirthday> {
-	if (!isBirthday(day, month)) throw new UserFacingError("That is not a day in that month.");
+	if (!isBirthday(day, month)) throw new UserFacingError("Esse dia não existe nesse mês.");
 	return shareBirthday(guildId, user.id, user.username, day, month);
 }
 
 export async function removeOwnBirthday(guildId: string, userId: string): Promise<void> {
 	if (!(await forgetBirthday(guildId, userId))) {
-		throw new UserFacingError("You have not shared your birthday with this server.");
+		throw new UserFacingError("Você não compartilhou seu aniversário com este servidor.");
 	}
 }
 

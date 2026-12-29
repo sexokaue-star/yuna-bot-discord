@@ -32,11 +32,11 @@ function idleUntil(): Date {
 }
 
 const alreadyPlayed = (): UserFacingError =>
-	new UserFacingError("That hand has already moved on. Use the buttons on its newest message.");
+	new UserFacingError("Essa mão já avançou. Use os botões da mensagem mais nova dela.");
 
 async function heldHand(player: Player, game: HeldGame): Promise<HandRecord> {
 	const hand = await findHand(player.guildId, player.userId, game);
-	if (hand === null) throw new UserFacingError("That hand has already finished.");
+	if (hand === null) throw new UserFacingError("Essa mão já terminou.");
 
 	return hand;
 }
@@ -49,7 +49,7 @@ async function openHeld(
 	state: (bet: number) => unknown,
 ): Promise<{ hand: HandRecord; bet: number }> {
 	if ((await findHand(player.guildId, player.userId, game)) !== null) {
-		throw new UserFacingError(`You already have a ${GAME_NAMES[game]} hand on the table here. Finish that one first.`);
+		throw new UserFacingError(`Você já tem uma mão de ${GAME_NAMES[game]} na mesa aqui. Termine ela primeiro.`);
 	}
 
 	const stake = await takeStake(player, amount);
@@ -64,7 +64,7 @@ async function openHeld(
 
 	if (hand === null) {
 		await payOut(player, stake.bet);
-		throw new UserFacingError(`You already have a ${GAME_NAMES[game]} hand on the table here. Finish that one first.`);
+		throw new UserFacingError(`Você já tem uma mão de ${GAME_NAMES[game]} na mesa aqui. Termine ela primeiro.`);
 	}
 
 	return { hand, bet: stake.bet };
@@ -122,11 +122,9 @@ export async function playBlackjack(player: Player, action: BlackjackAction): Pr
 	let extra = 0;
 
 	if (action === "double") {
-		if (!canDouble(state)) throw new UserFacingError("You can only double down on your first two cards.");
+		if (!canDouble(state)) throw new UserFacingError("Você só pode dobrar nas suas duas primeiras cartas.");
 		if ((await takeMore(player, hand.bet)) === null) {
-			throw new UserFacingError(
-				`Doubling down takes another **${formatNumber(hand.bet)}**, and your wallet cannot cover it.`,
-			);
+			throw new UserFacingError(`Dobrar custa mais **${formatNumber(hand.bet)}**, e sua carteira não cobre isso.`);
 		}
 		extra = hand.bet;
 	}
@@ -170,7 +168,9 @@ export async function callHiLo(player: Player, guess: HiLoGuess, roll?: Roll): P
 	const state = hand.state as HiLoState;
 
 	if (hiloStep(state.current, guess) === null) {
-		throw new UserFacingError(`Nothing is ${guess} than ${state.current.rank}. Try the other call, or cash out.`);
+		throw new UserFacingError(
+			`Não existe carta ${guess === "higher" ? "maior" : "menor"} que ${state.current.rank}. Tente a outra opção, ou saque o prêmio.`,
+		);
 	}
 
 	const result = guessHiLo(state, guess, roll);

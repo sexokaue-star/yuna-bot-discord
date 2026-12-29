@@ -52,7 +52,7 @@ export async function applyLevelRewards(
 		if (role === null) continue;
 
 		try {
-			await member.roles.add(role, `Reached level ${level}`);
+			await member.roles.add(role, `Alcançou o nível ${level}`);
 			outcome.added.push(roleId);
 		} catch (error) {
 			logger?.warn({ err: toError(error), roleId }, "[LEVELLING] Failed to add a level reward role");
@@ -65,7 +65,7 @@ export async function applyLevelRewards(
 		if (role === null) continue;
 
 		try {
-			await member.roles.remove(role, `Superseded at level ${level}`);
+			await member.roles.remove(role, `Substituído no nível ${level}`);
 			outcome.removed.push(roleId);
 		} catch (error) {
 			logger?.warn({ err: toError(error), roleId }, "[LEVELLING] Failed to remove a superseded reward role");

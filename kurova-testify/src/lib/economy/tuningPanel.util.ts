@@ -24,39 +24,39 @@ export function tuningPanel(tuning: ServerTuning, ownerId: string, note?: string
 		id: TUNING_PANEL_ID,
 		ownerId,
 		category: "economy",
-		title: "⚙️ Economy and XP rates",
-		status: "How this server's money and XP differ from the bot's own numbers.",
+		title: "⚙️ Taxas de economia e XP",
+		status: "Como o dinheiro e o XP deste servidor diferem dos números padrão do bot.",
 		...(note !== undefined ? { note } : {}),
 		rows: [
 			{
-				label: "New accounts start with",
+				label: "Contas novas começam com",
 				value: formatNumber(tuning.startingWallet),
-				action: { action: "wallet", label: "Change", style: ButtonStyle.Secondary },
+				action: { action: "wallet", label: "Alterar", style: ButtonStyle.Secondary },
 			},
 			{
-				label: "Robbing",
-				value: tuning.robbing ? "On — members can `/rob` each other" : "Off",
+				label: "Roubos",
+				value: tuning.robbing ? "Ligado — os membros podem usar `/rob` uns nos outros" : "Desligado",
 				action: {
 					action: "robbing",
-					label: tuning.robbing ? "Turn off" : "Turn on",
+					label: tuning.robbing ? "Desativar" : "Ativar",
 					style: tuning.robbing ? ButtonStyle.Danger : ButtonStyle.Success,
 				},
 			},
 		],
 		pickers: [
 			{
-				label: "Pay",
-				hint: "Scales /daily, /work and /beg.",
-				control: rateSelect("pay", tuning.payRate, ownerId, (rate) => `${String(rate)}% of the usual pay`),
+				label: "Pagamento",
+				hint: "Ajusta /daily, /work e /beg.",
+				control: rateSelect("pay", tuning.payRate, ownerId, (rate) => `${String(rate)}% do pagamento normal`),
 			},
 			{
 				label: "XP",
-				hint: "Scales the XP each message earns, before any boost role.",
-				control: rateSelect("xp", tuning.xpRate, ownerId, (rate) => `${String(rate)}% of the usual XP`),
+				hint: "Ajusta o XP que cada mensagem rende, antes de qualquer cargo de bônus.",
+				control: rateSelect("xp", tuning.xpRate, ownerId, (rate) => `${String(rate)}% do XP normal`),
 			},
 			{
-				label: "XP cooldown",
-				hint: "How long after one message the next can earn XP.",
+				label: "Espera do XP",
+				hint: "Quanto tempo depois de uma mensagem a próxima pode render XP.",
 				control: row(
 					select({
 						id: customId(TUNING_PANEL_ID, "cooldown", ownerId),
@@ -71,6 +71,6 @@ export function tuningPanel(tuning: ServerTuning, ownerId: string, note?: string
 				),
 			},
 		],
-		footer: "A new starting amount applies to accounts opened from now on.",
+		footer: "Um novo valor inicial vale para contas abertas a partir de agora.",
 	});
 }

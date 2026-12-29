@@ -22,8 +22,8 @@ export function removalNotice(guild: Pick<Guild, "name">, channelName: string, i
 	const ends = invite?.expiresAt ?? new Date(Date.now() + HONEYPOT_LIMITS.inviteDays * DAY_MS);
 	const back =
 		invite === null
-			? "I could not make an invite for you, so ask somebody in the server for a new one."
-			: `This invite is yours. It works once and ends ${discordMoment(ends)}.\n${invite.url}`;
+			? "Não consegui criar um convite para você, então peça um novo a alguém do servidor."
+			: `Este convite é seu. Ele funciona uma vez e expira ${discordMoment(ends)}.\n${invite.url}`;
 
 	return withoutPings(
 		containerMessage(
@@ -32,15 +32,15 @@ export function removalNotice(guild: Pick<Guild, "name">, channelName: string, i
 				parts: [
 					text(
 						[
-							`## You were removed from ${escapeMarkdown(guild.name)}`,
-							`Your account posted in **#${escapeMarkdown(channelName)}**, which is a trap for spam bots and hacked accounts. Anybody who posts there is removed, and their recent messages are deleted.`,
+							`## Você foi removido de ${escapeMarkdown(guild.name)}`,
+							`Sua conta postou em **#${escapeMarkdown(channelName)}**, que é uma armadilha para bots de spam e contas hackeadas. Quem posta lá é removido e suas mensagens recentes são apagadas.`,
 						].join("\n"),
 					),
-					text(`### You are welcome back\nYou are not banned. ${back}`),
+					text(`### Você pode voltar\nVocê não está banido. ${back}`),
 					text(
-						"### If you did not post there\nSomebody else is probably using your account. Change your password now, then open **User Settings → Authorised Apps** and remove anything you do not know.",
+						"### Se não foi você que postou lá\nProvavelmente outra pessoa está usando sua conta. Troque sua senha agora e depois abra **Configurações de usuário → Aplicativos autorizados** e remova tudo que você não conhecer.",
 					),
-					...(invite === null ? [] : [row(linkButton("Rejoin", invite.url))]),
+					...(invite === null ? [] : [row(linkButton("Voltar", invite.url))]),
 				],
 			}),
 		),

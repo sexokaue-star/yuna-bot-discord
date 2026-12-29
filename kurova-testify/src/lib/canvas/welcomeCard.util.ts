@@ -34,9 +34,9 @@ interface WelcomeCardText {
 
 function welcomeCardText(data: WelcomeCardData): WelcomeCardText {
 	return {
-		heading: `WELCOME TO ${data.serverName.toUpperCase()}`,
+		heading: `BEM-VINDO A ${data.serverName.toUpperCase()}`,
 		name: data.displayName,
-		position: `Member #${formatNumber(data.memberCount)}`,
+		position: `Membro nº ${formatNumber(data.memberCount)}`,
 	};
 }
 

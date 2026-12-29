@@ -193,7 +193,7 @@ function drawCabinet(ctx: SKRSContext2D): void {
 	ctx.fillStyle = body;
 	ctx.fillRect(0, 0, SLOTS_WIDTH, SLOTS_HEIGHT);
 
-	drawText(ctx, "SLOTS", SLOTS_WIDTH / 2, 21, {
+	drawText(ctx, "CAÇA-NÍQUEIS", SLOTS_WIDTH / 2, 21, {
 		size: 22,
 		weight: 700,
 		family: DISPLAY,

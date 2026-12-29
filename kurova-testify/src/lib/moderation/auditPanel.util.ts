@@ -33,6 +33,14 @@ export interface AuditPanelView {
 	note?: string;
 }
 
+const GROUP_LABELS: Record<AuditGroup, string> = {
+	Messages: "Mensagens",
+	Channels: "Canais",
+	Roles: "Cargos",
+	Members: "Membros",
+	Server: "Servidor",
+};
+
 const GROUP_EMOJI: Record<AuditGroup, string> = {
 	Messages: "✉️",
 	Channels: "💬",
@@ -65,9 +73,9 @@ export function auditPanel(state: AuditLogConfigResponse, view: AuditPanelView):
 	const warnings = [...problemLines(state, state.problems, view.language), ...actorWarning(state, view.language)];
 	return drawn([
 		text(
-			`## ${theme.emoji.auditLog} Audit logging\n` +
-				`Posting in <#${state.channelId}>, except where a group or an event has a channel of its own.\n` +
-				`-# ${String(state.events.length)} of ${String(AUDIT_EVENTS.length)} kinds of event are on`,
+			`## ${theme.emoji.auditLog} Registro de auditoria\n` +
+				`Postando em <#${state.channelId}>, exceto onde um grupo ou evento tem um canal próprio.\n` +
+				`-# ${String(state.events.length)} de ${String(AUDIT_EVENTS.length)} tipos de evento estão ligados`,
 		),
 		...noted(view),
 		...(warnings.length === 0 ? [] : [text(warnings.join("\n"))]),
@@ -75,24 +83,24 @@ export function auditPanel(state: AuditLogConfigResponse, view: AuditPanelView):
 		...AUDIT_GROUPS.map((group) =>
 			sectionWithButton(
 				groupLines(state, group),
-				button({ id: id(view, "group", group), label: "Change", style: ButtonStyle.Secondary }),
+				button({ id: id(view, "group", group), label: "Alterar", style: ButtonStyle.Secondary }),
 			),
 		),
 		divider(),
-		row(channelSelect({ id: id(view, "main"), placeholder: "Move the main channel…" })),
+		row(channelSelect({ id: id(view, "main"), placeholder: "Mover o canal principal…" })),
 		row(
 			button({
 				id: id(view, "all"),
-				label: "Turn everything on",
+				label: "Ligar tudo",
 				disabled: state.events.length === AUDIT_EVENTS.length,
 			}),
 			button({
 				id: id(view, "test"),
-				label: "Send a test",
+				label: "Enviar um teste",
 				style: ButtonStyle.Primary,
 				disabled: state.events.length === 0,
 			}),
-			button({ id: id(view, "off"), label: "Turn off", style: ButtonStyle.Danger }),
+			button({ id: id(view, "off"), label: "Desligar", style: ButtonStyle.Danger }),
 		),
 		...hinted(view),
 	]);
@@ -101,13 +109,13 @@ export function auditPanel(state: AuditLogConfigResponse, view: AuditPanelView):
 function offScreen(view: AuditPanelView): ContainerMessage {
 	return drawn([
 		text(
-			`## ${theme.emoji.auditLog} Audit logging\n` +
-				"This is off. Choose a channel to turn it on with every kind of event, then change any of them.\n" +
-				"-# The log quotes messages and names who did what, so choose a channel only your moderators can read.",
+			`## ${theme.emoji.auditLog} Registro de auditoria\n` +
+				"Isto está desligado. Escolha um canal para ligar com todos os tipos de evento e depois altere os que quiser.\n" +
+				"-# O registro cita mensagens e diz quem fez o quê, então escolha um canal que só seus moderadores possam ler.",
 		),
 		...noted(view),
 		divider(),
-		row(channelSelect({ id: id(view, "on"), placeholder: "Choose a channel for the log…" })),
+		row(channelSelect({ id: id(view, "on"), placeholder: "Escolha um canal para o registro…" })),
 		...hinted(view),
 	]);
 }
@@ -121,8 +129,8 @@ function groupLines(state: On, group: AuditGroup): string {
 	const on = onOf(state, group);
 	const usual = auditRouteOf(state.routes, group) ?? state.channelId;
 	return (
-		`**${GROUP_EMOJI[group]} ${group}** in <#${usual}>\n` +
-		`-# ${on.length === 0 ? "All off" : on.length === events.length ? "All on" : `${String(on.length)} of ${String(events.length)} on`}` +
+		`**${GROUP_EMOJI[group]} ${GROUP_LABELS[group]}** em <#${usual}>\n` +
+		`-# ${on.length === 0 ? "Tudo desligado" : on.length === events.length ? "Tudo ligado" : `${String(on.length)} de ${String(events.length)} ligados`}` +
 		elsewhere(state, group)
 	);
 }
@@ -131,36 +139,36 @@ function elsewhere(state: On, group: AuditGroup): string {
 	return auditEventsIn(group)
 		.flatMap((event) => {
 			const own = auditRouteOf(state.routes, event);
-			return own === null ? [] : [`\n-# ${AUDIT_EVENT_LABELS[event].label} in <#${own}>`];
+			return own === null ? [] : [`\n-# ${AUDIT_EVENT_LABELS[event].label} em <#${own}>`];
 		})
 		.join("");
 }
 
 export function scopeLabel(scope: AuditScope): string {
-	return isAuditEvent(scope) ? AUDIT_EVENT_LABELS[scope].label : scope;
+	return isAuditEvent(scope) ? AUDIT_EVENT_LABELS[scope].label : GROUP_LABELS[scope];
 }
 
 /** What a channel is used for, since one that was deleted has no name left to show. */
 function usedFor(state: On, channelId: string): string {
 	const scopes = state.routes.filter((route) => route.channelId === channelId).map(({ scope }) => scopeLabel(scope));
-	return [...(state.channelId === channelId ? ["the main log"] : []), ...scopes].join(", ");
+	return [...(state.channelId === channelId ? ["o registro principal"] : []), ...scopes].join(", ");
 }
 
 function problemLines(state: On, problems: AuditChannelProblem[], language: BotLanguage): string[] {
 	const lines = problems.slice(0, MOST_PROBLEMS).map(({ channelId, gone, missing }) => {
-		const lost = `Nothing arrives from ${usedFor(state, channelId)} until it is put right.`;
+		const lost = `Nada chega de ${usedFor(state, channelId)} até isso ser corrigido.`;
 		return gone
-			? `⚠️ The channel for ${usedFor(state, channelId)} has been deleted. Nothing arrives until you choose another.`
+			? `⚠️ O canal de ${usedFor(state, channelId)} foi apagado. Nada chega até você escolher outro.`
 			: `⚠️ ${say(language, "iNeedIn", { channel: `<#${channelId}>`, permissions: permissionList(language, missing) })}. ${lost}`;
 	});
 	const more = problems.length - MOST_PROBLEMS;
-	return more > 0 ? [...lines, `⚠️ ${String(more)} more channels have a problem too.`] : lines;
+	return more > 0 ? [...lines, `⚠️ Mais ${String(more)} canais também têm um problema.`] : lines;
 }
 
 function actorWarning(state: On, language: BotLanguage): string[] {
 	if (state.namesActor) return [];
 	const needs = say(language, "iNeed", { permissions: permissionList(language, ["ViewAuditLog"]) });
-	return [`⚠️ ${needs}. Without it, a post cannot say who made a change.`];
+	return [`⚠️ ${needs}. Sem isso, uma postagem não pode dizer quem fez uma alteração.`];
 }
 
 export function auditGroupPanel(
@@ -176,8 +184,8 @@ export function auditGroupPanel(
 
 	return drawn([
 		text(
-			`## ${GROUP_EMOJI[group]} ${group}\n` +
-				`Posted in <#${channelId}>, ${own === null ? "the main channel" : "a channel of its own"}.` +
+			`## ${GROUP_EMOJI[group]} ${GROUP_LABELS[group]}\n` +
+				`Postado em <#${channelId}>, ${own === null ? "o canal principal" : "um canal próprio"}.` +
 				elsewhere(state, group),
 		),
 		...noted(view),
@@ -186,7 +194,7 @@ export function auditGroupPanel(
 		row(
 			select({
 				id: id(view, "events", group),
-				placeholder: "All off. Choose which to log…",
+				placeholder: "Tudo desligado. Escolha o que registrar…",
 				minValues: 0,
 				maxValues: events.length,
 				options: events.map((event) =>
@@ -199,24 +207,24 @@ export function auditGroupPanel(
 				),
 			}),
 		),
-		row(channelSelect({ id: id(view, "route", group), placeholder: `Give ${group} a channel of its own…` })),
+		row(channelSelect({ id: id(view, "route", group), placeholder: `Dar um canal próprio para ${GROUP_LABELS[group]}…` })),
 		row(
 			select({
 				id: id(view, "event", group),
-				placeholder: "Give one event a channel of its own…",
+				placeholder: "Dar um canal próprio a um evento…",
 				options: events.map((event) =>
 					option({
 						label: AUDIT_EVENT_LABELS[event].label,
 						value: event,
 						description:
-							auditRouteOf(state.routes, event) === null ? "Goes where the group goes" : "Has a channel of its own",
+							auditRouteOf(state.routes, event) === null ? "Vai para onde o grupo vai" : "Tem um canal próprio",
 					}),
 				),
 			}),
 		),
 		row(
-			button({ id: id(view, "home"), label: "Back" }),
-			button({ id: id(view, "unroute", group), label: "Use the main channel", disabled: own === null }),
+			button({ id: id(view, "home"), label: "Voltar" }),
+			button({ id: id(view, "unroute", group), label: "Usar o canal principal", disabled: own === null }),
 		),
 	]);
 }
@@ -234,27 +242,27 @@ export function auditEventPanel(
 	const on = state.events.includes(event);
 	const whose =
 		own !== null
-			? "a channel of its own"
+			? "um canal próprio"
 			: auditRouteOf(state.routes, group) !== null
-				? `the channel for ${group}`
-				: "the main channel";
+				? `o canal de ${GROUP_LABELS[group]}`
+				: "o canal principal";
 
 	return drawn([
 		text(
 			`## ${GROUP_EMOJI[group]} ${AUDIT_EVENT_LABELS[event].label}\n` +
-				`${on ? "Posted" : "This is off. It would be posted"} in <#${channelId}>, ${whose}.\n` +
+				`${on ? "Postado" : "Isto está desligado. Seria postado"} em <#${channelId}>, ${whose}.\n` +
 				`-# ${AUDIT_EVENT_LABELS[event].describes}`,
 		),
 		...noted(view),
 		...problemsHere(state, [channelId], view),
 		divider(),
-		row(channelSelect({ id: id(view, "route", event), placeholder: "Give it a channel of its own…" })),
+		row(channelSelect({ id: id(view, "route", event), placeholder: "Dar um canal próprio…" })),
 		row(
-			button({ id: id(view, "group", group), label: `Back to ${group}` }),
-			button({ id: id(view, "unroute", event), label: "Post it with its group", disabled: own === null }),
+			button({ id: id(view, "group", group), label: `Voltar para ${GROUP_LABELS[group]}` }),
+			button({ id: id(view, "unroute", event), label: "Postar junto com o grupo", disabled: own === null }),
 			button({
 				id: id(view, on ? "mute" : "unmute", event),
-				label: on ? "Turn this off" : "Turn this on",
+				label: on ? "Desligar isto" : "Ligar isto",
 				style: on ? ButtonStyle.Danger : ButtonStyle.Success,
 			}),
 		),
@@ -271,9 +279,9 @@ export function auditOffPanel(state: AuditLogConfigResponse, view: AuditPanelVie
 	const count = state.routes.length;
 	return drawn([
 		text(
-			"## Turn audit logging off?\n" +
-				`Nothing is logged until you turn it on again, and the ${count === 1 ? "one channel" : `${String(count)} channels`} ` +
-				"you gave to groups and events are forgotten.",
+			"## Desligar o registro de auditoria?\n" +
+				`Nada é registrado até você ligar de novo, e ${count === 1 ? "o canal" : `os ${String(count)} canais`} ` +
+				"que você deu a grupos e eventos são esquecidos.",
 		),
 		confirmRow(AUDIT_PANEL_ID, "off", view.ownerId),
 	]);
@@ -284,13 +292,13 @@ export function auditTestNote({ results }: AuditLogTestResult): string {
 	const lines = [...lost, ...arrived]
 		.slice(0, MOST_RESULTS)
 		.map(({ channelId, delivered, reason }) =>
-			delivered ? `✅ <#${channelId}>` : `❌ <#${channelId}>: ${reason ?? "This channel has been deleted."}`,
+			delivered ? `✅ <#${channelId}>` : `❌ <#${channelId}>: ${reason ?? "Este canal foi apagado."}`,
 		);
 	const more = results.length - lines.length;
 
 	return [
-		`**The test reached ${String(arrived.length)} of ${String(results.length)}**`,
+		`**O teste chegou a ${String(arrived.length)} de ${String(results.length)}**`,
 		...lines,
-		...(more > 0 ? [`-# And ${String(more)} more`] : []),
+		...(more > 0 ? [`-# E mais ${String(more)}`] : []),
 	].join("\n");
 }

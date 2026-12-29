@@ -26,19 +26,19 @@ export function memberJoined(member: GuildMember, count: number, using: InviteUs
 		using === null
 			? null
 			: using.vanity
-				? `The server's own link, \`${using.code}\``
-				: `\`${using.code}\`${using.inviterId === null ? "" : `, made by ${personById(member.client, using.inviterId)}`}`;
+				? `O link do próprio servidor, \`${using.code}\``
+				: `\`${using.code}\`${using.inviterId === null ? "" : `, criado por ${personById(member.client, using.inviterId)}`}`;
 
 	return {
 		event: "memberJoin",
 		emoji: "📥",
-		title: user.bot ? "Bot added" : "Member joined",
+		title: user.bot ? "Bot adicionado" : "Membro entrou",
 		tone: "created",
 		lines: [
-			...line(user.bot ? "Bot" : "Member", personText(user)),
-			...line("Account made", `${discordMoment(made)}${now - made < NEW_ACCOUNT_MS ? " · ⚠️ a new account" : ""}`),
-			...line("Member number", formatNumber(count)),
-			...line("Invite", invite),
+			...line(user.bot ? "Bot" : "Membro", personText(user)),
+			...line("Conta criada", `${discordMoment(made)}${now - made < NEW_ACCOUNT_MS ? " · ⚠️ uma conta nova" : ""}`),
+			...line("Número do membro", formatNumber(count)),
+			...line("Convite", invite),
 		],
 		...aboutPerson(user, "here"),
 		ids: { User: member.id },
@@ -54,25 +54,25 @@ export function memberLeft(member: GuildMember | PartialGuildMember, now: number
 	return {
 		event: "memberLeave",
 		emoji: "📤",
-		title: "Member left",
+		title: "Membro saiu",
 		tone: "left",
 		lines: [
-			...line(user.bot ? "Bot" : "Member", personText(user)),
+			...line(user.bot ? "Bot" : "Membro", personText(user)),
 			...(joined === null
-				? line("Account made", madeAt(member.id))
-				: line("Joined", `${discordMoment(joined)}, so they were here for ${roughly(now - joined)}`)),
-			...listed("Roles they had", roles),
-			...line("Members now", formatNumber(guild.memberCount)),
+				? line("Conta criada", madeAt(member.id))
+				: line("Entrou", `${discordMoment(joined)}, ou seja, ficou aqui por ${roughly(now - joined)}`)),
+			...listed("Cargos que tinha", roles),
+			...line("Membros agora", formatNumber(guild.memberCount)),
 		],
 		...aboutPerson(user, "gone"),
 		ids: { User: member.id },
 		source: { actions: [AuditLogEvent.MemberKick, AuditLogEvent.MemberBanAdd], targetId: member.id },
 		knowing: (act) =>
 			act.action === AuditLogEvent.MemberKick
-				? { emoji: "👢", title: "Member kicked", tone: "moderated", reason: null }
+				? { emoji: "👢", title: "Membro expulso", tone: "moderated", reason: null }
 				: {
 						emoji: "🔨",
-						title: "Member removed by a ban",
+						title: "Membro removido por banimento",
 						tone: "moderated",
 						reason: null,
 						person: { id: member.id, bot: user.bot === true, is: "banned" },
@@ -109,12 +109,12 @@ export function memberChange(before: GuildMember | PartialGuildMember, after: Gu
 		},
 		{
 			...ROLES,
-			lines: [...listed("Roles given", given.map(mentionRole)), ...listed("Roles taken", taken.map(mentionRole))],
+			lines: [...listed("Cargos dados", given.map(mentionRole)), ...listed("Cargos retirados", taken.map(mentionRole))],
 			changed: { $add: ids(given), $remove: ids(taken) },
 		},
 		{
 			...BOOST,
-			lines: changed({ "Boosting the server": [before.premiumSince !== null, after.premiumSince !== null] }),
+			lines: changed({ "Impulsionando o servidor": [before.premiumSince !== null, after.premiumSince !== null] }),
 		},
 	];
 	return memberUpdated(
@@ -131,26 +131,26 @@ interface Kind extends Pick<AuditEntry, "emoji" | "title" | "tone"> {
 
 const NICKNAME = {
 	emoji: "📝",
-	title: "Nickname changed",
+	title: "Apelido alterado",
 	tone: "updated",
 	actions: [AuditLogEvent.MemberUpdate],
 } as const;
 
 const ROLES = {
 	emoji: "🎭",
-	title: "Roles changed",
+	title: "Cargos alterados",
 	tone: "updated",
 	actions: [AuditLogEvent.MemberRoleUpdate],
 } as const;
 
-const BOOST = { emoji: "💎", title: "Boost changed", tone: "updated", actions: [] } as const;
+const BOOST = { emoji: "💎", title: "Boost alterado", tone: "updated", actions: [] } as const;
 
 function timeoutKind(until: string | null): Omit<Kind, "lines" | "changed"> {
 	return until === null
-		? { emoji: "🔈", title: "Timeout lifted", tone: "restored", actions: [AuditLogEvent.MemberUpdate] }
+		? { emoji: "🔈", title: "Silenciamento removido", tone: "restored", actions: [AuditLogEvent.MemberUpdate] }
 		: {
 				emoji: "🔇",
-				title: "Member timed out",
+				title: "Membro silenciado",
 				tone: "moderated",
 				actions: [AuditLogEvent.MemberUpdate, AuditLogEvent.AutoModerationUserCommunicationDisabled],
 			};
@@ -159,8 +159,8 @@ function timeoutKind(until: string | null): Omit<Kind, "lines" | "changed"> {
 function timeoutLines(was: string | null, is: string | null): AuditLine[] {
 	if (was === is) return [];
 	return is === null
-		? moved("Timed out until", was === null ? null : discordTime(new Date(was)), "Lifted")
-		: line("Timed out until", discordMoment(new Date(is)));
+		? moved("Silenciado até", was === null ? null : discordTime(new Date(was)), "Removido")
+		: line("Silenciado até", discordMoment(new Date(is)));
 }
 
 function memberUpdated(member: GuildMember, kinds: Kind[]): AuditEntry | null {
@@ -184,13 +184,13 @@ function told(member: GuildMember, kinds: Kind[]): Pick<AuditEntry, "emoji" | "t
 	const { emoji, title, tone } =
 		first !== undefined && kinds.length === 1
 			? first
-			: { emoji: "👤", title: "Member updated", tone: first?.tone ?? "updated" };
+			: { emoji: "👤", title: "Membro atualizado", tone: first?.tone ?? "updated" };
 
 	return {
 		emoji,
 		title,
 		tone,
-		lines: [...line("Member", personText(member.user)), ...kinds.flatMap(({ lines }) => lines)],
+		lines: [...line("Membro", personText(member.user)), ...kinds.flatMap(({ lines }) => lines)],
 	};
 }
 
@@ -200,7 +200,7 @@ function told(member: GuildMember, kinds: Kind[]): Pick<AuditEntry, "emoji" | "t
  */
 function unseenMemberChange(after: GuildMember): AuditEntry {
 	const boosted = (after.premiumSinceTimestamp ?? 0) > Date.now() - MINUTE_MS;
-	const boost: Kind[] = boosted ? [{ ...BOOST, lines: changed({ "Boosting the server": [false, true] }) }] : [];
+	const boost: Kind[] = boosted ? [{ ...BOOST, lines: changed({ "Impulsionando o servidor": [false, true] }) }] : [];
 	return {
 		event: "memberUpdate",
 		...told(after, boost),
@@ -234,7 +234,7 @@ function kindsIn({ changes }: AuditAct): Kind[] {
 	const kinds: Kind[] = [
 		{ ...NICKNAME, lines: nick === undefined ? [] : changed({ Nickname: [typed(nick.old), typed(nick.new)] }) },
 		{ ...timeoutKind(is), lines: timeoutLines(was, is) },
-		{ ...ROLES, lines: [...listed("Roles given", roles("$add")), ...listed("Roles taken", roles("$remove"))] },
+		{ ...ROLES, lines: [...listed("Cargos dados", roles("$add")), ...listed("Cargos retirados", roles("$remove"))] },
 	];
 	return kinds.filter(({ lines }) => lines.length > 0);
 }
@@ -243,9 +243,9 @@ export function memberBanned({ user, reason }: GuildBan): AuditEntry {
 	return {
 		event: "banAdd",
 		emoji: "🔨",
-		title: "Member banned",
+		title: "Membro banido",
 		tone: "moderated",
-		lines: [...line("Member", personText(user)), ...line("Account made", madeAt(user.id))],
+		lines: [...line("Membro", personText(user)), ...line("Conta criada", madeAt(user.id))],
 		...(reason === undefined ? {} : { reason }),
 		...aboutPerson(user, "banned"),
 		screen: "/bans",
@@ -259,9 +259,9 @@ export function memberUnbanned({ user }: GuildBan): AuditEntry {
 	return {
 		event: "banRemove",
 		emoji: "🕊️",
-		title: "Member unbanned",
+		title: "Membro desbanido",
 		tone: "restored",
-		lines: [...line("Member", personText(user)), ...line("Account made", madeAt(user.id))],
+		lines: [...line("Membro", personText(user)), ...line("Conta criada", madeAt(user.id))],
 		...aboutPerson(user, "gone"),
 		screen: "/bans",
 		ids: { User: user.id },
@@ -269,9 +269,9 @@ export function memberUnbanned({ user }: GuildBan): AuditEntry {
 	};
 }
 
-const JOINED_VOICE = { emoji: "🔊", title: "Joined voice", tone: "created" } as const;
-const LEFT_VOICE = { emoji: "🔈", title: "Left voice", tone: "left" } as const;
-const MOVED_VOICE = { emoji: "🔀", title: "Moved voice channel", tone: "updated" } as const;
+const JOINED_VOICE = { emoji: "🔊", title: "Entrou na voz", tone: "created" } as const;
+const LEFT_VOICE = { emoji: "🔈", title: "Saiu da voz", tone: "left" } as const;
+const MOVED_VOICE = { emoji: "🔀", title: "Mudou de canal de voz", tone: "updated" } as const;
 
 export function voiceChange(before: VoiceState, after: VoiceState): AuditEntry | null {
 	const user = after.member?.user ?? before.member?.user;
@@ -285,14 +285,14 @@ export function voiceChange(before: VoiceState, after: VoiceState): AuditEntry |
 		event: "voiceUpdate",
 		...(from === null ? JOINED_VOICE : to === null ? LEFT_VOICE : MOVED_VOICE),
 		lines: [
-			...line("Member", user === undefined ? personById(after.client, after.id) : personText(user)),
+			...line("Membro", user === undefined ? personById(after.client, after.id) : personText(user)),
 			...(from === null || to === null
-				? line("Channel", seen === null ? null : mention(seen))
-				: moved("Channel", mention(from), mention(to))),
-			...line("Others in it now", formatNumber(company)),
+				? line("Canal", seen === null ? null : mention(seen))
+				: moved("Canal", mention(from), mention(to))),
+			...line("Outros nele agora", formatNumber(company)),
 		],
 		...(user === undefined ? {} : aboutPerson(user, "here")),
 		ids: { User: after.id },
-		...(seen === null ? {} : { jump: { label: "Go to the channel", url: channelUrl(after.guild.id, seen) } }),
+		...(seen === null ? {} : { jump: { label: "Ir para o canal", url: channelUrl(after.guild.id, seen) } }),
 	};
 }

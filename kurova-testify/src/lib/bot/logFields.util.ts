@@ -45,22 +45,22 @@ export function logAuthor(user: LoggedUser): { name: string; iconURL: string } {
 }
 
 export function loggedUserText(user: LoggedUser): string {
-	return `${profileLink(user.id, user.username)}\n\`${user.id}\`\n-# Account made ${discordTime(user.createdAt, "R")}`;
+	return `${profileLink(user.id, user.username)}\n\`${user.id}\`\n-# Conta criada ${discordTime(user.createdAt, "R")}`;
 }
 
 export function loggedGuildText(guild: LoggedPlace | null): string {
-	return guild === null ? "Direct message" : `**${escapeMarkdown(guild.name ?? "Unknown")}**\n\`${guild.id}\``;
+	return guild === null ? "Mensagem direta" : `**${escapeMarkdown(guild.name ?? "Desconhecido")}**\n\`${guild.id}\``;
 }
 
 export function loggedChannelText(channel: LoggedPlace | null): string {
-	if (channel === null) return "Direct message";
-	return `${channel.name === null ? "Unknown channel" : `**#${escapeMarkdown(channel.name)}**`}\n\`${channel.id}\``;
+	if (channel === null) return "Mensagem direta";
+	return `${channel.name === null ? "Canal desconhecido" : `**#${escapeMarkdown(channel.name)}**`}\n\`${channel.id}\``;
 }
 
 /** One `name value` line per option, in the order the command declares them. */
 export function loggedOptionsText(options: readonly { name: string; value: string | null }[]): string {
 	return options
-		.map(({ name, value }) => `\`${name}\` ${value === null ? "*not logged*" : oneLine(scrubSecrets(value), 200)}`)
+		.map(({ name, value }) => `\`${name}\` ${value === null ? "*não registrado*" : oneLine(scrubSecrets(value), 200)}`)
 		.join("\n");
 }
 
@@ -96,8 +96,8 @@ export function personFields(
 	channel: LoggedPlace | null,
 ): { name: string; value: string; inline: boolean }[] {
 	return [
-		{ name: "User", value: loggedUserText(user), inline: true },
-		{ name: "Server", value: loggedGuildText(guild), inline: true },
-		{ name: "Channel", value: loggedChannelText(channel), inline: true },
+		{ name: "Usuário", value: loggedUserText(user), inline: true },
+		{ name: "Servidor", value: loggedGuildText(guild), inline: true },
+		{ name: "Canal", value: loggedChannelText(channel), inline: true },
 	];
 }

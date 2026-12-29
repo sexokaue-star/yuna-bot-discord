@@ -34,13 +34,13 @@ export function formatClock(ms: number): string {
 
 /** Prose duration: "2 hours, 5 minutes". */
 export function formatDurationLong(ms: number): string {
-	if (!Number.isFinite(ms) || ms <= 0) return "0 seconds";
+	if (!Number.isFinite(ms) || ms <= 0) return "0 segundos";
 
 	const units: [number, string][] = [
-		[DAY_MS, "day"],
-		[HOUR_MS, "hour"],
-		[MINUTE_MS, "minute"],
-		[SECOND_MS, "second"],
+		[DAY_MS, "dia"],
+		[HOUR_MS, "hora"],
+		[MINUTE_MS, "minuto"],
+		[SECOND_MS, "segundo"],
 	];
 
 	const parts: string[] = [];
@@ -50,7 +50,7 @@ export function formatDurationLong(ms: number): string {
 		remaining %= size;
 		if (value > 0) parts.push(`${value} ${label}${value === 1 ? "" : "s"}`);
 	}
-	return parts.length > 0 ? parts.join(", ") : "0 seconds";
+	return parts.length > 0 ? parts.join(", ") : "0 segundos";
 }
 
 export function formatUptime(startedAt: number, now: number = Date.now()): string {

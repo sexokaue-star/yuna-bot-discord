@@ -15,11 +15,11 @@ export function line(label: string, value: string | null): AuditLine[] {
 }
 
 function shown(value: Shown): string {
-	if (typeof value === "boolean") return value ? "Yes" : "No";
+	if (typeof value === "boolean") return value ? "Sim" : "Não";
 	const text = String(value ?? "")
 		.replace(/\s+/g, " ")
 		.trim();
-	return text === "" ? "None" : inlineCode(truncate(text, VALUE_LENGTH));
+	return text === "" ? "Nenhum" : inlineCode(truncate(text, VALUE_LENGTH));
 }
 
 export function changed(rows: Record<string, [before: Shown, after: Shown]>): AuditLine[] {
@@ -30,7 +30,7 @@ export function changed(rows: Record<string, [before: Shown, after: Shown]>): Au
 
 /** For what is a mention or a time already, which must not be escaped. */
 export function moved(label: string, before: string | null, after: string | null): AuditLine[] {
-	return before === after ? [] : [{ label, value: `${before ?? "None"} → ${after ?? "None"}` }];
+	return before === after ? [] : [{ label, value: `${before ?? "Nenhum"} → ${after ?? "Nenhum"}` }];
 }
 
 export function listed(label: string, items: string[]): AuditLine[] {
@@ -42,7 +42,7 @@ export function listed(label: string, items: string[]): AuditLine[] {
 	if (kept.length === 0) return [];
 
 	const more = items.length - kept.length;
-	return [{ label, value: `${kept.join(", ")}${more > 0 ? ` and ${String(more)} more` : ""}` }];
+	return [{ label, value: `${kept.join(", ")}${more > 0 ? ` e mais ${String(more)}` : ""}` }];
 }
 
 export function named(name: string): string {
@@ -54,7 +54,7 @@ export function aboutPerson(
 	is: AuditPerson["is"],
 ): Required<Pick<AuditEntry, "thumbnail" | "person" | "screen">> {
 	return {
-		thumbnail: { url: user.displayAvatarURL(), alt: `The avatar of ${user.username ?? user.id}` },
+		thumbnail: { url: user.displayAvatarURL(), alt: `O avatar de ${user.username ?? user.id}` },
 		person: { id: user.id, bot: user.bot === true, is },
 		screen: `/members/${user.id}`,
 	};

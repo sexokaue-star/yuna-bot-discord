@@ -2,7 +2,7 @@ import { type AttachmentBuilder } from "discord.js";
 import { drawAvatarOrInitial, roundedRect, toAttachment } from "@lib/canvas/canvas.util";
 import { createCanvas } from "@lib/canvas/native.util";
 import { DISPLAY, drawText } from "@lib/canvas/text.util";
-import { formatNumber, ordinal } from "@lib/format/format.util";
+import { formatNumber } from "@lib/format/format.util";
 
 /** The `/rank` card. */
 
@@ -43,8 +43,8 @@ interface RankCardText {
 function rankCardText(data: RankCardData): RankCardText {
 	return {
 		name: data.displayName,
-		level: `LEVEL ${formatNumber(data.level)}`,
-		rank: data.rank === null ? "UNRANKED" : `RANK ${ordinal(data.rank)}`,
+		level: `NÍVEL ${formatNumber(data.level)}`,
+		rank: data.rank === null ? "SEM RANK" : `RANK ${data.rank}º`,
 		xp: `${formatNumber(data.progress)} / ${formatNumber(data.needed)} XP`,
 		badge: (data.multiplier ?? 1) > 1 ? `×${data.multiplier} XP` : null,
 	};

@@ -35,7 +35,7 @@ export interface Seat extends Player {
 	name: string;
 }
 
-const closed = (): UserFacingError => new UserFacingError("Betting on that round has closed. Wait for the next one.");
+const closed = (): UserFacingError => new UserFacingError("As apostas dessa rodada fecharam. Espere a próxima.");
 
 async function editRoundMessage(client: TestifyClient, round: RoundRecord, message: MessageEditOptions): Promise<void> {
 	if (round.messageId === null) return;
@@ -112,8 +112,8 @@ async function openTable(roundId: string, seat: Player, now: number): Promise<Ro
 	const round = await findOwnRound(roundId, seat);
 	if (round?.status !== "betting") throw closed();
 	if (round.private === true && round.hostId !== seat.userId) {
-		const host = round.hostName ? `${escapeMarkdown(round.hostName)}'s` : "somebody else's";
-		throw new UserFacingError(`That is ${host} private table. Open your own with \`/casino roulette\`.`);
+		const host = round.hostName ? `de ${escapeMarkdown(round.hostName)}` : "de outra pessoa";
+		throw new UserFacingError(`Essa é a mesa privada ${host}. Abra a sua com \`/casino roulette\`.`);
 	}
 	if (round.closesAt !== null && new Date(round.closesAt).getTime() <= now) throw closed();
 	return round;
@@ -131,9 +131,11 @@ export async function placeBets(
 	const placed = round.players[seat.userId]?.bets.length ?? 0;
 	const room = ROULETTE_ROUND.maxBets - placed;
 
-	if (room <= 0) throw new UserFacingError(`You already have ${String(ROULETTE_ROUND.maxBets)} bets on this round.`);
+	if (room <= 0) throw new UserFacingError(`Você já tem ${String(ROULETTE_ROUND.maxBets)} apostas nessa rodada.`);
 	if (bets.length > room) {
-		throw new UserFacingError(`You can place ${String(room)} more ${room === 1 ? "bet" : "bets"} on this round.`);
+		throw new UserFacingError(
+			`Você pode fazer mais ${String(room)} ${room === 1 ? "aposta" : "apostas"} nessa rodada.`,
+		);
 	}
 
 	const chip = round.players[seat.userId]?.chip ?? round.chip;
@@ -152,7 +154,7 @@ export async function placeBets(
 	);
 	if (updated === null) {
 		await payOut(seat, total);
-		throw new UserFacingError("Betting closed, or your bets filled up, before that one landed. Your chips are back.");
+		throw new UserFacingError("As apostas fecharam, ou as suas lotaram, antes dessa entrar. Suas fichas voltaram.");
 	}
 
 	return updated;
@@ -161,8 +163,8 @@ export async function placeBets(
 /** Names the stake and the wallet, so a refused bet says what the player can do instead. */
 function shortOf(needed: number, wallet: number): UserFacingError {
 	return new UserFacingError(
-		`That needs **${formatNumber(needed)}** and you have **${formatNumber(wallet)}** in your wallet. ` +
-			(wallet > 0 ? "Pick a smaller chip with the 🪙 buttons." : "Earn some first, then come back to the table."),
+		`Isso precisa de **${formatNumber(needed)}** e você tem **${formatNumber(wallet)}** na carteira. ` +
+			(wallet > 0 ? "Escolha uma ficha menor nos botões 🪙." : "Ganhe um pouco antes, depois volte para a mesa."),
 	);
 }
 
@@ -179,8 +181,8 @@ export async function changeChip(
 
 	if (chip > wallet) {
 		throw new UserFacingError(
-			`A **${formatNumber(chip)}** chip is more than you have: your wallet holds **${formatNumber(wallet)}**. ` +
-				"Pick a smaller one.",
+			`Uma ficha de **${formatNumber(chip)}** é mais do que você tem: sua carteira tem **${formatNumber(wallet)}**. ` +
+				"Escolha uma menor.",
 		);
 	}
 	const refusal = betLimitRefusal(await readCasinoSettings(seat.guildId), chip);
@@ -196,7 +198,7 @@ export async function clearMyBets(seat: Seat, roundId: string): Promise<{ round:
 	if (before === null) {
 		const round = await findOwnRound(roundId, seat);
 		if (round?.status !== "betting") throw closed();
-		throw new UserFacingError("You have no chips on this round.");
+		throw new UserFacingError("Você não tem fichas nessa rodada.");
 	}
 
 	const refunded = (before.players[seat.userId]?.bets ?? []).reduce((sum, placed) => sum + placed.amount, 0);
@@ -208,7 +210,7 @@ export async function clearMyBets(seat: Seat, roundId: string): Promise<{ round:
 }
 
 export function refundLine(refunded: number): string {
-	return `Your ${formatNumber(refunded)} is back in your wallet.`;
+	return `Seus ${formatNumber(refunded)} voltaram para a sua carteira.`;
 }
 
 /** Pays the whole table from one pocket, and only then counts the round. */
@@ -262,10 +264,10 @@ export async function spinRound(client: TestifyClient, roundId: string, roll?: R
 export async function spinNow(client: TestifyClient, seat: Seat, roundId: string, roll?: Roll): Promise<RoundView> {
 	const round = await findOwnRound(roundId, seat);
 	if (round?.status !== "betting") throw closed();
-	if (round.private !== true) throw new UserFacingError("Only a private table can be spun early.");
-	if (round.hostId !== seat.userId) throw new UserFacingError("Only whoever opened this table can spin it.");
+	if (round.private !== true) throw new UserFacingError("Só uma mesa privada pode girar antes da hora.");
+	if (round.hostId !== seat.userId) throw new UserFacingError("Só quem abriu essa mesa pode girar.");
 	if (Object.values(round.players).every((player) => player.bets.length === 0)) {
-		throw new UserFacingError("Put a chip down first, then spin.");
+		throw new UserFacingError("Coloque uma ficha antes, depois gire.");
 	}
 
 	client.timers.stop(`roulette-${roundId}`);
