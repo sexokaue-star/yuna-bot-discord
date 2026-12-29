@@ -1,0 +1,46 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": ["ES2023", "DOM", "DOM.Iterable"],
+		"module": "Preserve",
+		"moduleResolution": "Bundler",
+		"jsx": "react-jsx",
+		"noEmit": true,
+		// Node loads the Jest configs with its own type stripping, which needs a relative import's extension.
+		"allowImportingTsExtensions": true,
+
+		"paths": {
+			"@/*": ["./src/*"],
+			"@repo/*": ["../*"],
+			"@testify/shared": ["../shared/src/index.ts"],
+			"@testify/shared/*": ["../shared/src/*"]
+		},
+
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
+		"noImplicitReturns": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"allowUnreachableCode": false,
+		"allowUnusedLabels": false,
+		"useUnknownInCatchVariables": true,
+
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		"isolatedModules": true,
+
+		"types": ["node", "jest", "@testing-library/jest-dom"]
+	},
+	"include": [
+		"./src/**/*.ts",
+		"./src/**/*.tsx",
+		"./fixtures/**/*.ts",
+		"./scripts/**/*.ts",
+		"../shared/src/**/*.ts",
+		"*.config.ts"
+	]
+}
