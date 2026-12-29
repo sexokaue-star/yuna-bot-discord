@@ -378,13 +378,10 @@ describe("closeTicket", () => {
 		);
 		await closeTicket(clientWith(postable(without)), setup, ticket(), realTicket(), moderator);
 
-		const [link] = sent(withSite).components.flatMap((row) => row.toJSON().components);
-		expect(link).toEqual(
-			expect.objectContaining({
-				url: `https://testify.example/guilds/${GUILD}/tickets/transcripts/65f0a1b2c3d4e5f6a7b8c9d0`,
-			}),
+		expect(JSON.stringify(sent(withSite))).toContain(
+			`https://testify.example/guilds/${GUILD}/tickets/transcripts/65f0a1b2c3d4e5f6a7b8c9d0`,
 		);
-		expect(sent(without).components).toEqual([]);
+		expect(JSON.stringify(sent(without))).not.toContain("/tickets/transcripts/");
 	});
 
 	/** A server whose upload limit is below the file still gets the words, with the pictures left as links. */

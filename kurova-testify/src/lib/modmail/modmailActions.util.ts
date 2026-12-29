@@ -30,6 +30,7 @@ import {
 	type StoredConversation,
 	type StoredModmailSettings,
 } from "@database/repositories/modmailRepository";
+import { containerPayload } from "@lib/discord/containers.util";
 import { shownIn } from "@lib/discord/forwards.util";
 import { channelUrl, escapeMarkdown } from "@lib/format/format.util";
 import { MODMAIL_COMMAND } from "@lib/modmail/modmail.constants";
@@ -248,13 +249,13 @@ export async function relayFromMember(
 		MODMAIL_COMMAND,
 	);
 	if (refused !== null) {
-		await message.reply({ content: refusalText(refused), ...SILENT });
+		await message.reply(containerPayload({ content: refusalText(refused), ...SILENT }));
 		return;
 	}
 
 	// A thread still being made, or one Discord failed to fetch for a moment, is not one staff closed.
 	const notNow = (): Promise<unknown> =>
-		message.reply({ content: "⚠️ I could not pass that on. Try again in a moment.", ...SILENT });
+		message.reply(containerPayload({ content: "⚠️ I could not pass that on. Try again in a moment.", ...SILENT }));
 	if (conversation.threadId === null) {
 		await notNow();
 		return;
@@ -280,10 +281,12 @@ export async function relayFromMember(
 	if (thread?.isThread() !== true || thread.locked === true) {
 		await closeConversation(conversation.guildId, conversation.id, null);
 		offered.delete(conversation.userId);
-		await message.reply({
-			content: "📬 That conversation was closed by the server's staff. Write to me again to start a new one.",
-			...SILENT,
-		});
+		await message.reply(
+			containerPayload({
+				content: "📬 That conversation was closed by the server's staff. Write to me again to start a new one.",
+				...SILENT,
+			}),
+		);
 		return;
 	}
 
@@ -327,7 +330,7 @@ export async function relayFromStaff(
 			error instanceof DiscordAPIError
 				? "I could not deliver that: they have closed their direct messages, or no longer share a server with me."
 				: "Discord did not answer, so I cannot tell whether that reached them. Send it again if they do not reply.";
-		await message.reply({ content: `⚠️ ${why}`, ...SILENT });
+		await message.reply(containerPayload({ content: `⚠️ ${why}`, ...SILENT }));
 		return;
 	}
 	await noteMessage(conversation.id, false);
@@ -353,7 +356,7 @@ export async function closeModmail(
 			: await guild.channels.fetch(closed.threadId).catch(() => null);
 	if (thread?.isThread() === true) {
 		const line = side === "member" ? "🔒 They closed the conversation." : `🔒 Closed by ${escapeMarkdown(by.name)}.`;
-		await thread.send({ content: line, ...SILENT }).catch(() => undefined);
+		await thread.send(containerPayload({ content: line, ...SILENT })).catch(() => undefined);
 		await thread.edit({ locked: true, archived: true }).catch(() => undefined);
 	}
 
@@ -361,10 +364,12 @@ export async function closeModmail(
 		await client.users
 			.fetch(closed.userId)
 			.then((user) =>
-				user.send({
-					content: `📬 Your conversation with the staff of **${escapeMarkdown(guild?.name ?? "that server")}** is closed. Write to me again to start a new one.`,
-					...SILENT,
-				}),
+				user.send(
+					containerPayload({
+						content: `📬 Your conversation with the staff of **${escapeMarkdown(guild?.name ?? "that server")}** is closed. Write to me again to start a new one.`,
+						...SILENT,
+					}),
+				),
 			)
 			.catch(() => undefined);
 	}

@@ -1,12 +1,18 @@
 import {
+	type ActionRowBuilder,
+	type APIEmbed,
 	type APIMessageComponent,
 	type ButtonBuilder,
 	type ColorResolvable,
+	ComponentType,
 	ContainerBuilder,
+	type EmbedBuilder,
 	MediaGalleryBuilder,
 	MediaGalleryItemBuilder,
+	type MessageActionRowComponentBuilder,
 	MessageFlags,
-	resolveColor,
+	MessageFlagsBitField,
+	type MessageFlagsResolvable,
 	SectionBuilder,
 	SeparatorBuilder,
 	SeparatorSpacingSize,
@@ -14,13 +20,17 @@ import {
 	ThumbnailBuilder,
 } from "discord.js";
 import { type Category } from "@config/categories";
-import { categoryColour, theme } from "@config/theme";
 import { type ContainerMessage, type ContainerPart } from "@lib/discord/discord.types";
 import { truncate } from "@lib/format/format.util";
 
 const MAX_COMPONENTS = 40;
+/** Discord caps all TextDisplay content in a V2 message at 4,000 characters; leave room for a tidy note. */
+const MAX_TEXT = 3_900;
 
 export const MAX_ALT_TEXT = 1_024;
+
+/** Kurova's identity: every container wears a black stripe, whatever category or outcome it reports. */
+export const BLACK_ACCENT = 0x000000;
 
 /** What Discord counts: the component, everything inside it, and the button or picture beside a section. */
 function componentCount(component: APIMessageComponent): number {
@@ -74,16 +84,16 @@ export function gallery(imageUrl: string, description?: string): MediaGalleryBui
 	return new MediaGalleryBuilder().addItems(item);
 }
 
-/** A container coloured by category, or by `accent` when its stripe says how something turned out. */
+/**
+ * A black container. `category` and `accent` are accepted so existing panels keep compiling, but the stripe is
+ * always black: outcome is carried by the words and emoji, not by a coloured bar.
+ */
 export function container(options: {
 	category?: Category;
 	accent?: ColorResolvable;
 	parts: ContainerPart[];
 }): ContainerBuilder {
-	const built = new ContainerBuilder();
-
-	const accent = options.accent ?? (options.category === undefined ? undefined : categoryColour(options.category));
-	if (accent !== undefined) built.setAccentColor(accentNumber(accent));
+	const built = new ContainerBuilder().setAccentColor(BLACK_ACCENT);
 
 	for (const part of options.parts) {
 		if (part instanceof TextDisplayBuilder) built.addTextDisplayComponents(part);
@@ -96,11 +106,179 @@ export function container(options: {
 	return built;
 }
 
-/** `setAccentColor` takes a number while the theme names its colours; one discord.js cannot read is not worth a throw. */
-function accentNumber(colour: ColorResolvable): number {
-	try {
-		return resolveColor(colour);
-	} catch {
-		return resolveColor(theme.colours.default);
+/** An embed as built here, as Discord sent it back, or as a plain API object. */
+export type EmbedLike = EmbedBuilder | APIEmbed | { data: APIEmbed };
+
+interface EmbedShape {
+	title: string | undefined;
+	description: string | undefined;
+	url: string | undefined;
+	author: { name: string | undefined; url: string | undefined };
+	fields: { name: string; value: string; inline?: boolean }[] | undefined;
+	thumbnailUrl: string | undefined;
+	imageUrl: string | undefined;
+	footerText: string | undefined;
+	timestamp: string | number | undefined;
+}
+
+function shapeOf(embed: EmbedLike): EmbedShape {
+	const raw = ((embed as { data?: unknown }).data ?? embed) as Record<string, unknown>;
+	const record = (value: unknown): Record<string, unknown> =>
+		typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+	const str = (value: unknown): string | undefined => (typeof value === "string" && value !== "" ? value : undefined);
+	const author = record(raw.author);
+	const footer = record(raw.footer);
+	const thumbnail = record(raw.thumbnail);
+	const image = record(raw.image);
+	const timestamp = raw.timestamp;
+
+	return {
+		title: str(raw.title),
+		description: str(raw.description),
+		url: str(raw.url),
+		author: { name: str(author.name), url: str(author.url) },
+		fields: Array.isArray(raw.fields)
+			? (raw.fields as { name: string; value: string; inline?: boolean }[]).filter(
+					(field) => typeof field.value === "string" && field.value.trim() !== "",
+				)
+			: undefined,
+		thumbnailUrl: str(thumbnail.url),
+		imageUrl: str(image.url),
+		footerText: str(footer.text),
+		timestamp: typeof timestamp === "string" || typeof timestamp === "number" ? timestamp : undefined,
+	};
+}
+
+/** A title or author name is plain text in an embed; as Markdown it must not be able to start a link of its own. */
+function linkText(value: string): string {
+	return value.replaceAll("[", "\\[").replaceAll("]", "\\]");
+}
+
+function linked(value: string, url: string | undefined): string {
+	return url !== undefined && /^https?:\/\//.test(url) ? `[${linkText(value)}](${url})` : value;
+}
+
+function embedMarkdown(shape: EmbedShape): string {
+	const lines: string[] = [];
+	if (shape.author.name !== undefined) lines.push(`-# ${linked(shape.author.name, shape.author.url)}`);
+	if (shape.title !== undefined) lines.push(`## ${linked(shape.title, shape.url)}`);
+	if (shape.description !== undefined) lines.push(shape.description);
+
+	for (const field of shape.fields ?? []) {
+		const name = field.name.trim();
+		lines.push(name === "" || name === "\u200b" ? field.value : `**${name}**\n${field.value}`);
 	}
+
+	const stamp =
+		shape.timestamp === undefined
+			? undefined
+			: Math.floor((typeof shape.timestamp === "number" ? shape.timestamp : Date.parse(shape.timestamp)) / 1_000);
+	const shownStamp = stamp !== undefined && Number.isFinite(stamp) ? `<t:${String(stamp)}:f>` : undefined;
+	const footer = [shape.footerText, shownStamp].filter((part) => part !== undefined).join(" • ");
+	if (footer !== "") lines.push(`-# ${footer}`);
+
+	return lines.join("\n\n");
+}
+
+type Row = ActionRowBuilder<MessageActionRowComponentBuilder>;
+
+/**
+ * One black container holding what an embed (or several, plus any message content) said: author and title as
+ * headings, fields as bold-labelled lines, thumbnail beside the text, image as a gallery, footer as small print,
+ * and the caller's action rows inside the container, where V2 requires them to live.
+ */
+export function embedContainer(
+	embeds: readonly EmbedLike[],
+	rows: readonly Row[] = [],
+	content?: string,
+): ContainerBuilder {
+	const shapes = embeds.map(shapeOf);
+	const budget = Math.max(400, Math.floor(MAX_TEXT / Math.max(1, shapes.length + (content ? 1 : 0))));
+
+	const build = (withMedia: boolean, merged: boolean): ContainerBuilder => {
+		const parts: ContainerPart[] = [];
+		if (content !== undefined && content !== "") parts.push(text(truncate(content, budget)));
+
+		if (merged) {
+			const all = shapes
+				.map(embedMarkdown)
+				.filter((part) => part !== "")
+				.join("\n\n");
+			if (all !== "") parts.push(text(truncate(all, MAX_TEXT - (content ? budget : 0))));
+		} else {
+			for (const shape of shapes) {
+				const markdown = truncate(embedMarkdown(shape) || "\u200b", budget);
+				parts.push(
+					withMedia && shape.thumbnailUrl !== undefined
+						? sectionWithThumbnail(markdown, shape.thumbnailUrl, shape.title)
+						: text(markdown),
+				);
+				if (withMedia && shape.imageUrl !== undefined) parts.push(gallery(shape.imageUrl, shape.title));
+			}
+		}
+
+		if (parts.length === 0) parts.push(text("\u200b"));
+		parts.push(...rows);
+		return container({ parts });
+	};
+
+	// Ten embeds with pictures and five button rows pass Discord's 40-component cap; shed media, then merge text.
+	for (const attempt of [build(true, false), build(false, false), build(false, true)]) {
+		if (componentCount(attempt.toJSON()) <= MAX_COMPONENTS) return attempt;
+	}
+	return build(false, true);
+}
+
+function isRow(component: unknown): component is Row {
+	if (typeof component !== "object" || component === null) return false;
+	const data = (component as { data?: { type?: number }; type?: number }).data;
+	return data?.type === ComponentType.ActionRow || (component as { type?: number }).type === ComponentType.ActionRow;
+}
+
+/**
+ * Rewrites a message payload that carries `content` and/or `embeds` into the same message as a black Components V2
+ * container, preserving files, action rows (moved inside), ephemeral and every other option. Payloads that are
+ * already V2, carry a poll or stickers (which V2 cannot hold), or say nothing at all are returned untouched.
+ *
+ * Mentions: embed text never pinged, so converted embeds ping nobody unless the caller named `allowedMentions`
+ * itself; user mentions in the original `content`, which did ping, keep pinging.
+ */
+/**
+ * What `containerPayload` hands back: the caller's other options, no `content` or `embeds`, the black container,
+ * and flags carrying IsComponentsV2 (plus whatever the caller set, such as Ephemeral, which every send door that
+ * accepts the caller's own flags accepts alongside it).
+ */
+export type ConvertedPayload<T extends object> = Omit<T, "content" | "embeds" | "components" | "flags"> & {
+	components: ContainerBuilder[];
+	flags: MessageFlags.IsComponentsV2;
+};
+
+export function containerPayload<T extends object>(options: T): ConvertedPayload<T> {
+	const payload = options as Record<string, unknown>;
+	if ("poll" in payload || "stickers" in payload) return options as unknown as ConvertedPayload<T>;
+
+	const flags = new MessageFlagsBitField((payload.flags ?? 0) as MessageFlagsResolvable);
+	if (flags.has(MessageFlags.IsComponentsV2)) return options as unknown as ConvertedPayload<T>;
+
+	const embeds = Array.isArray(payload.embeds) ? (payload.embeds as EmbedLike[]) : [];
+	const content = typeof payload.content === "string" && payload.content !== "" ? payload.content : undefined;
+	if (embeds.length === 0 && content === undefined) return options as unknown as ConvertedPayload<T>;
+
+	const components: unknown[] = Array.isArray(payload.components) ? payload.components : [];
+	const rows = components.filter(isRow);
+	const rest = components.filter((component) => !isRow(component));
+
+	const { content: _content, embeds: _embeds, components: _components, flags: _flags, ...kept } = payload;
+	const converted: Record<string, unknown> = {
+		...kept,
+		components: [embedContainer(embeds, rows, content), ...rest],
+		flags: flags.remove(MessageFlags.SuppressEmbeds).add(MessageFlags.IsComponentsV2).bitfield,
+	};
+
+	if (embeds.length > 0 && payload.allowedMentions === undefined) {
+		const pinged = content === undefined ? [] : [...content.matchAll(/<@!?(\d+)>/g)].map((match) => match[1]!);
+		converted.allowedMentions = { parse: [], ...(pinged.length > 0 ? { users: [...new Set(pinged)] } : {}) };
+	}
+
+	return converted as unknown as ConvertedPayload<T>;
 }

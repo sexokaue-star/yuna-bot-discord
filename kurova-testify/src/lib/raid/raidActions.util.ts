@@ -5,6 +5,7 @@ import { toError, UserFacingError } from "@core/errors";
 import { getRaidSettings, type RaidSettingsOnDisk, saveRaidSettings } from "@database/repositories/raidRepository";
 import { recordAction } from "@lib/bot/shardlens.util";
 import { canPostIn } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { personText } from "@lib/discord/people.util";
 import { discordTime, escapeMarkdown, formatDurationLong, profileLink } from "@lib/format/format.util";
@@ -134,7 +135,9 @@ export async function holdNewAccount(
 	);
 	if (!held) return { held: false, reason: "refused" };
 
-	await member.send(heldNotice(member.guild.name, settings.minAccountAgeMinutes, until)).catch(() => undefined);
+	await member
+		.send(containerPayload({ content: heldNotice(member.guild.name, settings.minAccountAgeMinutes, until) }))
+		.catch(() => undefined);
 	return { held: true, until };
 }
 
@@ -204,7 +207,7 @@ async function postAlert(client: TestifyClient, guild: Guild, channelId: string,
 	const channel = await guild.channels.fetch(channelId).catch(() => null);
 	if (channel?.isSendable() !== true) return;
 
-	await channel.send(message).catch((error: unknown) => {
+	await channel.send(containerPayload(message)).catch((error: unknown) => {
 		client.logger.warn({ err: toError(error), guildId: guild.id }, "[RAID] Could not post a raid alert");
 	});
 }

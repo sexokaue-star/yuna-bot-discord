@@ -14,6 +14,7 @@ import {
 } from "@database/repositories/birthdayRepository";
 import { daysUntil } from "@lib/birthdays/birthdays.util";
 import { canPostIn } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { truncate } from "@lib/format/format.util";
 import { nextPlace } from "@lib/settings/postingPlace.util";
 import { fillPost } from "@lib/welcome/welcome.util";
@@ -147,6 +148,8 @@ export async function postBirthday(
 	const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
 	if (channel?.isSendable() !== true) return "unreachable";
 
-	await channel.send(birthdayPost({ id: member.id, username: member.user.username }, guild, settings));
+	await channel.send(
+		containerPayload(birthdayPost({ id: member.id, username: member.user.username }, guild, settings)),
+	);
 	return "sent";
 }

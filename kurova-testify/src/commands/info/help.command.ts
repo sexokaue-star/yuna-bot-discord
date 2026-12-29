@@ -59,7 +59,7 @@ export default defineCommand({
 
 		await reply(interaction, {
 			embeds: [helpHome(client, surface, prefix)],
-			components: [categoryMenu(client, surface, null, interaction.user.id), helpLinks(client)],
+			components: [categoryMenu(client, surface, null, interaction.user.id), ...helpLinks(client)],
 		});
 	},
 

@@ -138,12 +138,6 @@ export function fields(isDev: boolean): Field[] {
 			hint: "Blank answers questions by search alone and contacts nobody",
 			required: false,
 		},
-		{
-			key: "SITE_GITHUB_TOKEN",
-			message: "GitHub token for the source page's traffic",
-			hint: "Blank works, but a token lifts GitHub's limit of 60 an hour and shows traffic",
-			required: false,
-		},
 	];
 }
 
@@ -241,13 +235,6 @@ export function instanceFields(): Field[] {
 			check: (value) => (value === "none" ? null : byRule(keys.supportServer)(value)),
 		},
 		{
-			key: "repository",
-			message: "Your fork on GitHub",
-			hint: "Blank keeps the original repository",
-			required: false,
-			check: byRule(keys.repository),
-		},
-		{
 			key: "defaultPrefix",
 			message: "Default prefix",
 			hint: "What a server starts with; blank keeps t?",
@@ -276,7 +263,6 @@ export function instanceFileText(answers: Record<string, string>): string | null
 	const support = given("supportServer");
 
 	const config: Record<string, unknown> = {
-		...(given("repository") === undefined ? {} : { repository: given("repository") }),
 		...(support === undefined ? {} : { supportServer: support === "none" ? null : support }),
 		...(name === undefined || contact === undefined ? {} : { operator: { name, contact } }),
 		...(given("defaultPrefix") === undefined ? {} : { defaultPrefix: given("defaultPrefix") }),

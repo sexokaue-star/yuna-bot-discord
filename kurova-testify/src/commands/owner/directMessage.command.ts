@@ -1,7 +1,7 @@
 import { botName } from "@core/brand";
 import { defineCommand } from "@core/command";
 import { UserFacingError } from "@core/errors";
-import { embed, personText, reply, successEmbed } from "@lib/discord";
+import { containerPayload, embed, personText, reply, successEmbed } from "@lib/discord";
 
 export default defineCommand({
 	name: "dm",
@@ -19,16 +19,18 @@ export default defineCommand({
 		const content = interaction.options.getString("message", true);
 
 		try {
-			await target.send({
-				embeds: [
-					embed({
-						category: "owner",
-						title: `A message from ${botName()}`,
-						description: content,
-						footer: `Sent by ${interaction.user.username}`,
-					}),
-				],
-			});
+			await target.send(
+				containerPayload({
+					embeds: [
+						embed({
+							category: "owner",
+							title: `A message from ${botName()}`,
+							description: content,
+							footer: `Sent by ${interaction.user.username}`,
+						}),
+					],
+				}),
+			);
 		} catch {
 			throw new UserFacingError("I could not send them a direct message. Their DMs are probably closed.");
 		}

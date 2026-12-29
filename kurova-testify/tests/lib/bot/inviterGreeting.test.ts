@@ -127,7 +127,7 @@ describe("inviterGreeting", () => {
 		expect(message).toContain("every feature has a setup command");
 		expect(message).not.toContain("Set up the server");
 		expect(message).not.toContain("Support server");
-		expect(message).toContain(INSTANCE_DEFAULTS.repository);
+		expect(message).not.toContain("Source code");
 	});
 });
 

@@ -2,6 +2,7 @@ import { type Message, type MessageCreateOptions } from "discord.js";
 import { type TestifyClient } from "@core/client";
 import { toError } from "@core/errors";
 import { ErrorThrottle } from "@core/errorThrottle";
+import { containerPayload } from "@lib/discord/containers.util";
 
 const throttle = new ErrorThrottle();
 
@@ -15,7 +16,7 @@ export async function postToLogChannel(
 	try {
 		const channel = await client.channels.fetch(channelId);
 		if (channel?.isSendable() === true) {
-			return await channel.send({ allowedMentions: { parse: [] }, ...payload });
+			return await channel.send(containerPayload({ allowedMentions: { parse: [] }, ...payload }));
 		}
 	} catch (error) {
 		problem = { err: toError(error) };

@@ -41,26 +41,17 @@ export class ApiProblem extends Error {
 }
 
 export class UpstreamProblem extends ApiProblem {
-	/** What the service answered, so a log line can tell a rate limit from an outage; 0 when it did not answer. */
+	/** What Discord answered, so a log line can tell a rate limit from an outage; 0 when it did not answer. */
 	readonly upstreamStatus: number;
-	readonly service: "Discord" | "GitHub";
-	/** What the host can do about it, for the log only; the reader sees `message`. */
-	readonly advice: string | null;
+	readonly service = "Discord" as const;
 
-	constructor(
-		upstreamStatus: number,
-		message: string,
-		service: "Discord" | "GitHub" = "Discord",
-		advice: string | null = null,
-	) {
-		super(502, service === "Discord" ? "discord_unreachable" : "github_unreachable", message);
+	constructor(upstreamStatus: number, message: string) {
+		super(502, "discord_unreachable", message);
 		this.name = "UpstreamProblem";
 		this.upstreamStatus = upstreamStatus;
-		this.service = service;
-		this.advice = advice;
 	}
 
-	/** No answer, a limit or a 5xx is the service's to put right; any other answer is about what was asked. */
+	/** No answer, a limit or a 5xx is Discord's to put right; any other answer is about what was asked. */
 	get theirs(): boolean {
 		return this.upstreamStatus === 0 || this.upstreamStatus === 429 || this.upstreamStatus >= 500;
 	}

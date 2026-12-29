@@ -14,6 +14,7 @@ import {
 	takeIdeaNumber,
 } from "@database/repositories/ideaRepository";
 import { canPostIn } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { channelUrl, formatNumber } from "@lib/format/format.util";
 import { decisionText, ideaPost } from "@lib/ideas/ideaPanel.util";
 import { IDEA_PAUSE_MS } from "@lib/ideas/ideas.constants";
@@ -146,7 +147,12 @@ export async function decideOnIdea(
 		await client.users
 			.fetch(decided.authorId)
 			.then((user) =>
-				user.send({ content: decisionText(decided, guild.name, ideaLink(decided)), allowedMentions: { parse: [] } }),
+				user.send(
+					containerPayload({
+						content: decisionText(decided, guild.name, ideaLink(decided)),
+						allowedMentions: { parse: [] },
+					}),
+				),
 			)
 			.catch(() => {
 				client.logger.debug({ guildId: guild.id }, "[IDEAS] Could not tell an idea's author what was decided.");

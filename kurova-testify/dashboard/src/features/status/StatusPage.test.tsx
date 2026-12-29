@@ -41,6 +41,15 @@ describe("StatusPage signed out", () => {
 		expect(asked).not.toHaveBeenCalled();
 	});
 
+	/** Updates are Kurova's own list on this page, with no releases or source link to follow. */
+	it("shows Kurova updates with no external source link", async () => {
+		renderPage();
+
+		expect(await screen.findByRole("heading", { name: /updates/i })).toBeInTheDocument();
+		expect(screen.getByText(/Portuguese \(Brazil\) is now the default language/i)).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: /releases|github|source code/i })).toBeNull();
+	});
+
 	it("offers no sign-in on a host with no dashboard, and never asks who is reading", async () => {
 		const asked = jest.fn();
 		server.use(

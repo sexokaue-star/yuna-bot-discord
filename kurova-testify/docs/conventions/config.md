@@ -33,7 +33,7 @@ IDs) and its default.
 - **The bot's name is its Discord username, and nothing sets it.** There is no `BOT_NAME`: a name in `.env` was
   a second place to rename the bot, and it drifted from the one Discord shows. `resolveBotName` in
   `shared/src/brand.ts` takes the username and falls back to `DEFAULT_BOT_NAME` only before Discord has said — the
-  only place the word "Testify" is written as a name. The bot calls `botName()` from `@core/brand`, which reads the
+  only place the word "Kurova" is written as a name. The bot calls `botName()` from `@core/brand`, which reads the
   username live, so an embed footer with no client to ask still gets it right. **The name is known before the
   gateway is ready:** while it connects, `botIdentity` reads the bot's own user over REST with the token
   (`client.restName`), so `/api/bot` answers from the start rather than 503-ing the sign-in screen into showing the

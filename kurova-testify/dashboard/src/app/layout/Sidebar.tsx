@@ -16,7 +16,7 @@ import { shortcutLabel } from "@/features/search/quickSearch.utils";
 import { PartnerLink } from "@/features/site/components/PartnerLink";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { useSite } from "@/features/site/useSite";
-import { isLocale, type Locale, LOCALE_NAMES } from "@/i18n";
+import { DEFAULT_LOCALE, isLocale, type Locale, LOCALE_NAMES } from "@/i18n";
 import { type BotLook, BUILT_IN_BOT_NAME } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 
@@ -51,7 +51,7 @@ export function Sidebar({
 	onSearch?: () => void;
 }): React.JSX.Element {
 	const { t, i18n } = useTranslation();
-	const active: Locale = isLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : "en";
+	const active: Locale = isLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LOCALE;
 	const featuresOff = useFeaturesOff();
 	const signOut = useSignOut();
 	const label = (extra = ""): string => cn(expanded ? "" : RAIL_LABEL, extra);

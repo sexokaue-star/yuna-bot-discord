@@ -4,7 +4,7 @@ import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { findDirectMessage } from "@database/repositories/profileRepository";
 import { DM_LOG_ID, dmLogMessage, dmLogRow, loggedUser, replyToDirectMessage } from "@lib/bot";
-import { modalForm } from "@lib/discord";
+import { containerPayload, modalForm } from "@lib/discord";
 import { escapeMarkdown, truncate } from "@lib/format";
 import { userInfoEmbed } from "@lib/info";
 
@@ -24,7 +24,9 @@ export default defineButton({
 		switch (context.action) {
 			case "info":
 				if (!interaction.isButton()) return;
-				await interaction.update({ embeds: [userInfoEmbed(author, null)], components: dmLogRow(authorId, "user") });
+				await interaction.update(
+					containerPayload({ embeds: [userInfoEmbed(author, null)], components: dmLogRow(authorId, "user") }),
+				);
 				return;
 
 			case "back": {
@@ -32,11 +34,13 @@ export default defineButton({
 				const dm = await findDirectMessage(interaction.message.id);
 				if (dm === null) throw new UserFacingError("I no longer have that message on record.");
 				await interaction.update(
-					dmLogMessage(loggedUser(author), {
-						content: dm.content,
-						sentAt: dm.createdAt,
-						attachmentUrls: dm.attachmentUrls,
-					}),
+					containerPayload(
+						dmLogMessage(loggedUser(author), {
+							content: dm.content,
+							sentAt: dm.createdAt,
+							attachmentUrls: dm.attachmentUrls,
+						}),
+					),
 				);
 				return;
 			}
@@ -66,11 +70,13 @@ export default defineButton({
 				}
 
 				client.logger.info({ userId: author.id, by: interaction.user.id }, "[DM_LOG] Replied to a direct message");
-				await interaction.reply({
-					content: truncate(`Sent to **@${escapeMarkdown(author.username)}**:\n>>> ${text}`, LIMITS.messageContent),
-					flags: MessageFlags.Ephemeral,
-					allowedMentions: { parse: [] },
-				});
+				await interaction.reply(
+					containerPayload({
+						content: truncate(`Sent to **@${escapeMarkdown(author.username)}**:\n>>> ${text}`, LIMITS.messageContent),
+						flags: MessageFlags.Ephemeral,
+						allowedMentions: { parse: [] },
+					}),
+				);
 				return;
 			}
 

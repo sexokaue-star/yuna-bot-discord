@@ -2,7 +2,7 @@ import { MessageFlags, PermissionFlagsBits } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { openConversationOf } from "@database/repositories/modmailRepository";
-import { modalForm } from "@lib/discord";
+import { containerPayload, modalForm } from "@lib/discord";
 import { escapeMarkdown } from "@lib/format";
 import { closedNotice, closeModmail, MODMAIL_ID, requireModmailAccess, startConversation } from "@lib/modmail";
 import { MODMAIL_LIMITS, plainText } from "@testify/shared";
@@ -86,9 +86,11 @@ export default defineButton({
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 			const { told } = await startConversation(client, guild, presser, parsed.data);
 			await interaction.editReply(
-				told
-					? `📬 Sent to the staff of **${escapeMarkdown(guild.name)}**. Their replies will come to you in a direct message.`
-					: `📬 Sent to the staff of **${escapeMarkdown(guild.name)}**, but I could not message you, so you will not see their replies. Allow direct messages from this server's members, then write to me.`,
+				containerPayload({
+					content: told
+						? `📬 Sent to the staff of **${escapeMarkdown(guild.name)}**. Their replies will come to you in a direct message.`
+						: `📬 Sent to the staff of **${escapeMarkdown(guild.name)}**, but I could not message you, so you will not see their replies. Allow direct messages from this server's members, then write to me.`,
+				}),
 			);
 			return;
 		}

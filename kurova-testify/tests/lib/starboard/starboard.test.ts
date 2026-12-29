@@ -85,7 +85,11 @@ function world(options: { boardSendable?: boolean; boardNsfw?: boolean } = {}) {
 		isSendable: () => options.boardSendable ?? true,
 		isTextBased: () => true,
 		send: jest.fn(() => Promise.resolve(sent)),
-		messages: { edit: jest.fn(() => Promise.resolve()), delete: jest.fn(() => Promise.resolve()) },
+		messages: {
+			fetch: jest.fn(() => Promise.resolve({ embeds: [], components: [] })),
+			edit: jest.fn(() => Promise.resolve()),
+			delete: jest.fn(() => Promise.resolve()),
+		},
 	};
 	const guild = {
 		id: GUILD,
@@ -280,7 +284,7 @@ describe("handleStarChange", () => {
 	it("notices a repost deleted while the bot was not looking", async () => {
 		const { guild, board } = world();
 		jest.mocked(findStarPost).mockResolvedValue(post());
-		board.messages.edit.mockRejectedValueOnce(discordError(RESTJSONErrorCodes.UnknownMessage, 404));
+		board.messages.fetch.mockRejectedValueOnce(discordError(RESTJSONErrorCodes.UnknownMessage, 404));
 
 		await handleStarChange(client(), reaction(guild) as never);
 
@@ -350,7 +354,7 @@ describe("handleStarChange", () => {
 
 		await handleStarChange(client(), reaction(guild, { voters: [], burst: [voter("a")] }) as never);
 
-		expect(board.send).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining("**1**") }));
+		expect(textOf((board.send.mock.calls as unknown[][])[0]?.[0] as never)).toContain("**1**");
 	});
 
 	/** Issue #143: every quiet way out says why at debug, so "nothing happened" can be read in the log. */
@@ -404,7 +408,7 @@ describe("addToStarboard", () => {
 			channelId: BOARD,
 			messageId: REPOST,
 		});
-		expect(board.send).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining("**1**") }));
+		expect(textOf((board.send.mock.calls as unknown[][])[0]?.[0] as never)).toContain("**1**");
 		expect(setBoardMessage).toHaveBeenCalledWith(GUILD, MESSAGE, { channelId: BOARD, messageId: REPOST });
 	});
 

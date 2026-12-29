@@ -18,7 +18,7 @@ What it does not catch, all built deliberately:
 - **Nothing is marked by its background alone**, because forced colours remove every background.
 - **Role colours are swatches.** `RoleSwatch` puts the colour on a bordered dot and leaves the name at full
   contrast — a role set to `#1a1a1a` as text is invisible on this background.
-- **Sidebar groups are labelled lists, not headings.** A heading there would put "Testify HQ" into the page's
+- **Sidebar groups are labelled lists, not headings.** A heading there would put "Kurova HQ" into the page's
   heading outline twice; the `<ul aria-label>` names the group without competing with the page.
 - **`prefers-contrast: more`** swaps dividers for the interactive border and muted text for white.
 

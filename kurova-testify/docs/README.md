@@ -1,6 +1,6 @@
 <div align="center">
 
-# Testify documentation
+# Kurova documentation
 
 Everything written down about this project, in one place. Start with whichever row describes you.
 
@@ -44,11 +44,11 @@ Everything written down about this project, in one place. Start with whichever r
 | [`new-here.md`](new-here.md)                           | The words the docs use, and a first contribution step by step                    |
 | [`setup.md`](setup.md)                                 | Running your own copy: requirements, every step, Docker, updating, npm scripts   |
 | [`features.md`](features.md)                           | What the bot does, slash and prefix, the categories and switching features off   |
-| [`comparison.md`](comparison.md)                       | Testify beside MEE6, Dyno and Carl-bot, and the questions to ask of any bot      |
+| [`comparison.md`](comparison.md)                       | Kurova beside MEE6, Dyno and Carl-bot, and the questions to ask of any bot       |
 | [`commands.md`](commands.md)                           | Every command, subcommand and alias. **Generated** — run `npm run docs:commands` |
 | [`website-and-dashboard.md`](website-and-dashboard.md) | The website and the dashboard: turning them on, who sees what, going online      |
 | [`faq.md`](faq.md)                                     | Questions people ask, and the troubleshooting table                              |
-| [`showcase.md`](showcase.md)                           | Servers that asked to be listed as using Testify, and how to add yours           |
+| [`showcase.md`](showcase.md)                           | Servers that asked to be listed as using Kurova, and how to add yours            |
 | [`contributing.md`](contributing.md)                   | Branches, commit format, house style and what CI will check                      |
 | [`customising.md`](customising.md)                     | Your links, who runs it and the prefix in `testify.config.json`, and forks       |
 | [`analytics.md`](analytics.md)                         | Shardlens analytics: inside the bot, or a collector you run, and on Railway      |

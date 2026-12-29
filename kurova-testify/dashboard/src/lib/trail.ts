@@ -12,7 +12,7 @@ const KEPT = 50;
 const remembered = new Map<string, Trail>();
 
 function leadsOn(pathname: string): boolean {
-	return /^\/(?:docs|source-code)(?:\/|$)/.test(pathname);
+	return /^\/docs(?:\/|$)/.test(pathname);
 }
 
 /** The signed-in screens, whose sidebar opens website pages that would otherwise have no way back to them. */

@@ -1,5 +1,5 @@
 import { defineCommand } from "@core/command";
-import { embed, reply } from "@lib/discord";
+import { containerPayload, embed, reply } from "@lib/discord";
 
 export default defineCommand({
 	name: "ping",
@@ -13,17 +13,19 @@ export default defineCommand({
 		await reply(interaction, { embeds: [embed({ category: "info", description: "Pinging…" })] });
 		const roundTrip = Date.now() - sentAt;
 
-		await interaction.editReply({
-			embeds: [
-				embed({
-					category: "info",
-					title: "🏓 Pong",
-					fields: [
-						{ name: "Gateway", value: `${Math.max(0, Math.round(client.ws.ping))}ms`, inline: true },
-						{ name: "Round trip", value: `${String(roundTrip)}ms`, inline: true },
-					],
-				}),
-			],
-		});
+		await interaction.editReply(
+			containerPayload({
+				embeds: [
+					embed({
+						category: "info",
+						title: "🏓 Pong",
+						fields: [
+							{ name: "Gateway", value: `${Math.max(0, Math.round(client.ws.ping))}ms`, inline: true },
+							{ name: "Round trip", value: `${String(roundTrip)}ms`, inline: true },
+						],
+					}),
+				],
+			}),
+		);
 	},
 });

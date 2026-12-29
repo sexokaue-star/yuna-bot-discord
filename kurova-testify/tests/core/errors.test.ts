@@ -1,5 +1,5 @@
 import { runInNewContext } from "node:vm";
-import { type APIEmbed, MessageFlags } from "discord.js";
+import { MessageFlags } from "discord.js";
 import { isCategory } from "@config/categories";
 import { noteAnswered } from "@core/answered";
 import { type TestifyClient } from "@core/client";
@@ -121,7 +121,7 @@ describe("runCommand", () => {
 			client,
 		);
 
-		expect(JSON.stringify(interaction.sent)).toContain("database is full");
+		expect(JSON.stringify(interaction.sent)).toContain("banco de dados do bot está cheio");
 		expect(client.logger.error).not.toHaveBeenCalled();
 		expect(outcome).toMatchObject({ outcome: "failed", reference: null, error: full });
 	});
@@ -167,7 +167,9 @@ describe("runCommand", () => {
 			createMockClient(),
 		);
 
-		expect(interaction.reply).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.Ephemeral }));
+		expect(interaction.reply).toHaveBeenCalledWith(
+			expect.objectContaining({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 }),
+		);
 	});
 
 	/** Editing a public "thinking…" put the error in front of the whole channel. */
@@ -183,7 +185,9 @@ describe("runCommand", () => {
 
 		expect(deleteReply).toHaveBeenCalled();
 		expect(interaction.editReply).not.toHaveBeenCalled();
-		expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.Ephemeral }));
+		expect(interaction.followUp).toHaveBeenCalledWith(
+			expect.objectContaining({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 }),
+		);
 	});
 
 	/** A button's deferred update edits the message itself, so an edit would have put the error over the board. */
@@ -195,7 +199,9 @@ describe("runCommand", () => {
 
 		expect(deleteReply).not.toHaveBeenCalled();
 		expect(interaction.editReply).not.toHaveBeenCalled();
-		expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.Ephemeral }));
+		expect(interaction.followUp).toHaveBeenCalledWith(
+			expect.objectContaining({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 }),
+		);
 	});
 
 	it("uses a prefix command's self-clearing reply, since a message cannot be private", async () => {
@@ -250,9 +256,9 @@ describe("the error channel", () => {
 
 		await runButton(interaction as never, boom, clientWithChannel(send, "123"), "shop");
 
-		const built = (send.mock.calls[0]?.[0] as { embeds: { toJSON(): APIEmbed }[] }).embeds[0]!.toJSON();
-		expect(built.title).toBe("❌ Button failed · shop");
-		expect(JSON.stringify(built.fields)).toContain("shop:buy:1");
+		const built = JSON.stringify(send.mock.calls[0]?.[0]);
+		expect(built).toContain("❌ Button failed · shop");
+		expect(built).toContain("shop:buy:1");
 	});
 
 	/** The post waited for Discord's rate limit in a burst of failures, and the reader's three seconds ran out behind it. */
@@ -273,7 +279,7 @@ describe("the error channel", () => {
 
 		await runCommand(createMockInteraction(), leaky, clientWithChannel(send, "123"));
 
-		const built = JSON.stringify((send.mock.calls[0]?.[0] as { embeds: { toJSON(): APIEmbed }[] }).embeds[0]!.toJSON());
+		const built = JSON.stringify(send.mock.calls[0]?.[0]);
 		expect(built).toContain("could not reach");
 		expect(built).not.toContain(FAKE.databasePassword);
 	});

@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import { defineCommand, inTextChannel } from "@core/command";
-import { embed, reply } from "@lib/discord";
+import { containerPayload, embed, reply } from "@lib/discord";
 
 const SENTENCES = [
 	"The quick brown fox jumps over the lazy dog near the riverbank",
@@ -49,23 +49,27 @@ export default defineCommand({
 		const winner = collected?.first();
 
 		if (!winner) {
-			await interaction.followUp({
-				embeds: [embed({ category: "games", title: "Time is up", description: "Nobody managed it." })],
-			});
+			await interaction.followUp(
+				containerPayload({
+					embeds: [embed({ category: "games", title: "Time is up", description: "Nobody managed it." })],
+				}),
+			);
 			return;
 		}
 
 		const seconds = (Date.now() - startedAt) / 1_000;
 		const wpm = Math.round((sentence.split(" ").length / seconds) * 60);
 
-		await interaction.followUp({
-			embeds: [
-				embed({
-					category: "games",
-					title: "We have a winner",
-					description: `${winner.author} finished in **${seconds.toFixed(2)}s** \u2014 about **${wpm} WPM**.`,
-				}),
-			],
-		});
+		await interaction.followUp(
+			containerPayload({
+				embeds: [
+					embed({
+						category: "games",
+						title: "We have a winner",
+						description: `${winner.author} finished in **${seconds.toFixed(2)}s** \u2014 about **${wpm} WPM**.`,
+					}),
+				],
+			}),
+		);
 	},
 });

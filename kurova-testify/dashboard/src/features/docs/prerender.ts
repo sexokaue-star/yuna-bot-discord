@@ -72,7 +72,6 @@ const ALERT_WORDS: Record<string, string> = {
 function linkContext(
 	file: string,
 	anchors: ReadonlySet<string>,
-	repository: string,
 	pagesByHeading: Readonly<Record<string, string>>,
 ): LinkContext {
 	return {
@@ -81,14 +80,12 @@ function linkContext(
 		pagesByFile: PAGES_BY_FILE,
 		pagesBySection: PAGES_BY_SECTION,
 		pagesByHeading,
-		repository,
 	};
 }
 
 /** Heading ids and links as the website draws them; raw HTML is dropped, and a written `{bot}` is not filled in. */
 export function renderSources(
 	sources: readonly MarkdownSource[],
-	repository: string,
 	headings: Readonly<Record<string, string>> = {},
 ): string {
 	const doc = prepareDoc(sources);
@@ -96,7 +93,7 @@ export function renderSources(
 
 	const html = doc.blocks
 		.map((block) => {
-			const context = linkContext(block.file, anchors, repository, headings);
+			const context = linkContext(block.file, anchors, headings);
 			const marked = new Marked({
 				gfm: true,
 				renderer: {
@@ -153,28 +150,32 @@ function article(title: string, lead: string | null, body: string): string {
 	return `<main><article><h1>${escapeHtml(title)}</h1>${intro}${body}</article>${pageLinks()}</main>`;
 }
 
-const CODE_OR_LINK = /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[ \t]*$|`[^`\n]+`|\]\(([^)\s]+)\)/gm;
+const CODE_OR_LINK = /^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[ \t]*$|`[^`\n]+`|(!?)\[([^\]]*)\]\(([^)\s]+)\)/gm;
 
-/** A page's Markdown is read from `/docs/<slug>.md`, so its links lead to the other pages' Markdown and to GitHub. */
+/** A page's Markdown is read from `/docs/<slug>.md`, so its links lead to the other pages' Markdown. */
 function withMarkdownLinks(markdown: string, context: LinkContext): string {
-	return markdown.replace(CODE_OR_LINK, (found: string, _fence?: string, href?: string) => {
-		if (href === undefined) return found;
-		const to = destinationOf(href, context);
-		if (to.kind === "external") return `](${to.href})`;
-		if (to.kind !== "route") return found;
+	// A badge is a picture inside a link; neither half leads anywhere here, so its words are what is left.
+	markdown = markdown.replace(/\[!\[([^\]]*)\]\([^)]*\)\]\([^)]*\)/g, "$1");
+	return markdown.replace(
+		CODE_OR_LINK,
+		(found: string, _fence?: string, image?: string, label?: string, href?: string) => {
+			if (href === undefined) return found;
+			const to = destinationOf(href, context);
+			// A file with no page here, or a link out to GitHub, is its words alone: there is no source to send a reader to.
+			if (to.kind === "none") return label ?? "";
+			if (to.kind === "external") return `${image ?? ""}[${label ?? ""}](${to.href})`;
+			if (to.kind !== "route") return found;
 
-		const [, slug, hash = ""] = /^\/docs\/([\w-]+)(#.*)?$/.exec(to.to) ?? [];
-		return slug === undefined
-			? `](${to.to.replace(/^\/source-code/, `${context.repository}/blob/HEAD`)})`
-			: `](/docs/${slug}.md${hash})`;
-	});
+			const [, slug, hash = ""] = /^\/docs\/([\w-]+)(#.*)?$/.exec(to.to) ?? [];
+			return slug === undefined ? found : `[${label ?? ""}](/docs/${slug}.md${hash})`;
+		},
+	);
 }
 
 function pageMarkdown(
 	page: DocPage,
 	sources: readonly MarkdownSource[],
 	template: string,
-	repository: string,
 	headings: Readonly<Record<string, string>>,
 ): string {
 	const head = `# ${english(page.titleKey)}\n\n${english(page.summaryKey)}\n`;
@@ -186,15 +187,15 @@ function pageMarkdown(
 	}
 	const anchors = new Set(prepareDoc(sources).headings.map((heading) => heading.id));
 	const bodies = sources.map((source) =>
-		withMarkdownLinks(source.markdown.trim(), linkContext(source.file, anchors, repository, headings)),
+		withMarkdownLinks(source.markdown.trim(), linkContext(source.file, anchors, headings)),
 	);
 	return `${[head, ...bodies].join("\n\n")}\n`;
 }
 
-export async function prerenderSite(repository: string, version: string): Promise<PrerenderedSite> {
+export async function prerenderSite(): Promise<PrerenderedSite> {
 	// The home pages and the index first, so a sitemap read top-down starts where a visitor would.
 	const pages: Record<string, PrerenderedPage> = {
-		...prerenderHomes({ repository, version }),
+		...prerenderHomes(),
 		"/docs": { title: "", description: null, html: "" },
 	};
 	const markdown: Record<string, string> = {};
@@ -206,7 +207,7 @@ export async function prerenderSite(repository: string, version: string): Promis
 		const sources = page.kind === "markdown" ? await sourcesOf(page) : [];
 		const body =
 			page.kind === "markdown"
-				? renderSources(sources, repository, headings)
+				? renderSources(sources, headings)
 				: page.kind === "configuration"
 					? configurationHtml(template)
 					: "";
@@ -216,7 +217,7 @@ export async function prerenderSite(repository: string, version: string): Promis
 			html: article(english(page.titleKey), english(page.summaryKey), body),
 			name: english(page.titleKey),
 		};
-		markdown[page.slug] = pageMarkdown(page, sources, template, repository, headings);
+		markdown[page.slug] = pageMarkdown(page, sources, template, headings);
 	}
 
 	pages["/docs"] = {
@@ -232,7 +233,7 @@ export async function prerenderSite(repository: string, version: string): Promis
 
 	const summary = withMarkdownLinks(
 		about.replace(/^#+ .*\n/, "").trim(),
-		linkContext("README.md", new Set(), repository, headings),
+		linkContext("README.md", new Set(), headings),
 	);
 	const list = DOC_PAGES.map(
 		(page) => `- [${english(page.titleKey)}](/docs/${page.slug}.md): ${english(page.summaryKey)}`,
@@ -250,7 +251,6 @@ export async function prerenderSite(repository: string, version: string): Promis
 		"",
 		"## Optional",
 		"",
-		`- [Source code](${repository}): the repository, under the MIT licence`,
 		"- [Every page in one file](/llms-full.txt)",
 		"",
 	].join("\n");

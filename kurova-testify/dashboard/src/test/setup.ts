@@ -3,7 +3,7 @@ import "@testing-library/jest-dom";
 import { configure } from "@testing-library/react";
 import { setupServer } from "msw/node";
 import { handlers } from "@/test/handlers";
-import "@/i18n";
+import { i18next } from "@/i18n";
 
 // A loaded CI runner can push a render past the 1s default, and a whole test past Jest's 5s.
 configure({ asyncUtilTimeout: 3_000 });
@@ -22,13 +22,16 @@ const remember = (message: unknown): void => {
 };
 
 // "error" rather than "warn": a request nothing handles is a test lying about what the API does.
-beforeAll(() => {
+beforeAll(async () => {
+	// The site opens in Portuguese; component tests read the English words they name, so they start there.
+	await i18next.changeLanguage("en");
 	subscribe(CONNECTED, remember);
 	server.listen({ onUnhandledFrame: "error" });
 });
 
-afterEach(() => {
+afterEach(async () => {
 	server.resetHandlers();
+	await i18next.changeLanguage("en");
 	// Any test that draws the bot remembers its name and look, which would answer the next test before its request did.
 	localStorage.removeItem("testify:botName");
 	localStorage.removeItem("testify:botLook");

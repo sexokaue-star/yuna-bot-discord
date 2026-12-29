@@ -7,7 +7,6 @@ import {
 	pagination,
 	returnTo,
 	snowflake,
-	sourceFileQuery,
 } from "@testify/shared";
 
 describe("snowflake", () => {
@@ -107,7 +106,7 @@ describe("pagination", () => {
 });
 
 /** A field refused by a refinement reaches the page as these words; zod deprecated the parameter that used to carry them. */
-it("explains a refused window, path or argument list in its own words", () => {
+it("explains a refused window or argument list in its own words", () => {
 	const said = (schema: ZodType, value: unknown): string[] =>
 		schema.safeParse(value).error?.issues.map((issue) => issue.message) ?? [];
 	const tooMany = Object.fromEntries(Array.from({ length: 26 }, (_, index) => [`a${String(index)}`, "x"]));
@@ -115,12 +114,10 @@ it("explains a refused window, path or argument list in its own words", () => {
 	expect({
 		days: said(analyticsQuery, { days: 3 }),
 		hours: said(funnelQuery, { steps: "help,ping", hours: 5 }),
-		path: said(sourceFileQuery, { path: "src/../../etc" }),
 		args: said(commandRunRequest, { args: tooMany }),
 	}).toEqual({
 		days: ["must be one of 7, 30, 90"],
 		hours: ["must be one of 1, 24, 72, 168"],
-		path: ["must be a path inside the repository"],
 		args: ["cannot carry more than 25 arguments"],
 	});
 });

@@ -3,6 +3,31 @@ import { type TranslatedLanguage } from "@config/languages";
 
 /** What each language calls the permissions a refusal can name, in the words its Discord client uses where known. */
 export const PERMISSION_NAMES: Record<TranslatedLanguage, Partial<Record<PermissionsString, string>>> = {
+	pt: {
+		Administrator: "Administrador",
+		ManageGuild: "Gerenciar servidor",
+		ManageRoles: "Gerenciar cargos",
+		ManageChannels: "Gerenciar canais",
+		ManageMessages: "Gerenciar mensagens",
+		ModerateMembers: "Moderar membros",
+		BanMembers: "Banir membros",
+		KickMembers: "Expulsar membros",
+		SendMessages: "Enviar mensagens",
+		SendMessagesInThreads: "Enviar mensagens em tópicos",
+		EmbedLinks: "Inserir links",
+		AttachFiles: "Anexar arquivos",
+		ManageWebhooks: "Gerenciar webhooks",
+		ManageNicknames: "Gerenciar apelidos",
+		ManageGuildExpressions: "Gerenciar expressões",
+		CreateGuildExpressions: "Criar expressões",
+		Speak: "Falar",
+		Connect: "Conectar",
+		SendPolls: "Criar enquetes",
+		ViewChannel: "Ver canais",
+		ReadMessageHistory: "Ler o histórico de mensagens",
+		ViewAuditLog: "Ver o registro de auditoria",
+		MentionEveryone: "Mencionar @everyone, @here e todos os cargos",
+	},
 	de: {
 		Administrator: "Administrator",
 		ManageGuild: "Server verwalten",

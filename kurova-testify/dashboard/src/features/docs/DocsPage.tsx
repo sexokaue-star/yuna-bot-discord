@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ChevronDown, ExternalLink, Languages } from "lucide-react";
+import { ArrowRight, ChevronDown, Languages } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useParams } from "react-router";
 import { Card, CARD_HEADING, SectionHeading, PAGE_TITLE, Skeleton } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
-import { useBot } from "@/features/auth/useBot";
 import { COMMAND_LIST, withoutSwitchedOff } from "@/features/docs/commandList.utils";
 import { ConfigurationTable } from "@/features/docs/components/ConfigurationTable";
 import { Guides } from "@/features/docs/components/Guides";
@@ -26,7 +25,6 @@ import { useSupportArticle } from "@/features/help/useSupport";
 import { SiteError } from "@/features/site/components/SiteError";
 import { TrailBack } from "@/features/site/components/TrailBack";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
-import { useSite } from "@/features/site/useSite";
 import { useLateHashTarget } from "@/hooks/useHashTarget";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { cn } from "@/lib/cn";
@@ -196,9 +194,6 @@ function DocView({ page, articleId, guided }: DocViewProps): React.JSX.Element {
 
 function MarkdownDoc({ page }: { page: MarkdownPage }): React.JSX.Element {
 	const { t } = useTranslation();
-	const site = useSite();
-	const bot = useBot();
-	const repository = site.data?.repository ?? bot.data?.repositoryUrl ?? "";
 	const featuresOff = useFeaturesOff();
 	const sources = useQuery({ queryKey: keys.docs(page.slug), queryFn: () => sourcesOf(page), staleTime: Infinity });
 	const doc = useMemo(
@@ -243,28 +238,14 @@ function MarkdownDoc({ page }: { page: MarkdownPage }): React.JSX.Element {
 	return (
 		<div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_12rem]">
 			<div className="flex min-w-0 flex-col gap-6">
-				<Markdown doc={doc} context={{ repository, pagesByFile: PAGES_BY_FILE, pagesBySection: PAGES_BY_SECTION }} />
+				<Markdown doc={doc} context={{ pagesByFile: PAGES_BY_FILE, pagesBySection: PAGES_BY_SECTION }} />
 				<Card padding="compact" className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 					{t("docs.from")}
 					{files.map((file) => (
-						<Link
-							key={file}
-							to={`/source-code/${file}`}
-							className={cn(INLINE_TARGET, "text-accent gap-1 font-mono text-xs")}
-						>
+						<span key={file} className="font-mono text-xs">
 							{file}
-						</Link>
+						</span>
 					))}
-					{repository !== "" && (
-						<a
-							href={`${repository}/blob/HEAD/${files[0] ?? ""}`}
-							rel="noreferrer"
-							className={cn(INLINE_TARGET, "hover:text-foreground ml-auto gap-1")}
-						>
-							<ExternalLink size={13} aria-hidden="true" />
-							{t("docs.onGithub")}
-						</a>
-					)}
 				</Card>
 			</div>
 

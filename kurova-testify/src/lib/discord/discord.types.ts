@@ -11,7 +11,10 @@ import {
 	type MediaGalleryBuilder,
 } from "discord.js";
 
-/** What every panel returns: one embed set and its controls. */
+/**
+ * What a paginated list returns: one embed set and its controls, converted into a black container by
+ * `containerPayload` at the send boundary. New panels return `ContainerMessage` directly.
+ */
 export interface RenderedScreen {
 	embeds: EmbedBuilder[];
 	components: ActionRowBuilder<MessageActionRowComponentBuilder>[];

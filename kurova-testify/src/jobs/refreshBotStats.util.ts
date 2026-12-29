@@ -2,6 +2,7 @@ import { DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
 import { type TestifyClient } from "@core/client";
 import { toError } from "@core/errors";
 import { listFixedStats, removeFixedStats } from "@database/repositories/botStatsRepository";
+import { containerPayload } from "@lib/discord";
 import { botStatsEmbed } from "@lib/info";
 
 const GONE: ReadonlySet<number> = new Set([RESTJSONErrorCodes.UnknownChannel, RESTJSONErrorCodes.UnknownMessage]);
@@ -30,7 +31,7 @@ export async function refreshBotStats(client: TestifyClient): Promise<void> {
 			}
 
 			const message = await channel.messages.fetch(entry.messageId);
-			await message.edit({ embeds: [rendered] });
+			await message.edit(containerPayload({ embeds: [rendered] }));
 		} catch (error) {
 			if (isGone(error)) {
 				await removeFixedStats(entry.guildId);

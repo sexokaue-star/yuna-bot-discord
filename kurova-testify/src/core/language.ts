@@ -5,10 +5,10 @@ import { PERMISSION_NAMES } from "@config/permissionNames";
 import { REPLIES, type ReplyKey } from "@config/replies";
 import { humanisePermission } from "@lib/format/format.util";
 
-/** Which of the bot's languages a Discord locale reads in; anything it does not speak is English. */
+/** Which of the bot's languages a Discord locale reads in; anything it does not speak, or none given, is Portuguese. */
 export function languageOf(locale: string | null | undefined): BotLanguage {
 	const base = (locale ?? "").split("-")[0]?.toLowerCase() ?? "";
-	return (BOT_LANGUAGES as readonly string[]).includes(base) ? (base as BotLanguage) : "en";
+	return (BOT_LANGUAGES as readonly string[]).includes(base) ? (base as BotLanguage) : "pt";
 }
 
 /** A slash command, a button or a form carries the reader's own locale; a prefix command only its server's. */
@@ -25,7 +25,9 @@ export function say(language: BotLanguage, key: ReplyKey, values: Readonly<Recor
 
 // The bot writes British English, which has no comma before "or" or "and".
 function localeOf(language: BotLanguage): string {
-	return language === "en" ? "en-GB" : language;
+	if (language === "en") return "en-GB";
+	if (language === "pt") return "pt-BR";
+	return language;
 }
 
 /** A list joined the way the language joins one, ending in its own word for "or". */

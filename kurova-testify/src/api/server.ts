@@ -34,13 +34,12 @@ import { supportArticles, supportQuestions } from "@api/routes/support";
 import { dashboardRoot, serveDashboard } from "@api/static";
 import { MINUTE_MS, SECOND_MS } from "@config/constants";
 import { type Env } from "@config/env";
-import { instanceConfig } from "@config/instance";
 import { type TestifyClient } from "@core/client";
 import { reportDatabaseTrouble } from "@core/databaseDown";
 import { toError } from "@core/errors";
 import { RateLimiter } from "@core/rateLimiter";
-import { botVersion, siteUrl } from "@lib/bot";
-import { announcePages, GitHubReader, guidesOf, readLinkPreview } from "@lib/site";
+import { siteUrl } from "@lib/bot";
+import { announcePages, guidesOf, readLinkPreview } from "@lib/site";
 import { APPEAL_LIMITS, PARTNER_PATH } from "@testify/shared";
 
 /** Bodies are config patches, never uploads. */
@@ -68,9 +67,6 @@ const ERASE_LIMIT = { limit: 3, windowMs: MINUTE_MS };
 /** Each appeal is a post in a staff channel, so one person cannot send a stream of them. */
 const APPEAL_LIMIT = { limit: APPEAL_LIMITS.perMinute, windowMs: MINUTE_MS };
 
-/** A file not already held is fetched from GitHub, so one visitor cannot spend the hour's budget for everybody. */
-const SOURCE_LIMIT = { limit: 10, windowMs: MINUTE_MS };
-
 /** One address can be a household, an office or a school, so its ceiling is a multiple of one person's. */
 const ADDRESS_MULTIPLIER = 6;
 
@@ -95,15 +91,8 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 	const asking = limiterPair(SUPPORT_LIMIT);
 	const erasing = limiterPair(ERASE_LIMIT);
 	const appealing = limiterPair(APPEAL_LIMIT);
-	const reading = limiterPair(SOURCE_LIMIT);
 	const refusals = new RefusalTally(client.logger);
 	const oauth = oauthConfigFrom(env);
-	const github = new GitHubReader({
-		repository: instanceConfig().repository,
-		version: botVersion(),
-		token: env.SITE_GITHUB_TOKEN,
-		logger: client.logger,
-	});
 
 	app.use("*", async (context, next) => {
 		context.set("client", client);
@@ -129,7 +118,6 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 	app.use("/api/auth/callback", rateLimit(signIn, { name: "sign-in", trustProxy: env.DASHBOARD_TRUST_PROXY }));
 	app.use("/api/support/ask", rateLimit(asking, { name: "support", trustProxy: env.DASHBOARD_TRUST_PROXY }));
 	app.use("/api/auth/erase", rateLimit(erasing, { name: "erase", trustProxy: env.DASHBOARD_TRUST_PROXY }));
-	app.use("/api/site/file", rateLimit(reading, { name: "source", trustProxy: env.DASHBOARD_TRUST_PROXY }));
 	// Sending an appeal posts to a staff channel; reading the list does not, so only the send takes this limit.
 	if (env.DASHBOARD_ENABLED) {
 		app.on("POST", "/api/appeals/*", rateLimit(appealing, { name: "appeal", trustProxy: env.DASHBOARD_TRUST_PROXY }));
@@ -138,7 +126,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 	// Public, so before the session: somebody signed in can still open them while the database is away.
 	app.route("/api/health", health);
 	app.route("/api/bot", bot);
-	app.route("/api/site", siteRoutes(github));
+	app.route("/api/site", siteRoutes);
 	app.route("/api/support", supportArticles);
 	app.route("/api/status", status);
 	// Before `verifyCsrf`, which compares against the session's stored secret when there is one.
@@ -160,9 +148,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 						path: context.req.path,
 						method: context.req.method,
 					},
-					problem.advice === null
-						? `[API] ${problem.service} did not answer a request. The page offers a retry; nothing in the bot failed.`
-						: `[API] ${problem.service} refused a request. ${problem.advice}`,
+					`[API] ${problem.service} did not answer a request. The page offers a retry; nothing in the bot failed.`,
 				);
 			}
 		} else if (

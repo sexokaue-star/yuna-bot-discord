@@ -28,17 +28,17 @@ describe("the replies in every language", () => {
 });
 
 describe("which language a reader gets", () => {
-	it("reads Discord's locales, Latin American Spanish and British English included, and falls back to English", () => {
+	it("reads Discord's locales, Latin American Spanish and British English included, and falls back to Portuguese", () => {
 		expect(["de", "es-419", "es-ES", "en-GB", "pt-BR", "ja", undefined, null, ""].map(languageOf)).toEqual([
 			"de",
 			"es",
 			"es",
 			"en",
-			"en",
+			"pt",
 			"ja",
-			"en",
-			"en",
-			"en",
+			"pt",
+			"pt",
+			"pt",
 		]);
 	});
 
@@ -46,7 +46,7 @@ describe("which language a reader gets", () => {
 	it("prefers the reader's own locale to the server's", () => {
 		expect(readerLanguage({ locale: "fr", guild: { preferredLocale: "de" } })).toBe("fr");
 		expect(readerLanguage({ guild: { preferredLocale: "de" } })).toBe("de");
-		expect(readerLanguage({ guild: null })).toBe("en");
+		expect(readerLanguage({ guild: null })).toBe("pt");
 	});
 
 	it("joins a list with the language's own word for or", () => {

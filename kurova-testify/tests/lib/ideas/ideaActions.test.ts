@@ -142,7 +142,7 @@ describe("deciding on an idea", () => {
 		);
 
 		expect(target.edit).toHaveBeenCalledTimes(1);
-		expect(send).toHaveBeenCalledWith(expect.objectContaining({ content: expect.stringContaining("was accepted") }));
+		expect(JSON.stringify(send.mock.calls)).toContain("was accepted");
 	});
 
 	it("still decides when the author's DMs are closed", async () => {

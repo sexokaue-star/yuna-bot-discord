@@ -24,13 +24,13 @@ describe("the docs", () => {
 		);
 	});
 
-	/** The page is the repository's own words, so it cannot describe a bot that is no longer there. */
-	it("shows a page read from the repository, with where it was read from", async () => {
+	it("shows a page, naming the file it was read from without linking to any source", async () => {
 		open("/docs/requirements");
 
 		expect(await screen.findByRole("heading", { level: 1, name: "Requirements" })).toBeInTheDocument();
 		expect(await screen.findByRole("heading", { level: 3, name: /operating systems/i })).toBeInTheDocument();
-		expect(screen.getByRole("link", { name: "docs/setup.md" })).toHaveAttribute("href", "/source-code/docs/setup.md");
+		expect(screen.getByText("docs/setup.md")).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: /github|source code/i })).toBeNull();
 	});
 
 	it("goes to the heading its address names once the text has arrived", async () => {
@@ -55,7 +55,7 @@ describe("the docs", () => {
 
 		const token = await screen.findByText("DISCORD_TOKEN");
 		expect(token.parentElement).toHaveTextContent(/required/i);
-		expect(screen.getByText("SITE_GITHUB_TOKEN").parentElement).not.toHaveTextContent(/required/i);
+		expect(screen.queryByText("SITE_GITHUB_TOKEN")).toBeNull();
 	});
 
 	it("shows the help articles signed out, and opens one", async () => {

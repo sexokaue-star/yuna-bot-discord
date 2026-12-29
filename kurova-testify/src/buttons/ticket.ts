@@ -5,7 +5,7 @@ import { checkOpenControl, refusalText } from "@core/checks";
 import { UserFacingError } from "@core/errors";
 import { readerLanguage } from "@core/language";
 import { getTicketByChannel, getTicketSetup } from "@database/repositories/ticketRepository";
-import { embed, row, successEmbed, userSelect } from "@lib/discord";
+import { containerPayload, embed, row, successEmbed, userSelect } from "@lib/discord";
 import {
 	claimTicketFor,
 	closeTicket,
@@ -43,7 +43,9 @@ export default defineButton({
 
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 			const channel = await openTicket(guild, setup, interaction.user);
-			await interaction.editReply({ embeds: [successEmbed(`${strings.ticket.created} ${channel.toString()}`)] });
+			await interaction.editReply(
+				containerPayload({ embeds: [successEmbed(`${strings.ticket.created} ${channel.toString()}`)] }),
+			);
 			return;
 		}
 
@@ -71,32 +73,38 @@ export default defineButton({
 				requireHandler();
 				const locking = context.action === "lock";
 				await lockTicket(channel, ticket, locking);
-				await interaction.reply({ embeds: [successEmbed(locking ? strings.ticket.locked : strings.ticket.unlocked)] });
+				await interaction.reply(
+					containerPayload({ embeds: [successEmbed(locking ? strings.ticket.locked : strings.ticket.unlocked)] }),
+				);
 				return;
 			}
 
 			case "claim":
 				requireHandler();
 				await claimTicketFor(ticket, interaction.user.id);
-				await interaction.reply({
-					embeds: [successEmbed(`${strings.ticket.claimed} ${interaction.user.toString()}.`)],
-				});
+				await interaction.reply(
+					containerPayload({
+						embeds: [successEmbed(`${strings.ticket.claimed} ${interaction.user.toString()}.`)],
+					}),
+				);
 				return;
 
 			case "members": {
 				requireHandler();
-				await interaction.reply({
-					embeds: [embed({ category: "tickets", description: strings.ticket.manageMenuTitle })],
-					components: [
-						row(
-							userSelect({
-								id: customId(TICKET_ID, "toggle-member"),
-								placeholder: strings.ticket.manageMenuTitle,
-							}),
-						),
-					],
-					flags: MessageFlags.Ephemeral,
-				});
+				await interaction.reply(
+					containerPayload({
+						embeds: [embed({ category: "tickets", description: strings.ticket.manageMenuTitle })],
+						components: [
+							row(
+								userSelect({
+									id: customId(TICKET_ID, "toggle-member"),
+									placeholder: strings.ticket.manageMenuTitle,
+								}),
+							),
+						],
+						flags: MessageFlags.Ephemeral,
+					}),
+				);
 				return;
 			}
 
@@ -111,29 +119,33 @@ export default defineButton({
 				}
 
 				const change = await toggleTicketMember(channel, ticket, userId);
-				await interaction.update({
-					embeds: [
-						successEmbed(
-							`<@${userId}> ${change === "removed" ? strings.ticket.memberRemoved : strings.ticket.memberAdded}`,
-						),
-					],
-					components: [],
-				});
+				await interaction.update(
+					containerPayload({
+						embeds: [
+							successEmbed(
+								`<@${userId}> ${change === "removed" ? strings.ticket.memberRemoved : strings.ticket.memberAdded}`,
+							),
+						],
+						components: [],
+					}),
+				);
 				return;
 			}
 
 			case "close":
 				if (ticketClosing(channel.id)) throw new UserFacingError(strings.ticket.alreadyClosing);
 				await requireTranscriptPostable(context.client, setup, readerLanguage(interaction));
-				await interaction.reply({
-					embeds: [
-						embed({
-							category: "tickets",
-							title: strings.ticket.closingTitle,
-							description: strings.ticket.closingDescription,
-						}),
-					],
-				});
+				await interaction.reply(
+					containerPayload({
+						embeds: [
+							embed({
+								category: "tickets",
+								title: strings.ticket.closingTitle,
+								description: strings.ticket.closingDescription,
+							}),
+						],
+					}),
+				);
 				await closeTicket(context.client, setup, ticket, channel, interaction.user);
 				return;
 

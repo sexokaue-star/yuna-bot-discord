@@ -20,12 +20,12 @@ describe("the automod page", () => {
 		expect(screen.getByRole("heading", { name: "Server rules" })).toBeInTheDocument();
 	});
 
-	/** A rule somebody made in Discord's own UI is not one Testify is responsible for, and should not look it. */
-	it("marks only the rules Testify created", async () => {
+	/** A rule somebody made in Discord's own UI is not one Kurova is responsible for, and should not look it. */
+	it("marks only the rules Kurova created", async () => {
 		renderPage();
 		await screen.findByRole("heading", { name: "Block spam" });
 
-		expect(screen.getAllByText("Added by Testify")).toHaveLength(1);
+		expect(screen.getAllByText("Added by Kurova")).toHaveLength(1);
 	});
 
 	/** Without Manage Server the fetch throws, so the page has to explain rather than show an empty list. */

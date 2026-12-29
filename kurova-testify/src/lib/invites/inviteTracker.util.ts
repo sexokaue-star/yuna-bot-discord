@@ -3,6 +3,7 @@ import { SECOND_MS } from "@config/constants";
 import { type TestifyClient } from "@core/client";
 import { toError } from "@core/errors";
 import { getInviteSettings, markLeft, recordJoin, standingOf } from "@database/repositories/inviteRepository";
+import { containerPayload } from "@lib/discord/containers.util";
 import { personById, personText } from "@lib/discord/people.util";
 import { formatNumber } from "@lib/format/format.util";
 import { inOrder } from "@lib/infra/inOrder.util";
@@ -172,7 +173,7 @@ async function postJoin(
 		line += ` with the invite \`${how.code ?? ""}\` from ${personById(guild.client, inviterId)}, whose invites have brought ${formatNumber(joins)} (${formatNumber(joins - left)} still here).`;
 	}
 
-	await channel.send({ content: line, allowedMentions: { parse: [] } }).catch(() => undefined);
+	await channel.send(containerPayload({ content: line, allowedMentions: { parse: [] } })).catch(() => undefined);
 }
 
 export async function trackLeave(member: { guild: Guild; id: string }): Promise<void> {

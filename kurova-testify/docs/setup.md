@@ -1,4 +1,4 @@
-# Setting up Testify
+# Setting up Kurova
 
 This guide takes you from nothing to your own copy of the bot running in your Discord server. It assumes you have never
 made a Discord bot before. If you have, the [quick start](../README.md#quick-start) in the README is shorter.
@@ -48,8 +48,8 @@ if you want to read or change the code; [VS Code](https://code.visualstudio.com/
 Then open a terminal and download the code:
 
 ```bash
-git clone https://github.com/Kkkermit/Testify.git
-cd Testify
+git clone https://github.com/Kkkermit/Kurova.git
+cd Kurova
 npm ci
 ```
 
@@ -80,7 +80,7 @@ The bot now appears in your server's member list, offline until you start it in 
 ### 4. Create the database
 
 1. Sign up at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas/register).
-2. Create a free **M0** cluster. Testify needs MongoDB 7.0 or newer.
+2. Create a free **M0** cluster. Kurova needs MongoDB 7.0 or newer.
 3. Under **Database Access**, add a database user and save its password.
 4. Under **Network Access**, click **Add IP Address** and choose **Allow access from anywhere**.
 5. Go back to **Database**, click **Connect**, then **Drivers**, and copy the connection string.
@@ -196,7 +196,7 @@ volume. An address with `localhost` in it would be the bot's own container.
 FFmpeg and yt-dlp are inside the image, so music works with nothing else to install.
 
 Every release is also published as a ready-made image for `amd64` and `arm64` at
-[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Testify/pkgs/container/testify). To use it instead of
+[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Kurova/pkgs/container/testify). To use it instead of
 building your own:
 
 ```bash
@@ -214,7 +214,7 @@ npm run build
 ```
 
 Then restart the bot. Your `.env` files and your database are not touched. Each
-[release](https://github.com/Kkkermit/Testify/releases) says if anything needs doing before you update.
+[release](https://github.com/Kkkermit/Kurova/releases) says if anything needs doing before you update.
 
 ## The npm scripts
 

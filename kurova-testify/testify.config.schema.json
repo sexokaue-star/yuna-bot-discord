@@ -5,12 +5,6 @@
 	"type": "object",
 	"properties": {
 		"$schema": { "type": "string" },
-		"repository": {
-			"description": "Your copy's GitHub repository. The website's source browser shows it, and the bot's Source code buttons open it.",
-			"type": "string",
-			"maxLength": 200,
-			"pattern": "^https:\\/\\/[^\\s<>\"]+$"
-		},
 		"supportServer": {
 			"anyOf": [{ "type": "null" }, { "type": "string", "maxLength": 200, "pattern": "^https:\\/\\/[^\\s<>\"]+$" }],
 			"description": "Where the bot's Support buttons lead, such as a Discord invite. null hides them."

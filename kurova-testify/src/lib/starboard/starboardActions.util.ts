@@ -1,7 +1,9 @@
 import {
+	ComponentType,
 	DiscordAPIError,
 	type Guild,
 	type Message,
+	type MessageEditOptions,
 	type MessageReaction,
 	type PartialMessageReaction,
 	PermissionFlagsBits,
@@ -27,7 +29,18 @@ import {
 } from "@database/repositories/starboardRepository";
 import { recordAction } from "@lib/bot/shardlens.util";
 import { ageRestricted, canPostIn } from "@lib/discord/channels.util";
+import { linkButton, row } from "@lib/discord/components.util";
+import {
+	container,
+	containerMessage,
+	containerPayload,
+	gallery,
+	sectionWithThumbnail,
+	text,
+} from "@lib/discord/containers.util";
+import { type ContainerPart } from "@lib/discord/discord.types";
 import { shownIn } from "@lib/discord/forwards.util";
+import { channelUrl } from "@lib/format/format.util";
 import { nextPlace } from "@lib/settings/postingPlace.util";
 import { VOTER_PAGE } from "@lib/starboard/starboard.constants";
 import { starboardPost, starLine, starsFrom, type StarredMessage } from "@lib/starboard/starboardPanel.util";
@@ -130,6 +143,62 @@ function lacksAccess(error: unknown): boolean {
 /** A claim this old that never posted was left by a run that failed, and would keep its message off the board. */
 const STALE_CLAIM_MS = MINUTE_MS;
 
+/** The words and pictures a repost already shows, read back out of its black container. */
+function shownInPost(component: unknown, found: { texts: string[]; thumbnail: string | null; images: string[] }): void {
+	if (typeof component !== "object" || component === null) return;
+	const node = component as {
+		type?: number;
+		content?: string;
+		components?: unknown[];
+		accessory?: unknown;
+		media?: { url?: string };
+		items?: { media?: { url?: string } }[];
+	};
+
+	if (node.type === ComponentType.TextDisplay && typeof node.content === "string") found.texts.push(node.content);
+	if (node.type === ComponentType.Thumbnail && typeof node.media?.url === "string") found.thumbnail = node.media.url;
+	if (node.type === ComponentType.MediaGallery) {
+		for (const item of node.items ?? []) {
+			if (typeof item.media?.url === "string") found.images.push(item.media.url);
+		}
+	}
+	for (const child of node.components ?? []) shownInPost(child, found);
+	if (node.accessory !== undefined) shownInPost(node.accessory, found);
+}
+
+/**
+ * The same repost with a new count. A V2 post cannot be edited by its content alone, so the whole black container
+ * is rebuilt from what it already shows; a repost from before the containers is converted on this edit.
+ */
+function recountPost(message: Message, guildId: string, post: StoredStarPost, stars: number): MessageEditOptions {
+	const jump: ContainerPart = row(linkButton("Jump to message", channelUrl(guildId, post.channelId, post.messageId)));
+	const line = starLine(stars, post.channelId);
+
+	if (message.embeds.length > 0) {
+		return containerPayload({
+			content: line,
+			embeds: message.embeds,
+			components: [jump],
+			allowedMentions: { parse: [] },
+		});
+	}
+
+	const found: { texts: string[]; thumbnail: string | null; images: string[] } = {
+		texts: [],
+		thumbnail: null,
+		images: [],
+	};
+	for (const component of message.components) shownInPost(component.toJSON(), found);
+
+	const rest = found.texts.filter((part) => !part.startsWith(`${STARBOARD_EMOJI} **`)).join("\n\n");
+	const parts: ContainerPart[] = [text(line)];
+	if (rest !== "") parts.push(found.thumbnail === null ? text(rest) : sectionWithThumbnail(rest, found.thumbnail));
+	for (const url of found.images) parts.push(gallery(url));
+	parts.push(jump);
+
+	return { ...containerMessage(container({ parts })), allowedMentions: { parse: [] } };
+}
+
 /** Moves the count on a repost; one a moderator has deleted is remembered, so it is never posted again. */
 async function updateRepost(client: TestifyClient, guild: Guild, post: StoredStarPost, stars: number): Promise<void> {
 	const updated = await recordStars(guild.id, post.messageId, stars);
@@ -140,8 +209,17 @@ async function updateRepost(client: TestifyClient, guild: Guild, post: StoredSta
 	const board = await guild.channels.fetch(boardChannelId).catch(() => null);
 	if (board?.isTextBased() !== true) return;
 
+	const posted = await board.messages.fetch(boardMessageId).catch((error: unknown) => {
+		if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage) return null;
+		throw error;
+	});
+	if (posted === null) {
+		await markStarPostRemoved(guild.id, post.messageId);
+		return;
+	}
+
 	await board.messages
-		.edit(boardMessageId, { content: starLine(stars, post.channelId) })
+		.edit(boardMessageId, recountPost(posted, guild.id, post, stars))
 		.catch(async (error: unknown) => {
 			if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownMessage) {
 				await markStarPostRemoved(guild.id, post.messageId);
@@ -240,15 +318,17 @@ export async function handleStarChange(
 		client.logger.warn(where, "[STARBOARD] The board's channel is gone. Pick another with /starboard.");
 		return;
 	}
-	const sent = await board.send(starboardPost(starred(message), stars)).catch(async (error: unknown) => {
-		await deleteStarPost(guild.id, message.id);
-		if (!lacksAccess(error)) throw error;
-		client.logger.warn(
-			{ ...where, boardId: board.id },
-			"[STARBOARD] I cannot post on the board. Give me View Channel, Send Messages and Embed Links in its channel.",
-		);
-		return null;
-	});
+	const sent = await board
+		.send(containerPayload(starboardPost(starred(message), stars)))
+		.catch(async (error: unknown) => {
+			await deleteStarPost(guild.id, message.id);
+			if (!lacksAccess(error)) throw error;
+			client.logger.warn(
+				{ ...where, boardId: board.id },
+				"[STARBOARD] I cannot post on the board. Give me View Channel, Send Messages and Embed Links in its channel.",
+			);
+			return null;
+		});
 	if (sent === null) return;
 	await setBoardMessage(guild.id, message.id, { channelId: board.id, messageId: sent.id });
 	recordAction(client, "star_post", guild.id);
@@ -257,7 +337,7 @@ export async function handleStarChange(
 	// A star that landed while this one was posting moved only the stored count.
 	const latest = await findStarPost(guild.id, message.id);
 	if (latest !== null && latest.stars !== stars)
-		await sent.edit({ content: starLine(latest.stars, message.channelId) });
+		await sent.edit(containerPayload(starboardPost(starred(message), latest.stars)));
 }
 
 /** A deleted original takes its repost with it; a repost deleted from the board keeps the message off it. */
@@ -318,15 +398,17 @@ export async function addToStarboard(message: Message<true>): Promise<{ channelI
 	});
 	if (!created) throw new UserFacingError("That message is on the board already.");
 
-	const sent = await board.send(starboardPost(starred(message), stars)).catch(async (error: unknown) => {
-		await deleteStarPost(guild.id, message.id);
-		if (lacksAccess(error)) {
-			throw new UserFacingError(
-				"I cannot post on the board. Give me View Channel, Send Messages and Embed Links there.",
-			);
-		}
-		throw error;
-	});
+	const sent = await board
+		.send(containerPayload(starboardPost(starred(message), stars)))
+		.catch(async (error: unknown) => {
+			await deleteStarPost(guild.id, message.id);
+			if (lacksAccess(error)) {
+				throw new UserFacingError(
+					"I cannot post on the board. Give me View Channel, Send Messages and Embed Links there.",
+				);
+			}
+			throw error;
+		});
 	await setBoardMessage(guild.id, message.id, { channelId: board.id, messageId: sent.id });
 	return { channelId: board.id, messageId: sent.id };
 }

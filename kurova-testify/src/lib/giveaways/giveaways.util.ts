@@ -59,7 +59,7 @@ let manager: GiveawaysManager | undefined;
 
 export function giveaways(client: TestifyClient): GiveawaysManager {
 	manager ??= new MongoGiveawaysManager(client, {
-		default: { botsCanWin: false, embedColor: "#5865f2", embedColorEnd: "#2f3136", reaction: "🎉" },
+		default: { botsCanWin: false, embedColor: "#000000", embedColorEnd: "#000000", reaction: "🎉" },
 	});
 	return manager;
 }

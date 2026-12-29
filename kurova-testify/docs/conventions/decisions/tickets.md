@@ -1,7 +1,7 @@
 # Ticket transcripts live in Discord, and the dashboard reads them from there
 
 Closing a ticket (its **Close** button, `/ticket close` or the **Tickets** screen) posts a transcript to the server's
-transcript channel and deletes the ticket's channel. Testify writes the transcript itself, in
+transcript channel and deletes the ticket's channel. Kurova writes the transcript itself, in
 `src/lib/tickets/transcript.util.ts`, `transcriptImages.util.ts` and `transcriptHtml.util.ts`, and draws it the way
 Discord drew the channel; nothing from a package renders it. Eight things about it are load-bearing:
 
@@ -49,5 +49,5 @@ Discord drew the channel; nothing from a package renders it. Eight things about 
 - **The post pings nobody** (`allowedMentions: { parse: [] }`), names the people in the transcript by the names they
   had when it closed, and links to the dashboard's page for it only when others can open the dashboard (`dashboardLink`).
 
-Transcripts posted before Testify wrote its own are not listed on the dashboard; they are still in the transcript
+Transcripts posted before Kurova wrote its own are not listed on the dashboard; they are still in the transcript
 channel.

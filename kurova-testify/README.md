@@ -1,27 +1,27 @@
-<a href="https://testify.lol/"><img align="center" alt="Testify, a free Discord bot, shown with its web dashboard, music player and rank card" src="docs/banner.png"></a>
+<a href="/"><img align="center" alt="Kurova, a free Discord bot, shown with its web dashboard, music player and rank card" src="docs/banner.png"></a>
 
-<h1 align="center">Testify</h1>
+<h1 align="center">Kurova</h1>
 
 <h3 align="center">A free, open-source Discord bot for moderation, an economy, music, levels and more, with a web
 dashboard.</h3>
 
 <p align="center">
-  <a href="https://github.com/Kkkermit/Testify/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Kkkermit/Testify/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white"></a>
-  <a href="https://github.com/Kkkermit/Testify/releases"><img alt="Latest release" src="https://img.shields.io/github/package-json/v/Kkkermit/Testify?style=for-the-badge&label=release&color=8b5cf6"></a>
+  <a href="https://github.com/Kkkermit/Kurova/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Kkkermit/Kurova/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white"></a>
+  <a href="https://github.com/Kkkermit/Kurova/releases"><img alt="Latest release" src="https://img.shields.io/github/package-json/v/Kkkermit/Kurova?style=for-the-badge&label=release&color=8b5cf6"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge"></a>
-  <a href="https://github.com/Kkkermit/Testify/pkgs/container/testify"><img alt="Docker image on ghcr.io" src="https://img.shields.io/badge/docker-ghcr.io-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
-  <a href="https://discord.gg/xcMVwAVjSD"><img alt="Support server on Discord" src="https://img.shields.io/badge/support-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+  <a href="https://github.com/Kkkermit/Kurova/pkgs/container/testify"><img alt="Docker image on ghcr.io" src="https://img.shields.io/badge/docker-ghcr.io-2496ED?style=for-the-badge&logo=docker&logoColor=white"></a>
+  <a href="https://discord.gg/Vvsh3cpQKz"><img alt="Support server on Discord" src="https://img.shields.io/badge/support-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
 </p>
 
 <p align="center">
-  <a href="https://discord.com/oauth2/authorize?client_id=1211784897627168778&permissions=1374821936374&scope=bot+applications.commands"><img alt="Invite Testify to your server" src="https://img.shields.io/badge/Invite_Testify-to_your_server-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
+  <a href="https://discord.com/oauth2/authorize?client_id=1211784897627168778&permissions=1374821936374&scope=bot+applications.commands"><img alt="Invite Kurova to your server" src="https://img.shields.io/badge/Invite_Testify-to_your_server-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
   <a href="https://bliphost.com/r/ya5n8emp"><img alt="1-Click Deploy on Blip Host" src="docs/images/partners/bliphost-deploy.svg"></a>
   <a href="https://buymeacoffee.com/kkermit"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy_me_a_coffee-support_the_project-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
   <br><sub>The Blip Host button is an affiliate link: the author earns a share of your first payment if you buy through it.</sub>
 </p>
 
 <p align="center">
-  <a href="https://testify.lol/"><b>Website</b></a> ·
+  <a href="/"><b>Website</b></a> ·
   <a href="#add-testify-to-your-server">Add it to your server</a> ·
   <a href="#quick-start">Run your own copy</a> ·
   <a href="docs/features.md">Features</a> ·
@@ -31,11 +31,11 @@ dashboard.</h3>
 </p>
 
 > [!TIP]
-> If Testify is useful to you, or you've used any of its code, please give it a star. It helps other people find it.
+> If Kurova is useful to you, or you've used any of its code, please give it a star. It helps other people find it.
 
-## What is Testify?
+## What is Kurova?
 
-Testify is an all-in-one Discord bot: it does the jobs most servers need several bots for. It covers moderation, an
+Kurova is an all-in-one Discord bot: it does the jobs most servers need several bots for. It covers moderation, an
 economy and casino, levels and XP, music, tickets, giveaways, games and community tools, and server admins set it up
 with commands in Discord or on a web dashboard.
 
@@ -78,9 +78,9 @@ MEE6, Dyno or Carl-bot? [See how they compare](docs/comparison.md).
 
 **Who uses it?** See the [servers that asked to be listed](docs/showcase.md), and add yours.
 
-## Add Testify to your server
+## Add Kurova to your server
 
-Click **Invite Testify** above, pick a server where you have the **Manage Server** permission, and confirm. Then type
+Click **Invite Kurova** above, pick a server where you have the **Manage Server** permission, and confirm. Then type
 `/help` in that server to see what it can do.
 
 ## Quick start
@@ -96,8 +96,8 @@ To run your own copy, you need:
 Then, in a terminal:
 
 ```bash
-git clone https://github.com/Kkkermit/Testify.git
-cd Testify
+git clone https://github.com/Kkkermit/Kurova.git
+cd Kurova
 npm ci                   # installs the dependencies
 npm run setup -- --dev   # asks for your token, IDs and database, and writes .env.development
 npm run dev              # starts the bot, and restarts it whenever you change a file
@@ -105,12 +105,12 @@ npm run dev              # starts the bot, and restarts it whenever you change a
 
 Never share your `.env` files: they hold your bot's token and your database password.
 
-First time? [Setting up Testify](docs/setup.md) walks through every step, from creating the bot in Discord to running
+First time? [Setting up Kurova](docs/setup.md) walks through every step, from creating the bot in Discord to running
 it. To use Docker instead, see [Running it in Docker](docs/setup.md#running-it-in-docker).
 
 ## One-click hosting
 
-No server of your own? Blip Host, a paid hosting service separate from Testify, can run a copy for you. You bring your
+No server of your own? Blip Host, a paid hosting service separate from Kurova, can run a copy for you. You bring your
 bot's token, and it sets up the database and the dashboard's address.
 
 <p>
@@ -127,7 +127,7 @@ what to check first.
 | Read                                                           | To                                                          |
 | -------------------------------------------------------------- | ----------------------------------------------------------- |
 | [New here?](docs/new-here.md)                                  | Learn the words and tools, and make your first contribution |
-| [Setting up Testify](docs/setup.md)                            | Run your own copy, step by step                             |
+| [Setting up Kurova](docs/setup.md)                             | Run your own copy, step by step                             |
 | [Features](docs/features.md)                                   | See what the bot does, and switch off what you don't need   |
 | [The website and the dashboard](docs/website-and-dashboard.md) | Turn on the dashboard and put it online safely              |
 | [Hosting](docs/hosting.md)                                     | Run it with Docker, on Railway or on your own server        |
@@ -139,14 +139,14 @@ what to check first.
 | [How it's built](docs/articles/README.md)                      | Read how parts of the bot work, and why                     |
 
 Every document is listed in [`docs/README.md`](docs/README.md), and most are also on the website, at
-[testify.lol/docs](https://testify.lol/docs).
+[the Kurova site](/docs).
 
 ## Contributing
 
 All contributions are welcome, from code to typo fixes and translations, and so are first-timers. If you
 haven't contributed to an open-source project before, [New here?](docs/new-here.md#making-your-first-contribution)
 walks you through it, and issues labelled
-[good first issue](https://github.com/Kkkermit/Testify/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[good first issue](https://github.com/Kkkermit/Kurova/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 are a good place to start.
 
 Pull requests go into the `develop` branch. Before opening one, run `npm run check`, which runs most of what CI does.
@@ -154,25 +154,25 @@ Pull requests go into the `develop` branch. Before opening one, run `npm run che
 [code of conduct](docs/code-of-conduct.md).
 
 <p align="center">
-  <a href="https://github.com/Kkkermit/Testify/graphs/contributors">
-    <img alt="Everyone who has contributed to Testify" src="https://contrib.rocks/image?repo=Kkkermit/Testify" />
+  <a href="https://github.com/Kkkermit/Kurova/graphs/contributors">
+    <img alt="Everyone who has contributed to Kurova" src="https://contrib.rocks/image?repo=Kkkermit/Kurova" />
   </a>
 </p>
 
 ## Support
 
-For help with setup or anything else, join the [Discord server](https://discord.gg/xcMVwAVjSD). To report a bug or
-suggest a feature, [open an issue](https://github.com/Kkkermit/Testify/issues/new/choose). If Testify is useful to
+For help with setup or anything else, join the [Discord server](https://discord.gg/Vvsh3cpQKz). To report a bug or
+suggest a feature, [open an issue](https://github.com/Kkkermit/Kurova/issues/new/choose). If Kurova is useful to
 you, you can [buy the author a coffee](https://buymeacoffee.com/kkermit).
 
 ## Star history
 
 <p align="center">
-<a href="https://www.star-history.com/#Kkkermit/Testify&Date">
+<a href="https://www.star-history.com/#Kkkermit/Kurova&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Kkkermit/Testify&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Kkkermit/Testify&type=Date" />
-    <img alt="Testify's GitHub stars over time" src="https://api.star-history.com/svg?repos=Kkkermit/Testify&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Kkkermit/Kurova&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=Kkkermit/Kurova&type=Date" />
+    <img alt="Kurova's GitHub stars over time" src="https://api.star-history.com/svg?repos=Kkkermit/Kurova&type=Date" />
   </picture>
 </a>
 </p>

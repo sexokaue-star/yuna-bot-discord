@@ -1,6 +1,13 @@
 import { ComponentType, MessageFlags } from "discord.js";
-import { button } from "@lib/discord/components.util";
-import { container, containerMessage, sectionWithButton, text } from "@lib/discord/containers.util";
+import { button, row } from "@lib/discord/components.util";
+import {
+	BLACK_ACCENT,
+	container,
+	containerMessage,
+	containerPayload,
+	sectionWithButton,
+	text,
+} from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 
 const json = (builder: { toJSON(): unknown }): Record<string, unknown> => builder.toJSON() as Record<string, unknown>;
@@ -41,16 +48,78 @@ describe("sectionWithButton", () => {
 });
 
 describe("container", () => {
-	/** A colour is never worth failing a message over. */
-	it("falls back rather than throwing on a colour it cannot read", () => {
-		expect(json(container({ accent: "NotAColour" as never, parts: [text("x")] })).accent_color).toBe(0x5865f2);
+	/** Kurova's stripe is black whatever the panel is about or how it turned out. */
+	it("is always black, by category, accent or neither", () => {
+		expect(BLACK_ACCENT).toBe(0x000000);
+		expect(json(container({ parts: [text("x")] })).accent_color).toBe(0);
+		expect(json(container({ category: "economy", parts: [text("x")] })).accent_color).toBe(0);
+		expect(json(container({ accent: "Red", parts: [text("x")] })).accent_color).toBe(0);
+	});
+});
+
+describe("containerPayload", () => {
+	const built = embed({
+		author: { name: "Sam" },
+		title: "Balance",
+		description: "For <@123>",
+		fields: [{ name: "Wallet", value: "500", inline: true }],
+		thumbnail: "https://a.test/avatar.png",
+		image: "https://a.test/card.png",
+		footer: "Page 1",
 	});
 
-	/** Every category's colour is a name, which was read as unreadable, so every panel wore the same Blurple stripe. */
-	it("colours itself by category, so V2 matches the embeds beside it", () => {
-		const categories = ["economy", "music", "moderation"] as const;
-		const stripes = categories.map((category) => json(container({ category, parts: [text("x")] })).accent_color);
+	it("turns an embed and its rows into one black container, keeping ephemeral", () => {
+		const payload = containerPayload({
+			content: "hi <@999>",
+			embeds: [built],
+			components: [row(button({ id: "a:b", label: "Buy" }))],
+			flags: MessageFlags.Ephemeral,
+		}) as unknown as Record<string, unknown>;
 
-		expect(stripes).toEqual(categories.map((category) => embed({ category }).data.color));
+		expect(payload.content).toBeUndefined();
+		expect(payload.embeds).toBeUndefined();
+		expect(payload.flags).toBe(MessageFlags.Ephemeral | MessageFlags.IsComponentsV2);
+
+		const components = payload.components as { toJSON(): Record<string, unknown> }[];
+		expect(components).toHaveLength(1);
+		expect(components[0]!.toJSON().accent_color).toBe(0);
+
+		const rendered = JSON.stringify(components[0]!.toJSON());
+		for (const shown of ["Sam", "## Balance", "**Wallet**", "500", "-# Page 1", "avatar.png", "card.png", "Buy"]) {
+			expect(rendered).toContain(shown);
+		}
+	});
+
+	/** Embed text never pinged; content did. The conversion keeps exactly that. */
+	it("pings only the users the content named, never the ones inside the embed", () => {
+		const payload = containerPayload({ content: "hi <@999>", embeds: [built] }) as unknown as Record<
+			string,
+			unknown
+		>;
+		expect(payload.allowedMentions).toEqual({ parse: [], users: ["999"] });
+
+		const embedOnly = containerPayload({ embeds: [built] }) as unknown as Record<string, unknown>;
+		expect(embedOnly.allowedMentions).toEqual({ parse: [] });
+	});
+
+	it("leaves polls, empty payloads and already-V2 messages untouched", () => {
+		const poll = { poll: { question: { text: "?" } } };
+		expect(containerPayload(poll)).toBe(poll);
+
+		const empty = { embeds: [], components: [] };
+		expect(containerPayload(empty)).toBe(empty);
+
+		const v2 = containerMessage(container({ parts: [text("hi")] }));
+		expect(containerPayload(v2)).toBe(v2);
+	});
+
+	/** An embed may hold 6,000 characters; a V2 message may hold 4,000 of text in all. */
+	it("cuts a long embed to what a container can carry instead of failing the send", () => {
+		const payload = containerPayload({
+			embeds: [embed({ description: "x".repeat(4_096), fields: [{ name: "More", value: "y".repeat(1_024) }] })],
+		}) as unknown as { components: { toJSON(): unknown }[] };
+
+		const rendered = JSON.stringify(payload.components[0]!.toJSON());
+		expect(rendered.length).toBeLessThan(4_200);
 	});
 });

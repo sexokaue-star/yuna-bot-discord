@@ -50,6 +50,49 @@ export type ReplyKey = keyof typeof en;
 
 export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 	en,
+	pt: {
+		guildOnly: "Este comando só funciona dentro de um servidor.",
+		nsfwOnly: "Este comando só funciona em canais com restrição de idade.",
+		noLinks: "Links não são permitidos neste servidor. Tire o link e tente de novo.",
+		youNeed: "Você precisa destas permissões: {permissions}",
+		iNeed: "Eu preciso destas permissões: {permissions}",
+		iNeedIn: "Eu preciso destas permissões em {channel}: {permissions}",
+		cannotAnswerIn:
+			"Não executei isso porque não conseguiria responder você em {channel}. Preciso destas permissões lá: {permissions}",
+		pickSubcommand: "Esse comando precisa de uma destas opções depois do nome: {subcommands}.",
+		paused: "{bot} está pausado agora. O dono do bot pode retomar pelo painel.",
+		offHere: "Esse comando está desligado neste servidor. Qualquer pessoa com Gerenciar servidor pode religar.",
+		featureOff: "O dono de {bot} desligou esta parte do bot, então ela não funciona em nenhum servidor.",
+		maintenanceTitle: "Este comando está em manutenção",
+		maintenance: "O dono do bot desligou `/{name}` por enquanto. Pode voltar no futuro, então tente de novo depois.",
+		cooldown: "Calma — tente de novo em {time}.",
+		ownerOnly: "Este comando é só para o dono do bot. A tentativa foi registrada.",
+		notYours: "Só quem usou o comando pode usar estes botões.",
+		failureTitle: "Isso não funcionou",
+		failureDoing: "ao fazer isso",
+		failureRunning: "ao executar {command}",
+		failure:
+			"Algo quebrou do nosso lado {what} — não foi nada que você fez. Já foi reportado, então tente de novo em instantes.\n-# Continua acontecendo? Use `/bug-report` e cite **{reference}**.",
+		serviceDown:
+			"{service} não está respondendo agora, então não deu para terminar. Tente de novo em um ou dois minutos.",
+		databaseDown:
+			"Não consigo acessar meu banco de dados agora, então não deu para terminar. Tente de novo em alguns minutos.",
+		storageFull:
+			"Não deu para salvar porque o banco de dados do bot está cheio. O dono do bot já foi avisado, então tente de novo depois.",
+		blockedTitle: "Você está bloqueado no {bot}",
+		blocked:
+			"O dono do bot bloqueou sua conta, então {bot} não funciona mais para você, neste servidor nem em nenhum outro. Só `/delete-my-data` continua funcionando, para apagar tudo que {bot} guarda sobre você, aqui ou no painel, e apagar não remove o bloqueio.",
+		blockedReason: "Motivo",
+		blockedNoReason: "Nenhum motivo foi informado.",
+		blockedSince: "Bloqueado desde",
+		blockedUnknown: "Desconhecido",
+		blockedMistake: "Acha que isso é um engano?",
+		askOwner: "Entre em contato com o dono do bot.",
+		askOne: "Entre em contato com {names}, o dono do bot.",
+		askMany: "Entre em contato com {names}, os donos do bot.",
+		askOnly: "Pedir a eles é o único jeito de remover o bloqueio; moderadores e administradores do servidor não podem.",
+		sentenceGap: " ",
+	},
 	de: {
 		guildOnly: "Dieser Befehl funktioniert nur auf einem Server.",
 		nsfwOnly: "Dieser Befehl funktioniert nur in altersbeschränkten Kanälen.",

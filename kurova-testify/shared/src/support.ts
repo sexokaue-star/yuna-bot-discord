@@ -88,7 +88,7 @@ export function articlesByTopic<T extends SupportArticleLink & { kind: "article"
 }
 
 /** Outside hosts an article may link to; any other link is drawn as its text. */
-const SUPPORT_LINK_HOSTS = ["discord.com", "support.discord.com", "discord.gg", "github.com"] as const;
+const SUPPORT_LINK_HOSTS = ["discord.com", "support.discord.com", "discord.gg"] as const;
 
 const INTERNAL_PATH = /^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?(?:\?[a-z]+=[a-z0-9-]+)?$/;
 

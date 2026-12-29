@@ -3,6 +3,7 @@ import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { recordAction } from "@lib/bot/shardlens.util";
 import { canPostNow } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { TIDY_AFTER_MS } from "@lib/discord/discord.constants";
 import { embed } from "@lib/discord/embeds.util";
 import { shownIn } from "@lib/discord/forwards.util";
@@ -35,16 +36,18 @@ export async function filterLinks(message: Message, client: TestifyClient): Prom
 
 	if (!message.channel.isSendable() || !canPostNow(message.channel, [PermissionFlagsBits.EmbedLinks])) return true;
 
-	const notice = await message.channel.send({
-		embeds: [
-			embed({
-				category: "moderation",
-				title: deleted ? "Link removed" : "No links here",
-				description: `${message.author}, links are not allowed in **${escapeMarkdown(message.guild.name)}**. This was warning ${String(outcome.count)}.`,
-				footer: cleanupFooter(),
-			}),
-		],
-	});
+	const notice = await message.channel.send(
+		containerPayload({
+			embeds: [
+				embed({
+					category: "moderation",
+					title: deleted ? "Link removed" : "No links here",
+					description: `${message.author}, links are not allowed in **${escapeMarkdown(message.guild.name)}**. This was warning ${String(outcome.count)}.`,
+					footer: cleanupFooter(),
+				}),
+			],
+		}),
+	);
 
 	client.timers.after(`tidy:${notice.id}`, TIDY_AFTER_MS, async () => {
 		await notice.delete().catch(() => null);

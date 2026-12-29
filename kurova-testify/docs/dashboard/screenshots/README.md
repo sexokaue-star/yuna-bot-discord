@@ -14,7 +14,7 @@ than hosted, so a fork carries them.
 > [!IMPORTANT]
 > They are captured from the **built** dashboard against stub API responses — never a live install, so no real
 > server, account or snowflake appears in one. The signed-in account renders as `you`, and the server as
-> `Testify HQ`, for the same reason.
+> `Kurova HQ`, for the same reason.
 
 ## The set
 
@@ -50,7 +50,7 @@ self-hoster a browser download for something only a maintainer runs.
    pass the server's origin as `baseUrl` or none of them matches. Put any override first in the list — the first
    handler that matches wins.
 4. **Set the theme before the page loads**, by writing `light` or `dark` to `localStorage` under `testify:theme`.
-   Override the stubs so the server is `Testify HQ` and the account `you`, give the overview a few features, a
+   Override the stubs so the server is `Kurova HQ` and the account `you`, give the overview a few features, a
    missing permission and recent changes, and give the usage tab a month of runs, so each picture shows what its
    caption says.
 5. **Answer `cdn.discordapp.com` with `dashboard/public/icon-512.png`**, so the bot wears its own picture rather than

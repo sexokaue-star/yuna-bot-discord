@@ -70,11 +70,12 @@ describe("security headers", () => {
 
 	/**
 	 * The home page in each language, the docs, the help articles and the icons a result shows are there to be found; a
-	 * server's screens and the source browser, which a crawler sees as an empty shell titled like the home page, are not.
+	 * server's screens are not. Portuguese is the root, so `/pt` is not a page.
 	 */
 	it("lets the website's own pages and icons be indexed and nothing else", () => {
 		const pages = [
 			"/",
+			"/en",
 			"/de",
 			"/ja/",
 			"/ru",
@@ -91,8 +92,7 @@ describe("security headers", () => {
 			"/sign-in",
 			"/owner",
 			"/source-code",
-			"/source-code/src/index.ts",
-			"/en",
+			"/pt",
 			"/fr/docs",
 			"/xx",
 			"/docs/a/b",

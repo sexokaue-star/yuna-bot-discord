@@ -34,7 +34,7 @@ describe("paginatedButton", () => {
 		embed({ category: "info", title: `Page ${page + 1}/${total}`, description: items.join(", ") || "empty" });
 
 	interface FakeComponent {
-		update: jest.Mock<Promise<void>, [{ embeds: EmbedBuilder[] }]>;
+		update: jest.Mock<Promise<void>, [Record<string, unknown>]>;
 	}
 
 	function componentInteraction(args: string[], overrides: Record<string, unknown> = {}): FakeComponent {
@@ -76,7 +76,10 @@ describe("paginatedButton", () => {
 			client: {} as never,
 		});
 
-		expect(interaction.update.mock.calls[0]?.[0].embeds[0]?.toJSON().title).toBe("Page 1/2");
+		// The page arrives as a black container, its arrows inside it.
+		const payload = interaction.update.mock.calls[0]?.[0];
+		expect(payload?.embeds).toBeUndefined();
+		expect(JSON.stringify(payload)).toContain("Page 1/2");
 	});
 
 	it("copes with a custom ID carrying no arguments at all", async () => {

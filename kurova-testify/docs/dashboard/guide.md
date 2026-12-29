@@ -1,6 +1,6 @@
 <div align="center">
 
-# The Testify dashboard
+# The Kurova dashboard
 
 How the web dashboard is put together, how a screen gets built, and how it is proved.
 
@@ -62,7 +62,7 @@ checklist a changed screen is held to.
 
 ## 1. What it is, and what it is not
 
-A web dashboard for configuring Testify, served **from inside the bot process**. That single fact explains most
+A web dashboard for configuring Kurova, served **from inside the bot process**. That single fact explains most
 of the architecture:
 
 - The API can read the live `discord.js` client cache, so a channel picker can grey out a channel the bot cannot

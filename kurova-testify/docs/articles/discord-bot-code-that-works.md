@@ -78,27 +78,27 @@ Before you spend an evening on somebody else's code, look at these:
 
 ## A complete bot to start from
 
-[Testify](https://github.com/Kkkermit/Testify) is the whole of a working Discord bot, free under the MIT licence:
+[Kurova](https://github.com/Kkkermit/Kurova) is the whole of a working Discord bot, free under the MIT licence:
 moderation, tickets, an economy, a casino, levels, music, giveaways and a web dashboard. It is written in TypeScript on
 discord.js 14, and every command works as a slash command and as a typed one.
 
 You do not have to take its word that it works:
 
 - The tests run on every change, and every night on Windows, macOS and Linux.
-  [The results are public](https://github.com/Kkkermit/Testify/actions).
-- The [copy anybody can invite](https://testify.lol/) runs the same code as the latest
-  [release](https://github.com/Kkkermit/Testify/releases).
+  [The results are public](https://github.com/Kkkermit/Kurova/actions).
+- The [copy anybody can invite](/) runs the same code as the latest
+  [release](https://github.com/Kkkermit/Kurova/releases).
 - Every change is also checked for packages with a serious known security problem.
 
 ```bash
-git clone https://github.com/Kkkermit/Testify.git
-cd Testify
+git clone https://github.com/Kkkermit/Kurova.git
+cd Kurova
 npm ci
 npm run setup -- --dev
 npm run dev
 ```
 
-It needs a MongoDB database as well as a token, and [Setting up Testify](../setup.md) covers both from the start. It is
+It needs a MongoDB database as well as a token, and [Setting up Kurova](../setup.md) covers both from the start. It is
 a big project, so if you want to learn by reading, begin with
 [one command, two surfaces](one-command-two-surfaces.md), which follows a single command through the code. To add your
 own, see [adding a command](../conventions/adding-a-command.md), and to put your own name on it,
@@ -113,7 +113,7 @@ one you know. TypeScript catches a renamed method before the bot starts, which i
 
 ### Can I copy the code and use it for my own bot?
 
-Testify's, yes. The MIT licence lets you use, change and share it, as long as the copyright notice stays in your copy.
+Kurova's, yes. The MIT licence lets you use, change and share it, as long as the copyright notice stays in your copy.
 
 ### Do I need to pay for hosting?
 

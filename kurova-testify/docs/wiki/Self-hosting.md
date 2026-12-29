@@ -1,6 +1,6 @@
 Running your own copy means your own bot account, your own database and your own rules: rename it, change it, and
 switch off what you don't want. The code is MIT licensed. The one condition is that the copyright notice in
-[`LICENSE`](https://github.com/Kkkermit/Testify/blob/main/LICENSE) stays with every copy you share.
+[`LICENSE`](https://github.com/Kkkermit/Kurova/blob/main/LICENSE) stays with every copy you share.
 
 ## What you need
 
@@ -13,7 +13,7 @@ switch off what you don't want. The code is MIT licensed. The one condition is t
   tier is plenty, or use the one in `docker-compose.yml`.
 - **Node.js 24.11 or newer**, unless you use Docker.
 
-[Setting up Testify](https://github.com/Kkkermit/Testify/blob/main/docs/setup.md) walks through each of these from
+[Setting up Kurova](https://github.com/Kkkermit/Kurova/blob/main/docs/setup.md) walks through each of these from
 scratch.
 
 ## Three ways to run it
@@ -21,7 +21,7 @@ scratch.
 ### 1. The published Docker image: nothing to build
 
 Every release is published as
-[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Testify/pkgs/container/testify), for x86 (`amd64`) and ARM
+[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Kurova/pkgs/container/testify), for x86 (`amd64`) and ARM
 (`arm64`) machines. Put `docker-compose.yml`, `docker-compose.image.yml` and your `.env` in one folder, then:
 
 ```bash
@@ -34,8 +34,8 @@ This also starts a MongoDB beside the bot. It follows the newest release; set `T
 ### 2. Docker, built from the code
 
 ```bash
-git clone https://github.com/Kkkermit/Testify.git
-cd Testify
+git clone https://github.com/Kkkermit/Kurova.git
+cd Kurova
 cp .env.example .env      # fill in the token and IDs; leave MONGODB_URI blank
 docker compose up -d
 docker compose logs -f bot
@@ -44,8 +44,8 @@ docker compose logs -f bot
 ### 3. Node.js
 
 ```bash
-git clone https://github.com/Kkkermit/Testify.git
-cd Testify
+git clone https://github.com/Kkkermit/Kurova.git
+cd Kurova
 npm ci
 npm run setup             # asks for each value and checks it as you type
 npm run build
@@ -55,14 +55,14 @@ npm start
 For working on the code, use `npm run setup -- --dev` and `npm run dev` instead. That runs a separate test bot from
 `.env.development` and restarts on every save.
 
-[`docs/hosting.md`](https://github.com/Kkkermit/Testify/blob/main/docs/hosting.md) is the full hosting guide:
+[`docs/hosting.md`](https://github.com/Kkkermit/Kurova/blob/main/docs/hosting.md) is the full hosting guide:
 reverse proxies, what's in the image and what isn't, which hosts can run a bot, and a troubleshooting table.
 
 ## Configuration
 
 Everything is set in `.env`, and `npm run setup` writes it for you.
-[`.env.example`](https://github.com/Kkkermit/Testify/blob/main/.env.example) lists every variable with a comment, and
-[testify.lol/docs/configuration](https://testify.lol/docs/configuration) shows the same list as a table.
+[`.env.example`](https://github.com/Kkkermit/Kurova/blob/main/.env.example) lists every variable with a comment, and
+[the Kurova site](/docs/configuration) shows the same list as a table.
 
 | Variable               | Required | What it is                                                                            |
 | ---------------------- | :------: | ------------------------------------------------------------------------------------- |
@@ -88,9 +88,9 @@ DISABLED_FEATURES=music,casino
 ```
 
 Those features vanish from Discord's command menu, `/help`, the dashboard and the docs, and nothing in the database is
-deleted. [Switching features off](https://github.com/Kkkermit/Testify/blob/main/docs/features.md#switching-features-off) lists
+deleted. [Switching features off](https://github.com/Kkkermit/Kurova/blob/main/docs/features.md#switching-features-off) lists
 every feature that can go, and
-[Switching off a whole feature](https://testify.lol/docs/switching-features-off) explains how it works.
+[Switching off a whole feature](/docs/switching-features-off) explains how it works.
 
 ## Music
 
@@ -102,7 +102,7 @@ says which version the bot is using.
 
 The owner console's **Usage** tab reads its figures from [Shardlens](https://github.com/Kkkermit/Shardlens), which is
 off until you switch it on. `SHARDLENS_MONGODB=true` runs it inside the bot, on its own MongoDB, with nothing else to
-set up; [the analytics guide](https://github.com/Kkkermit/Testify/blob/main/docs/analytics.md) has that, a collector of
+set up; [the analytics guide](https://github.com/Kkkermit/Kurova/blob/main/docs/analytics.md) has that, a collector of
 your own for a bigger bot, and both on Railway.
 
 ## Where to host it

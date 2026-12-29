@@ -57,7 +57,7 @@ describe("findLeak", () => {
 /** Every article and command page, as a reader would receive it, has to pass, or it is refused at start-up. */
 describe("the real help corpus", () => {
 	const entries = realEntries();
-	const context = { bot: "Testify", prefix: "t?", repository: "https://github.com/Kkkermit/Testify" };
+	const context = { bot: "Testify", prefix: "t?" };
 
 	it("has articles and command pages to check", () => {
 		expect(entries.filter((entry) => entry.kind === "article").length).toBeGreaterThan(20);

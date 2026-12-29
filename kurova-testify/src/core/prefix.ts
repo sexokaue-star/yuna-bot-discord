@@ -25,6 +25,7 @@ import {
 	subcommandsOf,
 } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { containerPayload } from "@lib/discord/containers.util";
 import { PRIVATE_TIDY_MS } from "@lib/discord/discord.constants";
 import { replyTemporarily, tidyNote, withTidyNote } from "@lib/discord/tidyReply.util";
 
@@ -448,7 +449,12 @@ function withoutInteractionFlags(options: InteractionReplyOptions | InteractionE
 	return (kept === 0 ? rest : { ...rest, flags: kept }) as never;
 }
 
-/** A message deleted before the answer, by its author or by the command itself, still gets one, as a plain message. */
+/**
+ * A message deleted before the answer, by its author or by the command itself, still gets one, as a plain message.
+ * Converting here as well as in `reply()` catches a command that answered the interaction directly: on the prefix
+ * surface every answer passes through this file, so none of them leaves as an embed.
+ */
 function asReply(options: InteractionReplyOptions | InteractionEditReplyOptions | string): never {
-	return { ...(withoutInteractionFlags(options) as object), failIfNotExists: false } as never;
+	const payload = containerPayload(withoutInteractionFlags(options) as object) as object;
+	return { ...payload, failIfNotExists: false } as never;
 }

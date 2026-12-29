@@ -5,6 +5,7 @@ import { customId } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { requirePostable } from "@lib/discord/channels.util";
 import { button, row } from "@lib/discord/components.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { type VerifyConfig } from "@lib/settings/settings.types";
 
@@ -37,7 +38,7 @@ export async function publishVerifyPanel(
 	requirePostable(channel, language, [PermissionFlagsBits.EmbedLinks]);
 
 	const icon = guild.iconURL();
-	const payload = {
+	const payload = containerPayload({
 		embeds: [
 			embed({
 				category: "settings",
@@ -56,7 +57,7 @@ export async function publishVerifyPanel(
 				}),
 			),
 		],
-	};
+	});
 
 	if (config.messageId !== null) {
 		const existing = await channel.messages.fetch(config.messageId).catch(() => null);

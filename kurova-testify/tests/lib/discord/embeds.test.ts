@@ -1,11 +1,13 @@
-import { categoryColour, theme } from "@config/theme";
+import { theme } from "@config/theme";
 import { botName } from "@core/brand";
 import { embed, refusalEmbed, withPageFooter } from "@lib/discord/embeds.util";
 
 describe("embed", () => {
-	/** Read from the registry rather than spelled out, so repainting a category is not also a test edit. */
-	it("colours by category", () => {
-		expect(embed({ category: "economy" }).data.color).toBe(embed({ colour: categoryColour("economy") }).data.color);
+	/** The stripe is black whatever category or colour the caller names. */
+	it("is always black", () => {
+		expect(embed({ category: "economy" }).data.color).toBe(0);
+		expect(embed({ colour: "Red" }).data.color).toBe(0);
+		expect(embed({}).data.color).toBe(0);
 	});
 
 	it("always sets a footer, because Discord rejects an empty one", () => {

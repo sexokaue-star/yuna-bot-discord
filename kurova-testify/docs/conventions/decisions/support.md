@@ -14,7 +14,7 @@ is what makes it safe, so four things about it are load-bearing:
   anything else, and any failure, refusal or unknown id falls back to search. The default model gets Anthropic's
   server-side fallbacks; another one gets a plain request. At most `MODEL_CALLS_PER_HOUR` (120) questions reach
   it, identical questions are answered from a ten-minute cache, and each call is recorded against the Anthropic
-  API on the status page. Without a key it answers by BM25 search alone and contacts nobody, which keeps "Testify
+  API on the status page. Without a key it answers by BM25 search alone and contacts nobody, which keeps "Kurova
   never phones home" true by default.
 - **Nothing secret can leave, checked three times.** `findLeak` refuses a text holding any configured secret
   value, the password inside `MONGODB_URI`, a token or key shape, an email, a Discord id, an IP address, an

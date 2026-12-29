@@ -11,6 +11,7 @@ import { strings } from "@config/strings";
 import { theme } from "@config/theme";
 import { asMember, type CommandInput, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { personText } from "@lib/discord/people.util";
 import { discordTime, escapeMarkdown, formatDurationLong, truncate } from "@lib/format/format.util";
@@ -100,7 +101,7 @@ export function timedOutUntil(member: GuildMember | null, now = Date.now()): str
 
 /** Null when they take no direct messages. */
 export async function notifyTarget(user: User, builder: EmbedBuilder): Promise<Message | null> {
-	return user.send({ embeds: [builder] }).catch(() => null);
+	return user.send(containerPayload({ embeds: [builder] })).catch(() => null);
 }
 
 interface Field {

@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { checkContextMenu } from "@core/checks";
 import { UserFacingError } from "@core/errors";
-import { refusalEmbed, withoutPings } from "@lib/discord";
+import { containerPayload, refusalEmbed, withoutPings } from "@lib/discord";
 import { userInfoCard } from "@lib/info";
 import {
 	assertMenuTarget,
@@ -43,7 +43,7 @@ export default defineButton({
 
 		const refusal = await checkContextMenu(client, interaction, gate);
 		if (refusal !== null) {
-			await interaction.reply({ embeds: [refusalEmbed(refusal)], flags: MessageFlags.Ephemeral });
+			await interaction.reply(containerPayload({ embeds: [refusalEmbed(refusal)], flags: MessageFlags.Ephemeral }));
 			return;
 		}
 
@@ -55,23 +55,27 @@ export default defineButton({
 			if (action !== "unban") return;
 			const reason = interaction.fields.getTextInputValue("reason").trim() || DEFAULT_REASON;
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-			await interaction.editReply({ embeds: [await unbanAndSay(guild, target.id, interaction.user, reason)] });
+			await interaction.editReply(
+				containerPayload({ embeds: [await unbanAndSay(guild, target.id, interaction.user, reason)] }),
+			);
 			return;
 		}
 
 		const member = await memberIn(guild, target.id);
 		switch (action) {
 			case "info":
-				await interaction.reply({
-					...userInfoCard(target, member, interaction.user.id),
-					flags: MessageFlags.Ephemeral,
-				});
+				await interaction.reply(
+					containerPayload({
+						...userInfoCard(target, member, interaction.user.id),
+						flags: MessageFlags.Ephemeral,
+					}),
+				);
 				return;
 
 			case "cases": {
 				const page = await readCases(guild.id, { userId: target.id });
 				const answer = { embeds: [caseListEmbed(page, target.username)], flags: MessageFlags.Ephemeral } as const;
-				await interaction.reply(withoutPings(answer));
+				await interaction.reply(containerPayload(withoutPings(answer)));
 				return;
 			}
 

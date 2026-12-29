@@ -1,6 +1,7 @@
 import { instanceConfig } from "@config/instance";
 import { defineButton } from "@core/button";
 import { getPrefix } from "@database/repositories/prefixRepository";
+import { containerPayload } from "@lib/discord";
 import {
 	categoryControls,
 	categoryMenu,
@@ -29,23 +30,27 @@ export default defineButton({
 			const chosen = interaction.values[0] ?? HELP_HOME;
 
 			if (chosen === HELP_HOME) {
-				await interaction.update({
-					embeds: [helpHome(client, surface, prefix)],
-					components: [categoryMenu(client, surface, null, ownerId), helpLinks(client)],
-				});
+				await interaction.update(
+					containerPayload({
+						embeds: [helpHome(client, surface, prefix)],
+						components: [categoryMenu(client, surface, null, ownerId), ...helpLinks(client)],
+					}),
+				);
 				return;
 			}
 
 			const category = resolveCategory(chosen);
 			if (!category) return;
 
-			await interaction.update({
-				embeds: [categoryPage(client, category, 0, surface, prefix)],
-				components: [
-					categoryMenu(client, surface, category, ownerId),
-					categoryControls(category, 0, pagesOf(client, category).length, surface, ownerId),
-				],
-			});
+			await interaction.update(
+				containerPayload({
+					embeds: [categoryPage(client, category, 0, surface, prefix)],
+					components: [
+						categoryMenu(client, surface, category, ownerId),
+						categoryControls(category, 0, pagesOf(client, category).length, surface, ownerId),
+					],
+				}),
+			);
 			return;
 		}
 
@@ -57,13 +62,15 @@ export default defineButton({
 			const pages = pagesOf(client, category);
 			const page = Math.min(Math.max(0, Number.parseInt(args[2] ?? "0", 10) || 0), pages.length - 1);
 
-			await interaction.update({
-				embeds: [categoryPage(client, category, page, surface, prefix)],
-				components: [
-					categoryMenu(client, surface, category, ownerId),
-					categoryControls(category, page, pages.length, surface, ownerId),
-				],
-			});
+			await interaction.update(
+				containerPayload({
+					embeds: [categoryPage(client, category, page, surface, prefix)],
+					components: [
+						categoryMenu(client, surface, category, ownerId),
+						categoryControls(category, page, pages.length, surface, ownerId),
+					],
+				}),
+			);
 		}
 	},
 });

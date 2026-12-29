@@ -38,7 +38,6 @@ export function identityOf(user: ClientUser): BotIdentity {
 		bannerUrl: user.bannerURL({ size: 1024 }) ?? null,
 		accentColour: hexOf(user.accentColor),
 		supportUrl: instanceConfig().supportServer,
-		repositoryUrl: instanceConfig().repository,
 	};
 }
 
@@ -62,7 +61,6 @@ async function connectingIdentity(client: TestifyClient, now: number): Promise<B
 			bannerUrl: typeof user.banner === "string" ? cdn.banner(user.id, user.banner, { size: 1024 }) : null,
 			accentColour: hexOf(user.accent_color),
 			supportUrl: instanceConfig().supportServer,
-			repositoryUrl: instanceConfig().repository,
 		};
 		connecting = { value, at: now };
 		return value;

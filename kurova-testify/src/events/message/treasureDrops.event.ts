@@ -3,7 +3,7 @@ import { PermissionFlagsBits } from "discord.js";
 import { defineMessageHandler } from "@core/message";
 import { adjustWallet } from "@database/repositories/economyRepository";
 import { getTreasureConfig } from "@database/repositories/treasureRepository";
-import { canPostNow, embed } from "@lib/discord";
+import { canPostNow, containerPayload, embed } from "@lib/discord";
 import { formatNumber } from "@lib/format";
 
 interface DropState {
@@ -45,14 +45,16 @@ export default defineMessageHandler({
 
 		if (!message.channel.isSendable() || !canPostNow(message.channel, [PermissionFlagsBits.EmbedLinks])) return;
 
-		await message.channel.send({
-			embeds: [
-				embed({
-					category: "economy",
-					title: "💰 Treasure found",
-					description: `${message.author} stumbled across **${formatNumber(amount)}** and pocketed it.`,
-				}),
-			],
-		});
+		await message.channel.send(
+			containerPayload({
+				embeds: [
+					embed({
+						category: "economy",
+						title: "💰 Treasure found",
+						description: `${message.author} stumbled across **${formatNumber(amount)}** and pocketed it.`,
+					}),
+				],
+			}),
+		);
 	},
 });

@@ -88,9 +88,9 @@ describe("the goodbye panel", () => {
 
 		await goodbye.run(interaction as never, context("preview"));
 
-		const [sent] = interaction.reply.mock.calls[0] as unknown as [{ content: string; flags: number }];
-		expect(sent.content).toBe("**sam** has left.");
-		expect(sent.flags).toBe(MessageFlags.Ephemeral);
+		const [sent] = interaction.reply.mock.calls[0] as unknown as [{ flags: number }];
+		expect(JSON.stringify(sent)).toContain("**sam** has left.");
+		expect(sent.flags).toBe(MessageFlags.Ephemeral | MessageFlags.IsComponentsV2);
 		expect(applyGoodbye).not.toHaveBeenCalled();
 	});
 });

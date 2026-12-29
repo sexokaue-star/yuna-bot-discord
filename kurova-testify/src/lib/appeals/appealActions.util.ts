@@ -19,6 +19,7 @@ import {
 import { takesAppeals } from "@lib/appeals/appealLink.util";
 import { appealDecisionText, appealPost } from "@lib/appeals/appealPanel.util";
 import { canPostIn } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { channelUrl } from "@lib/format/format.util";
 import { TimedCache } from "@lib/infra/timedCache.util";
 import { banOn } from "@lib/moderation/bans.util";
@@ -261,7 +262,7 @@ export async function decideOnAppeal(
 	});
 	await client.users
 		.fetch(decided.userId)
-		.then((user) => user.send({ content: appealDecisionText(decided, guild.name), ...SILENT }))
+		.then((user) => user.send(containerPayload({ content: appealDecisionText(decided, guild.name), ...SILENT })))
 		.catch(() => {
 			client.logger.debug({ guildId: guild.id }, "[APPEALS] Could not tell the person what was decided.");
 		});

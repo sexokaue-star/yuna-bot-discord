@@ -1,6 +1,6 @@
 <div align="center">
 
-# Running Testify in Docker
+# Running Kurova in Docker
 
 The bot and a MongoDB, brought up together with one command — the same on Linux, macOS and Windows.
 
@@ -59,7 +59,7 @@ docker compose build && docker compose up -d
 ### Or run the published image
 
 Every release is built for `amd64` and `arm64` and published as
-[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Testify/pkgs/container/testify), so nothing has to be
+[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Kurova/pkgs/container/testify), so nothing has to be
 built on the server, which matters on a Raspberry Pi or a small cloud machine. When the project publishes a copy on
 Docker Hub, it carries the same tags, but the compose files use GHCR, which has no anonymous pull limit. With the two compose files
 and `.env` beside each other:
@@ -210,14 +210,14 @@ bot.
 
 ### Blip Host
 
-[Blip Host](https://bliphost.com/catalog/testify) is a paid hosting service for Discord bots, and Testify is one of the
-bots it can set up for you. You give it your bot's token, and it builds Testify, gives it a MongoDB database and a web
-address for the dashboard, and keeps it running. It is a separate service from Testify, run by an independent developer
+[Blip Host](https://bliphost.com/catalog/testify) is a paid hosting service for Discord bots, and Kurova is one of the
+bots it can set up for you. You give it your bot's token, and it builds Kurova, gives it a MongoDB database and a web
+address for the dashboard, and keeps it running. It is a separate service from Kurova, run by an independent developer
 in the United States, and it opened in December 2026.
 
 What you get:
 
-- Testify set up from its catalogue, or your own bot from GitHub
+- Kurova set up from its catalogue, or your own bot from GitHub
 - A managed MongoDB database, backed up daily, with each backup kept for 7 days
 - An `https://<name>.bliphost.app` address for the dashboard, or your own domain on its larger plan
 - Updates from this repository applied for you by default, with a backup taken first, and a way back to any of the
@@ -233,15 +233,15 @@ What to check before you pay:
 - **Music is off there by default.**
 - **It builds from source, not from the `Dockerfile`,** so the host has no emoji or Chinese, Japanese and Korean fonts
   of its own. The bot brings its own for those, so rank and welcome cards draw them rather than boxes.
-- **Memory.** Testify uses about 240 MB just after it starts, before anyone uses it, so pick a plan with room above
+- **Memory.** Kurova uses about 240 MB just after it starts, before anyone uses it, so pick a plan with room above
   that.
 - **A custom domain needs two changes:** the new address as a redirect in the Developer Portal, and
   `DASHBOARD_BASE_URL` set to it. Without the second, dashboard sign-in fails.
 - **Its servers are in the United States.**
-- **Who to ask:** Blip Host for billing and hosting, and [GitHub issues](https://github.com/Kkkermit/Testify/issues)
-  for a bug in Testify itself.
+- **Who to ask:** Blip Host for billing and hosting, and [GitHub issues](https://github.com/Kkkermit/Kurova/issues)
+  for a bug in Kurova itself.
 
-The Blip Host buttons in the README and on testify.lol are affiliate links: Testify's author earns a share of your first
+The Blip Host buttons in the README and on the Kurova site are affiliate links: Kurova's author earns a share of your first
 payment if you buy through one. The links on this page carry no referral code.
 
 ## The health check

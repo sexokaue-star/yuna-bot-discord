@@ -9,7 +9,7 @@ import {
 	issueCode,
 	markVerified,
 } from "@database/repositories/verificationRepository";
-import { successEmbed } from "@lib/discord";
+import { containerPayload, successEmbed } from "@lib/discord";
 import { escapeMarkdown } from "@lib/format";
 import { pickProblem } from "@lib/roles";
 
@@ -79,9 +79,11 @@ export default defineButton({
 		await member.roles.add(config.roleId, "Verification passed");
 		await markVerified(guild.id, interaction.user.id);
 
-		await interaction.reply({
-			embeds: [successEmbed(strings.verification.success)],
-			flags: MessageFlags.Ephemeral,
-		});
+		await interaction.reply(
+			containerPayload({
+				embeds: [successEmbed(strings.verification.success)],
+				flags: MessageFlags.Ephemeral,
+			}),
+		);
 	},
 });

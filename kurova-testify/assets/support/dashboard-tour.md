@@ -19,7 +19,7 @@ Everything you change applies to the one server you have open, and its name sits
 - **Status**: whether the bot is online and how quickly it answers.
 - **Notifications**: what the bot's owners want everybody to know, with a thumbs up you can give each one to say you have seen it.
 - **Help**: this assistant and a tour of every screen.
-- **Home page**, **Docs** and **Source code**: the website, open to anybody without signing in.
+- **Home page** and **Docs**: the website, open to anybody without signing in.
 
 ### Inside a server
 - **Overview**, **Inbox**, **This week**, **Channels**, **Members**, **Roles**, **Settings** and **Back up and copy** sit at the top, with **Dashboard access** for the server's owner and admins. The leaderboards are a tab on **Members**.

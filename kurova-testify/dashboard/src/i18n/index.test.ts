@@ -21,7 +21,8 @@ describe("the language a page opens in", () => {
 			["/ja/", "ja"],
 			["/", "de"],
 			["/docs", "de"],
-			["/en", "de"],
+			["/en", "en"],
+			["/pt", "de"],
 			["/fr/docs", "de"],
 		];
 
@@ -40,8 +41,8 @@ describe("a language tag the browser cannot format in", () => {
 			["en-US@posix", "en-US"],
 			["de_DE", "de-DE"],
 			["fr", "fr"],
-			["", "en"],
-			["not a tag", "en"],
+			["", "pt"],
+			["not a tag", "pt"],
 		];
 
 		expect(cases.filter(([reported, read]) => readableTag(reported) !== read)).toEqual([]);

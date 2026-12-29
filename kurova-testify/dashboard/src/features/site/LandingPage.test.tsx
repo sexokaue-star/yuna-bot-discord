@@ -141,7 +141,8 @@ describe("the landing page", () => {
 		expect(
 			links.map((link) => [link.textContent, link.getAttribute("href"), link.getAttribute("hreflang"), link.lang]),
 		).toEqual([
-			["English", "/", "en", "en"],
+			["Português (Brasil)", "/", "pt", "pt"],
+			["English", "/en", "en", "en"],
 			["Deutsch", "/de", "de", "de"],
 			["Español", "/es", "es", "es"],
 			["Français", "/fr", "fr", "fr"],

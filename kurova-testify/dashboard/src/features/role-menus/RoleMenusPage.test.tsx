@@ -23,7 +23,7 @@ describe("the role menus page", () => {
 
 		const admin = await screen.findByRole("checkbox", { name: /Admin/ });
 		expect(admin).toBeDisabled();
-		expect(screen.getByText("above Testify")).toBeInTheDocument();
+		expect(screen.getByText("above Kurova")).toBeInTheDocument();
 	});
 
 	/** The post follows the change; a refusal says so beside the form rather than failing silently. */

@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { defineCommand, inTextChannel } from "@core/command";
-import { embed, reply } from "@lib/discord";
+import { containerPayload, embed, reply } from "@lib/discord";
 import { titleCase } from "@lib/format";
 import { fetchJson } from "@lib/infra";
 
@@ -66,16 +66,18 @@ export default defineCommand({
 
 		const winner = collected?.first();
 
-		await interaction.followUp({
-			embeds: [
-				embed({
-					category: "games",
-					title: winner ? "Correct" : "Time is up",
-					description: winner
-						? `${winner.author} guessed it \u2014 it was **${titleCase(answer)}**.`
-						: `Nobody guessed it. It was **${titleCase(answer)}**.`,
-				}),
-			],
-		});
+		await interaction.followUp(
+			containerPayload({
+				embeds: [
+					embed({
+						category: "games",
+						title: winner ? "Correct" : "Time is up",
+						description: winner
+							? `${winner.author} guessed it \u2014 it was **${titleCase(answer)}**.`
+							: `Nobody guessed it. It was **${titleCase(answer)}**.`,
+					}),
+				],
+			}),
+		);
 	},
 });

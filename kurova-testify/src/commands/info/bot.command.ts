@@ -56,6 +56,7 @@ async function showSpecs(interaction: CommandInput, client: TestifyClient): Prom
 
 async function showInfo(interaction: CommandInput, client: TestifyClient): Promise<void> {
 	const partner = partnerLink(client.env, "info");
+	const buttons = [...projectLinkButtons(), ...(partner === null ? [] : [partnerButton(partner)])];
 
 	await reply(interaction, {
 		embeds: [
@@ -70,7 +71,7 @@ async function showInfo(interaction: CommandInput, client: TestifyClient): Promi
 				thumbnail: client.user?.displayAvatarURL(),
 			}),
 		],
-		components: [row(...projectLinkButtons(), ...(partner === null ? [] : [partnerButton(partner)]))],
+		components: buttons.length === 0 ? [] : [row(...buttons)],
 	});
 }
 

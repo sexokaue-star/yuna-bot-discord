@@ -1,5 +1,5 @@
 import { DEFAULT_PREFIX } from "@testify/shared";
-import { BookOpen, Code2, ExternalLink, MessageCircleQuestion, Terminal } from "lucide-react";
+import { BookOpen, ExternalLink, MessageCircleQuestion, Terminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Card, CARD_HEADING, DataList, DividedList, PageHeader } from "@/components/primitives";
@@ -115,11 +115,6 @@ export function HelpPage(): React.JSX.Element {
 									<ExternalLink size={13} aria-hidden="true" />
 								</a>
 							)}
-							<a href={bot.data.repositoryUrl} target="_blank" rel="noreferrer" className={LINK}>
-								<Code2 size={15} aria-hidden="true" />
-								{t("help.sourceCode")}
-								<ExternalLink size={13} aria-hidden="true" />
-							</a>
 						</>
 					)}
 				</div>

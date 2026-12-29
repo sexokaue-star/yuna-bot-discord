@@ -3,6 +3,7 @@ import { getActivitySettings } from "@database/repositories/botSettingsRepositor
 import { openConversationOf } from "@database/repositories/modmailRepository";
 import { attachDirectMessagePost, recordDirectMessage } from "@database/repositories/profileRepository";
 import { dmLogMessage, loggedUser } from "@lib/bot";
+import { containerPayload } from "@lib/discord";
 
 export default defineMessageHandler({
 	name: "directMessageLog",
@@ -32,11 +33,13 @@ export default defineMessageHandler({
 		if (!channel?.isTextBased() || !channel.isSendable()) return;
 
 		const posted = await channel.send(
-			dmLogMessage(loggedUser(message.author), {
-				content: message.content,
-				sentAt: message.createdAt,
-				attachmentUrls,
-			}),
+			containerPayload(
+				dmLogMessage(loggedUser(message.author), {
+					content: message.content,
+					sentAt: message.createdAt,
+					attachmentUrls,
+				}),
+			),
 		);
 		await attachDirectMessagePost(message.id, posted.id);
 	},

@@ -51,9 +51,8 @@ Gotchas found the hard way:
 
 - **Type `parts` as `ContainerPart[]` explicitly.** TypeScript otherwise narrows the array from its initial
   literal and rejects sections and rows appended later.
-- `container()` resolves `categoryColour`'s named colour to the number `setAccentColor` needs, so every panel's
-  stripe says which part of the bot it is; a colour discord.js cannot read falls back to `theme.colours.default`
-  rather than throwing. A colour is never worth failing a message over.
+- `container()` always sets a black accent (`0x000000`), whatever `category` or `accent` the caller names: the
+  stripe is the identity, and outcome is carried by the words. `embed()` is black the same way.
 - **Component text is cut to Discord's caps in `components.util.ts`** — button labels, placeholders, option text,
   modal titles and labels (`CAPS`) — because discord.js throws on longer text and the whole message fails. A form's
   field is filled in with no more than its `maxLength`, and a menu never lets more be picked than it lists.
@@ -78,5 +77,17 @@ Gotchas found the hard way:
   role members cannot mention needs Mention Everyone (`pingProblem` in `src/lib/roles/`), on Discord and the dashboard
   alike, and a role already chosen is kept whoever saves the other settings. A ticket's staff role is never @everyone.
 
-Embeds are still correct for one-shot results — `/beg`, `/rob`, `/work` — where buttons would add noise. Do not
-convert something just to convert it.
+One-shot results — `/beg`, `/rob`, `/work` — are still written as embeds where buttons would add noise, but they
+do not leave as embeds: `reply()`, the prefix adapter, the paginated-button update, `replyTemporarily`, the error
+path and `postToLogChannel` run the payload through `containerPayload`, which rewrites `content`/`embeds` into one
+black container — author and title as headings, fields as bold-labelled lines, thumbnail beside the text, image as
+a gallery, footer as small print, action rows moved inside — preserving ephemeral, files and mention rules (embed
+text never pinged and still does not; users named in `content` still do). Polls, stickers, empty payloads and
+already-V2 messages pass through untouched, since V2 cannot hold the first two. Direct sends that bypass those
+doors — a button's `interaction.update`/`reply`/`followUp`/`editReply`, a `channel.send`, a direct message — wrap
+their payload in `containerPayload` at the call site, so route new sends through one of the two. What stays plain
+is what a member authored to be plain or styled themselves: announcements, `/say`, a built embed, scheduled and
+auto-responder messages, the impersonate webhook, mod-mail and DM-log relays, and a test post (which must mirror
+the real one). Giveaways are posted by `discord-giveaways` as embeds it owns, so theirs are black rather than V2.
+Editing a message that is already V2 means replacing the whole container: a partial `content` or `components: []`
+edit is refused, so a count or a state change re-renders the post (the starboard, error triage).

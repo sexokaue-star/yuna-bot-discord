@@ -1,6 +1,6 @@
 # How it works
 
-Short write-ups of how parts of Testify are built and why, each with the code it describes. They are also on the
+Short write-ups of how parts of Kurova are built and why, each with the code it describes. They are also on the
 website's docs, under **How it works**.
 
 | Article                                                                         | What it covers                                                                            |

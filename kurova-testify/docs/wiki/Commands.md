@@ -1,6 +1,6 @@
 ## Every command, two ways
 
-Every Testify command works as a slash command and as a prefix command:
+Every Kurova command works as a slash command and as a prefix command:
 
 ```text
 /ban user:@someone reason:spamming
@@ -16,10 +16,10 @@ t?ban @someone spamming
 ## Where to find them
 
 - **In Discord:** `/help` lists every command by category, and `/help` with a command's name explains it.
-- **The full list:** [testify.lol/docs/commands](https://testify.lol/docs/commands), or
-  [`docs/commands.md`](https://github.com/Kkkermit/Testify/blob/main/docs/commands.md) in the repository. It's
+- **The full list:** [the Kurova site](/docs/commands), or
+  [`docs/commands.md`](https://github.com/Kkkermit/Kurova/blob/main/docs/commands.md) in the repository. It's
   generated from the code, so it always matches the bot.
-- **On the dashboard:** [Commands](https://testify.lol/commands), searchable, and each server's **Commands** screen,
+- **On the dashboard:** [Commands](/commands), searchable, and each server's **Commands** screen,
   where single commands can be switched off.
 
 ## What's there
@@ -60,4 +60,4 @@ Right-click a member or a message, then open **Apps**:
 ## Adding your own command
 
 One file in `src/commands/<category>/` makes a command that works both ways, and `/help` lists it straight away.
-[Adding a command](https://testify.lol/docs/adding-a-command) shows the whole file.
+[Adding a command](/docs/adding-a-command) shows the whole file.

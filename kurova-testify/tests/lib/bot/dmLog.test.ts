@@ -116,11 +116,9 @@ describe("the DM log's buttons", () => {
 
 		expect(user.send).toHaveBeenCalledWith({ content: "Thanks for the message!", allowedMentions: { parse: [] } });
 		expect(submitted.reply).toHaveBeenCalledWith(
-			expect.objectContaining({
-				content: expect.stringContaining("Sent to **@kermit**"),
-				flags: MessageFlags.Ephemeral,
-			}),
+			expect.objectContaining({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 }),
 		);
+		expect(JSON.stringify(submitted.reply.mock.calls)).toContain("Sent to **@kermit**");
 	});
 
 	/** A full-length reply was echoed whole after "Sent to", so the confirmation passed 2,000 and failed once it had sent. */
@@ -128,8 +126,8 @@ describe("the DM log's buttons", () => {
 		const submitted = pressed(OWNER, "a".repeat(2_000));
 		await run(submitted, "send");
 
-		const [confirmation] = submitted.reply.mock.calls[0] as unknown as [{ content: string }];
-		expect(confirmation.content.length).toBeLessThanOrEqual(2_000);
+		const [confirmation] = submitted.reply.mock.calls[0] as unknown as [object];
+		expect(JSON.stringify(confirmation).length).toBeLessThanOrEqual(2_200);
 	});
 });
 

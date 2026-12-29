@@ -34,11 +34,10 @@ describe("the instance config file", () => {
 		expect(readInstance({ name: "testify.config.json", path: "/nowhere", exists: false })).toEqual(INSTANCE_DEFAULTS);
 	});
 
-	it("keeps the defaults for whatever it leaves out, and tidies a repository address", () => {
+	it("keeps the defaults for whatever it leaves out", () => {
 		const config = readInstance(
 			json({
 				$schema: "./testify.config.schema.json",
-				repository: "https://github.com/someone/fork.git/",
 				supportServer: null,
 				operator: { name: "Sam's Servers", contact: "privacy@example.com" },
 				defaultPrefix: "!",
@@ -47,7 +46,6 @@ describe("the instance config file", () => {
 
 		expect(config).toEqual({
 			...INSTANCE_DEFAULTS,
-			repository: "https://github.com/someone/fork",
 			supportServer: null,
 			operator: { name: "Sam's Servers", contact: "privacy@example.com" },
 			defaultPrefix: "!",
@@ -59,7 +57,7 @@ describe("the instance config file", () => {
 		const problems = problemsIn(
 			json({
 				supportserver: "https://discord.gg/x",
-				repository: "https://gitlab.com/someone/fork",
+				repository: "https://example.com/fork",
 				operator: { name: "Sam", contact: "javascript:alert(1)" },
 				defaultPrefix: "t ?",
 				greetInviter: "yes",
@@ -68,14 +66,13 @@ describe("the instance config file", () => {
 
 		expect(problems).toEqual(
 			expect.arrayContaining([
-				"supportserver is not a setting this bot has",
-				expect.stringMatching(/^repository should be a GitHub repository/),
+				"supportserver, repository is not a setting this bot has",
 				expect.stringMatching(/^operator\.contact should be an email address or an https/),
 				"defaultPrefix cannot contain a space",
 				expect.stringMatching(/^greetInviter /),
 			]),
 		);
-		expect(problems).toHaveLength(5);
+		expect(problems).toHaveLength(4);
 	});
 
 	/** The link is on a public page, so an address that is not https, or half a partner, has to stop the start. */
@@ -188,7 +185,7 @@ describe("what a host sets in the file", () => {
 			.filter((path) => path !== OWNED_BY_THE_CONFIG)
 			.filter((path) => {
 				const text = readFileSync(path, "utf8");
-				return /discord\.gg\/xcMVwAVjSD|github\.com\/Kkkermit\/Testify|\bDEFAULT_PREFIX\b/.test(text);
+				return /discord\.gg\/xcMVwAVjSD|github\.com\/|\bDEFAULT_PREFIX\b/.test(text);
 			})
 			.map((path) => relative(ROOT, path));
 

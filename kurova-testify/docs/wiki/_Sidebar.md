@@ -2,7 +2,7 @@
 
 **Using it**
 
-- [Using Testify](Using-Testify)
+- [Using Kurova](Using-Kurova)
 - [The dashboard](The-dashboard)
 - [Commands](Commands)
 - [Help and troubleshooting](Help-and-troubleshooting)
@@ -19,8 +19,8 @@
 
 **Links**
 
-- [Website](https://testify.lol/)
-- [Dashboard](https://testify.lol/guilds)
-- [Status](https://testify.lol/status)
-- [Support server](https://discord.gg/xcMVwAVjSD)
-- [Releases](https://github.com/Kkkermit/Testify/releases)
+- [Website](/)
+- [Dashboard](/guilds)
+- [Status](/status)
+- [Support server](https://discord.gg/Vvsh3cpQKz)
+- [Releases](https://github.com/Kkkermit/Kurova/releases)

@@ -2,6 +2,7 @@ import { DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
 import { type TestifyClient } from "@core/client";
 import { UserFacingError } from "@core/errors";
 import { countReminders, createReminder, type StoredReminder } from "@database/repositories/reminderRepository";
+import { containerPayload } from "@lib/discord/containers.util";
 import { parseDuration } from "@lib/format/duration.util";
 import { formatDurationLong } from "@lib/format/format.util";
 import { deliveredText } from "@lib/reminders/reminderPanel.util";
@@ -87,10 +88,12 @@ export async function deliverReminder(
 
 		if (channel?.isSendable() === true) {
 			try {
-				await channel.send({
-					content: deliveredText(reminder, "channel"),
-					allowedMentions: { users: [reminder.userId] },
-				});
+				await channel.send(
+					containerPayload({
+						content: deliveredText(reminder, "channel"),
+						allowedMentions: { users: [reminder.userId] },
+					}),
+				);
 				return "channel";
 			} catch (error) {
 				if (!isFinal(error)) throw error;
@@ -100,7 +103,7 @@ export async function deliverReminder(
 
 	try {
 		const user = await client.users.fetch(reminder.userId);
-		await user.send({ content: deliveredText(reminder, "dm"), allowedMentions: { parse: [] } });
+		await user.send(containerPayload({ content: deliveredText(reminder, "dm"), allowedMentions: { parse: [] } }));
 		return "dm";
 	} catch (error) {
 		if (isFinal(error)) return null;

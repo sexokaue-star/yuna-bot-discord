@@ -52,7 +52,7 @@ load-bearing:
 needs:
 
 - **`release` tags and publishes it.** It reads the version from `package.json` and, when `release/v<version>` does
-  not exist yet, creates the tag and a GitHub Release named `v<version> Testify` on the pushed commit. The text is
+  not exist yet, creates the tag and a GitHub Release named `v<version> Kurova` on the pushed commit. The text is
   the merged release pull request's `## Release notes` section, up to the next level-two heading, so a release pull
   request is written with that section; without one GitHub's generated notes stand in. A push whose version is
   already tagged releases nothing, so **bumping the version is what makes a release**, and the bump pull request is

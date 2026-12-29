@@ -10,6 +10,7 @@ import { HOUR_MS } from "@config/constants";
 import { UserFacingError } from "@core/errors";
 import { canPostInChannel } from "@lib/discord/channels.util";
 import { linkButton, modalForm, row } from "@lib/discord/components.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { shownIn } from "@lib/discord/forwards.util";
 import { personText } from "@lib/discord/people.util";
@@ -160,7 +161,7 @@ export async function sendReport(
 	noteReport(guild.id, reporter.id, message.id, Date.now());
 
 	try {
-		await destination.send(reportPost({ reporter: reporter.user, message, reason, pingRoleId }));
+		await destination.send(containerPayload(reportPost({ reporter: reporter.user, message, reason, pingRoleId })));
 	} catch (error) {
 		forgetReport(guild.id, reporter.id, message.id);
 		throw error;

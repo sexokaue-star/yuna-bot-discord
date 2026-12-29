@@ -38,6 +38,7 @@ describe("screenView", () => {
 /** The website's pages, which no screen view is counted for; every other route is a dashboard screen. */
 const SITE_PAGES = new Set([
 	"/",
+	"/en",
 	"/de",
 	"/es",
 	"/fr",
@@ -48,7 +49,6 @@ const SITE_PAGES = new Set([
 	"/docs",
 	"/docs/:slug",
 	"/docs/guides/:articleId",
-	"/source-code/*",
 	"/status",
 	"/appearance",
 	"/sign-in",

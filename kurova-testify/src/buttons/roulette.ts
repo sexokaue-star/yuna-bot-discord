@@ -19,7 +19,7 @@ import {
 	spinNow,
 	spotFromKey,
 } from "@lib/casino";
-import { modalForm } from "@lib/discord";
+import { containerPayload, modalForm } from "@lib/discord";
 import { inOrder } from "@lib/infra";
 
 function seatOf(interaction: ComponentInteraction): Seat | null {
@@ -134,7 +134,9 @@ export default defineButton({
 							: undefined;
 				if (amount === undefined) return;
 				const { chip, wallet } = await changeChip(seat, roundId, amount);
-				await interaction.reply({ content: chipChosenLine(chip, wallet), flags: MessageFlags.Ephemeral });
+				await interaction.reply(
+					containerPayload({ content: chipChosenLine(chip, wallet), flags: MessageFlags.Ephemeral }),
+				);
 				return;
 			}
 
@@ -151,7 +153,7 @@ export default defineButton({
 				await interaction.deferUpdate();
 				const { refunded } = await clearMyBets(seat, roundId);
 				await redraw(interaction, roundId);
-				await interaction.followUp({ content: refundLine(refunded), flags: MessageFlags.Ephemeral });
+				await interaction.followUp(containerPayload({ content: refundLine(refunded), flags: MessageFlags.Ephemeral }));
 				return;
 			}
 

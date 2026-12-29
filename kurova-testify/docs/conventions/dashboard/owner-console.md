@@ -318,7 +318,7 @@ address too, so a host that never opens the console still hears of it.
 the home page, the sidebar, `/bot info`, `/help`, the greeting and the mention reply, read from `partner_click`'s
 `from` property. They are the copy's own numbers, whatever the partner's reporting says.
 
-**Testify never phones home.** The runtime tab reports the version it is running and links the releases page; it
+**Kurova never phones home.** The runtime tab reports the version it is running and links the releases page; it
 does not check for a newer one. A self-hosted bot that contacts a server on a timer is not something to ship by
 default, and the tab says so in as many words.
 

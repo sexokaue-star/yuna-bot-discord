@@ -9,11 +9,12 @@ import fr from "@/i18n/locales/fr.json";
 import italian from "@/i18n/locales/it.json";
 import ja from "@/i18n/locales/ja.json";
 import nl from "@/i18n/locales/nl.json";
+import pt from "@/i18n/locales/pt.json";
 import ru from "@/i18n/locales/ru.json";
 
-const REPOSITORY = "https://github.com/Kkkermit/Testify";
 const HOMES: Record<Locale, string> = {
-	en: "/",
+	pt: "/",
+	en: "/en",
 	de: "/de",
 	es: "/es",
 	fr: "/fr",
@@ -23,6 +24,7 @@ const HOMES: Record<Locale, string> = {
 	ru: "/ru",
 };
 const LANDING: Record<Locale, Pick<typeof en.landing, "pageTitle" | "description" | "title">> = {
+	pt: pt.landing,
 	en: en.landing,
 	de: de.landing,
 	es: es.landing,
@@ -33,7 +35,7 @@ const LANDING: Record<Locale, Pick<typeof en.landing, "pageTitle" | "description
 	ru: ru.landing,
 };
 
-const homes = prerenderHomes({ repository: REPOSITORY, version: "2.8.0" });
+const homes = prerenderHomes();
 const home = (locale: Locale): string => homes[HOMES[locale]]?.html ?? "";
 const lookup = (dictionary: object, key: string): string =>
 	String(key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], dictionary));
@@ -41,7 +43,7 @@ const decode = (html: string): string =>
 	html.replaceAll("&#39;", "'").replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 
 describe("the home page in every language", () => {
-	/** A search engine treats the eight as one page only if each is wholly in its own language and says which it is. */
+	/** A search engine treats the nine as one page only if each is wholly in its own language and says which it is. */
 	it("takes each version's title, description, one heading and language from its own strings", () => {
 		const wrong = LOCALES.filter((locale) => {
 			const page = homes[HOMES[locale]];
@@ -59,7 +61,7 @@ describe("the home page in every language", () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it("names all eight versions and the English one for any other language, on every version", () => {
+	it("names all nine versions and the Portuguese one for any other language, on every version", () => {
 		const expected = { ...HOMES, "x-default": "/" };
 
 		expect(
@@ -101,26 +103,29 @@ describe("the home page in every language", () => {
 	});
 
 	/** The invite needs the bot's application id, which only the running bot knows, so the server fills it or drops it. */
-	it("leaves the invite links for the server, and links the docs and the repository on every version", () => {
+	it("leaves the invite links for the server, links the docs, and links no source on any version", () => {
 		const missing = LOCALES.filter((locale) => {
 			const html = home(locale);
 			return (
 				!html.includes('<!--invite--><a href="{invite}">') ||
 				!html.includes('<a href="/docs">') ||
-				!html.includes(`<a href="${REPOSITORY}" rel="noreferrer">`)
+				html.includes("github.com") ||
+				html.includes("/source-code")
 			);
 		});
 
 		expect(missing).toEqual([]);
 	});
 
-	/** A crawler finds the other versions by following links, so each names all eight in their own language. */
+	/** A crawler finds the other versions by following links, so each names all nine in their own language. */
 	it("links every language's home from every version, by the language's own name", () => {
 		const links = LOCALES.map((locale) => `<a href="${HOMES[locale]}" hreflang="${locale}" lang="${locale}"`);
 		const wrong = LOCALES.filter((here) => {
 			const html = home(here);
 			const named = LOCALES.every((locale) =>
-				new RegExp(`hreflang="${locale}" lang="${locale}"[^>]*>${LOCALE_NAMES[locale]}</a>`).test(html),
+				new RegExp(
+					`hreflang="${locale}" lang="${locale}"[^>]*>${LOCALE_NAMES[locale].replace(/[()]/g, "\\$&")}</a>`,
+				).test(html),
 			);
 			const current = [...html.matchAll(/hreflang="(\w+)"[^>]* aria-current="true"/g)].map((match) => match[1]);
 			return !links.every((link) => html.includes(link)) || !named || current.join() !== here;

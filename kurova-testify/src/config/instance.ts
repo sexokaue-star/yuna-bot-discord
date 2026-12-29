@@ -10,13 +10,11 @@ import {
 	type InstanceOperator,
 	plainLine,
 	prefixText,
-	repositoryCoordinates,
 } from "@testify/shared";
 
 /** What makes a copy of the bot somebody's own, read from `testify.config.json` beside `.env`. Nothing here is secret. */
 
 interface InstanceConfig {
-	repository: string;
 	supportServer: string | null;
 	developer: string;
 	operator: InstanceOperator | null;
@@ -27,9 +25,8 @@ interface InstanceConfig {
 }
 
 export const INSTANCE_DEFAULTS: Readonly<InstanceConfig> = Object.freeze({
-	repository: "https://github.com/Kkkermit/Testify",
-	supportServer: "https://discord.gg/xcMVwAVjSD",
-	developer: "Kkermit",
+	supportServer: "https://discord.gg/Vvsh3cpQKz",
+	developer: "Vitor",
 	operator: null,
 	defaultPrefix: DEFAULT_PREFIX,
 	greetInviter: true,
@@ -43,16 +40,6 @@ const httpsLink = z
 	.max(200, "is too long")
 	.regex(/^https:\/\/[^\s<>"]+$/, "should be an https:// link");
 
-const repository = httpsLink
-	.refine(
-		(value) => repositoryCoordinates(value) !== null,
-		"should be a GitHub repository, like https://github.com/you/your-fork",
-	)
-	.transform((value) => {
-		const { owner, repo } = repositoryCoordinates(value) ?? { owner: "", repo: "" };
-		return `https://github.com/${owner}/${repo}`;
-	});
-
 const contact = z
 	.string()
 	.trim()
@@ -61,11 +48,6 @@ const contact = z
 
 export const instanceFileSchema = z.strictObject({
 	$schema: z.string().optional(),
-	repository: repository
-		.describe(
-			"Your copy's GitHub repository. The website's source browser shows it, and the bot's Source code buttons open it.",
-		)
-		.optional(),
 	supportServer: z
 		.union([z.null(), httpsLink], "should be an https:// link or null")
 		.describe("Where the bot's Support buttons lead, such as a Discord invite. null hides them.")

@@ -2,8 +2,7 @@
 
 The bot can serve two web pages from the same program:
 
-- **The website** is public. It has a landing page, these docs, a browser for the source code, and the status and
-  appearance pages. It is on unless you switch it off.
+- **The website** is public. It has a landing page, these docs, and the status and appearance pages. It is on unless you switch it off.
 - **The dashboard** is where server admins change the bot's settings after signing in with Discord. It is off unless you
   switch it on.
 
@@ -15,16 +14,12 @@ After `npm run build`, `npm start` serves the website at `http://localhost:3000`
 serves it at `http://localhost:5174`. It listens on `DASHBOARD_PORT` and `DASHBOARD_BIND`, which by default keep it on
 your own computer until you put a web server in front of it (see [Putting it on the internet](#putting-it-on-the-internet)).
 
-| Setting             | What it does                                                                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_ENABLED`      | `false` switches the website off, so the bot opens no port at all. It changes nothing while the dashboard is on, which serves the website too |
-| `SITE_GITHUB_TOKEN` | Optional. A GitHub token raises GitHub's limit of 60 requests an hour and shows the repository's traffic                                      |
-| `INDEXNOW_KEY`      | Optional. Tells Bing and other search engines about the site's pages each time the bot starts                                                 |
+| Setting        | What it does                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_ENABLED` | `false` switches the website off, so the bot opens no port at all. It changes nothing while the dashboard is on, which serves the website too |
+| `INDEXNOW_KEY` | Optional. Tells Bing and other search engines about the site's pages each time the bot starts                                                 |
 
-The docs on the website are this repository's own Markdown files, built into the page, so they always match the version
-you run. The source code browser and the repository's numbers come from GitHub when somebody opens that page, and are
-kept for an hour. The traffic chart needs a token with **Administration: read** on the repository. GitHub only keeps 14
-days of traffic, so the bot saves each day it reads, for up to a year.
+The docs on the website are Markdown files built into the page, so they always match the version you run.
 
 ### Being found
 
@@ -33,8 +28,8 @@ JavaScript can read it. With `DASHBOARD_BASE_URL` set to the site's public addre
 `/sitemap.xml`, names it in `robots.txt`, and gives each page a canonical address. [`/llms.txt`](https://llmstxt.org)
 lists the docs for AI tools, and each docs page is also available as Markdown at `/docs/<page>.md`.
 
-The home page has its own address in each of the eight languages: `/` in English, and `/de`, `/es`, `/fr`, `/it`,
-`/ja`, `/nl` and `/ru`. Each version tells search engines about the others, so a search in French can show the French
+The home page has its own address in each of the nine languages: `/` in Portuguese (Brazil), and `/en`, `/de`,
+`/es`, `/fr`, `/it`, `/ja`, `/nl` and `/ru`. Each version tells search engines about the others, so a search in French can show the French
 page.
 
 The home page also tells search engines, in structured data, the bot's name, what it is, the release it runs, its

@@ -1,6 +1,6 @@
 # Testing on three operating systems
 
-Testify has more than 5,000 tests. Every pull request runs them on Windows, with coverage and a real MongoDB, and every
+Kurova has more than 5,000 tests. Every pull request runs them on Windows, with coverage and a real MongoDB, and every
 night they run on Windows, Linux and macOS. Windows is the one checked on every change because it is what most
 people clone the bot onto, and it is the system most open-source projects test least.
 
@@ -94,4 +94,4 @@ looks like protection.
 ---
 
 _Testify is an open-source Discord bot with a web dashboard. The code is on
-[GitHub](https://github.com/Kkkermit/Testify), and a star there helps other people find it._
+[GitHub](https://github.com/Kkkermit/Kurova), and a star there helps other people find it._

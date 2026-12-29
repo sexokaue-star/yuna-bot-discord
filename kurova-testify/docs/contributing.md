@@ -1,11 +1,11 @@
 <div align="center">
 
-# Contributing to Testify
+# Contributing to Kurova
 
 Issues and pull requests are both welcome — including from first-timers.
 
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-8b5cf6?style=for-the-badge&logo=github)](https://github.com/Kkkermit/Testify/pulls)
-[![Target branch: develop](https://img.shields.io/badge/target_branch-develop-0ea5e9?style=for-the-badge&logo=git&logoColor=white)](https://github.com/Kkkermit/Testify/tree/develop)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-8b5cf6?style=for-the-badge&logo=github)](https://github.com/Kkkermit/Kurova/pulls)
+[![Target branch: develop](https://img.shields.io/badge/target_branch-develop-0ea5e9?style=for-the-badge&logo=git&logoColor=white)](https://github.com/Kkkermit/Kurova/tree/develop)
 [![Code style: Prettier](https://img.shields.io/badge/code_style-prettier-F7B93E?style=for-the-badge&logo=prettier&logoColor=black)](../.prettierrc)
 [![Commits: commitlint](https://img.shields.io/badge/commits-commitlint-000000?style=for-the-badge&logo=commitlint&logoColor=white)](../commitlint.config.mjs)
 
@@ -267,8 +267,8 @@ lint-staged runs ESLint and Prettier on the staged files only. There is no `pre-
 
 ## Reporting a bug or asking for a feature
 
-Open an issue from the [templates](https://github.com/Kkkermit/Testify/issues/new/choose) — they ask for what is
-needed to act on it. For setup help, the [support server](https://discord.gg/xcMVwAVjSD) is quicker.
+Open an issue from the [templates](https://github.com/Kkkermit/Kurova/issues/new/choose) — they ask for what is
+needed to act on it. For setup help, the [support server](https://discord.gg/Vvsh3cpQKz) is quicker.
 
 > [!WARNING]
 > **Never report a security problem in a public issue.** See [`security.md`](security.md) for the private route.

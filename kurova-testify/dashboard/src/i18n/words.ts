@@ -5,7 +5,7 @@ export type PageWords = (typeof PAGE_WORDS)[number];
 
 /** The few of those that another page shows too, which stay with the words every page gets. */
 export const SHOWN_ELSEWHERE: Record<PageWords, readonly string[]> = {
-	owner: ["releases", "server", "title"],
+	owner: ["server", "title"],
 	legal: ["backToDashboard"],
 };
 

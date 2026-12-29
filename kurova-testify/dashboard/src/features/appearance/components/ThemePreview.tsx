@@ -20,41 +20,52 @@ function Mock({ scheme }: { scheme: "light" | "dark" }): React.JSX.Element {
 	);
 }
 
+/** One theme as a clickable card: the sample, its name and what choosing it does. */
 export function ThemePreview({
 	theme,
 	icon: Icon,
 	label,
+	hint,
 	selected,
+	onSelect,
 }: {
 	theme: Theme;
 	icon: LucideIcon;
 	label: string;
+	hint: string;
 	selected: boolean;
+	onSelect: (theme: Theme) => void;
 }): React.JSX.Element {
 	return (
-		<figure className="flex flex-col gap-2">
-			<div
-				className={cn(
-					"h-20 overflow-hidden rounded-card border transition-colors duration-200",
-					selected ? "border-primary ring-primary/30 ring-2" : "border-border",
-				)}
-			>
+		<button
+			type="button"
+			aria-pressed={selected}
+			aria-label={`${label}: ${hint}`}
+			onClick={() => onSelect(theme)}
+			className={cn(
+				"rounded-card flex flex-col gap-2 border p-2 text-left transition duration-150",
+				"hover:-translate-y-0.5 hover:shadow-md",
+				"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+				selected ? "border-primary ring-primary/30 bg-primary/5 ring-2" : "border-border hover:border-foreground/40",
+			)}
+		>
+			<span className="rounded-card block h-20 w-full overflow-hidden border border-border">
 				{theme === "system" ? (
-					<div className="relative h-full">
+					<span className="relative block h-full">
 						<Mock scheme="light" />
-						<div className="absolute inset-0 [clip-path:polygon(100%_0,100%_100%,35%_100%)]">
+						<span className="absolute inset-0 block [clip-path:polygon(100%_0,100%_100%,35%_100%)]">
 							<Mock scheme="dark" />
-						</div>
-					</div>
+						</span>
+					</span>
 				) : (
 					<Mock scheme={theme} />
 				)}
-			</div>
-
-			<figcaption className="text-muted-foreground flex items-center gap-2 text-xs">
-				<Icon size={13} aria-hidden="true" />
+			</span>
+			<span className="flex items-center gap-2 text-sm font-medium">
+				<Icon size={14} aria-hidden="true" />
 				{label}
-			</figcaption>
-		</figure>
+			</span>
+			<span className="text-muted-foreground text-xs">{hint}</span>
+		</button>
 	);
 }

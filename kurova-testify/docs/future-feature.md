@@ -165,7 +165,7 @@ server, and each should be before it is relied on.
 - **The ticket flow, after its move into `src/lib/tickets/`.** Open, lock and unlock, claim, add and remove a member,
   and close with a transcript. The behaviour was copied line for line and is covered by `ticketFlow.test.ts`, but
   only against mocked channels.
-- **Ticket transcripts written by Testify itself.** Capturing a channel is tested against messages discord.js builds
+- **Ticket transcripts written by Kurova itself.** Capturing a channel is tested against messages discord.js builds
   from Discord's own payloads, and posting the file, saving its pictures and the dashboard reading it back against a
   mocked `fetch`. Two things are not yet seen against live Discord: that asking the media proxy for a scaled copy
   (`width`, `height`, `format=webp` on a signed attachment address, as Discord's own client asks) answers with one, which
@@ -235,7 +235,7 @@ load. `npm run build` prints each chunk's gzipped size.
 ### Start-up
 
 `mathjs` and the transcript renderer loading on first use took start-up's module loading from about 2.1 s to about
-1.2 s; both have since been replaced by Testify's own code (`src/lib/math`, `src/lib/tickets/transcriptHtml.util.ts`),
+1.2 s; both have since been replaced by Kurova's own code (`src/lib/math`, `src/lib/tickets/transcriptHtml.util.ts`),
 with nothing to load. The Anthropic SDK (about 0.1 s, used only with `SUPPORT_AI_API_KEY` set) is the next candidate; its
 `instanceof` check in `blamesAnthropic` is what keeps it loaded at start-up.
 

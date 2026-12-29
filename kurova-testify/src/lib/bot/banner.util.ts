@@ -1,5 +1,4 @@
 import { type Client } from "discord.js";
-import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { type Paint, painter } from "@core/terminal";
@@ -156,7 +155,6 @@ export function bannerLines(facts: BannerFacts, paint: Paint = painter()): strin
 		fact(ICONS.messages, "Messages", `${formatNumber(facts.loaded.messageHandlers)} loaded`),
 		"",
 		...(facts.watching ? [`  ${paint.yellow(RELOAD_GLYPH)} ${paint.bold("Hot reload is on")}`, ""] : []),
-		paint.grey(`  ${instanceConfig().repository}`),
 		"",
 	];
 }

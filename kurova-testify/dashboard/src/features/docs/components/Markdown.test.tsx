@@ -6,7 +6,6 @@ import { expectNoViolations } from "@/test/axe";
 import { renderWithProviders } from "@/test/renderWithProviders";
 
 const context = {
-	repository: "https://github.com/Kkkermit/Testify",
 	pagesByFile: PAGES_BY_FILE,
 	pagesBySection: PAGES_BY_SECTION,
 };
@@ -26,8 +25,7 @@ describe("Markdown", () => {
 		expect(page.querySelector("script, img, [onclick], [onerror]")).toBeNull();
 	});
 
-	/** /source-code draws the whole README on every copy, so a link that pays its author has to stay in raw HTML. */
-	it("shows the README's affiliate link and its label on GitHub only, never on a copy's site", async () => {
+	it("shows no affiliate link or label from the README on the site", async () => {
 		const page = show(await LOADERS["README.md"]());
 
 		await screen.findByRole("heading", { name: "Documentation" });
@@ -44,11 +42,12 @@ describe("Markdown", () => {
 		}
 	});
 
-	it("links a file the docs show to its page, any other to the source browser, and the web to the web", async () => {
+	it("links a file the docs show to its page, any other file to nothing, and the web to the web", async () => {
 		show("[hosting](docs/hosting.md) [loader](src/core/loader.ts) [web](https://discord.com)");
 
 		expect((await screen.findByRole("link", { name: "hosting" })).getAttribute("href")).toBe("/docs/docker");
-		expect(screen.getByRole("link", { name: "loader" }).getAttribute("href")).toBe("/source-code/src/core/loader.ts");
+		expect(screen.queryByRole("link", { name: "loader" })).toBeNull();
+		expect(screen.getByText("loader")).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: "web" }).getAttribute("href")).toBe("https://discord.com");
 	});
 
@@ -58,9 +57,8 @@ describe("Markdown", () => {
 
 		expect(await screen.findByText("commands: 86")).toBeInTheDocument();
 		expect(page.querySelector("img")).toBeNull();
-		expect(screen.getByRole("link", { name: /rank card/i }).getAttribute("href")).toBe(
-			"https://github.com/Kkkermit/Testify/blob/HEAD/docs/images/bot/rank-card.png",
-		);
+		expect(screen.getByText("Rank card")).toBeInTheDocument();
+		expect(screen.queryByRole("link", { name: /rank card/i })).toBeNull();
 	});
 
 	it("gives headings GitHub's anchors and an alert its label", async () => {

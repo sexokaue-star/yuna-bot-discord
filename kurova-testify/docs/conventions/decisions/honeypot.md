@@ -22,7 +22,7 @@ every channel they can see. Eleven things about it are load-bearing:
   it is asked whether the ban stands (`giveBan`); if that is not answered either, the record is left for the job, which
   lifts the ban if there is one. A catch cut short by a restart is
   lifted but gets no case, and one cut short between the DM and the ban leaves them in the server with the DM.
-- **A moderator's ban stands** (`banAndLift`, `liftHoneypotBan`). Every ban, softban and unban Testify gives one person
+- **A moderator's ban stands** (`banAndLift`, `liftHoneypotBan`). Every ban, softban and unban Kurova gives one person
   goes through `banInOrder`, so a `/ban` or `/softban` at the same moment waits for the catch or is seen by it. A ban
   given by hand is looked for just before the honeypot's, and the unban, here and in `softbanExpiry`, lifts only a ban
   whose reason starts with the honeypot's own words. If Discord does not say whether somebody is banned, nobody is

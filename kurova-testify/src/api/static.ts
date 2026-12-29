@@ -180,13 +180,12 @@ function headed(
 		);
 		// A language's home is not a page under the English one, so it gets the home page's data rather than a trail.
 		if (isHome(path, pages)) {
-			const { repository, profiles } = instanceConfig();
+			const { profiles } = instanceConfig();
 			return withStructuredData(shown, described, {
 				base: publicUrl,
-				repository,
 				profiles,
 				version: releaseVersion(),
-				language: page.lang ?? "en",
+				language: page.lang ?? "pt",
 			});
 		}
 		return publicUrl === null ? shown : withBreadcrumbs(shown, crumbsOf(path, page, pages, publicUrl, card.name));
@@ -251,7 +250,7 @@ const UNKNOWN_DOC = /^\/docs\/(?!guides$)[^/]+$/;
 const firstPart = (path: string): string => path.split("/")[1] ?? "";
 
 /** The first part of every address the app draws and the build writes no page for. */
-const APP_PAGES = new Set([...SCREEN_ROUTES.map(firstPart), "appearance", "docs", "sign-in", "source-code", "status"]);
+const APP_PAGES = new Set([...SCREEN_ROUTES.map(firstPart), "appearance", "docs", "sign-in", "status"]);
 
 /** Serves the built app and its pages; what it returns lists the addresses the sitemap and IndexNow announce. */
 export function serveDashboard(
@@ -329,11 +328,10 @@ export function serveDashboard(
 			return context.body(new Uint8Array(body));
 		}
 
-		// A missing file is a 404: answering `/favicon.ico` with the page hands a home-screen icon an HTML document. The
-		// source browser's addresses are the repository's own paths, so a `.ts` under it is a page rather than an asset.
+		// A missing file is a 404: answering `/favicon.ico` with the page hands a home-screen icon an HTML document.
 		// `extname` finds nothing in `/.env` or `/.git/config`, so a dot file or folder is looked for by itself.
 		const isFile = context.req.path.includes("/.") || extname(context.req.path) !== "";
-		if (isFile && !context.req.path.startsWith("/source-code/")) return missing(context);
+		if (isFile) return missing(context);
 
 		context.header("Cache-Control", "no-cache");
 		const path = context.req.path.length > 1 ? context.req.path.replace(/\/+$/, "") : context.req.path;

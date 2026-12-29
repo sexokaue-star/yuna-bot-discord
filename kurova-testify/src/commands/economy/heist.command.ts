@@ -2,7 +2,7 @@ import { ECONOMY } from "@config/constants";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { getOrCreateAccount } from "@database/repositories/economyRepository";
-import { reply } from "@lib/discord";
+import { containerPayload, reply } from "@lib/discord";
 import { activeHeists, finishHeist, type HeistState, heistForming, readyAt } from "@lib/economy";
 import { discordTime, formatNumber } from "@lib/format";
 
@@ -59,8 +59,8 @@ export default defineCommand({
 		client.timers.after(`heist:${guild.id}`, ECONOMY.heistJoinWindowMs, () =>
 			finishHeist(guild.id, async (message) => {
 				// A message somebody deleted has no buttons left to take away.
-				await interaction.editReply({ components: [] }).catch(() => undefined);
-				return interaction.followUp({ ...message, allowedMentions: { parse: [] } });
+				await interaction.editReply(containerPayload({ content: "## 🎭 The heist is on…" })).catch(() => undefined);
+				return interaction.followUp(containerPayload({ ...message, allowedMentions: { parse: [] } }));
 			}),
 		);
 	},

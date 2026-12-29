@@ -139,7 +139,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 
 			<Questions dashboard={dashboard} />
 
-			<section aria-label={t("landing.openSource")} className="grid grid-cols-1 gap-4 py-10 lg:grid-cols-2">
+			<section aria-label={t("landing.selfHost.title")} className="grid grid-cols-1 gap-4 py-10">
 				<Card className="flex flex-col gap-4">
 					<h2 className={SECTION_TITLE}>{t("landing.selfHost.title")}</h2>
 					<p className="text-muted-foreground text-sm">{t("landing.selfHost.body")}</p>
@@ -157,16 +157,6 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 							</li>
 						))}
 					</ol>
-				</Card>
-
-				<Card className="flex flex-col gap-4">
-					<h2 className={SECTION_TITLE}>{t("landing.source.title")}</h2>
-					<p className="text-muted-foreground text-sm">
-						{t("landing.source.body", { version: site.data?.version ?? "" })}
-					</p>
-					<Link to="/source-code" className={cn(SECONDARY, "mt-auto self-start")}>
-						{t("landing.source.browse")}
-					</Link>
 				</Card>
 			</section>
 

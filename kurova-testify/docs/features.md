@@ -1,8 +1,8 @@
-# What Testify does
+# What Kurova does
 
 ## Features
 
-Testify is one bot that covers what most servers add several bots for. Every command works as a slash command and with a
+Kurova is one bot that covers what most servers add several bots for. Every command works as a slash command and with a
 prefix (`/ban` and `t?ban`), and a server can switch off anything it doesn't want.
 
 [`commands.md`](commands.md) lists every command, subcommand and alias, and is generated from the code, so it is always
@@ -181,7 +181,7 @@ Each feature is declared once, in [`shared/src/botFeatures.ts`](../shared/src/bo
 
 ## Compared with version 1
 
-Testify v2 is a rewrite of the original JavaScript bot in TypeScript.
+Kurova v2 is a rewrite of the original JavaScript bot in TypeScript.
 
 |                  | v1 (JavaScript)                                                       | v2 (TypeScript)                                                    |
 | ---------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |

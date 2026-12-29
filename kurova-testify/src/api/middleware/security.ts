@@ -23,13 +23,10 @@ const CSP = [
 	"form-action 'self'",
 ].join("; ");
 
-/** Each language's home page besides English, which is the root. */
-const LANGUAGE_HOMES = BOT_LANGUAGES.filter((language) => language !== "en").join("|");
+/** Each language's home page besides Portuguese, which is the root. */
+const LANGUAGE_HOMES = BOT_LANGUAGES.filter((language) => language !== "pt").join("|");
 
-/**
- * The website's own pages, which are there to be found; the source browser is not, since a crawler sees an empty shell
- * there and would walk GitHub through the bot.
- */
+/** The website's own pages, which are there to be found. */
 const INDEXABLE = new RegExp(`^/(?:docs(?:/guides/[\\w-]+|/[\\w-]+)?|terms|privacy|${LANGUAGE_HOMES})?/?$`);
 
 /** A search engine shows the site's icon beside a result only when it may fetch and keep it. */

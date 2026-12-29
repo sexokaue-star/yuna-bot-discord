@@ -5,6 +5,7 @@ import {
 	type GuildMember,
 	type InteractionEditReplyOptions,
 	type InteractionReplyOptions,
+	ComponentType,
 	MessageFlags,
 	type Role,
 	type TextBasedChannel,
@@ -272,7 +273,15 @@ export function serialiseReply(reply: InteractionReplyOptions | InteractionEditR
 	}
 
 	if ((payload.components ?? []).length > 0) {
-		outputs.push({ kind: "dropped", what: isV2(payload.flags) ? "panel" : "buttons" });
+		if (!isV2(payload.flags)) {
+			outputs.push({ kind: "dropped", what: "buttons" });
+		} else {
+			// A converted embed arrives as a black container; its words can still be drawn, its controls cannot.
+			const shown = { texts: [] as string[], dropped: false };
+			for (const component of payload.components ?? []) readComponent(component, shown);
+			if (shown.texts.length > 0) outputs.push({ kind: "text", content: shown.texts.join("\n\n") });
+			if (shown.dropped || shown.texts.length === 0) outputs.push({ kind: "dropped", what: "panel" });
+		}
 	}
 
 	if ((payload.files ?? []).length > 0) outputs.push({ kind: "dropped", what: "attachment" });
@@ -295,6 +304,31 @@ export function namesIn(outputs: readonly RunOutput[], client: TestifyClient, gu
 		}
 	}
 	return names;
+}
+
+/** The text a Components V2 payload shows, and whether anything in it cannot cross to a browser. */
+function readComponent(component: unknown, shown: { texts: string[]; dropped: boolean }): void {
+	if (typeof component !== "object" || component === null) return;
+	const raw = component as { toJSON?: () => unknown };
+	const node = (typeof raw.toJSON === "function" ? raw.toJSON() : component) as {
+		type?: number;
+		content?: string;
+		components?: unknown[];
+		accessory?: unknown;
+	};
+
+	if (node.type === ComponentType.TextDisplay && typeof node.content === "string" && node.content.trim() !== "") {
+		shown.texts.push(node.content);
+	} else if (
+		node.type !== ComponentType.Container &&
+		node.type !== ComponentType.Section &&
+		node.type !== ComponentType.Separator &&
+		node.type !== ComponentType.TextDisplay
+	) {
+		shown.dropped = true;
+	}
+	for (const child of node.components ?? []) readComponent(child, shown);
+	if (node.accessory !== undefined) readComponent(node.accessory, shown);
 }
 
 function isV2(flags: number | readonly number[] | undefined): boolean {

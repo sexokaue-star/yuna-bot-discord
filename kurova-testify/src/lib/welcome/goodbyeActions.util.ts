@@ -4,6 +4,7 @@ import { type TestifyClient } from "@core/client";
 import { toError } from "@core/errors";
 import { getGoodbyeSettings, saveGoodbyeSettings } from "@database/repositories/goodbyeRepository";
 import { canPostIn } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { escapeMarkdown, truncate } from "@lib/format/format.util";
 import { nextPlace } from "@lib/settings/postingPlace.util";
@@ -83,7 +84,7 @@ export async function sendGoodbye(client: TestifyClient, member: GuildMember | P
 	const channel = await client.channels.fetch(settings.channelId).catch(() => null);
 	if (channel?.isTextBased() !== true || !channel.isSendable()) return;
 
-	await channel.send(farewellFor(member, settings)).catch((error: unknown) => {
+	await channel.send(containerPayload(farewellFor(member, settings))).catch((error: unknown) => {
 		client.logger.warn(
 			{ err: toError(error), guildId: member.guild.id },
 			"[GOODBYE] Could not post the goodbye. Check the bot can still send messages in that channel.",

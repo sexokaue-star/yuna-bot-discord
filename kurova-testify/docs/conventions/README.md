@@ -1,4 +1,4 @@
-# Testify's conventions
+# Kurova's conventions
 
 [`AGENTS.md`](../../AGENTS.md) holds the rules every change needs. These files hold the detail behind them: each one is
 a topic, so read the one for the area you are changing rather than all of them. The `testify-*` skills in
@@ -10,7 +10,7 @@ the same commit, and the skill that walks through it.
 
 | File                                       | Read it when you are…                                                         |
 | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| [project.md](project.md)                   | new here: what Testify is, and its size                                       |
+| [project.md](project.md)                   | new here: what Kurova is, and its size                                        |
 | [setup.md](setup.md)                       | installing, writing `.env`, or running the bot                                |
 | [verifying.md](verifying.md)               | about to commit: the npm scripts, and the checks `npm run check` cannot make  |
 | [structure.md](structure.md)               | looking for where a job lives, or for a panel renderer to copy                |

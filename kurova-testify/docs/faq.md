@@ -7,17 +7,17 @@
 No. Discord bots are free to make and run, and MongoDB Atlas has a free tier that is enough for most servers. You only
 pay if you outgrow the free database, or rent a server to run the bot on.
 
-### How is Testify different from MEE6, Dyno or Carl-bot?
+### How is Kurova different from MEE6, Dyno or Carl-bot?
 
 MEE6, Dyno and Carl-bot are hosted bots: a company runs each one, you add it to your server, and each sells a paid plan
 for some features or higher limits. They suit you if you want a bot with nothing to look after.
 
-Testify can be added the same way, and covers much of the same ground: moderation, levelling, role menus, tickets,
+Kurova can be added the same way, and covers much of the same ground: moderation, levelling, role menus, tickets,
 logging and welcome messages, plus an economy, a casino and music. The differences are that every feature is free, the
 code is open, and you can run your own copy, with your own name and picture, keeping your server's data in a database
 you control.
 
-[Testify compared with MEE6, Dyno and Carl-bot](comparison.md) goes further: what it covers, and the questions to ask
+[Kurova compared with MEE6, Dyno and Carl-bot](comparison.md) goes further: what it covers, and the questions to ask
 of any bot before you add it.
 
 ### Can I use it to learn discord.js, or as a template for my own bot?
@@ -80,7 +80,7 @@ Anywhere a program can keep running: a VPS, a Raspberry Pi, Railway, Fly.io, Ren
 hosts such as Vercel, Netlify and Cloudflare Workers can't run it, because the bot keeps a connection to Discord open the
 whole time. [Hosting](hosting.md) has the details.
 
-If you'd rather not run it yourself, [Blip Host](hosting.md#blip-host) is a paid service that sets Testify up for
+If you'd rather not run it yourself, [Blip Host](hosting.md#blip-host) is a paid service that sets Kurova up for
 you.
 
 ### How do I update to a newer version?
@@ -95,7 +95,7 @@ treat anything that was ever pushed to GitHub as public.
 
 ### Can I use it for my own bot, or rename it?
 
-Yes. Testify is released under the [MIT licence](../LICENSE): you can use it, change it, rename it, run it for your
+Yes. Kurova is released under the [MIT licence](../LICENSE): you can use it, change it, rename it, run it for your
 own servers and even sell it. The condition is to keep the copyright notice in [`LICENSE`](../LICENSE), which names
 the original author, with every copy or fork you share.
 
@@ -118,5 +118,5 @@ The bot takes its name and picture from your Discord application, so renaming it
 | `Sign in to confirm you're not a bot`             | YouTube is refusing the computer the bot runs on. Run `npm run music:setup`, or set `/play` to SoundCloud only      |
 | `ECANCELED`, or the bot keeps restarting itself   | The project is in a synced folder such as iCloud Drive. Move it, or rename the folder to end in `.nosync`           |
 
-Still stuck? Ask in the [Discord server](https://discord.gg/xcMVwAVjSD) or
-[open an issue](https://github.com/Kkkermit/Testify/issues/new/choose).
+Still stuck? Ask in the [Discord server](https://discord.gg/Vvsh3cpQKz) or
+[open an issue](https://github.com/Kkkermit/Kurova/issues/new/choose).

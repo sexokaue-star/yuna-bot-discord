@@ -4,6 +4,7 @@ import { UserFacingError } from "@core/errors";
 import { type FixedStatsMessage } from "@database/models/botStats.schema";
 import { getFixedStats, removeFixedStats, setFixedStats } from "@database/repositories/botStatsRepository";
 import { requirePostable } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { botStatsEmbed } from "@lib/info/statsEmbed.util";
 import { type BotStatsSettings } from "@testify/shared";
 
@@ -33,7 +34,7 @@ export async function postBotStats(
 	requirePostable(channel, "en", [PermissionFlagsBits.EmbedLinks]);
 
 	const previous = await getFixedStats(guild.id);
-	const message = await channel.send({ embeds: [botStatsEmbed(client)] });
+	const message = await channel.send(containerPayload({ embeds: [botStatsEmbed(client)] }));
 	await setFixedStats(guild.id, channel.id, message.id, userId);
 
 	if (previous !== null && previous.messageId !== message.id) await takeDown(client, previous);

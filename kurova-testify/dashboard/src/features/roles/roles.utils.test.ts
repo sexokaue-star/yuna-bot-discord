@@ -21,9 +21,9 @@ describe("deletedRoleIds", () => {
 
 describe("rolesSummary", () => {
 	it("counts only the server's own roles that something uses", () => {
-		expect(rolesSummary({}, [role("a")], t)).toBe("Testify does not use any of this server’s roles.");
+		expect(rolesSummary({}, [role("a")], t)).toBe("Kurova does not use any of this server’s roles.");
 		expect(rolesSummary({ a: [{ kind: "dj" }], gone: [{ kind: "dj" }] }, [role("a"), role("b")], t)).toBe(
-			"Testify uses 1 of this server’s roles.",
+			"Kurova uses 1 of this server’s roles.",
 		);
 	});
 });

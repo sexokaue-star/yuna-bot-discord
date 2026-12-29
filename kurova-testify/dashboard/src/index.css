@@ -132,7 +132,7 @@
 	--font-mono: "Fira Mono", ui-monospace, monospace;
 
 	/* Tailwind's default for this size is 1.43, which is tight for prose — and `text-sm` is most of the app. */
-	--text-sm--line-height: 1.35;
+	--text-sm--line-height: 1.55;
 	--spacing: 0.21rem;
 
 	--ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -415,6 +415,22 @@
 }
 
 /** For a scroller whose bar would sit on top of what it scrolls. */
+/** Model B: the flag itself waves, with a light sweeping over it like cloth. */
+@utility flag-wave {
+	transform-origin: left center;
+	animation: flag-wave 2.4s ease-in-out infinite;
+}
+
+@keyframes flag-wave {
+	0%,
+	100% {
+		transform: perspective(60px) rotateY(-7deg) skewY(-1.5deg);
+	}
+	50% {
+		transform: perspective(60px) rotateY(7deg) skewY(1.5deg);
+	}
+}
+
 @utility scrollbar-none {
 	scrollbar-width: none;
 
@@ -585,6 +601,16 @@
 
 :root[data-motion="reduced"] .skeleton-sheen::after {
 	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root:not([data-motion="full"]) .flag-wave {
+		animation: none;
+	}
+}
+
+:root[data-motion="reduced"] .flag-wave {
+	animation: none;
 }
 
 /**

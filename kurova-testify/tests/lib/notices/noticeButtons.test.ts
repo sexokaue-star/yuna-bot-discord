@@ -247,9 +247,9 @@ describe("the thumbs up on a notification", () => {
 		await noticeAck.run(again as never, as([]));
 		await expect(noticeAck.run(gone as never, as([]))).rejects.toThrow(/not up any more/);
 
-		const answer = again.reply.mock.calls[0]?.[0] as { flags: number; embeds: { data: { description: string } }[] };
-		expect(answer.flags).toBe(MessageFlags.Ephemeral);
-		expect(answer.embeds[0]?.data.description).toMatch(/already gave this notification a thumbs up/);
+		const answer = again.reply.mock.calls[0]?.[0] as { flags: number };
+		expect(answer.flags).toBe(MessageFlags.Ephemeral | MessageFlags.IsComponentsV2);
+		expect(JSON.stringify(answer)).toMatch(/already gave this notification a thumbs up/);
 		expect([again.update, gone.update].every((update) => update.mock.calls.length === 0)).toBe(true);
 	});
 

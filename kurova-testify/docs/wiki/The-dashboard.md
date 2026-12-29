@@ -1,10 +1,10 @@
-The dashboard is a website for setting Testify up without typing commands. There's a screen for nearly everything the
+The dashboard is a website for setting Kurova up without typing commands. There's a screen for nearly everything the
 bot does, and every change there is the same change the matching command makes.
 
 ## Opening it
 
-- **The public bot:** [testify.lol](https://testify.lol/). Press **Sign in with Discord**, then pick a server on
-  [your servers page](https://testify.lol/guilds).
+- **The public bot:** [the Kurova site](/). Press **Sign in with Discord**, then pick a server on
+  [your servers page](/guilds).
 - **Your own copy:** wherever you set `DASHBOARD_BASE_URL`. It's off until you turn it on; see
   [Turning it on](#turning-it-on-for-your-own-copy) below.
 
@@ -14,7 +14,7 @@ Signing in only asks Discord who you are and which servers you're in. The dashbo
 
 - **Manage Server** in a server opens all of its screens.
 - **Somebody without it** can be given single screens by the server's owner or an administrator, on the
-  **Dashboard access** screen: [give somebody part of the dashboard](https://testify.lol/docs/guides/dashboard-access).
+  **Dashboard access** screen: [give somebody part of the dashboard](/docs/guides/dashboard-access).
 - **Every action still asks what its command asks.** Banning from the web needs Ban Members, just as `/ban` does, and
   the screen says which permission is missing before you try.
 - **Losing a permission in Discord takes effect on your next click,** not at your next sign-in.
@@ -41,21 +41,21 @@ A few screens worth knowing first:
   put back from there.
 - **Back up and copy** downloads a server's settings, or copies another server's setup onto this one.
 
-[Finding your way around the dashboard](https://testify.lol/docs/guides/dashboard-tour) walks through it.
+[Finding your way around the dashboard](/docs/guides/dashboard-tour) walks through it.
 
 ## Pages that aren't about one server
 
-| Page                                               | What it's for                                                               |
-| -------------------------------------------------- | --------------------------------------------------------------------------- |
-| [Your servers](https://testify.lol/guilds)         | The servers you can configure, and the ones you can add the bot to          |
-| [Compare](https://testify.lol/guilds/compare)      | Two to four of your servers side by side, feature by feature                |
-| [Commands](https://testify.lol/commands)           | Every command, searchable                                                   |
-| [Help](https://testify.lol/help)                   | First steps, and questions answered from the help articles                  |
-| [Notifications](https://testify.lol/notifications) | What the bot's owners want everybody to know, each with a thumbs up to give |
-| [Your account](https://testify.lol/account)        | Your profile, reminders, sign-ins, what you've changed, and Delete my data  |
-| [Appeals](https://testify.lol/appeals)             | Appealing a ban from a server that takes appeals                            |
-| [Status](https://testify.lol/status)               | Whether the bot is up, with 30 days of history. Public; more when signed in |
-| [Appearance](https://testify.lol/appearance)       | Theme, accent colour, motion and language. Public, and kept in your browser |
+| Page                            | What it's for                                                               |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| [Your servers](/guilds)         | The servers you can configure, and the ones you can add the bot to          |
+| [Compare](/guilds/compare)      | Two to four of your servers side by side, feature by feature                |
+| [Commands](/commands)           | Every command, searchable                                                   |
+| [Help](/help)                   | First steps, and questions answered from the help articles                  |
+| [Notifications](/notifications) | What the bot's owners want everybody to know, each with a thumbs up to give |
+| [Your account](/account)        | Your profile, reminders, sign-ins, what you've changed, and Delete my data  |
+| [Appeals](/appeals)             | Appealing a ban from a server that takes appeals                            |
+| [Status](/status)               | Whether the bot is up, with 30 days of history. Public; more when signed in |
+| [Appearance](/appearance)       | Theme, accent colour, motion and language. Public, and kept in your browser |
 
 ## Handy to know
 
@@ -65,7 +65,7 @@ A few screens worth knowing first:
 - **Send me a test** beside a message preview sends that message to your own DMs, exactly as members would get it.
 - **It works on a phone.** The sidebar becomes a menu.
 - **A change that didn't save** says why beside the control that caused it:
-  [a change on the dashboard did not save](https://testify.lol/docs/guides/dashboard-changes-not-saving).
+  [a change on the dashboard did not save](/docs/guides/dashboard-changes-not-saving).
 
 ## Turning it on for your own copy
 
@@ -81,10 +81,10 @@ The dashboard is off by default, so a bot-only install needs none of this. It ta
 
 Add your base URL with `/api/auth/callback` on the end as a redirect on that same OAuth2 page. Before you put it on
 the internet, read
-[Putting it on the internet](https://github.com/Kkkermit/Testify/blob/main/docs/website-and-dashboard.md#putting-it-on-the-internet):
+[Putting it on the internet](https://github.com/Kkkermit/Kurova/blob/main/docs/website-and-dashboard.md#putting-it-on-the-internet):
 the defaults assume it stays on your own machine. [Self-hosting](Self-hosting) covers the rest of the setup.
 
 ## Working on the dashboard's code
 
-[`docs/dashboard/guide.md`](https://github.com/Kkkermit/Testify/blob/main/docs/dashboard/guide.md) is the practical
+[`docs/dashboard/guide.md`](https://github.com/Kkkermit/Kurova/blob/main/docs/dashboard/guide.md) is the practical
 guide: the layout, the components, and the edits a new screen takes. See [Contributing](Contributing) too.

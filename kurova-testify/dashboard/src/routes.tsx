@@ -85,7 +85,6 @@ const AccountPage = page(async () => import("@/features/account/AccountPage"), "
 const AppearancePage = page(async () => import("@/features/appearance/AppearancePage"), "AppearancePage");
 const LandingPage = page(async () => import("@/features/site/LandingPage"), "LandingPage");
 const DocsPage = page(async () => import("@/features/docs/DocsPage"), "DocsPage");
-const SourcePage = page(async () => import("@/features/source/SourcePage"), "SourcePage");
 
 function page<Name extends string, Props extends object>(
 	load: () => Promise<Record<Name, ComponentType<Props>>>,
@@ -119,6 +118,7 @@ export const routes = [
 		element: <SiteShell />,
 		children: [
 			{ path: "/", element: lazilyFramed(<LandingPage />) },
+			{ path: "/en", element: lazilyFramed(<LandingPage locale="en" />) },
 			{ path: "/de", element: lazilyFramed(<LandingPage locale="de" />) },
 			{ path: "/es", element: lazilyFramed(<LandingPage locale="es" />) },
 			{ path: "/fr", element: lazilyFramed(<LandingPage locale="fr" />) },
@@ -129,7 +129,6 @@ export const routes = [
 			{ path: "/docs", element: lazilyFramed(<DocsPage />) },
 			{ path: "/docs/:slug", element: lazilyFramed(<DocsPage />) },
 			{ path: "/docs/guides/:articleId", element: lazilyFramed(<DocsPage />) },
-			{ path: "/source-code/*", element: lazilyFramed(<SourcePage />) },
 		],
 	},
 	{

@@ -1,8 +1,7 @@
 {
 	"$schema": "./testify.config.schema.json",
-	"repository": "https://github.com/Kkkermit/Testify",
-	"supportServer": "https://discord.gg/xcMVwAVjSD",
-	"developer": "Kkermit",
+	"supportServer": "https://discord.gg/Vvsh3cpQKz",
+	"developer": "Vitor",
 	"operator": null,
 	"defaultPrefix": "t?",
 	"greetInviter": true,

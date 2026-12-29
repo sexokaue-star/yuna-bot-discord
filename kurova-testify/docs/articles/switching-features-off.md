@@ -1,6 +1,6 @@
 # Switching off a whole feature
 
-People who run their own copy of Testify do not all want everything. Some have no use for music; some do not want
+People who run their own copy of Kurova do not all want everything. Some have no use for music; some do not want
 a casino in a server for teenagers. Until 2.3.4 there was no clean way to take a feature out. Music was spread over
 80 files in 30 folders, the casino over 73 in 25, so removing one meant editing all over the tree, and the next
 update put it back. The owner console could switch a command off, but Discord still listed it in the slash menu,
@@ -100,4 +100,4 @@ on Windows.
 ---
 
 _Testify is an open-source Discord bot with a web dashboard. The code is on
-[GitHub](https://github.com/Kkkermit/Testify), and a star there helps other people find it._
+[GitHub](https://github.com/Kkkermit/Kurova), and a star there helps other people find it._

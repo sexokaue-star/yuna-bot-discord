@@ -1,6 +1,6 @@
 # The negative number that minted money
 
-Testify has an economy: a wallet and a bank per member per server, jobs, a shop, a casino and a lottery. In
+Kurova has an economy: a wallet and a bank per member per server, jobs, a shop, a casino and a lottery. In
 November 2026 a full security audit of the bot, its API and its dashboard found one critical bug. Any member of any
 server could create as much money as they liked, with one message. This is how it worked, why nothing caught it,
 and what changed. It was fixed in 2.3.4.
@@ -16,7 +16,7 @@ options: [{ name: "tickets", description: "How many tickets to buy.", type: "int
 From the slash menu, `/lottery enter tickets:-1000` is impossible. Discord reads `min: 1` and refuses the value
 before the bot ever sees it.
 
-But every Testify command also runs as a prefix command, and `t?lottery enter -1000` is just text. The prefix
+But every Kurova command also runs as a prefix command, and `t?lottery enter -1000` is just text. The prefix
 surface read `-1000`, checked that it was a number, and handed it to the command. The command multiplied it by the
 entry fee and took that from the wallet, with this function as it stood then (trimmed):
 
@@ -114,4 +114,4 @@ of cases someone remembered is how the lottery got missed.
 ---
 
 _Testify is an open-source Discord bot with a web dashboard. The code is on
-[GitHub](https://github.com/Kkkermit/Testify), and a star there helps other people find it._
+[GitHub](https://github.com/Kkkermit/Kurova), and a star there helps other people find it._

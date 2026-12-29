@@ -2,7 +2,6 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
-import { siteQuery } from "@/features/site/useSite";
 import { applyStoredPreferences } from "@/hooks/preferences";
 import { greetTheConsole } from "@/lib/consoleGreeting";
 import { createQueryClient } from "@/lib/queryClient";
@@ -13,12 +12,7 @@ import "@/index.css";
 applyStoredPreferences();
 
 const queryClient = createQueryClient();
-void greetTheConsole(
-	queryClient.fetchQuery(siteQuery).then(
-		(site) => site.repository,
-		() => null,
-	),
-);
+void greetTheConsole();
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("index.html is missing #root, so there is nowhere to mount.");

@@ -1,16 +1,6 @@
 import { type UseQueryResult } from "@tanstack/react-query";
 import { type StatusDetails, type StatusLevel, type StatusResponse } from "@testify/shared";
-import {
-	AlertTriangle,
-	CheckCircle2,
-	CircleHelp,
-	Clock,
-	Database,
-	ExternalLink,
-	Gauge,
-	Radio,
-	XCircle,
-} from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleHelp, Clock, Database, Gauge, Radio, XCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ErrorState } from "@/app/ErrorState";
@@ -105,19 +95,21 @@ export function StatusPage(): React.JSX.Element {
 				{report.paused && <p className="text-warning text-sm">{t("status.paused")}</p>}
 				<p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
 					<span>{t("status.version", { version: report.version })}</span>
-					{bot.data !== undefined && (
-						<a
-							href={`${bot.data.repositoryUrl}/releases`}
-							target="_blank"
-							rel="noreferrer"
-							className={cn(INLINE_TARGET, "text-accent gap-2 hover:underline")}
-						>
-							{t("owner.releases")}
-							<ExternalLink size={14} aria-hidden="true" />
-						</a>
-					)}
 				</p>
 				<p className="text-muted-foreground text-xs">{t("status.checkedAt", { time: clockTime(report.checkedAt) })}</p>
+			</Card>
+
+			<Card className="flex flex-col gap-3">
+				<h2 className={CARD_HEADING}>{t("status.updatesTitle", { name })}</h2>
+				<p className="text-muted-foreground text-sm">{t("status.updatesBody")}</p>
+				<ul className="flex flex-col gap-2 text-sm">
+					<li className="flex flex-wrap items-baseline gap-x-3">
+						<span className="font-mono text-xs">{t("status.version", { version: report.version })}</span>
+						<span>{t("status.updateCurrent")}</span>
+					</li>
+					<li>{t("status.updatePortuguese")}</li>
+					<li>{t("status.updateAppearance")}</li>
+				</ul>
 			</Card>
 
 			<div className={cn(TILE_ROW, !reader.signedIn && "lg:flex")}>

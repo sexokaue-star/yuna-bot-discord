@@ -6,14 +6,14 @@
 - **The Prepare release workflow opens it.** Given the version, it opens the version bump into `develop` and the
   release pull request, with notes drafted from what merged since the last release for a maintainer to rewrite.
 - **Merging into `main` publishes it automatically.** CI reads the version from `package.json`, tags it
-  `release/v<version>`, publishes a [GitHub Release](https://github.com/Kkkermit/Testify/releases) with those notes,
+  `release/v<version>`, publishes a [GitHub Release](https://github.com/Kkkermit/Kurova/releases) with those notes,
   and pushes the Docker image.
 
 Watch the repository for **Releases only** on GitHub to hear about each one.
 
 ## Docker image tags
 
-[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Testify/pkgs/container/testify) has three kinds of tag:
+[`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Kurova/pkgs/container/testify) has three kinds of tag:
 
 | Tag            | What it is                                  |
 | -------------- | ------------------------------------------- |
@@ -46,8 +46,6 @@ database aren't touched. A release that needs anything changed says so under **B
 
 ## Which version is running
 
-- The website's footer and the [status page](https://testify.lol/status) show the running version.
-- The owner console's **Runtime** tab shows it too, with a link to the releases. The bot never checks for updates
-  by itself.
-- The source browser at [testify.lol/source-code](https://testify.lol/source-code) shows the code of the release that's
-  running.
+- The website's footer and the [status page](/status) show the running version.
+- The owner console's **Runtime** tab shows it too, with Kurova's own list of updates. The bot never checks for
+  updates by itself.

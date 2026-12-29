@@ -2,6 +2,7 @@ import { type EmbedBuilder } from "discord.js";
 import { type Button, defineButton } from "@core/button";
 import { type TestifyClient } from "@core/client";
 import { navRow } from "@lib/discord/components.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { type RenderedScreen } from "@lib/discord/discord.types";
 import { withPageFooter } from "@lib/discord/embeds.util";
 
@@ -65,7 +66,8 @@ export function paginatedButton<T>(config: {
 				Number.parseInt(rawPage, 10) || 0,
 			);
 
-			await interaction.update({ embeds: page.embeds, components: page.components });
+			// The arrows live inside the black container, as every V2 control must.
+			await interaction.update(containerPayload({ embeds: page.embeds, components: page.components }));
 		},
 	});
 }

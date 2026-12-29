@@ -19,7 +19,7 @@ lives in `STATUS_LIMITS` in `shared/src/status.ts`. Nine things about it are loa
   is itself the outage, and the page says so rather than showing an error.
 - **Outside services are recorded, never probed.** `fetchRaw` records every call it makes, `watchDiscordApi`
   listens to discord.js's own REST responses, and yt-dlp's requests are recorded against YouTube or SoundCloud.
-  Nothing is contacted just to check, which keeps "Testify never phones home" true. A 4xx, or a video that is
+  Nothing is contacted just to check, which keeps "Kurova never phones home" true. A 4xx, or a video that is
   private or removed, is the service answering, so it does not count against it.
 - **Core and peripheral are different.** The gateway, the database, the event loop, memory and the Discord API
   can make the bot "down". A joke API or slow commands can only make it "degraded", because they cost features,

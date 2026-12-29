@@ -27,7 +27,6 @@ export interface BotIdentity {
 	accentColour: string | null;
 	/** Null when the host has no support server, so nothing links to somebody else's. */
 	supportUrl: string | null;
-	repositoryUrl: string;
 }
 
 export interface DashboardUser {

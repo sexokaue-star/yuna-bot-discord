@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import { type User } from "discord.js";
 import { defineCommand, inTextChannel } from "@core/command";
-import { embed, reply } from "@lib/discord";
+import { containerPayload, embed, reply } from "@lib/discord";
 import { formatNumber } from "@lib/format";
 
 export default defineCommand({
@@ -49,16 +49,18 @@ export default defineCommand({
 			});
 		});
 
-		await interaction.followUp({
-			embeds: [
-				embed({
-					category: "games",
-					title: winner ? "Correct" : "Game over",
-					description: winner
-						? `${winner} got it \u2014 the number was **${formatNumber(target)}**.`
-						: `Nobody guessed it. The number was **${formatNumber(target)}**.`,
-				}),
-			],
-		});
+		await interaction.followUp(
+			containerPayload({
+				embeds: [
+					embed({
+						category: "games",
+						title: winner ? "Correct" : "Game over",
+						description: winner
+							? `${winner} got it \u2014 the number was **${formatNumber(target)}**.`
+							: `Nobody guessed it. The number was **${formatNumber(target)}**.`,
+					}),
+				],
+			}),
+		);
 	},
 });

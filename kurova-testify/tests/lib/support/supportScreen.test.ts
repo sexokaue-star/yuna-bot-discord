@@ -18,9 +18,10 @@ describe("discordMarkdown", () => {
 	});
 
 	it("keeps an allowed outside link and drops one that is not allowed", () => {
-		expect(discordMarkdown("[source](https://github.com/Kkkermit/Testify)", null)).toBe(
-			"[source](https://github.com/Kkkermit/Testify)",
+		expect(discordMarkdown("[support](https://discord.gg/example)", null)).toBe(
+			"[support](https://discord.gg/example)",
 		);
+		expect(discordMarkdown("[source](https://github.com/example/bot)", null)).toBe("source");
 		expect(discordMarkdown("[prize](https://evil.example/)", null)).toBe("prize");
 	});
 });

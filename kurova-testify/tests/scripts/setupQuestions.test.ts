@@ -81,8 +81,6 @@ describe("making it your own", () => {
 	it("checks each answer with the rule the bot reads the file with", () => {
 		const questions = instanceFields();
 
-		expect(field(questions, "repository").check?.("https://gitlab.com/me/fork")).toMatch(/GitHub repository/);
-		expect(field(questions, "repository").check?.("https://github.com/me/fork")).toBeNull();
 		expect(field(questions, "supportServer").check?.("none")).toBeNull();
 		expect(field(questions, "defaultPrefix").check?.("t ?")).toMatch(/space/);
 		expect(OPERATOR_CONTACT.check?.("javascript:alert(1)")).toMatch(/email address or an https/);
@@ -93,7 +91,6 @@ describe("making it your own", () => {
 			"operator.name": "Sam's Servers",
 			"operator.contact": "privacy@example.com",
 			supportServer: "none",
-			repository: "",
 			defaultPrefix: "!",
 		});
 		const path = join(mkdtempSync(join(tmpdir(), "testify-wizard-")), "testify.config.json");
@@ -105,7 +102,7 @@ describe("making it your own", () => {
 			supportServer: null,
 			defaultPrefix: "!",
 		});
-		expect(instanceFileText({ repository: " " })).toBeNull();
+		expect(instanceFileText({ defaultPrefix: " " })).toBeNull();
 	});
 });
 

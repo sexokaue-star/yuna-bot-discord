@@ -111,7 +111,6 @@ export interface LinkContext {
 	pagesBySection: Readonly<Record<string, string>>;
 	/** Every heading inside a section a page shows, keyed as `pagesBySection` is, when it has been read. */
 	pagesByHeading?: Readonly<Record<string, string>>;
-	repository: string;
 }
 
 /** `docs/a/../b.md` as `docs/b.md`; null for a path that climbs out of the repository. */
@@ -134,16 +133,22 @@ function directoryOf(file: string): string {
 }
 
 export function destinationOf(href: string, context: LinkContext): Destination {
+	// No GitHub links on this site: a docs page naming one shows its words, not a way there.
+	if (/^https?:\/\/(?:www\.)?github\.com(?:\/|$)/i.test(href)) return { kind: "none" };
 	if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return SAFE_SCHEME.test(href) ? { kind: "external", href } : { kind: "none" };
 
 	const [rawPath = "", hash = ""] = href.split("#", 2);
+	// A link to this site's own pages, written as an address on it, stays on it.
+	if (/^\/(?:docs|commands|help|status|appearance|terms|privacy)(?:\/|$)/.test(rawPath)) {
+		return { kind: "route", to: hash === "" ? rawPath : `${rawPath}#${hash}` };
+	}
 	if (rawPath === "") {
 		if (context.anchors.has(hash)) return { kind: "anchor", id: hash };
-		return { kind: "external", href: `${context.repository}/blob/HEAD/${context.file}#${hash}` };
+		return { kind: "none" };
 	}
 
 	const path = normalisePath(`${directoryOf(context.file)}/${rawPath}`);
-	if (path === null) return { kind: "external", href: `${context.repository}/blob/HEAD/${rawPath}` };
+	if (path === null) return { kind: "none" };
 
 	const heading = `${path}#${anchorName(hash)}`;
 	const section = hash === "" ? undefined : (context.pagesBySection[heading] ?? context.pagesByHeading?.[heading]);
@@ -152,7 +157,7 @@ export function destinationOf(href: string, context: LinkContext): Destination {
 	const page = context.pagesByFile[path];
 	if (page !== undefined) return { kind: "route", to: hash === "" ? `/docs/${page}` : `/docs/${page}#${hash}` };
 
-	return { kind: "route", to: `/source-code/${path}` };
+	return { kind: "none" };
 }
 
 interface EnvVariable {

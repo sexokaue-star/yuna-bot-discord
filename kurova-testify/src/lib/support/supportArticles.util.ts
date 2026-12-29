@@ -235,6 +235,5 @@ export function fillPlaceholders(text: string, context: SupportContext): string 
 	// Functions rather than strings, so a `$&` in a server's prefix is not read as a replacement pattern.
 	return fillFacts(text)
 		.replaceAll("{bot}", () => context.bot)
-		.replaceAll("{prefix}", () => context.prefix)
-		.replaceAll("{repository}", () => context.repository);
+		.replaceAll("{prefix}", () => context.prefix);
 }

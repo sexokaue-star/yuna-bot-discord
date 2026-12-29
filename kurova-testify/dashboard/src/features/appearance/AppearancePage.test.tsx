@@ -10,7 +10,7 @@ function render() {
 	return renderWithProviders(<AppearancePage />, { path: "/appearance" });
 }
 
-/** Theme and motion both offer a segment called "System", so a bare query for one would match either. */
+/** Theme cards and the motion segments both say "System", so a bare query for one would match either. */
 async function group(name: string) {
 	return within(await screen.findByRole("group", { name }));
 }
@@ -30,21 +30,27 @@ describe("choosing a theme", () => {
 
 		const theme = await group("Theme");
 
-		await user.click(theme.getByRole("button", { name: "Light" }));
+		await user.click(theme.getByRole("button", { name: /^Light:/ }));
 		expect(document.documentElement).toHaveAttribute("data-theme", "light");
 
-		await user.click(theme.getByRole("button", { name: "System" }));
+		await user.click(theme.getByRole("button", { name: /^System:/ }));
 		expect(document.documentElement.hasAttribute("data-theme")).toBe(false);
 	});
 
-	/** Each sample forces its own `color-scheme`, which is what makes a light preview light on a dark page. */
-	it("shows a sample of each theme in its own colours", async () => {
+	/** Each card forces its own `color-scheme`, which is what makes a light preview light on a dark page. */
+	it("shows a clickable card for each theme, lifting on hover and marking the chosen one", async () => {
+		const user = userEvent.setup();
 		render();
-		await group("Theme");
+		const theme = await group("Theme");
 
-		const samples = screen.getAllByRole("figure");
-		expect(samples).toHaveLength(3);
-		expect(samples.map((sample) => sample.textContent)).toEqual(["System", "Light", "Dark"]);
+		const cards = theme.getAllByRole("button");
+		expect(cards.map((card) => card.getAttribute("aria-label")?.split(":")[0])).toEqual(["System", "Light", "Dark"]);
+		for (const card of cards) expect(card).toHaveClass("hover:-translate-y-0.5", "hover:shadow-md");
+
+		await user.click(theme.getByRole("button", { name: /^Dark:/ }));
+		expect(theme.getByRole("button", { name: /^Dark:/ })).toHaveAttribute("aria-pressed", "true");
+		expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+		expect(window.localStorage.getItem("testify:theme")).toBe("dark");
 	});
 
 	it("forces each sample's scheme with an attribute rather than an inline style", async () => {

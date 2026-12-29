@@ -26,6 +26,17 @@ describe("LanguagePicker", () => {
 		expect(screen.getByText("Русский")).toHaveAttribute("lang", "ru");
 	});
 
+	/** Portuguese (Brazil) is the default, and its flag waves like every other flag here. */
+	it("selects Português (Brasil) by default, with a waving flag", async () => {
+		await i18next.changeLanguage("pt");
+		renderWithProviders(<LanguagePicker />, { path: "/appearance" });
+
+		const portuguese = screen.getByRole("button", { name: "Português (Brasil)" });
+		expect(portuguese).toHaveAttribute("aria-pressed", "true");
+		expect(portuguese.querySelector("svg")).toHaveClass("flag-wave");
+		expect(screen.getByRole("button", { name: "English" })).toHaveAttribute("aria-pressed", "false");
+	});
+
 	it("switches the language when one is chosen", async () => {
 		renderWithProviders(<LanguagePicker />, { path: "/appearance" });
 

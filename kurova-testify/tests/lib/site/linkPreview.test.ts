@@ -39,7 +39,6 @@ const identity: BotIdentity = {
 	bannerUrl: "https://cdn.discordapp.com/banners/1/b.webp?size=1024",
 	accentColour: null,
 	supportUrl: "https://discord.gg/example",
-	repositoryUrl: "https://github.com/example/bot",
 };
 
 const bannerURL = jest.fn<string | null, [unknown]>();
@@ -87,10 +86,10 @@ describe("withPreview", () => {
 
 	/** A search result cuts a description off at about 160 characters, so the sentence has to end before that. */
 	it("describes the bot in a sentence a search result shows whole", () => {
-		const description = strings.site.preview("Testify");
+		const description = strings.site.preview("Kurova");
 
 		expect(description.length).toBeLessThan(160);
-		expect(description).toMatch(/^Testify is a free, open-source Discord bot: .*web dashboard in eight languages\.$/);
+		expect(description).toMatch(/^Kurova é um bot de Discord gratuito: .*painel web\.$/);
 	});
 
 	it("leaves a shell with no head alone", () => {
@@ -107,7 +106,7 @@ describe("readLinkPreview", () => {
 
 		expect(read).toEqual({
 			name: "Helper",
-			description: expect.stringContaining("Helper is a free, open-source Discord bot") as unknown,
+			description: expect.stringContaining("Helper é um bot de Discord gratuito") as unknown,
 			imageUrl: BANNER,
 			wide: true,
 			url: "https://bot.example/docs",

@@ -1,6 +1,6 @@
 # What this project is
 
-**Testify v2** — a multi-purpose Discord bot, written as a full TypeScript rewrite of the original JavaScript
+**Kurova v2** — a multi-purpose Discord bot, written as a full TypeScript rewrite of the original JavaScript
 bot. discord.js v14, MongoDB via Mongoose, Node ≥ 24.11.
 
 The defining architectural decision: **one command object serves both the slash and the prefix surface.** The

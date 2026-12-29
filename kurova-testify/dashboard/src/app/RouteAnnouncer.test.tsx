@@ -62,7 +62,7 @@ function renderApp() {
 describe("pageTitle", () => {
 	/** Two tabs on the same screen in different servers are otherwise indistinguishable. */
 	it("puts the server between them when there is one", () => {
-		expect(pageTitle("Levelling", "Testify HQ")).toBe("Levelling · Testify HQ · Testify");
+		expect(pageTitle("Levelling", "Testify HQ")).toBe("Levelling · Testify HQ · Kurova");
 	});
 });
 
@@ -89,7 +89,7 @@ describe("RouteAnnouncer", () => {
 		await act(() => router.navigate("/second"));
 
 		await waitFor(() => {
-			expect(screen.getByRole("status", { hidden: true })).toHaveTextContent("Second · Testify");
+			expect(screen.getByRole("status", { hidden: true })).toHaveTextContent("Second · Kurova");
 		});
 	});
 
@@ -102,7 +102,7 @@ describe("RouteAnnouncer", () => {
 
 		act(arrive);
 		await waitFor(() => {
-			expect(screen.getByRole("status", { hidden: true })).toHaveTextContent("Slow · Testify");
+			expect(screen.getByRole("status", { hidden: true })).toHaveTextContent("Slow · Kurova");
 		});
 	});
 });

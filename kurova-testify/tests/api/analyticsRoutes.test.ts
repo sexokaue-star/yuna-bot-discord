@@ -400,10 +400,10 @@ describe("the log feed", () => {
 });
 
 describe("the runtime card", () => {
-	/** A bot that phones home on a timer is not something to ship by default, so it links instead. */
-	it("links the repository rather than checking for a release", async () => {
+	it("reports the version without linking anywhere external", async () => {
 		const info = (await (await appFor().request("/analytics/runtime")).json()) as RuntimeInfo;
 
-		expect(info.repositoryUrl).toContain("github.com");
+		expect(info.version).toMatch(/^\d+\.\d+\.\d+/);
+		expect(info).not.toHaveProperty("repositoryUrl");
 	});
 });

@@ -5,7 +5,7 @@ import { toError } from "@core/errors";
 import { type LotteryRecord, type LotteryWinner } from "@database/models/lottery.schema";
 import { creditEach } from "@database/repositories/economyRepository";
 import { claimDueDraw, recordDraw } from "@database/repositories/lotteryRepository";
-import { canPostNow, embed } from "@lib/discord";
+import { canPostNow, containerPayload, embed } from "@lib/discord";
 import { formatNumber } from "@lib/format";
 
 const DRAWS_PER_RUN = 10;
@@ -106,7 +106,7 @@ export async function runLotteryDraws(client: TestifyClient): Promise<void> {
 		try {
 			const channel = await client.channels.fetch(lottery.announcementChannelId);
 			if (channel?.isSendable() !== true || !canPostNow(channel, [PermissionFlagsBits.EmbedLinks])) continue;
-			await channel.send({ embeds: [drawEmbed(lottery, winners, tickets)] });
+			await channel.send(containerPayload({ embeds: [drawEmbed(lottery, winners, tickets)] }));
 		} catch (error) {
 			client.logger.warn({ ...where, err: toError(error) }, "[LOTTERY] A draw could not be announced in its channel.");
 		}

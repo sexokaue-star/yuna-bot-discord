@@ -11,6 +11,7 @@ import {
 	runnableInDashboard,
 	serialiseReply,
 } from "@lib/bot/commandRunner.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { createMockClient } from "@tests/helpers/mocks";
 
@@ -215,6 +216,13 @@ describe("serialising what a command replied with", () => {
 				fields: [{ name: "First", value: "one", inline: true }],
 			}),
 		]);
+	});
+
+	/** A reply converted to a black container still shows its words in the dashboard. */
+	it("reads the text back out of a converted container", () => {
+		const converted = containerPayload({ embeds: [embed({ category: "info", title: "Pong", description: "42ms" })] });
+
+		expect(serialiseReply(converted)).toEqual([{ kind: "text", content: expect.stringContaining("## Pong\n\n42ms") }]);
 	});
 
 	/** Dropped buttons are named, so the reply does not look like less than it was. */

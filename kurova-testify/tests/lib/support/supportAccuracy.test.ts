@@ -15,7 +15,7 @@ loadEverything(client);
 const results = loadArticles();
 const articles = results.flatMap((result) => (result.ok ? [result.article] : []));
 const { entries, problems } = linkEntries(articles, commandEntries(client.commands.values()));
-const context = { bot: "Testify", prefix: "t?", repository: "https://github.com/Kkkermit/Testify" };
+const context = { bot: "Testify", prefix: "t?" };
 
 const routes = [
 	...readFileSync(resolve(__dirname, "../../../dashboard/src/routes.tsx"), "utf8").matchAll(/path: "([^"]+)"/g),
@@ -131,7 +131,7 @@ describe("every answer, as Discord would receive it", () => {
 
 			return [
 				...(length > DISCORD_TEXT_MAX ? [`${entry.id}: ${String(length)} characters`] : []),
-				...(/\{(?:fact:[^}]*|bot|prefix|repository)\}/.test(answer.body) ? [`${entry.id}: a placeholder left`] : []),
+				...(/\{(?:fact:[^}]*|bot|prefix)\}/.test(answer.body) ? [`${entry.id}: a placeholder left`] : []),
 			];
 		});
 

@@ -199,16 +199,12 @@ describe("serveDashboard", () => {
 		},
 	);
 
-	/** A file's address in the source browser ends in its extension, and a hard refresh on one must still open the page. */
-	it.each(["/source-code/src/core/loader.ts", "/source-code/.env.example", "/source-code/.github/workflows/ci.yml"])(
-		"hands a source file's address to the SPA, extension and all: %s",
-		async (path) => {
-			const response = await appFor().request(path);
+	/** There is no source browser: a file-like address under it is a missing file, not the page. */
+	it.each(["/source-code/src/core/loader.ts", "/source-code/.env.example"])("answers 404 for %s", async (path) => {
+		const response = await appFor().request(path);
 
-			expect(response.status).toBe(200);
-			expect(await response.text()).toContain("id=root");
-		},
-	);
+		expect(response.status).toBe(404);
+	});
 
 	/** React Router owns every path the API does not, which is what makes a deep link work on a hard refresh. */
 	it("hands an unknown path to the SPA, uncached", async () => {
@@ -408,7 +404,7 @@ describe("the pre-rendered pages", () => {
 		useInstance({ ...INSTANCE_DEFAULTS, profiles: ["https://top.gg/bot/123456789012345678"] });
 		const page = await (await appWith("https://bot.example/").request("/")).text();
 		const graph = structuredData(page)[0]?.["@graph"] as Record<string, unknown>[];
-		const sameAs = [INSTANCE_DEFAULTS.repository, "https://top.gg/bot/123456789012345678"];
+		const sameAs = ["https://top.gg/bot/123456789012345678"];
 
 		expect(graph).toEqual([
 			expect.objectContaining({

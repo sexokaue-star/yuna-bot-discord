@@ -6,12 +6,10 @@ import { linkButton } from "@lib/discord/components.util";
 import { escapeMarkdown } from "@lib/format/format.util";
 import { partnerHref, type PartnerPlacement } from "@testify/shared";
 
-/** Source code, then Support unless the host has no support server, from the copy's own config. */
+/** Support, unless the host has no support server, from the copy's own config. */
 export function projectLinkButtons(support = "Support server"): ButtonBuilder[] {
-	const { repository, supportServer } = instanceConfig();
-	const source = linkButton("Source code", repository);
-
-	return supportServer === null ? [source] : [source, linkButton(support, supportServer)];
+	const { supportServer } = instanceConfig();
+	return supportServer === null ? [] : [linkButton(support, supportServer)];
 }
 
 /** The paid host this copy names, and where its button leads from one of the bot's replies. */

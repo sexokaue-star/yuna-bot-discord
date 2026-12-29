@@ -14,12 +14,10 @@ function renderAt(start: string) {
 				element: (
 					<>
 						<TrailBack />
-						<Link to="/source-code/src/core/loader.ts">loader.ts</Link>
 						<Link to="/terms">Terms</Link>
 					</>
 				),
 			},
-			{ path: "/source-code/*", element: <TrailBack /> },
 			{ path: "/guilds/:guildId", element: <Link to="/status">Status</Link> },
 			{ path: "/status", element: <TrailBack /> },
 			{ path: "/terms", element: <TrailBack fallback={<span>Back to the dashboard</span>} /> },
@@ -42,7 +40,7 @@ describe("the way back", () => {
 		const router = renderAt("/docs/quick-start");
 		expect(screen.queryByRole("link", { name: /back to/i })).toBeNull();
 
-		await user.click(screen.getByRole("link", { name: "loader.ts" }));
+		await user.click(screen.getByRole("link", { name: "Terms" }));
 		const back = await screen.findByRole("link", { name: "Back to Quick start" });
 		expect(back).toHaveAttribute("href", "/docs/quick-start");
 
@@ -83,10 +81,6 @@ describe("trailLabel", () => {
 			["/docs", "Docs"],
 			["/docs/quick-start", "Quick start"],
 			["/docs/no-such-page", "Docs"],
-			["/source-code", "Source code"],
-			["/source-code/src/core", "core"],
-			["/source-code/docs/My%20notes.md", "My notes.md"],
-			["/source-code/bad%E0%A4%A", "bad%E0%A4%A"],
 		] as const;
 
 		expect(cases.map(([pathname]) => trailLabel(pathname, t))).toEqual(cases.map(([, label]) => label));

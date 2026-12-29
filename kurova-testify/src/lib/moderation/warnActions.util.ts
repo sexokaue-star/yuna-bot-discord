@@ -12,6 +12,7 @@ import {
 	setWarningStep,
 } from "@database/repositories/moderationRepository";
 import { appealFields } from "@lib/appeals/appealLink.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { personText } from "@lib/discord/people.util";
 import { escapeMarkdown, formatDurationLong } from "@lib/format/format.util";
@@ -258,7 +259,7 @@ export async function issueWarning(options: {
 		step,
 		`${moderator.tag}: ${reason} (warning ${String(count)})`,
 	);
-	if (punished && problem !== null) await sent?.edit({ embeds: [note([])] }).catch(() => undefined);
+	if (punished && problem !== null) await sent?.edit(containerPayload({ embeds: [note([])] })).catch(() => undefined);
 
 	if (isPunishment(step) && problem === null) {
 		await recordCase(guild, {

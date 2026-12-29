@@ -203,7 +203,7 @@ describe("the audit log page", () => {
 		expect(await openGroup("Members")).toHaveAttribute("aria-expanded", "true");
 		expect(within(members).getByText(/can’t post in #locked.*Send Messages, Embed Links/)).toBeInTheDocument();
 		expect(within(members).getByText(/This channel was deleted/)).toBeInTheDocument();
-		expect(screen.getByText(/can’t say who made a change until Testify has the View Audit Log/)).toBeInTheDocument();
+		expect(screen.getByText(/can’t say who made a change until Kurova has the View Audit Log/)).toBeInTheDocument();
 
 		await user.click(screen.getByRole("checkbox", { name: "Roles" }));
 		await user.click(save());

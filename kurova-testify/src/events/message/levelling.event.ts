@@ -5,7 +5,7 @@ import { defineMessageHandler } from "@core/message";
 import { awardXp, getLevelSettings } from "@database/repositories/levelRepository";
 import { getTuning } from "@database/repositories/tuningRepository";
 import { recordAction } from "@lib/bot";
-import { canPostNow } from "@lib/discord";
+import { canPostNow, containerPayload } from "@lib/discord";
 import { applyLevelRewards, earnsXp, multiplierFor, normaliseSettings } from "@lib/levelling";
 import { atRate } from "@testify/shared";
 
@@ -47,11 +47,13 @@ export default defineMessageHandler({
 		if (!target?.isTextBased() || !target.isSendable() || !canPostNow(target)) return;
 
 		const template = CONGRATULATIONS[randomInt(CONGRATULATIONS.length)]!;
-		await target.send({
-			content: `${theme.emoji.confetti} ${template
-				.replace("{user}", `<@${message.author.id}>`)
-				.replace("{level}", String(level))}`,
-			allowedMentions: { users: [message.author.id] },
-		});
+		await target.send(
+			containerPayload({
+				content: `${theme.emoji.confetti} ${template
+					.replace("{user}", `<@${message.author.id}>`)
+					.replace("{level}", String(level))}`,
+				allowedMentions: { users: [message.author.id] },
+			}),
+		);
 	},
 });

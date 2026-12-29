@@ -82,9 +82,8 @@ export const envFields = z.object({
 		.transform((names) => names.filter(isBotFeature))
 		.default([]),
 
-	// The website: a landing page, the docs and the source browser. On by default, and needs no other setting.
+	// The website: a landing page and the docs. On by default, and needs no other setting.
 	SITE_ENABLED: flag.default(true),
-	SITE_GITHUB_TOKEN: z.string().min(1).optional(),
 	// Public by design: it is served at /<key>.txt, so a search engine knows the site's pages were sent by its owner.
 	INDEXNOW_KEY: z
 		.string()
@@ -173,7 +172,6 @@ export function secretValues(env: Env): string[] {
 		env.DASHBOARD_SESSION_SECRET,
 		env.MONGODB_URI,
 		env.SUPPORT_AI_API_KEY,
-		env.SITE_GITHUB_TOKEN,
 		env.SHARDLENS_INGEST_KEY,
 		env.SHARDLENS_READ_KEY,
 		env.SHARDLENS_ACTIVITY_KEY,

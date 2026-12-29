@@ -69,10 +69,10 @@ const answerOf = ({ reply }: ReturnType<typeof pressing>): string => JSON.string
 describe("the buttons under a log post", () => {
 	it("ask of whoever presses what the command would, and answer only to them", async () => {
 		const asks = {
-			cases: "moderate members",
-			warn: "moderate members",
-			timeout: "moderate members",
-			unban: "ban members",
+			cases: "Moderar membros",
+			warn: "Moderar membros",
+			timeout: "Moderar membros",
+			unban: "Banir membros",
 		};
 
 		for (const [action, permission] of Object.entries(asks)) {
@@ -80,7 +80,7 @@ describe("the buttons under a log post", () => {
 
 			expect(interaction.showModal).not.toHaveBeenCalled();
 			expect(answerOf(interaction)).toContain(permission);
-			expect(interaction.reply.mock.calls[0]?.[0].flags).toBe(MessageFlags.Ephemeral);
+			expect(interaction.reply.mock.calls[0]?.[0].flags).toBe(MessageFlags.Ephemeral | MessageFlags.IsComponentsV2);
 		}
 	});
 

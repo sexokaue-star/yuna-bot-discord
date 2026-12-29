@@ -1,5 +1,6 @@
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
+import { containerPayload } from "@lib/discord";
 import { avatarEmbed, bannerEmbed, userInfoCard, userScreensRow } from "@lib/info";
 
 export default defineButton({
@@ -17,14 +18,16 @@ export default defineButton({
 
 		if (action === "info") {
 			const member = await interaction.guild?.members.fetch(targetId).catch(() => null);
-			await interaction.update(userInfoCard(target, member ?? null, viewerId));
+			await interaction.update(containerPayload(userInfoCard(target, member ?? null, viewerId)));
 			return;
 		}
 
 		const screen = action === "banner" ? action : "avatar";
-		await interaction.update({
-			embeds: [screen === "banner" ? await bannerEmbed(target) : avatarEmbed(target)],
-			components: [userScreensRow(targetId, screen, viewerId)],
-		});
+		await interaction.update(
+			containerPayload({
+				embeds: [screen === "banner" ? await bannerEmbed(target) : avatarEmbed(target)],
+				components: [userScreensRow(targetId, screen, viewerId)],
+			}),
+		);
 	},
 });

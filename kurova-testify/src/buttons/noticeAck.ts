@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { checkOpenControl, refusalText } from "@core/checks";
 import { UserFacingError } from "@core/errors";
-import { embed, pressedPrivately, redrawPanel } from "@lib/discord";
+import { containerPayload, embed, pressedPrivately, redrawPanel } from "@lib/discord";
 import { acknowledgeNotice, NOTICE_ACK_ID, NOTICE_COMMAND, noticeBoardFor } from "@lib/notices";
 
 export default defineButton({
@@ -23,10 +23,12 @@ export default defineButton({
 		const claim = await acknowledgeNotice(noticeId, userId);
 		if (claim === "gone") throw new UserFacingError("That notification is not up any more.");
 		if (claim === "already") {
-			await interaction.reply({
-				embeds: [embed({ category: "info", description: "👍 You already gave this notification a thumbs up." })],
-				flags: MessageFlags.Ephemeral,
-			});
+			await interaction.reply(
+				containerPayload({
+					embeds: [embed({ category: "info", description: "👍 You already gave this notification a thumbs up." })],
+					flags: MessageFlags.Ephemeral,
+				}),
+			);
 			return;
 		}
 

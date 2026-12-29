@@ -1,7 +1,7 @@
 import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
-import { modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
+import { containerPayload, modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
 import { recordsSettings } from "@lib/settings";
 import { applyGoodbye, farewellFor, GOODBYE_PANEL_ID, goodbyePanel, readGoodbye } from "@lib/welcome";
 import { GOODBYE_STYLES, type GoodbyeStyle, sanitiseText, WELCOME_LIMITS } from "@testify/shared";
@@ -49,7 +49,7 @@ export default recordsSettings(
 				const member = await guild.members.fetch(interaction.user.id).catch(() => null);
 				if (member === null) throw new UserFacingError("I could not read your member profile.");
 
-				await interaction.reply({ ...farewellFor(member, current), flags: MessageFlags.Ephemeral });
+				await interaction.reply(containerPayload({ ...farewellFor(member, current), flags: MessageFlags.Ephemeral }));
 				return;
 			}
 

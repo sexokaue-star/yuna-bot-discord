@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { disableWelcome, getWelcome, saveWelcome } from "@database/repositories/welcomeRepository";
-import { modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
+import { containerPayload, modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
 import { readWelcomeConfig, recordsSettings } from "@lib/settings";
 import {
 	canGreet,
@@ -115,7 +115,7 @@ export default recordsSettings(
 					if (member === null) throw new UserFacingError("I could not read your member profile to build a preview.");
 
 					const greeting = await greetingFor(member, config, await getWelcome(guild.id));
-					await interaction.reply({ ...greeting, flags: MessageFlags.Ephemeral });
+					await interaction.reply(containerPayload({ ...greeting, flags: MessageFlags.Ephemeral }));
 					return;
 				}
 

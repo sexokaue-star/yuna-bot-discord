@@ -5,7 +5,7 @@ options' types and limits, and hands the bot a structured interaction. Prefix co
 @someone spamming` typed into a channel, and a lot of people still prefer them because they are fast to type and
 work from muscle memory.
 
-Most bots that support both end up writing every command twice. Testify's first version did: 46 commands existed as
+Most bots that support both end up writing every command twice. Kurova's first version did: 46 commands existed as
 a slash file and a prefix file, kept in step by hand, and they drifted. A fix landed in one and not the other, a
 permission check existed on one surface only, and every new command was two pieces of work.
 
@@ -114,4 +114,4 @@ a much smaller thing to get right than 46 pairs of files.
 ---
 
 _Testify is an open-source Discord bot with a web dashboard. The code is on
-[GitHub](https://github.com/Kkkermit/Testify), and a star there helps other people find it._
+[GitHub](https://github.com/Kkkermit/Kurova), and a star there helps other people find it._

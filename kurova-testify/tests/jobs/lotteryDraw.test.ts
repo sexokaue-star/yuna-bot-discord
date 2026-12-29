@@ -156,9 +156,7 @@ describe("the lottery draw", () => {
 		const channel = await draw(lottery([], 1));
 
 		expect(payouts()).toEqual([]);
-		const sent = jest.mocked(channel.send).mock.calls[0]?.[0] as { embeds: { toJSON(): unknown }[] };
-		expect(JSON.stringify(sent.embeds[0]?.toJSON())).toContain(
-			`<t:${String(Date.parse("2026-11-25T12:00:00.000Z") / 1_000)}:R>`,
-		);
+		const sent = jest.mocked(channel.send).mock.calls[0]?.[0];
+		expect(JSON.stringify(sent)).toContain(`<t:${String(Date.parse("2026-11-25T12:00:00.000Z") / 1_000)}:R>`);
 	});
 });

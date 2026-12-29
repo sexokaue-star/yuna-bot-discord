@@ -35,7 +35,6 @@ describe("the docs pages", () => {
 			anchors: new Set<string>(),
 			pagesByFile: PAGES_BY_FILE,
 			pagesBySection: PAGES_BY_SECTION,
-			repository: "https://github.com/Kkkermit/Testify",
 		};
 		const homes = DOC_PAGES.flatMap((page) =>
 			page.kind === "markdown"
@@ -49,9 +48,9 @@ describe("the docs pages", () => {
 			kind: "route",
 			to: "/docs/feature-switches#switching-features-off",
 		});
-		expect(destinationOf("docs/faq.md#how-is-testify-different-from-mee6-dyno-or-carl-bot", context)).toEqual({
+		expect(destinationOf("docs/faq.md#how-is-kurova-different-from-mee6-dyno-or-carl-bot", context)).toEqual({
 			kind: "route",
-			to: "/docs/faq#how-is-testify-different-from-mee6-dyno-or-carl-bot",
+			to: "/docs/faq#how-is-kurova-different-from-mee6-dyno-or-carl-bot",
 		});
 	});
 });

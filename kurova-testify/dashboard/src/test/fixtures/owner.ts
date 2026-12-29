@@ -286,7 +286,6 @@ export const runtimeInfo: RuntimeInfo = {
 	startedAt: "2026-07-31T12:00:00.000Z",
 	uptimeMs: 90_000_000,
 	memoryMb: { heapUsed: 128, heapTotal: 256, rss: 320 },
-	repositoryUrl: "https://github.com/Kkkermit/Testify",
 	commands: 76,
 	events: 16,
 	guilds: 3,

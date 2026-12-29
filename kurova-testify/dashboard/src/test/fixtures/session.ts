@@ -19,7 +19,6 @@ export const botProfile: BotIdentity = {
 	bannerUrl: null,
 	accentColour: null,
 	supportUrl: "https://discord.gg/example",
-	repositoryUrl: "https://github.com/Kkkermit/Testify",
 };
 
 export const aGuild: ManageableGuild = {

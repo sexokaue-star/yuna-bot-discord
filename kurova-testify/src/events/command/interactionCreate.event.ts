@@ -26,14 +26,14 @@ import {
 	recordMenuActivity,
 	recordRefusal,
 } from "@lib/bot";
-import { refusalEmbed } from "@lib/discord";
+import { containerPayload, refusalEmbed } from "@lib/discord";
 import { mentionNoticesAfterCommand, NOTICE_COMMAND, noticeHint } from "@lib/notices";
 import { commandIsOff, partIsOff } from "@testify/shared";
 
 type Answerable = RepliableInteraction | ContextMenuCommandInteraction;
 
 async function refuse(interaction: Answerable, refusal: Parameters<typeof refusalEmbed>[0]): Promise<void> {
-	await interaction.reply({ embeds: [refusalEmbed(refusal)], flags: MessageFlags.Ephemeral });
+	await interaction.reply(containerPayload({ embeds: [refusalEmbed(refusal)], flags: MessageFlags.Ephemeral }));
 }
 
 /** A switched-off feature's button, command or action can still arrive from an old message or Discord's cached menu. */
@@ -181,7 +181,9 @@ export default defineEvent({
 				channelId: interaction.channelId,
 			});
 			mentionNoticesAfterCommand(interaction.user.id, client.logger, (unread) =>
-				interaction.followUp({ embeds: [noticeHint(unread, `/${NOTICE_COMMAND}`)], flags: MessageFlags.Ephemeral }),
+				interaction.followUp(
+					containerPayload({ embeds: [noticeHint(unread, `/${NOTICE_COMMAND}`)], flags: MessageFlags.Ephemeral }),
+				),
 			);
 			return;
 		}

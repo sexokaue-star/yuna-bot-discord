@@ -1,4 +1,4 @@
-import { ButtonStyle, type Guild } from "discord.js";
+import { ButtonStyle, ComponentType, type Guild } from "discord.js";
 import { parseCustomId } from "@core/button";
 import { renderBoardImage } from "@lib/canvas/boardCard.util";
 import { type BoardCard } from "@lib/canvas/canvas.types";
@@ -151,7 +151,16 @@ describe("boardMessage", () => {
 	it("puts buttons only on the money board", async () => {
 		jest.mocked(standingOnBoard).mockResolvedValue(null);
 
-		expect((await boardMessage(GUILD, board(), OWNER, [GUILD.id])).components).toHaveLength(2);
-		expect((await boardMessage(GUILD, board({ kind: "levels" }), OWNER, [GUILD.id])).components).toHaveLength(0);
+		const money = await boardMessage(GUILD, board(), OWNER, [GUILD.id]);
+		const levels = await boardMessage(GUILD, board({ kind: "levels" }), OWNER, [GUILD.id]);
+		// One black container each; the money board's switches are rows inside it, the levels board has none.
+		expect(money.components).toHaveLength(1);
+		expect(money.components[0]?.toJSON().accent_color).toBe(0);
+		expect(
+			money.components[0]?.toJSON().components.filter((part) => part.type === ComponentType.ActionRow),
+		).toHaveLength(2);
+		expect(
+			levels.components[0]?.toJSON().components.filter((part) => part.type === ComponentType.ActionRow),
+		).toHaveLength(0);
 	});
 });

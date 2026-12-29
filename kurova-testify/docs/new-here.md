@@ -3,14 +3,14 @@
 This page is for you if Discord bots, coding, GitHub or open source are new to you. It explains the words the other
 pages use, and where to begin.
 
-## Two ways to use Testify
+## Two ways to use Kurova
 
 1. **Add the bot that is already running.** Click
-   [Invite Testify](https://discord.com/oauth2/authorize?client_id=1211784897627168778&permissions=1374821936374&scope=bot+applications.commands),
+   [Invite Kurova](https://discord.com/oauth2/authorize?client_id=1211784897627168778&permissions=1374821936374&scope=bot+applications.commands),
    choose a server where you have the **Manage Server** permission, and it joins. Nothing to install. Type `/help` to
    see what it can do.
 2. **Run your own copy.** You download the code and run it on your own computer or a server you rent. Your copy has
-   its own name and picture, and you can change anything about it. [Setting up Testify](setup.md) walks you through it
+   its own name and picture, and you can change anything about it. [Setting up Kurova](setup.md) walks you through it
    step by step.
 
 ## Words you will see
@@ -42,19 +42,19 @@ pages use, and where to begin.
 
 ### GitHub and open source
 
-| Word         | What it means                                                                                                         |
-| ------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Git          | A program that records every change made to the code                                                                  |
-| GitHub       | The website that hosts this project's code, its issues and its pull requests                                          |
-| Repository   | The project's folder of code and its history. This page is part of one                                                |
-| Clone        | Download a repository to your computer with `git clone`                                                               |
-| Fork         | Your own copy of the repository on GitHub, which you can change freely                                                |
-| Branch       | A separate line of changes. Here, `main` is the released code and `develop` is where new work is collected            |
-| Commit       | A saved set of changes, with a message saying what changed                                                            |
-| Pull request | A request to add the changes on your branch to the project. Maintainers review it before it is merged                 |
-| Issue        | A bug report, question or idea, on the [Issues](https://github.com/Kkkermit/Testify/issues) tab                       |
-| Open source  | The code is public and anyone may use it, change it and suggest changes, under the terms of its licence               |
-| Licence      | Testify uses the [MIT licence](../LICENSE): you can do almost anything with it, as long as the copyright notice stays |
+| Word         | What it means                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Git          | A program that records every change made to the code                                                                 |
+| GitHub       | The website that hosts this project's code, its issues and its pull requests                                         |
+| Repository   | The project's folder of code and its history. This page is part of one                                               |
+| Clone        | Download a repository to your computer with `git clone`                                                              |
+| Fork         | Your own copy of the repository on GitHub, which you can change freely                                               |
+| Branch       | A separate line of changes. Here, `main` is the released code and `develop` is where new work is collected           |
+| Commit       | A saved set of changes, with a message saying what changed                                                           |
+| Pull request | A request to add the changes on your branch to the project. Maintainers review it before it is merged                |
+| Issue        | A bug report, question or idea, on the [Issues](https://github.com/Kkkermit/Kurova/issues) tab                       |
+| Open source  | The code is public and anyone may use it, change it and suggest changes, under the terms of its licence              |
+| Licence      | Kurova uses the [MIT licence](../LICENSE): you can do almost anything with it, as long as the copyright notice stays |
 
 ## Making your first contribution
 
@@ -62,18 +62,18 @@ You don't need to write code to help. Reporting a bug clearly, fixing a typo in 
 are all contributions.
 
 1. **Find something to work on.** Issues labelled
-   [good first issue](https://github.com/Kkkermit/Testify/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+   [good first issue](https://github.com/Kkkermit/Kurova/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
    are picked for newcomers. Leave a comment on the issue so others know you are on it. For something new, open an
    issue first and describe it, so nobody spends time on a change that won't be merged.
 2. **Fork the repository.** Click **Fork** at the top of the
-   [repository page](https://github.com/Kkkermit/Testify). GitHub's guide to
+   [repository page](https://github.com/Kkkermit/Kurova). GitHub's guide to
    [forking a repository](https://docs.github.com/en/get-started/quickstart/fork-a-repo) explains each step.
 3. **Clone your fork and start a branch from `develop`:**
 
    ```bash
-   git clone https://github.com/<your-username>/Testify.git
-   cd Testify
-   git remote add upstream https://github.com/Kkkermit/Testify.git
+   git clone https://github.com/<your-username>/Kurova.git
+   cd Kurova
+   git remote add upstream https://github.com/Kkkermit/Kurova.git
    git fetch upstream
    git switch -c fix-setup-typo upstream/develop
    npm ci
@@ -107,5 +107,5 @@ the [code of conduct](code-of-conduct.md) too.
 
 ## Getting help
 
-Ask in the [Discord server](https://discord.gg/xcMVwAVjSD). No question is too basic. To report a bug or suggest a
-feature, [open an issue](https://github.com/Kkkermit/Testify/issues/new/choose) and pick the matching form.
+Ask in the [Discord server](https://discord.gg/Vvsh3cpQKz). No question is too basic. To report a bug or suggest a
+feature, [open an issue](https://github.com/Kkkermit/Kurova/issues/new/choose) and pick the matching form.

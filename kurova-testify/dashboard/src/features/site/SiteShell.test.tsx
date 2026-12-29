@@ -25,12 +25,12 @@ describe("the site's header", () => {
 
 		// Once in the header and once in the footer, both now in German.
 		expect(await screen.findAllByRole("link", { name: "Doku" })).toHaveLength(2);
-		expect(screen.getAllByRole("link", { name: "Quellcode" })).toHaveLength(2);
+		expect(screen.queryByRole("link", { name: /quellcode|source code|github/i })).toBeNull();
 		expect(localStorage.getItem("testify:locale")).toBe("de");
 	});
 
 	/** On a home page the address names the language, so picking another goes to that language's home. */
-	it("goes to the chosen language's home from a home page, and back to the root for English", async () => {
+	it("goes to the chosen language's home from a home page, and back to the root for Portuguese", async () => {
 		const user = userEvent.setup();
 		const shell = renderWithProviders(<SiteShell />, { path: "/:home?", route: "/" });
 
@@ -38,6 +38,9 @@ describe("the site's header", () => {
 		expect(shell.pathname()).toBe("/ja");
 
 		await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "en");
+		expect(shell.pathname()).toBe("/en");
+
+		await user.selectOptions(screen.getByRole("combobox", { name: "Language" }), "pt");
 		expect(shell.pathname()).toBe("/");
 	});
 

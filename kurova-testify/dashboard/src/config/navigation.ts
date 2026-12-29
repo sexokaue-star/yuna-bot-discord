@@ -25,7 +25,6 @@ import {
 	ChartPie,
 	Coins,
 	MessagesSquare,
-	FileCode,
 	Terminal,
 	TrendingUp,
 	TriangleAlert,
@@ -116,11 +115,10 @@ export function navigationFor({ guild, isOwner, mayGrant = false, featuresOff }:
 				},
 				{ to: "/notifications", labelKey: "nav.notifications", icon: Bell, hintKey: "nav.notificationsHint" },
 				{ to: "/help", labelKey: "nav.help", icon: LifeBuoy, hintKey: "nav.helpHint" },
-				// The website's own pages, last: its front page, whether the bot is up, then the docs and the code.
+				// The website's own pages, last: its front page, whether the bot is up, then the docs.
 				{ to: "/", labelKey: "nav.home", icon: House, hintKey: "nav.homeHint" },
 				{ to: "/status", labelKey: "nav.status", icon: Activity, hintKey: "nav.statusHint" },
 				{ to: "/docs", labelKey: "nav.docs", icon: BookOpen, hintKey: "nav.docsHint", exact: false },
-				{ to: "/source-code", labelKey: "nav.source", icon: FileCode, hintKey: "nav.sourceHint", exact: false },
 			],
 		},
 	];

@@ -252,9 +252,11 @@ export function categoryControls(
 	);
 }
 
-export function helpLinks(client: TestifyClient): Row {
+/** No links configured means no row at all: Discord refuses an empty one. */
+export function helpLinks(client: TestifyClient): Row[] {
 	const partner = partnerLink(client.env, "help");
-	return row(...projectLinkButtons(), ...(partner === null ? [] : [partnerButton(partner)]));
+	const buttons = [...projectLinkButtons(), ...(partner === null ? [] : [partnerButton(partner)])];
+	return buttons.length === 0 ? [] : [row(...buttons)];
 }
 
 export function resolveCategory(value: string): Category | null {

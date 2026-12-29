@@ -11,7 +11,7 @@ collections beside the bot's. These things about it are load-bearing:
   `SHARDLENS_MONGODB=true` makes `startInBotCollector` in `mongoCollector.util.ts` start
   `@shardlens/collector/mongodb` on `MONGODB_URI` with `DISCORD_CLIENT_ID` as the application, so there is no volume,
   no folder and no second service, and the history survives every redeploy; it is a dynamic `import()` because nothing
-  else should load a web server for an install that never asked. It needs MongoDB 7.0 or newer. Testify starts it
+  else should load a web server for an install that never asked. It needs MongoDB 7.0 or newer. Kurova starts it
   itself rather than through the SDK's `mongodb` option, because only `startMongoCollector` hands back the read and
   activity keys the owner console reads with: the SDK sends through the collector's in-process `fetch`, with the
   placeholder address and key Shardlens's own runner uses (`IN_PROCESS`), and `said` names MongoDB where the SDK

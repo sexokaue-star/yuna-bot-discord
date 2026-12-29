@@ -10,7 +10,8 @@ import { customId } from "@core/button";
 import { renderBoardImage } from "@lib/canvas/boardCard.util";
 import { type BoardRow } from "@lib/canvas/canvas.types";
 import { button, row } from "@lib/discord/components.util";
-import { MAX_ALT_TEXT } from "@lib/discord/containers.util";
+import { container, containerMessage, gallery, MAX_ALT_TEXT } from "@lib/discord/containers.util";
+import { type ContainerMessageWithFiles } from "@lib/discord/discord.types";
 import {
 	type BoardEntry,
 	boardEntries,
@@ -116,10 +117,7 @@ export function boardControls(state: BoardState, userId: string): ActionRowBuild
 	];
 }
 
-interface BoardMessage {
-	files: AttachmentBuilder[];
-	components: ActionRowBuilder<MessageActionRowComponentBuilder>[];
-}
+type BoardMessage = ContainerMessageWithFiles & { files: AttachmentBuilder[]; attachments: [] };
 
 /** The picture's alt text, which is also everything a screen reader gets. */
 export function boardDescription(
@@ -186,7 +184,15 @@ export async function boardMessage(
 		empty: emptyMessage(state.kind, scope),
 		footer: footerText(state.kind, scope, total),
 	});
-	image.setDescription(boardDescription(state, guild.name, rows, standing?.rank ?? null, total));
+	const description = boardDescription(state, guild.name, rows, standing?.rank ?? null, total);
+	image.setDescription(description);
 
-	return { files: [image], components: boardControls(state, viewerId) };
+	// The picture and its switches live in the black container, as every V2 control must.
+	return {
+		...containerMessage(
+			container({ parts: [gallery("attachment://leaderboard.png", description), ...boardControls(state, viewerId)] }),
+		),
+		files: [image],
+		attachments: [],
+	};
 }

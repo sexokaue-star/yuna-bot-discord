@@ -3,7 +3,7 @@ import { type Message, PermissionFlagsBits } from "discord.js";
 import { theme } from "@config/theme";
 import { defineMessageHandler } from "@core/message";
 import { advanceCount, getCounting, resetCount } from "@database/repositories/countingRepository";
-import { canPostNow, embed, errorEmbed, replyTemporarily } from "@lib/discord";
+import { canPostNow, containerPayload, embed, errorEmbed, replyTemporarily } from "@lib/discord";
 import { escapeMarkdown, formatNumber } from "@lib/format";
 
 /** How often a number is judged again because another one moved the count between the read and the write. */
@@ -75,13 +75,15 @@ async function celebrate(message: Message, reached: number, guildId: string): Pr
 	await resetCount(guildId, reached);
 	if (!message.channel.isSendable() || !canPostNow(message.channel, [PermissionFlagsBits.EmbedLinks])) return;
 
-	await message.channel.send({
-		embeds: [
-			embed({
-				category: "settings",
-				title: "Goal reached",
-				description: `**${escapeMarkdown(message.author.username)}** counted all the way to **${formatNumber(reached)}**. The counter has been reset.`,
-			}),
-		],
-	});
+	await message.channel.send(
+		containerPayload({
+			embeds: [
+				embed({
+					category: "settings",
+					title: "Goal reached",
+					description: `**${escapeMarkdown(message.author.username)}** counted all the way to **${formatNumber(reached)}**. The counter has been reset.`,
+				}),
+			],
+		}),
+	);
 }

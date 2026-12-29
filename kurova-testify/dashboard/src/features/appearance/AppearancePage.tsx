@@ -56,28 +56,16 @@ export function AppearancePage(): React.JSX.Element {
 			<PageHeader title={t("appearance.title")} subtitle={t("appearance.subtitle")} />
 
 			<AppearanceCard id="theme" title={t("appearance.theme")} describes={t("appearance.themeDescribes")}>
-				{/* A group of three sits at its content width; stretched across the card it reads as a tab bar. */}
-				<div className="flex">
-					<SegmentedControl
-						label={t("appearance.theme")}
-						value={theme}
-						onChange={setTheme}
-						segments={THEMES.map((name) => ({
-							value: name,
-							label: t(THEME_OPTIONS[name].label),
-							hint: t(THEME_OPTIONS[name].hint),
-						}))}
-					/>
-				</div>
-
-				<div className="grid gap-3 sm:grid-cols-3">
+				<div role="group" aria-label={t("appearance.theme")} className="grid gap-3 sm:grid-cols-3">
 					{THEMES.map((name) => (
 						<ThemePreview
 							key={name}
 							theme={name}
 							icon={THEME_OPTIONS[name].icon}
 							label={t(THEME_OPTIONS[name].label)}
+							hint={t(THEME_OPTIONS[name].hint)}
 							selected={theme === name}
+							onSelect={setTheme}
 						/>
 					))}
 				</div>

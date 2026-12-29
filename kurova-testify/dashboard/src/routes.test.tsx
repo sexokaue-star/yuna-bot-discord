@@ -25,6 +25,7 @@ describe("the pages outside the sign-in gate", () => {
 			[
 				"*",
 				"/",
+				"/en",
 				"/de",
 				"/es",
 				"/fr",
@@ -38,7 +39,6 @@ describe("the pages outside the sign-in gate", () => {
 				"/docs/guides/:articleId",
 				"/privacy",
 				"/sign-in",
-				"/source-code/*",
 				"/status",
 				"/terms",
 			].sort(),
@@ -102,7 +102,7 @@ describe("the home page in each language", () => {
 		expect(document.documentElement.lang).toBe("fr");
 	});
 
-	/** The root names no language, so the reader's own choice still opens it, and choosing English shows English there. */
+	/** The root is Portuguese's home, but a stored choice still opens it; English and Portuguese have their own links. */
 	it("moves between the versions by the language links, the English one included", async () => {
 		const user = userEvent.setup();
 		await i18next.changeLanguage("de");
@@ -116,6 +116,9 @@ describe("the home page in each language", () => {
 
 		await user.click(screen.getByRole("link", { name: "English" }));
 		expect(await screen.findByRole("heading", { level: 1, name: en.landing.title })).toBeInTheDocument();
+		expect(router.state.location.pathname).toBe("/en");
+
+		await user.click(screen.getByRole("link", { name: "Português (Brasil)" }));
 		expect(router.state.location.pathname).toBe("/");
 	});
 });

@@ -1,7 +1,7 @@
 import { PermissionFlagsBits } from "discord.js";
 import { defineMessageHandler } from "@core/message";
 import { bumpSticky, swapStickyMessageId } from "@database/repositories/stickyRepository";
-import { canPostNow, embed } from "@lib/discord";
+import { canPostNow, containerPayload, embed } from "@lib/discord";
 
 export default defineMessageHandler({
 	name: "stickyMessage",
@@ -13,9 +13,11 @@ export default defineMessageHandler({
 		if (!due) return;
 		if (!canPostNow(message.channel, [PermissionFlagsBits.EmbedLinks])) return;
 
-		const posted = await message.channel.send({
-			embeds: [embed({ category: "settings", title: "Sticky message", description: due.message })],
-		});
+		const posted = await message.channel.send(
+			containerPayload({
+				embeds: [embed({ category: "settings", title: "Sticky message", description: due.message })],
+			}),
+		);
 
 		const before = await swapStickyMessageId(message.guild.id, message.channelId, posted.id);
 		const outdated = before === null ? posted.id : before.lastMessageId;

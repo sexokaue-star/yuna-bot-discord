@@ -14,6 +14,7 @@ import {
 } from "@database/repositories/caseRepository";
 import { getWarnings, listGuildWarnings } from "@database/repositories/moderationRepository";
 import { canPostIn, canPostNow } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { discordTime, escapeMarkdown, formatDurationLong, profileLink, truncate } from "@lib/format/format.util";
 import {
@@ -115,7 +116,7 @@ export async function postToCaseLog(guild: Guild, notice: EmbedBuilder): Promise
 	if (channel?.isSendable() !== true || !canPostNow(channel, [PermissionFlagsBits.EmbedLinks])) return false;
 
 	// The reason is whatever the moderator typed, and the mentions are there to be read, not to ping.
-	await channel.send({ embeds: [notice], allowedMentions: { parse: [] } });
+	await channel.send(containerPayload({ embeds: [notice], allowedMentions: { parse: [] } }));
 	return true;
 }
 

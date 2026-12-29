@@ -2,22 +2,10 @@
 	"name": "testify",
 	"version": "2.10.5",
 	"private": true,
-	"description": "Self-hosted, all-in-one Discord bot in TypeScript: every command works as slash and prefix, with a web dashboard",
+	"description": "Kurova: bot do Discord em TypeScript, com painel web",
 	"main": "dist/index.js",
 	"license": "MIT",
-	"author": "Kkermit (https://github.com/Kkkermit)",
-	"repository": {
-		"type": "git",
-		"url": "git+https://github.com/Kkkermit/Testify.git"
-	},
-	"bugs": {
-		"url": "https://github.com/Kkkermit/Testify/issues"
-	},
-	"homepage": "https://testify.lol/",
-	"funding": {
-		"type": "buymeacoffee",
-		"url": "https://buymeacoffee.com/kkermit"
-	},
+	"author": "Vitor",
 	"keywords": [
 		"discord",
 		"discord-bot",

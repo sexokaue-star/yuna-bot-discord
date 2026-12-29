@@ -6,6 +6,7 @@ import { countOpenTickets, getTicketSetup, saveTicketSetup } from "@database/rep
 import { requireSendable } from "@lib/discord/channelPick.util";
 import { requirePostable } from "@lib/discord/channels.util";
 import { button, row } from "@lib/discord/components.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { problemText } from "@lib/format/problemText.util";
 import { pingProblem } from "@lib/roles/roleReach.util";
@@ -52,7 +53,7 @@ export async function publishTicketPanel(
 	const channel = await requireSendable(guild, settings.panelChannelId);
 	requirePostable(channel, "en", [PermissionFlagsBits.EmbedLinks]);
 
-	const payload = {
+	const payload = containerPayload({
 		embeds: [embed({ category: "tickets", title: "Need a hand?", description: settings.description })],
 		components: [
 			row(
@@ -64,7 +65,7 @@ export async function publishTicketPanel(
 				}),
 			),
 		],
-	};
+	});
 
 	if (existingMessageId !== null) {
 		const already = await channel.messages.fetch(existingMessageId).catch(() => null);

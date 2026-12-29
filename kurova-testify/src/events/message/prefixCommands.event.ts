@@ -12,7 +12,7 @@ import { parseMessage, PrefixInteraction } from "@core/prefix";
 import { databaseLost } from "@database/connection";
 import { getPrefixConfig } from "@database/repositories/prefixRepository";
 import { logCommandUse, recordCommandActivity, recordCommandTime, recordPrefixRun, recordRefusal } from "@lib/bot";
-import { canReplyWithEmbed, missingToReply, refusalEmbed, replyTemporarily } from "@lib/discord";
+import { canReplyWithEmbed, containerPayload, missingToReply, refusalEmbed, replyTemporarily } from "@lib/discord";
 import { TimedCache } from "@lib/infra";
 import { mentionNoticesAfterCommand, NOTICE_COMMAND, noticeHint } from "@lib/notices";
 import { commandIsOff } from "@testify/shared";
@@ -29,7 +29,7 @@ async function explainPrivately(client: TestifyClient, message: Message): Promis
 	const permissions = permissionList(language, missing);
 	const reason = say(language, "cannotAnswerIn", { channel: channel.toString(), permissions });
 	await told.get(`${channel.id}:${author.id}`, () =>
-		author.send({ embeds: [refusalEmbed(reason)] }).catch((error: unknown) => {
+		author.send(containerPayload({ embeds: [refusalEmbed(reason)] })).catch((error: unknown) => {
 			client.logger.debug({ err: toError(error) }, "[PREFIX] Could not say why a command did not run.");
 		}),
 	);

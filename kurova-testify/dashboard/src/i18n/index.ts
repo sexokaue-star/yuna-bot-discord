@@ -2,13 +2,21 @@ import i18next, { type ParseKeys } from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { initReactI18next } from "react-i18next";
-import en from "./locales/en.json?words=everywhere";
-import { isLocale, languageOfAddress, LOCALES } from "@/i18n/languages";
+import pt from "./locales/pt.json?words=everywhere";
+import { DEFAULT_LOCALE, isLocale, languageOfAddress, LOCALES } from "@/i18n/languages";
 import { PAGE_WORDS, type PageWords } from "@/i18n/words";
 import { BUILT_IN_BOT_NAME } from "@/lib/brand";
 import { formatNumber } from "@/lib/intl";
 
-export { homePath, isLocale, languageOfAddress, type Locale, LOCALE_NAMES, LOCALES } from "@/i18n/languages";
+export {
+	DEFAULT_LOCALE,
+	homePath,
+	isLocale,
+	languageOfAddress,
+	type Locale,
+	LOCALE_NAMES,
+	LOCALES,
+} from "@/i18n/languages";
 
 export type TranslationKey = ParseKeys<"translation">;
 
@@ -20,9 +28,9 @@ const BOT_NAMED = "botNamed";
 export function readableTag(language: string): string {
 	const tag = language.split("@")[0]?.replace(/_/g, "-") ?? "";
 	try {
-		return Intl.getCanonicalLocales(tag)[0] ?? "en";
+		return Intl.getCanonicalLocales(tag)[0] ?? DEFAULT_LOCALE;
 	} catch {
-		return "en";
+		return DEFAULT_LOCALE;
 	}
 }
 
@@ -52,10 +60,10 @@ void i18next
 	.use(detector)
 	.use(initReactI18next)
 	.init({
-		resources: { en: { translation: en } },
-		// The bundled English stays authoritative while a lazy dictionary is still in flight.
+		resources: { pt: { translation: pt } },
+		// The bundled Portuguese stays authoritative while a lazy dictionary is still in flight.
 		partialBundledLanguages: true,
-		fallbackLng: "en",
+		fallbackLng: DEFAULT_LOCALE,
 		fallbackNS: [...PAGE_WORDS],
 		// Japanese joins sentences with nothing, so an empty translation is a translation, not a gap.
 		returnEmptyString: true,
@@ -63,7 +71,8 @@ void i18next
 		// `es-419` and `de-AT` should get Spanish and German rather than falling through to English.
 		nonExplicitSupportedLngs: true,
 		detection: {
-			order: ["address", "localStorage", "navigator"],
+			// No navigator detection: a first visit opens in Portuguese, and only an address or a stored choice changes it.
+			order: ["address", "localStorage"],
 			lookupLocalStorage: LOCALE_STORAGE_KEY,
 			caches: ["localStorage"],
 			convertDetectedLanguage: readableTag,
@@ -81,8 +90,8 @@ export async function loadWords(page: PageWords): Promise<void> {
 	await i18next.loadNamespaces(page);
 	if (i18next.languages.some((language) => i18next.hasResourceBundle(language, page))) return;
 
-	// i18next keeps a failure to itself, so English is asked for directly, which either throws or is good enough.
-	i18next.addResourceBundle("en", page, (await DICTIONARIES[page]("en")).default);
+	// i18next keeps a failure to itself, so Portuguese is asked for directly, which either throws or is good enough.
+	i18next.addResourceBundle(DEFAULT_LOCALE, page, (await DICTIONARIES[page](DEFAULT_LOCALE)).default);
 }
 
 export function currentBotName(): string {
@@ -106,7 +115,7 @@ i18next.services.formatter?.add("number", (value: unknown) =>
 
 /** i18next does not set `lang`, and a screen reader needs it to read each language in its own voice. */
 function markDocumentLanguage(): void {
-	document.documentElement.lang = isLocale(i18next.resolvedLanguage) ? i18next.resolvedLanguage : "en";
+	document.documentElement.lang = isLocale(i18next.resolvedLanguage) ? i18next.resolvedLanguage : DEFAULT_LOCALE;
 }
 
 i18next.on("languageChanged", markDocumentLanguage);

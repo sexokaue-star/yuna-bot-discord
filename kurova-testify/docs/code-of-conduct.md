@@ -5,7 +5,7 @@
 The standard everybody here is held to — short on purpose, and not a legal document.
 
 [![Based on the Contributor Covenant](https://img.shields.io/badge/based_on-Contributor_Covenant-5E0D73?style=for-the-badge)](https://www.contributor-covenant.org/)
-[![Report privately](https://img.shields.io/badge/report-privately-dc2626?style=for-the-badge&logo=github)](https://github.com/Kkkermit/Testify/security/advisories/new)
+[![Report privately](https://img.shields.io/badge/report-privately-dc2626?style=for-the-badge&logo=github)](https://github.com/Kkkermit/Kurova/security/advisories/new)
 
 </div>
 
@@ -39,7 +39,7 @@ anywhere somebody is representing the project.
 ## If something goes wrong
 
 Report it to the maintainer, [@Kkkermit](https://github.com/Kkkermit), by opening a private security advisory on
-the repository or by direct message on [Discord](https://discord.gg/xcMVwAVjSD). Do not open a public issue
+the repository or by direct message on [Discord](https://discord.gg/Vvsh3cpQKz). Do not open a public issue
 about somebody's conduct.
 
 A report will be read and answered. What happens next depends on what happened — usually a private word, and for

@@ -22,6 +22,7 @@ import { triageRow } from "@lib/bot/errorTriage.util";
 import { postToLogChannel } from "@lib/bot/logChannel.util";
 import { codeBlock, logAuthor, loggedOptionsText, loggedUser, whoAndWhere } from "@lib/bot/logFields.util";
 import { measured } from "@lib/bot/shardlens.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { type ActivityOutcome, STATUS_LIMITS } from "@testify/shared";
 
@@ -75,7 +76,7 @@ export function toError(value: unknown): Error {
 }
 
 function failureEmbed(message: string, title?: string): EmbedBuilder {
-	const built = new EmbedBuilder().setColor(theme.colours.error);
+	const built = new EmbedBuilder().setColor(theme.colours.default);
 	return title === undefined
 		? built.setDescription(`${theme.emoji.error} ${message}`)
 		: built.setTitle(`${theme.emoji.error} ${title}`).setDescription(message);
@@ -255,7 +256,7 @@ async function reportFailure(
 
 /** Somewhere only the person who asked can see: never over a public reply, and never over a button's message. */
 async function tell(interaction: Answerable, embed: EmbedBuilder): Promise<void> {
-	const privately = { embeds: [embed], flags: MessageFlags.Ephemeral } as const;
+	const privately = containerPayload({ embeds: [embed], flags: MessageFlags.Ephemeral });
 
 	try {
 		if ("replyBriefly" in interaction && typeof interaction.replyBriefly === "function") {
@@ -263,7 +264,7 @@ async function tell(interaction: Answerable, embed: EmbedBuilder): Promise<void>
 		} else if (!interaction.deferred && !interaction.replied) {
 			await interaction.reply(privately);
 		} else if (interaction.deferred && interaction.ephemeral === true) {
-			await interaction.editReply({ embeds: [embed] });
+			await interaction.editReply(containerPayload({ embeds: [embed] }));
 		} else {
 			// A public "thinking…" would show the error to the channel, so it goes; a button's update keeps its message.
 			if (interaction.deferred && interaction.ephemeral === false) await interaction.deleteReply?.();

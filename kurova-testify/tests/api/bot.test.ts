@@ -58,7 +58,6 @@ describe("the bot profile endpoint", () => {
 			"bannerUrl",
 			"id",
 			"name",
-			"repositoryUrl",
 			"supportUrl",
 			"username",
 		]);

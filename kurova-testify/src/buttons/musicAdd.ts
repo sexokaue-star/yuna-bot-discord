@@ -4,7 +4,7 @@ import { checkMusicControl, refusalText } from "@core/checks";
 import { type TestifyClient } from "@core/client";
 import { UserFacingError } from "@core/errors";
 import { readerLanguage } from "@core/language";
-import { modalForm, successEmbed } from "@lib/discord";
+import { containerPayload, modalForm, successEmbed } from "@lib/discord";
 import { findSession, MUSIC_ADD_ID, queueRequest, requestedQuery, sameChannelAs, voiceChannelOf } from "@lib/music";
 
 const QUERY_FIELD = "query";
@@ -68,6 +68,6 @@ export default defineButton({
 		});
 
 		await session.refreshPanel();
-		await interaction.editReply({ embeds: [successEmbed(note)] });
+		await interaction.editReply(containerPayload({ embeds: [successEmbed(note)] }));
 	},
 });

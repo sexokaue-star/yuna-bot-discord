@@ -1,4 +1,4 @@
-import { ExternalLink, Info, Lightbulb, MessageSquareWarning, OctagonAlert, TriangleAlert } from "lucide-react";
+import { Info, Lightbulb, MessageSquareWarning, OctagonAlert, TriangleAlert } from "lucide-react";
 import { Lexer, type Token, type Tokens } from "marked";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -127,7 +127,7 @@ function inline(tokens: readonly Token[] | undefined, scope: Scope): ReactNode {
 			case "link":
 				return <DocLink key={key} link={token} scope={scope} />;
 			case "image":
-				return <DocImage key={key} image={token} scope={scope} />;
+				return <DocImage key={key} image={token} />;
 			// Raw HTML is never drawn, and a block never sits inside a line of text.
 			case "html":
 			case "blockquote":
@@ -170,24 +170,11 @@ function DocLink({ link, scope }: { link: Tokens.Link; scope: Scope }): React.JS
 	);
 }
 
-/** The CSP lets no outside picture in, so a picture is drawn as its description and a link. */
-function DocImage({ image, scope }: { image: Tokens.Image; scope: Scope }): React.JSX.Element {
+/** The CSP lets no outside picture in, so a picture is drawn as its description. */
+function DocImage({ image }: { image: Tokens.Image }): React.JSX.Element {
 	const label = decodeEntities(image.text);
 	const chip = "bg-muted text-muted-foreground rounded-chip inline-flex items-center gap-1 px-1.5 py-0.5 text-xs";
-
-	if (/^https?:/i.test(image.href)) return <span className={chip}>{label}</span>;
-
-	const to = destinationOf(image.href, scope.link);
-	const href =
-		to.kind === "route" ? `${scope.link.repository}/blob/HEAD/${to.to.replace(/^\/source-code\//, "")}` : null;
-	return href === null ? (
-		<span className={chip}>{label}</span>
-	) : (
-		<a href={href} className={cn(chip, "hover:text-foreground")} rel="noreferrer">
-			<ExternalLink size={12} aria-hidden="true" />
-			{label}
-		</a>
-	);
+	return <span className={chip}>{label}</span>;
 }
 
 const ALERT_LOOK: Record<Alert, { label: TranslationKey; icon: typeof Info; tint: string }> = {

@@ -22,7 +22,6 @@ const context = {
 	anchors: new Set(["-quick-start"]),
 	pagesByFile: PAGES_BY_FILE,
 	pagesBySection: PAGES_BY_SECTION,
-	repository: "https://github.com/Kkkermit/Testify",
 };
 
 describe("headingSlug", () => {
@@ -77,20 +76,17 @@ describe("destinationOf", () => {
 		});
 	});
 
-	it("opens any other file in the source browser, read from the linking file's folder", () => {
-		expect(destinationOf("src/commands/", context)).toEqual({ kind: "route", to: "/source-code/src/commands" });
+	it("makes nothing of a file no page shows, wherever it sits", () => {
+		expect(destinationOf("src/commands/", context)).toEqual({ kind: "none" });
 		expect(destinationOf("../../.claude/skills/README.md", { ...context, file: "docs/dashboard/guide.md" })).toEqual({
-			kind: "route",
-			to: "/source-code/.claude/skills/README.md",
+			kind: "none",
 		});
 	});
 
-	it("stays on the page for one of its own headings, and goes to GitHub for any other", () => {
+	it("stays on the page for one of its own headings, and makes nothing of any other", () => {
 		expect(destinationOf("#-quick-start", context)).toEqual({ kind: "anchor", id: "-quick-start" });
-		expect(destinationOf("#-faq", context)).toEqual({
-			kind: "external",
-			href: "https://github.com/Kkkermit/Testify/blob/HEAD/README.md#-faq",
-		});
+		expect(destinationOf("#-faq", context)).toEqual({ kind: "none" });
+		expect(destinationOf("https://github.com/example/bot", context)).toEqual({ kind: "none" });
 		expect(destinationOf("https://discord.com", context)).toEqual({ kind: "external", href: "https://discord.com" });
 	});
 
@@ -104,7 +100,7 @@ describe("destinationOf", () => {
 });
 
 describe("normalisePath", () => {
-	it("refuses a path that climbs out of the repository", () => {
+	it("refuses a path that climbs out of the docs tree", () => {
 		expect(normalisePath("docs/../README.md")).toBe("README.md");
 		expect(normalisePath("../outside")).toBeNull();
 	});

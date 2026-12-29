@@ -31,6 +31,7 @@ import {
 import { dashboardLink } from "@lib/bot/dashboard.util";
 import { createChannelIn, requirePostable } from "@lib/discord/channels.util";
 import { button, linkButton, row } from "@lib/discord/components.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { personById, personText } from "@lib/discord/people.util";
 import { TICKET_ID } from "@lib/tickets/tickets.constants";
@@ -141,18 +142,20 @@ async function openTicketChannel(guild: Guild, setup: TicketSetupRecord, owner: 
 
 	try {
 		await createTicket({ guildId: guild.id, ownerId: owner.id, channelId: channel.id });
-		await channel.send({
-			content: `${owner.toString()} <@&${setup.handlerRoleId}>`,
-			allowedMentions: { users: [owner.id], roles: [setup.handlerRoleId] },
-			embeds: [
-				embed({
-					category: "tickets",
-					title: strings.ticket.welcomeTitle,
-					description: strings.ticket.welcomeDescription,
-				}),
-			],
-			components: [ticketControls()],
-		});
+		await channel.send(
+			containerPayload({
+				content: `${owner.toString()} <@&${setup.handlerRoleId}>`,
+				allowedMentions: { users: [owner.id], roles: [setup.handlerRoleId] },
+				embeds: [
+					embed({
+						category: "tickets",
+						title: strings.ticket.welcomeTitle,
+						description: strings.ticket.welcomeDescription,
+					}),
+				],
+				components: [ticketControls()],
+			}),
+		);
 	} catch (error) {
 		// Without its record or its buttons nothing could ever close it, and it would hold back the next one.
 		await Promise.allSettled([deleteTicket(channel.id), channel.delete("The ticket could not be opened")]);
@@ -240,30 +243,32 @@ async function fileTranscript(
 	const nameOf = (userId: string): string => transcript.people[userId]?.name ?? userId;
 
 	const send = (pictures: TranscriptImages) =>
-		destination.send({
-			embeds: [
-				embed({
-					category: "tickets",
-					title: `Ticket ${ticket.ticketId} closed`,
-					fields: [
-						{ name: strings.ticket.transcriptMember, value: personById(client, ticket.ownerId), inline: true },
-						{
-							name: strings.ticket.transcriptClaimed,
-							value: ticket.claimedById !== null ? personById(client, ticket.claimedById) : "Nobody",
-							inline: true,
-						},
-						{ name: strings.ticket.transcriptModerator, value: personText(closedBy), inline: true },
-					],
-				}),
-			],
-			files: [
-				new AttachmentBuilder(Buffer.from(transcriptHtml(transcript, pictures)), {
-					name: transcriptFileName(ticket.ticketId),
-				}),
-			],
-			components: online === null ? [] : [row(linkButton(strings.ticket.transcriptOnline, online))],
-			allowedMentions: { parse: [] },
-		});
+		destination.send(
+			containerPayload({
+				embeds: [
+					embed({
+						category: "tickets",
+						title: `Ticket ${ticket.ticketId} closed`,
+						fields: [
+							{ name: strings.ticket.transcriptMember, value: personById(client, ticket.ownerId), inline: true },
+							{
+								name: strings.ticket.transcriptClaimed,
+								value: ticket.claimedById !== null ? personById(client, ticket.claimedById) : "Nobody",
+								inline: true,
+							},
+							{ name: strings.ticket.transcriptModerator, value: personText(closedBy), inline: true },
+						],
+					}),
+				],
+				files: [
+					new AttachmentBuilder(Buffer.from(transcriptHtml(transcript, pictures)), {
+						name: transcriptFileName(ticket.ticketId),
+					}),
+				],
+				components: online === null ? [] : [row(linkButton(strings.ticket.transcriptOnline, online))],
+				allowedMentions: { parse: [] },
+			}),
+		);
 	// A server whose upload limit is below the file's size still gets the words, with the pictures left as links.
 	const post = await send(images).catch(async (error: unknown) => {
 		const tooLarge = error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.RequestEntityTooLarge;

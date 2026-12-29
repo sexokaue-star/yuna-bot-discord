@@ -61,9 +61,7 @@ describe("the front page's hosting partner", () => {
 	});
 
 	const labels = (client: TestifyClient) =>
-		helpLinks(client)
-			.toJSON()
-			.components.map((part) => (part as { label: string }).label);
+		helpLinks(client).flatMap((row) => row.toJSON().components.map((part) => (part as { label: string }).label));
 
 	it("shows neither the button nor the note on a copy that names no host", () => {
 		const client = clientWith(1);

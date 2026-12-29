@@ -4,7 +4,7 @@ import { type SupportEntry, type SupportPicker } from "@lib/support/support.type
 import { countAnswer, HourlyBudget, SupportDesk } from "@lib/support/supportDesk.util";
 import { FAKE_ENV, realEntries } from "@tests/helpers/support";
 
-const CONTEXT = { bot: "Testify", prefix: "t?", repository: "https://github.com/Kkkermit/Testify" };
+const CONTEXT = { bot: "Testify", prefix: "t?" };
 const ENV = FAKE_ENV;
 const SECRETS = secretValues(ENV);
 const ENTRIES = realEntries();

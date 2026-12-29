@@ -51,10 +51,11 @@ describe("the usage sections' rules", () => {
 		expect(chosenSteps(["ban", null, "warn"])).toEqual(["ban", "warn"]);
 	});
 
-	it("says whether a Discord language has one of the eight translations", () => {
+	it("says whether a Discord language has one of the nine translations", () => {
 		expect(isTranslated("de")).toBe(true);
 		expect(isTranslated("en-GB")).toBe(true);
-		expect(isTranslated("pt-BR")).toBe(false);
+		expect(isTranslated("pt-BR")).toBe(true);
+		expect(isTranslated("ko")).toBe(false);
 	});
 
 	/** The API can ship a reason before the page knows it, and an unknown one reads as itself. */
@@ -82,7 +83,7 @@ describe("the usage sections", () => {
 		expect(screen.getByRole("button", { name: "People" })).toHaveAttribute("aria-pressed", "true");
 	});
 
-	/** The point of the languages panel: which of the eight translations people read the bot in. */
+	/** The point of the languages panel: which of the nine translations people read the bot in. */
 	it("names each Discord language and says whether the bot speaks it", async () => {
 		renderView("people");
 
@@ -90,9 +91,9 @@ describe("the usage sections", () => {
 			"div",
 		)!.parentElement!;
 		expect(within(panel).getByText("German")).toBeInTheDocument();
-		expect(within(panel).getByText("Translated")).toBeInTheDocument();
+		expect(within(panel).getAllByText("Translated")).toHaveLength(2);
 		expect(within(panel).getByText("Brazilian Portuguese")).toBeInTheDocument();
-		expect(within(panel).getByText("Shown in English")).toBeInTheDocument();
+		expect(within(panel).queryByText("Shown in Portuguese")).toBeNull();
 		expect(screen.getByText("Members")).toBeInTheDocument();
 		expect(screen.getByText(/Europe\/London/)).toBeInTheDocument();
 	});

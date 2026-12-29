@@ -36,9 +36,11 @@ describe("the category palette", () => {
 });
 
 describe("the semantic palette", () => {
-	it("names a colour discord.js knows", () => {
+	it("names a colour discord.js knows, or a hex it can read", () => {
 		for (const colour of Object.values(theme.colours)) {
-			expect(Object.keys(Colors)).toContain(colour);
+			// Black and silver have no discord.js name at the exact shade the identity uses.
+			expect(Object.keys(Colors).includes(colour) || /^#[0-9a-f]{6}$/i.test(colour)).toBe(true);
+			expect(() => resolveColor(colour)).not.toThrow();
 		}
 	});
 

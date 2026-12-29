@@ -64,7 +64,7 @@ describe("commandReference", () => {
 });
 
 describe("fillPlaceholders", () => {
-	const context = { bot: "Testify", prefix: "t?", repository: "https://github.com/Kkkermit/Testify" };
+	const context = { bot: "Testify", prefix: "t?" };
 
 	/** `String.replace` reads `$&` in a replacement string as "the match", which a server's prefix may well contain. */
 	it("writes a prefix with a dollar sign in it literally", () => {

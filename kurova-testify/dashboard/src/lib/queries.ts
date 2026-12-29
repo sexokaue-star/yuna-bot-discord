@@ -5,12 +5,6 @@ export const keys = {
 	bot: () => ["bot"] as const,
 	site: () => ["site"] as const,
 	docs: (slug: string) => ["docs", slug] as const,
-	source: {
-		standing: () => ["source", "standing"] as const,
-		traffic: () => ["source", "traffic"] as const,
-		tree: () => ["source", "tree"] as const,
-		file: (path: string) => ["source", "file", path] as const,
-	},
 	commands: () => ["commands"] as const,
 	status: () => ["status"] as const,
 	statusDetails: () => ["status", "details"] as const,

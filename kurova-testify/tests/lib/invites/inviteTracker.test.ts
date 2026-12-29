@@ -64,12 +64,8 @@ describe("trackJoin", () => {
 		expect(recordJoin).toHaveBeenCalledWith(
 			expect.objectContaining({ memberId: "100000000000000002", inviterId: "100000000000000001", code: "abc" }),
 		);
-		expect(channel.send).toHaveBeenCalledWith(
-			expect.objectContaining({
-				content: expect.stringContaining("[@\\_\\_kate\\_\\_]"),
-				allowedMentions: { parse: [] },
-			}),
-		);
+		expect(channel.send).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [] } }));
+		expect(JSON.stringify(jest.mocked(channel.send).mock.calls[0]?.[0])).toContain("[@\\\\_\\\\_kate\\\\_\\\\_]");
 	});
 
 	it.each([
@@ -101,9 +97,7 @@ describe("trackJoin", () => {
 		await trackJoin(client, member);
 
 		expect(recordJoin).toHaveBeenCalledWith(expect.objectContaining({ inviterId: null, code: "back" }));
-		expect(channel.send).toHaveBeenCalledWith(
-			expect.objectContaining({ content: expect.stringContaining("an invite I made") }),
-		);
+		expect(JSON.stringify(jest.mocked(channel.send).mock.calls[0]?.[0])).toContain("an invite I made");
 	});
 
 	/** It vanishes from the list as one that was used up does, and an unused way back from the honeypot always runs out. */

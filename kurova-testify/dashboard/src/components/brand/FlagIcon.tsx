@@ -5,6 +5,14 @@ import { type Locale } from "@/i18n";
 const RATIO = { width: 21, height: 15 } as const;
 
 const FLAGS: Record<Locale, React.JSX.Element> = {
+	pt: (
+		<>
+			<rect width="21" height="15" fill="#009B3A" />
+			<path d="M10.5 1.8 19.2 7.5 10.5 13.2 1.8 7.5Z" fill="#FEDF00" />
+			<circle cx="10.5" cy="7.5" r="3" fill="#002776" />
+			<path d="M7.7 6.4a8.5 8.5 0 0 0 5.7 2.4" stroke="#fff" strokeWidth="0.7" fill="none" />
+		</>
+	),
 	en: (
 		<>
 			<rect width="21" height="15" fill="#012169" />
@@ -71,7 +79,7 @@ export function FlagIcon({ locale, className }: { locale: Locale; className?: st
 			role="presentation"
 			aria-hidden="true"
 			focusable="false"
-			className={`border-border shrink-0 border ${className ?? ""}`}
+			className={`flag-wave border-border shrink-0 border ${className ?? ""}`}
 		>
 			{FLAGS[locale]}
 		</svg>

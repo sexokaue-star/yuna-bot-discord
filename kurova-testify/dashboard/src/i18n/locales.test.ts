@@ -9,6 +9,7 @@ import fr from "@/i18n/locales/fr.json";
 import italian from "@/i18n/locales/it.json";
 import ja from "@/i18n/locales/ja.json";
 import nl from "@/i18n/locales/nl.json";
+import pt from "@/i18n/locales/pt.json";
 import russian from "@/i18n/locales/ru.json";
 
 /** Every locale against English, because a missing key falls back silently at runtime. */
@@ -17,7 +18,7 @@ interface Json {
 	[key: string]: string | Json;
 }
 
-const DICTIONARIES: Record<string, Json> = { de, es, fr, it: italian, ja, nl, ru: russian };
+const DICTIONARIES: Record<string, Json> = { pt, de, es, fr, it: italian, ja, nl, ru: russian };
 
 /** Plural suffixes are per-language by design: German has no `_many` and Spanish does. */
 const PLURAL_SUFFIX = /_(?:zero|one|two|few|many|other)$/;
@@ -107,10 +108,11 @@ describe("the locale list", () => {
 
 	it("has a dictionary for every locale it offers", () => {
 		expect(LOCALES.filter((locale) => locale !== "en" && !(locale in DICTIONARIES))).toEqual([]);
+		expect(LOCALES[0]).toBe("pt");
 	});
 });
 
-/** Every English key has to be rendered somewhere, or it is dead weight in six files. */
+/** Every English key has to be rendered somewhere, or it is dead weight in nine files. */
 describe("the English dictionary", () => {
 	const used = sourceText();
 

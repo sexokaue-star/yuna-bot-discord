@@ -187,7 +187,6 @@ function withJsonLd(index: string, data: Record<string, unknown>): string {
 interface SiteFacts {
 	/** The public address, without which there is no site to describe and no logo to point at. */
 	base: string | null;
-	repository: string;
 	/** The bot's own pages elsewhere, from `testify.config.json`, so a copy names only its own. */
 	profiles: readonly string[];
 	version: string | null;
@@ -196,7 +195,7 @@ interface SiteFacts {
 
 /** What the landing page is, in the vocabulary search engines read: the software, the site and who it belongs to. */
 export function withStructuredData(index: string, preview: LinkPreview, site: SiteFacts): string {
-	const sameAs = [...new Set([site.repository, ...site.profiles])];
+	const sameAs = [...new Set(site.profiles)];
 	const software = {
 		"@type": "SoftwareApplication",
 		name: preview.name,

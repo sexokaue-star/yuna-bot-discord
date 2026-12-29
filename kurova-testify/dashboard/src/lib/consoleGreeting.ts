@@ -27,8 +27,7 @@ function literal(text: string): string {
 	return text.replaceAll("%", "%%");
 }
 
-/** `codeBody` is the sentence naming the repository, worded already, or null when there is none to name. */
-export function greetingLines(t: Translate, palette: ConsolePalette, codeBody: string | null = null): ConsoleLine[] {
+export function greetingLines(t: Translate, palette: ConsolePalette): ConsoleLine[] {
 	return [
 		{ text: `%c${literal(t("devConsole.title"))}`, styles: [label(palette.brand, 18)] },
 		{ text: `%c${literal(t("devConsole.welcome"))}`, styles: [BODY] },
@@ -36,10 +35,11 @@ export function greetingLines(t: Translate, palette: ConsolePalette, codeBody: s
 			text: `%c${literal(t("devConsole.bugsLead"))}%c ${literal(t("devConsole.bugsBody"))}`,
 			styles: [BOLD, BODY],
 		},
-		...(codeBody === null
-			? []
-			: [{ text: `%c${literal(t("devConsole.codeLead"))}%c ${literal(codeBody)}`, styles: [BOLD, BODY] }]),
-		{ text: `\n%c${literal(t("devConsole.stopTitle"))}`, styles: [label(palette.danger, 28)] },
+		{
+			text: `
+%c${literal(t("devConsole.stopTitle"))}`,
+			styles: [label(palette.danger, 28)],
+		},
 		{ text: `%c${literal(t("devConsole.stopLead"))}`, styles: [LEAD] },
 		{ text: `%c${literal(t("devConsole.stopBody"))}`, styles: [BODY] },
 	];
@@ -49,19 +49,13 @@ function printGreeting(lines: ConsoleLine[]): void {
 	for (const line of lines) console.log(line.text, ...line.styles);
 }
 
-/** `repository` is the address this copy says it runs, which a fork sets to its own, or null when it cannot be read. */
-export async function greetTheConsole(repository: Promise<string | null>): Promise<void> {
-	const loaded = i18next.isInitialized
-		? Promise.resolve()
-		: new Promise<void>((resolve) => i18next.on("initialized", () => resolve()));
-	const [, source] = await Promise.all([loaded, repository]);
-
+export async function greetTheConsole(): Promise<void> {
+	if (!i18next.isInitialized) {
+		await new Promise<void>((resolve) => i18next.on("initialized", () => resolve()));
+	}
 	const palette = {
-		brand: themeColour("--color-primary", "#8a2a6b"),
+		brand: themeColour("--color-primary", "#111111"),
 		danger: themeColour("--color-destructive", "#dc2626"),
 	};
-	// Only an address the console turns into a link, so nothing else a server could answer is printed as one.
-	const url = source !== null && /^https:\/\/\S+$/.test(source) ? source : null;
-	const codeBody = url === null ? null : i18next.t("devConsole.codeBody", { url });
-	printGreeting(greetingLines((key) => i18next.t(key), palette, codeBody));
+	printGreeting(greetingLines((key) => i18next.t(key), palette));
 }

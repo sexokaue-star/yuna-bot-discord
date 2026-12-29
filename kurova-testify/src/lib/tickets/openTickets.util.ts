@@ -8,6 +8,7 @@ import {
 	getTicketSetup,
 	listOpenTickets,
 } from "@database/repositories/ticketRepository";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { closeTicket, requireTranscriptPostable, ticketClosing } from "@lib/tickets/ticketFlow.util";
 import { type OpenTicketList } from "@testify/shared";
@@ -80,15 +81,17 @@ export async function closeTicketFrom(
 	if (ticketClosing(channelId)) throw new UserFacingError(strings.ticket.alreadyClosing);
 	await requireTranscriptPostable(client, setup);
 	await channel
-		.send({
-			embeds: [
-				embed({
-					category: "tickets",
-					title: strings.ticket.closingTitle,
-					description: strings.ticket.closingDescription,
-				}),
-			],
-		})
+		.send(
+			containerPayload({
+				embeds: [
+					embed({
+						category: "tickets",
+						title: strings.ticket.closingTitle,
+						description: strings.ticket.closingDescription,
+					}),
+				],
+			}),
+		)
 		.catch(() => null);
 	await closeTicket(client, setup, ticket, channel, closedBy);
 }

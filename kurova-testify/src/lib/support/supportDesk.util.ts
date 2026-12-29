@@ -1,6 +1,5 @@
 import { HOUR_MS, MINUTE_MS } from "@config/constants";
 import { secretValues } from "@config/env";
-import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { toError } from "@core/errors";
@@ -130,7 +129,7 @@ export class SupportDesk {
 
 	/** Everything but the bodies, which is what the dashboard's typeahead searches in the browser. */
 	catalogue(context: SupportContext): readonly SupportCatalogueEntry[] {
-		const key = JSON.stringify([context.bot, context.prefix, context.repository]);
+		const key = JSON.stringify([context.bot, context.prefix]);
 		if (this.#catalogue?.key !== key) this.#catalogue = { key, entries: this.#buildCatalogue(context) };
 		return this.#catalogue.entries;
 	}
@@ -273,12 +272,9 @@ function buildEntries(client: TestifyClient, secrets: readonly string[]): Suppor
 
 	return entries.filter((entry) => {
 		const leak = findLeak(
-			[
-				entry.title,
-				...entry.keywords,
-				...entry.questions,
-				fillPlaceholders(entry.body, { bot: "", prefix: "", repository: "" }),
-			].join("\n"),
+			[entry.title, ...entry.keywords, ...entry.questions, fillPlaceholders(entry.body, { bot: "", prefix: "" })].join(
+				"\n",
+			),
 			secrets,
 		);
 		if (leak !== null) {
@@ -292,7 +288,7 @@ function buildEntries(client: TestifyClient, secrets: readonly string[]): Suppor
 }
 
 export function supportContext(prefix: string): SupportContext {
-	return { bot: botName(), prefix, repository: instanceConfig().repository };
+	return { bot: botName(), prefix };
 }
 
 let desk: SupportDesk | null = null;

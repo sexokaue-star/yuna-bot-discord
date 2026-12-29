@@ -53,10 +53,7 @@ describe("HelpPage", () => {
 			"href",
 			"https://discord.gg/example",
 		);
-		expect(screen.getByRole("link", { name: /Source code/ })).toHaveAttribute(
-			"href",
-			"https://github.com/Kkkermit/Testify",
-		);
+		expect(screen.queryByRole("link", { name: /source code|github/i })).toBeNull();
 	});
 
 	it("gives the prefix this copy of the bot starts with", async () => {

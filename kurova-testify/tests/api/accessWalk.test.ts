@@ -50,10 +50,6 @@ const PUBLIC = new Set([
 	"GET /api/support/articles/:articleId",
 	"GET /api/site",
 	"GET /api/status",
-	"GET /api/site/repository",
-	"GET /api/site/traffic",
-	"GET /api/site/tree",
-	"GET /api/site/file",
 ]);
 const OWNER_ONLY = ["/api/owner/", "/api/analytics/", "/api/control/"];
 const GUILD_SCOPED = "/api/guilds/:guildId/";

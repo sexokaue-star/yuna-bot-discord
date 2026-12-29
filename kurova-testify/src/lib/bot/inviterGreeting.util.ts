@@ -24,6 +24,7 @@ import {
 	projectLinkButtons,
 } from "@lib/bot/projectLinks.util";
 import { linkButton, row } from "@lib/discord/components.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { escapeMarkdown, inlineCode } from "@lib/format/format.util";
 
@@ -124,7 +125,7 @@ export function inviterGreeting(facts: GreetingFacts): MessageCreateOptions {
 				description: lines.join("\n"),
 			}),
 		],
-		components: [row(...buttons)],
+		components: buttons.length === 0 ? [] : [row(...buttons)],
 	};
 }
 
@@ -147,7 +148,7 @@ export async function greetInviter(client: TestifyClient, guild: Guild, options:
 			partner: partnerLink(client.env, "greeting"),
 		});
 
-		await found.user.send(message);
+		await found.user.send(containerPayload(message));
 		client.logger.debug({ guildId: guild.id, source: found.source }, "[GUILD] Sent the getting-started message.");
 	} catch (error) {
 		const closed = error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.CannotSendMessagesToThisUser;

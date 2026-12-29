@@ -2,13 +2,20 @@ import { type InteractionEditReplyOptions, type InteractionReplyOptions, Message
 import { noteAnswered } from "@core/answered";
 import { type ComponentInteraction } from "@core/button";
 import { type CommandInput } from "@core/command";
+import { containerPayload } from "@lib/discord/containers.util";
 import { type ContainerMessage } from "@lib/discord/discord.types";
 
+/**
+ * The one door command answers leave by, so it is where an embed (or plain content) becomes a black Components V2
+ * container. Already-V2 panels, polls and empty payloads pass through untouched; ephemeral, files, action rows
+ * and mention rules are preserved by `containerPayload`.
+ */
 export async function reply(interaction: CommandInput, options: InteractionReplyOptions): Promise<void> {
+	const payload = containerPayload(options);
 	if (interaction.deferred || interaction.replied) {
-		await interaction.editReply(options as InteractionEditReplyOptions);
+		await interaction.editReply(payload as InteractionEditReplyOptions);
 	} else {
-		await interaction.reply(options);
+		await interaction.reply(payload);
 	}
 	noteAnswered(interaction);
 }

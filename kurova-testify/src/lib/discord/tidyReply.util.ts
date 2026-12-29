@@ -9,6 +9,7 @@ import {
 } from "discord.js";
 import { type TestifyClient } from "@core/client";
 import { canReplyWithEmbed } from "@lib/discord/channels.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { TIDY_AFTER_MS } from "@lib/discord/discord.constants";
 
 /** Replies that clean up after themselves. */
@@ -31,11 +32,13 @@ export async function replyTemporarily(
 ): Promise<void> {
 	if (!canReplyWithEmbed(message)) return;
 
-	const sent = await message.reply({
-		embeds: [content.setFooter({ text: cleanupFooter(afterMs) })],
-		failIfNotExists: false,
-		...(quiet ? { allowedMentions: { parse: [], repliedUser: false } } : {}),
-	});
+	const sent = await message.reply(
+		containerPayload({
+			embeds: [content.setFooter({ text: cleanupFooter(afterMs) })],
+			failIfNotExists: false,
+			...(quiet ? { allowedMentions: { parse: [], repliedUser: false } } : {}),
+		}),
+	);
 
 	client.timers.after(`tidy:${sent.id}`, afterMs, async () => {
 		await sent.delete().catch(() => null);

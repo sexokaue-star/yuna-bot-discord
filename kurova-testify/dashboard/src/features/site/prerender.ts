@@ -4,7 +4,7 @@ import { commandTotal } from "@/features/docs/commandList.utils";
 import { DOC_PAGES } from "@/features/docs/docs.pages";
 import { type PrerenderedPage } from "@/features/docs/prerender";
 import { FEATURES, QUESTIONS, SELF_HOST_STEPS, START_EXAMPLES } from "@/features/site/landing.content";
-import { homePath, type Locale, LOCALE_NAMES, LOCALES } from "@/i18n/languages";
+import { DEFAULT_LOCALE, homePath, type Locale, LOCALE_NAMES, LOCALES } from "@/i18n/languages";
 import de from "@/i18n/locales/de.json";
 import en from "@/i18n/locales/en.json";
 import es from "@/i18n/locales/es.json";
@@ -12,6 +12,7 @@ import fr from "@/i18n/locales/fr.json";
 import italian from "@/i18n/locales/it.json";
 import ja from "@/i18n/locales/ja.json";
 import nl from "@/i18n/locales/nl.json";
+import pt from "@/i18n/locales/pt.json";
 import ru from "@/i18n/locales/ru.json";
 import { escapeHtml } from "@/lib/html";
 import { titleOf } from "@/lib/title";
@@ -21,7 +22,7 @@ const BOT = "{bot}";
 const PREFIX = "{prefix}";
 const INVITE = "{invite}";
 
-const DICTIONARIES: Record<Locale, object> = { en, de, es, fr, it: italian, ja, nl, ru };
+const DICTIONARIES: Record<Locale, object> = { pt, en, de, es, fr, it: italian, ja, nl, ru };
 
 /** The docs pages the README's opening led to, which the landing page itself does not link. */
 const FURTHER_READING = ["features", "compared-with-mee6-dyno-and-carl-bot"];
@@ -50,8 +51,8 @@ function translators(): (locale: Locale) => TFunction {
 	const i18n = createInstance();
 	void i18n.init({
 		resources: Object.fromEntries(LOCALES.map((locale) => [locale, { translation: DICTIONARIES[locale] }])),
-		lng: "en",
-		fallbackLng: "en",
+		lng: DEFAULT_LOCALE,
+		fallbackLng: DEFAULT_LOCALE,
 		supportedLngs: [...LOCALES],
 		initAsync: false,
 		returnEmptyString: true,
@@ -60,12 +61,7 @@ function translators(): (locale: Locale) => TFunction {
 	return (locale) => i18n.getFixedT(locale);
 }
 
-interface Release {
-	repository: string;
-	version: string;
-}
-
-function homeHtml(t: TFunction, here: Locale, release: Release): string {
+function homeHtml(t: TFunction, here: Locale): string {
 	const total = commandTotal(commandList);
 	const cards = FEATURES.map((feature) => {
 		const commands = feature.commands.map((command) => `<li><code>/${escapeHtml(command)}</code></li>`).join("");
@@ -98,7 +94,6 @@ function homeHtml(t: TFunction, here: Locale, release: Release): string {
 	const selfHost = SELF_HOST_STEPS.map(
 		(step) => `<li><a href="/docs/${step.slug}">${escapeHtml(t(step.labelKey))}</a></li>`,
 	);
-	const repository = escapeHtml(release.repository);
 	const further = FURTHER_READING.map((slug) => {
 		const page = DOC_PAGES.find((candidate) => candidate.slug === slug);
 		if (page === undefined) throw new Error(`No docs page is called ${slug}.`);
@@ -131,22 +126,18 @@ function homeHtml(t: TFunction, here: Locale, release: Release): string {
 		`<p><a href="/docs/faq">${escapeHtml(t("landing.faq.more"))}</a></p></section>`,
 		`<section><h2>${escapeHtml(t("landing.selfHost.title"))}</h2><p>${escapeHtml(t("landing.selfHost.body"))}</p>`,
 		`<ol>${selfHost.join("")}</ol></section>`,
-		`<section><h2>${escapeHtml(t("landing.source.title"))}</h2>`,
-		`<p>${escapeHtml(t("landing.source.body", { version: release.version }))}</p>`,
-		`<p><a href="${repository}" rel="noreferrer">${escapeHtml(t("landing.source.browse"))}</a></p></section>`,
-		`<nav aria-label="${escapeHtml(t("site.nav"))}"><ul>${more.join("")}`,
-		`<li><a href="${repository}" rel="noreferrer">${escapeHtml(t("site.github"))}</a></li></ul></nav>`,
+		`<nav aria-label="${escapeHtml(t("site.nav"))}"><ul>${more.join("")}</ul></nav>`,
 		`<nav aria-label="${escapeHtml(t("appearance.language"))}"><ul>${languages.join("")}</ul></nav>`,
 		"</main>",
 	].join("");
 }
 
-/** The home page in every language, at `/` for English and `/<code>` for the rest, each naming all as its versions. */
-export function prerenderHomes(release: Release): Record<string, PrerenderedPage> {
+/** The home page in every language, at `/` for Portuguese and `/<code>` for the rest, each naming all as its versions. */
+export function prerenderHomes(): Record<string, PrerenderedPage> {
 	const translate = translators();
 	const alternates = {
 		...Object.fromEntries(LOCALES.map((locale) => [locale, homePath(locale)])),
-		"x-default": homePath("en"),
+		"x-default": homePath(DEFAULT_LOCALE),
 	};
 
 	return Object.fromEntries(
@@ -155,7 +146,7 @@ export function prerenderHomes(release: Release): Record<string, PrerenderedPage
 			const page: PrerenderedPage = {
 				title: titleOf(t("landing.pageTitle"), BOT),
 				description: t("landing.description"),
-				html: homeHtml(t, locale, release),
+				html: homeHtml(t, locale),
 				lang: locale,
 				alternates,
 			};

@@ -2,6 +2,7 @@ import { DiscordAPIError, type GuildMember, type MessageCreateOptions, RESTJSONE
 import { strings } from "@config/strings";
 import { getWelcome } from "@database/repositories/welcomeRepository";
 import { birthdayPost } from "@lib/birthdays/birthdayActions.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { announcementMessage } from "@lib/moderation/announcements.util";
 import { farewellFor } from "@lib/welcome/goodbyeActions.util";
 import { greetingFor } from "@lib/welcome/welcomeActions.util";
@@ -46,10 +47,12 @@ async function realPost(test: TestPost, member: GuildMember): Promise<MessageCre
 export async function sendTestPost(test: TestPost, member: GuildMember): Promise<"sent" | "closed"> {
 	const message = await testPostMessage(test, member);
 	try {
-		await member.send({
-			content: strings.testPost.note(strings.testPost.what[test.kind], member.guild.name),
-			allowedMentions: { parse: [] },
-		});
+		await member.send(
+			containerPayload({
+				content: strings.testPost.note(strings.testPost.what[test.kind], member.guild.name),
+				allowedMentions: { parse: [] },
+			}),
+		);
 		await member.send(message);
 		return "sent";
 	} catch (error) {

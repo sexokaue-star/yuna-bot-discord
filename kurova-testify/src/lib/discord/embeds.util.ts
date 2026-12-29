@@ -1,7 +1,7 @@
 import { type APIEmbedField, type ColorResolvable, EmbedBuilder } from "discord.js";
 import { type Category } from "@config/categories";
 import { LIMITS } from "@config/constants";
-import { categoryColour, theme } from "@config/theme";
+import { theme } from "@config/theme";
 import { botName } from "@core/brand";
 import { truncate } from "@lib/format/format.util";
 
@@ -20,9 +20,13 @@ interface EmbedOptions {
 	timestamp?: boolean | undefined;
 }
 
-/** Every embed comes from here, so restyling the bot is a change to `theme.ts`. */
+/**
+ * Every embed comes from here, and every one is black: `category` and `colour` are accepted for the callers that
+ * name them, but the stripe no longer says which part of the bot answered. Most of these are converted into a
+ * black Components V2 container at the send boundary (`containerPayload`); the colour covers the rest.
+ */
 export function embed(options: EmbedOptions): EmbedBuilder {
-	const builder = new EmbedBuilder().setColor(pickColour(options));
+	const builder = new EmbedBuilder().setColor(theme.colours.default);
 
 	if (written(options.title)) builder.setTitle(truncate(options.title, LIMITS.embedTitle));
 	if (written(options.description)) builder.setDescription(truncate(options.description, LIMITS.embedDescription));
@@ -56,12 +60,6 @@ export function embed(options: EmbedOptions): EmbedBuilder {
 /** discord.js throws on an empty title, description or author, and a name or a remote server's text can be empty. */
 function written(text: string | undefined): text is string {
 	return text !== undefined && text.trim() !== "";
-}
-
-function pickColour(options: EmbedOptions): ColorResolvable {
-	if (options.colour !== undefined) return options.colour;
-	if (options.category !== undefined) return categoryColour(options.category);
-	return theme.colours.default;
 }
 
 function clampField(field: APIEmbedField): APIEmbedField {

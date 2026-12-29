@@ -15,9 +15,8 @@ export interface SupportPicker {
 	pick(question: string): Promise<SupportPick>;
 }
 
-/** The values an article's `{bot}`, `{prefix}` and `{repository}` placeholders stand for. */
+/** The values an article's `{bot}` and `{prefix}` placeholders stand for. */
 export interface SupportContext {
 	bot: string;
 	prefix: string;
-	repository: string;
 }
