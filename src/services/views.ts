@@ -482,7 +482,7 @@ export function layout(title: string, body: string, session?: Session | null, pa
   const user = session
     ? `<details class="user-menu" id="usermenu"><summary aria-label="${esc(t('accountMenu', { name: session.user.username }))}">${session.user.avatar && /^\d+$/.test(session.user.id) && /^a?_?[a-f0-9]+$/i.test(session.user.avatar) ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : `<span class="avatar-fallback">${esc(session.user.username.trim().charAt(0).toUpperCase() || '?')}</span>`}<span class="caret" aria-hidden="true">▾</span></summary>
        <div class="user-dropdown"><div class="who">${t('discordAccount')}<b>${esc(session.user.username)}</b></div>
-       <a href="/dashboard">${ico('gear',16)}${t('myServers')}</a><form method="post" action="/auth/logout" style="margin:0"><input type="hidden" name="_csrf" value="${esc(session.csrf)}"><button type="submit" class="logout-btn">${ico('info',16)}${t('logout')}</button></form></div></details>`
+       <a href="/dashboard">${ico('gear',16)}${t('myServers')}</a><a href="/meu-vip">${ico('star',16)}Meu VIP</a><form method="post" action="/auth/logout" style="margin:0"><input type="hidden" name="_csrf" value="${esc(session.csrf)}"><button type="submit" class="logout-btn">${ico('info',16)}${t('logout')}</button></form></div></details>`
     : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}${t('loginDiscord')}</a>`;
   const LANGS: Array<[Locale, string, string]> = [['pt-BR','PT','Português'],['en-US','EN','English'],['es-ES','ES','Español']];
   const langSigla = (LANGS.find(([code]) => code === lang) || LANGS[0])[1];
@@ -498,12 +498,12 @@ export function layout(title: string, body: string, session?: Session | null, pa
 <main>
 <nav><a class="logo" href="/"><img src="${KUROVA_LOGO}" alt="${esc(t('logoAlt'))}" width="40" height="40">Kurova</a>
 <button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="navlinks">${kurovaEmoji('bell',22)}${t('menu')}</button>
-<div class="navlinks" id="navlinks">${link('/', t('navHome'), 'home')}${link('/comandos', t('navCommands'), 'comandos')}${link('/status', t('navStatus'), 'status')}${link('/faq', t('navFaq'), 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">${t('navSupport')}</a>
+<div class="navlinks" id="navlinks">${link('/', t('navHome'), 'home')}${link('/comandos', t('navCommands'), 'comandos')}${link('/status', t('navStatus'), 'status')}${link('/faq', t('navFaq'), 'faq')}${link('/vip', 'VIP', 'simples')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">${t('navSupport')}</a>
 ${langMenu}
 ${user}</div></nav>
 ${body}
 <footer><span>${t('footer')}</span>
-<span><a href="/">${t('navHome')}</a> · <a href="/comandos">${t('navCommands')}</a> · <a href="/status">${t('navStatus')}</a> · <a href="/faq">${t('navFaq')}</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">${t('navSupport')}</a> · <a href="/dashboard">Dashboard</a></span>
+<span><a href="/">${t('navHome')}</a> · <a href="/comandos">${t('navCommands')}</a> · <a href="/status">${t('navStatus')}</a> · <a href="/faq">${t('navFaq')}</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">${t('navSupport')}</a> · <a href="/vip">VIP</a> · <a href="/meu-vip">Meu VIP</a> · <a href="/termos">Termos</a> · <a href="/reembolso">Reembolso</a> · <a href="/dashboard">Dashboard</a></span>
 <button class="animtoggle" id="animtoggle" type="button" aria-pressed="false" aria-label="${esc(t('animToggleLabel'))}" data-on="${esc(t('animOn'))}" data-off="${esc(t('animOff'))}">${kurovaEmoji('star',22)}<span>${t('animOn')}</span></button></footer>
 </main><script>${CLIENT_JS}</script></body></html>`;
 }
@@ -1210,4 +1210,122 @@ export function setupPage(redirectUri: string, lang: Locale = 'pt-BR') {
 export function messagePage(title: string, heading: string, html: string, session?: Session | null, lang: Locale = 'pt-BR') {
   return layout(title, `<div class="hero"><h1 style="font-size:clamp(28px,5vw,40px)">${esc(heading)}</h1>
   <div class="card">${html}</div></div>`, session, 'simples', lang);
+}
+
+// ---------- VIP / pagamento Pix ----------
+const VIP_CSS = `<style>
+.vip-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.vip-plan{cursor:pointer;text-align:left;width:100%;font:inherit;color:var(--text)}
+.vip-plan[aria-checked="true"]{border-color:#f5f5f5;box-shadow:0 0 0 3px rgba(245,245,245,.25)}
+.vip-price{font-size:34px;font-weight:900}.vip-qr{display:block;margin:14px auto;max-width:min(280px,80vw);width:100%;background:#fff;border-radius:14px;padding:10px}
+.vip-code{word-break:break-all;background:#0d0d0d;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:13px}
+.vip-status{font-weight:900;font-size:18px}.vip-table{width:100%;border-collapse:collapse}.vip-table td,.vip-table th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
+@media(max-width:640px){.vip-grid{grid-template-columns:1fr}}
+</style>`;
+export interface VipGuildOption { id: string; name: string }
+export function vipPage(opts: { session: Session; guilds: VipGuildOption[]; configured: boolean; environment: string; csrf: string; preselectGuildId?: string }) {
+  const guildOptions = opts.guilds.map((g) => `<option value="${esc(g.id)}"${g.id === opts.preselectGuildId ? ' selected' : ''}>${esc(g.name)}</option>`).join('');
+  const body = `${VIP_CSS}
+  <section><h1 style="font-size:clamp(30px,5vw,46px)">Kurova VIP</h1>
+  <p class="sub">Por servidor, 30 dias por compra, pago com Pix pelo Mercado Pago. Quem gerencia o servidor compra; os benefícios valem só naquele servidor.</p>
+  ${opts.configured ? (opts.environment === 'test' ? '<div class="notice">Ambiente de teste do Mercado Pago: nenhum dinheiro real é cobrado.</div>' : '') : '<div class="notice">Pagamento ainda não configurado no servidor. A tela está pronta; falta conectar o Mercado Pago.</div>'}
+  ${opts.guilds.length ? `
+  <div class="card">
+    <label for="vip-guild">Servidor</label>
+    <select id="vip-guild">${guildOptions}</select>
+    <div class="vip-grid" role="radiogroup" aria-label="Plano">
+      <button type="button" class="card vip-plan" data-plan="prata" role="radio" aria-checked="true"><h3>◆ Prata</h3><div class="vip-price">R$ 7,90</div><p>30 dias de VIP neste servidor.</p></button>
+      <button type="button" class="card vip-plan" data-plan="diamante" role="radio" aria-checked="false"><h3>◆ Diamante</h3><div class="vip-price">R$ 14,90</div><p>30 dias de VIP Diamante neste servidor.</p></button>
+    </div>
+    <label for="vip-email">Seu e-mail (para o Pix)</label>
+    <input id="vip-email" type="email" autocomplete="email" placeholder="voce@email.com">
+    <div class="notice" id="vip-summary"></div>
+    <label style="display:flex;gap:10px;align-items:flex-start"><input id="vip-terms" type="checkbox" style="width:auto;margin-top:4px"><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos</a> e a <a href="/reembolso" target="_blank" rel="noopener">política de reembolso</a>.</span></label>
+    <p><button class="btn" id="vip-generate" type="button" ${opts.configured ? '' : 'disabled'}>Gerar Pix</button></p>
+    <p id="vip-error" class="muted" role="alert"></p>
+    <div id="vip-payment" hidden>
+      <p class="vip-status" id="vip-status">Aguardando pagamento…</p>
+      <p class="muted" id="vip-countdown"></p>
+      <img class="vip-qr" id="vip-qr" alt="QR Code Pix" hidden>
+      <p><b>Pix Copia e Cola</b></p>
+      <div class="vip-code" id="vip-code"></div>
+      <p><button class="btn ghost" id="vip-copy" type="button">Copiar código</button>
+      <button class="btn" id="vip-regenerate" type="button" hidden>Gerar outro Pix</button></p>
+      <p class="muted">Depois de pagar, esta tela confirma sozinha. Veja também em <a href="/meu-vip">Meu VIP</a>.</p>
+    </div>
+  </div>` : '<div class="card empty">Nenhum servidor seu com a Kurova dentro e permissão de gerenciar. Adicione a Kurova ao servidor primeiro.</div>'}
+  </section>
+  <script>
+  (function(){
+    var csrf=${JSON.stringify(opts.csrf)},plan='prata',orderId=null,timer=null,poll=null,expiresAt=0;
+    var prices={prata:'R$ 7,90',diamante:'R$ 14,90'},names={prata:'Prata',diamante:'Diamante'};
+    var guild=document.getElementById('vip-guild');if(!guild)return;
+    function summary(){var g=guild.options[guild.selectedIndex];document.getElementById('vip-summary').textContent='Resumo: VIP '+names[plan]+' por 30 dias em '+(g?g.text:'')+' — '+prices[plan]+' via Pix. Se o mesmo plano ainda estiver ativo, os dias somam.';}
+    document.querySelectorAll('.vip-plan').forEach(function(b){b.addEventListener('click',function(){plan=b.dataset.plan;document.querySelectorAll('.vip-plan').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});summary();});});
+    guild.addEventListener('change',summary);summary();
+    function err(m){document.getElementById('vip-error').textContent=m||'';}
+    function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+    function show(o){
+      orderId=o.id;expiresAt=o.pixExpiresAt?Date.parse(o.pixExpiresAt):0;
+      document.getElementById('vip-payment').hidden=false;
+      var qr=document.getElementById('vip-qr');
+      if(o.qrCodeBase64){qr.src='data:image/png;base64,'+o.qrCodeBase64;qr.hidden=false;}else qr.hidden=true;
+      document.getElementById('vip-code').textContent=o.qrCode||'';
+      setStatus(o);
+    }
+    function setStatus(o){
+      var st=document.getElementById('vip-status'),rg=document.getElementById('vip-regenerate');
+      if(o.status==='approved'){st.textContent='Pagamento aprovado. VIP liberado!';rg.hidden=true;stop();}
+      else if(o.status==='expired'||o.status==='rejected'||o.status==='failed'){st.textContent=o.status==='expired'?'Pix expirado.':'Pagamento não concluído.';rg.hidden=false;stop();}
+      else{st.textContent='Aguardando pagamento…';rg.hidden=true;}
+      document.getElementById('vip-countdown').textContent=(o.status==='pending'&&expiresAt)?'Validade do Pix: '+fmt(expiresAt-Date.now()):'';
+    }
+    function stop(){if(timer)clearInterval(timer);if(poll)clearInterval(poll);timer=poll=null;}
+    function watch(){stop();timer=setInterval(function(){if(expiresAt)document.getElementById('vip-countdown').textContent='Validade do Pix: '+fmt(expiresAt-Date.now());},1000);
+      poll=setInterval(function(){fetch('/api/vip/orders/'+orderId).then(function(r){return r.json()}).then(function(o){if(o&&o.status)setStatus(o);}).catch(function(){});},4000);}
+    function generate(){
+      err('');
+      if(!document.getElementById('vip-terms').checked){err('Aceite os termos para continuar.');return;}
+      var email=document.getElementById('vip-email').value.trim();
+      if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)){err('Informe um e-mail válido para o Pix.');return;}
+      var btn=document.getElementById('vip-generate');btn.disabled=true;
+      fetch('/api/vip/orders',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':csrf},body:JSON.stringify({guildId:guild.value,plan:plan,email:email,terms:true})})
+      .then(function(r){return r.json().then(function(o){if(!r.ok)throw new Error(o.error||'Não deu para gerar o Pix.');return o;});})
+      .then(function(o){show(o);if(o.status==='pending')watch();})
+      .catch(function(e){err(e.message);})
+      .finally(function(){btn.disabled=false;});
+    }
+    document.getElementById('vip-generate').addEventListener('click',generate);
+    document.getElementById('vip-regenerate').addEventListener('click',generate);
+    document.getElementById('vip-copy').addEventListener('click',function(){var c=document.getElementById('vip-code').textContent;navigator.clipboard&&navigator.clipboard.writeText(c);this.textContent='Copiado!';var b=this;setTimeout(function(){b.textContent='Copiar código';},2000);});
+  })();
+  </script>`;
+  return layout('VIP', body, opts.session, 'simples');
+}
+export function myVipPage(opts: { session: Session; subscriptions: Array<{ guildId: string; guildName: string; plan: string; expiresAt: Date }>; orders: Array<{ id: string; guildName: string; plan: string; amountCents: number; status: string; createdAt: Date; vipExpiresAtAfter: Date | null }> }) {
+  const fmtDate = (d: Date) => new Date(d).toLocaleString('pt-BR');
+  const statusPt: Record<string, string> = { pending: 'aguardando', approved: 'aprovado', expired: 'expirado', rejected: 'recusado', failed: 'falhou' };
+  const subs = opts.subscriptions.length ? opts.subscriptions.map((s) => {
+    const active = new Date(s.expiresAt) > new Date();
+    return `<div class="card"><h3>${esc(s.guildName)}</h3><p>Plano <b>${esc(s.plan)}</b> — ${active ? 'ativo até' : 'venceu em'} ${esc(fmtDate(s.expiresAt))}.</p><p><a class="btn small" href="/vip?servidor=${esc(s.guildId)}">Renovar</a></p></div>`;
+  }).join('') : '<div class="card empty">Nenhum VIP ainda. <a href="/vip">Ver planos</a></div>';
+  const rows = opts.orders.map((o) => `<tr><td>${esc(fmtDate(o.createdAt))}</td><td>${esc(o.guildName)}</td><td>${esc(o.plan)}</td><td>R$ ${(o.amountCents / 100).toFixed(2).replace('.', ',')}</td><td>${esc(statusPt[o.status] || o.status)}</td><td>${o.vipExpiresAtAfter ? esc(fmtDate(o.vipExpiresAtAfter)) : '—'}</td></tr>`).join('');
+  return layout('Meu VIP', `${VIP_CSS}<section><h1 style="font-size:clamp(30px,5vw,46px)">Meu VIP</h1>
+  <div class="grid">${subs}</div>
+  <h2 style="margin-top:40px">Histórico de pagamentos</h2>
+  ${rows ? `<div class="card" style="overflow-x:auto"><table class="vip-table"><tr><th>Data</th><th>Servidor</th><th>Plano</th><th>Valor</th><th>Status</th><th>VIP até</th></tr>${rows}</table></div>` : '<p class="muted">Nenhum pagamento ainda.</p>'}
+  </section>`, opts.session, 'simples');
+}
+export function termsPage(session: Session | null) {
+  return layout('Termos', `<section><h1 style="font-size:clamp(30px,5vw,46px)">Termos do VIP</h1><div class="card">
+  <p>O VIP da Kurova é um benefício digital por servidor do Discord: plano Prata por R$ 7,90 ou Diamante por R$ 14,90, cada compra valendo 30 dias naquele servidor.</p>
+  <p>Comprar de novo o mesmo plano ainda ativo soma 30 dias à validade. Quando o VIP vence, o servidor volta ao padrão sem apagar as configurações salvas.</p>
+  <p>Só quem tem permissão de gerenciar o servidor pode comprar. O pagamento é feito com Pix pelo Mercado Pago; a liberação acontece após a confirmação do pagamento.</p>
+  <p>Uso abusivo (por exemplo, perfil que imita o Discord ou a equipe oficial) pode ser removido. Dúvidas no <a href="${SUPPORT_URL}">servidor de suporte</a>.</p>
+  <p>Veja também a <a href="/reembolso">política de reembolso</a>.</p></div></section>`, session, 'simples');
+}
+export function refundPage(session: Session | null) {
+  return layout('Reembolso', `<section><h1 style="font-size:clamp(30px,5vw,46px)">Reembolso</h1><div class="card">
+  <p>Se o Pix foi pago e o VIP não foi liberado, fale no <a href="${SUPPORT_URL}">servidor de suporte</a> com a data e o servidor: a gente confere e libera ou devolve o valor.</p>
+  <p>Arrependimento em até 7 dias da compra, sem uso dos benefícios, pode ser pedido pelo suporte e é devolvido pelo mesmo meio de pagamento, conforme o Código de Defesa do Consumidor.</p>
+  <p>Depois de usado o benefício ou passados os 7 dias, o valor não é devolvido; o VIP continua valendo até o fim da validade comprada.</p></div></section>`, session, 'simples');
 }

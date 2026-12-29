@@ -634,3 +634,83 @@ test('ticket-message: parseConfig, buildTicketMessage e migração', async () =>
   assert.equal(panel.flags, undefined); assert.equal(panel.embeds[0].toJSON().color, 0xff0000);
   assert.match(JSON.stringify(panel.components[0].toJSON()), /ticket:open/);
 });
+
+import { createHmac } from 'node:crypto';
+import { VIP_PLANS, verifyMpSignature, parseMpOrder, mpOrderState, mpOrderMatches, nextVipExpiry, createPixOrder } from '../dist/services/vip.js';
+import { vipPage, myVipPage, termsPage, refundPage } from '../dist/services/views.js';
+test('VIP: preços só no servidor, Prata 7,90 e Diamante 14,90 por 30 dias', () => {
+  assert.equal(VIP_PLANS.prata.amountCents, 790);
+  assert.equal(VIP_PLANS.diamante.amountCents, 1490);
+  assert.equal(VIP_PLANS.prata.days, 30);
+});
+test('VIP: assinatura do webhook valida e rejeita adulterada', () => {
+  const secret = 'segredo-webhook-teste';
+  const manifest = 'id:ord123;request-id:req-1;ts:1704908010;';
+  const v1 = createHmac('sha256', secret).update(manifest).digest('hex');
+  const header = `ts=1704908010,v1=${v1}`;
+  assert.equal(verifyMpSignature({ signatureHeader: header, requestId: 'req-1', dataId: 'ORD123', secret }), true);
+  assert.equal(verifyMpSignature({ signatureHeader: header, requestId: 'req-2', dataId: 'ORD123', secret }), false);
+  assert.equal(verifyMpSignature({ signatureHeader: header, requestId: 'req-1', dataId: 'ORD999', secret }), false);
+  assert.equal(verifyMpSignature({ signatureHeader: undefined, requestId: 'req-1', dataId: 'ORD123', secret }), false);
+  assert.equal(verifyMpSignature({ signatureHeader: header, requestId: 'req-1', dataId: 'ORD123', secret: undefined }), false);
+});
+test('VIP: parse da order Pix e estados', () => {
+  const o = parseMpOrder({ id: 'ORD1', status: 'action_required', status_detail: 'waiting_transfer', external_reference: 'pedido-1', total_amount: '7.90', transactions: { payments: [{ id: 'PAY1', amount: '7.90', status: 'action_required', payment_method: { id: 'pix', qr_code: 'copia-cola', qr_code_base64: 'aW1n' } }] } });
+  assert.equal(o.qrCode, 'copia-cola'); assert.equal(o.totalCents, 790);
+  assert.equal(mpOrderState(o), 'pending');
+  assert.equal(mpOrderState({ ...o, status: 'processed', statusDetail: 'accredited', paymentStatus: 'approved' }), 'approved');
+  assert.equal(mpOrderState({ ...o, status: 'expired', statusDetail: 'expired' }), 'expired');
+});
+test('VIP: conferência referência/valor/servidor antes de liberar', () => {
+  const order = { id: 'pedido-1', guildId: '111', plan: 'prata', amountCents: 790 };
+  const base = parseMpOrder({ id: 'ORD1', status: 'processed', external_reference: 'pedido-1', total_amount: '7.90', metadata: { guild_id: '111', plan: 'prata' }, transactions: { payments: [] } });
+  assert.equal(mpOrderMatches(base, order), true);
+  assert.equal(mpOrderMatches({ ...base, totalCents: 1490 }, order), false);
+  assert.equal(mpOrderMatches({ ...base, externalReference: 'outro' }, order), false);
+  assert.equal(mpOrderMatches({ ...base, metadata: { guild_id: '222', plan: 'prata' } }, order), false);
+});
+test('VIP: mesmo plano soma dias, vencido recomeça', () => {
+  const now = new Date('2026-12-29T00:00:00Z');
+  const active = { plan: 'prata', expiresAt: new Date('2027-01-10T00:00:00Z') };
+  assert.equal(nextVipExpiry(now, active, 'prata').toISOString(), '2027-02-09T00:00:00.000Z');
+  assert.equal(nextVipExpiry(now, { plan: 'prata', expiresAt: new Date('2026-12-01T00:00:00Z') }, 'prata').toISOString(), '2027-01-28T00:00:00.000Z');
+  assert.equal(nextVipExpiry(now, null, 'diamante').toISOString(), '2027-01-28T00:00:00.000Z');
+});
+test('VIP: criação Pix manda valor do servidor, idempotência e expiração 30min', async () => {
+  let seen;
+  const fakeFetch = async (url, init) => { seen = { url, init }; return { ok: true, json: async () => ({ id: 'ORD1', status: 'action_required', external_reference: 'p1', total_amount: '14.90', transactions: { payments: [{ id: 'PAY1', payment_method: { qr_code: 'cc', qr_code_base64: 'aW1n' } }] } }) }; };
+  const cfg = { accessToken: 'token-teste', webhookSecret: 's', environment: 'test', simulateApproved: true };
+  const o = await createPixOrder(cfg, { orderId: 'p1', guildId: '111', plan: 'diamante', payerEmail: 'a@b.com', idempotencyKey: 'idem-1' }, fakeFetch);
+  const body = JSON.parse(seen.init.body);
+  assert.equal(seen.url, 'https://api.mercadopago.com/v1/orders');
+  assert.equal(seen.init.headers['X-Idempotency-Key'], 'idem-1');
+  assert.equal(body.total_amount, '14.90');
+  assert.equal(body.expiration_time, 'PT30M');
+  assert.equal(body.payer.first_name, 'APRO'); // simulação só em teste
+  assert.equal(o.qrCode, 'cc');
+  const prod = { ...cfg, environment: 'production' };
+  await createPixOrder(prod, { orderId: 'p1', guildId: '111', plan: 'prata', payerEmail: 'a@b.com', idempotencyKey: 'idem-2' }, fakeFetch);
+  assert.equal(JSON.parse(seen.init.body).payer.first_name, undefined);
+});
+test('VIP: telas de pagamento, meu VIP, termos e reembolso', () => {
+  const session = { user: { id: '1', username: 'v', avatar: null }, guilds: [], expires: Date.now() + 10000, csrf: 'csrf-teste' };
+  const html = vipPage({ session, guilds: [{ id: '111', name: 'Servidor <x>' }], configured: false, environment: 'test', csrf: 'csrf-teste' });
+  assert.match(html, /R\$ 7,90/); assert.match(html, /R\$ 14,90/);
+  assert.match(html, /Copiar código/); assert.match(html, /Gerar outro Pix/);
+  assert.match(html, /Servidor &lt;x&gt;/); assert.doesNotMatch(html, /Servidor <x>/);
+  assert.match(myVipPage({ session, subscriptions: [], orders: [] }), /Meu VIP/);
+  assert.match(termsPage(session), /Termos do VIP/);
+  assert.match(refundPage(session), /Reembolso/);
+});
+test('VIP: rotas com login, CSRF, permissão e webhook assinado', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../src/services/dashboard.ts', import.meta.url), 'utf8');
+  assert.match(src, /\/webhooks\/mercado-pago/);
+  assert.match(src, /verifyMpSignature/);
+  assert.match(src, /liveCanManage\(guildId, session\.user\.id\)/);
+  assert.match(src, /verifyCsrf\(session, req\.headers\['x-csrf-token'\]/);
+  const db = await readFile(new URL('../src/database/index.ts', import.meta.url), 'utf8');
+  assert.match(db, /vip_orders_one_pending/);
+  assert.match(db, /granted_at/);
+  assert.doesNotMatch(src, /console\.log\(.*mpAccessToken/);
+});

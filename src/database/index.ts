@@ -177,6 +177,26 @@ export async function ensureSchema() {
   await pool.query(`CREATE TABLE IF NOT EXISTS web_sessions(
     id_hash TEXT PRIMARY KEY, data JSONB NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL)`);
+
+  // VIP por servidor (Mercado Pago Pix). Assinatura guarda plano/validade
+  // mesmo vencida (config salva não apaga); pedidos guardam a cobrança e
+  // granted_at garante liberar os dias uma única vez.
+  await pool.query(`CREATE TABLE IF NOT EXISTS vip_subscriptions(
+    guild_id TEXT PRIMARY KEY, plan TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS vip_orders(
+    id TEXT PRIMARY KEY, guild_id TEXT NOT NULL, buyer_id TEXT NOT NULL,
+    plan TEXT NOT NULL, amount_cents INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending', payer_email TEXT,
+    mp_order_id TEXT UNIQUE, mp_payment_id TEXT,
+    idempotency_key TEXT NOT NULL UNIQUE,
+    qr_code TEXT, qr_code_base64 TEXT,
+    pix_expires_at TIMESTAMPTZ, paid_at TIMESTAMPTZ, granted_at TIMESTAMPTZ,
+    vip_expires_at_after TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await pool.query(`CREATE UNIQUE INDEX IF NOT EXISTS vip_orders_one_pending
+    ON vip_orders(guild_id, plan, buyer_id) WHERE status='pending'`);
   logger.info('Banco pronto: guild_configs, user_xp, profile_views, web_sessions.');
   return true;
 }
@@ -581,4 +601,107 @@ export async function closeTicket(id: number, closedBy: string): Promise<boolean
   if (!pool) return false;
   const r = await pool.query(`UPDATE tickets SET status='closed', closed_at=now(), closed_by=$2 WHERE id=$1 AND status='open'`, [id, closedBy]);
   return (r.rowCount ?? 0) > 0;
+}
+
+// ---------- VIP (Mercado Pago Pix) ----------
+import { nextVipExpiry, type VipPlanId } from '../services/vip.js';
+export interface VipOrderRow {
+  id: string; guildId: string; buyerId: string; plan: VipPlanId; amountCents: number;
+  status: string; mpOrderId: string | null; mpPaymentId: string | null;
+  idempotencyKey: string; qrCode: string | null; qrCodeBase64: string | null;
+  pixExpiresAt: Date | null; paidAt: Date | null; grantedAt: Date | null;
+  vipExpiresAtAfter: Date | null; createdAt: Date;
+}
+export interface VipSubscriptionRow { guildId: string; plan: string; expiresAt: Date }
+const rowToVipOrder = (r: any): VipOrderRow => ({
+  id: r.id, guildId: r.guild_id, buyerId: r.buyer_id, plan: r.plan, amountCents: r.amount_cents,
+  status: r.status, mpOrderId: r.mp_order_id, mpPaymentId: r.mp_payment_id,
+  idempotencyKey: r.idempotency_key, qrCode: r.qr_code, qrCodeBase64: r.qr_code_base64,
+  pixExpiresAt: r.pix_expires_at, paidAt: r.paid_at, grantedAt: r.granted_at,
+  vipExpiresAtAfter: r.vip_expires_at_after, createdAt: r.created_at,
+});
+export async function expireStaleVipOrders(): Promise<void> {
+  if (pool) await pool.query(`UPDATE vip_orders SET status='expired', updated_at=now()
+    WHERE status='pending' AND pix_expires_at IS NOT NULL AND pix_expires_at < now()`);
+}
+/** Reserva o pedido. Se já existe pendente igual (servidor+plano+comprador),
+ *  devolve o existente em vez de criar outra cobrança. */
+export async function reserveVipOrder(o: { id: string; guildId: string; buyerId: string; plan: VipPlanId; amountCents: number; payerEmail: string; idempotencyKey: string }): Promise<{ order: VipOrderRow; created: boolean } | null> {
+  if (!pool) return null;
+  await expireStaleVipOrders();
+  const ins = await pool.query(
+    `INSERT INTO vip_orders(id,guild_id,buyer_id,plan,amount_cents,payer_email,idempotency_key)
+     VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING RETURNING *`,
+    [o.id, o.guildId, o.buyerId, o.plan, o.amountCents, o.payerEmail, o.idempotencyKey]);
+  if (ins.rows[0]) return { order: rowToVipOrder(ins.rows[0]), created: true };
+  const existing = await pool.query(
+    `SELECT * FROM vip_orders WHERE guild_id=$1 AND plan=$2 AND buyer_id=$3 AND status='pending' ORDER BY created_at DESC LIMIT 1`,
+    [o.guildId, o.plan, o.buyerId]);
+  return existing.rows[0] ? { order: rowToVipOrder(existing.rows[0]), created: false } : null;
+}
+export async function attachMpOrder(orderId: string, mp: { mpOrderId: string; mpPaymentId: string | null; qrCode: string | null; qrCodeBase64: string | null; pixExpiresAt: Date }): Promise<VipOrderRow | null> {
+  if (!pool) return null;
+  const r = await pool.query(
+    `UPDATE vip_orders SET mp_order_id=$2, mp_payment_id=$3, qr_code=$4, qr_code_base64=$5, pix_expires_at=$6, updated_at=now() WHERE id=$1 RETURNING *`,
+    [orderId, mp.mpOrderId, mp.mpPaymentId, mp.qrCode, mp.qrCodeBase64, mp.pixExpiresAt]);
+  return r.rows[0] ? rowToVipOrder(r.rows[0]) : null;
+}
+export async function failVipOrder(orderId: string): Promise<void> {
+  if (pool) await pool.query(`UPDATE vip_orders SET status='failed', updated_at=now() WHERE id=$1 AND status='pending' AND mp_order_id IS NULL`, [orderId]);
+}
+export async function getVipOrder(id: string): Promise<VipOrderRow | null> {
+  if (!pool) return null;
+  const r = await pool.query('SELECT * FROM vip_orders WHERE id=$1', [id]);
+  return r.rows[0] ? rowToVipOrder(r.rows[0]) : null;
+}
+export async function getVipOrderByMpId(mpOrderId: string): Promise<VipOrderRow | null> {
+  if (!pool) return null;
+  const r = await pool.query('SELECT * FROM vip_orders WHERE mp_order_id=$1', [mpOrderId]);
+  return r.rows[0] ? rowToVipOrder(r.rows[0]) : null;
+}
+export async function setVipOrderStatus(id: string, status: string): Promise<void> {
+  if (pool) await pool.query(`UPDATE vip_orders SET status=$2, updated_at=now() WHERE id=$1 AND granted_at IS NULL`, [id, status]);
+}
+export async function getVipSubscription(guildId: string): Promise<VipSubscriptionRow | null> {
+  if (!pool) return null;
+  const r = await pool.query('SELECT * FROM vip_subscriptions WHERE guild_id=$1', [guildId]);
+  return r.rows[0] ? { guildId: r.rows[0].guild_id, plan: r.rows[0].plan, expiresAt: r.rows[0].expires_at } : null;
+}
+export async function listVipForBuyer(buyerId: string): Promise<{ subscriptions: VipSubscriptionRow[]; orders: VipOrderRow[] }> {
+  if (!pool) return { subscriptions: [], orders: [] };
+  const orders = await pool.query('SELECT * FROM vip_orders WHERE buyer_id=$1 ORDER BY created_at DESC LIMIT 50', [buyerId]);
+  const guildIds = [...new Set(orders.rows.map((r: any) => r.guild_id))];
+  const subs = guildIds.length
+    ? await pool.query('SELECT * FROM vip_subscriptions WHERE guild_id = ANY($1)', [guildIds]) : { rows: [] as any[] };
+  return {
+    orders: orders.rows.map(rowToVipOrder),
+    subscriptions: subs.rows.map((r: any) => ({ guildId: r.guild_id, plan: r.plan, expiresAt: r.expires_at })),
+  };
+}
+/** Libera os dias uma única vez, mesmo com webhook repetido: trava a linha
+ *  do pedido e só concede se granted_at ainda estiver vazio. */
+export async function grantVipDays(orderId: string, mpPaymentId: string | null): Promise<{ granted: boolean; already: boolean; expiresAt: Date | null }> {
+  if (!pool) return { granted: false, already: false, expiresAt: null };
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const r = await client.query('SELECT * FROM vip_orders WHERE id=$1 FOR UPDATE', [orderId]);
+    const order = r.rows[0];
+    if (!order) { await client.query('ROLLBACK'); return { granted: false, already: false, expiresAt: null }; }
+    if (order.granted_at) { await client.query('COMMIT'); return { granted: false, already: true, expiresAt: order.vip_expires_at_after }; }
+    const sub = await client.query('SELECT * FROM vip_subscriptions WHERE guild_id=$1 FOR UPDATE', [order.guild_id]);
+    const current = sub.rows[0] ? { plan: sub.rows[0].plan, expiresAt: new Date(sub.rows[0].expires_at) } : null;
+    const expiresAt = nextVipExpiry(new Date(), current, order.plan);
+    await client.query(
+      `INSERT INTO vip_subscriptions(guild_id,plan,expires_at) VALUES($1,$2,$3)
+       ON CONFLICT(guild_id) DO UPDATE SET plan=EXCLUDED.plan, expires_at=EXCLUDED.expires_at, updated_at=now()`,
+      [order.guild_id, order.plan, expiresAt]);
+    await client.query(
+      `UPDATE vip_orders SET status='approved', paid_at=COALESCE(paid_at,now()), granted_at=now(),
+       vip_expires_at_after=$2, mp_payment_id=COALESCE($3,mp_payment_id), updated_at=now() WHERE id=$1`,
+      [orderId, expiresAt, mpPaymentId]);
+    await client.query('COMMIT');
+    return { granted: true, already: false, expiresAt };
+  } catch (e) { await client.query('ROLLBACK').catch(() => undefined); throw e; }
+  finally { client.release(); }
 }

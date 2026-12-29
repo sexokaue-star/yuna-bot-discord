@@ -1,12 +1,14 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
-import { getGuildConfig, getRanking, saveGuildConfig, sanitizeConfig, validatePrefix } from '../database/index.js';
+import { attachMpOrder, expireStaleVipOrders, failVipOrder, getGuildConfig, getRanking, getVipOrder, getVipOrderByMpId, grantVipDays, listVipForBuyer, reserveVipOrder, saveGuildConfig, sanitizeConfig, setVipOrderStatus, validatePrefix, type VipOrderRow } from '../database/index.js';
+import { VIP_PLANS, createPixOrder, getMpOrder, isVipPlan, mpConfigured, mpOrderMatches, mpOrderState, verifyMpSignature, type MpConfig, type MpOrder } from './vip.js';
+import { randomUUID } from 'node:crypto';
 import { ChannelType, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { missingTicketPermissions, ticketPanelMessage } from './tickets.js';
 import { parseConfig } from './ticket-message.js';
 import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
-import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, type PanelSection } from './views.js';
+import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, vipPage, myVipPage, termsPage, refundPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
 import { resolveSiteLang, siteLangCookie, st } from '../locales/site/index.js';
 import { isSafeAutorole } from './guildLogic.js';
@@ -45,6 +47,19 @@ export function startDashboard(env: Env, client: KurovaClient) {
     if (g.ownerId === userId) return true;
     const member = g.members.cache.get(userId) || await g.members.fetch(userId).catch(() => null);
     return !!member && (member.permissions.has(PermissionFlagsBits.Administrator) || member.permissions.has(PermissionFlagsBits.ManageGuild));
+  }
+
+  const mpCfg: MpConfig = { accessToken: env.mpAccessToken, webhookSecret: env.mpWebhookSecret, environment: env.mpEnvironment, simulateApproved: env.mpSimulateApproved };
+  const vipOrderJson = (o: VipOrderRow) => ({ id: o.id, guildId: o.guildId, plan: o.plan, amountCents: o.amountCents, status: o.status, qrCode: o.qrCode, qrCodeBase64: o.qrCodeBase64, pixExpiresAt: o.pixExpiresAt, vipExpiresAtAfter: o.vipExpiresAtAfter });
+  // Consulta a order no Mercado Pago, confere referência/valor/servidor e
+  // libera os dias uma única vez se aprovada. Usado pelo webhook e pelo
+  // polling da tela de pagamento.
+  async function syncVipOrder(order: VipOrderRow, mp: MpOrder): Promise<VipOrderRow> {
+    if (!mpOrderMatches(mp, order)) { logger.error(`VIP: order MP não confere com pedido ${order.id}`); return order; }
+    const state = mpOrderState(mp);
+    if (state === 'approved') { await grantVipDays(order.id, mp.paymentId); }
+    else if (state !== 'pending' && !order.grantedAt) { await setVipOrderStatus(order.id, state); }
+    return (await getVipOrder(order.id)) || order;
   }
   const server = createServer(async (req, res) => {
     try {
@@ -204,6 +219,85 @@ export function startDashboard(env: Env, client: KurovaClient) {
         cfg.ticketMessageId = message.id;
         await saveGuildConfig(cfg);
         return json(res, 200, { ok: true, messageId: message.id, channelId: channel.id });
+      }
+
+      if (url.pathname === '/termos') return send(res, 200, termsPage(session), 'text/html; charset=utf-8', langHead);
+      if (url.pathname === '/reembolso') return send(res, 200, refundPage(session), 'text/html; charset=utf-8', langHead);
+      if (url.pathname === '/vip') {
+        if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
+        const guilds = session.guilds.filter((g) => canManage(g) && client.guilds.cache.has(g.id)).map((g) => ({ id: g.id, name: g.name }));
+        return send(res, 200, vipPage({ session, guilds, configured: mpConfigured(mpCfg), environment: mpCfg.environment, csrf: session.csrf, preselectGuildId: url.searchParams.get('servidor') || undefined }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
+      }
+      if (url.pathname === '/meu-vip') {
+        if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
+        await expireStaleVipOrders();
+        const { subscriptions, orders } = await listVipForBuyer(session.user.id);
+        const nameOf = (id: string) => session.guilds.find((g) => g.id === id)?.name || client.guilds.cache.get(id)?.name || id;
+        return send(res, 200, myVipPage({ session, subscriptions: subscriptions.map((x) => ({ ...x, guildName: nameOf(x.guildId) })), orders: orders.map((o) => ({ id: o.id, guildName: nameOf(o.guildId), plan: o.plan, amountCents: o.amountCents, status: o.status, createdAt: o.createdAt, vipExpiresAtAfter: o.vipExpiresAtAfter })) }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
+      }
+      if (url.pathname === '/api/vip/orders' && req.method === 'POST') {
+        if (!session) return json(res, 401, { error: 'login' });
+        if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' });
+        if (!mpConfigured(mpCfg)) return json(res, 503, { error: 'Pagamento ainda não configurado.' });
+        const body = await bodyJson(req);
+        const guildId = String(body?.guildId || '');
+        if (!isVipPlan(body?.plan)) return json(res, 400, { error: 'Plano inválido.' });
+        if (body?.terms !== true) return json(res, 400, { error: 'Aceite os termos para continuar.' });
+        const email = String(body?.email || '').trim().slice(0, 254);
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json(res, 400, { error: 'Informe um e-mail válido para o Pix.' });
+        const guild = session.guilds.find((g) => g.id === guildId);
+        if (!guild || !canManage(guild) || !(await liveCanManage(guildId, session.user.id))) return json(res, 403, { error: 'Só quem gerencia o servidor pode comprar.' });
+        const plan = VIP_PLANS[body.plan as 'prata'|'diamante'];
+        const reserved = await reserveVipOrder({ id: randomUUID(), guildId, buyerId: session.user.id, plan: body.plan, amountCents: plan.amountCents, payerEmail: email, idempotencyKey: randomUUID() });
+        if (!reserved) return json(res, 503, { error: 'Banco indisponível.' });
+        let order = reserved.order;
+        if (order.mpOrderId) return json(res, 200, vipOrderJson(order)); // pendente igual já existe: reaproveita
+        if (!reserved.created) return json(res, 409, { error: 'Já existe um Pix sendo gerado. Aguarde alguns segundos.' });
+        try {
+          const mp = await createPixOrder(mpCfg, { orderId: order.id, guildId, plan: body.plan, payerEmail: email, idempotencyKey: order.idempotencyKey });
+          const expires = mp.expiresAt ? new Date(mp.expiresAt) : new Date(Date.now() + 30 * 60000);
+          order = (await attachMpOrder(order.id, { mpOrderId: mp.id, mpPaymentId: mp.paymentId, qrCode: mp.qrCode, qrCodeBase64: mp.qrCodeBase64, pixExpiresAt: expires })) || order;
+          order = await syncVipOrder(order, mp);
+        } catch (e) {
+          await failVipOrder(order.id);
+          logger.error('VIP: falha ao criar Pix no Mercado Pago:', (e as Error)?.message);
+          return json(res, 502, { error: 'O Mercado Pago não gerou o Pix agora. Tente de novo.' });
+        }
+        return json(res, 200, vipOrderJson(order));
+      }
+      const vipOrderMatch = url.pathname.match(/^\/api\/vip\/orders\/([0-9a-f-]{36})$/i);
+      if (vipOrderMatch && req.method === 'GET') {
+        if (!session) return json(res, 401, { error: 'login' });
+        let order = await getVipOrder(vipOrderMatch[1]);
+        if (!order) return json(res, 404, { error: 'pedido não encontrado' });
+        if (order.buyerId !== session.user.id && !(await liveCanManage(order.guildId, session.user.id))) return json(res, 403, { error: 'sem acesso' });
+        if (order.status === 'pending' && order.mpOrderId && mpConfigured(mpCfg)) {
+          try { order = await syncVipOrder(order, await getMpOrder(mpCfg, order.mpOrderId)); }
+          catch { /* mantém o status salvo; webhook ainda pode confirmar */ }
+        }
+        if (order.status === 'pending' && order.pixExpiresAt && order.pixExpiresAt < new Date()) { await expireStaleVipOrders(); order = (await getVipOrder(order.id)) || order; }
+        return json(res, 200, vipOrderJson(order));
+      }
+      if (url.pathname === '/webhooks/mercado-pago') {
+        if (req.method !== 'POST') return json(res, 405, { error: 'método' });
+        if (!mpCfg.webhookSecret || !mpCfg.accessToken) return json(res, 503, { error: 'não configurado' });
+        let raw = ''; for await (const chunk of req) { raw += chunk; if (raw.length > 20000) break; }
+        let payload: any = {}; try { payload = JSON.parse(raw || '{}'); } catch { /* corpo vazio */ }
+        const dataId = url.searchParams.get('data.id') || (payload?.data?.id ? String(payload.data.id) : undefined);
+        const ok = verifyMpSignature({ signatureHeader: req.headers['x-signature'] as string | undefined, requestId: req.headers['x-request-id'] as string | undefined, dataId, secret: mpCfg.webhookSecret });
+        if (!ok) return json(res, 401, { error: 'assinatura inválida' });
+        const type = String(payload?.type || url.searchParams.get('type') || '');
+        if (!dataId || (type && type !== 'orders' && type !== 'order' && type !== 'payment')) return json(res, 200, { ok: true, ignored: true });
+        try {
+          const mp = await getMpOrder(mpCfg, dataId);
+          const order = (mp.externalReference ? await getVipOrder(mp.externalReference) : null) || (await getVipOrderByMpId(mp.id));
+          if (!order) { logger.error('VIP webhook: pedido não encontrado para a order recebida'); return json(res, 200, { ok: true }); }
+          await syncVipOrder(order, mp);
+        } catch (e) {
+          logger.error('VIP webhook: falha ao consultar order:', (e as Error)?.message);
+          return json(res, 502, { error: 'tente de novo' }); // MP reenvia
+        }
+        return json(res, 200, { ok: true });
       }
       const rankMatch = url.pathname.match(/^\/ranking\/(\d+)$/);
       if (rankMatch) {
