@@ -1,11 +1,10 @@
 {
 	"$schema": "./testify.config.schema.json",
-	"repository": "https://github.com/Kkkermit/Testify",
-	"supportServer": "https://discord.gg/Vvsh3cpQKz",
-	"developer": "Vitor (base Testify, de Kkermit)",
-	"operator": null,
 	"defaultPrefix": "k!",
+	"developer": "Vitor",
 	"greetInviter": true,
 	"hostingPartner": null,
-	"profiles": []
+	"operator": null,
+	"profiles": [],
+	"supportServer": "https://discord.gg/Vvsh3cpQKz"
 }
