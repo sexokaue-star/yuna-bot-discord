@@ -299,6 +299,33 @@ body.no-anim .shard,body.no-anim .bg .fog,body.no-anim .bg svg.mesh{display:none
   body.cursor-field .cursor-dot,body.cursor-field .cursor-ring{opacity:0}
 }
 @media(max-width:760px){.tk-editor-grid{grid-template-columns:1fr}.tk-editor-grid .preview{position:static}}
+
+/* seletor de cor + prévia fiel ao Discord */
+.tk-colorwrap{position:relative}
+.tk-colorbtn{display:flex;align-items:center;gap:10px;width:100%;background:#161616;border:1px solid #2a2a2a;border-radius:10px;padding:9px 12px;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.tk-swatch{width:26px;height:26px;border-radius:50%;border:2px solid #3a3a3a;flex:none;background:conic-gradient(#f5f5f5 25%,#3a3a3a 0 50%,#f5f5f5 0 75%,#3a3a3a 0)}
+.tk-colorpop{position:absolute;z-index:80;top:calc(100% + 8px);left:0;width:min(300px,88vw);background:#101010;border:1px solid #2a2a2a;border-radius:14px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.75)}
+.tk-presets{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.tk-preset{width:34px;height:34px;border-radius:50%;border:2px solid #3a3a3a;cursor:pointer;position:relative;padding:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.tk-preset.none{background:conic-gradient(#f5f5f5 25%,#3a3a3a 0 50%,#f5f5f5 0 75%,#3a3a3a 0)}
+.tk-preset.sel{box-shadow:0 0 0 2px #101010,0 0 0 4px #f5f5f5}
+.tk-sv{position:relative;height:130px;border-radius:10px;cursor:crosshair;touch-action:none;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,var(--hue,#f00))}
+.tk-sv-dot{position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.7);transform:translate(-50%,-50%);pointer-events:none}
+.tk-hue{width:100%;margin:12px 0 4px;accent-color:#c0c0c0}
+.tk-hexrow{display:flex;gap:8px;align-items:center}.tk-hexrow input{flex:1;text-transform:uppercase}
+.preview{background:#313338;border-radius:10px}
+.preview .who img.avimg{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#000;flex:none}
+.preview .who .app{background:#5865f2;color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px}
+.preview .who time{color:#949ba4;font-size:12px;font-weight:500}
+.tkprev{background:#2b2d31;border:1px solid #1e1f22;border-radius:8px;padding:12px 14px;color:#dbdee1;font-size:15px;white-space:normal}
+.tkprev.embed{background:#2b2d31;border-left:4px solid #2b2d31;border-radius:4px}
+.tkprev.container{border-left:1px solid #1e1f22}
+.tkprev p{margin:2px 0}.tkprev h1{font-size:22px;text-transform:none;letter-spacing:0;margin:2px 0 6px;color:#f2f3f5}
+.tkprev h2{font-size:19px;margin:2px 0 5px;color:#f2f3f5}.tkprev h3{font-size:16px;margin:2px 0 4px;color:#f2f3f5}
+.tkprev ul{margin:4px 0;padding-left:22px}.tkprev code{background:#1e1f22;border-radius:4px;padding:1px 5px;font-size:13px}
+.tkprev .tk-select{display:inline-block;min-width:180px;max-width:100%}
+.tkprev .tk-btn{padding:5px 12px;font-size:14px}
+
 body.no-anim .cursor-dot,body.no-anim .cursor-ring{display:none!important}
 @media(prefers-reduced-motion:reduce){.cursor-dot,.cursor-ring{display:none!important}.btn::after{display:none}}
 `;
@@ -826,16 +853,26 @@ export function panelPage(opts: {
             <option value="container" ${msg.format !== 'embed' ? 'selected' : ''}>${t('ticketStyleContainer')}</option>
             <option value="embed" ${msg.format === 'embed' ? 'selected' : ''}>${t('ticketStyleEmbed2')}</option>
           </select></label>
-          <label>${t('ticketColorLabel')}<span style="display:flex;gap:10px;align-items:center">
-            <input type="color" id="${prefix}Color" value="${esc(msg.color || '#000000')}" style="width:56px;height:40px;padding:2px">
-            <span class="switch" style="flex:1"><span>${t('ticketNoColor')}</span><input type="checkbox" id="${prefix}NoColor" ${msg.color ? '' : 'checked'}></span>
-          </span></label>
+          <div class="tk-colorwrap"><label>${t('ticketColorLabel')}</label>
+            <input type="hidden" id="${prefix}Color" value="${esc(msg.color || '#000000')}">
+            <input type="checkbox" id="${prefix}NoColor" ${msg.color ? '' : 'checked'} hidden>
+            <button type="button" class="tk-colorbtn" id="${prefix}ColorBtn" aria-haspopup="true" aria-expanded="false">
+              <span class="tk-swatch" id="${prefix}Swatch" style="${msg.color ? `background:${esc(msg.color)}` : ''}"></span>
+              <span id="${prefix}ColorName">${esc(msg.color ? msg.color.toUpperCase() : t('ticketNoColor'))}</span><span style="margin-left:auto">▾</span>
+            </button>
+            <div class="tk-colorpop" id="${prefix}ColorPop" hidden>
+              <div class="tk-presets" id="${prefix}Presets"></div>
+              <div class="tk-sv" id="${prefix}SV"><span class="tk-sv-dot" id="${prefix}SVDot"></span></div>
+              <input type="range" class="tk-hue" id="${prefix}Hue" min="0" max="360" value="0" aria-label="Hue">
+              <div class="tk-hexrow"><span class="muted">HEX</span><input id="${prefix}Hex" maxlength="7" value="${esc(msg.color || '')}" placeholder="#RRGGBB" spellcheck="false"></div>
+            </div>
+          </div>
         </div>
         <div class="tk-editor-grid"><div>
         <label>${t('ticketFieldTitle')} <span class="muted">(100)</span><input id="${prefix}Title" maxlength="100" value="${esc(msg.title)}"></label>
         <label>${t('ticketFieldText')} <span class="muted">(2000)</span><textarea id="${prefix}Text" maxlength="2000" rows="4">${esc(msg.text)}</textarea></label>
         </div>
-        <div class="preview" aria-label="${esc(t('previewLabel'))}"><div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div><div class="tkprev" id="${prefix}Preview"></div></div>
+        <div class="preview" aria-label="${esc(t('previewLabel'))}"><div class="who"><img class="avimg" src="/favicon-180.png" alt=""><b>Kurova</b><span class="app">APP</span><time class="tk-time"></time></div><div class="tkprev" id="${prefix}Preview"></div></div>
         </div>
       </div>`;
     const typeCards = [0,1,2,3,4].map((i) => {
@@ -888,17 +925,103 @@ export function panelPage(opts: {
         function val(id){return document.getElementById(id).value;}
         function fill(tpl){return tpl.replace(/@(everyone|here)\\b/gi,'@\\u200b$1').replace(/<@&(\\d+)>/g,'<@&\\u200b$1').replace(/\\{(usuario|tipo|assunto|descricao|atendente|servidor)\\}/g,function(m,k){return sample[k];});}
         function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+        document.querySelectorAll('.tk-time').forEach(function(el){el.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});});
+        function escHtml(x){return x.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+        function mdInline(x){return escHtml(x)
+          .replace(/\\*\\*([^*]+)\\*\\*/g,'<b>$1</b>')
+          .replace(/(^|[^*])\\*([^*\\n]+)\\*/g,'$1<i>$2</i>')
+          .replace(/\\x60([^\\x60]+)\\x60/g,'<code>$1</code>');}
+        function md(text){
+          var out=[],list=null;
+          function closeList(){if(list){out.push('<ul>'+list+'</ul>');list=null;}}
+          fill(text).split('\\n').forEach(function(line){
+            var m;
+            if(m=line.match(/^###\\s+(.*)/)){closeList();out.push('<h3>'+mdInline(m[1])+'</h3>');}
+            else if(m=line.match(/^##\\s+(.*)/)){closeList();out.push('<h2>'+mdInline(m[1])+'</h2>');}
+            else if(m=line.match(/^#\\s+(.*)/)){closeList();out.push('<h1>'+mdInline(m[1])+'</h1>');}
+            else if(m=line.match(/^-#\\s+(.*)/)){closeList();out.push('<div class="tk-small">'+mdInline(m[1])+'</div>');}
+            else if(m=line.match(/^>\\s?(.*)/)){closeList();out.push('<div class="tk-quote">'+mdInline(m[1])+'</div>');}
+            else if(m=line.match(/^[-*]\\s+(.*)/)){list=(list||'')+'<li>'+mdInline(m[1])+'</li>';}
+            else if(line.trim()===''){closeList();}
+            else{closeList();out.push('<p>'+mdInline(line)+'</p>');}
+          });
+          closeList();return out.join('');
+        }
+        // seletor de cor próprio
+        var PRESETS=[null,'#ffffff','#c0c0c0','#808080','#000000','#e5484d','#3b82f6','#22c55e','#eab308','#8b5cf6','#ec4899'];
+        function hsvToHex(h,sv,v){var f=function(n){var k=(n+h/60)%6;return v-v*sv*Math.max(0,Math.min(k,4-k,1));};
+          return '#'+[f(5),f(3),f(1)].map(function(x){return Math.round(x*255).toString(16).padStart(2,'0');}).join('');}
+        function hexToHsv(hex){var r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+          var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;
+          if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}
+          return [h,mx?d/mx:0,mx];}
+        function initPicker(prefix){
+          var btn=document.getElementById(prefix+'ColorBtn'),pop=document.getElementById(prefix+'ColorPop');
+          var colorIn=document.getElementById(prefix+'Color'),noIn=document.getElementById(prefix+'NoColor');
+          var sw=document.getElementById(prefix+'Swatch'),name=document.getElementById(prefix+'ColorName');
+          var presets=document.getElementById(prefix+'Presets'),svEl=document.getElementById(prefix+'SV'),
+              dot=document.getElementById(prefix+'SVDot'),hue=document.getElementById(prefix+'Hue'),hex=document.getElementById(prefix+'Hex');
+          var hsv=hexToHsv(colorIn.value||'#000000');
+          function paint(){
+            var no=noIn.checked,hexVal=colorIn.value;
+            sw.style.background=no?'':hexVal;
+            name.textContent=no?${safeJson(t('ticketNoColor'))}:hexVal.toUpperCase();
+            hex.value=no?'':hexVal.toUpperCase();
+            hue.value=Math.round(hsv[0]);
+            svEl.style.setProperty('--hue',hsvToHex(hsv[0],1,1));
+            dot.style.left=(hsv[1]*100)+'%';dot.style.top=((1-hsv[2])*100)+'%';
+            dot.style.background=hexVal;
+            Array.prototype.forEach.call(presets.children,function(c,i){
+              var sel=no?PRESETS[i]===null:PRESETS[i]===hexVal.toLowerCase();
+              c.classList.toggle('sel',sel);c.textContent=sel?'✓':'';});
+          }
+          function setColor(hexVal){
+            if(hexVal===null){noIn.checked=true;}
+            else{noIn.checked=false;colorIn.value=hexVal.toLowerCase();hsv=hexToHsv(hexVal);}
+            paint();colorIn.dispatchEvent(new Event('input',{bubbles:true}));draw();
+          }
+          PRESETS.forEach(function(c){
+            var b=document.createElement('button');b.type='button';b.className='tk-preset'+(c?'':' none');
+            if(c)b.style.background=c;b.setAttribute('aria-label',c||${safeJson(t('ticketNoColor'))});
+            b.addEventListener('click',function(){setColor(c);});
+            presets.appendChild(b);
+          });
+          btn.addEventListener('click',function(){
+            var open=pop.hidden;pop.hidden=!open;btn.setAttribute('aria-expanded',open?'true':'false');paint();});
+          document.addEventListener('click',function(e){
+            if(!pop.hidden&&!pop.contains(e.target)&&!btn.contains(e.target)){pop.hidden=true;btn.setAttribute('aria-expanded','false');}});
+          document.addEventListener('keydown',function(e){
+            if(e.key==='Escape'&&!pop.hidden){pop.hidden=true;btn.setAttribute('aria-expanded','false');btn.focus();}});
+          function svMove(e){var r=svEl.getBoundingClientRect();
+            var x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+            var y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+            hsv[1]=x;hsv[2]=1-y;setColor(hsvToHex(hsv[0],hsv[1],hsv[2]));}
+          svEl.addEventListener('pointerdown',function(e){svEl.setPointerCapture(e.pointerId);svMove(e);
+            var mv=function(ev){svMove(ev);};
+            svEl.addEventListener('pointermove',mv);
+            svEl.addEventListener('pointerup',function(){svEl.removeEventListener('pointermove',mv);},{once:true});});
+          hue.addEventListener('input',function(){hsv[0]=Number(hue.value);setColor(hsvToHex(hsv[0],hsv[1],hsv[2]));});
+          hex.addEventListener('input',function(){
+            var v=hex.value.trim();if(v&&v[0]!=='#')v='#'+v;
+            if(/^#[0-9a-fA-F]{6}$/.test(v)){hex.style.borderColor='';setColor(v);}
+            else hex.style.borderColor='#e5484d';});
+          paint();
+          return paint;
+        }
+        var paintOpen=initPicker('ticketOpen'),paintInside=initPicker('ticketInside');
         function drawEditor(prefix,extra){
           sample.tipo=document.getElementById('ticketTypeName0').value||${safeJson(t('ticketPreviewType'))};
           var pv=document.getElementById(prefix+'Preview');pv.textContent='';
           var isEmbed=val(prefix+'Format')==='embed';
           var noColor=document.getElementById(prefix+'NoColor').checked;
-          pv.className='tkprev'+(isEmbed?' embed':'');
-          pv.style.borderLeftColor=isEmbed&&!noColor?val(prefix+'Color'):'';
+          pv.className='tkprev '+(isEmbed?'embed':'container');
+          pv.style.borderLeft=isEmbed?('4px solid '+(noColor?'#2b2d31':val(prefix+'Color'))):'';
           pv.style.boxShadow=!isEmbed&&!noColor?'inset 4px 0 0 '+val(prefix+'Color'):'';
           var title=val(prefix+'Title').trim();
-          if(title)pv.appendChild(el('div','tk-title',fill(title.replace(/^#+\\s*/,''))));
-          var text=val(prefix+'Text').trim();if(text)pv.appendChild(el('div',null,fill(text)));
+          if(title){var th=el('div');th.innerHTML=md(title.startsWith('#')?title:'# '+title);pv.appendChild(th);}
+          var text=val(prefix+'Text').trim();
+          if(text){var td=el('div');td.innerHTML=md(text);pv.appendChild(td);}
           if(extra)extra(pv);
         }
         function draw(){
@@ -942,7 +1065,7 @@ export function panelPage(opts: {
           document.getElementById('ticketClaimEmoji').value='';
           document.getElementById('ticketCloseEmoji').value='';
           document.getElementById('ticketInsideTitle').dispatchEvent(new Event('input',{bubbles:true}));
-          draw();
+          paintOpen();paintInside();draw();
         });
         var addBtn=document.getElementById('ticketAddTypeBtn');
         function syncAdd(){var hidden=[0,1,2,3,4].some(function(i){return document.getElementById('ticketTypeCard'+i).hidden;});addBtn.hidden=!hidden;}
