@@ -1,0 +1,34 @@
+node_modules/
+
+dist/
+coverage/
+
+.env
+.env.*
+!.env.example
+!.env.development.example
+# Per copy, like .env. A fork that deploys from git commits its own with `git add -f testify.config.json`.
+testify.config.json
+
+logs/
+*.log
+npm-debug.log*
+
+*.pid
+*.seed
+# A Shardlens collector's database and keys, which must never be committed.
+shardlens-data/
+
+.idea/
+*.swp
+
+.DS_Store
+Thumbs.db
+
+.eslintcache
+.tsbuildinfo
+*.tsbuildinfo
+.swc/
+
+# Binaries `npm run music:setup` fetches. Platform-specific and ~30MB, so never committed.
+bin/
