@@ -1,9 +1,10 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
-import { getGuildConfig, saveGuildConfig, sanitizeConfig } from '../database/index.js';
-import { canManage, destroySession, makeSession, randomState, readSession, verifyCsrf, type Session } from './auth.js';
-import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, esc, faqPage, guildsPage, homePage, messagePage, panelPage, statusPage, type PanelSection } from './views.js';
+import { getGuildConfig, getRanking, saveGuildConfig, sanitizeConfig } from '../database/index.js';
+import { ChannelType } from 'discord.js';
+import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
+import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
 
 const hits = new Map<string, { n: number; at: number }>();
@@ -29,7 +30,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
     try {
       if (rateLimited(req)) return send(res, 429, 'Calma aí.');
       const url = new URL(req.url || '/', env.publicUrl);
-      const session = readSession(req.headers.cookie, env.sessionSecret);
+      const session = await resolveSession(req.headers.cookie, env.sessionSecret);
 
       if (url.pathname === '/health') return send(res, 200, 'Kurova online', 'text/plain; charset=utf-8');
       if (url.pathname === '/') {
@@ -40,7 +41,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
       if (url.pathname === '/faq') return send(res, 200, faqPage(session));
       if (url.pathname === '/suporte') return send(res, 302, '', 'text/plain', { Location: SUPPORT_URL });
       if (url.pathname === '/auth/login') {
-        if (!env.clientSecret) return send(res, 503, messagePage('Configuração pendente', 'Quase lá', `<p>O login ainda precisa do <b>DISCORD_CLIENT_SECRET</b> nas variáveis do Render e da redirect URI <code>${esc(redirectUri)}</code> no portal de desenvolvedores do Discord.</p><p class="muted">Sem isso o Discord recusa o login — por isso não fingimos que ele funciona.</p><a class="btn" href="/">Voltar</a>`));
+        if (!env.clientSecret) return send(res, 503, setupPage(redirectUri));
         const state = randomState();
         const auth = new URL('https://discord.com/oauth2/authorize');
         auth.search = new URLSearchParams({ client_id: env.clientId, redirect_uri: redirectUri, response_type: 'code', scope: 'identify guilds', state }).toString();
@@ -59,9 +60,10 @@ export function startDashboard(env: Env, client: KurovaClient) {
         const user: any = await u.json(); const guilds: any[] = await g.json();
         const s = { user: { id: user.id, username: user.global_name || user.username, avatar: user.avatar }, guilds: guilds.map((x) => ({ id: x.id, name: x.name, icon: x.icon, permissions: x.permissions, owner: !!x.owner })), expires: Date.now() + 7 * 864e5 };
         const cookie = makeSession(s, env.sessionSecret);
+        await persistSession(cookie);
         return send(res, 302, '', 'text/plain', { Location: '/dashboard', 'Set-Cookie': `kurova_session=${encodeURIComponent(cookie)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${7 * 86400}` });
       }
-      if (url.pathname === '/auth/logout') { destroySession(req.headers.cookie); return send(res, 302, '', 'text/plain', { Location: '/', 'Set-Cookie': 'kurova_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0' }); }
+      if (url.pathname === '/auth/logout') { await destroySession(req.headers.cookie); return send(res, 302, '', 'text/plain', { Location: '/', 'Set-Cookie': 'kurova_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0' }); }
 
       if (url.pathname === '/dashboard') {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
@@ -77,7 +79,17 @@ export function startDashboard(env: Env, client: KurovaClient) {
         const cfg = await getGuildConfig(guild.id);
         const wanted = url.searchParams.get('secao') || 'geral';
         const section: PanelSection = (PANEL_SECTIONS.some(([id]) => id === wanted) ? wanted : 'geral') as PanelSection;
-        return send(res, 200, panelPage({ session, guild, cfg, section }));
+        const discordGuild = client.guilds.cache.get(guild.id)!;
+        const channels = [...discordGuild.channels.cache.values()]
+          .filter((c) => c.type === ChannelType.GuildText || c.type === ChannelType.GuildAnnouncement)
+          .sort((a, b) => a.position - b.position)
+          .map((c) => ({ id: c.id, name: c.name }));
+        const roles = [...discordGuild.roles.cache.values()]
+          .filter((r) => r.id !== discordGuild.id && !r.managed)
+          .sort((a, b) => b.position - a.position)
+          .map((r) => ({ id: r.id, name: r.name }));
+        const ranking = section === 'niveis' ? await getRanking(guild.id) : [];
+        return send(res, 200, panelPage({ session, guild, cfg, section, channels, roles, ranking }));
       }
       const apiMatch = url.pathname.match(/^\/api\/guilds\/(\d+)\/config$/);
       if (apiMatch) {
@@ -87,6 +99,12 @@ export function startDashboard(env: Env, client: KurovaClient) {
         if (req.method === 'GET') return json(res, 200, await getGuildConfig(guild.id));
         if (req.method === 'POST') { if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' }); return json(res, 200, await saveGuildConfig(sanitizeConfig(guild.id, await bodyJson(req)))); }
         return json(res, 405, { error: 'método' });
+      }
+      const rankMatch = url.pathname.match(/^\/ranking\/(\d+)$/);
+      if (rankMatch) {
+        const discordGuild = client.guilds.cache.get(rankMatch[1]);
+        if (!discordGuild) return send(res, 404, messagePage('404', 'Servidor não encontrado', '<p class="muted">A Kurova não está neste servidor.</p><a class="btn" href="/">Início</a>', session));
+        return send(res, 200, rankingPage({ session, guildName: discordGuild.name, ranking: await getRanking(discordGuild.id) }));
       }
       return send(res, 404, messagePage('404', 'Não achei essa página', '<a class="btn" href="/">Início</a>', session));
     } catch (e) { logger.error('Dashboard:', e); return send(res, 500, 'Erro interno.'); }

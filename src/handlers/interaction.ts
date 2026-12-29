@@ -1,6 +1,7 @@
 import { MessageFlags, type Interaction } from 'discord.js';
 import { findComponent } from '../handlers/loader.js';
 import type { KurovaClient } from '../structures/client.js';
+import { getGuildConfig } from '../database/index.js';
 import { logger } from '../utils/logger.js';
 
 const ERRO = 'Deu um erro aqui. Tenta de novo daqui a pouco.';
@@ -10,6 +11,14 @@ export async function dispatchInteraction(client: KurovaClient, interaction: Int
     if (interaction.isChatInputCommand()) {
       const cmd = client.commands.get(interaction.commandName);
       if (!cmd) { await interaction.reply({ content: 'Esse comando não existe mais.', flags: MessageFlags.Ephemeral }); return; }
+      // Toggle por servidor (painel → Comandos) e módulo utilidades.
+      if (interaction.guildId) {
+        const cfg = await getGuildConfig(interaction.guildId);
+        if (!cfg.modules['utilidades'] || cfg.commandToggles[interaction.commandName] === false) {
+          await interaction.reply({ content: 'Esse comando está desligado neste servidor. Um administrador pode ligar no painel da Kurova.', flags: MessageFlags.Ephemeral });
+          return;
+        }
+      }
       await cmd.execute(interaction, client);
       return;
     }

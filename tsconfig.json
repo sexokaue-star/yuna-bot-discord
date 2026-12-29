@@ -27,6 +27,12 @@
     "src/services/auth.ts",
     "src/services/views.ts",
     "src/services/icons.ts",
-    "src/config/emojis.ts"
+    "src/config/emojis.ts",
+    "src/events/guildMemberAdd.ts",
+    "src/events/guildMemberRemove.ts",
+    "src/events/messageCreate.ts",
+    "src/services/guildLogic.ts",
+    "src/commands/utilidades/ajuda.ts",
+    "src/commands/utilidades/ping.ts"
   ]
 }

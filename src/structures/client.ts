@@ -17,14 +17,15 @@ export interface BotEvent {
   execute: (client: KurovaClient, ...args: any[]) => Promise<void> | void;
 }
 
-// Intents mínimas da base: Guilds (servidores/canais), GuildMembers
-// (boas-vindas/autorole futuros), GuildMessages (níveis futuros).
-// MessageContent fica de fora até um módulo precisar ler conteúdo.
+// Intents: Guilds (servidores/canais), GuildMembers (boas-vindas/autorole),
+// GuildMessages + MessageContent (moderação anti-link/palavras e XP).
+// GuildMembers e MessageContent são privilegiadas e já estavam ligadas no
+// portal para as versões anteriores da Kurova.
 export class KurovaClient extends Client {
   readonly commands = new Collection<string, Command>();
   readonly components = new Collection<string, ComponentHandler>();
 
   constructor() {
-    super({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages] });
+    super({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
   }
 }

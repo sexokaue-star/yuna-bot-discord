@@ -97,9 +97,10 @@ test('seleção só lista gerenciáveis com botão certo', () => {
 
 import { commandsPage, statusPage, faqPage, panelPage } from '../dist/services/views.js';
 test('páginas novas: comandos honesto, status real, faq, sem rosa/roxo', () => {
-  const cmd = commandsPage(null, 0);
-  assert.match(cmd, /0 comandos/); assert.match(cmd, /Em construção/); assert.match(cmd, /Buscar módulo/);
-  const st = statusPage({session:null, online:true, guildCount:2, uptimeMs:3661000, pingMs:42, commandCount:0});
+  const cmd = commandsPage(null, 2);
+  assert.match(cmd, /2 comandos/); assert.match(cmd, /Em construção/); assert.match(cmd, /Buscar comando ou módulo/);
+  assert.match(cmd, /\/ajuda/); assert.match(cmd, /\/ping/); assert.match(cmd, /Funcionando/);
+  const st = statusPage({session:null, online:true, guildCount:2, uptimeMs:3661000, pingMs:42, commandCount:2});
   assert.match(st, /Online/); assert.match(st, /42 ms/); assert.match(st, /1h 1min/);
   assert.match(faqPage(null), /Perguntas frequentes/);
   for (const html of [cmd, st, faqPage(null)]) {
@@ -108,13 +109,63 @@ test('páginas novas: comandos honesto, status real, faq, sem rosa/roxo', () => 
     assert.match(html, /data-page=/); assert.doesNotMatch(html, /[\u{1F300}-\u{1FAFF}]/u);
   }
 });
-test('painel tem menu lateral e seções honestas', () => {
+test('painel tem menu lateral e seções funcionais', () => {
   const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'tok'};
   const guild = {id:'111',name:'Servidor X',icon:null,permissions:'32',owner:true};
   const cfg = defaultConfig('111');
   const geral = panelPage({session, guild, cfg, section:'geral'});
   for (const label of ['Geral','Boas-vindas','Moderação','Cargo automático','Níveis e XP','Comandos']) assert.match(geral, new RegExp(label));
   assert.match(geral, /id="mod-economia"/); assert.match(geral, /Salvar/); assert.match(geral, /Alterações não salvas/);
-  assert.match(panelPage({session, guild, cfg, section:'moderacao'}), /Próxima etapa/);
-  assert.match(panelPage({session, guild, cfg, section:'boas-vindas'}), /welcomeChannelId/);
+  const channels=[{id:'222',name:'geral'}]; const roles=[{id:'333',name:'Membro'}];
+  assert.match(panelPage({session, guild, cfg, section:'moderacao', channels, roles}), /Anti-spam/);
+  assert.doesNotMatch(panelPage({session, guild, cfg, section:'moderacao', channels, roles}), /Próxima etapa/);
+  const bv = panelPage({session, guild, cfg, section:'boas-vindas', channels, roles});
+  assert.match(bv, /welcomeChannelId/); assert.match(bv, /#geral/); assert.match(bv, /previewWelcome/);
+  assert.match(panelPage({session, guild, cfg, section:'autorole', channels, roles}), /@Membro/);
+  assert.match(panelPage({session, guild, cfg, section:'comandos', channels, roles}), /cmd-ajuda/);
+  assert.match(panelPage({session, guild, cfg, section:'niveis', channels, roles, ranking:[{userId:'9',username:'Vitor',xp:120,level:1,messages:8}]}), /Vitor/);
+  assert.match(panelPage({session, guild, cfg, section:'geral', channels, roles}), /logChannelId/);
+});
+
+import { checkMessage, isSpam, resetSpam, renderTemplate, xpReady } from '../dist/services/guildLogic.js';
+import { levelForXp, xpForLevel } from '../dist/database/index.js';
+import { rankingPage, setupPage } from '../dist/services/views.js';
+test('moderação: anti-link, palavra bloqueada, módulo desligado', () => {
+  const cfg = { ...defaultConfig('1'), antiLink: true, blockedWords: ['spamword'] };
+  assert.equal(checkMessage(cfg, 'entra discord.gg/abc'), 'link');
+  assert.equal(checkMessage(cfg, 'isso tem SPAMWORD aqui'), 'palavra');
+  assert.equal(checkMessage(cfg, 'mensagem normal'), null);
+  cfg.modules.moderacao = false;
+  assert.equal(checkMessage(cfg, 'discord.gg/abc'), null);
+});
+test('anti-spam por janela e cooldown de XP', () => {
+  resetSpam();
+  let spammed = false;
+  for (let i = 0; i < 6; i++) spammed = isSpam('g', 'u', 1000 + i * 100);
+  assert.equal(spammed, true);
+  assert.equal(isSpam('g', 'outro', 1000), false);
+  assert.equal(xpReady('g2', 'u2', 0), true);
+  assert.equal(xpReady('g2', 'u2', 30000), false);
+  assert.equal(xpReady('g2', 'u2', 61000), true);
+});
+test('template boas-vindas e curva de nível', () => {
+  assert.equal(renderTemplate('Oi {usuario}, bem-vindo ao {servidor} ({membros})', { usuario: '<@1>', servidor: 'X', membros: 42 }), 'Oi <@1>, bem-vindo ao X (42)');
+  assert.equal(xpForLevel(1), 100); assert.equal(levelForXp(99), 0); assert.equal(levelForXp(100), 1); assert.equal(levelForXp(1000), 4);
+});
+test('sanitizeConfig etapa 3: prefixo, palavras, xp, toggles', () => {
+  const cfg = sanitizeConfig('123', { prefix: '!!', language: 'xx', antiSpam: true, antiLink: 'sim', blockedWords: 'Foo\nbar, foo', xpPerMessage: 999, commandToggles: { ping: false, hack: false }, logChannelId: '123456789' });
+  assert.equal(cfg.prefix, '!!'); assert.equal(cfg.language, 'pt-BR');
+  assert.equal(cfg.antiSpam, true); assert.equal(cfg.antiLink, false);
+  assert.deepEqual(cfg.blockedWords, ['foo', 'bar']);
+  assert.equal(cfg.xpPerMessage, 100);
+  assert.equal(cfg.commandToggles.ping, false); assert.equal(cfg.commandToggles.ajuda, true);
+  assert.equal(cfg.commandToggles.hack, undefined);
+  assert.equal(cfg.logChannelId, '123456789');
+});
+test('setup page lista os 2 passos e ranking mostra dados', () => {
+  const setup = setupPage('https://yuna-bot-discord-1.onrender.com/auth/callback');
+  assert.match(setup, /DISCORD_CLIENT_SECRET/); assert.match(setup, /auth\/callback/); assert.match(setup, /Redirects/);
+  const rank = rankingPage({ session: null, guildName: 'Servidor X', ranking: [{ userId: '9', username: 'Vitor', xp: 120, level: 1, messages: 8 }] });
+  assert.match(rank, /Vitor/); assert.match(rank, /120 XP/);
+  assert.doesNotMatch(setup + rank, /#ec4899|pink|rosa|purple|roxo/i);
 });

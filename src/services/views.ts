@@ -5,8 +5,8 @@
 // Sem dados falsos: status/servidores vêm do cliente real; módulos ainda não
 // construídos aparecem marcados como "em construção" / "próxima etapa".
 import type { Session, SessionGuild } from './auth.js';
-import type { GuildConfig } from '../database/index.js';
-import { MODULES } from '../database/index.js';
+import type { GuildConfig, RankingRow } from '../database/index.js';
+import { COMMANDS, MODULES } from '../database/index.js';
 import { icon as ico, type IconName } from './icons.js';
 
 export const esc = (s: string) =>
@@ -117,6 +117,15 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 #msg.saved{color:var(--green)}#msg.saved .ico-svg{animation:pop .45s ease}
 #msg.dirty{color:var(--accent2)}#msg.err{color:var(--red)}
 @keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.preview{background:#313338;border-radius:12px;padding:14px 16px;margin:4px 0 16px;color:#dbdee1;font-size:15px}
+.preview .who{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.preview .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3f3f46,#09090b);display:grid;place-items:center;color:#fff;flex:none}
+.preview .bot{background:#5865f2;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px}
+.preview .mention{background:rgba(88,101,242,.35);border-radius:4px;padding:0 3px;color:#c9cdfb}
+.rankrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.rankrow .pos{font-weight:800;width:34px;color:var(--accent2)}
+.rankrow .who2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rankrow .meta2{color:var(--muted);font-size:13.5px;white-space:nowrap}
 @media(max-width:760px){.panel{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}.sidebar .gname{width:100%}.sidebar a{padding:8px 11px}}
 @media(max-width:560px){.hero{padding:34px 0 26px}.cta .btn{flex:1;justify-content:center}nav{padding:16px 0}.navlinks a.link{padding:7px 8px}}
 body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!important;transition:none!important}
@@ -180,9 +189,9 @@ ${body}
 
 const FEATURES: Array<[IconName, string, string, string]> = [
   ['coin', 'Economia', 'Saldo, daily, transferências, trabalhos e loja para movimentar seu servidor.', 'Em construção'],
-  ['star', 'Níveis', 'XP por mensagem, rank do servidor e cargos automáticos por nível.', 'Em construção'],
-  ['shield', 'Moderação', 'Anti-spam, bloqueio de convites, palavras proibidas e logs de moderação.', 'Em construção'],
-  ['wave', 'Boas-vindas', 'Mensagem de entrada e saída no canal que você escolher, com a cara do servidor.', 'Configurável no painel'],
+  ['star', 'Níveis', 'XP por mensagem, aviso de level-up e ranking do servidor.', 'Funcionando'],
+  ['shield', 'Moderação', 'Anti-spam, bloqueio de links/convites, palavras bloqueadas e canal de logs.', 'Funcionando'],
+  ['wave', 'Boas-vindas', 'Mensagem de entrada e saída no canal que você escolher, com a cara do servidor.', 'Funcionando'],
   ['ticket', 'Tickets', 'Suporte organizado com categorias, equipe e transcrição ao fechar.', 'Em construção'],
   ['gear', 'Dashboard web', 'Configure tudo pelo navegador, sem decorar comando: ligou, salvou, aplicou.', 'Você está aqui'],
 ];
@@ -266,28 +275,33 @@ export function guildsPage(opts: {
   ${body}`, session, 'servidores');
 }
 
+const ACTIVE_COMMANDS: Array<[IconName, string, string]> = [
+  ['heart', '/ajuda', 'Mostra os comandos e módulos ativos no servidor.'],
+  ['fire', '/ping', 'Mostra a latência da Kurova com o Discord.'],
+];
 const PLANNED: Array<[IconName, string, string]> = [
   ['coin', 'Economia', 'Saldo, daily, semanal, transferir, trabalhar, loja e ranking de ricos.'],
-  ['star', 'Níveis e XP', 'XP por mensagem, rank do servidor e cargo automático por nível.'],
-  ['shield', 'Moderação', 'Ban, kick, mute, clear, anti-spam, anti-link e palavras bloqueadas.'],
-  ['wave', 'Boas-vindas', 'Mensagem de entrada e despedida configurável pelo painel.'],
   ['ticket', 'Tickets', 'Atendimento organizado com categorias e transcrição.'],
-  ['gear', 'Utilidades', 'Ajuda, ping, informações de usuário e do servidor.'],
+  ['star', 'Níveis e XP', 'Já funciona pelo painel: XP por mensagem, level-up e ranking.'],
+  ['shield', 'Moderação', 'Já funciona pelo painel: anti-spam, anti-link, palavras bloqueadas e logs.'],
+  ['wave', 'Boas-vindas', 'Já funciona pelo painel: entrada, despedida e cargo automático.'],
 ];
 
 export function commandsPage(session: Session | null, commandCount: number) {
-  const cards = PLANNED.map(([icone, name, desc]) =>
-    `<div class="card" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${ico(icone,30)}</div><h3>${name}</h3><p>${desc}</p><span class="tag">Em construção</span></div>`).join('');
+  const card = (icone: IconName, name: string, desc: string, tag: string) =>
+    `<div class="card" data-name="${esc((name + ' ' + desc).toLowerCase())}"><div class="ico">${ico(icone,30)}</div><h3>${esc(name)}</h3><p>${desc}</p><span class="tag">${tag}</span></div>`;
+  const cards = ACTIVE_COMMANDS.map(([i, n, d]) => card(i, n, d, 'Ativo')).join('')
+    + PLANNED.map(([i, n, d]) => card(i, n, d, d.startsWith('Já funciona') ? 'Funcionando' : 'Em construção')).join('');
   return layout('Comandos', `
   <div class="hero" style="padding:40px 0 8px">
     <div class="eyebrow">Comandos</div>
     <h1 style="font-size:clamp(32px,5vw,46px)">Comandos da Kurova</h1>
-    <p class="lead">A Kurova foi reiniciada do zero e está sendo reconstruída módulo a módulo.</p>
+    <p class="lead">Comandos de barra (/) que já funcionam e módulos do painel, sem fingir o que ainda não existe.</p>
   </div>
-  <div class="notice">${ico('info',20)}<span><b>Sendo honesta:</b> hoje a Kurova tem <b>${commandCount} comando${commandCount === 1 ? '' : 's'}</b> ativo${commandCount === 1 ? '' : 's'} no Discord. A lista abaixo é o que está planejado e em construção — nenhum comando falso aqui. Quando um módulo ficar pronto, ele aparece nesta página como ativo.</span></div>
-  <input class="search" id="busca" type="search" placeholder="Buscar módulo…" aria-label="Buscar módulo">
+  <div class="notice">${ico('info',20)}<span>Hoje a Kurova tem <b>${commandCount} comando${commandCount === 1 ? '' : 's'}</b> ativo${commandCount === 1 ? '' : 's'} no Discord. Cada servidor pode ligar/desligar cada um no painel. Economia e tickets seguem em construção, marcados abaixo.</span></div>
+  <input class="search" id="busca" type="search" placeholder="Buscar comando ou módulo…" aria-label="Buscar comando ou módulo">
   <div class="grid" id="lista">${cards}</div>
-  <p class="muted" id="sem-resultado" hidden>Nenhum módulo com esse nome.</p>
+  <p class="muted" id="sem-resultado" hidden>Nada com esse nome.</p>
   <script>
   const busca=document.getElementById('busca'),cards=[...document.querySelectorAll('#lista .card')],vazio=document.getElementById('sem-resultado');
   busca.addEventListener('input',()=>{const q=busca.value.trim().toLowerCase();let vis=0;
@@ -332,8 +346,10 @@ export function faqPage(session: Session | null) {
      'Clique em “Adicionar ao servidor” na página inicial, escolha o servidor (você precisa poder gerenciar ele) e autorize. Depois entre no dashboard para configurar.'],
     ['Preciso pagar para usar?',
      'Não. A Kurova está em construção e tudo que existe hoje é gratuito. Se um dia houver algo pago, vai estar explicado aqui antes.'],
-    ['Por que ela ainda não tem comandos?',
-     'Ela foi reiniciada do zero para ser reconstruída direito: base nova, dashboard novo e módulos um de cada vez, testados. A página de comandos mostra o que está em construção, sem fingir que já funciona.'],
+    ['Quais comandos ela tem hoje?',
+     '/ajuda e /ping, além dos módulos que funcionam pelo painel: boas-vindas, despedida, cargo automático, moderação (anti-spam, anti-link, palavras bloqueadas) e níveis com ranking. Economia e tickets ainda estão em construção.'],
+    ['Como ligo o XP e vejo o ranking?',
+     'No painel do servidor, seção Níveis e XP: ligue o módulo, escolha o XP por mensagem e o canal de level-up. O ranking aparece na mesma seção e na página pública de ranking do servidor.'],
     ['Quem pode configurar meu servidor no painel?',
      'Só quem tem permissão de “Gerenciar servidor” (ou é dono/administrador). O painel confere isso no servidor em toda leitura e alteração.'],
     ['A Kurova vê minha senha do Discord?',
@@ -369,62 +385,130 @@ const MODULE_LABEL: Record<string, string> = {
   'boas-vindas': 'Boas-vindas', tickets: 'Tickets', sugestoes: 'Sugestões', utilidades: 'Utilidades',
 };
 
+export interface ChannelOption { id: string; name: string }
+export interface RoleOption { id: string; name: string }
+
 export function panelPage(opts: {
   session: Session; guild: SessionGuild; cfg: GuildConfig; section: PanelSection;
+  channels?: ChannelOption[]; roles?: RoleOption[]; ranking?: RankingRow[];
 }) {
   const { session, guild, cfg, section } = opts;
+  const channels = opts.channels || [];
+  const roles = opts.roles || [];
+  const ranking = opts.ranking || [];
   const sidebar = PANEL_SECTIONS.map(([id, icone, label]) =>
-    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${ico(icone as IconName,18)}${label}</a>`).join('');
-  const soon = (titulo: string, texto: string) => `
-    <div class="card"><div class="ico">${ico('clock',30)}</div><h3>${titulo}</h3>
-    <p>${texto}</p><span class="tag">Próxima etapa</span></div>`;
+    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${ico(icone as IconName,18)}${label}</a>`).join('')
+    + `<a href="/ranking/${guild.id}">${ico('trophy',18)}Ranking público</a>`;
+  const channelSelect = (id: string, label: string, value: string | null) => `
+    <label>${label}<select id="${id}">
+      <option value="">— nenhum —</option>
+      ${channels.map((c) => `<option value="${c.id}" ${value === c.id ? 'selected' : ''}>#${esc(c.name)}</option>`).join('')}
+      ${value && !channels.some((c) => c.id === value) ? `<option value="${esc(value)}" selected>canal atual (${esc(value)})</option>` : ''}
+    </select></label>`;
+  const preview = (id: string, fallback: string) => `
+    <div class="preview" aria-label="Prévia no estilo do Discord">
+      <div class="who"><span class="av">${ico('heart',18)}</span><b>Kurova</b><span class="bot">BOT</span></div>
+      <div id="${id}">${esc(fallback)}</div>
+    </div>`;
   let content = '';
   if (section === 'geral') {
     const switches = MODULES.map((m) =>
       `<div class="switch"><span>${MODULE_LABEL[m] || m}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''}></div>`).join('');
-    content = `<div class="card"><h2 style="font-size:22px">Módulos do servidor</h2>
-      <p class="muted">Ligue ou desligue cada módulo. Prefixo e idioma entram na etapa de configurações.</p>${switches}</div>`;
+    content = `<div class="card"><h2 style="font-size:22px">Geral</h2>
+      <label>Prefixo (guardado para comandos de texto futuros; hoje os comandos são de barra)<input id="prefix" maxlength="3" value="${esc(cfg.prefix)}"></label>
+      <label>Idioma<select id="language">
+        <option value="pt-BR" ${cfg.language !== 'en-US' ? 'selected' : ''}>Português (Brasil)</option>
+        <option value="en-US" ${cfg.language === 'en-US' ? 'selected' : ''}>English (US)</option>
+      </select></label>
+      ${channelSelect('logChannelId', 'Canal de logs da moderação', cfg.logChannelId)}
+      <h3 style="margin:18px 0 4px">Módulos do servidor</h3>
+      <p class="muted">Ligue ou desligue cada módulo. Economia, tickets e sugestões ainda estão em construção — o interruptor já fica guardado.</p>${switches}</div>`;
   } else if (section === 'boas-vindas') {
     content = `<div class="card"><h2 style="font-size:22px">Boas-vindas e despedida</h2>
-      <p class="muted">Por enquanto os canais são pelo ID (clique com o botão direito no canal no Discord → Copiar ID). A lista de canais do servidor vem na etapa de configurações.</p>
-      <label>ID do canal de boas-vindas<input id="welcomeChannelId" value="${esc(cfg.welcomeChannelId || '')}"></label>
-      <label>Mensagem de boas-vindas<textarea id="welcomeMessage" maxlength="500">${esc(cfg.welcomeMessage || '')}</textarea></label>
-      <label>ID do canal de despedida<input id="goodbyeChannelId" value="${esc(cfg.goodbyeChannelId || '')}"></label>
-      <label>Mensagem de despedida<textarea id="goodbyeMessage" maxlength="500">${esc(cfg.goodbyeMessage || '')}</textarea></label></div>`;
+      <p class="muted">Use <code>{usuario}</code>, <code>{servidor}</code> e <code>{membros}</code> nas mensagens. A prévia atualiza enquanto você digita.</p>
+      ${channelSelect('welcomeChannelId', 'Canal de boas-vindas', cfg.welcomeChannelId)}
+      <label>Mensagem de boas-vindas<textarea id="welcomeMessage" maxlength="500" placeholder="Bem-vindo(a), {usuario}, ao {servidor}!">${esc(cfg.welcomeMessage || '')}</textarea></label>
+      ${preview('previewWelcome', '')}
+      ${channelSelect('goodbyeChannelId', 'Canal de despedida', cfg.goodbyeChannelId)}
+      <label>Mensagem de despedida<textarea id="goodbyeMessage" maxlength="500" placeholder="{usuario} saiu do {servidor}.">${esc(cfg.goodbyeMessage || '')}</textarea></label>
+      ${preview('previewGoodbye', '')}</div>
+      <script>
+      function renderPrev(textareaId, previewId, fallback){
+        var ta=document.getElementById(textareaId), pv=document.getElementById(previewId);
+        function draw(){var t=(ta.value||fallback)
+          .replaceAll('{usuario}','@NovoMembro').replaceAll('{servidor}',${JSON.stringify(guild.name)}).replaceAll('{membros}','128');
+          pv.textContent='';
+          t.split('@NovoMembro').forEach(function(part,i,arr){pv.appendChild(document.createTextNode(part));
+            if(i<arr.length-1){var m=document.createElement('span');m.className='mention';m.textContent='@NovoMembro';pv.appendChild(m);}});}
+        ta.addEventListener('input',draw);draw();
+      }
+      renderPrev('welcomeMessage','previewWelcome','Bem-vindo(a), {usuario}, ao {servidor}!');
+      renderPrev('goodbyeMessage','previewGoodbye','{usuario} saiu do {servidor}.');
+      </script>`;
+  } else if (section === 'moderacao') {
+    content = `<div class="card"><h2 style="font-size:22px">Moderação</h2>
+      <p class="muted">Vale na hora para quem não tem permissão de gerenciar o servidor. Mensagens removidas são registradas no canal de logs (seção Geral). O módulo Moderação precisa estar ligado em Geral.</p>
+      <div class="switch"><span>Anti-spam (mais de 5 mensagens em 5 segundos)</span><input type="checkbox" id="antiSpam" ${cfg.antiSpam ? 'checked' : ''}></div>
+      <div class="switch"><span>Anti-link / anti-convite (bloqueia links e convites)</span><input type="checkbox" id="antiLink" ${cfg.antiLink ? 'checked' : ''}></div>
+      <label style="display:block;margin-top:14px">Palavras bloqueadas (uma por linha)<textarea id="blockedWords" rows="5" placeholder="palavra1&#10;palavra2">${esc(cfg.blockedWords.join('\n'))}</textarea></label></div>`;
   } else if (section === 'autorole') {
     content = `<div class="card"><h2 style="font-size:22px">Cargo automático</h2>
-      <p class="muted">Cargo entregue a quem entra no servidor. Por enquanto pelo ID do cargo; a lista de cargos vem na etapa de configurações.</p>
-      <label>ID do cargo automático<input id="autoroleId" value="${esc(cfg.autoroleId || '')}"></label></div>`;
-  } else if (section === 'moderacao') {
-    content = soon('Moderação', 'Anti-spam, anti-link, palavras bloqueadas e canal de logs serão configurados aqui. O módulo já pode ser ligado/desligado em Geral.');
+      <p class="muted">Cargo entregue automaticamente a quem entra no servidor. A Kurova precisa ter permissão de gerenciar cargos e estar acima dele na hierarquia.</p>
+      <label>Cargo ao entrar<select id="autoroleId">
+        <option value="">— nenhum —</option>
+        ${roles.map((r) => `<option value="${r.id}" ${cfg.autoroleId === r.id ? 'selected' : ''}>@${esc(r.name)}</option>`).join('')}
+        ${cfg.autoroleId && !roles.some((r) => r.id === cfg.autoroleId) ? `<option value="${esc(cfg.autoroleId)}" selected>cargo atual (${esc(cfg.autoroleId)})</option>` : ''}
+      </select></label></div>`;
   } else if (section === 'niveis') {
-    content = soon('Níveis e XP', 'XP por mensagem, ranking do servidor e cargos por nível serão configurados aqui. O módulo já pode ser ligado/desligado em Geral.');
+    const rows = ranking.length
+      ? ranking.map((r, i) => `<div class="rankrow"><span class="pos">${i + 1}º</span><span class="who2">${esc(r.username || r.userId)}</span><span class="meta2">nível ${r.level} · ${r.xp} XP · ${r.messages} msg</span></div>`).join('')
+      : '<p class="muted">Ninguém ganhou XP ainda neste servidor. Ligue o módulo Níveis em Geral e converse no servidor — o ranking aparece aqui.</p>';
+    content = `<div class="card"><h2 style="font-size:22px">Níveis e XP</h2>
+      <p class="muted">XP por mensagem com cooldown de 1 minuto por pessoa. O módulo Níveis precisa estar ligado em Geral.</p>
+      <label>XP por mensagem (1 a 100)<input id="xpPerMessage" type="number" min="1" max="100" value="${cfg.xpPerMessage}"></label>
+      ${channelSelect('levelUpChannelId', 'Canal do aviso de level-up (vazio = mesmo canal da mensagem)', cfg.levelUpChannelId)}
+      <h3 style="margin:20px 0 6px">${ico('trophy',18)} Ranking do servidor</h3>${rows}
+      <p style="margin-top:14px"><a class="btn ghost small" href="/ranking/${guild.id}">${ico('trophy',15)}Abrir ranking público</a></p></div>`;
   } else {
-    content = soon('Comandos', 'Ligar e desligar cada comando do servidor será feito aqui, quando os comandos existirem. Hoje a Kurova tem 0 comandos ativos.');
+    const switches = COMMANDS.map((c) =>
+      `<div class="switch"><span><code>/${c}</code></span><input type="checkbox" id="cmd-${c}" ${cfg.commandToggles[c] !== false ? 'checked' : ''}></div>`).join('');
+    content = `<div class="card"><h2 style="font-size:22px">Comandos</h2>
+      <p class="muted">Ligue ou desligue cada comando neste servidor. Comando desligado responde avisando que está desligado aqui. O módulo Utilidades também precisa estar ligado em Geral.</p>${switches}</div>`;
   }
-  const editable = section === 'geral' || section === 'boas-vindas' || section === 'autorole';
-  const hidden = editable ? `
-    ${section !== 'boas-vindas' ? `<input type="hidden" id="welcomeChannelId" value="${esc(cfg.welcomeChannelId || '')}"><input type="hidden" id="welcomeMessage" value="${esc(cfg.welcomeMessage || '')}"><input type="hidden" id="goodbyeChannelId" value="${esc(cfg.goodbyeChannelId || '')}"><input type="hidden" id="goodbyeMessage" value="${esc(cfg.goodbyeMessage || '')}">` : ''}
-    ${section !== 'autorole' ? `<input type="hidden" id="autoroleId" value="${esc(cfg.autoroleId || '')}">` : ''}
-    ${section !== 'geral' ? MODULES.map((m) => `<input type="hidden" id="mod-${m}" data-checked="${cfg.modules[m] ? '1' : ''}">`).join('') : ''}` : '';
-  const saveScript = editable ? `<script>
-  const modules=${JSON.stringify(MODULES)};
+  // Campos ocultos com o restante da config: salvar uma seção não apaga as outras.
+  const hiddenVal = (id: string, value: string) => `<input type="hidden" id="${id}" value="${esc(value)}">`;
+  const hidden = [
+    section !== 'geral' ? hiddenVal('prefix', cfg.prefix) + hiddenVal('language', cfg.language) + hiddenVal('logChannelId', cfg.logChannelId || '') : '',
+    section !== 'boas-vindas' ? hiddenVal('welcomeChannelId', cfg.welcomeChannelId || '') + hiddenVal('welcomeMessage', cfg.welcomeMessage || '') + hiddenVal('goodbyeChannelId', cfg.goodbyeChannelId || '') + hiddenVal('goodbyeMessage', cfg.goodbyeMessage || '') : '',
+    section !== 'autorole' ? hiddenVal('autoroleId', cfg.autoroleId || '') : '',
+    section !== 'moderacao' ? `<input type="hidden" id="antiSpam" data-checked="${cfg.antiSpam ? '1' : ''}"><input type="hidden" id="antiLink" data-checked="${cfg.antiLink ? '1' : ''}">` + hiddenVal('blockedWords', cfg.blockedWords.join('\n')) : '',
+    section !== 'niveis' ? hiddenVal('xpPerMessage', String(cfg.xpPerMessage)) + hiddenVal('levelUpChannelId', cfg.levelUpChannelId || '') : '',
+    section !== 'geral' ? MODULES.map((m) => `<input type="hidden" id="mod-${m}" data-checked="${cfg.modules[m] ? '1' : ''}">`).join('') : '',
+    section !== 'comandos' ? COMMANDS.map((c) => `<input type="hidden" id="cmd-${c}" data-checked="${cfg.commandToggles[c] !== false ? '1' : ''}">`).join('') : '',
+  ].join('');
+  const saveScript = `<script>
+  const modules=${JSON.stringify(MODULES)}, commands=${JSON.stringify(COMMANDS)};
   const msg=document.getElementById('msg');let dirty=false;
   function markDirty(){if(!dirty){dirty=true;msg.className='dirty';msg.textContent='Alterações não salvas.';}}
-  document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',markDirty));
+  document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',markDirty));
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();}});
   function val(id){const el=document.getElementById(id);return el?el.value:'';}
-  function modOn(m){const el=document.getElementById('mod-'+m);if(!el)return true;return el.type==='checkbox'?el.checked:el.dataset.checked==='1';}
+  function on(id){const el=document.getElementById(id);if(!el)return false;return el.type==='checkbox'?el.checked:el.dataset.checked==='1';}
   async function save(){const btn=document.getElementById('savebtn');btn.disabled=true;
     msg.className='';msg.textContent='Salvando…';
-    const body={modules:{},welcomeChannelId:val('welcomeChannelId'),welcomeMessage:val('welcomeMessage'),goodbyeChannelId:val('goodbyeChannelId'),goodbyeMessage:val('goodbyeMessage'),autoroleId:val('autoroleId')};
-    modules.forEach(m=>body.modules[m]=modOn(m));
+    const body={modules:{},commandToggles:{},prefix:val('prefix'),language:val('language'),logChannelId:val('logChannelId'),
+      welcomeChannelId:val('welcomeChannelId'),welcomeMessage:val('welcomeMessage'),
+      goodbyeChannelId:val('goodbyeChannelId'),goodbyeMessage:val('goodbyeMessage'),autoroleId:val('autoroleId'),
+      antiSpam:on('antiSpam'),antiLink:on('antiLink'),blockedWords:val('blockedWords'),
+      xpPerMessage:Number(val('xpPerMessage')),levelUpChannelId:val('levelUpChannelId')};
+    modules.forEach(m=>body.modules[m]=on('mod-'+m));
+    commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
-      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo.';}
+      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo e aplicado.';}
       else{msg.className='err';msg.textContent='Erro ao salvar. Tente de novo.';}}
     catch(e){msg.className='err';msg.textContent='Erro de conexão ao salvar.';}
     btn.disabled=false;}
-  </script>` : '';
+  </script>`;
   return layout(guild.name, `
   <p style="margin:18px 0 0"><a href="/dashboard">← Meus servidores</a></p>
   <div class="hero" style="padding:14px 0 18px"><div class="eyebrow">Painel do servidor</div>
@@ -432,9 +516,42 @@ export function panelPage(opts: {
   <div class="panel">
     <aside class="sidebar"><div class="gname">${esc(guild.name)}</div>${sidebar}</aside>
     <div>${content}${hidden}
-    ${editable ? `<div class="savebar"><button class="btn" id="savebtn" onclick="save()">${ico('check',17)}Salvar</button><span id="msg" role="status"></span></div>` : ''}
+    <div class="savebar"><button class="btn" id="savebtn" onclick="save()">${ico('check',17)}Salvar</button><span id="msg" role="status"></span></div>
     </div>
   </div>${saveScript}`, session, 'painel');
+}
+
+export function rankingPage(opts: { session: Session | null; guildName: string; ranking: RankingRow[] }) {
+  const rows = opts.ranking.length
+    ? opts.ranking.map((r, i) => `<div class="rankrow"><span class="pos">${i + 1}º</span><span class="who2">${esc(r.username || r.userId)}</span><span class="meta2">nível ${r.level} · ${r.xp} XP · ${r.messages} mensagens</span></div>`).join('')
+    : '<p class="muted">Ninguém ganhou XP ainda neste servidor.</p>';
+  return layout(`Ranking — ${opts.guildName}`, `
+  <div class="hero" style="padding:40px 0 8px">
+    <div class="eyebrow">Ranking de níveis</div>
+    <h1 style="font-size:clamp(30px,5vw,44px)">${esc(opts.guildName)}</h1>
+    <p class="lead">Quem mais conversa no servidor, direto do banco da Kurova.</p>
+  </div>
+  <div class="card"><h2 style="font-size:22px">${ico('trophy',20)} Top do servidor</h2>${rows}</div>`,
+    opts.session, 'status');
+}
+
+export function setupPage(redirectUri: string) {
+  return layout('Configuração pendente', `
+  <div class="hero" style="padding:40px 0 8px">
+    <div class="eyebrow">Login com Discord</div>
+    <h1 style="font-size:clamp(30px,5vw,44px)">Quase lá: faltam 2 passos do dono</h1>
+    <p class="lead">O login já está construído, mas o Discord só libera depois destas duas configurações. Sem elas, não fingimos que o login funciona.</p>
+  </div>
+  <div class="card">
+    <h3>1. Redirect URI no portal do Discord</h3>
+    <p>Discord Developer Portal → aplicativo da Kurova → <b>OAuth2</b> → <b>Redirects</b> → adicionar exatamente:</p>
+    <p><code>${esc(redirectUri)}</code></p>
+    <h3 style="margin-top:22px">2. Client secret no Render</h3>
+    <p>No mesmo portal, em <b>OAuth2</b>, copie o <b>Client Secret</b>. Depois, no Render → serviço <b>yuna-bot-discord-1</b> → <b>Environment</b>, adicione a variável:</p>
+    <p><code>DISCORD_CLIENT_SECRET</code> <span class="muted">(valor colado só lá — nunca no chat, nunca no código)</span></p>
+    <p class="muted">Salvar a variável reinicia o serviço e o login passa a funcionar sem mudar código. As sessões ficam salvas no banco, então restart não desloga mais.</p>
+    <p><a class="btn" href="/">${ico('heart',17)}Voltar ao início</a></p>
+  </div>`, null);
 }
 
 export function messagePage(title: string, heading: string, html: string, session?: Session | null) {

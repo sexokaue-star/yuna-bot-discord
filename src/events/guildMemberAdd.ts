@@ -1,0 +1,29 @@
+import { Events, type GuildMember, type TextChannel } from 'discord.js';
+import type { BotEvent, KurovaClient } from '../structures/client.js';
+import { getGuildConfig } from '../database/index.js';
+import { renderTemplate } from '../services/guildLogic.js';
+import { logger } from '../utils/logger.js';
+
+const guildMemberAdd: BotEvent = {
+  name: Events.GuildMemberAdd,
+  execute: async (_client: KurovaClient, member: GuildMember) => {
+    const cfg = await getGuildConfig(member.guild.id);
+    // Cargo automático
+    if (cfg.autoroleId && !member.user.bot) {
+      await member.roles.add(cfg.autoroleId, 'Cargo automático da Kurova').catch((e) =>
+        logger.warn(`Autorole falhou em ${member.guild.id}: ${e?.message || e}`));
+    }
+    // Boas-vindas
+    if (cfg.modules['boas-vindas'] && cfg.welcomeChannelId) {
+      const channel = member.guild.channels.cache.get(cfg.welcomeChannelId) as TextChannel | undefined;
+      if (channel?.isTextBased()) {
+        const text = renderTemplate(
+          cfg.welcomeMessage || 'Bem-vindo(a), {usuario}, ao {servidor}!',
+          { usuario: `<@${member.id}>`, servidor: member.guild.name, membros: member.guild.memberCount });
+        await channel.send({ content: text.slice(0, 2000), allowedMentions: { users: [member.id] } })
+          .catch((e) => logger.warn(`Boas-vindas falhou em ${member.guild.id}: ${e?.message || e}`));
+      }
+    }
+  },
+};
+export default guildMemberAdd;
