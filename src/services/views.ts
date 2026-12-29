@@ -528,6 +528,7 @@ const ACTIVE_COMMANDS: Array<[KurovaEmoji, string, string]> = [
   ['star', '/ping', 'cmdPingDesc'],
   ['heart', '/avatar', 'cmdAvatarDesc'],
   ['heart', '/banner', 'cmdBannerDesc'],
+  ['check', '/userinfo', 'cmdUserinfoDesc'],
 ];
 // [emoji, chave do nome, chave da descrição, funciona?, módulo]
 const PLANNED: Array<[KurovaEmoji, string, string, boolean, string]> = [

@@ -318,11 +318,11 @@ test('idiomas: central/ping e descrições slash nos três', () => {
   const home = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgK }).toJSON());
   assert.doesNotMatch(home, /heart|♥|🖤/);
   assert.match(home, /Prefixo:\*\* `k!`/); assert.match(home, /Também funciona com `\/`/);
-  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping, avatar e banner do servidor/);
+  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping, avatar, banner e userinfo do servidor/);
   assert.match(home, /"value":"utilidades"/); assert.match(home, /Utilidades/);
   const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: cfgK }).toJSON());
   assert.match(util, /k!ajuda/); assert.match(util, /k!ping/); assert.match(util, /k!avatar/);
-  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false, banner: false } };
+  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false, banner: false, userinfo: false } };
   const homeNoUtil = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgNoUtil }).toJSON());
   assert.doesNotMatch(homeNoUtil.split('Módulos ativos:')[1].split('"')[0], /Utilidades/);
   for (const [lang, pref, slash] of [['en-US','Prefix:','Also works with'],['es-ES','Prefijo:','También funciona con']]) {
@@ -470,4 +470,54 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.equal(sanitizeConfig('1', { commandToggles: { banner: false } }).commandToggles.banner, false);
   const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
   assert.match(util, /k!banner/);
+});
+
+import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer } from '../dist/commands/utilidades/userinfo.js';
+test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
+  for (const [lang, loading, err] of [
+    ['pt-BR', /Buscando informações de Vitor\.\.\./, /Não consegui buscar/],
+    ['en-US', /Fetching information for Vitor\.\.\./, /couldn't fetch/],
+    ['es-ES', /Buscando información de Vitor\.\.\./, /No pude buscar/]]) {
+    const lj = loadingContainer('Vitor', lang).toJSON();
+    assert.equal(lj.type, 17); assert.equal(lj.accent_color, undefined);
+    assert.match(JSON.stringify(lj), loading);
+    assert.match(JSON.stringify(lj), /kurova_loading/); // emoji animado cadastrado
+    assert.match(JSON.stringify(errorContainer(lang).toJSON()), err);
+  }
+  const user = { id: '111111111111111111', username: 'vitor', displayName: 'Vitor', bot: false,
+    createdAt: new Date('2020-01-01T00:00:00Z'), displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/111/abc.png?size=256' };
+  const member = { displayName: 'Vitor', joinedAt: new Date('2024-01-01T00:00:00Z'),
+    displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/111/abc.png?size=256',
+    guild: { id: '999' },
+    roles: { cache: new Map([['999', { id: '999', name: '@everyone', position: 0 }],
+      ['1', { id: '1', name: 'Membro', position: 1 }]]) } };
+  const json = userinfoContainer({ user, member, xp: { xp: 250, level: 3 }, lang: 'pt-BR' }).toJSON();
+  assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
+  const text = JSON.stringify(json);
+  assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
+  assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
+  assert.match(text, /Membro/); assert.doesNotMatch(text, /@everyone/);
+  assert.match(text, /Nível.*3/); assert.match(text, /XP.*250/);
+  // run: carregamento primeiro, depois edita a mesma mensagem (sem espera)
+  const calls = [];
+  const fakeClient = { users: { fetch: async () => user }, guilds: { cache: new Map() } };
+  await userinfoCmd.run({ userId: user.id, guildId: null, targetUser: user,
+    reply: async ({ components }) => { calls.push(['reply', JSON.stringify(components[0].toJSON())]);
+      return { edit: async ({ components: next }) => calls.push(['edit', JSON.stringify(next[0].toJSON())]) }; } },
+    fakeClient);
+  assert.equal(calls[0][0], 'reply'); assert.match(calls[0][1], /Buscando informações/);
+  assert.equal(calls[1][0], 'edit'); assert.match(calls[1][1], /Conta criada em/);
+  // erro: troca o carregamento por aviso, não fica preso
+  const calls2 = [];
+  await userinfoCmd.run({ userId: user.id, guildId: null, targetUser: user,
+    reply: async () => ({ edit: async ({ components }) => calls2.push(JSON.stringify(components[0].toJSON())) }) },
+    { users: { fetch: async () => { throw new Error('x'); } }, guilds: { cache: new Map() } });
+  assert.match(calls2[0], /Não consegui buscar/);
+  const data = userinfoCmd.data.toJSON();
+  assert.equal(data.name, 'userinfo'); assert.equal(data.options[0].name, 'membro');
+  assert.match(data.description_localizations['en-US'], /information/);
+  assert.equal(defaultConfig('1').commandToggles.userinfo, true);
+  assert.equal(sanitizeConfig('1', { commandToggles: { userinfo: false } }).commandToggles.userinfo, false);
+  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: { ...defaultConfig('1'), prefix: 'k!' } }).toJSON());
+  assert.match(util, /k!userinfo/);
 });

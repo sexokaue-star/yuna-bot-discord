@@ -10,6 +10,7 @@ const avatarMenu: ComponentHandler = {
   prefix: 'avatar:',
   execute: async (interaction: StringSelectMenuInteraction, client) => {
     const [, requesterId, targetId, guildId] = interaction.customId.split(':');
+    if (interaction.user.id === requesterId) await interaction.deferUpdate().catch(() => undefined);
     const cfg = guildId ? await getGuildConfig(guildId) : null;
     if (interaction.user.id !== requesterId) {
       await interaction.reply({
@@ -23,7 +24,7 @@ const avatarMenu: ComponentHandler = {
     const opts = await buildAvatarOpts(client, target, requesterId,
       interaction.user.displayName || interaction.user.username,
       guildId || interaction.guildId, (interaction.values[0] || 'global') as AvatarView);
-    await interaction.update({
+    await interaction.editReply({
       components: [avatarContainer(opts)],
       flags: MessageFlags.IsComponentsV2,
       allowedMentions: { parse: [] },

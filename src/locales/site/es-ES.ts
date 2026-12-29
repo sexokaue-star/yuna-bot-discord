@@ -92,6 +92,7 @@ const table: Partial<Record<SiteKey, string>> = {
   cmdAjudaDesc: "Muestra los comandos y módulos activos en el servidor.",
   cmdPingDesc: "Muestra la latencia de Kurova con Discord.",
   cmdBannerDesc: 'Muestra el banner de un miembro en tamaño grande.',
+  cmdUserinfoDesc: 'Muestra la información de un miembro.',
   cmdAvatarDesc: "Muestra el avatar de un miembro en tamaño grande.",
   modEconomyDesc: "Saldo, daily, semanal, transferir, trabajar, tienda y ranking de ricos.",
   modTicketsDesc: "Atención organizada con categorías y transcripción.",

@@ -10,6 +10,7 @@ const ajudaMenu: ComponentHandler = {
   prefix: 'ajuda:',
   execute: async (interaction: StringSelectMenuInteraction, client) => {
     const ownerId = interaction.customId.split(':')[1];
+    if (interaction.user.id === ownerId) await interaction.deferUpdate().catch(() => undefined);
     const cfg = interaction.guildId ? await getGuildConfig(interaction.guildId) : null;
     if (interaction.user.id !== ownerId) {
       await interaction.reply({
@@ -18,7 +19,7 @@ const ajudaMenu: ComponentHandler = {
       });
       return;
     }
-    await interaction.update({
+    await interaction.editReply({
       components: [centralContainer({
         userId: ownerId,
         avatarUrl: client.user?.displayAvatarURL() || 'https://cdn.discordapp.com/embed/avatars/0.png',

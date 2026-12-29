@@ -36,6 +36,7 @@
     "src/commands/utilidades/ping.ts",
     "src/commands/utilidades/avatar.ts",
     "src/commands/utilidades/banner.ts",
+    "src/commands/utilidades/userinfo.ts",
     "src/services/emojis.ts",
     "src/services/logo.ts",
     "src/services/central.ts",

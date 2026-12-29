@@ -61,11 +61,14 @@ const messageCreate: BotEvent = {
         args: parsed.args,
         targetUser: message.mentions.users.first() ?? null,
         reply: async ({ components }) => {
-          await message.reply({
+          const sent = await message.reply({
             components: components as never,
             flags: MessageFlags.IsComponentsV2,
             allowedMentions: { parse: [], repliedUser: false },
           });
+          return { edit: async ({ components: next }) => {
+            await sent.edit({ components: next as never, flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+          } };
         },
       }, client);
       return; // comando não ganha XP

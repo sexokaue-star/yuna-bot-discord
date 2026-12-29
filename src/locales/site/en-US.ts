@@ -92,6 +92,7 @@ const table: Partial<Record<SiteKey, string>> = {
   cmdAjudaDesc: "Shows the commands and modules active in the server.",
   cmdPingDesc: "Shows Kurova’s latency to Discord.",
   cmdBannerDesc: "Shows a member’s banner in large size.",
+  cmdUserinfoDesc: "Shows a member's information.",
   cmdAvatarDesc: "Shows a member’s avatar in large size.",
   modEconomyDesc: "Balance, daily, weekly, transfers, jobs, shop and rich ranking.",
   modTicketsDesc: "Organized support with categories and transcripts.",

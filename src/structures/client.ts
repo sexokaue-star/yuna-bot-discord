@@ -6,7 +6,7 @@ export interface CommandContext {
   guildId: string | null;
   args?: string[];
   targetUser?: User | null;
-  reply: (payload: CommandReply) => Promise<void>;
+  reply: (payload: CommandReply) => Promise<void | { edit: (payload: CommandReply) => Promise<void> }>;
 }
 
 export interface Command {

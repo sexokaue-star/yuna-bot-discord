@@ -2,7 +2,7 @@ import pg from 'pg';
 import { logger } from '../utils/logger.js';
 
 export const MODULES = ['economia', 'niveis', 'moderacao', 'boas-vindas', 'tickets', 'sugestoes', 'utilidades'] as const;
-export const COMMANDS = ['ajuda', 'ping', 'avatar', 'banner'] as const;
+export const COMMANDS = ['ajuda', 'ping', 'avatar', 'banner', 'userinfo'] as const;
 export type CommandName = typeof COMMANDS[number];
 
 export interface GuildConfig {
@@ -196,6 +196,13 @@ export async function addXp(guildId: string, userId: string, username: string, a
     await pool.query('UPDATE user_xp SET level=$3 WHERE guild_id=$1 AND user_id=$2', [guildId, userId, level]);
   }
   return { xp, level, leveledUp: level > oldLevel };
+}
+
+export async function getUserXp(guildId: string, userId: string): Promise<{ xp: number; level: number; messages: number } | null> {
+  if (!pool) return null;
+  const { rows } = await pool.query('SELECT xp, level, messages FROM user_xp WHERE guild_id=$1 AND user_id=$2', [guildId, userId]);
+  if (!rows[0]) return null;
+  return { xp: Number(rows[0].xp), level: Number(rows[0].level), messages: Number(rows[0].messages) };
 }
 
 export interface RankingRow { userId: string; username: string | null; xp: number; level: number; messages: number }
