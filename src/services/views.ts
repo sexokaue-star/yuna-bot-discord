@@ -144,7 +144,7 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 .tkprev .tk-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tkprev .tk-btn{border-radius:4px;padding:6px 14px;font-weight:600;color:#fff;background:#4e5058}
 .tkprev .tk-btn.red{background:#da373c}
-.tkprev.embed{border-left:4px solid #000;background:#2b2d31}.tkprev .tk-btn{display:inline-flex;align-items:center;gap:6px}.tkprev .tk-btn img{width:18px;height:18px;object-fit:contain}
+.tkprev.embed{border-left:4px solid #2b2d31;background:#2b2d31}.tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tk-typecard{border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:10px 0}.tk-select{border:1px solid #1e1f22;background:#1e1f22;border-radius:6px;padding:9px 12px;margin-top:10px;color:#b5bac1}@media(max-width:640px){.tk-grid{grid-template-columns:1fr}}.tkprev .tk-btn{display:inline-flex;align-items:center;gap:6px}.tkprev .tk-btn img{width:18px;height:18px;object-fit:contain}
 .preview .mention{background:rgba(192,192,192,.35);border-radius:4px;padding:0 3px;color:#f5f5f5}
 .rankrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:2px solid rgba(192,192,192,.2)}
 .rankrow .pos{font-weight:900;width:34px;color:var(--accent)}
@@ -765,9 +765,28 @@ export function panelPage(opts: {
       <h3 style="margin:20px 0 6px">${ico('trophy',18)} ${t('rankingTitle')}</h3>${rows}
       <p style="margin-top:14px"><a class="btn ghost small" href="/ranking/${guild.id}">${ico('trophy',15)}${t('openPublicRanking')}</a></p></div>`;
   } else if (section === 'tickets') {
-    const typeRows = [0,1,2,3,4].map((i) => {
+    const open = cfg.ticketOpenMessage;
+    const inside = cfg.ticketInsideMessage;
+    const editor = (prefix: string, msg: typeof open, heading: string) => `
+      <div class="tk-editor">
+        <h4 style="margin:14px 0 6px">${heading}</h4>
+        <div class="tk-grid">
+          <label>${t('ticketFormatLabel')}<select id="${prefix}Format">
+            <option value="container" ${msg.format !== 'embed' ? 'selected' : ''}>${t('ticketStyleContainer')}</option>
+            <option value="embed" ${msg.format === 'embed' ? 'selected' : ''}>${t('ticketStyleEmbed2')}</option>
+          </select></label>
+          <label>${t('ticketColorLabel')}<span style="display:flex;gap:10px;align-items:center">
+            <input type="color" id="${prefix}Color" value="${esc(msg.color || '#000000')}" style="width:56px;height:40px;padding:2px">
+            <span class="switch" style="flex:1"><span>${t('ticketNoColor')}</span><input type="checkbox" id="${prefix}NoColor" ${msg.color ? '' : 'checked'}></span>
+          </span></label>
+        </div>
+        <label>${t('ticketFieldTitle')} <span class="muted">(100)</span><input id="${prefix}Title" maxlength="100" value="${esc(msg.title)}"></label>
+        <label>${t('ticketFieldText')} <span class="muted">(2000)</span><textarea id="${prefix}Text" maxlength="2000" rows="4">${esc(msg.text)}</textarea></label>
+        <div class="preview" aria-label="${esc(t('previewLabel'))}"><div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div><div class="tkprev" id="${prefix}Preview"></div></div>
+      </div>`;
+    const typeCards = [0,1,2,3,4].map((i) => {
       const type = cfg.ticketTypes[i];
-      return `<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+      return `<div class="tk-typecard" id="ticketTypeCard${i}" ${type ? '' : 'hidden'}>
         <label>${t('ticketTypeName', { n: i + 1 })}<input id="ticketTypeName${i}" maxlength="50" value="${esc(type?.name || '')}"></label>
         <label>${t('ticketTypeDesc', { n: i + 1 })}<input id="ticketTypeDesc${i}" maxlength="100" value="${esc(type?.description || '')}"></label>
       </div>`;
@@ -776,81 +795,109 @@ export function panelPage(opts: {
       ? `<div class="notice">${ico('info',20)}<span>${esc(t('ticketWarnPerms', { perms: ticketWarnings.join(', ') }))}</span></div>` : '';
     content = `<div class="card"><h2 style="font-size:22px">${t('ticketsTitle')}</h2>
       <p class="muted">${t('ticketsSub')}</p>${warn}
+      <h3 style="margin:18px 0 4px">${t('ticketSecConfig')}</h3>
       <div class="switch"><span>${t('ticketsEnabled')}</span><input type="checkbox" id="mod-tickets" ${cfg.modules['tickets'] !== false ? 'checked' : ''}></div>
       ${channelSelect('ticketChannelId', t('ticketChannel'), cfg.ticketChannelId)}
       ${optionSelect('ticketCategoryId', t('ticketCategory'), cfg.ticketCategoryId, categories)}
       ${optionSelect('ticketStaffRoleId', t('ticketStaffRole'), cfg.ticketStaffRoleId, staffRoles, '@')}
       ${channelSelect('ticketLogChannelId', t('ticketLogChannel'), cfg.ticketLogChannelId)}
-      <label>${t('ticketMessageLabel')}<textarea id="ticketMessage" maxlength="1000" rows="4" placeholder="${esc(t('ticketMessagePlaceholder'))}">${esc(cfg.ticketMessage || '')}</textarea></label>
-      <h3 style="margin:18px 0 4px">${t('ticketTypesTitle')}</h3>${typeRows}
-      <h3 style="margin:22px 0 4px">${t('ticketWelcomeTitle')}</h3>
+      <h3 style="margin:22px 0 4px">${t('ticketSecMessages')}</h3>
       <p class="muted">${t('ticketWelcomeSub')}</p>
       <p class="muted">${t('ticketVarsLabel')} <code>{usuario}</code> <code>{tipo}</code> <code>{assunto}</code> <code>{descricao}</code> <code>{atendente}</code> <code>{servidor}</code></p>
-      <label>${t('ticketStyleLabel')}<select id="ticketStyle"><option value="container" ${cfg.ticketStyle!=='embed'?'selected':''}>${t('ticketStyleContainer')}</option><option value="embed" ${cfg.ticketStyle==='embed'?'selected':''}>${t('ticketStyleEmbed')}</option></select></label>
-      <label>${t('ticketFieldTitle')} <span class="muted">(100)</span><input id="ticketWelcomeTitle" maxlength="100" value="${esc(cfg.ticketWelcomeTitle ?? bt(cfg.language, 'tickets.defaultTitle'))}"></label>
-      <label>${t('ticketFieldWelcome')} <span class="muted">(500)</span><textarea id="ticketWelcomeText" maxlength="500" rows="3">${esc(cfg.ticketWelcomeText ?? bt(cfg.language, 'tickets.defaultWelcomeText'))}</textarea></label>
+      ${editor('ticketOpen', open, t('ticketOpenMsgTitle'))}
+      ${editor('ticketInside', inside, t('ticketWelcomeTitle'))}
       <label>${t('ticketFieldNotice')} <span class="muted">(300)</span><textarea id="ticketTranscriptNotice" maxlength="300" rows="2">${esc(cfg.ticketTranscriptNotice ?? bt(cfg.language, 'tickets.defaultTranscriptNotice'))}</textarea></label>
       <label>${t('ticketFieldClaimed')} <span class="muted">(200)</span><input id="ticketClaimedText" maxlength="200" value="${esc(cfg.ticketClaimedText ?? bt(cfg.language, 'tickets.defaultClaimedText'))}"></label>
       <label>${t('ticketFieldCloseConfirm')} <span class="muted">(300)</span><textarea id="ticketCloseConfirmText" maxlength="300" rows="2">${esc(cfg.ticketCloseConfirmText ?? bt(cfg.language, 'tickets.defaultCloseConfirm'))}</textarea></label>
-      <div style="display:grid;grid-template-columns:1fr 140px;gap:10px">
+      <div class="tk-grid">
         <label>${t('ticketClaimLabel')} <span class="muted">(40)</span><input id="ticketClaimLabel" maxlength="40" value="${esc(cfg.ticketClaimLabel ?? bt(cfg.language, 'tickets.claim'))}"></label>
         <label>${t('ticketEmojiLabel')}<input id="ticketClaimEmoji" maxlength="60" value="${esc(cfg.ticketClaimEmoji || '')}" placeholder="🙋 ou &lt;:nome:id&gt;"></label>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 140px;gap:10px">
+      <div class="tk-grid">
         <label>${t('ticketCloseLabel')} <span class="muted">(40)</span><input id="ticketCloseLabel" maxlength="40" value="${esc(cfg.ticketCloseLabel ?? bt(cfg.language, 'tickets.close'))}"></label>
         <label>${t('ticketEmojiLabel')}<input id="ticketCloseEmoji" maxlength="60" value="${esc(cfg.ticketCloseEmoji || '')}" placeholder="🔒 ou &lt;:nome:id&gt;"></label>
       </div>
-      <div class="preview" aria-label="${esc(t('previewLabel'))}"><div class="who"><span class="av">${kurovaEmoji('heart',30)}</span><b>Kurova</b><span class="bot">BOT</span></div><div class="tkprev" id="ticketPreview"></div></div>
       <p><button class="btn ghost small" type="button" id="ticketRestoreBtn">${t('ticketRestoreDefault')}</button></p>
+      <h3 style="margin:22px 0 4px">${t('ticketSecTypes')}</h3>
+      ${typeCards}
+      <p><button class="btn ghost small" type="button" id="ticketAddTypeBtn">${t('ticketAddType')}</button></p>
       <script>
       (function(){
-        var defaults=${safeJson({title:bt(cfg.language,'tickets.defaultTitle'),welcome:bt(cfg.language,'tickets.defaultWelcomeText'),notice:bt(cfg.language,'tickets.defaultTranscriptNotice'),claimed:bt(cfg.language,'tickets.defaultClaimedText'),closeConfirm:bt(cfg.language,'tickets.defaultCloseConfirm'),claim:bt(cfg.language,'tickets.claim'),close:bt(cfg.language,'tickets.close'),waiting:bt(cfg.language,'tickets.statusWaiting'),author:bt(cfg.language,'tickets.authorLine',{user:'@'+session.user.username})})};
-        var sample={usuario:'@'+${safeJson(session.user.username)},tipo:document.getElementById('ticketTypeName0').value||${safeJson(t('ticketPreviewType'))},assunto:${safeJson(t('ticketPreviewSubject'))},descricao:${safeJson(t('ticketPreviewDesc'))},atendente:'@Equipe',servidor:${safeJson(guild.name)}};
+        var defaults=${safeJson({openTitle:bt(cfg.language,'tickets.title'),openText:bt(cfg.language,'tickets.defaultMessage'),title:bt(cfg.language,'tickets.defaultTitle'),welcome:bt(cfg.language,'tickets.defaultWelcomeText'),notice:bt(cfg.language,'tickets.defaultTranscriptNotice'),claimed:bt(cfg.language,'tickets.defaultClaimedText'),closeConfirm:bt(cfg.language,'tickets.defaultCloseConfirm'),claim:bt(cfg.language,'tickets.claim'),close:bt(cfg.language,'tickets.close'),waiting:bt(cfg.language,'tickets.statusWaiting'),author:bt(cfg.language,'tickets.authorLine',{user:session.user.username})})};
+        var sample={usuario:${safeJson(session.user.username)},tipo:document.getElementById('ticketTypeName0').value||${safeJson(t('ticketPreviewType'))},assunto:${safeJson(t('ticketPreviewSubject'))},descricao:${safeJson(t('ticketPreviewDesc'))},atendente:'Equipe',servidor:${safeJson(guild.name)}};
         function val(id){return document.getElementById(id).value;}
-        function fill(tpl){return tpl.replace(/@(everyone|here)\b/gi,'@\u200b$1').replace(/<@&(\d+)>/g,'<@&\u200b$1').replace(/\{(usuario|tipo|assunto|descricao|atendente|servidor)\}/g,function(m,k){return sample[k];});}
+        function fill(tpl){return tpl.replace(/@(everyone|here)\\b/gi,'@\\u200b$1').replace(/<@&(\\d+)>/g,'<@&\\u200b$1').replace(/\\{(usuario|tipo|assunto|descricao|atendente|servidor)\\}/g,function(m,k){return sample[k];});}
         function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-        function draw(){
+        function drawEditor(prefix,extra){
           sample.tipo=document.getElementById('ticketTypeName0').value||${safeJson(t('ticketPreviewType'))};
-          var pv=document.getElementById('ticketPreview');pv.textContent='';pv.className='tkprev'+(val('ticketStyle')==='embed'?' embed':'');
-          var title=val('ticketWelcomeTitle').trim();
-          if(title)pv.appendChild(el('div','tk-title',fill(title.replace(/^#+\s*/,''))));
-          var welcome=val('ticketWelcomeText').trim();if(welcome)pv.appendChild(el('div',null,fill(welcome)));
-          pv.appendChild(el('div','tk-small',defaults.author));
-          pv.appendChild(el('div','tk-sep'));
-          pv.appendChild(el('div','tk-subject',fill('{assunto}')));
-          pv.appendChild(el('div','tk-quote',fill('{descricao}')));
-          pv.appendChild(el('div','tk-sep'));
-          pv.appendChild(el('div',null,defaults.waiting));
-          var notice=val('ticketTranscriptNotice').trim().replace(/^-#\s*/,'');
-          if(notice)pv.appendChild(el('div','tk-small',fill(notice)));
-          var btns=el('div','tk-btns');
-          function tkBtn(cls,emojiId,labelId,def){var b=el('span',cls);var raw=val(emojiId).trim();var m=raw.match(/^<(a)?:([A-Za-z0-9_]{2,32}):(\d{5,25})>$/);
-            if(m){var img=document.createElement('img');img.alt=':'+m[2]+':';img.src='https://cdn.discordapp.com/emojis/'+m[3]+'.'+(m[1]?'gif':'webp')+'?size=32';b.appendChild(img);}
-            else if(raw)b.appendChild(el('span',null,raw));
-            b.appendChild(el('span',null,val(labelId)||def));return b;}
-          btns.appendChild(tkBtn('tk-btn','ticketClaimEmoji','ticketClaimLabel',defaults.claim));
-          btns.appendChild(tkBtn('tk-btn red','ticketCloseEmoji','ticketCloseLabel',defaults.close));
-          pv.appendChild(btns);
+          var pv=document.getElementById(prefix+'Preview');pv.textContent='';
+          var isEmbed=val(prefix+'Format')==='embed';
+          var noColor=document.getElementById(prefix+'NoColor').checked;
+          pv.className='tkprev'+(isEmbed?' embed':'');
+          pv.style.borderLeftColor=isEmbed&&!noColor?val(prefix+'Color'):'';
+          pv.style.boxShadow=!isEmbed&&!noColor?'inset 4px 0 0 '+val(prefix+'Color'):'';
+          var title=val(prefix+'Title').trim();
+          if(title)pv.appendChild(el('div','tk-title',fill(title.replace(/^#+\\s*/,''))));
+          var text=val(prefix+'Text').trim();if(text)pv.appendChild(el('div',null,fill(text)));
+          if(extra)extra(pv);
         }
-        ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText','ticketCloseConfirmText','ticketClaimLabel','ticketCloseLabel','ticketClaimEmoji','ticketCloseEmoji','ticketTypeName0','ticketStyle'].forEach(function(id){document.getElementById(id).addEventListener('input',draw);});
+        function draw(){
+          drawEditor('ticketOpen',function(pv){
+            var sel=el('div','tk-select',sample.tipo+'  ▾');pv.appendChild(sel);
+          });
+          drawEditor('ticketInside',function(pv){
+            pv.appendChild(el('div','tk-small',defaults.author));
+            pv.appendChild(el('div','tk-sep'));
+            pv.appendChild(el('div','tk-subject',fill('{assunto}')));
+            pv.appendChild(el('div','tk-quote',fill('{descricao}')));
+            pv.appendChild(el('div','tk-sep'));
+            pv.appendChild(el('div',null,defaults.waiting));
+            var notice=val('ticketTranscriptNotice').trim().replace(/^-#\\s*/,'');
+            if(notice)pv.appendChild(el('div','tk-small',fill(notice)));
+            var btns=el('div','tk-btns');
+            function tkBtn(cls,emojiId,labelId,def){var b=el('span',cls);var raw=val(emojiId).trim();var m=raw.match(/^<(a)?:([A-Za-z0-9_]{2,32}):(\\d{5,25})>$/);
+              if(m){var img=document.createElement('img');img.alt=':'+m[2]+':';img.src='https://cdn.discordapp.com/emojis/'+m[3]+'.'+(m[1]?'gif':'webp')+'?size=32';b.appendChild(img);}
+              else if(raw)b.appendChild(el('span',null,raw));
+              b.appendChild(el('span',null,val(labelId)||def));return b;}
+            btns.appendChild(tkBtn('tk-btn','ticketClaimEmoji','ticketClaimLabel',defaults.claim));
+            btns.appendChild(tkBtn('tk-btn red','ticketCloseEmoji','ticketCloseLabel',defaults.close));
+            pv.appendChild(btns);
+          });
+        }
+        ['ticketOpenFormat','ticketOpenColor','ticketOpenNoColor','ticketOpenTitle','ticketOpenText','ticketInsideFormat','ticketInsideColor','ticketInsideNoColor','ticketInsideTitle','ticketInsideText','ticketTranscriptNotice','ticketClaimLabel','ticketCloseLabel','ticketClaimEmoji','ticketCloseEmoji','ticketTypeName0'].forEach(function(id){document.getElementById(id).addEventListener('input',draw);});
         document.getElementById('ticketRestoreBtn').addEventListener('click',function(){
-          document.getElementById('ticketWelcomeTitle').value=defaults.title;
-          document.getElementById('ticketWelcomeText').value=defaults.welcome;
+          document.getElementById('ticketOpenFormat').value='container';
+          document.getElementById('ticketOpenNoColor').checked=true;
+          document.getElementById('ticketOpenTitle').value=defaults.openTitle;
+          document.getElementById('ticketOpenText').value=defaults.openText;
+          document.getElementById('ticketInsideFormat').value='container';
+          document.getElementById('ticketInsideNoColor').checked=true;
+          document.getElementById('ticketInsideTitle').value=defaults.title;
+          document.getElementById('ticketInsideText').value=defaults.welcome;
           document.getElementById('ticketTranscriptNotice').value=defaults.notice;
           document.getElementById('ticketClaimedText').value=defaults.claimed;
           document.getElementById('ticketCloseConfirmText').value=defaults.closeConfirm;
           document.getElementById('ticketClaimLabel').value=defaults.claim;
           document.getElementById('ticketCloseLabel').value=defaults.close;
-          document.getElementById('ticketStyle').value='container';document.getElementById('ticketClaimEmoji').value='';
+          document.getElementById('ticketClaimEmoji').value='';
           document.getElementById('ticketCloseEmoji').value='';
-          document.getElementById('ticketWelcomeTitle').dispatchEvent(new Event('input',{bubbles:true}));
+          document.getElementById('ticketInsideTitle').dispatchEvent(new Event('input',{bubbles:true}));
           draw();
         });
-        draw();
+        var addBtn=document.getElementById('ticketAddTypeBtn');
+        function syncAdd(){var hidden=[0,1,2,3,4].some(function(i){return document.getElementById('ticketTypeCard'+i).hidden;});addBtn.hidden=!hidden;}
+        addBtn.addEventListener('click',function(){
+          for(var i=0;i<5;i++){var card=document.getElementById('ticketTypeCard'+i);
+            if(card.hidden){card.hidden=false;document.getElementById('ticketTypeName'+i).focus();
+              document.getElementById('ticketTypeName'+i).dispatchEvent(new Event('input',{bubbles:true}));break;}}
+          syncAdd();
+        });
+        syncAdd();draw();
       })();
       </script>
       <p style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-        <button class="btn" type="button" id="ticketPublishBtn" onclick="publishTickets()">${ico('check',17)}${t('ticketPublish')}</button>
+        <button class="btn" type="button" id="ticketSaveBtn" onclick="save()">${ico('check',17)}${t('save')}</button>
+        <button class="btn ghost" type="button" id="ticketPublishBtn" onclick="publishTickets()">${ico('check',17)}${t('ticketPublish')}</button>
         <span id="ticketMsg" role="status" class="muted"></span></p></div>`;
   } else {
     const switches = COMMANDS.map((c) =>
@@ -870,6 +917,12 @@ export function panelPage(opts: {
       : section === 'tickets' ? MODULES.filter((m) => m !== 'tickets').map((m) => `<input type="hidden" id="mod-${m}" data-checked="${cfg.modules[m] ? '1' : ''}">`).join('') : '',
     section !== 'tickets' ? hiddenVal('ticketChannelId', cfg.ticketChannelId || '') + hiddenVal('ticketCategoryId', cfg.ticketCategoryId || '') + hiddenVal('ticketStaffRoleId', cfg.ticketStaffRoleId || '') + hiddenVal('ticketLogChannelId', cfg.ticketLogChannelId || '') + hiddenVal('ticketMessage', cfg.ticketMessage || '') + hiddenVal('ticketMessageId', cfg.ticketMessageId || '')
       + [0,1,2,3,4].map((i) => hiddenVal(`ticketTypeName${i}`, cfg.ticketTypes[i]?.name || '') + hiddenVal(`ticketTypeDesc${i}`, cfg.ticketTypes[i]?.description || '')).join('')
+      + hiddenVal('ticketOpenFormat', cfg.ticketOpenMessage.format) + hiddenVal('ticketOpenColor', cfg.ticketOpenMessage.color || '#000000')
+      + `<input type="hidden" id="ticketOpenNoColor" data-checked="${cfg.ticketOpenMessage.color ? '' : '1'}">`
+      + hiddenVal('ticketOpenTitle', cfg.ticketOpenMessage.title) + hiddenVal('ticketOpenText', cfg.ticketOpenMessage.text)
+      + hiddenVal('ticketInsideFormat', cfg.ticketInsideMessage.format) + hiddenVal('ticketInsideColor', cfg.ticketInsideMessage.color || '#000000')
+      + `<input type="hidden" id="ticketInsideNoColor" data-checked="${cfg.ticketInsideMessage.color ? '' : '1'}">`
+      + hiddenVal('ticketInsideTitle', cfg.ticketInsideMessage.title) + hiddenVal('ticketInsideText', cfg.ticketInsideMessage.text)
       + hiddenVal('ticketWelcomeTitle', cfg.ticketWelcomeTitle ?? bt(cfg.language, 'tickets.defaultTitle'))
       + hiddenVal('ticketWelcomeText', cfg.ticketWelcomeText ?? bt(cfg.language, 'tickets.defaultWelcomeText'))
       + hiddenVal('ticketTranscriptNotice', cfg.ticketTranscriptNotice ?? bt(cfg.language, 'tickets.defaultTranscriptNotice'))
@@ -902,10 +955,12 @@ export function panelPage(opts: {
       ticketStaffRoleId:val('ticketStaffRoleId'),ticketLogChannelId:val('ticketLogChannelId'),
       ticketMessage:val('ticketMessage'),ticketMessageId:val('ticketMessageId'),
       ticketTypes:[0,1,2,3,4].map(i=>({name:val('ticketTypeName'+i),description:val('ticketTypeDesc'+i)})),
-      ticketWelcomeTitle:val('ticketWelcomeTitle'),ticketWelcomeText:val('ticketWelcomeText'),
+      ticketOpenMessage:{format:val('ticketOpenFormat'),color:on('ticketOpenNoColor')?null:val('ticketOpenColor'),title:val('ticketOpenTitle'),text:val('ticketOpenText')},
+      ticketInsideMessage:{format:val('ticketInsideFormat'),color:on('ticketInsideNoColor')?null:val('ticketInsideColor'),title:val('ticketInsideTitle'),text:val('ticketInsideText')},
+      ticketWelcomeTitle:val('ticketInsideTitle'),ticketWelcomeText:val('ticketInsideText'),
       ticketTranscriptNotice:val('ticketTranscriptNotice'),ticketClaimedText:val('ticketClaimedText'),
       ticketCloseConfirmText:val('ticketCloseConfirmText'),ticketClaimLabel:val('ticketClaimLabel'),
-      ticketCloseLabel:val('ticketCloseLabel'),ticketClaimEmoji:val('ticketClaimEmoji'),ticketCloseEmoji:val('ticketCloseEmoji'),ticketStyle:val('ticketStyle')};
+      ticketCloseLabel:val('ticketCloseLabel'),ticketClaimEmoji:val('ticketClaimEmoji'),ticketCloseEmoji:val('ticketCloseEmoji'),ticketStyle:val('ticketInsideFormat')};
     modules.forEach(m=>body.modules[m]=on('mod-'+m));
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
@@ -914,9 +969,8 @@ export function panelPage(opts: {
     catch(e){msg.className='err';msg.textContent=${safeJson(t('saveConnError'))};}
     btn.disabled=false;return !dirty;}
   async function publishTickets(){const tm=document.getElementById('ticketMsg');const pb=document.getElementById('ticketPublishBtn');
+    if(dirty){if(tm)tm.textContent=${safeJson(t('ticketSaveFirst'))};return;}
     if(pb)pb.disabled=true;if(tm)tm.textContent=${safeJson(t('ticketPublishing'))};
-    const saved=await save();
-    if(!saved){if(tm)tm.textContent=${safeJson(t('ticketPublishError'))};if(pb)pb.disabled=false;return;}
     try{const r=await fetch('/api/guilds/${guild.id}/tickets/publish',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:'{}'});
       if(r.ok){if(tm)tm.textContent=${safeJson(t('ticketPublished'))};if(window.kurovaHeartRain)window.kurovaHeartRain();}
       else{let m=${safeJson(t('ticketPublishError'))};try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}if(tm)tm.textContent=m;}}

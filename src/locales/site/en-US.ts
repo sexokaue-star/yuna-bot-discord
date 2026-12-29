@@ -228,6 +228,7 @@ const table: Partial<Record<SiteKey, string>> = {
   ticketPublishError: 'Could not publish. Check channel, types and permissions.',
   ticketWarnPerms: 'Kurova is missing permissions in this server: {perms}. Without them, creating private ticket channels may fail.',
   ticketWelcomeTitle: 'Message inside the ticket', ticketWelcomeSub: 'Applies to new tickets. Empty title = no title.', ticketVarsLabel: 'Variables:', ticketFieldTitle: 'Title', ticketFieldWelcome: 'Welcome message', ticketFieldNotice: 'Transcript notice', ticketFieldClaimed: 'Claimed-by text', ticketFieldCloseConfirm: 'Close confirmation', ticketClaimLabel: 'Claim button', ticketCloseLabel: 'Close button', ticketEmojiLabel: 'Emoji (optional)', ticketRestoreDefault: 'Restore default', ticketPreviewSubject: 'I need help', ticketPreviewDesc: 'I have a problem and need help from the team.',  ticketStyleLabel: 'Message style', ticketStyleContainer: 'Container', ticketStyleEmbed: 'Normal (black embed)', ticketPreviewType: 'Question',
+  ticketSecConfig: 'Configuration', ticketSecMessages: 'Messages', ticketSecTypes: 'Types', ticketOpenMsgTitle: 'Opening message', ticketFormatLabel: 'Format', ticketColorLabel: 'Color', ticketNoColor: 'No color', ticketFieldText: 'Text', ticketAddType: 'Add type', ticketSaveFirst: 'Save before publishing.', ticketStyleEmbed2: 'Embed',
   permManageChannels: 'Manage channels', permViewChannel: 'View channels', permSendMessages: 'Send messages',
   permReadHistory: 'Read message history', permManageMessages: 'Manage messages',
 

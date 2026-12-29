@@ -24,10 +24,13 @@ async function refreshOpenTickets(client: KurovaClient) {
         const snapCfg = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
         // Aberto mantém o estilo do snapshot; não converte V2<->embed na edição.
         const isV2 = welcome.flags?.has?.(MessageFlags.IsComponentsV2);
-        if ((snapCfg.ticketStyle === 'embed') === !!isV2) continue;
+        const birthFormat = snapCfg.ticketInsideMessage?.format ?? snapCfg.ticketStyle;
+        if ((birthFormat === 'embed') === !!isV2) continue; // formato de nascimento, sem converter
+        const author = await client.users.fetch(ticket.authorId).catch(() => null);
+        const claimer = ticket.claimedBy ? await client.users.fetch(ticket.claimedBy).catch(() => null) : null;
         await welcome.edit(ticketWelcomeMessage(snapCfg, {
-            authorId: ticket.authorId, typeName: ticket.typeName, subject: ticket.subject,
-            description: ticket.description ?? '', claimedBy: ticket.claimedBy, guildName: guild.name,
+            authorId: ticket.authorId, authorName: author?.username, typeName: ticket.typeName, subject: ticket.subject,
+            description: ticket.description ?? '', claimedBy: ticket.claimedBy, claimedByName: claimer?.username, guildName: guild.name,
           }) as never);
       } catch { /* canal apagado/sem acesso: ignora */ }
     }

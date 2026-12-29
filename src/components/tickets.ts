@@ -82,7 +82,7 @@ const tickets: ComponentHandler = {
           ],
         });
         await setTicketChannel(ticket.id, channel.id);
-        await channel.send(ticketWelcomeMessage(cfg, { authorId: interaction.user.id, typeName: type.name, subject, description, guildName: interaction.guild.name }) as never);
+        await channel.send(ticketWelcomeMessage(cfg, { authorId: interaction.user.id, authorName: interaction.user.username, typeName: type.name, subject, description, guildName: interaction.guild.name }) as never);
         await interaction.editReply(t(lang, 'tickets.created', { channel: `<#${channel.id}>` }));
       } catch (err) {
         await deleteTicket(ticket.id).catch(() => undefined);
@@ -104,11 +104,13 @@ const tickets: ComponentHandler = {
       const claimedBy = ok ? interaction.user.id : ticket.claimedBy;
       await interaction.deferUpdate();
       const snapCfg = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
+      const authorUser = await interaction.client.users.fetch(ticket.authorId).catch(() => null);
+      const claimerUser = claimedBy ? await interaction.client.users.fetch(claimedBy).catch(() => null) : null;
       // Edita sempre (inclusive clique repetido): botão vira cinza desativado "Assumido"
       // e tickets abertos antes do visual novo são atualizados pro container atual.
       await interaction.editReply(ticketWelcomeMessage(snapCfg, {
-          authorId: ticket.authorId, typeName: ticket.typeName, subject: ticket.subject,
-          description: ticket.description ?? '', claimedBy, guildName: interaction.guild.name,
+          authorId: ticket.authorId, authorName: authorUser?.username, typeName: ticket.typeName, subject: ticket.subject,
+          description: ticket.description ?? '', claimedBy, claimedByName: claimerUser?.username, guildName: interaction.guild.name,
         }) as never).catch(async () => {
         if (ok) await interaction.followUp({ content: t(lang, 'tickets.claimed', { user: `<@${interaction.user.id}>` }), allowedMentions: { parse: [] } });
       });
@@ -131,9 +133,9 @@ const tickets: ComponentHandler = {
       if (interaction.customId === 'ticket:close') {
         const snap = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
         const confirmText = applyTicketVars(snap.ticketCloseConfirmText ?? t(lang, 'tickets.defaultCloseConfirm'), {
-          usuario: `<@${ticket.authorId}>`, tipo: sanitizeMentions(ticket.typeName),
-          assunto: sanitizeMentions(ticket.subject), descricao: sanitizeMentions(ticket.description ?? ''),
-          atendente: ticket.claimedBy ? `<@${ticket.claimedBy}>` : '—', servidor: sanitizeMentions(interaction.guild.name),
+          usuario: interaction.user.id === ticket.authorId ? interaction.user.username : ticket.authorId, tipo: ticket.typeName,
+          assunto: ticket.subject, descricao: ticket.description ?? '',
+          atendente: ticket.claimedBy || '—', servidor: interaction.guild.name,
         });
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
           new ButtonBuilder().setCustomId('ticket:close:confirm').setLabel(t(lang, 'tickets.closeConfirmButton')).setStyle(ButtonStyle.Danger),
@@ -172,7 +174,7 @@ const tickets: ComponentHandler = {
           .addTextDisplayComponents(new TextDisplayBuilder().setContent(
             `# ${applyTicketVars(t(lang, 'tickets.closedLogTitle'), { usuario: '', tipo: sanitizeMentions(ticket.typeName), assunto: '', descricao: '', atendente: '', servidor: '' })}\n` +
             t(lang, 'tickets.closedLogBody', {
-              usuario: `<@${ticket.authorId}>`, assunto: sanitizeMentions(ticket.subject),
+              usuario: ticket.authorId, assunto: sanitizeMentions(ticket.subject),
               fechadoPor: `<@${interaction.user.id}>`,
             })));
         await logChannel.send({ components: [logContainer], files: [transcript], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } }).catch(() => undefined);
@@ -180,7 +182,7 @@ const tickets: ComponentHandler = {
       const author = await interaction.client.users.fetch(ticket.authorId).catch(() => null);
       await author?.send({
         content: applyTicketVars(t(lang, 'tickets.closedDm'), {
-          usuario: `<@${ticket.authorId}>`, tipo: sanitizeMentions(ticket.typeName),
+          usuario: interaction.user.id === ticket.authorId ? interaction.user.username : ticket.authorId, tipo: ticket.typeName,
           assunto: sanitizeMentions(ticket.subject), descricao: '', atendente: '',
           servidor: sanitizeMentions(interaction.guild.name),
         }).slice(0, 1900),

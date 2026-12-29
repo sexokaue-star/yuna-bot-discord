@@ -3,7 +3,8 @@ import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
 import { getGuildConfig, getRanking, saveGuildConfig, sanitizeConfig, validatePrefix } from '../database/index.js';
 import { ChannelType, MessageFlags, PermissionFlagsBits } from 'discord.js';
-import { missingTicketPermissions, ticketPanelContainer } from './tickets.js';
+import { missingTicketPermissions, ticketPanelMessage } from './tickets.js';
+import { parseConfig } from './ticket-message.js';
 import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
 import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
@@ -137,6 +138,10 @@ export function startDashboard(env: Env, client: KurovaClient) {
           if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' });
           const body = await bodyJson(req);
           if (validatePrefix(body?.prefix) === null) return json(res, 400, { error: t('prefixInvalid') });
+          try {
+            if (body?.ticketOpenMessage !== undefined) parseConfig(body.ticketOpenMessage);
+            if (body?.ticketInsideMessage !== undefined) parseConfig(body.ticketInsideMessage);
+          } catch { return json(res, 400, { error: 'mensagem de ticket inválida' }); }
           const cfg = sanitizeConfig(guild.id, body);
           const dg = client.guilds.cache.get(guild.id)!;
           // IDs precisam ser canais/cargo DESTE servidor (não de outro).
@@ -175,10 +180,17 @@ export function startDashboard(env: Env, client: KurovaClient) {
         if (!perms?.has(PermissionFlagsBits.ViewChannel) || !perms?.has(PermissionFlagsBits.SendMessages)) {
           return json(res, 400, { error: t('ticketWarnPerms', { perms: `${t('permViewChannel')}, ${t('permSendMessages')}` }) });
         }
-        const payload = { components: [ticketPanelContainer(cfg)], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] as never[] } };
+        const payload = ticketPanelMessage(cfg, dg.name);
         let message = cfg.ticketMessageId
           ? await channel.messages.fetch(cfg.ticketMessageId).catch(() => null) : null;
-        if (message && message.author.id === client.user?.id) await message.edit(payload as never);
+        if (message && message.author.id !== client.user?.id) message = null;
+        // Discord não tira a flag Components V2 editando: formato mudou, apaga e publica outra.
+        const oldIsV2 = !!message?.flags?.has?.(MessageFlags.IsComponentsV2);
+        if (message && oldIsV2 !== (cfg.ticketOpenMessage.format === 'container')) {
+          await message.delete().catch(() => undefined);
+          message = null;
+        }
+        if (message) await message.edit(payload as never);
         else message = await channel.send(payload as never);
         cfg.ticketMessageId = message.id;
         await saveGuildConfig(cfg);

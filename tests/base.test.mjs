@@ -513,14 +513,14 @@ test('tickets etapa 1: config, tipos até 5, painel e container de abertura', as
     staffRoles: [{ id: '333333333', name: 'Equipe' }],
     ticketWarnings: ['Gerenciar canais'] });
   for (const needle of ['mod-tickets', 'ticketChannelId', 'ticketCategoryId', 'ticketStaffRoleId',
-    'ticketLogChannelId', 'ticketMessage', 'ticketTypeName0', 'ticketTypeDesc4',
+    'ticketLogChannelId', 'ticketOpenText', 'ticketTypeName0', 'ticketTypeDesc4',
     'ticketPublishBtn', 'Publicar', 'Gerenciar canais', 'Suporte']) assert.match(html, new RegExp(needle));
   const htmlEn = panelPage({ session, guild, cfg, section: 'tickets', lang: 'en-US' });
   assert.match(htmlEn, /Support tickets/); assert.match(htmlEn, /Publish/);
   // container de abertura V2 sem accent, menu ticket:open com os tipos
   const { ticketPanelContainer } = await import('../dist/services/tickets.js');
   for (const [lang, title] of [['pt-BR', 'Tickets de suporte'], ['en-US', 'Support tickets'], ['es-ES', 'Tickets de soporte']]) {
-    const json = ticketPanelContainer({ ...cfg, language: lang }).toJSON();
+    const json = ticketPanelContainer(sanitizeConfig('123', { language: lang, ticketMessage:'Abre aí', ticketTypes:[{name:'Suporte',description:'Ajuda'}] })).toJSON();
     assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
     const text = JSON.stringify(json);
     assert.match(text, new RegExp(title)); assert.match(text, /ticket:open/); assert.match(text, /Suporte/);
@@ -568,7 +568,7 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
   // assumido: botão cinza desativado "Assumido" + status configurado
   const claimedJson = ticketWelcomeContainer(cfg, { authorId:'111', typeName:'Bug', subject:'Erro', description:'x', claimedBy:'222', guildName:'Srv' }).toJSON();
   const claimed = JSON.stringify(claimedJson);
-  assert.match(claimed, /Com <@222>/); assert.match(claimed, /Assumido/);
+  assert.match(claimed, /Com 222/); assert.doesNotMatch(claimed, /<@222>/); assert.match(claimed, /Assumido/);
   assert.match(claimed, /"disabled":true/); assert.match(claimed, /"style":2/); assert.match(claimed, /"style":4/);
   // estilo embed preto vs container, snapshot mantém estilo
   const embedCfg = sanitizeConfig('123', { ticketStyle:'embed', ticketWelcomeText:'Oi @everyone' });
@@ -590,10 +590,47 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
   const session = { user: { id: '9', username: 'Vitor', avatar: null }, guilds: [], csrf: 'x', expires: Date.now() + 1e6 };
   const guild = { id: '123', name: 'Teste', icon: null, permissions: '8', owner: true };
   const html = panelPage({ session, guild, cfg: sanitizeConfig('123', {}), section: 'tickets' });
-  for (const needle of ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText',
-    'ticketCloseConfirmText','ticketClaimLabel','ticketCloseEmoji','ticketPreview','ticketRestoreBtn','ticketStyle','embed preto',
+  for (const needle of ['ticketOpenFormat','ticketOpenColor','ticketOpenNoColor','ticketOpenTitle','ticketOpenText','ticketOpenPreview',
+    'ticketInsideFormat','ticketInsideColor','ticketInsideNoColor','ticketInsideTitle','ticketInsideText','ticketInsidePreview',
+    'ticketTranscriptNotice','ticketClaimedText','ticketCloseConfirmText','ticketClaimLabel','ticketCloseEmoji','ticketRestoreBtn',
+    'ticketSaveBtn','ticketPublishBtn','ticketAddTypeBtn','ticketTypeCard4','Configuração','Mensagens','Tipos','Mensagem de abertura',
     'Restaurar padrão','tk-subject','{usuario}','{atendente}','◆ Atendimento','cdn.discordapp.com/emojis/'])
     assert.match(html, new RegExp(needle.replace(/[{}]/g, '\\$&')));
   for (const key of ['tickets.modal.title','tickets.alreadyOpen','tickets.created','tickets.staffOnly','tickets.defaultTitle','tickets.defaultCloseConfirm','tickets.closedDm'])
     for (const lang of ['pt-BR','en-US','es-ES']) assert.notEqual(t(lang, key, {type:'X',channel:'#x',user:'@x'}), key);
+});
+
+test('ticket-message: parseConfig, buildTicketMessage e migração', async () => {
+  const { parseConfig, buildTicketMessage } = await import('../dist/services/ticket-message.js');
+  const { ticketPanelMessage } = await import('../dist/services/tickets.js');
+  assert.deepEqual(parseConfig({ format:'embed', color:'#AABBCC', title:' Oi ', text:' texto ' }),
+    { format:'embed', color:'#aabbcc', title:'Oi', text:'texto' });
+  assert.equal(parseConfig({ format:'container', color:null, title:'', text:'' }).color, null);
+  assert.equal(parseConfig({ format:'container', color:'', title:'', text:'' }).color, null);
+  assert.throws(() => parseConfig({ format:'lixo' }), /formato/);
+  assert.throws(() => parseConfig({ format:'embed', color:'red' }), /cor/);
+  assert.throws(() => parseConfig({ format:'embed', color:'#12345' }), /cor/);
+  const vars = { usuario:'2nqx', tipo:'Bug', assunto:'Erro', descricao:'x', atendente:'Equipe', servidor:'Srv' };
+  const cont = buildTicketMessage({ format:'container', color:'#112233', title:'Oi {usuario}', text:'@everyone {servidor}' }, vars);
+  assert.ok(cont.flags); assert.equal(cont.components[0].toJSON().accent_color, 0x112233);
+  assert.doesNotMatch(JSON.stringify(cont.components[0].toJSON()), /@everyone|<@2nqx>/);
+  const emb = buildTicketMessage({ format:'embed', color:null, title:'', text:'Oi {usuario}' }, vars);
+  assert.equal(emb.flags, undefined); assert.equal(emb.embeds[0].toJSON().color, undefined);
+  assert.equal(emb.embeds[0].toJSON().title, undefined);
+  assert.match(emb.embeds[0].toJSON().description, /Oi 2nqx/);
+  // migração dos campos antigos + configs separadas salvas
+  const legacy = sanitizeConfig('123', { ticketMessage:'Texto antigo', ticketStyle:'embed', ticketWelcomeTitle:'Título antigo', ticketWelcomeText:'Boas-vindas antigas' });
+  assert.equal(legacy.ticketOpenMessage.text, 'Texto antigo');
+  assert.equal(legacy.ticketInsideMessage.format, 'embed');
+  assert.equal(legacy.ticketInsideMessage.color, '#000000');
+  assert.equal(legacy.ticketInsideMessage.title, 'Título antigo');
+  const sep = sanitizeConfig('123', {
+    ticketOpenMessage:{ format:'embed', color:'#ff0000', title:'Abertura', text:'Escolha' },
+    ticketInsideMessage:{ format:'container', color:null, title:'', text:'Dentro {usuario}' },
+  });
+  assert.equal(sep.ticketOpenMessage.format, 'embed'); assert.equal(sep.ticketInsideMessage.format, 'container');
+  assert.equal(sep.ticketInsideMessage.title, '');
+  const panel = ticketPanelMessage(sep, 'Srv');
+  assert.equal(panel.flags, undefined); assert.equal(panel.embeds[0].toJSON().color, 0xff0000);
+  assert.match(JSON.stringify(panel.components[0].toJSON()), /ticket:open/);
 });
