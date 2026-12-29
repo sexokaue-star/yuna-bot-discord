@@ -79,6 +79,8 @@ const messages = {
   'userinfo.level': 'Nivel', 'userinfo.xp': 'XP',
   'userinfo.mention': 'Mención', 'userinfo.tag': 'Tag', 'userinfo.badges': 'Insignias',
   'userinfo.noBadges': 'Ninguna insignia pública.',
+  'userinfo.notice1': 'La información del perfil como **bio**, **pronombres** e **insignias de perfil** puede no aparecer o estar incompleta.',
+  'userinfo.notice2': 'El historial de Kurova empieza ahora y solo guarda lo que ve en los servidores donde está. Alguna información puede estar incompleta.',
   'userinfo.executedBy': 'Comando ejecutado por: {name} | Visualizaciones: {views}',
   'userinfo.today': 'Hoy a las', 'userinfo.more': 'Más información.',
   'userinfo.opt.profile': 'Perfil', 'userinfo.opt.profile.desc': 'Volver a la información principal.',

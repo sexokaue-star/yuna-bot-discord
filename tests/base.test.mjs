@@ -517,7 +517,8 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   }
   assert.doesNotMatch(text, /privou o perfil/);
   assert.doesNotMatch(text, /Histórico próprio da Kurova/); // nota de privacidade fora da vista principal
-  assert.match(text, /`vitor`/); assert.match(text, /Hoje às/);
+  assert.match(text, /`  vitor  `/); assert.match(text, /`  111111111111111111  `/); // caixas grandes Tag/ID
+  assert.match(text, /-# .*Informações de perfil como \*\*bio\*\*/); assert.match(text, /-# .*histórico da Kurova começa agora/); assert.match(text, /Hoje às/);
   assert.doesNotMatch(text, /quinta-feira|segunda-feira/); // data sem dia da semana
   assert.equal(formatDate(new Date('2021-05-27T14:48:00Z'), 'pt-BR'), '27 de maio de 2021, às 11:48');
   assert.deepEqual(badgeNames({ flags: null, publicFlags: { toArray: () => ['HypeSquadOnlineHouse3'] } }), ['HypeSquad Balance']);

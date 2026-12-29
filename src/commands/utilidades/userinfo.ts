@@ -177,14 +177,24 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
     if (member?.joinedAt) {
       dates.push(`${emoji('ticket')} **${t(lang, 'userinfo.joined')}**\n${formatDate(member.joinedAt, lang)} (**${relativeAge(member.joinedAt, lang, now)}**)`);
     }
+    // Avisos pequenos no topo, como na referência (honestos: sem dado privado).
+    container
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+        `-# ${emoji('warning')} ${t(lang, 'userinfo.notice1')}\n` +
+        `-# ${emoji('info')} ${t(lang, 'userinfo.notice2')}`))
+      .addSeparatorComponents(new SeparatorBuilder());
+    // Campos estilo referência: Tag e ID em caixas de código grandes,
+    // Insígnias à direita com só as imagens embaixo do rótulo.
+    const badgeImages = badges.length
+      ? badges.map(badgeDisplay).join(' ')
+      : `-# ${t(lang, 'userinfo.noBadges')}`;
     container.addSectionComponents(new SectionBuilder()
       .addTextDisplayComponents(
         new TextDisplayBuilder().setContent(
           `**${name}**${user.bot ? ' `APP`' : ''}\n@ **${t(lang, 'userinfo.mention')}:** <@${user.id}>`),
         new TextDisplayBuilder().setContent(
-          `${emoji('info')} **${t(lang, 'userinfo.tag')}**　${emoji('check')} **${t(lang, 'userinfo.id')}**　**${t(lang, 'userinfo.badges')}**\n` +
-          `\`${escapeMarkdown(tag)}\`　\`${user.id}\`\n` +
-          (badges.length ? badges.map(badgeDisplay).join('　') : `-# ${t(lang, 'userinfo.noBadges')}`)),
+          `${emoji('wave')} **${t(lang, 'userinfo.tag')}**　　　　　${emoji('check')} **${t(lang, 'userinfo.id')}**　　　　　　　**${t(lang, 'userinfo.badges')}**\n` +
+          `\`  ${escapeMarkdown(tag)}  \`　\`  ${user.id}  \`　　${badgeImages}`),
         new TextDisplayBuilder().setContent(dates.join('\n')),
       )
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)));

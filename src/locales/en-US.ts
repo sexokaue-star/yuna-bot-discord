@@ -79,6 +79,8 @@ const messages = {
   'userinfo.level': 'Level', 'userinfo.xp': 'XP',
   'userinfo.mention': 'Mention', 'userinfo.tag': 'Tag', 'userinfo.badges': 'Badges',
   'userinfo.noBadges': 'No public badges.',
+  'userinfo.notice1': 'Profile information such as **bio**, **pronouns** and **profile badges** may not appear or may be incomplete.',
+  'userinfo.notice2': 'Kurova history starts now and only stores what she sees in servers she is in. Some information may be incomplete.',
   'userinfo.executedBy': 'Command run by: {name} | Views: {views}',
   'userinfo.today': 'Today at', 'userinfo.more': 'More information.',
   'userinfo.opt.profile': 'Profile', 'userinfo.opt.profile.desc': 'Back to the main information.',
