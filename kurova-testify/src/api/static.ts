@@ -31,6 +31,7 @@ import {
 	withPreview,
 	withStructuredData,
 } from "@lib/site";
+import { KUROVA_ICON_PATHS, kurovaIcon } from "@lib/site/kurovaIcon.util";
 import { inviteUrl, SCREEN_ROUTES } from "@testify/shared";
 
 const TYPES: Record<string, string> = {
@@ -282,6 +283,13 @@ export function serveDashboard(
 			context.header("Content-Type", TYPES[".xml"] ?? "application/xml");
 			context.header("Cache-Control", "public, max-age=86400");
 			return context.body(sitemapOf(publicUrl, published(), pages));
+		}
+
+		// The Kurova mark itself, transparent, at every icon address.
+		if (KUROVA_ICON_PATHS.has(context.req.path)) {
+			context.header("Cache-Control", "public, max-age=86400");
+			context.header("Content-Type", "image/png");
+			return context.body(new Uint8Array(kurovaIcon()));
 		}
 
 		const asset = resolveAsset(root, context.req.path, files);

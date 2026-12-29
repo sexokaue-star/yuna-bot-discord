@@ -76,7 +76,7 @@ The web dashboard is a workspace of its own (`dashboard/`), with an API inside t
 | [`images/bot/`](images/bot)                        | The bot's own cards — rank, leaderboard, welcome, now playing and the casino. **Generated** by `npm run docs:images` |
 | [`dashboard/screenshots/`](dashboard/screenshots/) | The dashboard, captured from the built bundle against stub data                                                      |
 | [`images/diagrams/`](images/diagrams)              | The diagrams, each a `.mmd` source beside its dark and light render                                                  |
-| [`banner.png`](banner.png)                         | The banner at the top of the root README                                                                             |
+| [`banner.svg`](banner.svg)                         | The banner at the top of the root README                                                                             |
 
 <p align="center">
   <img alt="A rank card" src="images/bot/rank-card.png" width="49%">

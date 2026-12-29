@@ -1,4 +1,4 @@
-<a href="/"><img align="center" alt="Kurova, a free Discord bot, shown with its web dashboard, music player and rank card" src="docs/banner.png"></a>
+<a href="/"><img align="center" alt="Kurova, a free Discord bot, shown with its web dashboard, music player and rank card" src="docs/banner.svg"></a>
 
 <h1 align="center">Kurova</h1>
 

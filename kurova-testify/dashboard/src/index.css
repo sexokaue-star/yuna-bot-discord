@@ -689,6 +689,17 @@
 
 /** One picture per theme; `color-scheme` is all the theme switch moves, so the attribute and the system decide together. */
 @layer components {
+	/* The silver Kurova mark is drawn for dark surfaces; invert it on light ones so it stays visible. */
+	:root[data-theme="light"] .kurova-mark {
+		filter: invert(1);
+	}
+
+	@media (prefers-color-scheme: light) {
+		:root:not([data-theme="dark"]) .kurova-mark {
+			filter: invert(1);
+		}
+	}
+
 	.for-dark {
 		display: none;
 	}
