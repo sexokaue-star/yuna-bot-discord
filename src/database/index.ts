@@ -80,6 +80,18 @@ export async function ensureSchema() {
   await pool.query(`CREATE TABLE IF NOT EXISTS profile_views(
     user_id TEXT PRIMARY KEY, views BIGINT NOT NULL DEFAULT 0,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS profile_history(
+    user_id TEXT NOT NULL, kind TEXT NOT NULL, value TEXT NOT NULL,
+    guild_id TEXT NOT NULL DEFAULT '', detected_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, kind, value, guild_id))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS user_activity(
+    user_id TEXT NOT NULL, guild_id TEXT NOT NULL, guild_name TEXT,
+    last_message_at TIMESTAMPTZ, last_message_channel TEXT,
+    last_voice_at TIMESTAMPTZ, last_voice_channel TEXT,
+    PRIMARY KEY (user_id, guild_id))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS profile_view_log(
+    id BIGSERIAL PRIMARY KEY, target_id TEXT NOT NULL, viewer_id TEXT NOT NULL,
+    viewer_name TEXT, guild_id TEXT, viewed_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await pool.query(`CREATE TABLE IF NOT EXISTS web_sessions(
     id_hash TEXT PRIMARY KEY, data JSONB NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL)`);
@@ -257,4 +269,112 @@ export async function getProfileViews(userId: string): Promise<number> {
   if (!pool) return memoryViews.get(userId) ?? 0;
   const { rows } = await pool.query('SELECT views FROM profile_views WHERE user_id=$1', [userId]);
   return rows[0] ? Number(rows[0].views) : 0;
+}
+
+// ── Histórico próprio (a partir de agora, só servidores onde a Kurova está) ──
+export interface HistoryEntry { userId?: string; kind: string; value: string; guildId: string; detectedAt: Date }
+export interface ActivityRow {
+  guildId: string; guildName: string | null;
+  lastMessageAt: Date | null; lastMessageChannel: string | null;
+  lastVoiceAt: Date | null; lastVoiceChannel: string | null;
+}
+export interface ViewLogRow { viewerId: string; viewerName: string | null; viewedAt: Date }
+export interface ProfileHistory {
+  entries: HistoryEntry[]; activity: ActivityRow[]; viewLog: ViewLogRow[];
+}
+const memoryHistory: HistoryEntry[] = [];
+const memoryActivity = new Map<string, ActivityRow>();
+const memoryViewLog: Array<ViewLogRow & { targetId: string }> = [];
+
+export async function recordHistory(userId: string, kind: string, value: string | null | undefined, guildId = '') {
+  if (!value) return;
+  const v = String(value).slice(0, 200);
+  if (!pool) {
+    if (!memoryHistory.some((e) => e.userId === userId && e.kind === kind && e.value === v && e.guildId === guildId)) {
+      memoryHistory.push({ userId, kind, value: v, guildId, detectedAt: new Date() });
+    }
+    return;
+  }
+  await pool.query(
+    `INSERT INTO profile_history(user_id,kind,value,guild_id) VALUES($1,$2,$3,$4)
+     ON CONFLICT DO NOTHING`, [userId, kind, v, guildId]);
+}
+
+/** Snapshot do que a API mostra agora: nomes, avatar e banner (hashes). */
+export async function snapshotProfile(user: any, member?: any) {
+  if (!user?.id || user.bot) return;
+  await recordHistory(user.id, 'username', user.username);
+  await recordHistory(user.id, 'displayName', user.displayName);
+  await recordHistory(user.id, 'avatar', user.avatar);
+  await recordHistory(user.id, 'banner', user.banner);
+  if (member?.guild?.id) {
+    await recordHistory(user.id, 'guildDisplayName', member.displayName, member.guild.id);
+    await recordHistory(user.id, 'guildAvatar', member.avatar, member.guild.id);
+  }
+}
+
+export async function recordMessageActivity(userId: string, guildId: string, guildName: string, channelName: string) {
+  if (!pool) {
+    const k = `${userId}:${guildId}`;
+    const row = memoryActivity.get(k) ?? { guildId, guildName, lastMessageAt: null, lastMessageChannel: null, lastVoiceAt: null, lastVoiceChannel: null };
+    row.guildName = guildName; row.lastMessageAt = new Date(); row.lastMessageChannel = channelName;
+    memoryActivity.set(k, row); return;
+  }
+  await pool.query(
+    `INSERT INTO user_activity(user_id,guild_id,guild_name,last_message_at,last_message_channel)
+     VALUES($1,$2,$3,now(),$4)
+     ON CONFLICT(user_id,guild_id) DO UPDATE SET guild_name=$3,last_message_at=now(),last_message_channel=$4`,
+    [userId, guildId, guildName.slice(0, 100), channelName.slice(0, 100)]);
+}
+
+export async function recordVoiceActivity(userId: string, guildId: string, guildName: string, channelName: string) {
+  if (!pool) {
+    const k = `${userId}:${guildId}`;
+    const row = memoryActivity.get(k) ?? { guildId, guildName, lastMessageAt: null, lastMessageChannel: null, lastVoiceAt: null, lastVoiceChannel: null };
+    row.guildName = guildName; row.lastVoiceAt = new Date(); row.lastVoiceChannel = channelName;
+    memoryActivity.set(k, row); return;
+  }
+  await pool.query(
+    `INSERT INTO user_activity(user_id,guild_id,guild_name,last_voice_at,last_voice_channel)
+     VALUES($1,$2,$3,now(),$4)
+     ON CONFLICT(user_id,guild_id) DO UPDATE SET guild_name=$3,last_voice_at=now(),last_voice_channel=$4`,
+    [userId, guildId, guildName.slice(0, 100), channelName.slice(0, 100)]);
+}
+
+export async function recordProfileView(targetId: string, viewerId: string, viewerName: string, guildId: string | null): Promise<number> {
+  const views = await incrementProfileViews(targetId);
+  if (!pool) {
+    memoryViewLog.push({ targetId, viewerId, viewerName, viewedAt: new Date() });
+    return views;
+  }
+  await pool.query(
+    'INSERT INTO profile_view_log(target_id,viewer_id,viewer_name,guild_id) VALUES($1,$2,$3,$4)',
+    [targetId, viewerId, viewerName.slice(0, 80), guildId]);
+  return views;
+}
+
+export async function getProfileHistory(userId: string): Promise<ProfileHistory> {
+  if (!pool) {
+    return {
+      entries: memoryHistory.filter((e) => e.userId === userId),
+      activity: [...memoryActivity.entries()].filter(([k]) => k.startsWith(`${userId}:`)).map(([, v]) => v),
+      viewLog: memoryViewLog.filter((v) => v.targetId === userId).slice(-15).reverse(),
+    };
+  }
+  const [h, a, v] = await Promise.all([
+    pool.query('SELECT kind,value,guild_id,detected_at FROM profile_history WHERE user_id=$1 ORDER BY detected_at', [userId]),
+    pool.query('SELECT * FROM user_activity WHERE user_id=$1', [userId]),
+    pool.query('SELECT viewer_id,viewer_name,viewed_at FROM profile_view_log WHERE target_id=$1 ORDER BY viewed_at DESC LIMIT 15', [userId]),
+  ]);
+  return {
+    entries: h.rows.map((r: any) => ({ kind: r.kind, value: r.value, guildId: r.guild_id, detectedAt: new Date(r.detected_at) })),
+    activity: a.rows.map((r: any) => ({
+      guildId: r.guild_id, guildName: r.guild_name,
+      lastMessageAt: r.last_message_at ? new Date(r.last_message_at) : null,
+      lastMessageChannel: r.last_message_channel,
+      lastVoiceAt: r.last_voice_at ? new Date(r.last_voice_at) : null,
+      lastVoiceChannel: r.last_voice_channel,
+    })),
+    viewLog: v.rows.map((r: any) => ({ viewerId: r.viewer_id, viewerName: r.viewer_name, viewedAt: new Date(r.viewed_at) })),
+  };
 }

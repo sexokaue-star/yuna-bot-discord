@@ -510,7 +510,26 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   for (const opt of ['Avatar', 'Banner', 'Tag de servidor', 'Cores do perfil', 'Cargos', 'Nível e XP']) {
     assert.match(text, new RegExp(opt));
   }
-  assert.doesNotMatch(text, /Nomes anteriores|Ícones antigos|Banners antigos|Últimas mensagens|call|privou o perfil/);
+  for (const opt of ['Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']) {
+    assert.match(text, new RegExp(opt));
+  }
+  assert.doesNotMatch(text, /privou o perfil/);
+  const hist = { entries: [
+      { kind: 'username', value: 'vitor_antigo', guildId: '', detectedAt: new Date('2026-01-01T00:00:00Z') },
+      { kind: 'avatar', value: 'oldhash', guildId: '', detectedAt: new Date() },
+      { kind: 'banner', value: 'a_oldbanner', guildId: '', detectedAt: new Date() }],
+    activity: [{ guildId: '999', guildName: 'Suporte', lastMessageAt: new Date(), lastMessageChannel: 'geral',
+      lastVoiceAt: new Date(), lastVoiceChannel: 'Call 1' }],
+    viewLog: [{ viewerId: '222', viewerName: 'Maria', viewedAt: new Date() }] };
+  const hb = { ...base, history: hist, servers: ['Kurova Suporte'] };
+  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'oldNames' }).toJSON()), /vitor\\\\_antigo/);
+  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'oldAvatars' }).toJSON()), /avatars\/111111111111111111\/oldhash\.png/);
+  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'oldBanners' }).toJSON()), /banners\/111111111111111111\/a_oldbanner\.gif/);
+  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'lastMessages' }).toJSON()), /#geral \(Suporte\)/);
+  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'lastCall' }).toJSON()), /#Call 1 \(Suporte\)/);
+  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'servers' }).toJSON()), /Kurova Suporte/);
+  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'viewHistory' }).toJSON()), /Maria/);
+  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'oldNames' }).toJSON()), /histórico da Kurova começa agora/);
   // vistas do menu
   assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'roles' }).toJSON()), /Membro/);
   assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'level' }).toJSON()), /Nível.*3.*XP.*250/);

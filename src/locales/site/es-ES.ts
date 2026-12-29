@@ -129,6 +129,8 @@ const table: Partial<Record<SiteKey, string>> = {
   faq6a: "Nunca. El inicio de sesión es en la página oficial de Discord (OAuth2) y Kurova solo recibe tu nombre, avatar y la lista de servidores que gestionas.",
   faq7q: "¿Dónde pido ayuda o sugiero una función?",
   faq7a: "En el servidor de soporte: {url} — las sugerencias son bienvenidas y entran en la cola de módulos.",
+  faq8q: "¿Qué guarda Kurova en el historial del /userinfo?",
+  faq8a: "Solo lo que ve en los servidores donde está, desde que se activó el historial: nombres, avatar y banner públicos, hora y canal del último mensaje y de la última llamada, y quién vio el perfil por el /userinfo. Nunca el contenido de los mensajes ni datos de perfil privado.",
   faqMore: "¿No encontraste tu duda?",
   faqMoreSub: "Escríbenos en soporte y respondemos ahí.",
   secGeral: "General",

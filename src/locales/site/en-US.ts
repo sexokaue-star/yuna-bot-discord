@@ -129,6 +129,8 @@ const table: Partial<Record<SiteKey, string>> = {
   faq6a: "Never. Login happens on Discord’s official page (OAuth2) and Kurova only receives your name, avatar and the list of servers you manage.",
   faq7q: "Where do I ask for help or suggest a feature?",
   faq7a: "In the support server: {url} — suggestions are welcome and join the module queue.",
+  faq8q: "What does Kurova store in the /userinfo history?",
+  faq8a: "Only what she sees in servers she is in, from when history was turned on: public names, avatar and banner, time and channel of the last message and last call, and who viewed the profile through /userinfo. Never message content or private profile data.",
   faqMore: "Did not find your question?",
   faqMoreSub: "Reach out in support and we will answer there.",
   secGeral: "General",

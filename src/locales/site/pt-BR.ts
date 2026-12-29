@@ -78,6 +78,8 @@ const ptBR = {
   faq6a: 'Nunca. O login é feito na página oficial do Discord (OAuth2) e a Kurova só recebe seu nome, avatar e a lista de servidores que você gerencia.',
   faq7q: 'Onde peço ajuda ou sugiro uma função?',
   faq7a: 'No servidor de suporte: {url} — sugestões são bem-vindas e entram na fila dos módulos.',
+  faq8q: 'O que a Kurova guarda no histórico do /userinfo?',
+  faq8a: 'Só o que ela vê nos servidores onde está, a partir de quando o histórico foi ligado: nomes, avatar e banner públicos, horário e canal da última mensagem e da última call, e quem viu o perfil pelo /userinfo. Nunca o conteúdo das mensagens nem dados de perfil privado.',
   faqMore: 'Não achou sua dúvida?', faqMoreSub: 'Chama no suporte que a gente responde por lá.',
   secGeral: 'Geral', secWelcome: 'Boas-vindas', secMod: 'Moderação', secAutorole: 'Cargo automático',
   secLevels: 'Níveis e XP', secCommands: 'Comandos', publicRanking: 'Ranking público',

@@ -6,7 +6,7 @@ import {
   type GuildMember, type User,
 } from 'discord.js';
 import type { Command, CommandContext, KurovaClient } from '../../structures/client.js';
-import { getGuildConfig, getProfileViews, getUserXp, incrementProfileViews } from '../../database/index.js';
+import { getGuildConfig, getProfileHistory, getProfileViews, getUserXp, recordProfileView, snapshotProfile, type ProfileHistory } from '../../database/index.js';
 import { descriptionLocalizations, t, type LocaleKey } from '../../locales/index.js';
 import { emoji } from '../../config/emojis.js';
 
@@ -68,7 +68,8 @@ export function errorContainer(lang?: string | null): ContainerBuilder {
     t(lang, 'userinfo.error')));
 }
 
-export type UserinfoView = 'profile' | 'avatar' | 'banner' | 'guildTag' | 'colors' | 'roles' | 'level';
+export type UserinfoView = 'profile' | 'avatar' | 'banner' | 'guildTag' | 'colors' | 'roles' | 'level'
+  | 'oldNames' | 'oldAvatars' | 'oldBanners' | 'lastMessages' | 'lastCall' | 'servers' | 'viewHistory';
 
 export interface UserinfoData {
   user: User;
@@ -80,10 +81,13 @@ export interface UserinfoData {
   guildId?: string | null;
   views?: number;
   view?: UserinfoView;
+  history?: ProfileHistory | null;
+  servers?: string[];
   now?: Date;
 }
 
-const VIEWS: UserinfoView[] = ['profile', 'avatar', 'banner', 'guildTag', 'colors', 'roles', 'level'];
+const VIEWS: UserinfoView[] = ['profile', 'avatar', 'banner', 'guildTag', 'colors', 'roles', 'level',
+  'oldNames', 'oldAvatars', 'oldBanners', 'lastMessages', 'lastCall', 'servers', 'viewHistory'];
 
 export function userinfoContainer(data: UserinfoData): ContainerBuilder {
   const { user, member, xp, lang } = data;
@@ -152,17 +156,62 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
       : [];
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
       `**${t(lang, 'userinfo.roles')}:** ${roles.length ? roles.join(' · ') : t(lang, 'userinfo.noRoles')}`));
-  } else {
+  } else if (view === 'level') {
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
       xp ? `**${t(lang, 'userinfo.level')}:** ${xp.level} · **${t(lang, 'userinfo.xp')}:** ${xp.xp}`
         : t(lang, 'userinfo.level.none')));
+  } else {
+    const history = data.history;
+    const empty = () => container.addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(t(lang, 'userinfo.history.empty')));
+    if (view === 'oldNames') {
+      const current = new Set([user.username, user.displayName, member?.displayName].filter(Boolean));
+      const names = [...new Map((history?.entries ?? [])
+        .filter((e) => ['username', 'displayName', 'guildDisplayName'].includes(e.kind) && !current.has(e.value))
+        .map((e) => [e.value, e])).values()];
+      if (!names.length) empty();
+      else container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+        names.map((e) => `**${escapeMarkdown(e.value)}** — ${t(lang, 'userinfo.history.since')} ${ts(e.detectedAt, 'D')}`).join('\n')));
+    } else if (view === 'oldAvatars' || view === 'oldBanners') {
+      const kind = view === 'oldAvatars' ? 'avatar' : 'banner';
+      const currentHash = kind === 'avatar' ? user.avatar : user.banner;
+      const hashes = [...new Set((history?.entries ?? [])
+        .filter((e) => e.kind === kind && e.value !== currentHash).map((e) => e.value))].slice(-10);
+      if (!hashes.length) empty();
+      else container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
+        hashes.map((h) => new MediaGalleryItemBuilder().setURL(
+          `https://cdn.discordapp.com/${kind}s/${user.id}/${h}.${h.startsWith('a_') ? 'gif' : 'png'}?size=512`))));
+    } else if (view === 'lastMessages' || view === 'lastCall') {
+      const rows = (history?.activity ?? [])
+        .map((a) => view === 'lastMessages'
+          ? { at: a.lastMessageAt, channel: a.lastMessageChannel, guild: a.guildName }
+          : { at: a.lastVoiceAt, channel: a.lastVoiceChannel, guild: a.guildName })
+        .filter((r) => r.at).sort((a, b) => b.at!.getTime() - a.at!.getTime());
+      if (!rows.length) empty();
+      else container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+        rows.map((r) => t(lang, 'userinfo.lastMessages.line', {
+          when: ts(r.at, 'F'), channel: escapeMarkdown(r.channel || '?'),
+          guild: escapeMarkdown(r.guild || '?'),
+        })).join('\n')));
+    } else if (view === 'servers') {
+      const servers = data.servers ?? [];
+      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+        servers.length ? servers.map((n) => `**${escapeMarkdown(n)}**`).join('\n')
+          : t(lang, 'userinfo.servers.none')));
+    } else if (view === 'viewHistory') {
+      const log = history?.viewLog ?? [];
+      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+        log.length
+          ? log.map((v) => `**${escapeMarkdown(v.viewerName || v.viewerId)}** — ${ts(v.viewedAt, 'F')}`).join('\n')
+          : t(lang, 'userinfo.viewHistory.none')));
+    }
   }
 
   const requesterName = escapeMarkdown(data.requesterName || rawName);
   container
     .addSeparatorComponents(new SeparatorBuilder())
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `-# ${t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 })} • ${ts(now, 't')}`))
+      `-# ${t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 })} • ${ts(now, 't')}\n-# ${t(lang, 'userinfo.privacy')}`))
     .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId(`userinfo:${data.requesterId ?? user.id}:${user.id}:${data.guildId ?? ''}`)
@@ -184,11 +233,16 @@ export async function buildUserinfoData(
   const guild = guildId ? client.guilds.cache.get(guildId) : undefined;
   const member = guild ? await guild.members.fetch(targetId).catch(() => null) : null;
   const xp = guildId ? await getUserXp(guildId, targetId).catch(() => null) : null;
+  await snapshotProfile(user, member).catch(() => undefined);
   const views = countView
-    ? await incrementProfileViews(targetId).catch(() => 0)
+    ? await recordProfileView(targetId, requesterId, requesterName, guildId).catch(() => 0)
     : await getProfileViews(targetId).catch(() => 0);
+  const history = await getProfileHistory(targetId).catch(() => null);
+  const servers = [...client.guilds.cache.values()]
+    .filter((g) => g.members.cache.has(targetId)).map((g) => g.name);
   return {
     user, member, xp, lang: cfg?.language, requesterId, requesterName, guildId, views, view,
+    history, servers,
   };
 }
 

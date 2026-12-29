@@ -608,7 +608,7 @@ export function statusPage(opts: {
 
 export function faqPage(session: Session | null, lang: Locale = 'pt-BR') {
   const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
-  const qa: Array<[string, string]> = [1,2,3,4,5,6,7].map((n) =>
+  const qa: Array<[string, string]> = [1,2,3,4,5,6,7,8].map((n) =>
     [t(`faq${n}q` as never), t(`faq${n}a` as never, { url: SUPPORT_URL })]);
   const items = qa.map(([q, a]) => `<details class="faq"><summary>${ico('info',16)} ${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   return layout(t('navFaq'), `

@@ -1,6 +1,6 @@
 import { Events, MessageFlags, PermissionFlagsBits, type Message, type TextChannel } from 'discord.js';
 import type { BotEvent, KurovaClient } from '../structures/client.js';
-import { addXp, getGuildConfig, type GuildConfig } from '../database/index.js';
+import { addXp, getGuildConfig, recordMessageActivity, snapshotProfile, type GuildConfig } from '../database/index.js';
 import { MOD_REASON_KEY, checkMessage, isSpam, xpReady, type ModerationHit } from '../services/guildLogic.js';
 import { t } from '../locales/index.js';
 import { emoji } from '../config/emojis.js';
@@ -22,6 +22,10 @@ const messageCreate: BotEvent = {
   execute: async (client: KurovaClient, message: Message) => {
     if (!message.guild || message.author.bot || !message.member) return;
     const cfg = await getGuildConfig(message.guild.id);
+    // Histórico: só horário + canal (nunca o conteúdo) e snapshot do perfil.
+    void recordMessageActivity(message.author.id, message.guild.id, message.guild.name,
+      'name' in message.channel ? String(message.channel.name) : message.channelId).catch(() => undefined);
+    void snapshotProfile(message.author, message.member).catch(() => undefined);
 
     // Moderação (quem gerencia o servidor não é moderado)
     const exempt = message.member.permissions.has(PermissionFlagsBits.ManageGuild);
