@@ -7,8 +7,8 @@ import type { GuildConfig } from '../database/index.js';
 import { emoji } from '../config/emojis.js';
 import { t } from '../locales/index.js';
 
-export type CentralCategory = 'inicio' | 'comandos' | 'niveis' | 'moderacao' | 'boas-vindas';
-const CATEGORIES: CentralCategory[] = ['inicio', 'comandos', 'niveis', 'moderacao', 'boas-vindas'];
+export type CentralCategory = 'inicio' | 'comandos' | 'niveis' | 'moderacao' | 'boas-vindas' | 'utilidades';
+const CATEGORIES: CentralCategory[] = ['inicio', 'comandos', 'niveis', 'moderacao', 'boas-vindas', 'utilidades'];
 
 export function panelUrl(): string {
   return (process.env.PUBLIC_URL || 'https://kurova-bot.onrender.com').replace(/\/$/, '');
@@ -37,10 +37,20 @@ function categoryText(cat: CentralCategory, cfg: GuildConfig | null): string {
       return `**${t(lang, 'central.moderation.title')}**\n${on('moderacao') ? t(lang, 'central.moderation.on') : t(lang, 'central.moduleOff')}`;
     case 'boas-vindas':
       return `**${t(lang, 'central.welcome.title')}**\n${on('boas-vindas') ? t(lang, 'central.welcome.on') : t(lang, 'central.moduleOff')}`;
+    case 'utilidades': {
+      if (!on('utilidades')) return `**${t(lang, 'central.utilities.title')}**\n${t(lang, 'central.moduleOff')}`;
+      const prefix = cfg?.prefix || '!';
+      const cmds = ['ajuda', 'ping'].filter((c) => !cfg || cfg.commandToggles[c] !== false)
+        .map((c) => `\`/${c}\` ${t(lang, 'central.commands.or')} \`${prefix}${c}\``).join(' · ');
+      return `**${t(lang, 'central.utilities.title')}**\n${cmds ? t(lang, 'central.utilities.on', { commands: cmds }) : t(lang, 'central.commands.none')}`;
+    }
     default: {
+      const hasUtilityCommands = ['ajuda', 'ping'].some((c) => !cfg || cfg.commandToggles[c] !== false);
       const ativos = (['niveis', 'moderacao', 'boas-vindas', 'utilidades'] as const)
-        .filter((m) => on(m)).map((m) => t(lang, `module.${m}`)).join(' · ');
-      return `${t(lang, 'central.home.pick')}\n**${t(lang, 'central.home.active')}** ${ativos || t(lang, 'central.home.none')}`;
+        .filter((m) => on(m) && (m !== 'utilidades' || hasUtilityCommands))
+        .map((m) => t(lang, `module.${m}`)).join(' · ');
+      const prefix = cfg?.prefix || '!';
+      return `${t(lang, 'central.home.pick')}\n**${t(lang, 'central.home.prefix')}** \`${prefix}\` · ${t(lang, 'central.home.slash')}\n**${t(lang, 'central.home.active')}** ${ativos || t(lang, 'central.home.none')}`;
     }
   }
 }
@@ -55,11 +65,11 @@ export function centralContainer(opts: {
     .setCustomId(`ajuda:${opts.userId}`)
     .setPlaceholder(t(lang, 'central.placeholder'))
     .addOptions(CATEGORIES.map((value) =>
-      new StringSelectMenuOptionBuilder().setLabel(t(lang, `central.cat.${value}`)).setValue(value).setDefault(value === cat)));
+      new StringSelectMenuOptionBuilder().setLabel(t(lang, `central.cat.${value}`)).setDescription(t(lang, `central.catdesc.${value}`)).setValue(value).setDefault(value === cat)));
   return new ContainerBuilder()
     .addSectionComponents(new SectionBuilder()
       .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        `# ${t(lang, 'central.title')}\n${emoji('heart')} ${t(lang, 'central.tagline')}`))
+        `# ${t(lang, 'central.title')}\n${t(lang, 'central.tagline')}`))
       .setThumbnailAccessory(new ThumbnailBuilder().setURL(opts.avatarUrl)))
     .addSeparatorComponents(new SeparatorBuilder())
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(categoryText(cat, opts.cfg ?? null)))

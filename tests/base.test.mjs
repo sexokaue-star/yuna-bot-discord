@@ -313,6 +313,22 @@ test('idiomas: central/ping e descrições slash nos três', () => {
     const ping = JSON.stringify(pingContainer({ avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', pingMs: 42, cfg }).toJSON());
     assert.match(ping, /42 ms/);
   }
+  // visual /ajuda: sem coração, prefixo real, descrições, utilidades
+  const cfgK = { ...defaultConfig('1'), prefix: 'k!' };
+  const home = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgK }).toJSON());
+  assert.doesNotMatch(home, /heart|♥|🖤/);
+  assert.match(home, /Prefixo:\*\* `k!`/); assert.match(home, /Também funciona com `\/`/);
+  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda e ping do servidor/);
+  assert.match(home, /"value":"utilidades"/); assert.match(home, /Utilidades/);
+  const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: cfgK }).toJSON());
+  assert.match(util, /k!ajuda/); assert.match(util, /k!ping/);
+  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false } };
+  const homeNoUtil = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgNoUtil }).toJSON());
+  assert.doesNotMatch(homeNoUtil.split('Módulos ativos:')[1].split('"')[0], /Utilidades/);
+  for (const [lang, pref, slash] of [['en-US','Prefix:','Also works with'],['es-ES','Prefijo:','También funciona con']]) {
+    const txt = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: { ...defaultConfig('1'), language: lang, prefix: 'k!' } }).toJSON());
+    assert.match(txt, new RegExp(pref)); assert.match(txt, new RegExp(slash));
+  }
   const loc = descriptionLocalizations('slash.ajuda.description');
   assert.deepEqual(Object.keys(loc).sort(), ['en-US', 'es-ES', 'pt-BR']);
   assert.match(ajudaCmd.data.toJSON().description_localizations['es-ES'], /Central de Kurova/);
