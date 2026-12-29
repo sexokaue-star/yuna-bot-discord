@@ -1,0 +1,22 @@
+import { model, Schema } from "mongoose";
+
+/** Which commands are switched off: one row per guild, and one keyed `GLOBAL` for the whole bot. */
+export interface CommandToggles {
+	guildId: string;
+	/** Command names that are off. Absent from this list means on, so a new command ships enabled. */
+	disabled: string[];
+	updatedBy: string | null;
+	createdAt: Date;
+	updatedAt: Date;
+}
+
+const toggleSchema = new Schema<CommandToggles>(
+	{
+		guildId: { type: String, required: true, unique: true },
+		disabled: { type: [String], required: true, default: [] },
+		updatedBy: { type: String, default: null },
+	},
+	{ timestamps: true },
+);
+
+export const CommandToggleConfig = model<CommandToggles>("commandtoggles", toggleSchema);

@@ -1,0 +1,45 @@
+import { type ColorResolvable } from "discord.js";
+import { CATEGORIES, type Category } from "@config/categories";
+
+export const theme = {
+	/** The only place a colour is written. Everything else names one of these. */
+	colours: {
+		default: "#000000",
+		error: "Red",
+		success: "Green",
+		warning: "Yellow",
+		info: "#c0c0c0",
+		audit: "#808080",
+		/** A moderator acted, rather than something merely changing. */
+		severe: "DarkRed",
+		/** Something left or ran out, which is neither a success nor a failure. */
+		notice: "#c0c0c0",
+	} satisfies Record<string, ColorResolvable>,
+
+	/** Plain Unicode only. */
+	emoji: {
+		error: "❌",
+		success: "✅",
+		warning: "⚠️",
+		info: "ℹ️",
+		arrow: "➜",
+		auditLog: "📋",
+		coin: "🪙",
+		bank: "🏦",
+		wallet: "👛",
+		confetti: "🎉",
+		counting: "🔢",
+		moderation: "🛡️",
+		verify: "🔓",
+		first: "⏮️",
+		previous: "◀️",
+		next: "▶️",
+		last: "⏭️",
+		tick: "✔️",
+		maintenance: "🛠️",
+	},
+} as const;
+
+export function categoryColour(category: Category): ColorResolvable {
+	return CATEGORIES[category].colour;
+}
