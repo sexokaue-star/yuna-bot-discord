@@ -1,13 +1,15 @@
-import 'dotenv/config';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { REST, Routes } from 'discord.js';
+import { loadEnv } from './config/env.js';
+import { loadModules } from './handlers/loader.js';
+import type { Command } from './structures/client.js';
+import { logger } from './utils/logger.js';
 
-// Registra lista vazia para apagar todos os comandos globais antigos.
-const token = process.env.DISCORD_TOKEN;
-const clientId = process.env.CLIENT_ID;
-if (!token || !clientId) {
-  console.error('DISCORD_TOKEN/CLIENT_ID não definidos.');
-  process.exit(1);
-}
-const rest = new REST().setToken(token);
-await rest.put(Routes.applicationCommands(clientId), { body: [] });
-console.log('Comandos globais apagados: 0 registrados.');
+const here = dirname(fileURLToPath(import.meta.url));
+const env = loadEnv();
+const commands = await loadModules<Command>(join(here, 'commands'));
+const body = commands.filter((c) => c?.data?.name).map((c) => c.data.toJSON());
+const rest = new REST().setToken(env.token);
+await rest.put(Routes.applicationCommands(env.clientId), { body });
+logger.info(`Comandos globais registrados: ${body.length}.`);

@@ -1,0 +1,29 @@
+import { MessageFlags, type Interaction } from 'discord.js';
+import { findComponent } from '../handlers/loader.js';
+import type { KurovaClient } from '../structures/client.js';
+import { logger } from '../utils/logger.js';
+
+const ERRO = 'Deu um erro aqui. Tenta de novo daqui a pouco.';
+
+export async function dispatchInteraction(client: KurovaClient, interaction: Interaction): Promise<void> {
+  try {
+    if (interaction.isChatInputCommand()) {
+      const cmd = client.commands.get(interaction.commandName);
+      if (!cmd) { await interaction.reply({ content: 'Esse comando não existe mais.', flags: MessageFlags.Ephemeral }); return; }
+      await cmd.execute(interaction, client);
+      return;
+    }
+    if (interaction.isButton() || interaction.isAnySelectMenu() || interaction.isModalSubmit()) {
+      const handler = findComponent(client.components, interaction.customId);
+      if (!handler) return;
+      await handler.execute(interaction as never, client);
+    }
+  } catch (err) {
+    logger.error('Erro ao processar interação.', err);
+    if (interaction.isRepliable()) {
+      const payload = { content: ERRO, flags: MessageFlags.Ephemeral } as const;
+      if (interaction.replied || interaction.deferred) await interaction.followUp(payload).catch(() => undefined);
+      else await interaction.reply(payload).catch(() => undefined);
+    }
+  }
+}
