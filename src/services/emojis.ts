@@ -1,96 +1,101 @@
-// Emojis próprios da Kurova — "noite da Kurova": 9 SVG animados em CSS,
-// mesmo traço arredondado, rostinho fofo, rosa #ff6fae + lilás #a98bff.
-// Sem emoji do sistema e sem ícone cinza. Animação fica no CSS de views.ts
-// (classes k-emoji--*), respeitando o botão de animações e reduced-motion.
+// Emojis próprios da Kurova — geométricos low poly, branco e prata,
+// facetados como a logo. Sem cor, sem rostinhos, sem emoji do sistema.
+// Animação fica no CSS de views.ts (classes k-emoji--*), respeitando o
+// botão de animações e prefers-reduced-motion.
 export type KurovaEmoji = 'heart' | 'coin' | 'star' | 'shield' | 'envelope' | 'ticket' | 'gear' | 'bell' | 'check';
 
-const face = (cx = 32, cy = 34) => `
-  <g class="k-face">
-    <ellipse class="k-eye" cx="${cx - 8}" cy="${cy}" rx="3.1" ry="4.2"/>
-    <ellipse class="k-eye" cx="${cx + 8}" cy="${cy}" rx="3.1" ry="4.2"/>
-    <circle class="k-spark" cx="${cx - 7}" cy="${cy - 1.6}" r="1.1"/>
-    <circle class="k-spark" cx="${cx + 9}" cy="${cy - 1.6}" r="1.1"/>
-    <path class="k-mouth" d="M${cx - 3.4} ${cy + 5.4} Q${cx} ${cy + 9} ${cx + 3.4} ${cy + 5.4}"/>
-    <ellipse class="k-cheek" cx="${cx - 14}" cy="${cy + 5}" rx="4.4" ry="2.7"/>
-    <ellipse class="k-cheek" cx="${cx + 14}" cy="${cy + 5}" rx="4.4" ry="2.7"/>
-  </g>`;
-
+// Facetas: triângulos em tons de prata sobre a silhueta de cada símbolo.
 const BODIES: Record<KurovaEmoji, string> = {
   heart: `
-    <path class="k-body k-fill-pink" d="M32 56C14 43.5 7.5 33.6 7.5 23.8 7.5 14.6 14.3 8 22.2 8c4.5 0 8 2.1 9.8 5.2C33.8 10.1 37.3 8 41.8 8c7.9 0 14.7 6.6 14.7 15.8 0 9.8-6.5 19.7-24.5 32.2z"/>
-    <ellipse class="k-shine" cx="20" cy="19" rx="5.5" ry="3.4" transform="rotate(-28 20 19)"/>
-    ${face(32, 30)}`,
+    <polygon class="k-f1" points="32,58 10,34 32,40"/>
+    <polygon class="k-f2" points="32,58 54,34 32,40"/>
+    <polygon class="k-f3" points="10,34 14,14 32,22 32,40"/>
+    <polygon class="k-f4" points="54,34 50,14 32,22 32,40"/>
+    <polygon class="k-f2" points="14,14 24,8 32,22"/>
+    <polygon class="k-f1" points="50,14 40,8 32,22"/>`,
   coin: `
     <g class="k-spin">
-      <circle class="k-body k-fill-gold" cx="32" cy="32" r="24"/>
-      <circle class="k-ring" cx="32" cy="32" r="18.5"/>
-      ${face(32, 30)}
+      <polygon class="k-f2" points="32,6 50,14 32,32"/>
+      <polygon class="k-f3" points="50,14 58,32 32,32"/>
+      <polygon class="k-f4" points="58,32 50,50 32,32"/>
+      <polygon class="k-f2" points="50,50 32,58 32,32"/>
+      <polygon class="k-f1" points="32,58 14,50 32,32"/>
+      <polygon class="k-f3" points="14,50 6,32 32,32"/>
+      <polygon class="k-f4" points="6,32 14,14 32,32"/>
+      <polygon class="k-f1" points="14,14 32,6 32,32"/>
+      <polygon class="k-f5" points="32,20 42,32 32,44 22,32"/>
     </g>`,
   star: `
-    <path class="k-body k-fill-lilac" d="M32 5l6.8 15.4L55.5 22l-12.4 11.2 3.5 16.4L32 41.4l-14.6 8.2 3.5-16.4L8.5 22l16.7-1.6z"/>
-    <ellipse class="k-shine" cx="24" cy="20" rx="4.6" ry="2.8" transform="rotate(-30 24 20)"/>
-    ${face(32, 31)}`,
+    <polygon class="k-f1" points="32,4 38,24 32,34"/>
+    <polygon class="k-f3" points="32,4 26,24 32,34"/>
+    <polygon class="k-f2" points="38,24 58,24 42,37 32,34"/>
+    <polygon class="k-f4" points="26,24 6,24 22,37 32,34"/>
+    <polygon class="k-f3" points="42,37 48,58 32,45 32,34"/>
+    <polygon class="k-f2" points="22,37 16,58 32,45 32,34"/>`,
   shield: `
-    <path class="k-body k-fill-lilac" d="M32 5l19 6.5V27c0 14.5-8 25.4-19 31C21 52.4 13 41.5 13 27V11.5z"/>
-    <path class="k-inner" d="M32 11.5l13 4.4V27c0 11-5.8 19.6-13 24.2C24.8 46.6 19 38 19 27V15.9z"/>
-    ${face(32, 29)}`,
+    <polygon class="k-f1" points="32,4 52,11 32,32"/>
+    <polygon class="k-f3" points="32,4 12,11 32,32"/>
+    <polygon class="k-f2" points="52,11 52,30 32,32"/>
+    <polygon class="k-f4" points="12,11 12,30 32,32"/>
+    <polygon class="k-f3" points="52,30 32,60 32,32"/>
+    <polygon class="k-f2" points="12,30 32,60 32,32"/>
+    <polyline class="k-checkmark" points="22,31 29,38 43,23"/>`,
   envelope: `
-    <rect class="k-body k-fill-lilac" x="7" y="17" width="50" height="34" rx="7"/>
-    <path class="k-flap" d="M9 19.5 32 38l23-18.5c-.7-1.5-2.2-2.5-4-2.5H13c-1.8 0-3.3 1-4 2.5z"/>
-    <path class="k-heart-mini" d="M32 47.5c-4.6-3.4-6.2-5.6-6.2-7.9 0-2.2 1.7-3.7 3.6-3.7 1.1 0 2 .5 2.6 1.4.6-.9 1.5-1.4 2.6-1.4 1.9 0 3.6 1.5 3.6 3.7 0 2.3-1.6 4.5-6.2 7.9z"/>
-    ${face(32, 29)}`,
+    <polygon class="k-f3" points="6,18 32,38 6,50"/>
+    <polygon class="k-f4" points="58,18 32,38 58,50"/>
+    <polygon class="k-f2" points="6,50 32,38 58,50"/>
+    <polygon class="k-f1 k-flap" points="6,18 58,18 32,38"/>`,
   gear: `
     <g class="k-gear-spin">
-      <path class="k-body k-fill-lilac" d="M27 6h10l1.8 8.2 7.8-2.8 7 7-2.8 7.8L59 28v10l-8.2 1.8 2.8 7.8-7 7-7.8-2.8L37 60H27l-1.8-8.2-7.8 2.8-7-7 2.8-7.8L5 38V28l8.2-1.8-2.8-7.8 7-7 7.8 2.8z" transform="scale(.92) translate(2.8,2.8)"/>
-      <circle class="k-inner" cx="32" cy="32" r="13.5"/>
-    </g>
-    ${face(32, 30)}`,
+      <polygon class="k-f2" points="27,4 37,4 40,14 32,32 24,14"/>
+      <polygon class="k-f3" points="52,12 59,19 50,27 32,32 40,14"/>
+      <polygon class="k-f4" points="60,27 60,37 50,40 32,32 50,27"/>
+      <polygon class="k-f2" points="59,45 52,52 40,50 32,32 50,40"/>
+      <polygon class="k-f3" points="37,60 27,60 24,50 32,32 40,50"/>
+      <polygon class="k-f4" points="12,52 5,45 14,40 32,32 24,50"/>
+      <polygon class="k-f2" points="4,37 4,27 14,24 32,32 14,40"/>
+      <polygon class="k-f3" points="5,19 12,12 24,14 32,32 14,24"/>
+      <polygon class="k-hole-poly" points="32,22 42,32 32,42 22,32"/>
+    </g>`,
   bell: `
     <g class="k-bell-swing">
-      <circle class="k-body k-fill-pink" cx="32" cy="10" r="4.6"/>
-      <path class="k-body k-fill-gold" d="M32 13c8.8 0 14 6.4 14 16.5 0 7.4 2.4 11 5 14.5H13c2.6-3.5 5-7.1 5-14.5C18 19.4 23.2 13 32 13z"/>
-      <circle class="k-body k-fill-pink" cx="32" cy="51" r="5.4"/>
-    </g>
-    ${face(32, 29)}`,
+      <polygon class="k-f1" points="32,6 40,14 32,20 24,14"/>
+      <polygon class="k-f3" points="24,14 32,20 20,42 14,42"/>
+      <polygon class="k-f2" points="40,14 32,20 44,42 50,42"/>
+      <polygon class="k-f4" points="32,20 20,42 44,42"/>
+      <polygon class="k-f2" points="12,42 52,42 56,50 8,50"/>
+      <polygon class="k-f1" points="32,50 39,57 32,62 25,57"/>
+    </g>`,
   check: `
-    <circle class="k-body k-fill-lilac" cx="32" cy="32" r="24"/>
-    <path class="k-checkmark" d="M20 33.5l8 8L45 24"/>
-    ${face(32, 40)}`,
+    <polygon class="k-f2" points="32,5 51,13 32,32"/>
+    <polygon class="k-f3" points="51,13 59,32 32,32"/>
+    <polygon class="k-f4" points="59,32 51,51 32,32"/>
+    <polygon class="k-f2" points="51,51 32,59 32,32"/>
+    <polygon class="k-f1" points="32,59 13,51 32,32"/>
+    <polygon class="k-f3" points="13,51 5,32 32,32"/>
+    <polygon class="k-f4" points="5,32 13,13 32,32"/>
+    <polygon class="k-f1" points="13,13 32,5 32,32"/>
+    <polyline class="k-checkmark" points="20,33 28,41 45,23"/>`,
   ticket: `
-    <path class="k-body k-fill-pink" d="M10 16h44a4 4 0 0 1 4 4v6a6 6 0 0 0 0 12v6a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4v-6a6 6 0 0 0 0-12v-6a4 4 0 0 1 4-4z"/>
-    <line class="k-dash" x1="43" y1="19" x2="43" y2="45"/>
-    <circle class="k-hole" cx="50.5" cy="32" r="3.2"/>
-    ${face(25, 30)}`,
+    <polygon class="k-f3" points="6,16 32,16 20,32 6,32"/>
+    <polygon class="k-f2" points="32,16 58,16 58,32 44,32 20,32"/>
+    <polygon class="k-f4" points="6,32 20,32 32,48 6,48"/>
+    <polygon class="k-f1" points="20,32 44,32 58,32 58,48 32,48"/>
+    <line class="k-dash" x1="45" y1="18" x2="45" y2="46"/>`,
 };
 
 const LABELS: Record<KurovaEmoji, string> = {
-  heart: 'coração da Kurova', coin: 'moeda da Kurova', star: 'estrela da Kurova',
-  shield: 'escudo da Kurova', envelope: 'envelope da Kurova', ticket: 'ticket da Kurova',
-  gear: 'engrenagem da Kurova', bell: 'sininho da Kurova', check: 'certinho da Kurova',
+  heart: 'coração geométrico da Kurova', coin: 'moeda geométrica da Kurova', star: 'estrela geométrica da Kurova',
+  shield: 'escudo geométrico da Kurova', envelope: 'envelope geométrico da Kurova', ticket: 'ticket geométrico da Kurova',
+  gear: 'engrenagem geométrica da Kurova', bell: 'sino geométrico da Kurova', check: 'certinho geométrico da Kurova',
 };
 
-/** Emoji animado da Kurova (SVG inline). 64px nos cartões, menor no menu/botões. */
+/** Emoji animado da Kurova (SVG inline facetado). 64px nos cartões, menor no menu/botões. */
 export function kurovaEmoji(name: KurovaEmoji, size = 64): string {
   return `<svg class="k-emoji k-emoji--${name}" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${LABELS[name]}">${BODIES[name]}</svg>`;
 }
 
-/** Mascote grande da home: coração que flutua, olhos seguem o mouse (.k-pupil). */
+/** Coração geométrico grande (compatibilidade; a home usa a logo original). */
 export function heartMascot(size = 300): string {
-  return `<svg class="k-mascot" id="k-mascot" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Kurova, coração-mascote">
-    <path class="k-body k-fill-pink" d="M32 56C14 43.5 7.5 33.6 7.5 23.8 7.5 14.6 14.3 8 22.2 8c4.5 0 8 2.1 9.8 5.2C33.8 10.1 37.3 8 41.8 8c7.9 0 14.7 6.6 14.7 15.8 0 9.8-6.5 19.7-24.5 32.2z"/>
-    <ellipse class="k-shine" cx="20" cy="19" rx="5.5" ry="3.4" transform="rotate(-28 20 19)"/>
-    <g class="k-face">
-      <ellipse class="k-eye-white" cx="24" cy="30" rx="4.6" ry="5.6"/>
-      <ellipse class="k-eye-white" cx="40" cy="30" rx="4.6" ry="5.6"/>
-      <g class="k-pupils">
-        <ellipse class="k-eye" cx="24" cy="30.6" rx="2.5" ry="3.4"/>
-        <ellipse class="k-eye" cx="40" cy="30.6" rx="2.5" ry="3.4"/>
-        <circle class="k-spark" cx="24.9" cy="29.4" r=".95"/>
-        <circle class="k-spark" cx="40.9" cy="29.4" r=".95"/>
-      </g>
-      <path class="k-mouth" d="M28.4 37.6Q32 41 35.6 37.6"/>
-      <ellipse class="k-cheek" cx="17.5" cy="36" rx="4.6" ry="2.8"/>
-      <ellipse class="k-cheek" cx="46.5" cy="36" rx="4.6" ry="2.8"/>
-    </g>
-  </svg>`;
+  return `<svg class="k-mascot" id="k-mascot" width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="Kurova, coração geométrico">${BODIES.heart}</svg>`;
 }

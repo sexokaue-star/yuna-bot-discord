@@ -76,11 +76,11 @@ test('CSRF aceita token da sessão e rejeita outro', () => {
   assert.equal(verifyCsrf(s, 'token-errado-do-mesmo-tamanho!!'), false);
   assert.equal(verifyCsrf(s, undefined), false);
 });
-test('home mostra status real, tema noite da Kurova e botões', () => {
+test('home mostra status real, tema geométrico da Kurova e botões', () => {
   const html = homePage({online:true, guildCount:2, invite:'https://discord.com/oauth2/authorize?x=1', session:null});
   assert.match(html, /Online agora em 2 servidores/);
   assert.match(html, /Entrar com Discord/); assert.match(html, /Adicionar ao servidor/);
-  assert.match(html, /#120c1f/); assert.match(html, /#ff6fae/); assert.match(html, /#a98bff/); assert.match(html, /Baloo 2/); assert.match(html, /Nunito/); assert.match(html, /Economia/); assert.doesNotMatch(html, /[\u{1F300}-\u{1FAFF}]/u);
+  assert.match(html, /#050505/); assert.match(html, /#101010/); assert.match(html, /#2a2a2a/); assert.match(html, /#f5f5f5/); assert.match(html, /Unbounded/); assert.match(html, /Inter/); assert.doesNotMatch(html, /#ff6fae|#a98bff|#120c1f|Baloo|Nunito/); assert.match(html, /k-logo-hero/); assert.match(html, /data:image\/webp;base64/); assert.match(html, /Economia/); assert.doesNotMatch(html, /[\u{1F300}-\u{1FAFF}]/u);
   assert.match(homePage({online:false, guildCount:0, invite:'x', session:null}), /Offline/);
 });
 test('seleção só lista gerenciáveis com botão certo', () => {
@@ -96,7 +96,7 @@ test('seleção só lista gerenciáveis com botão certo', () => {
 });
 
 import { commandsPage, statusPage, faqPage, panelPage } from '../dist/services/views.js';
-test('páginas novas: comandos honesto, status real, faq, tema noite', () => {
+test('páginas novas: comandos honesto, status real, faq, tema geométrico', () => {
   const cmd = commandsPage(null, 2);
   assert.match(cmd, /2 comandos/); assert.match(cmd, /Em breve/); assert.match(cmd, /Buscar comando ou módulo/);
   assert.match(cmd, /\/ajuda/); assert.match(cmd, /\/ping/); assert.match(cmd, /Funcionando/);
@@ -104,7 +104,7 @@ test('páginas novas: comandos honesto, status real, faq, tema noite', () => {
   assert.match(st, /Online/); assert.match(st, /42 ms/); assert.match(st, /1h 1min/);
   assert.match(faqPage(null), /Perguntas frequentes/);
   for (const html of [cmd, st, faqPage(null)]) {
-    assert.match(html, /#120c1f/); assert.match(html, /#ff6fae/);
+    assert.match(html, /#050505/); assert.doesNotMatch(html, /#ff6fae|#a98bff/);
     assert.match(html, /animtoggle/); assert.match(html, /prefers-reduced-motion/);
     assert.match(html, /data-page=/); assert.doesNotMatch(html, /[\u{1F300}-\u{1FAFF}]/u);
   }
@@ -167,7 +167,7 @@ test('setup page lista os 2 passos e ranking mostra dados', () => {
   assert.match(setup, /DISCORD_CLIENT_SECRET/); assert.match(setup, /auth\/callback/); assert.match(setup, /Redirects/);
   const rank = rankingPage({ session: null, guildName: 'Servidor X', ranking: [{ userId: '9', username: 'Vitor', xp: 120, level: 1, messages: 8 }] });
   assert.match(rank, /Vitor/); assert.match(rank, /120 XP/);
-  assert.match(setup + rank, /#ff6fae/);
+  assert.match(setup + rank, /#050505/); assert.doesNotMatch(setup + rank, /#ff6fae|#a98bff/);
 });
 
 import { kurovaEmoji, heartMascot } from '../dist/services/emojis.js';
@@ -178,18 +178,17 @@ test('9 emojis animados da Kurova aparecem e mexem', () => {
     assert.match(kurovaEmoji(name, 64), /width="64"/);
     assert.match(home, new RegExp(`k-emoji--${name}`));
   }
-  for (const anim of ['heartbeat','coinspin','starjump','shieldsway','flapopen','ticketfloat','blink','gearspin','bellswing','checkmark'])
+  for (const anim of ['heartbeat','coinspin','starjump','shieldsway','flapopen','ticketfloat','gearspin','bellswing','checkmark','logofloat','fogdrift','meshdrift'])
     assert.match(home, new RegExp(`@keyframes ${anim}`));
-  assert.match(home, /k-mascot/); assert.match(home, /k-pupils/); assert.match(heartMascot(), /k-pupils/);
-  assert.match(home, /rise-heart/); assert.match(home, /star-dot/); assert.match(home, /class="moon"/);
-  assert.match(commandsPage(null,2), /shoot/); assert.match(statusPage({session:null,online:true,guildCount:2,uptimeMs:1,pingMs:1,commandCount:2}), /waves/);
-  assert.match(faqPage(null), /cloud/);
+  assert.match(home, /k-logo-hero/); assert.match(heartMascot(), /k-f1/); assert.doesNotMatch(home, /k-pupils|k-face/);
+  assert.match(home, /hero-logo-wrap/); assert.match(home, /class="fog/); assert.match(home, /mesh/);
+  assert.doesNotMatch(home, /rise-heart|star-dot|class="moon"/);
   assert.doesNotMatch(home, /[\u{1F300}-\u{1FAFF}]/u);
 });
 
 test('spec expandida: cards, filtros, copiar, permissoes, menu mobile', () => {
   const home = homePage({online:true, guildCount:2, invite:'https://discord.com/oauth2/authorize?permissions=268528640', session:null});
-  assert.match(home, /#1d1530/); assert.match(home, /não<\/b> pede Administrador/);
+  assert.match(home, /#101010/); assert.match(home, /não<\/b> pede Administrador/);
   assert.match(home, /Gerenciar mensagens/); assert.match(home, /menubtn/); assert.match(home, /loaderhide/);
   assert.doesNotMatch(home, /promessa vazia|sem fingir/);
   const cmd = commandsPage(null, 2);
