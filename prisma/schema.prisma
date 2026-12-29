@@ -1,0 +1,365 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Um servidor onde a Kurova está. Todo dado de servidor é isolado por guildId.
+model Guild {
+  id        String   @id // guildId do Discord
+  name      String
+  joinedAt  DateTime @default(now())
+  config    GuildConfig?
+  welcome   WelcomeConfig?
+  goodbye   GoodbyeConfig?
+  logs      LogsConfig?
+  tickets   TicketsConfig?
+  autorole  AutoroleConfig?
+  levels    LevelsConfig?
+  economy   EconomyConfig?
+  suggestions SuggestionsConfig?
+  moderation ModerationConfig?
+  members   GuildMember[]
+  warns     Warn[]
+  suggestionList Suggestion[]
+  levelRoles LevelRole[]
+  ticketList Ticket[]
+  antiraid  AntiraidConfig?
+  cblock    CblockConfig?
+  pd        PdConfig?
+  pdChoices PdChoice[]
+  tempBans  TempBan[]
+  panels    PanelTemplate[]
+  transactions Transaction[]
+}
+
+/// Liga/desliga de cada módulo, por servidor.
+model GuildConfig {
+  guildId    String  @id
+  guild      Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  moderation Boolean @default(true)
+  welcome    Boolean @default(false)
+  goodbye    Boolean @default(false)
+  logs       Boolean @default(false)
+  tickets    Boolean @default(false)
+  autorole   Boolean @default(false)
+  levels     Boolean @default(false)
+  economy    Boolean @default(true)
+  utility    Boolean @default(true)
+  suggestions Boolean @default(false)
+}
+
+model WelcomeConfig {
+  guildId   String  @id
+  guild     Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channelId String?
+  message   String?
+}
+
+model GoodbyeConfig {
+  guildId   String  @id
+  guild     Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channelId String?
+  message   String?
+}
+
+model LogsConfig {
+  guildId   String  @id
+  guild     Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channelId String?
+  events    String[] @default([])
+}
+
+model TicketsConfig {
+  guildId       String  @id
+  guild         Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  categoryId    String?
+  staffRoleId   String?
+  panelChannelId String?
+  panelMessage  String?
+  perUserLimit  Int     @default(1)
+}
+
+model AutoroleConfig {
+  guildId String  @id
+  guild   Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  roleId  String?
+}
+
+model LevelsConfig {
+  guildId     String @id
+  guild       Guild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  xpPerMessage Int   @default(15)
+  cooldownSeconds Int @default(60)
+  announceChannelId String?
+}
+
+model EconomyConfig {
+  guildId      String @id
+  guild        Guild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  currencyName String @default("moedas")
+  dailyAmount  Int    @default(200)
+}
+
+model SuggestionsConfig {
+  guildId   String  @id
+  guild     Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  channelId String?
+}
+
+model ModerationConfig {
+  guildId   String  @id
+  guild     Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  /// Cargo opcional que também pode moderar, além das permissões do Discord.
+  modRoleId String?
+}
+
+/// Aviso (warn) aplicado a um membro, isolado por servidor.
+model Warn {
+  id          String   @id @default(cuid())
+  guildId     String
+  guild       Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  userId      String
+  moderatorId String
+  reason      String?
+  createdAt   DateTime @default(now())
+
+  @@index([guildId, userId, createdAt])
+}
+
+/// Sugestão enviada por um membro, com votação persistida.
+model Suggestion {
+  id        String           @id @default(cuid())
+  guildId   String
+  guild     Guild            @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  authorId  String
+  content   String
+  channelId String
+  messageId String?
+  createdAt DateTime         @default(now())
+  votes     SuggestionVote[]
+
+  @@index([guildId, createdAt])
+}
+
+/// Um voto por usuário em cada sugestão: value 1 (a favor) ou -1 (contra).
+model SuggestionVote {
+  suggestionId String
+  suggestion   Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  userId       String
+  value        Int
+
+  @@id([suggestionId, userId])
+}
+
+/// Dados de um membro dentro de UM servidor (XP/nível são por servidor).
+model GuildMember {
+  guildId  String
+  userId   String
+  guild    Guild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  xp       Int    @default(0)
+  level    Int    @default(0)
+  totalXp  Int    @default(0)
+  messages Int    @default(0)
+  profession String?
+  afkReason String?
+  afkSince DateTime?
+
+  @@id([guildId, userId])
+  @@index([guildId, totalXp])
+}
+
+/// Usuário global: só o que é global de verdade (saldo da economia).
+model User {
+  id            String    @id // userId do Discord
+  coins         Int       @default(0)
+  bank          Int       @default(0)
+  lastDailyAt   DateTime?
+  lastWeeklyAt  DateTime?
+  lastMonthlyAt DateTime?
+  lastWorkAt    DateTime?
+  bio           String?
+  reputation    Int       @default(0)
+  lastRepAt     DateTime?
+  prisonUntil   DateTime?
+  lastCrimeAt   DateTime?
+  lastRobAt     DateTime?
+  lastFishAt    DateTime?
+  lastHuntAt    DateTime?
+  lastMineAt    DateTime?
+  lastBoxAt     DateTime?
+  shares        Int       @default(0)
+  invested      Int       @default(0)
+  petFood       Int       @default(0)
+  clanId        String?
+  clan          Clan?     @relation(fields: [clanId], references: [id], onDelete: SetNull)
+  arenaWins     Int       @default(0)
+  arenaLosses   Int       @default(0)
+  arenaPoints   Int       @default(0)
+  createdAt     DateTime  @default(now())
+  pet           Pet?
+  items         UserItem[]
+  missions      MissionProgress[]
+}
+
+/// Cargo entregue ao atingir um nível, por servidor.
+model LevelRole {
+  guildId String
+  guild   Guild  @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  level   Int
+  roleId  String
+
+  @@id([guildId, level])
+}
+
+/// Ticket de atendimento: um aberto por usuário por servidor (regra no serviço).
+model Ticket {
+  id          String    @id @default(cuid())
+  guildId     String
+  guild       Guild     @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  userId      String
+  channelId   String    @unique
+  status      String    @default("open") // open | closed
+  claimedById String?
+  closedById  String?
+  createdAt   DateTime  @default(now())
+  closedAt    DateTime?
+
+  @@index([guildId, userId, status])
+  @@index([guildId, status])
+}
+
+
+/// Extrato de movimentações (por servidor; DM não registra, como no live).
+model Transaction {
+  id String @id @default(cuid())
+  guildId String
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  fromId String
+  toId String
+  amount Int
+  description String
+  origin String
+  createdAt DateTime @default(now())
+  @@index([guildId, fromId, createdAt])
+  @@index([guildId, toId, createdAt])
+}
+
+model Marriage {
+  userAId String @id
+  userBId String @unique
+  since DateTime @default(now())
+}
+
+model Pet {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  species String
+  name String
+  xp Int @default(0)
+  level Int @default(1)
+  hunger Float @default(80)
+  happiness Float @default(80)
+  updatedAt DateTime @default(now())
+  lastFedAt DateTime?
+  lastPlayedAt DateTime?
+  adoptedAt DateTime @default(now())
+}
+
+model Clan {
+  id String @id @default(cuid())
+  name String @unique
+  tag String @unique
+  leaderId String
+  treasury Int @default(0)
+  createdAt DateTime @default(now())
+  members User[]
+  invites ClanInvite[]
+}
+
+model ClanInvite {
+  userId String @id
+  clanId String
+  clan Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
+  fromId String
+  expiresAt DateTime
+}
+
+model MissionProgress {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day String
+  missionId String
+  progress Int @default(0)
+  claimed Boolean @default(false)
+  @@id([userId, day, missionId])
+}
+
+model UserItem {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId String
+  equipped Boolean @default(false)
+  @@id([userId, itemId])
+}
+
+model AntiraidConfig {
+  guildId String @id
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  enabled Boolean @default(false)
+  minAccountAgeDays Int @default(0)
+  maxJoinsPerMinute Int @default(0)
+  maxMentions Int @default(0)
+  timeoutMinutes Int @default(10)
+}
+
+model CblockConfig {
+  guildId String @id
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  enabled Boolean @default(false)
+  channelIds String[] @default([])
+  categoryIds String[] @default([])
+  roleIds String[] @default([])
+  memberIds String[] @default([])
+}
+
+model PdConfig {
+  guildId String @id
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  enabled Boolean @default(false)
+  roleId String?
+  permissionRoleIds String[] @default([])
+  permissionMemberIds String[] @default([])
+}
+
+model PdChoice {
+  guildId String
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  ownerId String
+  pdId String
+  since DateTime @default(now())
+  @@id([guildId, ownerId])
+  @@index([guildId, pdId])
+}
+
+model TempBan {
+  guildId String
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  userId String
+  unbanAt DateTime
+  reason String?
+  @@id([guildId, userId])
+  @@index([unbanAt])
+}
+
+model PanelTemplate {
+  guildId String
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  kind String
+  title String
+  body String
+  channelId String?
+  @@id([guildId, kind])
+}

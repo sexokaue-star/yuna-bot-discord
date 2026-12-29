@@ -1,1 +1,37 @@
-{"dependencies":{"@napi-rs/canvas":"^1.2.1","discord.js":"^14.16.3","dotenv":"^16.4.5","https-proxy-agent":"^9.1.0"},"description":"Bot de Discord em discord.js v14 com slash commands, botões, menus, modais e moderação.","main":"src/index.js","name":"xodo-bot","scripts":{"deploy":"node src/deploy-commands.js","dev":"node --watch src/index.js","start":"node src/deploy-commands.js && node src/index.js"},"type":"commonjs","version":"1.0.0"}
+{
+  "name": "kurova-v2",
+  "version": "0.1.0",
+  "description": "Bot público multi-servidor para Discord (evolução da Kurova).",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "prisma generate && tsc",
+    "postinstall": "npm run build",
+    "start": "node dist/src/deploy-commands.js && node dist/src/index.js",
+    "deploy": "tsx src/deploy-commands.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}

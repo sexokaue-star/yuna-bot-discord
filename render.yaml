@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: yuna-bot-discord-1
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npx prisma generate && npm run build
+    startCommand: node dist/src/deploy-commands.js && node dist/src/index.js
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # DISCORD_TOKEN, CLIENT_ID, OWNER_ID: já existem no serviço (não tocar)
+      # DATABASE_URL (pooled) e DIRECT_URL: adicionar no dashboard, valores do .env local
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
