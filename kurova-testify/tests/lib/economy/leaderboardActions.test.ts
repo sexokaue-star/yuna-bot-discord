@@ -155,9 +155,9 @@ describe("boardMessage", () => {
 
 		const money = await boardMessage(GUILD, board(), OWNER, [GUILD.id]);
 		const levels = await boardMessage(GUILD, board({ kind: "levels" }), OWNER, [GUILD.id]);
-		// One black container each; the money board's switches are rows inside it, the levels board has none.
+		// One colourless container each; the money board's switches are rows inside it, the levels board has none.
 		expect(money.components).toHaveLength(1);
-		expect(money.components[0]?.toJSON().accent_color).toBe(0);
+		expect(money.components[0]?.toJSON().accent_color).toBeUndefined();
 		expect(
 			money.components[0]?.toJSON().components.filter((part) => part.type === ComponentType.ActionRow),
 		).toHaveLength(2);

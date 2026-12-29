@@ -30,9 +30,6 @@ const MAX_TEXT = 3_900;
 
 export const MAX_ALT_TEXT = 1_024;
 
-/** Kurova's identity: every container wears a black stripe, whatever category or outcome it reports. */
-export const BLACK_ACCENT = 0x000000;
-
 /** What Discord counts: the component, everything inside it, and the button or picture beside a section. */
 function componentCount(component: APIMessageComponent): number {
 	const inside = "components" in component ? component.components : [];
@@ -86,9 +83,8 @@ export function gallery(imageUrl: string, description?: string): MediaGalleryBui
 }
 
 /**
- * A black container. `category` and a colour `accent` are accepted so existing panels keep compiling, but the
- * stripe is always black: outcome is carried by the words and emoji, not by a coloured bar. `accent: null` is
- * the one opt-out — no stripe at all, as the help pages wear.
+ * A container with no accent colour, ever: `category` and `accent` are accepted so existing panels keep
+ * compiling, but neither paints a stripe down its side. Colour belongs to embeds alone.
  */
 export function container(options: {
 	category?: Category;
@@ -96,7 +92,6 @@ export function container(options: {
 	parts: ContainerPart[];
 }): ContainerBuilder {
 	const built = new ContainerBuilder();
-	if (options.accent !== null) built.setAccentColor(BLACK_ACCENT);
 
 	for (const part of options.parts) {
 		if (part instanceof TextDisplayBuilder) built.addTextDisplayComponents(part);
@@ -211,7 +206,7 @@ function embedMarkdown(shape: EmbedShape): string {
 type Row = ActionRowBuilder<MessageActionRowComponentBuilder>;
 
 /**
- * One black container holding what an embed (or several, plus any message content) said: author and title as
+ * One container holding what an embed (or several, plus any message content) said: author and title as
  * headings, fields as bold-labelled lines, thumbnail beside the text, image as a gallery, footer as small print,
  * and the caller's action rows inside the container, where V2 requires them to live.
  */
@@ -284,7 +279,7 @@ function isRow(component: unknown): component is Row {
 }
 
 /**
- * Rewrites a message payload that carries `content` and/or `embeds` into the same message as a black Components V2
+ * Rewrites a message payload that carries `content` and/or `embeds` into the same message as a Components V2
  * container, preserving files, action rows (moved inside), ephemeral and every other option. Payloads that are
  * already V2, carry a poll or stickers (which V2 cannot hold), or say nothing at all are returned untouched.
  *
@@ -292,7 +287,7 @@ function isRow(component: unknown): component is Row {
  * itself; user mentions in the original `content`, which did ping, keep pinging.
  */
 /**
- * What `containerPayload` hands back: the caller's other options, no `content` or `embeds`, the black container,
+ * What `containerPayload` hands back: the caller's other options, no `content` or `embeds`, the container,
  * and flags carrying IsComponentsV2 (plus whatever the caller set, such as Ephemeral, which every send door that
  * accepts the caller's own flags accepts alongside it).
  */

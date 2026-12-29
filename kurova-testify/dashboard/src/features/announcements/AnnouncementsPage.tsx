@@ -224,7 +224,7 @@ function Preview({ draft }: { draft: AnnouncementDraft }): React.JSX.Element {
 					<div
 						className={
 							draft.style === "container"
-								? "rounded-field border border-black bg-black p-3 text-white shadow-sm"
+								? "border-border bg-card rounded-field border p-3 shadow-sm"
 								: "border-border bg-card rounded-field border border-l-4 p-3"
 						}
 						style={draft.style === "container" ? undefined : { borderLeftColor: draft.colour }}

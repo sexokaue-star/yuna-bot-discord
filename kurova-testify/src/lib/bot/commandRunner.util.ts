@@ -276,7 +276,7 @@ export function serialiseReply(reply: InteractionReplyOptions | InteractionEditR
 		if (!isV2(payload.flags)) {
 			outputs.push({ kind: "dropped", what: "buttons" });
 		} else {
-			// A converted embed arrives as a black container; its words can still be drawn, its controls cannot.
+			// A converted embed arrives as a container; its words can still be drawn, its controls cannot.
 			const shown = { texts: [] as string[], dropped: false };
 			for (const component of payload.components ?? []) readComponent(component, shown);
 			if (shown.texts.length > 0) outputs.push({ kind: "text", content: shown.texts.join("\n\n") });

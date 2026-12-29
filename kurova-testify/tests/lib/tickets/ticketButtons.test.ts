@@ -101,7 +101,7 @@ describe("the ticket member picker", () => {
 
 		await ticket.run({ ...inTicket, reply } as never, { client: {} as never, action: "members", args: [] });
 
-		// The picker row lives inside the black container now.
+		// The picker row lives inside the container now.
 		expect(JSON.stringify(reply.mock.calls[0]?.[0])).toContain(`"type":${String(ComponentType.UserSelect)}`);
 	});
 

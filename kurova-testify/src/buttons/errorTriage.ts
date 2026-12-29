@@ -13,7 +13,7 @@ import {
 } from "@lib/discord";
 import { truncate } from "@lib/format";
 
-/** The words and pictures an error post already shows, read back out of its black container. */
+/** The words and pictures an error post already shows, read back out of its container. */
 function shownIn(component: unknown, found: { texts: string[]; thumbnail: string | null; images: string[] }): void {
 	if (typeof component !== "object" || component === null) return;
 	const node = component as {
@@ -46,7 +46,7 @@ export default defineButton({
 		const marked = `-# Marcado como ${state} por ${interaction.user.username}`;
 		const original = interaction.message.embeds[0];
 
-		// A report posted before the black containers still carries its embed; a newer one is read back as text.
+		// A report posted before the containers still carries its embed; a newer one is read back as text.
 		if (original !== undefined) {
 			const updated = EmbedBuilder.from(original)
 				.setColor(theme.colours.default)

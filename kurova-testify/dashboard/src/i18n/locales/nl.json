@@ -782,7 +782,7 @@
 		"tokenUsername": "Hun naam, zonder link",
 		"tooLong": "Dat bericht is langer dan Discord accepteert. Maak het korter voordat je opslaat.",
 		"styleContainer": "Container",
-		"styleContainerHint": "Een zwarte Kurova-container, met een titel en het bericht."
+		"styleContainerHint": "Een Kurova-container zonder zij­kleur, met een titel en het bericht."
 	},
 	"goodbye": {
 		"summaryOn": "Er wordt een afscheid geplaatst in {{channel}} als iemand vertrekt.",
@@ -944,7 +944,7 @@
 		"colourWhite": "Wit",
 		"colourYellow": "Geel",
 		"styleContainer": "Container",
-		"styleContainerHint": "Een zwarte Kurova-container, met een titel, het bericht en de afzender."
+		"styleContainerHint": "Een Kurova-container zonder zij­kleur, met een titel, het bericht en de afzender."
 	},
 	"honeypot": {
 		"title": "Honeypot",

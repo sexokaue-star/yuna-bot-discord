@@ -807,7 +807,7 @@
 		"tokenUsername": "Su nombre, sin enlace",
 		"tooLong": "Ese mensaje es más largo de lo que Discord acepta. Acórtalo antes de guardar.",
 		"styleContainer": "Contenedor",
-		"styleContainerHint": "Un contenedor negro de Kurova, con título y mensaje."
+		"styleContainerHint": "Un contenedor de Kurova sin color lateral, con título y mensaje."
 	},
 	"goodbye": {
 		"summaryOn": "Cuando alguien se va, se publica una despedida en {{channel}}.",
@@ -974,7 +974,7 @@
 		"colourWhite": "Blanco",
 		"colourYellow": "Amarillo",
 		"styleContainer": "Contenedor",
-		"styleContainerHint": "Un contenedor negro de Kurova, con título, mensaje y autor."
+		"styleContainerHint": "Un contenedor de Kurova sin color lateral, con título, mensaje y autor."
 	},
 	"honeypot": {
 		"title": "Honeypot",

@@ -187,7 +187,7 @@ export async function boardMessage(
 	const description = boardDescription(state, guild.name, rows, standing?.rank ?? null, total);
 	image.setDescription(description);
 
-	// The picture and its switches live in the black container, as every V2 control must.
+	// The picture and its switches live in the container, as every V2 control must.
 	return {
 		...containerMessage(
 			container({ parts: [gallery("attachment://leaderboard.png", description), ...boardControls(state, viewerId)] }),

@@ -143,7 +143,7 @@ function lacksAccess(error: unknown): boolean {
 /** A claim this old that never posted was left by a run that failed, and would keep its message off the board. */
 const STALE_CLAIM_MS = MINUTE_MS;
 
-/** The words and pictures a repost already shows, read back out of its black container. */
+/** The words and pictures a repost already shows, read back out of its container. */
 function shownInPost(component: unknown, found: { texts: string[]; thumbnail: string | null; images: string[] }): void {
 	if (typeof component !== "object" || component === null) return;
 	const node = component as {
@@ -167,7 +167,7 @@ function shownInPost(component: unknown, found: { texts: string[]; thumbnail: st
 }
 
 /**
- * The same repost with a new count. A V2 post cannot be edited by its content alone, so the whole black container
+ * The same repost with a new count. A V2 post cannot be edited by its content alone, so the whole container
  * is rebuilt from what it already shows; a repost from before the containers is converted on this edit.
  */
 function recountPost(message: Message, guildId: string, post: StoredStarPost, stars: number): MessageEditOptions {

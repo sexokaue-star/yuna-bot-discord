@@ -1,13 +1,6 @@
 import { ComponentType, MessageFlags } from "discord.js";
 import { button, row } from "@lib/discord/components.util";
-import {
-	BLACK_ACCENT,
-	container,
-	containerMessage,
-	containerPayload,
-	sectionWithButton,
-	text,
-} from "@lib/discord/containers.util";
+import { container, containerMessage, containerPayload, sectionWithButton, text } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 
 const json = (builder: { toJSON(): unknown }): Record<string, unknown> => builder.toJSON() as Record<string, unknown>;
@@ -48,16 +41,14 @@ describe("sectionWithButton", () => {
 });
 
 describe("container", () => {
-	/** Kurova's stripe is black whatever the panel is about or how it turned out. */
-	it("is always black, by category, accent or neither", () => {
-		expect(BLACK_ACCENT).toBe(0x000000);
-		expect(json(container({ parts: [text("x")] })).accent_color).toBe(0);
-		expect(json(container({ category: "economy", parts: [text("x")] })).accent_color).toBe(0);
-		expect(json(container({ accent: "Red", parts: [text("x")] })).accent_color).toBe(0);
+	/** Containers never wear a stripe, whatever the panel is about or how it turned out. */
+	it("has no accent colour, by category, accent or neither", () => {
+		expect(json(container({ parts: [text("x")] })).accent_color).toBeUndefined();
+		expect(json(container({ category: "economy", parts: [text("x")] })).accent_color).toBeUndefined();
+		expect(json(container({ accent: "Red", parts: [text("x")] })).accent_color).toBeUndefined();
 	});
 
-	/** The help pages wear no stripe at all; `accent: null` is the only way to ask for that. */
-	it("drops the stripe entirely for accent: null", () => {
+	it("also drops the stripe for accent: null", () => {
 		expect(json(container({ accent: null, parts: [text("x")] })).accent_color).toBeUndefined();
 		const payload = containerPayload({ embeds: [embed({ title: "Help" })] }, { accent: null });
 		expect(json(payload.components[0]!).accent_color).toBeUndefined();
@@ -75,7 +66,7 @@ describe("containerPayload", () => {
 		footer: "Page 1",
 	});
 
-	it("turns an embed and its rows into one black container, keeping ephemeral", () => {
+	it("turns an embed and its rows into one colourless container, keeping ephemeral", () => {
 		const payload = containerPayload({
 			content: "hi <@999>",
 			embeds: [built],
@@ -89,7 +80,7 @@ describe("containerPayload", () => {
 
 		const components = payload.components as { toJSON(): Record<string, unknown> }[];
 		expect(components).toHaveLength(1);
-		expect(components[0]!.toJSON().accent_color).toBe(0);
+		expect(components[0]!.toJSON().accent_color).toBeUndefined();
 
 		const rendered = JSON.stringify(components[0]!.toJSON());
 		for (const shown of ["Sam", "## Balance", "**Wallet:** 500", "-# Page 1", "avatar.png", "card.png", "Buy"]) {

@@ -21,7 +21,7 @@ describe("/fun hack", () => {
 		expect(edits).toHaveLength(HACK_STAGES.length + 1);
 		expect(JSON.stringify(edits[HACK_STAGES.length - 1]?.[0])).toContain("100%");
 		expect(JSON.stringify(edits.at(-1)?.[0])).toContain("Missão cumprida.");
-		expect(JSON.stringify(edits.at(-1)?.[0])).toContain('"accent_color":0');
+		expect(JSON.stringify(edits.at(-1)?.[0])).not.toContain('"accent_color"');
 	});
 
 	it("refuses the bot itself and any other bot before starting", async () => {

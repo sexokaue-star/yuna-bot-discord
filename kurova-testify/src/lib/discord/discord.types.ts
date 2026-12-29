@@ -12,7 +12,7 @@ import {
 } from "discord.js";
 
 /**
- * What a paginated list returns: one embed set and its controls, converted into a black container by
+ * What a paginated list returns: one embed set and its controls, converted into a container by
  * `containerPayload` at the send boundary. New panels return `ContainerMessage` directly.
  */
 export interface RenderedScreen {

@@ -1,5 +1,3 @@
-import { resolveColor } from "discord.js";
-import { theme } from "@config/theme";
 import { parseCustomId } from "@core/button";
 import { type Card, type Rank } from "@lib/casino/casino.types";
 import { hiloMessage, instantSettledMessage, instantSpinningMessage } from "@lib/casino/casinoPanel.util";
@@ -15,8 +13,6 @@ import { coinflipOutcome, outcomeFor } from "@lib/casino/instantGames.util";
 import { buttonsOf, duplicateIds, idsOf, textOf } from "@tests/helpers/containers";
 
 const OWNER = "100000000000000001";
-const GREEN = resolveColor(theme.colours.success);
-const RED = resolveColor(theme.colours.error);
 
 function accentOf(message: { components?: unknown[] }): unknown {
 	const [box] = message.components ?? [];
@@ -90,15 +86,15 @@ describe("the settings panel", () => {
 });
 
 describe("an instant game's messages", () => {
-	/** The stripe down the message is the first thing anybody sees, before a word of it is read. */
-	it("colours a settled message green for a win and red for a loss, and leaves the spin alone", () => {
+	/** Containers wear no stripe: the headline and words carry the outcome, win or loss. */
+	it("leaves settled and spinning messages without an accent colour", () => {
 		const win = coinflipOutcome("heads", 100, () => 0);
 		const loss = coinflipOutcome("tails", 100, () => 0);
 
-		expect(accentOf(instantSettledMessage(win, 100, null, OWNER, Buffer.from("PNG")))).toBe(GREEN);
-		expect(accentOf(instantSettledMessage(loss, 100, null, OWNER, Buffer.from("PNG")))).toBe(RED);
-		expect(accentOf(instantSpinningMessage(win, 100, Buffer.from("GIF")))).not.toBe(GREEN);
-		expect(textOf(instantSettledMessage(win, 100, null, OWNER, Buffer.from("PNG")))).toContain("Congratulations");
+		expect(accentOf(instantSettledMessage(win, 100, null, OWNER, Buffer.from("PNG")))).toBeUndefined();
+		expect(accentOf(instantSettledMessage(loss, 100, null, OWNER, Buffer.from("PNG")))).toBeUndefined();
+		expect(accentOf(instantSpinningMessage(win, 100, Buffer.from("GIF")))).toBeUndefined();
+		expect(textOf(instantSettledMessage(win, 100, null, OWNER, Buffer.from("PNG")))).toContain("Parabéns");
 	});
 
 	/** Play again has to replay the same call for the same stake, or a button could change a bet nobody chose. */
@@ -151,6 +147,6 @@ describe("the hi-lo table", () => {
 
 		expect(textOf(message)).toContain("3♠");
 		expect(textOf(message)).toContain("Você perdeu 100");
-		expect(accentOf(message)).toBe(RED);
+		expect(accentOf(message)).toBeUndefined();
 	});
 });

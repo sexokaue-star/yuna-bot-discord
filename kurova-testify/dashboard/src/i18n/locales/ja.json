@@ -757,7 +757,7 @@
 		"tokenUsername": "その人の名前（リンクなし）",
 		"tooLong": "そのメッセージは Discord が受け付ける長さを超えています。保存する前に短くしてください。",
 		"styleContainer": "コンテナ",
-		"styleContainerHint": "タイトルとメッセージ入りの黒いKurovaコンテナ。"
+		"styleContainerHint": "タイトルとメッセージ入りの側面の色がないKurovaコンテナ。"
 	},
 	"goodbye": {
 		"summaryOn": "誰かが退出すると {{channel}} にお別れメッセージが投稿されます。",
@@ -914,7 +914,7 @@
 		"colourWhite": "ホワイト",
 		"colourYellow": "イエロー",
 		"styleContainer": "コンテナ",
-		"styleContainerHint": "タイトル、メッセージ、投稿者入りの黒いKurovaコンテナ。"
+		"styleContainerHint": "タイトル、メッセージ、投稿者入りの側面の色がないKurovaコンテナ。"
 	},
 	"honeypot": {
 		"title": "ハニーポット",

@@ -25,7 +25,7 @@ export function PostPreview({
 				className={cn(
 					"mt-1 text-sm break-words",
 					style === "embed" && "border-primary bg-card rounded-r-field border-l-4 p-3",
-					style === "container" && "rounded-field border border-black bg-black p-3 text-white shadow-sm",
+					style === "container" && "border-border bg-card rounded-field border p-3 shadow-sm",
 				)}
 			>
 				{blank && empty !== undefined ? (

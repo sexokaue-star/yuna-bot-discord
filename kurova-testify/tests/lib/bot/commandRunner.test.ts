@@ -218,7 +218,7 @@ describe("serialising what a command replied with", () => {
 		]);
 	});
 
-	/** A reply converted to a black container still shows its words in the dashboard. */
+	/** A reply converted to a container still shows its words in the dashboard. */
 	it("reads the text back out of a converted container", () => {
 		const converted = containerPayload({ embeds: [embed({ category: "info", title: "Pong", description: "42ms" })] });
 

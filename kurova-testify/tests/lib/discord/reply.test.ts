@@ -16,7 +16,7 @@ describe("reply", () => {
 		expect(interaction.reply).not.toHaveBeenCalled();
 	});
 
-	/** The door every command answer leaves by is where embeds become black containers. */
+	/** The door every command answer leaves by is where embeds become containers. */
 	it("sends an embed as a black Components V2 container, never as an embed", async () => {
 		const interaction = createMockInteraction();
 		await reply(interaction, {

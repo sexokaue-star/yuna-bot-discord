@@ -66,7 +66,7 @@ export function paginatedButton<T>(config: {
 				Number.parseInt(rawPage, 10) || 0,
 			);
 
-			// The arrows live inside the black container, as every V2 control must.
+			// The arrows live inside the container, as every V2 control must.
 			await interaction.update(containerPayload({ embeds: page.embeds, components: page.components }));
 		},
 	});

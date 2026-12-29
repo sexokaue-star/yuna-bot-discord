@@ -79,9 +79,8 @@ closed except `/casino settings`, the way back in, and a Play again button passe
 wallet. The dashboard's `/guilds/:id/casino` screen writes through the same `applyCasinoSettings`.
 
 **A settled message leads with what the money did.** `resultHeadline` is its first line, in Discord's largest
-type — a win congratulates by the profit, a loss names what it cost — and `container({ accent })` turns the stripe
-green, red, or yellow for a bet that came back even. Only a settled message is coloured; a spin or a live hand keeps
-the casino's own colour, because nothing has been decided yet.
+type — a win congratulates by the profit, a loss names what it cost. Containers wear no accent stripe, so the
+headline carries the outcome on its own.
 
 **Every piece of canvas text goes through `drawText` in `src/lib/canvas/text.util.ts`, never `fillText` with a
 family name.** Skia resolves a family through the host, which gave one host a serif board and a Windows host a

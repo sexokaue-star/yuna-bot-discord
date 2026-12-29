@@ -3,7 +3,7 @@ import { triageRow } from "@lib/bot/errorTriage.util";
 import { container, containerMessage, text } from "@lib/discord/containers.util";
 import { textOf } from "@tests/helpers/containers";
 
-/** The error post is a black container now, so marking it must read its words back rather than look for an embed. */
+/** The error post is a container now, so marking it must read its words back rather than look for an embed. */
 describe("the error triage buttons", () => {
 	it("re-marks a container post, keeping its words and replacing the old mark", async () => {
 		const posted = containerMessage(
@@ -29,6 +29,6 @@ describe("the error triage buttons", () => {
 		expect(textOf(sent)).toContain("Marcado como resolvido por kate");
 		expect(textOf(sent)).not.toContain("Marked as pending");
 		expect(textOf(sent)).not.toContain("pendente");
-		expect(JSON.stringify(sent)).toContain('"accent_color":0');
+		expect(JSON.stringify(sent)).not.toContain('"accent_color"');
 	});
 });

@@ -832,7 +832,7 @@
 		"tokenUsername": "Их имя, без ссылки",
 		"tooLong": "Это сообщение длиннее, чем принимает Discord. Сократите его перед сохранением.",
 		"styleContainer": "Контейнер",
-		"styleContainerHint": "Чёрный контейнер Kurova с заголовком и сообщением."
+		"styleContainerHint": "Контейнер Kurova без бокового цвета с заголовком и сообщением."
 	},
 	"goodbye": {
 		"summaryOn": "Когда кто-то уходит, в {{channel}} публикуется прощание.",
@@ -1004,7 +1004,7 @@
 		"colourWhite": "Белый",
 		"colourYellow": "Жёлтый",
 		"styleContainer": "Контейнер",
-		"styleContainerHint": "Чёрный контейнер Kurova с заголовком, сообщением и автором."
+		"styleContainerHint": "Контейнер Kurova без бокового цвета с заголовком, сообщением и автором."
 	},
 	"honeypot": {
 		"title": "Ханипот",

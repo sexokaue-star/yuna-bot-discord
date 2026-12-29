@@ -76,7 +76,7 @@ describe("paginatedButton", () => {
 			client: {} as never,
 		});
 
-		// The page arrives as a black container, its arrows inside it.
+		// The page arrives as a container, its arrows inside it.
 		const payload = interaction.update.mock.calls[0]?.[0];
 		expect(payload?.embeds).toBeUndefined();
 		expect(JSON.stringify(payload)).toContain("Page 1/2");

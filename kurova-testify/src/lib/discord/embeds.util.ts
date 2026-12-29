@@ -1,5 +1,5 @@
 import { type APIEmbedField, type ColorResolvable, EmbedBuilder } from "discord.js";
-import { type Category } from "@config/categories";
+import { CATEGORIES, type Category } from "@config/categories";
 import { LIMITS } from "@config/constants";
 import { theme } from "@config/theme";
 import { botName } from "@core/brand";
@@ -21,12 +21,14 @@ interface EmbedOptions {
 }
 
 /**
- * Every embed comes from here, and every one is black: `category` and `colour` are accepted for the callers that
- * name them, but the stripe no longer says which part of the bot answered. Most of these are converted into a
- * black Components V2 container at the send boundary (`containerPayload`); the colour covers the rest.
+ * Every embed comes from here, and embeds are the one message shape that carries colour: an explicit `colour`
+ * wins, then the category's, then the default. Most are converted into a colourless Components V2 container at
+ * the send boundary (`containerPayload`); the colour shows on the ones sent as embeds.
  */
 export function embed(options: EmbedOptions): EmbedBuilder {
-	const builder = new EmbedBuilder().setColor(theme.colours.default);
+	const builder = new EmbedBuilder().setColor(
+		options.colour ?? (options.category === undefined ? theme.colours.default : CATEGORIES[options.category].colour),
+	);
 
 	if (written(options.title)) builder.setTitle(truncate(options.title, LIMITS.embedTitle));
 	if (written(options.description)) builder.setDescription(truncate(options.description, LIMITS.embedDescription));

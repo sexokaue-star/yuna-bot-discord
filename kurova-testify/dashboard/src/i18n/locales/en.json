@@ -782,7 +782,7 @@
 		"tokenUsername": "Their name, unlinked",
 		"tooLong": "That message is longer than Discord will accept. Shorten it before saving.",
 		"styleContainer": "Container",
-		"styleContainerHint": "A black Kurova container, with a title and the message."
+		"styleContainerHint": "A Kurova container with no side colour, with a title and the message."
 	},
 	"goodbye": {
 		"summaryOn": "A goodbye is posted in {{channel}} when somebody leaves.",
@@ -944,7 +944,7 @@
 		"colourWhite": "White",
 		"colourYellow": "Yellow",
 		"styleContainer": "Container",
-		"styleContainerHint": "A black Kurova container, with a title, the message and who posted it."
+		"styleContainerHint": "A Kurova container with no side colour, with a title, the message and who posted it."
 	},
 	"honeypot": {
 		"title": "Honeypot",

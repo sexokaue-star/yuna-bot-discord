@@ -55,7 +55,7 @@ describe("testPostMessage formats", () => {
 		expect(JSON.stringify(byeEmbed.embeds?.[0])).toContain("Despedida de Test Server");
 	});
 
-	/** Container is its own choice: Components V2, no content/embeds, black accent, ping nobody in a test. */
+	/** Container is its own choice: Components V2, no content/embeds, no accent colour, ping nobody in a test. */
 	it("builds container greeting, goodbye and announcement as Components V2", async () => {
 		const greeting = await testPostMessage({ kind: "greeting", message: "Oi {user}", style: "container" }, member());
 		const goodbye = await testPostMessage(
@@ -70,7 +70,7 @@ describe("testPostMessage formats", () => {
 			expect(built.content).toBeUndefined();
 			expect(built.embeds).toBeUndefined();
 			expect(Number(built.flags ?? 0) & 32768).toBe(32768);
-			expect(JSON.stringify(built.components)).toContain('"accent_color":0');
+			expect(JSON.stringify(built.components)).not.toContain('"accent_color"');
 			expect(built.allowedMentions).toEqual({ parse: [] });
 		}
 		expect(JSON.stringify(greeting.components)).toContain("Boas-vindas a Test Server");
