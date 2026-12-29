@@ -5,7 +5,7 @@ import { type TestifyClient } from "@core/client";
 import { defineEvent } from "@core/event";
 import { publishScope } from "@core/loader";
 import { formatMs } from "@core/terminal";
-import { botVersion, printBanner } from "@lib/bot";
+import { botVersion, printBanner, siteUrl } from "@lib/bot";
 import { formatNumber } from "@lib/format";
 
 export default defineEvent({
@@ -22,6 +22,7 @@ export default defineEvent({
 		);
 
 		ready.user.setStatus("online");
+		void updateAppDescription(client, ready);
 		rotatePresence(client, ready);
 		client.timers.every("presence", INTERVALS.presenceRotationMs, () => rotatePresence(client, ready));
 	},
@@ -39,4 +40,15 @@ function rotatePresence(client: TestifyClient, ready: Client<true>): void {
 
 	const activity = activities[Math.floor(Math.random() * activities.length)];
 	if (activity) ready.user.setPresence({ activities: [{ name: activity.name, type: activity.type }] });
+}
+
+async function updateAppDescription(client: TestifyClient, ready: Client<true>): Promise<void> {
+	const site = siteUrl(client.env);
+	const description = `Seu servidor, do seu jeito. Moderação, tickets, níveis, economia e muito mais.${site === null ? "" : `\nPainel: ${site}`}`;
+	try {
+		const app = await ready.application.fetch();
+		if (app.description !== description) await ready.application.edit({ description });
+	} catch (error) {
+		client.logger.warn({ err: error instanceof Error ? error : new Error(String(error)) }, "[READY] Could not update the Discord app description.");
+	}
 }

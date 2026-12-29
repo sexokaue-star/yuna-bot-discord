@@ -1,7 +1,13 @@
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
+import {
+	eraseProfileHistory,
+	readProfileHistory,
+	setTrackerOptOut,
+	trackerOptedOut,
+} from "@database/repositories/profileHistoryRepository";
 import { containerPayload } from "@lib/discord";
-import { avatarEmbed, bannerEmbed, userInfoCard, userScreensRow } from "@lib/info";
+import { avatarEmbed, bannerEmbed, profileHistoryCard, snapshotProfile, userInfoCard, userScreensRow } from "@lib/info";
 
 export default defineButton({
 	id: "userinfo",
@@ -15,10 +21,24 @@ export default defineButton({
 
 		const target = await client.users.fetch(targetId).catch(() => null);
 		if (!target) throw new UserFacingError("Não consegui encontrar esse usuário.");
+		const member = (await interaction.guild?.members.fetch(targetId).catch(() => null)) ?? null;
+
+		if (action.startsWith("tracker-")) {
+			if (interaction.user.id !== targetId) throw new UserFacingError("Só a própria pessoa pode mexer nisso.");
+			if (action === "tracker-off") await setTrackerOptOut(targetId, true);
+			if (action === "tracker-on") await setTrackerOptOut(targetId, false);
+			if (action === "tracker-erase") await eraseProfileHistory(targetId);
+		}
 
 		if (action === "info") {
-			const member = await interaction.guild?.members.fetch(targetId).catch(() => null);
-			await interaction.update(containerPayload(userInfoCard(target, member ?? null, viewerId)));
+			await interaction.update(containerPayload(userInfoCard(target, member, viewerId)));
+			return;
+		}
+
+		if (action === "history" || action.startsWith("tracker-")) {
+			if (action === "history") await snapshotProfile(target, member).catch(() => undefined);
+			const [rows, optedOut] = await Promise.all([readProfileHistory(targetId), trackerOptedOut(targetId)]);
+			await interaction.update(containerPayload(profileHistoryCard(target, member, rows, viewerId, optedOut)));
 			return;
 		}
 

@@ -7,3 +7,4 @@ export * from "./memberCount.util";
 export * from "./profileActions.util";
 export * from "./statsEmbed.util";
 export * from "./userCards.util";
+export * from "./profileTracker.util";

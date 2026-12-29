@@ -21,7 +21,7 @@ export function listRoles(held: Collection<string, Role>, guildId: string): { co
 	};
 }
 
-const SCREENS = { info: "User info", avatar: "Avatar", banner: "Banner" } as const;
+const SCREENS = { info: "Userinfo", avatar: "Avatar", banner: "Banner", history: "Histórico" } as const;
 
 export function userScreensRow(
 	userId: string,

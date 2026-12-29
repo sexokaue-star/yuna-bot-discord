@@ -1,6 +1,6 @@
 import { defineCommand } from "@core/command";
 import { reply } from "@lib/discord";
-import { userInfoCard } from "@lib/info";
+import { recordProfileView, snapshotProfile, userInfoCard } from "@lib/info";
 
 export default defineCommand({
 	name: "userinfo",
@@ -14,6 +14,8 @@ export default defineCommand({
 		const target = interaction.options.getUser("user") ?? interaction.user;
 		const member = interaction.guild ? await interaction.guild.members.fetch(target.id).catch(() => null) : null;
 
+		await snapshotProfile(target, member).catch(() => undefined);
+		await recordProfileView(target, interaction.user.id, interaction.guildId).catch(() => undefined);
 		await reply(interaction, userInfoCard(target, member, interaction.user.id));
 	},
 });

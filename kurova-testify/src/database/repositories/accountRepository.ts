@@ -29,6 +29,7 @@ import { ModmailSettingsConfig, ModmailThread } from "@database/models/modmail.s
 import { MusicSettingsConfig } from "@database/models/musicSettings.schema";
 import { BotNotice, NoticeAck, NoticeReader } from "@database/models/notice.schema";
 import { Profile } from "@database/models/profile.schema";
+import { ProfileHistory } from "@database/models/profileHistory.schema";
 import { RaidSettingsConfig } from "@database/models/raid.schema";
 import { Reminder } from "@database/models/reminder.schema";
 import { RoleMenu } from "@database/models/roleMenu.schema";
@@ -98,6 +99,8 @@ export const ERASURE = {
 	noticeacks: { userId: "delete" },
 	noticereaders: { userId: "delete" },
 	Profile: { userId: "delete" },
+	profilehistory: { userId: "delete", viewerId: "delete" },
+	trackeroptouts: { userId: "keep" },
 	raidsettings: { updatedBy: "anonymise" },
 	reminders: { userId: "delete" },
 	servertuning: { updatedBy: "anonymise" },
@@ -161,6 +164,8 @@ export async function eraseUserData(userId: string): Promise<ErasedPost[]> {
 		NoticeReader.deleteMany({ userId }).exec(),
 		PendingVerify.deleteMany({ userId }).exec(),
 		Profile.deleteMany({ userId }).exec(),
+		ProfileHistory.deleteMany({ userId }).exec(),
+		ProfileHistory.deleteMany({ viewerId: userId }).exec(),
 		Reminder.deleteMany({ userId }).exec(),
 		UserLevel.deleteMany({ userId }).exec(),
 
