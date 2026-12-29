@@ -13,7 +13,7 @@ import {
 import { t } from '../locales/index.js';
 import {
   applyTicketVars, buildTranscript, missingTicketPermissions, sanitizeMentions,
-  ticketWelcomeContainer, ticketWelcomeSnapshot,
+  ticketWelcomeContainer, ticketWelcomeMessage, ticketWelcomeSnapshot,
 } from '../services/tickets.js';
 export { ticketWelcomeContainer } from '../services/tickets.js';
 import type { ComponentHandler, KurovaClient } from '../structures/client.js';
@@ -82,11 +82,7 @@ const tickets: ComponentHandler = {
           ],
         });
         await setTicketChannel(ticket.id, channel.id);
-        await channel.send({
-          components: [ticketWelcomeContainer(cfg, { authorId: interaction.user.id, typeName: type.name, subject, description, guildName: interaction.guild.name })],
-          flags: MessageFlags.IsComponentsV2,
-          allowedMentions: { parse: [] },
-        });
+        await channel.send(ticketWelcomeMessage(cfg, { authorId: interaction.user.id, typeName: type.name, subject, description, guildName: interaction.guild.name }) as never);
         await interaction.editReply(t(lang, 'tickets.created', { channel: `<#${channel.id}>` }));
       } catch (err) {
         await deleteTicket(ticket.id).catch(() => undefined);
@@ -110,14 +106,10 @@ const tickets: ComponentHandler = {
       const snapCfg = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
       // Edita sempre (inclusive clique repetido): botão vira cinza desativado "Assumido"
       // e tickets abertos antes do visual novo são atualizados pro container atual.
-      await interaction.editReply({
-        components: [ticketWelcomeContainer(snapCfg, {
+      await interaction.editReply(ticketWelcomeMessage(snapCfg, {
           authorId: ticket.authorId, typeName: ticket.typeName, subject: ticket.subject,
           description: ticket.description ?? '', claimedBy, guildName: interaction.guild.name,
-        })],
-        flags: MessageFlags.IsComponentsV2,
-        allowedMentions: { parse: [] },
-      } as never).catch(async () => {
+        }) as never).catch(async () => {
         if (ok) await interaction.followUp({ content: t(lang, 'tickets.claimed', { user: `<@${interaction.user.id}>` }), allowedMentions: { parse: [] } });
       });
       if (!ok) await interaction.followUp({ content: t(lang, 'tickets.claimedAlready'), flags: MessageFlags.Ephemeral });

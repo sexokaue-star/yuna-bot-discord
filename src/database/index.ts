@@ -38,6 +38,7 @@ export interface GuildConfig {
   ticketCloseLabel: string | null;
   ticketClaimEmoji: string | null;
   ticketCloseEmoji: string | null;
+  ticketStyle: 'container' | 'embed';
 }
 
 export interface TicketType { name: string; description: string }
@@ -85,6 +86,7 @@ export function defaultConfig(guildId: string): GuildConfig {
     ticketWelcomeTitle: null, ticketWelcomeText: null, ticketTranscriptNotice: null,
     ticketClaimedText: null, ticketCloseConfirmText: null,
     ticketClaimLabel: null, ticketCloseLabel: null, ticketClaimEmoji: null, ticketCloseEmoji: null,
+    ticketStyle: 'container',
   };
 }
 
@@ -129,7 +131,8 @@ export async function ensureSchema() {
     ADD COLUMN IF NOT EXISTS ticket_claim_label TEXT,
     ADD COLUMN IF NOT EXISTS ticket_close_label TEXT,
     ADD COLUMN IF NOT EXISTS ticket_claim_emoji TEXT,
-    ADD COLUMN IF NOT EXISTS ticket_close_emoji TEXT`);
+    ADD COLUMN IF NOT EXISTS ticket_close_emoji TEXT,
+    ADD COLUMN IF NOT EXISTS ticket_style TEXT NOT NULL DEFAULT 'container'`);
   // Tickets (etapa 1: esquema pronto; abertura na etapa 2, fechamento na 3).
   // Guarda só o necessário: quem abriu, tipo, assunto/descrição, canal e estado.
   await pool.query(`CREATE TABLE IF NOT EXISTS tickets(
@@ -204,6 +207,7 @@ function rowToCfg(r: any): GuildConfig {
     ticketCloseLabel: r.ticket_close_label ?? null,
     ticketClaimEmoji: r.ticket_claim_emoji ?? null,
     ticketCloseEmoji: r.ticket_close_emoji ?? null,
+    ticketStyle: r.ticket_style === 'embed' ? 'embed' : 'container',
   };
 }
 
@@ -225,20 +229,20 @@ export async function saveGuildConfig(cfgIn: GuildConfig): Promise<GuildConfig> 
     await pool.query(
       `INSERT INTO guild_configs(guild_id,modules,welcome_channel_id,welcome_message,goodbye_channel_id,goodbye_message,autorole_id,
         prefix,language,log_channel_id,anti_spam,anti_link,blocked_words,xp_per_message,level_up_channel_id,command_toggles,
-        ticket_channel_id,ticket_category_id,ticket_staff_role_id,ticket_log_channel_id,ticket_message,ticket_types,ticket_message_id,ticket_welcome_title,ticket_welcome_text,ticket_transcript_notice,ticket_claimed_text,ticket_close_confirm_text,ticket_claim_label,ticket_close_label,ticket_claim_emoji,ticket_close_emoji,updated_at)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,now())
+        ticket_channel_id,ticket_category_id,ticket_staff_role_id,ticket_log_channel_id,ticket_message,ticket_types,ticket_message_id,ticket_welcome_title,ticket_welcome_text,ticket_transcript_notice,ticket_claimed_text,ticket_close_confirm_text,ticket_claim_label,ticket_close_label,ticket_claim_emoji,ticket_close_emoji,ticket_style,updated_at)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,now())
        ON CONFLICT(guild_id) DO UPDATE SET modules=$2,welcome_channel_id=$3,welcome_message=$4,goodbye_channel_id=$5,
         goodbye_message=$6,autorole_id=$7,prefix=$8,language=$9,log_channel_id=$10,anti_spam=$11,anti_link=$12,
         blocked_words=$13,xp_per_message=$14,level_up_channel_id=$15,command_toggles=$16,
         ticket_channel_id=$17,ticket_category_id=$18,ticket_staff_role_id=$19,ticket_log_channel_id=$20,
-        ticket_message=$21,ticket_types=$22,ticket_message_id=$23,ticket_welcome_title=$24,ticket_welcome_text=$25,ticket_transcript_notice=$26,ticket_claimed_text=$27,ticket_close_confirm_text=$28,ticket_claim_label=$29,ticket_close_label=$30,ticket_claim_emoji=$31,ticket_close_emoji=$32,updated_at=now()`,
+        ticket_message=$21,ticket_types=$22,ticket_message_id=$23,ticket_welcome_title=$24,ticket_welcome_text=$25,ticket_transcript_notice=$26,ticket_claimed_text=$27,ticket_close_confirm_text=$28,ticket_claim_label=$29,ticket_close_label=$30,ticket_claim_emoji=$31,ticket_close_emoji=$32,ticket_style=$33,updated_at=now()`,
       [cfg.guildId, JSON.stringify(cfg.modules), cfg.welcomeChannelId, cfg.welcomeMessage, cfg.goodbyeChannelId,
        cfg.goodbyeMessage, cfg.autoroleId, cfg.prefix, cfg.language, cfg.logChannelId, cfg.antiSpam, cfg.antiLink,
        JSON.stringify(cfg.blockedWords), cfg.xpPerMessage, cfg.levelUpChannelId, JSON.stringify(cfg.commandToggles),
        cfg.ticketChannelId, cfg.ticketCategoryId, cfg.ticketStaffRoleId, cfg.ticketLogChannelId,
        cfg.ticketMessage, JSON.stringify(cfg.ticketTypes), cfg.ticketMessageId,
        cfg.ticketWelcomeTitle, cfg.ticketWelcomeText, cfg.ticketTranscriptNotice, cfg.ticketClaimedText,
-       cfg.ticketCloseConfirmText, cfg.ticketClaimLabel, cfg.ticketCloseLabel, cfg.ticketClaimEmoji, cfg.ticketCloseEmoji]);
+       cfg.ticketCloseConfirmText, cfg.ticketClaimLabel, cfg.ticketCloseLabel, cfg.ticketClaimEmoji, cfg.ticketCloseEmoji, cfg.ticketStyle]);
   }
   cache.set(cfg.guildId, { at: Date.now(), cfg });
   return cfg;
@@ -304,6 +308,7 @@ export function sanitizeConfig(guildId: string, input: any): GuildConfig {
     ticketCloseLabel: s(input?.ticketCloseLabel, 40),
     ticketClaimEmoji: sanitizeButtonEmoji(input?.ticketClaimEmoji),
     ticketCloseEmoji: sanitizeButtonEmoji(input?.ticketCloseEmoji),
+    ticketStyle: input?.ticketStyle === 'embed' ? 'embed' : 'container',
   };
 }
 

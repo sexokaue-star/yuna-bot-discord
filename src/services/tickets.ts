@@ -85,7 +85,7 @@ export function ticketWelcomeSnapshot(cfg: GuildConfig) {
     ticketWelcomeText: cfg.ticketWelcomeText, ticketTranscriptNotice: cfg.ticketTranscriptNotice,
     ticketClaimedText: cfg.ticketClaimedText, ticketCloseConfirmText: cfg.ticketCloseConfirmText,
     ticketClaimLabel: cfg.ticketClaimLabel, ticketCloseLabel: cfg.ticketCloseLabel,
-    ticketClaimEmoji: cfg.ticketClaimEmoji, ticketCloseEmoji: cfg.ticketCloseEmoji,
+    ticketClaimEmoji: cfg.ticketClaimEmoji, ticketCloseEmoji: cfg.ticketCloseEmoji, ticketStyle: cfg.ticketStyle,
   };
 }
 
@@ -140,4 +140,40 @@ export function buildTranscript(header: string, messages: Array<{
     for (const a of m.attachments) lines.push(`  [anexo] ${a}`);
   }
   return new AttachmentBuilder(Buffer.from(lines.join('\n'), 'utf8'), { name: 'transcricao.txt' });
+}
+
+import { EmbedBuilder, MessageFlags } from 'discord.js';
+
+/** Payload da mensagem dentro do ticket no estilo salvo (snapshot). */
+export function ticketWelcomeMessage(cfg: GuildConfig, opts: TicketWelcomeOpts) {
+  if (cfg.ticketStyle !== 'embed') {
+    return { components: [ticketWelcomeContainer(cfg, opts)], flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] as never[] } };
+  }
+  const lang = cfg.language;
+  const vars: TicketVars = {
+    usuario: `<@${opts.authorId}>`, tipo: sanitizeMentions(opts.typeName),
+    assunto: sanitizeMentions(opts.subject), descricao: sanitizeMentions(opts.description),
+    atendente: opts.claimedBy ? `<@${opts.claimedBy}>` : '—', servidor: sanitizeMentions(opts.guildName || ''),
+  };
+  const tpl = (v: string | null, key: Parameters<typeof t>[1]) => applyTicketVars(v ?? t(lang, key), vars);
+  const title = cfg.ticketWelcomeTitle === '' ? '' : tpl(cfg.ticketWelcomeTitle, 'tickets.defaultTitle').replace(/^#+\s*/, '').trim();
+  const welcome = tpl(cfg.ticketWelcomeText, 'tickets.defaultWelcomeText').trim();
+  const status = opts.claimedBy ? tpl(cfg.ticketClaimedText, 'tickets.defaultClaimedText') : t(lang, 'tickets.statusWaiting');
+  const notice = tpl(cfg.ticketTranscriptNotice, 'tickets.defaultTranscriptNotice').replace(/^-#\s*/, '');
+  const quote = vars.descricao.split('\n').map((l) => `> ${l}`).join('\n');
+  const embed = new EmbedBuilder().setColor(0x000000)
+    .setDescription([welcome, `-# ${t(lang, 'tickets.authorLine', { user: `<@${opts.authorId}>` })}`].filter(Boolean).join('\n').slice(0, 4000))
+    .addFields(
+      { name: vars.assunto.slice(0, 256) || '—', value: quote.slice(0, 1024) || '—' },
+      { name: '\u200b', value: `${status}\n-# ${notice}`.slice(0, 1024) },
+    );
+  if (title) embed.setTitle(title.slice(0, 256));
+  const claim = new ButtonBuilder().setCustomId('ticket:claim')
+    .setLabel((opts.claimedBy ? t(lang, 'tickets.claimedLabel') : (cfg.ticketClaimLabel || t(lang, 'tickets.claim'))).slice(0, 80))
+    .setStyle(ButtonStyle.Secondary).setDisabled(!!opts.claimedBy);
+  const ce = parseButtonEmoji(cfg.ticketClaimEmoji); if (ce) { try { claim.setEmoji(ce); } catch { /* inválido */ } }
+  const close = new ButtonBuilder().setCustomId('ticket:close')
+    .setLabel((cfg.ticketCloseLabel || t(lang, 'tickets.close')).slice(0, 80)).setStyle(ButtonStyle.Danger);
+  const cle = parseButtonEmoji(cfg.ticketCloseEmoji); if (cle) { try { close.setEmoji(cle); } catch { /* inválido */ } }
+  return { embeds: [embed], components: [new ActionRowBuilder<ButtonBuilder>().addComponents(claim, close)], allowedMentions: { parse: [] as never[] } };
 }

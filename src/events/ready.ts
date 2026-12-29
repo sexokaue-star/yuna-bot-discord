@@ -1,6 +1,6 @@
 import { Events, MessageFlags } from 'discord.js';
 import { getGuildConfig, listOpenTickets, type GuildConfig } from '../database/index.js';
-import { ticketWelcomeContainer } from '../services/tickets.js';
+import { ticketWelcomeMessage } from '../services/tickets.js';
 import type { BotEvent, KurovaClient } from '../structures/client.js';
 import { logger } from '../utils/logger.js';
 
@@ -22,14 +22,13 @@ async function refreshOpenTickets(client: KurovaClient) {
         if (!welcome) continue;
         const cfg = await getGuildConfig(ticket.guildId);
         const snapCfg = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
-        await welcome.edit({
-          components: [ticketWelcomeContainer(snapCfg, {
+        // Aberto mantém o estilo do snapshot; não converte V2<->embed na edição.
+        const isV2 = welcome.flags?.has?.(MessageFlags.IsComponentsV2);
+        if ((snapCfg.ticketStyle === 'embed') === !!isV2) continue;
+        await welcome.edit(ticketWelcomeMessage(snapCfg, {
             authorId: ticket.authorId, typeName: ticket.typeName, subject: ticket.subject,
             description: ticket.description ?? '', claimedBy: ticket.claimedBy, guildName: guild.name,
-          })],
-          flags: MessageFlags.IsComponentsV2,
-          allowedMentions: { parse: [] },
-        } as never);
+          }) as never);
       } catch { /* canal apagado/sem acesso: ignora */ }
     }
   } catch { /* sem banco: ignora */ }

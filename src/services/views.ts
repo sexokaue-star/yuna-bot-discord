@@ -144,7 +144,7 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 .tkprev .tk-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tkprev .tk-btn{border-radius:4px;padding:6px 14px;font-weight:600;color:#fff;background:#4e5058}
 .tkprev .tk-btn.red{background:#da373c}
-.tkprev .tk-btn{display:inline-flex;align-items:center;gap:6px}.tkprev .tk-btn img{width:18px;height:18px;object-fit:contain}
+.tkprev.embed{border-left:4px solid #000;background:#2b2d31}.tkprev .tk-btn{display:inline-flex;align-items:center;gap:6px}.tkprev .tk-btn img{width:18px;height:18px;object-fit:contain}
 .preview .mention{background:rgba(192,192,192,.35);border-radius:4px;padding:0 3px;color:#f5f5f5}
 .rankrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:2px solid rgba(192,192,192,.2)}
 .rankrow .pos{font-weight:900;width:34px;color:var(--accent)}
@@ -786,6 +786,7 @@ export function panelPage(opts: {
       <h3 style="margin:22px 0 4px">${t('ticketWelcomeTitle')}</h3>
       <p class="muted">${t('ticketWelcomeSub')}</p>
       <p class="muted">${t('ticketVarsLabel')} <code>{usuario}</code> <code>{tipo}</code> <code>{assunto}</code> <code>{descricao}</code> <code>{atendente}</code> <code>{servidor}</code></p>
+      <label>${t('ticketStyleLabel')}<select id="ticketStyle"><option value="container" ${cfg.ticketStyle!=='embed'?'selected':''}>${t('ticketStyleContainer')}</option><option value="embed" ${cfg.ticketStyle==='embed'?'selected':''}>${t('ticketStyleEmbed')}</option></select></label>
       <label>${t('ticketFieldTitle')} <span class="muted">(100)</span><input id="ticketWelcomeTitle" maxlength="100" value="${esc(cfg.ticketWelcomeTitle ?? bt(cfg.language, 'tickets.defaultTitle'))}"></label>
       <label>${t('ticketFieldWelcome')} <span class="muted">(500)</span><textarea id="ticketWelcomeText" maxlength="500" rows="3">${esc(cfg.ticketWelcomeText ?? bt(cfg.language, 'tickets.defaultWelcomeText'))}</textarea></label>
       <label>${t('ticketFieldNotice')} <span class="muted">(300)</span><textarea id="ticketTranscriptNotice" maxlength="300" rows="2">${esc(cfg.ticketTranscriptNotice ?? bt(cfg.language, 'tickets.defaultTranscriptNotice'))}</textarea></label>
@@ -810,7 +811,7 @@ export function panelPage(opts: {
         function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
         function draw(){
           sample.tipo=document.getElementById('ticketTypeName0').value||${safeJson(t('ticketPreviewType'))};
-          var pv=document.getElementById('ticketPreview');pv.textContent='';
+          var pv=document.getElementById('ticketPreview');pv.textContent='';pv.className='tkprev'+(val('ticketStyle')==='embed'?' embed':'');
           var title=val('ticketWelcomeTitle').trim();
           if(title)pv.appendChild(el('div','tk-title',fill(title.replace(/^#+\s*/,''))));
           var welcome=val('ticketWelcomeText').trim();if(welcome)pv.appendChild(el('div',null,fill(welcome)));
@@ -831,7 +832,7 @@ export function panelPage(opts: {
           btns.appendChild(tkBtn('tk-btn red','ticketCloseEmoji','ticketCloseLabel',defaults.close));
           pv.appendChild(btns);
         }
-        ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText','ticketCloseConfirmText','ticketClaimLabel','ticketCloseLabel','ticketClaimEmoji','ticketCloseEmoji','ticketTypeName0'].forEach(function(id){document.getElementById(id).addEventListener('input',draw);});
+        ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText','ticketCloseConfirmText','ticketClaimLabel','ticketCloseLabel','ticketClaimEmoji','ticketCloseEmoji','ticketTypeName0','ticketStyle'].forEach(function(id){document.getElementById(id).addEventListener('input',draw);});
         document.getElementById('ticketRestoreBtn').addEventListener('click',function(){
           document.getElementById('ticketWelcomeTitle').value=defaults.title;
           document.getElementById('ticketWelcomeText').value=defaults.welcome;
@@ -840,7 +841,7 @@ export function panelPage(opts: {
           document.getElementById('ticketCloseConfirmText').value=defaults.closeConfirm;
           document.getElementById('ticketClaimLabel').value=defaults.claim;
           document.getElementById('ticketCloseLabel').value=defaults.close;
-          document.getElementById('ticketClaimEmoji').value='';
+          document.getElementById('ticketStyle').value='container';document.getElementById('ticketClaimEmoji').value='';
           document.getElementById('ticketCloseEmoji').value='';
           document.getElementById('ticketWelcomeTitle').dispatchEvent(new Event('input',{bubbles:true}));
           draw();
@@ -876,7 +877,7 @@ export function panelPage(opts: {
       + hiddenVal('ticketCloseConfirmText', cfg.ticketCloseConfirmText ?? bt(cfg.language, 'tickets.defaultCloseConfirm'))
       + hiddenVal('ticketClaimLabel', cfg.ticketClaimLabel ?? bt(cfg.language, 'tickets.claim'))
       + hiddenVal('ticketCloseLabel', cfg.ticketCloseLabel ?? bt(cfg.language, 'tickets.close'))
-      + hiddenVal('ticketClaimEmoji', cfg.ticketClaimEmoji || '') + hiddenVal('ticketCloseEmoji', cfg.ticketCloseEmoji || '')
+      + hiddenVal('ticketClaimEmoji', cfg.ticketClaimEmoji || '') + hiddenVal('ticketCloseEmoji', cfg.ticketCloseEmoji || '') + hiddenVal('ticketStyle', cfg.ticketStyle || 'container')
       : hiddenVal('ticketMessageId', cfg.ticketMessageId || ''),
     section !== 'comandos' ? COMMANDS.map((c) => `<input type="hidden" id="cmd-${c}" data-checked="${cfg.commandToggles[c] !== false ? '1' : ''}">`).join('') : '',
   ].join('');
@@ -904,7 +905,7 @@ export function panelPage(opts: {
       ticketWelcomeTitle:val('ticketWelcomeTitle'),ticketWelcomeText:val('ticketWelcomeText'),
       ticketTranscriptNotice:val('ticketTranscriptNotice'),ticketClaimedText:val('ticketClaimedText'),
       ticketCloseConfirmText:val('ticketCloseConfirmText'),ticketClaimLabel:val('ticketClaimLabel'),
-      ticketCloseLabel:val('ticketCloseLabel'),ticketClaimEmoji:val('ticketClaimEmoji'),ticketCloseEmoji:val('ticketCloseEmoji')};
+      ticketCloseLabel:val('ticketCloseLabel'),ticketClaimEmoji:val('ticketClaimEmoji'),ticketCloseEmoji:val('ticketCloseEmoji'),ticketStyle:val('ticketStyle')};
     modules.forEach(m=>body.modules[m]=on('mod-'+m));
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});

@@ -528,7 +528,7 @@ test('tickets etapa 1: config, tipos até 5, painel e container de abertura', as
 });
 
 test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', async () => {
-  const { ticketWelcomeContainer, sanitizeMentions, applyTicketVars, buildTranscript, parseButtonEmoji } = await import('../dist/services/tickets.js');
+  const { ticketWelcomeContainer, ticketWelcomeMessage, ticketWelcomeSnapshot, sanitizeMentions, applyTicketVars, buildTranscript, parseButtonEmoji } = await import('../dist/services/tickets.js');
   const { sanitizeButtonEmoji } = await import('../dist/database/index.js');
   for (const [lang, claim, close, title] of [['pt-BR','Assumir','Fechar','Atendimento'],['en-US','Claim','Close','Support'],['es-ES','Asumir','Cerrar','Atención']]) {
     const cfg = sanitizeConfig('123', { language: lang });
@@ -570,6 +570,18 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
   const claimed = JSON.stringify(claimedJson);
   assert.match(claimed, /Com <@222>/); assert.match(claimed, /Assumido/);
   assert.match(claimed, /"disabled":true/); assert.match(claimed, /"style":2/); assert.match(claimed, /"style":4/);
+  // estilo embed preto vs container, snapshot mantém estilo
+  const embedCfg = sanitizeConfig('123', { ticketStyle:'embed', ticketWelcomeText:'Oi @everyone' });
+  assert.equal(embedCfg.ticketStyle, 'embed');
+  assert.equal(sanitizeConfig('123', { ticketStyle:'lixo' }).ticketStyle, 'container');
+  assert.equal(ticketWelcomeSnapshot(embedCfg).ticketStyle, 'embed');
+  const em = ticketWelcomeMessage(embedCfg, { authorId:'111', typeName:'Bug', subject:'@here erro', description:'<@&555> x', guildName:'Srv' });
+  assert.equal(em.embeds[0].toJSON().color, 0);
+  assert.equal(em.flags, undefined);
+  const emJson = JSON.stringify(em.embeds[0].toJSON()) + JSON.stringify(em.components[0].toJSON());
+  assert.doesNotMatch(emJson, /<@&555>/); assert.match(emJson, /ticket:claim/); assert.match(emJson, /ticket:close/);
+  const cm = ticketWelcomeMessage(sanitizeConfig('123', {}), { authorId:'111', typeName:'Bug', subject:'x', description:'y' });
+  assert.ok(cm.flags); assert.equal(cm.embeds, undefined);
   // transcrição
   const file = buildTranscript('Cabeçalho', [{ authorTag:'a#1', createdAt:new Date(0), content:'oi', attachments:['https://x/y.png'] }]);
   assert.equal(file.name, 'transcricao.txt');
@@ -579,7 +591,7 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
   const guild = { id: '123', name: 'Teste', icon: null, permissions: '8', owner: true };
   const html = panelPage({ session, guild, cfg: sanitizeConfig('123', {}), section: 'tickets' });
   for (const needle of ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText',
-    'ticketCloseConfirmText','ticketClaimLabel','ticketCloseEmoji','ticketPreview','ticketRestoreBtn',
+    'ticketCloseConfirmText','ticketClaimLabel','ticketCloseEmoji','ticketPreview','ticketRestoreBtn','ticketStyle','embed preto',
     'Restaurar padrão','tk-subject','{usuario}','{atendente}','◆ Atendimento','cdn.discordapp.com/emojis/'])
     assert.match(html, new RegExp(needle.replace(/[{}]/g, '\\$&')));
   for (const key of ['tickets.modal.title','tickets.alreadyOpen','tickets.created','tickets.staffOnly','tickets.defaultTitle','tickets.defaultCloseConfirm','tickets.closedDm'])
