@@ -2,7 +2,7 @@ import { MessageFlags, type StringSelectMenuInteraction } from 'discord.js';
 import type { ComponentHandler } from '../structures/client.js';
 import { getGuildConfig } from '../database/index.js';
 import {
-  buildUserinfoData, userinfoContainer, type UserinfoView,
+  buildUserinfoData, userinfoPayload, type UserinfoView,
 } from '../commands/utilidades/userinfo.js';
 import { t } from '../locales/index.js';
 
@@ -26,9 +26,11 @@ const userinfoMenu: ComponentHandler = {
       interaction.user.displayName || interaction.user.username,
       guildId || interaction.guildId, view, false).catch(() => null);
     if (!data) return;
+    const payload = userinfoPayload(data);
     await interaction.editReply({
-      components: [userinfoContainer(data)],
-      flags: MessageFlags.IsComponentsV2,
+      content: payload.content,
+      embeds: payload.embeds,
+      components: payload.components as never,
       allowedMentions: { parse: [] },
     });
   },

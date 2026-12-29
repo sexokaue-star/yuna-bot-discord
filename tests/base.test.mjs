@@ -472,17 +472,17 @@ test('banner: container V2 sem accent, MediaGallery, botão, sem banner, i18n e 
   assert.match(util, /k!banner/);
 });
 
-import userinfoCmd, { loadingContainer, errorContainer, userinfoContainer, badgeNames, checkBoostAcrossGuilds, relativeAge, formatDate } from '../dist/commands/utilidades/userinfo.js';
+import userinfoCmd, { loadingEmbed, errorEmbed, userinfoPayload, MENU_VIEWS, badgeNames, checkBoostAcrossGuilds, relativeAge, formatDate } from '../dist/commands/utilidades/userinfo.js';
 test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   for (const [lang, loading, err] of [
     ['pt-BR', /Buscando informações de Vitor\.\.\./, /Não consegui buscar/],
     ['en-US', /Fetching information for Vitor\.\.\./, /couldn't fetch/],
     ['es-ES', /Buscando información de Vitor\.\.\./, /No pude buscar/]]) {
-    const lj = loadingContainer('Vitor', lang).toJSON();
-    assert.equal(lj.type, 17); assert.equal(lj.accent_color, undefined);
+    const lj = loadingEmbed('Vitor', lang).toJSON();
+    assert.equal(lj.color, 0xa259ff);
     assert.match(JSON.stringify(lj), loading);
-    assert.match(JSON.stringify(lj), /kurova_loading/); // emoji animado cadastrado
-    assert.match(JSON.stringify(errorContainer(lang).toJSON()), err);
+    assert.match(JSON.stringify(lj), /kurova_loading/);
+    assert.match(JSON.stringify(errorEmbed(lang).toJSON()), err);
   }
   const user = { id: '111111111111111111', username: 'vitor', displayName: 'Vitor', bot: false,
     createdAt: new Date('2020-01-01T00:00:00Z'), displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/111/abc.png?size=256' };
@@ -498,9 +498,11 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   assert.match(relativeAge(new Date('2021-05-27T00:00:00Z'), 'pt-BR', new Date('2026-12-28T00:00:00Z')), /5 anos 7 meses/);
   const base = { user: richUser, member, xp: { xp: 250, level: 3 }, lang: 'pt-BR',
     requesterId: user.id, requesterName: 'Vitor', guildId: '999', views: 18 };
-  const json = userinfoContainer(base).toJSON();
-  assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
-  const text = JSON.stringify(json);
+  const payload = userinfoPayload(base);
+  const json = payload.embeds[0].toJSON();
+  assert.equal(json.color, 0xa259ff); assert.equal(json.author.name, 'Vitor');
+  assert.ok(json.thumbnail.url); assert.equal(json.footer.text.includes('Visualizações: 18'), true);
+  const text = JSON.stringify({ content: payload.content, embed: json, components: payload.components.map((c) => c.toJSON()) });
   assert.match(text, /Vitor/); assert.match(text, /111111111111111111/);
   assert.match(text, /Menção/); assert.match(text, /<@111111111111111111>/);
   assert.match(text, /Insígnias/); assert.match(text, /<:badge_activedev:1587318580658049166>/); assert.match(text, /<:badge_bravery:1587318593572573376>/); assert.match(text, /<:badge_nitro:1587321078902947870>/); assert.match(text, /<:badge_booster:1587321089032454165>/);
@@ -509,16 +511,15 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
   assert.match(text, /Comando executado por: Vitor \| Visualizações: 18/);
   assert.match(text, /Mais informações\./);
-  for (const opt of ['Avatar', 'Banner', 'Tag de servidor', 'Cores do perfil', 'Cargos', 'Nível e XP']) {
-    assert.match(text, new RegExp(opt));
-  }
+  assert.deepEqual(MENU_VIEWS, ['avatar', 'guildTag', 'colors', 'oldNames', 'oldAvatars', 'oldBanners', 'lastMessages', 'lastCall', 'servers', 'viewHistory']);
+  assert.doesNotMatch(text, /"label":"(Banner|Cargos|Nível e XP|Perfil)"/);
   for (const opt of ['Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']) {
     assert.match(text, new RegExp(opt));
   }
   assert.doesNotMatch(text, /privou o perfil/);
   assert.doesNotMatch(text, /Histórico próprio da Kurova/); // nota de privacidade fora da vista principal
-  assert.match(text, /`  vitor  `/); assert.match(text, /`  111111111111111111  `/); // caixas grandes Tag/ID
-  assert.match(text, /-# .*Informações de perfil como \*\*bio\*\*/); assert.match(text, /-# .*histórico da Kurova começa agora/); assert.match(text, /Hoje às/);
+  assert.match(text, /`vitor`/); assert.match(text, /`111111111111111111`/);
+  assert.match(text, /-# .*Informações de perfil como \*\*bio\*\*/); assert.match(text, /-# .*histórico da Kurova começa agora/); assert.ok(json.timestamp);
   assert.doesNotMatch(text, /quinta-feira|segunda-feira/); // data sem dia da semana
   assert.equal(formatDate(new Date('2021-05-27T14:48:00Z'), 'pt-BR'), '27 de maio de 2021, às 11:48');
   assert.deepEqual(badgeNames({ flags: null, publicFlags: { toArray: () => ['HypeSquadOnlineHouse3'] } }), ['HypeSquad Balance']);
@@ -545,15 +546,17 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
     ['1', fakeGuild('Atual', plainMember)], ['2', fakeGuild('Outro', plainMember)]]) } }, user.id);
   assert.equal(check.boosting, false);
   // container: membro atual sem premiumSince + boosting=true mostra badge com emoji original
-  const crossText = JSON.stringify(userinfoContainer({
-    ...base, member: { ...member, premiumSince: null }, boosting: true }).toJSON());
+  const crossText = JSON.stringify(userinfoPayload({
+    ...base, member: { ...member, premiumSince: null }, boosting: true }).embeds[0].toJSON());
   assert.match(crossText, /<:badge_booster:\d+>/); assert.doesNotMatch(crossText, /Server Booster/);
-  const noBadgeText = JSON.stringify(userinfoContainer({
+  const noBadgeText = JSON.stringify(userinfoPayload({
     ...base, user: { ...user, flags: { toArray: () => [] }, avatar: 'static', banner: null },
-    member: { ...member, premiumSince: null }, boosting: false }).toJSON());
+    member: { ...member, premiumSince: null }, boosting: false }).embeds[0].toJSON());
   assert.match(noBadgeText, /Nenhuma insígnia pública\./);
-  const menu = json.components.at(-1).components[0];
+  const menu = payload.components.at(-1).toJSON().components[0];
   assert.equal(menu.placeholder, 'Mais informações.');
+  assert.deepEqual(menu.options.map((o) => o.label),
+    ['Avatar', 'Tag de servidor', 'Cores do perfil', 'Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']);
   assert.equal(menu.options.some((o) => o.default), false); // placeholder visível, não "Perfil"
   assert.ok(menu.options.every((o) => o.emoji?.id));
   const hist = { entries: [
@@ -564,36 +567,39 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
       lastVoiceAt: new Date(), lastVoiceChannel: 'Call 1' }],
     viewLog: [{ viewerId: '222', viewerName: 'Maria', viewedAt: new Date() }] };
   const hb = { ...base, history: hist, servers: ['Kurova Suporte'] };
-  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'oldNames' }).toJSON()), /vitor\\\\_antigo/);
-  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'oldAvatars' }).toJSON()), /avatars\/111111111111111111\/oldhash\.png/);
-  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'oldBanners' }).toJSON()), /banners\/111111111111111111\/a_oldbanner\.gif/);
-  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'lastMessages' }).toJSON()), /#geral \(Suporte\)/);
-  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'lastCall' }).toJSON()), /#Call 1 \(Suporte\)/);
-  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'servers' }).toJSON()), /Kurova Suporte/);
-  assert.match(JSON.stringify(userinfoContainer({ ...hb, view: 'viewHistory' }).toJSON()), /Maria/);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'oldNames' }).toJSON()), /histórico da Kurova começa agora/);
+  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'oldNames' }).embeds[0].toJSON()), /vitor\\\\_antigo/);
+  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'oldAvatars' }).embeds[0].toJSON()), /avatars\/111111111111111111\/oldhash\.png/);
+  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'oldBanners' }).embeds[0].toJSON()), /banners\/111111111111111111\/a_oldbanner\.gif/);
+  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'lastMessages' }).embeds[0].toJSON()), /#geral \(Suporte\)/);
+  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'lastCall' }).embeds[0].toJSON()), /#Call 1 \(Suporte\)/);
+  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'servers' }).embeds[0].toJSON()), /Kurova Suporte/);
+  assert.match(JSON.stringify(userinfoPayload({ ...hb, view: 'viewHistory' }).embeds[0].toJSON()), /Maria/);
+  assert.match(JSON.stringify(userinfoPayload({ ...base, view: 'oldNames' }).embeds[0].toJSON()), /histórico da Kurova começa agora/);
   // vistas do menu
-  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'roles' }).toJSON()), /Membro/);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'level' }).toJSON()), /Nível.*3.*XP.*250/);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'guildTag' }).toJSON()), /KUR/);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'colors' }).toJSON()), /#a98bff/);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'banner' }).toJSON()), /não tem banner/);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, view: 'avatar' }).toJSON()), /avatars\/111\/abc\.png/);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, lang: 'en-US' }).toJSON()), /More information\./);
-  assert.match(JSON.stringify(userinfoContainer({ ...base, lang: 'es-ES' }).toJSON()), /Más información\./);
+  assert.match(JSON.stringify(userinfoPayload({ ...base, view: 'guildTag' }).embeds[0].toJSON()), /KUR/);
+  const tagFull = userinfoPayload({ ...base, view: 'guildTag', tagGuild: { id: '1170244061760868403', name: 'Advanced', iconUrl: 'https://cdn.discordapp.com/icons/1/a.png', memberCount: 14879, boostCount: 25, boostTier: 3, description: 'Filmes e séries' } });
+  assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /Advanced \(1170244061760868403\)/);
+  assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /14\.879|14,879/);
+  assert.match(JSON.stringify(tagFull.embeds[0].toJSON()), /25 \(Nível 3\)/);
+  assert.match(JSON.stringify(userinfoPayload({ ...base, view: 'colors' }).embeds[0].toJSON()), /#A98BFF/);
+  const avatarView = userinfoPayload({ ...base, view: 'avatar' });
+  assert.match(JSON.stringify(avatarView.embeds[0].toJSON()), /avatars\/111\/abc\.png/);
+  assert.match(JSON.stringify(avatarView.components.map((c) => c.toJSON())), /Abrir no navegador/);
+  assert.match(JSON.stringify(userinfoPayload({ ...base, lang: 'en-US' }).components.map((c) => c.toJSON())), /More information\./);
+  assert.match(JSON.stringify(userinfoPayload({ ...base, lang: 'es-ES' }).components.map((c) => c.toJSON())), /Más información\./);
   // run: carregamento primeiro, depois edita a mesma mensagem (sem espera)
   const calls = [];
   const fakeClient = { users: { fetch: async () => user }, guilds: { cache: new Map() } };
   await userinfoCmd.run({ userId: user.id, guildId: null, targetUser: user,
-    reply: async ({ components }) => { calls.push(['reply', JSON.stringify(components[0].toJSON())]);
-      return { edit: async ({ components: next }) => calls.push(['edit', JSON.stringify(next[0].toJSON())]) }; } },
+    reply: async ({ embeds }) => { calls.push(['reply', JSON.stringify(embeds[0].toJSON())]);
+      return { edit: async ({ embeds: next }) => calls.push(['edit', JSON.stringify(next[0].toJSON())]) }; } },
     fakeClient);
   assert.equal(calls[0][0], 'reply'); assert.match(calls[0][1], /Buscando informações/);
   assert.equal(calls[1][0], 'edit'); assert.match(calls[1][1], /Conta criada em/); assert.match(calls[1][1], /Visualizações: 1/);
   // erro: troca o carregamento por aviso, não fica preso
   const calls2 = [];
   await userinfoCmd.run({ userId: user.id, guildId: null, targetUser: user,
-    reply: async () => ({ edit: async ({ components }) => calls2.push(JSON.stringify(components[0].toJSON())) }) },
+    reply: async () => ({ edit: async ({ embeds }) => calls2.push(JSON.stringify(embeds[0].toJSON())) }) },
     { users: { fetch: async () => { throw new Error('x'); } }, guilds: { cache: new Map() } });
   assert.match(calls2[0], /Não consegui buscar/);
   const data = userinfoCmd.data.toJSON();

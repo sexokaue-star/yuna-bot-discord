@@ -1,8 +1,6 @@
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MediaGalleryBuilder,
-  MediaGalleryItemBuilder, MessageFlags, SectionBuilder, SeparatorBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder,
   SlashCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder,
-  TextDisplayBuilder, ThumbnailBuilder,
   type GuildMember, type User,
 } from 'discord.js';
 import type { Command, CommandContext, KurovaClient } from '../../structures/client.js';
@@ -117,25 +115,31 @@ export function formatDate(date: Date, lang?: string | null): string {
   return `${get('day')} de ${get('month')} de ${get('year')}, ${locale === 'es-ES' ? 'a las' : 'às'} ${time}`;
 }
 
-const OPTION_EMOJI: Record<UserinfoView, EmojiName> = {
-  profile: 'info', avatar: 'wave', banner: 'star', guildTag: 'shield', colors: 'heart',
-  roles: 'crown', level: 'trophy', oldNames: 'clock', oldAvatars: 'clock',
-  oldBanners: 'clock', lastMessages: 'info', lastCall: 'wave', servers: 'gear',
-  viewHistory: 'check',
+// /userinfo em embed (autorizado pelo Vitor), visual estilo referência:
+// barra roxa, author com avatar, campos inline e menu "Mais informações.".
+const EMBED_COLOR = 0xa259ff;
+
+export type UserinfoView = 'profile' | 'avatar' | 'guildTag' | 'colors'
+  | 'oldNames' | 'oldAvatars' | 'oldBanners' | 'lastMessages' | 'lastCall'
+  | 'servers' | 'viewHistory';
+
+/** Só estas opções no menu, nesta ordem. */
+export const MENU_VIEWS: Exclude<UserinfoView, 'profile'>[] = [
+  'avatar', 'guildTag', 'colors', 'oldNames', 'oldAvatars', 'oldBanners',
+  'lastMessages', 'lastCall', 'servers', 'viewHistory',
+];
+
+const OPTION_EMOJI: Record<Exclude<UserinfoView, 'profile'>, EmojiName> = {
+  avatar: 'wave', guildTag: 'sword', colors: 'heart', oldNames: 'gear',
+  oldAvatars: 'info', oldBanners: 'star', lastMessages: 'info',
+  lastCall: 'wave', servers: 'gear', viewHistory: 'check',
 };
 
-export function loadingContainer(name: string, lang?: string | null): ContainerBuilder {
-  return new ContainerBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `${emoji('loading')} ${t(lang, 'userinfo.loading', { name: escapeMarkdown(name) })}`));
+export interface TagGuildInfo {
+  id: string; name: string; iconUrl?: string | null;
+  memberCount?: number | null; boostCount?: number | null;
+  boostTier?: number | null; description?: string | null;
 }
-
-export function errorContainer(lang?: string | null): ContainerBuilder {
-  return new ContainerBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    t(lang, 'userinfo.error')));
-}
-
-export type UserinfoView = 'profile' | 'avatar' | 'banner' | 'guildTag' | 'colors' | 'roles' | 'level'
-  | 'oldNames' | 'oldAvatars' | 'oldBanners' | 'lastMessages' | 'lastCall' | 'servers' | 'viewHistory';
 
 export interface UserinfoData {
   user: User;
@@ -149,146 +153,152 @@ export interface UserinfoData {
   view?: UserinfoView;
   history?: ProfileHistory | null;
   servers?: string[];
-  /** Dá boost em algum servidor onde a Kurova está (não só o atual). */
   boosting?: boolean;
+  tagGuild?: TagGuildInfo | null;
   now?: Date;
 }
 
-const VIEWS: UserinfoView[] = ['profile', 'avatar', 'banner', 'guildTag', 'colors', 'roles', 'level',
-  'oldNames', 'oldAvatars', 'oldBanners', 'lastMessages', 'lastCall', 'servers', 'viewHistory'];
+export interface UserinfoPayload {
+  content: string;
+  embeds: EmbedBuilder[];
+  components: ActionRowBuilder<ButtonBuilder | StringSelectMenuBuilder>[];
+}
 
-export function userinfoContainer(data: UserinfoData): ContainerBuilder {
-  const { user, member, xp, lang } = data;
-  const view: UserinfoView = VIEWS.includes(data.view as UserinfoView) ? data.view! : 'profile';
-  const name = escapeMarkdown(member?.displayName || user.displayName || user.username);
+export function loadingEmbed(name: string, lang?: string | null): EmbedBuilder {
+  return new EmbedBuilder().setColor(EMBED_COLOR).setDescription(
+    `${emoji('loading')} ${t(lang, 'userinfo.loading', { name: escapeMarkdown(name) })}`);
+}
+
+export function errorEmbed(lang?: string | null): EmbedBuilder {
+  return new EmbedBuilder().setColor(EMBED_COLOR)
+    .setDescription(t(lang, 'userinfo.error'));
+}
+
+function menuRow(data: UserinfoData, rawName: string, view: UserinfoView) {
+  return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(`userinfo:${data.requesterId ?? data.user.id}:${data.user.id}:${data.guildId ?? ''}`)
+      .setPlaceholder(t(data.lang, 'userinfo.more'))
+      .addOptions(MENU_VIEWS.map((v) => new StringSelectMenuOptionBuilder()
+        .setLabel(t(data.lang, `userinfo.opt.${v}` as LocaleKey))
+        .setDescription(t(data.lang, `userinfo.opt.${v}.desc` as LocaleKey, { name: rawName }).slice(0, 100))
+        .setValue(v)
+        .setEmoji({ id: EMOJIS[OPTION_EMOJI[v]].id, name: EMOJIS[OPTION_EMOJI[v]].name })
+        .setDefault(v === view))));
+}
+
+function linkRow(label: string, url: string) {
+  return new ActionRowBuilder<ButtonBuilder>().addComponents(
+    new ButtonBuilder().setLabel(label).setStyle(ButtonStyle.Link).setURL(url));
+}
+
+export function userinfoPayload(data: UserinfoData): UserinfoPayload {
+  const { user, member, lang } = data;
+  const view: UserinfoView = MENU_VIEWS.includes(data.view as never) ? data.view! : 'profile';
   const rawName = member?.displayName || user.displayName || user.username;
+  const name = escapeMarkdown(rawName);
   const now = data.now ?? new Date();
-
   const avatarUrl = member?.displayAvatarURL({ size: 256 }) || user.displayAvatarURL({ size: 256 });
-  const container = new ContainerBuilder();
+  const requesterName = data.requesterName || rawName;
+  const components: UserinfoPayload['components'] = [];
+  let content = '';
+
+  const embed = new EmbedBuilder().setColor(EMBED_COLOR)
+    .setAuthor({ name: rawName, iconURL: avatarUrl })
+    .setTimestamp(now);
 
   if (view === 'profile') {
+    // Avisos pequenos acima do embed, como na referência (honestos).
+    content = `-# ${emoji('warning')} ${t(lang, 'userinfo.notice1')}\n` +
+      `-# ${emoji('info')} ${t(lang, 'userinfo.notice2')}`;
     const badges = badgeNames(user, member, data.boosting);
     const tag = user.discriminator && user.discriminator !== '0'
       ? `${user.username}#${user.discriminator}` : user.username;
-    const dates = [
-      `${emoji('daily')} **${t(lang, 'userinfo.created')}**\n${formatDate(user.createdAt, lang)} (**${relativeAge(user.createdAt, lang, now)}**)`,
-    ];
+    embed
+      .setDescription(`@ **${t(lang, 'userinfo.mention')}:** <@${user.id}>`)
+      .setThumbnail(avatarUrl)
+      .addFields(
+        { name: `${emoji('wave')} ${t(lang, 'userinfo.tag')}`, value: `\`${escapeMarkdown(tag)}\``, inline: true },
+        { name: `${emoji('check')} ${t(lang, 'userinfo.id')}`, value: `\`${user.id}\``, inline: true },
+        { name: t(lang, 'userinfo.badges'), value: badges.length ? badges.map(badgeDisplay).join(' ') : t(lang, 'userinfo.noBadges'), inline: true },
+        { name: `${emoji('daily')} ${t(lang, 'userinfo.created')}`,
+          value: `${formatDate(user.createdAt, lang)} (**${relativeAge(user.createdAt, lang, now)}**)` },
+      );
     if (member?.joinedAt) {
-      dates.push(`${emoji('ticket')} **${t(lang, 'userinfo.joined')}**\n${formatDate(member.joinedAt, lang)} (**${relativeAge(member.joinedAt, lang, now)}**)`);
+      embed.addFields({ name: `${emoji('ticket')} ${t(lang, 'userinfo.joined')}`,
+        value: `${formatDate(member.joinedAt, lang)} (**${relativeAge(member.joinedAt, lang, now)}**)` });
     }
-    // Avisos pequenos no topo, como na referência (honestos: sem dado privado).
-    container
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        `-# ${emoji('warning')} ${t(lang, 'userinfo.notice1')}\n` +
-        `-# ${emoji('info')} ${t(lang, 'userinfo.notice2')}`))
-      .addSeparatorComponents(new SeparatorBuilder());
-    // Campos estilo referência: Tag e ID em caixas de código grandes,
-    // Insígnias à direita com só as imagens embaixo do rótulo.
-    const badgeImages = badges.length
-      ? badges.map(badgeDisplay).join(' ')
-      : `-# ${t(lang, 'userinfo.noBadges')}`;
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(
-          `**${name}**${user.bot ? ' `APP`' : ''}\n@ **${t(lang, 'userinfo.mention')}:** <@${user.id}>`),
-        new TextDisplayBuilder().setContent(
-          `${emoji('wave')} **${t(lang, 'userinfo.tag')}**　　　　　${emoji('check')} **${t(lang, 'userinfo.id')}**　　　　　　　**${t(lang, 'userinfo.badges')}**\n` +
-          `\`  ${escapeMarkdown(tag)}  \`　\`  ${user.id}  \`　　${badgeImages}`),
-        new TextDisplayBuilder().setContent(dates.join('\n')),
-      )
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)));
-  } else if (view === 'avatar') {
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
-      .addSeparatorComponents(new SeparatorBuilder());
-    const animated = !!(member?.avatar?.startsWith('a_') || user.avatar?.startsWith('a_'));
-    const url = member
-      ? member.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' })
-      : user.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' });
-    container
-      .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
-        new MediaGalleryItemBuilder().setURL(url)))
-      .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder().setLabel(t(lang, 'banner.open')).setStyle(ButtonStyle.Link).setURL(url)));
-  } else if (view === 'banner') {
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
-      .addSeparatorComponents(new SeparatorBuilder());
-    const animated = !!user.banner?.startsWith('a_');
-    const url = user.bannerURL({ size: 4096, extension: animated ? 'gif' : 'png' });
-    if (!url) {
-      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(t(lang, 'banner.none')));
-    } else {
-      container
-        .addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
-          new MediaGalleryItemBuilder().setURL(url)))
-        .addActionRowComponents(new ActionRowBuilder<ButtonBuilder>().addComponents(
-          new ButtonBuilder().setLabel(t(lang, 'banner.open')).setStyle(ButtonStyle.Link).setURL(url)));
-    }
-  } else if (view === 'guildTag') {
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
-      .addSeparatorComponents(new SeparatorBuilder());
-    const tag = user.primaryGuild?.identityEnabled ? user.primaryGuild.tag : null;
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      tag ? `**${t(lang, 'userinfo.opt.guildTag')}:** \`${escapeMarkdown(tag)}\``
-        : t(lang, 'userinfo.guildTag.none')));
-  } else if (view === 'colors') {
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
-      .addSeparatorComponents(new SeparatorBuilder());
-    const hex = user.hexAccentColor;
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      hex ? `**${t(lang, 'userinfo.colors.accent')}** \`${hex}\`` : t(lang, 'userinfo.colors.none')));
-  } else if (view === 'roles') {
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
-      .addSeparatorComponents(new SeparatorBuilder());
-    const roles = member
-      ? [...member.roles.cache.values()].filter((r) => r.id !== member.guild.id)
-          .sort((a, b) => b.position - a.position).map((r) => escapeMarkdown(r.name))
-      : [];
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `**${t(lang, 'userinfo.roles')}:** ${roles.length ? roles.join(' · ') : t(lang, 'userinfo.noRoles')}`));
-  } else if (view === 'level') {
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
-      .addSeparatorComponents(new SeparatorBuilder());
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      xp ? `**${t(lang, 'userinfo.level')}:** ${xp.level} · **${t(lang, 'userinfo.xp')}:** ${xp.xp}`
-        : t(lang, 'userinfo.level.none')));
+    embed.setFooter({ text: t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 }) });
   } else {
-    container.addSectionComponents(new SectionBuilder()
-      .addTextDisplayComponents(new TextDisplayBuilder().setContent(`**${name}**`))
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatarUrl)))
-      .addSeparatorComponents(new SeparatorBuilder());
+    embed.setTitle(`${emoji(OPTION_EMOJI[view])} ${t(lang, `userinfo.opt.${view}` as LocaleKey)}`)
+      .setFooter({ text: t(lang, 'userinfo.interactionBy', { name: requesterName }) });
     const history = data.history;
-    const empty = () => container.addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(t(lang, 'userinfo.history.empty')));
-    if (view === 'oldNames') {
+    const empty = () => embed.setDescription(t(lang, 'userinfo.history.empty'));
+
+    if (view === 'avatar') {
+      const animated = !!(member?.avatar?.startsWith('a_') || user.avatar?.startsWith('a_'));
+      const url = member
+        ? member.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' })
+        : user.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' });
+      embed.setImage(url);
+      components.push(linkRow(t(lang, 'userinfo.openBrowser'), url));
+    } else if (view === 'guildTag') {
+      const pg = user.primaryGuild;
+      const tag = pg?.identityEnabled ? pg.tag : null;
+      if (!tag) {
+        embed.setDescription(t(lang, 'userinfo.guildTag.none'));
+      } else {
+        const g = data.tagGuild;
+        embed.setTitle(`${emoji('sword')} ${escapeMarkdown(tag)}`)
+          .addFields({ name: `@ ${t(lang, 'userinfo.username')}:`, value: `\`${escapeMarkdown(user.username)}\``, inline: false });
+        if (g) {
+          if (g.iconUrl) embed.setThumbnail(g.iconUrl);
+          embed.addFields(
+            { name: `${emoji('shield')} ${t(lang, 'userinfo.guildTag.server')}:`,
+              value: `\`${escapeMarkdown(g.name)} (${g.id})\``, inline: false },
+            { name: `${emoji('wave')} ${t(lang, 'userinfo.guildTag.members')}`,
+              value: g.memberCount != null ? g.memberCount.toLocaleString(lang === 'en-US' ? 'en-US' : 'pt-BR') : '—', inline: true },
+            { name: `${emoji('check')} ${t(lang, 'userinfo.guildTag.serverId')}`, value: `\`${g.id}\``, inline: true },
+            { name: `${emoji('heart')} ${t(lang, 'userinfo.guildTag.boosts')}`,
+              value: t(lang, 'userinfo.guildTag.boostValue', { count: g.boostCount ?? 0, tier: g.boostTier ?? 0 }), inline: true },
+          );
+          if (g.description) {
+            embed.addFields({ name: `${emoji('info')} ${t(lang, 'userinfo.guildTag.description')}`,
+              value: `\`\`\`${g.description.slice(0, 900)}\`\`\`` });
+          }
+          components.push(linkRow(t(lang, 'userinfo.openServer'), `https://discord.com/channels/${g.id}`));
+        } else if (pg?.identityGuildId) {
+          embed.addFields({ name: `${emoji('check')} ${t(lang, 'userinfo.guildTag.serverId')}`,
+            value: `\`${pg.identityGuildId}\``, inline: true });
+        }
+      }
+    } else if (view === 'colors') {
+      const hex = user.hexAccentColor;
+      if (hex) {
+        embed.setColor(hex as `#${string}`)
+          .setDescription(`${t(lang, 'userinfo.colors.hex')}\n\`${hex.toUpperCase()}\``);
+      } else embed.setDescription(t(lang, 'userinfo.colors.none'));
+    } else if (view === 'oldNames') {
       const current = new Set([user.username, user.displayName, member?.displayName].filter(Boolean));
       const names = [...new Map((history?.entries ?? [])
         .filter((e) => ['username', 'displayName', 'guildDisplayName'].includes(e.kind) && !current.has(e.value))
         .map((e) => [e.value, e])).values()];
       if (!names.length) empty();
-      else container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        names.map((e) => `**${escapeMarkdown(e.value)}** — ${t(lang, 'userinfo.history.since')} ${ts(e.detectedAt, 'D')}`).join('\n')));
+      else embed.setDescription(names.map((e) =>
+        `**${escapeMarkdown(e.value)}** — ${t(lang, 'userinfo.history.since')} ${ts(e.detectedAt, 'D')}`).join('\n'));
     } else if (view === 'oldAvatars' || view === 'oldBanners') {
       const kind = view === 'oldAvatars' ? 'avatar' : 'banner';
       const currentHash = kind === 'avatar' ? user.avatar : user.banner;
       const hashes = [...new Set((history?.entries ?? [])
         .filter((e) => e.kind === kind && e.value !== currentHash).map((e) => e.value))].slice(-10);
       if (!hashes.length) empty();
-      else container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(
-        hashes.map((h) => new MediaGalleryItemBuilder().setURL(
-          `https://cdn.discordapp.com/${kind}s/${user.id}/${h}.${h.startsWith('a_') ? 'gif' : 'png'}?size=512`))));
+      else {
+        const urls = hashes.map((h) =>
+          `https://cdn.discordapp.com/${kind}s/${user.id}/${h}.${h.startsWith('a_') ? 'gif' : 'png'}?size=512`);
+        embed.setImage(urls[urls.length - 1])
+          .setDescription(urls.map((u, i) => `[${i + 1}](${u})`).join(' · '));
+        components.push(linkRow(t(lang, 'userinfo.openBrowser'), urls[urls.length - 1]));
+      }
     } else if (view === 'lastMessages' || view === 'lastCall') {
       const rows = (history?.activity ?? [])
         .map((a) => view === 'lastMessages'
@@ -296,41 +306,26 @@ export function userinfoContainer(data: UserinfoData): ContainerBuilder {
           : { at: a.lastVoiceAt, channel: a.lastVoiceChannel, guild: a.guildName })
         .filter((r) => r.at).sort((a, b) => b.at!.getTime() - a.at!.getTime());
       if (!rows.length) empty();
-      else container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        rows.map((r) => t(lang, 'userinfo.lastMessages.line', {
-          when: ts(r.at, 'F'), channel: escapeMarkdown(r.channel || '?'),
-          guild: escapeMarkdown(r.guild || '?'),
-        })).join('\n')));
+      else embed.setDescription(rows.map((r) => t(lang, 'userinfo.lastMessages.line', {
+        when: ts(r.at, 'F'), channel: escapeMarkdown(r.channel || '?'),
+        guild: escapeMarkdown(r.guild || '?'),
+      })).join('\n'));
     } else if (view === 'servers') {
       const servers = data.servers ?? [];
-      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        servers.length ? servers.map((n) => `**${escapeMarkdown(n)}**`).join('\n')
-          : t(lang, 'userinfo.servers.none')));
+      embed.setDescription(servers.length
+        ? servers.map((n) => `**${escapeMarkdown(n)}**`).join('\n')
+        : t(lang, 'userinfo.servers.none'));
     } else if (view === 'viewHistory') {
       const log = history?.viewLog ?? [];
-      container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        log.length
-          ? log.map((v) => `**${escapeMarkdown(v.viewerName || v.viewerId)}** — ${ts(v.viewedAt, 'F')}`).join('\n')
-          : t(lang, 'userinfo.viewHistory.none')));
+      embed.setDescription(log.length
+        ? log.map((v) => `**${escapeMarkdown(v.viewerName || v.viewerId)}** — ${ts(v.viewedAt, 'F')}`).join('\n')
+        : t(lang, 'userinfo.viewHistory.none'));
     }
+    void name;
   }
 
-  const requesterName = escapeMarkdown(data.requesterName || rawName);
-  container
-    .addSeparatorComponents(new SeparatorBuilder())
-    .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `-# ${emoji('info')} ${t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 })} • ${t(lang, 'userinfo.today')} ${ts(now, 't')}`))
-    .addActionRowComponents(new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId(`userinfo:${data.requesterId ?? user.id}:${user.id}:${data.guildId ?? ''}`)
-        .setPlaceholder(t(lang, 'userinfo.more'))
-        .addOptions(VIEWS.map((v) => new StringSelectMenuOptionBuilder()
-          .setLabel(t(lang, `userinfo.opt.${v}` as LocaleKey))
-          .setDescription(t(lang, `userinfo.opt.${v}.desc` as LocaleKey, { name: rawName }).slice(0, 100))
-          .setValue(v)
-          .setEmoji({ id: EMOJIS[OPTION_EMOJI[v]].id, name: EMOJIS[OPTION_EMOJI[v]].name })
-          .setDefault(view !== 'profile' && v === view)))));
-  return container;
+  components.push(menuRow(data, rawName, view));
+  return { content, embeds: [embed], components };
 }
 
 export async function buildUserinfoData(
@@ -347,12 +342,22 @@ export async function buildUserinfoData(
     ? await recordProfileView(targetId, requesterId, requesterName, guildId).catch(() => 0)
     : await getProfileViews(targetId).catch(() => 0);
   const history = await getProfileHistory(targetId).catch(() => null);
-  // Boost pode estar em outro servidor da Kurova, não no atual: confere todos.
   const { boosting, servers } = await checkBoostAcrossGuilds(client, targetId)
     .catch(() => ({ boosting: !!member?.premiumSince, servers: [] as string[] }));
+  // Tag de servidor: detalhes só se a Kurova está naquele servidor.
+  let tagGuild: TagGuildInfo | null = null;
+  const tagGuildId = user.primaryGuild?.identityEnabled ? user.primaryGuild.identityGuildId : null;
+  const tg = tagGuildId ? client.guilds.cache.get(tagGuildId) : undefined;
+  if (tg) {
+    tagGuild = {
+      id: tg.id, name: tg.name, iconUrl: tg.iconURL({ size: 256 }),
+      memberCount: tg.memberCount, boostCount: tg.premiumSubscriptionCount,
+      boostTier: tg.premiumTier, description: tg.description,
+    };
+  }
   return {
     user, member, xp, lang: cfg?.language, requesterId, requesterName, guildId, views, view,
-    history, servers, boosting,
+    history, servers, boosting, tagGuild,
   };
 }
 
@@ -363,17 +368,16 @@ async function run(ctx: CommandContext, client: KurovaClient) {
   const targetId = ctx.targetUser?.id
     || (argId && /^\d{17,20}$/.test(argId) ? argId : ctx.userId);
   const knownName = ctx.targetUser?.displayName || ctx.targetUser?.username || targetId;
-  // Carregamento primeiro, sem espera artificial: edita a mesma mensagem
-  // assim que os dados chegam (slash: editReply; prefixo: edit).
-  const handle = await ctx.reply({ components: [loadingContainer(knownName, lang)], ephemeral: false });
+  // Carregamento em embed primeiro, edita a mesma mensagem com o resultado.
+  const handle = await ctx.reply({ content: '', embeds: [loadingEmbed(knownName, lang)], components: [], ephemeral: false });
   try {
     const requester = await client.users.fetch(ctx.userId).catch(() => null);
     const data = await buildUserinfoData(client, targetId, ctx.userId,
       requester?.displayName || requester?.username || ctx.userId, ctx.guildId, 'profile', true);
-    const payload = { components: [userinfoContainer(data)], ephemeral: false };
+    const payload = { ...userinfoPayload(data), ephemeral: false };
     if (handle?.edit) await handle.edit(payload); else await ctx.reply(payload);
   } catch {
-    const payload = { components: [errorContainer(lang)], ephemeral: false };
+    const payload = { content: '', embeds: [errorEmbed(lang)], components: [], ephemeral: false };
     if (handle?.edit) await handle.edit(payload).catch(() => undefined);
     else await ctx.reply(payload).catch(() => undefined);
   }
@@ -393,16 +397,18 @@ const userinfo: Command = {
       userId: interaction.user.id,
       guildId: interaction.guildId,
       targetUser: interaction.options.getUser('membro') ?? interaction.user,
-      reply: async ({ components }) => {
+      reply: async (payload) => {
         await interaction.reply({
-          components: components as never,
-          flags: MessageFlags.IsComponentsV2,
+          content: payload.content || undefined,
+          embeds: payload.embeds as never,
+          components: payload.components as never,
           allowedMentions: { parse: [] },
         });
-        return { edit: async ({ components: next }) => {
+        return { edit: async (next) => {
           await interaction.editReply({
-            components: next as never,
-            flags: MessageFlags.IsComponentsV2,
+            content: next.content ?? '',
+            embeds: next.embeds as never,
+            components: next.components as never,
             allowedMentions: { parse: [] },
           });
         } };

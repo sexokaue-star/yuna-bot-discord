@@ -64,14 +64,22 @@ const messageCreate: BotEvent = {
         guildId: message.guild.id,
         args: parsed.args,
         targetUser: message.mentions.users.first() ?? null,
-        reply: async ({ components }) => {
+        reply: async ({ components, embeds, content }) => {
           const sent = await message.reply({
+            content: content || undefined,
+            embeds: embeds as never,
             components: components as never,
-            flags: MessageFlags.IsComponentsV2,
+            // Embed (userinfo) não usa Components V2; os demais comandos sim.
+            ...(embeds?.length ? {} : { flags: MessageFlags.IsComponentsV2 }),
             allowedMentions: { parse: [], repliedUser: false },
           });
-          return { edit: async ({ components: next }) => {
-            await sent.edit({ components: next as never, flags: MessageFlags.IsComponentsV2, allowedMentions: { parse: [] } });
+          return { edit: async ({ components: next, embeds: nextEmbeds, content: nextContent }) => {
+            await sent.edit({
+              content: nextContent ?? '', embeds: nextEmbeds as never,
+              components: next as never,
+              ...(nextEmbeds?.length ? {} : { flags: MessageFlags.IsComponentsV2 }),
+              allowedMentions: { parse: [] },
+            });
           } };
         },
       }, client);
