@@ -105,19 +105,22 @@ const tickets: ComponentHandler = {
       const ticket = await getTicketByChannel(interaction.channelId);
       if (!ticket) { await interaction.reply({ content: t(lang, 'error.generic'), flags: MessageFlags.Ephemeral }); return; }
       const ok = await claimTicket(ticket.id, interaction.user.id);
-      if (!ok) { await interaction.reply({ content: t(lang, 'tickets.claimedAlready'), flags: MessageFlags.Ephemeral }); return; }
+      const claimedBy = ok ? interaction.user.id : ticket.claimedBy;
       await interaction.deferUpdate();
       const snapCfg = { ...cfg, ...(ticket.welcomeSnapshot || {}) } as GuildConfig;
+      // Edita sempre (inclusive clique repetido): botão vira cinza desativado "Assumido"
+      // e tickets abertos antes do visual novo são atualizados pro container atual.
       await interaction.editReply({
         components: [ticketWelcomeContainer(snapCfg, {
           authorId: ticket.authorId, typeName: ticket.typeName, subject: ticket.subject,
-          description: ticket.description ?? '', claimedBy: interaction.user.id, guildName: interaction.guild.name,
+          description: ticket.description ?? '', claimedBy, guildName: interaction.guild.name,
         })],
         flags: MessageFlags.IsComponentsV2,
         allowedMentions: { parse: [] },
       } as never).catch(async () => {
-        await interaction.followUp({ content: t(lang, 'tickets.claimed', { user: `<@${interaction.user.id}>` }), allowedMentions: { parse: [] } });
+        if (ok) await interaction.followUp({ content: t(lang, 'tickets.claimed', { user: `<@${interaction.user.id}>` }), allowedMentions: { parse: [] } });
       });
+      if (!ok) await interaction.followUp({ content: t(lang, 'tickets.claimedAlready'), flags: MessageFlags.Ephemeral });
       return;
     }
 

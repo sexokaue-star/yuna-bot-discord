@@ -522,6 +522,11 @@ export async function getTicketByChannel(channelId: string): Promise<TicketRow |
   const r = rows[0]; if (!r) return null;
   return { id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by, welcomeSnapshot: r.welcome_snapshot ?? null };
 }
+export async function listOpenTickets(): Promise<TicketRow[]> {
+  if (!pool) return [];
+  const { rows } = await pool.query(`SELECT * FROM tickets WHERE status='open' AND channel_id IS NOT NULL ORDER BY id`);
+  return rows.map((r: any) => ({ id: Number(r.id), guildId: r.guild_id, channelId: r.channel_id, authorId: r.author_id, typeName: r.type_name, subject: r.subject, description: r.description, status: r.status, claimedBy: r.claimed_by, welcomeSnapshot: r.welcome_snapshot ?? null }));
+}
 export async function claimTicket(id: number, userId: string): Promise<boolean> {
   if (!pool) return false;
   const r = await pool.query(`UPDATE tickets SET claimed_by=$2 WHERE id=$1 AND claimed_by IS NULL AND status='open'`, [id, userId]);

@@ -539,6 +539,8 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
     assert.match(text, new RegExp(claim)); assert.match(text, new RegExp(close));
     assert.match(text, new RegExp(title)); assert.match(text, /◆/);
     assert.match(text, /> Preciso de ajuda/);
+    assert.match(text, /\*\*Ajuda\*\*/); assert.match(text, /-# Aberto por|-# Opened by|-# Abierto por/);
+    assert.doesNotMatch(text, /Ticket de/); assert.match(text, /"style":2/); assert.doesNotMatch(text, /"disabled":true/);
   }
   // customizado + título vazio + variáveis + menções neutralizadas
   const cfg = sanitizeConfig('123', {
@@ -578,7 +580,7 @@ test('tickets etapa 2+3: boas-vindas configurável, botões, menções e i18n', 
   const html = panelPage({ session, guild, cfg: sanitizeConfig('123', {}), section: 'tickets' });
   for (const needle of ['ticketWelcomeTitle','ticketWelcomeText','ticketTranscriptNotice','ticketClaimedText',
     'ticketCloseConfirmText','ticketClaimLabel','ticketCloseEmoji','ticketPreview','ticketRestoreBtn',
-    'Restaurar padrão','{usuario}','{atendente}','◆ Atendimento','cdn.discordapp.com/emojis/'])
+    'Restaurar padrão','tk-subject','{usuario}','{atendente}','◆ Atendimento','cdn.discordapp.com/emojis/'])
     assert.match(html, new RegExp(needle.replace(/[{}]/g, '\\$&')));
   for (const key of ['tickets.modal.title','tickets.alreadyOpen','tickets.created','tickets.staffOnly','tickets.defaultTitle','tickets.defaultCloseConfirm','tickets.closedDm'])
     for (const lang of ['pt-BR','en-US','es-ES']) assert.notEqual(t(lang, key, {type:'X',channel:'#x',user:'@x'}), key);

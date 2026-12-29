@@ -138,6 +138,7 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 .tkprev{background:#2b2d31;border:1px solid #1e1f22;border-radius:8px;padding:14px 16px;margin:4px 0 16px;color:#dbdee1;font-size:15px;white-space:pre-wrap;word-break:break-word}
 .tkprev .tk-title{font-size:20px;font-weight:800;color:#f2f3f5}
 .tkprev .tk-small{font-size:12px;color:#b5bac1}
+.tkprev .tk-subject{font-weight:700;color:#f2f3f5}
 .tkprev .tk-quote{border-left:4px solid #4e5058;padding-left:10px;margin:6px 0}
 .tkprev .tk-sep{border-top:1px solid #3f4147;margin:10px 0}
 .tkprev .tk-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -815,7 +816,7 @@ export function panelPage(opts: {
           var welcome=val('ticketWelcomeText').trim();if(welcome)pv.appendChild(el('div',null,fill(welcome)));
           pv.appendChild(el('div','tk-small',defaults.author));
           pv.appendChild(el('div','tk-sep'));
-          pv.appendChild(el('div',null,fill('{assunto}')));
+          pv.appendChild(el('div','tk-subject',fill('{assunto}')));
           pv.appendChild(el('div','tk-quote',fill('{descricao}')));
           pv.appendChild(el('div','tk-sep'));
           pv.appendChild(el('div',null,defaults.waiting));
