@@ -93,7 +93,7 @@ describe("userInfoEmbed", () => {
 describe("userinfo black embed", () => {
 	it("loading and card leave as black embeds with the menus under them, never as a container", () => {
 		const loading = userInfoLoading();
-		expect(loading.embeds[0]?.toJSON().color).toBe(0);
+		expect((loading as { embeds: { toJSON(): { color?: number } }[] }).embeds[0]?.toJSON().color).toBe(0);
 		expect(loading).not.toHaveProperty("flags");
 
 		const card = userInfoZanyCard({
@@ -104,10 +104,16 @@ describe("userinfo black embed", () => {
 			rows: [],
 		});
 		expect(card).not.toHaveProperty("flags");
-		expect(card.embeds[0]?.toJSON().color).toBe(0);
-		expect(card.embeds[0]?.toJSON().description).toContain("-#");
-		expect(card.embeds[0]?.toJSON().thumbnail?.url).toBe("https://cdn.discord/avatar.png");
+		const data = (card as { embeds: { toJSON(): Record<string, any> }[] }).embeds[0]!.toJSON();
+		expect(data.color).toBe(0);
+		expect(data.description).toContain("-#");
+		expect(data.thumbnail?.url).toBe("https://cdn.discord/avatar.png");
 		expect(card.components).toHaveLength(2);
+		// Zany organization: Tag | ID | Insígnias inline, dates full width, badge pairs inline.
+		expect(data.fields.slice(0, 3).map((field: any) => field.inline)).toEqual([true, true, true]);
+		expect(data.fields[3].inline).toBeFalsy();
+		expect(data.fields.at(-1).inline).toBe(true);
+		expect(data.fields[3].value).toMatch(/de .* de \d{4}, às \d{2}:\d{2} \(/);
 	});
 
 	it("a legacy Components V2 message stays V2, because Discord cannot edit it back into an embed", () => {

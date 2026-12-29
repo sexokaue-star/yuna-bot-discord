@@ -7,7 +7,6 @@ export default defineCommand({
 	name: "userinfo",
 	description: "Shows information about a user.",
 	category: "info",
-	private: true,
 	aliases: ["whois", "ui", "user-info", "info-usuario"],
 	options: [{ name: "user", description: "The user to look up. Defaults to you.", type: "user" }],
 

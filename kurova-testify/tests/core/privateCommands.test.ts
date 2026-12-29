@@ -121,7 +121,6 @@ describe("which commands answer privately", () => {
 				"temp-voice",
 				"ticket",
 				"treasure",
-				"userinfo",
 				"verify",
 				"voice-stats",
 				"warn punishments",

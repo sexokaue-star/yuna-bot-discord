@@ -182,27 +182,31 @@ const BOOST_TIERS = [
 ] as const;
 
 function duration(from: Date, to = new Date()): string {
-	let seconds = Math.max(0, Math.floor((to.getTime() - from.getTime()) / 1000));
+	if (to <= from) return "menos de 1 minuto";
+	let years = to.getFullYear() - from.getFullYear();
+	let months = to.getMonth() - from.getMonth();
+	let days = to.getDate() - from.getDate();
+	let hours = to.getHours() - from.getHours();
+	let minutes = to.getMinutes() - from.getMinutes();
+	if (minutes < 0) { minutes += 60; hours -= 1; }
+	if (hours < 0) { hours += 24; days -= 1; }
+	if (days < 0) { days += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); months -= 1; }
+	if (months < 0) { months += 12; years -= 1; }
 	const units: [number, string, string][] = [
-		[365 * 86400, "ano", "anos"],
-		[30 * 86400, "mês", "meses"],
-		[86400, "dia", "dias"],
-		[3600, "hora", "horas"],
-		[60, "minuto", "minutos"],
+		[years, "ano", "anos"], [months, "mês", "meses"], [days, "dia", "dias"],
+		[hours, "hora", "horas"], [minutes, "minuto", "minutos"],
 	];
-	const parts: string[] = [];
-	for (const [size, one, many] of units) {
-		const amount = Math.floor(seconds / size);
-		if (amount > 0) {
-			parts.push(`${String(amount)} ${amount === 1 ? one : many}`);
-			seconds -= amount * size;
-		}
-		if (parts.length === 3) break;
-	}
+	const parts = units.filter(([n]) => n > 0).slice(0, 3)
+		.map(([n, one, many]) => `${String(n)} ${n === 1 ? one : many}`);
 	return parts.length === 0 ? "menos de 1 minuto" : parts.join(" ");
 }
+const PT_DATE = new Intl.DateTimeFormat("pt-BR", {
+	day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
+	hour12: false, timeZone: "America/Recife",
+});
 function dateLine(at: Date): string {
-	return `${discordTime(at, "D")}, às ${discordTime(at, "t")} (${duration(at)})`;
+	const parts = Object.fromEntries(PT_DATE.formatToParts(at).map((part) => [part.type, part.value]));
+	return `${parts.day} de ${parts.month} de ${parts.year}, às ${parts.hour}:${parts.minute} (${duration(at)})`;
 }
 function addMonths(at: Date, months: number): Date {
 	const next = new Date(at);
@@ -219,17 +223,44 @@ function boostTier(since: Date | null) {
 function rowsOf(ctx: UserInfoContext, ...kinds: ProfileHistoryRecord["kind"][]): ProfileHistoryRecord[] {
 	return ctx.rows.filter((row) => kinds.includes(row.kind));
 }
+const FLAG_BADGES: Record<string, string> = {
+	Staff: "<:badge_staff:1587318630738034918>",
+	Partner: "<:badge_partner:1587318626912968734>",
+	Hypesquad: "<:badge_hypesquad:1587318597875793950>",
+	HypeSquadOnlineHouse1: "<:badge_bravery:1587318593572573376>",
+	HypeSquadOnlineHouse2: "<:badge_brilliance:1587318597875793950>",
+	HypeSquadOnlineHouse3: "<:badge_balance:1587318585049612489>",
+	BugHunterLevel1: "<:badge_bughunter:1587318608235724922>",
+	BugHunterLevel2: "<:badge_bughunter:1587318608235724922>",
+	PremiumEarlySupporter: "<:badge_earlysupporter:1587318617320718346>",
+	VerifiedBot: "<:badge_verifiedbot:1587318633607077919>",
+	VerifiedDeveloper: "<:badge_verifieddev:1587318633607077919>",
+	CertifiedModerator: "<:badge_certifiedmod:1587318613818220584>",
+	ActiveDeveloper: "<:badge_activedev:1587318580658049166>",
+};
+const NITRO_TIERS = [
+	{ months: 72, emoji: "<:badge_nitro_opala:1587320981897216063>" },
+	{ months: 60, emoji: "<:badge_nitro_rubi:1587321004344999977>" },
+	{ months: 36, emoji: "<:badge_nitro_esmeralda:1587320971767840908>" },
+	{ months: 24, emoji: "<:badge_nitro_diamante:1587320965858070559>" },
+	{ months: 12, emoji: "<:badge_nitro_platina:1587320993666568385>" },
+	{ months: 6, emoji: "<:badge_nitro_ouro:1587320988528418876>" },
+	{ months: 3, emoji: "<:badge_nitro_prata:1587320998699466752>" },
+	{ months: 1, emoji: "<:badge_nitro_bronze:1587320959998754878>" },
+] as const;
 function badges(ctx: UserInfoContext): string {
 	const found: string[] = [];
-	if (ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null) found.push(BADGES.nitro);
-	const tier = boostTier(ctx.member?.premiumSince ?? null).current;
-	if (ctx.member?.premiumSince !== null) found.push(tier?.emoji ?? BADGES.booster);
-	if (ctx.user.primaryGuild?.tag) found.push(KV_EMOJIS.cargo);
 	const flags = ctx.user.flags?.toArray() ?? [];
-	if (flags.includes("VerifiedBot")) found.push(KV_EMOJIS.sucesso);
-	if (flags.includes("BugHunterLevel1") || flags.includes("BugHunterLevel2")) found.push(KV_EMOJIS.denuncia);
-	if (flags.includes("PremiumEarlySupporter")) found.push(KV_EMOJIS.estrela);
-	if (flags.includes("ActiveDeveloper")) found.push(KV_EMOJIS.ia);
+	for (const flag of flags) if (FLAG_BADGES[flag]) found.push(FLAG_BADGES[flag]);
+	const nitro = rowsOf(ctx, "nitroSeen").at(-1);
+	if (ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null || nitro !== undefined) {
+		const tier = nitro === undefined ? undefined
+			: NITRO_TIERS.find((item) => addMonths(nitro.at, item.months) <= new Date());
+		found.push(tier?.emoji ?? BADGES.nitro);
+	}
+	if (ctx.member?.premiumSince != null) {
+		found.push(boostTier(ctx.member.premiumSince).current?.emoji ?? BADGES.booster);
+	}
 	return found.length === 0 ? "Nenhuma" : [...new Set(found)].join(" ");
 }
 function menus(ctx: UserInfoContext, current: UserInfoScreen) {
@@ -267,12 +298,13 @@ function menus(ctx: UserInfoContext, current: UserInfoScreen) {
 	];
 }
 /** Zany-style black embed; the menus stay as action rows under it, outside the embed. */
-function shell(ctx: UserInfoContext, screen: UserInfoScreen, body: string, media: string[] = [], legacy = false) {
+interface ShellField { name: string; value: string; inline?: boolean }
+function shell(ctx: UserInfoContext, screen: UserInfoScreen, body: string, media: string[] = [], legacy = false, fields: ShellField[] = []) {
 	const views = rowsOf(ctx, "view").length;
 	if (legacy) {
 		// A message already sent as Components V2 cannot be edited back into an embed.
 		const parts = [
-			sectionWithThumbnail(body, ctx.user.displayAvatarURL({ size: 512 }), ctx.user.displayName),
+			sectionWithThumbnail([body, ...fields.map((f) => `**${f.name}**\n${f.value}`)].join("\n\n"), ctx.user.displayAvatarURL({ size: 512 }), ctx.user.displayName),
 			...media.slice(0, 4).map((url) => gallery(url)),
 			divider(),
 			text(
@@ -285,7 +317,9 @@ function shell(ctx: UserInfoContext, screen: UserInfoScreen, body: string, media
 	const [image, ...rest] = media.slice(0, 4);
 	const main = embed({
 		colour: "#000000",
+		author: { name: ctx.user.displayName, iconURL: ctx.user.displayAvatarURL({ size: 128 }) },
 		description: kvEmojiText(body),
+		fields: fields.map((field) => ({ ...field, name: kvEmojiText(field.name), value: kvEmojiText(field.value) })),
 		thumbnail: ctx.user.displayAvatarURL({ size: 512 }),
 		...(image === undefined ? {} : { image }),
 		footer: `Comando executado por: ${ctx.viewerName} | Visualizações: ${String(views)}`,
@@ -329,32 +363,33 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 	const nitro = rowsOf(ctx, "nitroSeen").at(-1);
 	const since = ctx.member?.premiumSince ?? null;
 	const tier = boostTier(since);
-	const lines = [
-		`-# ${KV_EMOJIS.perfil} ${escapeMarkdown(ctx.user.displayName)}`,
-		`## ${escapeMarkdown(ctx.user.displayName)}`,
-		`${KV_EMOJIS.perfil} **Menção:** <@${ctx.user.id}>`,
-		`${KV_EMOJIS.cargo} **Tag**  •  ${KV_EMOJIS.info} **ID**  •  ${KV_EMOJIS.estrela} **Insígnias**\n\`${escapeMarkdown(ctx.user.username)}\`  \`${ctx.user.id}\`  ${badges(ctx)}`,
-		`${KV_EMOJIS.calendario} **Conta criada em**\n${dateLine(ctx.user.createdAt)}`,
+	const fields: ShellField[] = [
+		{ name: `${KV_EMOJIS.cargo} Tag`, value: `\`${escapeMarkdown(ctx.user.username)}\``, inline: true },
+		{ name: `${KV_EMOJIS.info} ID`, value: `\`${ctx.user.id}\``, inline: true },
+		{ name: `${KV_EMOJIS.estrela} Insígnias`, value: badges(ctx), inline: true },
+		{ name: `${KV_EMOJIS.calendario} Conta criada em`, value: dateLine(ctx.user.createdAt) },
 	];
 	if (ctx.member?.joinedAt)
-		lines.push(`${KV_EMOJIS.boasvindas} **Entrou no servidor em**\n${dateLine(ctx.member.joinedAt)}`);
-	lines.push(
-		nitro === undefined
-			? `${BADGES.nitro} **Assinante Nitro desde**\nNão informado pelo Discord para bots${ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null ? " (há sinais de Nitro no perfil)" : ""}.`
-			: `${BADGES.nitro} **Nitro observado pela Kurova desde**\n${dateLine(nitro.at)}\n-# Data observada, não o início real: o Discord não informa o início do Nitro para bots.`,
-	);
+		fields.push({ name: `${KV_EMOJIS.boasvindas} Entrou no servidor em`, value: dateLine(ctx.member.joinedAt) });
+	fields.push({
+		name: `${BADGES.nitro} Assinante Nitro desde`,
+		value: nitro === undefined
+			? `Não informado pelo Discord para bots${ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null ? " (há sinais de Nitro no perfil)" : ""}.`
+			: `${dateLine(nitro.at)}\n-# Data observada pela Kurova, não o início real.`,
+	});
 	if (since !== null) {
-		lines.push(`${KV_EMOJIS.diamante} **Impulsionando desde**\n${dateLine(since)}`);
-		lines.push(
-			`${KV_EMOJIS.diamante} **Insígnia de impulso atual**  •  ${KV_EMOJIS.estrela} **Próxima insígnia de impulso**\n${tier.current?.emoji ?? BADGES.booster} ${duration(since)}  •  ${tier.next === null ? "Nível máximo" : `${tier.next.emoji} em ${duration(new Date(), addMonths(since, tier.next.months))}`}`,
+		fields.push({ name: `${KV_EMOJIS.diamante} Impulsionando desde`, value: dateLine(since) });
+		fields.push(
+			{ name: `${KV_EMOJIS.diamante} Insígnia de impulso atual`, value: `${tier.current?.emoji ?? BADGES.booster} | ${duration(since)}`, inline: true },
+			{ name: `${KV_EMOJIS.estrela} Próxima insígnia de impulso`, value: tier.next === null ? "Nível máximo" : `${tier.next.emoji} | em ${duration(new Date(), addMonths(since, tier.next.months))}`, inline: true },
 		);
 	}
-	lines.push(
-		nitro === undefined
-			? `${BADGES.nitro} **Insígnia de nitro atual**  •  ${KV_EMOJIS.estrela} **Próxima insígnia de nitro**\nNão dá para calcular sem a data real do Nitro.`
-			: `${BADGES.nitro} **Tempo de Nitro observado**\n${duration(nitro.at)}\n-# Evolução real indisponível sem a data oficial.`,
+	fields.push(
+		{ name: `${BADGES.nitro} Insígnia de nitro atual`, value: nitro === undefined ? "Não dá para calcular sem a data real do Nitro." : `${BADGES.nitro} | ${duration(nitro.at)}`, inline: true },
+		{ name: `${KV_EMOJIS.estrela} Próxima insígnia de nitro`, value: "Não informada pelo Discord para bots.", inline: true },
 	);
-	return shell(ctx, "info", lines.join("\n\n"), [], legacy);
+	const body = `-# ${escapeMarkdown(ctx.user.displayName)}\n${KV_EMOJIS.perfil} **Menção:** <@${ctx.user.id}>`;
+	return shell(ctx, "info", body, [], legacy, fields);
 }
 function listText(rows: ProfileHistoryRecord[], format: (row: ProfileHistoryRecord) => string): string {
 	return rows.length === 0
