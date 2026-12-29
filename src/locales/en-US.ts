@@ -14,7 +14,7 @@ const messages = {
   'central.catdesc.niveis': 'XP, levels and ranking',
   'central.catdesc.moderacao': 'Anti-spam, anti-link and blocked words',
   'central.catdesc.boas-vindas': 'Join, leave and automatic role',
-  'central.catdesc.utilidades': 'Server help and ping',
+  'central.catdesc.utilidades': 'Server help, ping and avatar',
   'central.utilities.title': 'Utilities',
   'central.utilities.on': 'Quick everyday commands: {commands}.',
   'central.home.prefix': 'Prefix:',
@@ -56,5 +56,10 @@ const messages = {
   'autorole.reason': 'Kurova automatic role',
   'slash.ajuda.description': 'Opens Kurova Central.',
   'slash.ping.description': 'Shows Kurova\'s latency.',
+  'slash.avatar.description': 'Shows a member\'s avatar.',
+  'slash.avatar.member': 'Member whose avatar to show (default: you).',
+  'avatar.title': '{name}\'s avatar',
+  'avatar.subtitle': 'Profile picture in large size.',
+  'avatar.open': 'Open image',
 } as const;
 export default messages;

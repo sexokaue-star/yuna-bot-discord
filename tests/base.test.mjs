@@ -97,9 +97,9 @@ test('seleção só lista gerenciáveis com botão certo', () => {
 
 import { commandsPage, statusPage, faqPage, panelPage } from '../dist/services/views.js';
 test('páginas novas: comandos honesto, status real, faq, tema geométrico', () => {
-  const cmd = commandsPage(null, 2);
-  assert.match(cmd, /2 comandos/); assert.match(cmd, /Em breve/); assert.match(cmd, /Buscar comando ou módulo/);
-  assert.match(cmd, /\/ajuda/); assert.match(cmd, /\/ping/); assert.match(cmd, /Funcionando/);
+  const cmd = commandsPage(null, 3);
+  assert.match(cmd, /3 comandos/); assert.match(cmd, /Em breve/); assert.match(cmd, /Buscar comando ou módulo/);
+  assert.match(cmd, /\/ajuda/); assert.match(cmd, /\/ping/); assert.match(cmd, /\/avatar/); assert.match(cmd, /Funcionando/);
   const st = statusPage({session:null, online:true, guildCount:2, uptimeMs:3661000, pingMs:42, commandCount:2});
   assert.match(st, /Online/); assert.match(st, /42 ms/); assert.match(st, /1h 1min/);
   assert.match(faqPage(null), /Perguntas frequentes/);
@@ -318,11 +318,11 @@ test('idiomas: central/ping e descrições slash nos três', () => {
   const home = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgK }).toJSON());
   assert.doesNotMatch(home, /heart|♥|🖤/);
   assert.match(home, /Prefixo:\*\* `k!`/); assert.match(home, /Também funciona com `\/`/);
-  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda e ping do servidor/);
+  assert.match(home, /Visão geral da Kurova/); assert.match(home, /Ajuda, ping e avatar do servidor/);
   assert.match(home, /"value":"utilidades"/); assert.match(home, /Utilidades/);
   const util = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', category: 'utilidades', cfg: cfgK }).toJSON());
-  assert.match(util, /k!ajuda/); assert.match(util, /k!ping/);
-  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false } };
+  assert.match(util, /k!ajuda/); assert.match(util, /k!ping/); assert.match(util, /k!avatar/);
+  const cfgNoUtil = { ...defaultConfig('1'), commandToggles: { ajuda: false, ping: false, avatar: false } };
   const homeNoUtil = JSON.stringify(centralContainer({ userId: '1', avatarUrl: 'https://cdn.discordapp.com/embed/avatars/0.png', cfg: cfgNoUtil }).toJSON());
   assert.doesNotMatch(homeNoUtil.split('Módulos ativos:')[1].split('"')[0], /Utilidades/);
   for (const [lang, pref, slash] of [['en-US','Prefix:','Also works with'],['es-ES','Prefijo:','También funciona con']]) {
@@ -407,4 +407,23 @@ test('dashboard: logout POST+CSRF, headers, IDs do servidor, permissão ao vivo'
   assert.match(src, /isSafeAutorole\(role\.permissions/);
   const add = await readFile(new URL('../src/events/guildMemberAdd.ts', import.meta.url), 'utf8');
   assert.match(add, /allowedMentions: \{ parse: \[\], users: \[member\.id\], roles: \[\] \}/);
+});
+
+import avatarCmd, { avatarContainer } from '../dist/commands/utilidades/avatar.js';
+test('avatar: container V2 MediaGallery sem accent, botão abrir, i18n e toggle', () => {
+  const user = { displayName: 'Vitor', username: 'vitor', displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/1/abc.png?size=1024' };
+  for (const [lang, title, btn] of [['pt-BR','Avatar de Vitor','Abrir imagem'],['en-US',"Vitor's avatar",'Open image'],['es-ES','Avatar de Vitor','Abrir imagen']]) {
+    const json = avatarContainer({ user, lang }).toJSON();
+    assert.equal(json.type, 17); assert.equal(json.accent_color, undefined);
+    const text = JSON.stringify(json);
+    assert.match(text, new RegExp(title.replace("'", "\\'"))); assert.match(text, new RegExp(btn));
+    assert.match(text, /cdn\.discordapp\.com\/avatars\/1\/abc\.png/);
+    assert.ok(json.components.some((c) => c.type === 12)); // MediaGallery
+  }
+  const data = avatarCmd.data.toJSON();
+  assert.equal(data.name, 'avatar');
+  assert.equal(data.options[0].name, 'membro'); assert.equal(data.options[0].required, false);
+  assert.match(data.description_localizations['en-US'], /avatar/);
+  assert.equal(defaultConfig('1').commandToggles.avatar, true);
+  assert.equal(sanitizeConfig('1', { commandToggles: { avatar: false } }).commandToggles.avatar, false);
 });

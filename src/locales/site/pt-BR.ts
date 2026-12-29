@@ -47,6 +47,7 @@ const ptBR = {
   copyCommand: 'Copiar comando', copied: 'Copiado!', nothingFound: 'Nada com esse nome.',
   cmdAjudaDesc: 'Mostra os comandos e módulos ativos no servidor.',
   cmdPingDesc: 'Mostra a latência da Kurova com o Discord.',
+  cmdAvatarDesc: 'Mostra o avatar de um membro em tamanho grande.',
   modEconomyDesc: 'Saldo, daily, semanal, transferir, trabalhar, loja e ranking de ricos.',
   modTicketsDesc: 'Atendimento organizado com categorias e transcrição.',
   modLevels: 'Níveis e XP', modLevelsDesc: 'Já funciona pelo painel: XP por mensagem, level-up e ranking.',

@@ -1,9 +1,11 @@
-import { Client, Collection, GatewayIntentBits, type ChatInputCommandInteraction, type SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
+import { Client, Collection, GatewayIntentBits, type ChatInputCommandInteraction, type SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder, type User } from 'discord.js';
 
 export interface CommandReply { components: unknown[]; ephemeral: boolean }
 export interface CommandContext {
   userId: string;
   guildId: string | null;
+  args?: string[];
+  targetUser?: User | null;
   reply: (payload: CommandReply) => Promise<void>;
 }
 

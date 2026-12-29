@@ -58,11 +58,13 @@ const messageCreate: BotEvent = {
       await cmd.run({
         userId: message.author.id,
         guildId: message.guild.id,
+        args: parsed.args,
+        targetUser: message.mentions.users.first() ?? null,
         reply: async ({ components }) => {
           await message.reply({
             components: components as never,
             flags: MessageFlags.IsComponentsV2,
-            allowedMentions: { repliedUser: false },
+            allowedMentions: { parse: [], repliedUser: false },
           });
         },
       }, client);

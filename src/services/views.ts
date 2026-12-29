@@ -526,6 +526,7 @@ export function guildsPage(opts: {
 const ACTIVE_COMMANDS: Array<[KurovaEmoji, string, string]> = [
   ['heart', '/ajuda', 'cmdAjudaDesc'],
   ['star', '/ping', 'cmdPingDesc'],
+  ['heart', '/avatar', 'cmdAvatarDesc'],
 ];
 // [emoji, chave do nome, chave da descrição, funciona?, módulo]
 const PLANNED: Array<[KurovaEmoji, string, string, boolean, string]> = [

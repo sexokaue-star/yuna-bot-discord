@@ -14,7 +14,7 @@ const messages = {
   'central.catdesc.niveis': 'XP, níveis e ranking',
   'central.catdesc.moderacao': 'Anti-spam, anti-link e palavras bloqueadas',
   'central.catdesc.boas-vindas': 'Entrada, despedida e cargo automático',
-  'central.catdesc.utilidades': 'Ajuda e ping do servidor',
+  'central.catdesc.utilidades': 'Ajuda, ping e avatar do servidor',
   'central.utilities.title': 'Utilidades',
   'central.utilities.on': 'Comandos rápidos do dia a dia: {commands}.',
   'central.home.prefix': 'Prefixo:',
@@ -56,6 +56,11 @@ const messages = {
   'autorole.reason': 'Cargo automático da Kurova',
   'slash.ajuda.description': 'Abre a Central da Kurova.',
   'slash.ping.description': 'Mostra a latência da Kurova.',
+  'slash.avatar.description': 'Mostra o avatar de um membro.',
+  'slash.avatar.member': 'Membro para mostrar o avatar (padrão: você).',
+  'avatar.title': 'Avatar de {name}',
+  'avatar.subtitle': 'Imagem de perfil em tamanho grande.',
+  'avatar.open': 'Abrir imagem',
 } as const;
 export default messages;
 export type LocaleKey = keyof typeof messages;

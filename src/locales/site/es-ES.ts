@@ -91,6 +91,7 @@ const table: Partial<Record<SiteKey, string>> = {
   nothingFound: "Nada con ese nombre.",
   cmdAjudaDesc: "Muestra los comandos y módulos activos en el servidor.",
   cmdPingDesc: "Muestra la latencia de Kurova con Discord.",
+  cmdAvatarDesc: "Muestra el avatar de un miembro en tamaño grande.",
   modEconomyDesc: "Saldo, daily, semanal, transferir, trabajar, tienda y ranking de ricos.",
   modTicketsDesc: "Atención organizada con categorías y transcripción.",
   modLevels: "Niveles y XP",
