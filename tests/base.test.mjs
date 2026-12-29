@@ -519,8 +519,8 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   assert.doesNotMatch(text, /quinta-feira|segunda-feira/); // data sem dia da semana
   assert.equal(formatDate(new Date('2021-05-27T14:48:00Z'), 'pt-BR'), '27 de maio de 2021, às 11:48');
   assert.deepEqual(badgeNames({ flags: null, publicFlags: { toArray: () => ['HypeSquadOnlineHouse3'] } }), ['HypeSquad Balance']);
-  assert.deepEqual(badgeNames({ flags: { toArray: () => ['ActiveDeveloper'] }, publicFlags: { toArray: () => ['ActiveDeveloper'] }, avatar: 'a_anim', banner: null }, { premiumSince: new Date() }), ['Active Developer', 'Nitro', 'Server Booster']);
-  assert.deepEqual(badgeNames({ flags: { toArray: () => [] }, avatar: 'static', banner: 'a_anim' }), ['Nitro']);
+  assert.deepEqual(badgeNames({ flags: { toArray: () => ['ActiveDeveloper'] }, publicFlags: { toArray: () => ['ActiveDeveloper'] }, avatar: 'a_anim', banner: null }, { premiumSince: new Date() }), ['Active Developer', 'Nitro (?)', 'Server Booster']);
+  assert.deepEqual(badgeNames({ flags: { toArray: () => [] }, avatar: 'static', banner: 'static_banner' }), ['Nitro (?)']);
   const menu = json.components.at(-1).components[0];
   assert.equal(menu.placeholder, 'Mais informações.');
   assert.equal(menu.options.some((o) => o.default), false); // placeholder visível, não "Perfil"

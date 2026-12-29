@@ -55,10 +55,10 @@ const BADGES: Record<string, string> = {
 export function badgeNames(user: User, member?: GuildMember | null): string[] {
   const u = user as { flags?: { toArray(): string[] } | null;
     publicFlags?: { toArray(): string[] } | null };
-  const names = [...(u.flags?.toArray?.() ?? []), ...(u.publicFlags?.toArray?.() ?? [])]
-    .map((f) => BADGES[f]).filter(Boolean);
-  // Nitro não vem nas flags públicas: infere por avatar/banner animado.
-  if (user.avatar?.startsWith('a_') || user.banner?.startsWith('a_')) names.push('Nitro');
+  const flags = [...(u.flags?.toArray?.() ?? []), ...(u.publicFlags?.toArray?.() ?? [])];
+  const names = flags.map((f) => BADGES[f]).filter(Boolean);
+  // Deduzido: avatar animado ou banner costumam indicar Nitro
+  if (user.avatar?.startsWith('a_') || user.banner) names.push('Nitro (?)');
   if (member?.premiumSince) names.push('Server Booster');
   return [...new Set(names)];
 }
