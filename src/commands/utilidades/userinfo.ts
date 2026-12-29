@@ -1,5 +1,5 @@
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Routes,
+  ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Routes,
   SlashCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, UserSelectMenuBuilder,
   type GuildMember, type User,
 } from 'discord.js';
@@ -7,6 +7,7 @@ import type { Command, CommandContext, KurovaClient } from '../../structures/cli
 import { getGuildConfig, getProfileHistory, getProfileViews, getUserXp, recordProfileView, snapshotProfile, type ProfileHistory } from '../../database/index.js';
 import { descriptionLocalizations, t, type LocaleKey } from '../../locales/index.js';
 import { emoji, EMOJIS, type EmojiName } from '../../config/emojis.js';
+import { addMonths, BOOST_TIERS, currentTierIndex, evolutionImage, NITRO_TIERS, type Tier } from '../../services/evolution.js';
 
 function escapeMarkdown(text: string): string {
   return text.replace(/([\\`*_~|>#\-])/g, '\\$1');
@@ -79,7 +80,7 @@ export function badgeNames(
   return [...new Set(names)];
 }
 
-export interface BoostCheck { boosting: boolean; servers: string[] }
+export interface BoostCheck { boosting: boolean; servers: string[]; premiumSince: Date | null }
 
 /**
  * Procura o usuário em TODOS os servidores onde a Kurova está: usa o cache
@@ -96,9 +97,11 @@ export async function checkBoostAcrossGuilds(
     const fetched = await guild.members.fetch(targetId).catch(() => null);
     return { guild, member: fetched };
   }));
+  const dates = members.map(({ member }) => member?.premiumSince).filter(Boolean) as Date[];
   return {
-    boosting: members.some(({ member }) => !!member?.premiumSince),
+    boosting: dates.length > 0,
     servers: members.filter(({ member }) => member).map(({ guild }) => guild.name),
+    premiumSince: dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null,
   };
 }
 
@@ -121,18 +124,20 @@ export function formatDate(date: Date, lang?: string | null): string {
 // perfil (o HEX vai só no texto).
 export const EMBED_COLOR = 0x000000;
 
-export type UserinfoView = 'profile' | 'avatar' | 'guildTag' | 'colors'
+export type UserinfoView = 'profile' | 'avatar' | 'banner' | 'boostEvolution' | 'nitroEvolution' | 'guildTag' | 'colors'
   | 'oldNames' | 'oldAvatars' | 'oldBanners' | 'lastMessages' | 'lastCall'
   | 'servers' | 'viewHistory';
 
 /** Só estas opções no menu, nesta ordem. */
 export const MENU_VIEWS: Exclude<UserinfoView, 'profile'>[] = [
-  'avatar', 'guildTag', 'colors', 'oldNames', 'oldAvatars', 'oldBanners',
+  'avatar', 'banner', 'boostEvolution', 'nitroEvolution', 'guildTag', 'colors',
+  'oldNames', 'oldAvatars', 'oldBanners',
   'lastMessages', 'lastCall', 'servers', 'viewHistory',
 ];
 
 const OPTION_EMOJI: Record<Exclude<UserinfoView, 'profile'>, EmojiName> = {
-  avatar: 'ui_person', guildTag: 'sword', colors: 'ui_brush', oldNames: 'ui_list',
+  avatar: 'ui_person', banner: 'ui_image', boostEvolution: 'badgebooster',
+  nitroEvolution: 'badgenitro', guildTag: 'sword', colors: 'ui_brush', oldNames: 'ui_list',
   oldAvatars: 'ui_person', oldBanners: 'ui_image', lastMessages: 'ui_chat',
   lastCall: 'ui_speaker', servers: 'ui_list', viewHistory: 'ui_eye',
 };
@@ -177,6 +182,9 @@ export interface UserinfoData {
   history?: ProfileHistory | null;
   servers?: string[];
   boosting?: boolean;
+  boostSince?: Date | null;
+  nitroSince?: Date | null;
+  evolutionPng?: Buffer | null;
   guildTag?: GuildTagInfo | null;
   tagGuild?: TagGuildInfo | null;
   now?: Date;
@@ -186,6 +194,7 @@ export interface UserinfoPayload {
   content: string;
   embeds: EmbedBuilder[];
   components: ActionRowBuilder<ButtonBuilder | StringSelectMenuBuilder | UserSelectMenuBuilder>[];
+  files: AttachmentBuilder[];
 }
 
 export function loadingEmbed(name: string, lang?: string | null): EmbedBuilder {
@@ -224,6 +233,19 @@ function linkRow(label: string, url: string) {
     new ButtonBuilder().setLabel(label).setStyle(ButtonStyle.Link).setURL(url));
 }
 
+
+function tierFields(embed: EmbedBuilder, tiers: Tier[], since: Date, lang: string | null | undefined,
+  now: Date, currentKey: string, nextKey: string) {
+  const idx = currentTierIndex(tiers, since, now);
+  const cur = tiers[idx];
+  embed.addFields({ name: `${emoji(cur.emoji)} ${t(lang, currentKey as LocaleKey)}`,
+    value: `${emoji(cur.emoji)} | ${relativeAge(since, lang, now)}`, inline: true });
+  const next = tiers[idx + 1];
+  embed.addFields({ name: `${emoji(next?.emoji ?? cur.emoji)} ${t(lang, nextKey as LocaleKey)}`,
+    value: next ? `${emoji(next.emoji)} | ${t(lang, 'userinfo.badgeIn', { time: relativeAge(now, lang, addMonths(since, next.months)) })}`
+      : t(lang, 'userinfo.badgeMax'), inline: true });
+}
+
 export function userinfoPayload(data: UserinfoData): UserinfoPayload {
   const { user, member, lang } = data;
   const view: UserinfoView = MENU_VIEWS.includes(data.view as never) ? data.view! : 'profile';
@@ -260,6 +282,18 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
       embed.addFields({ name: `${emoji('ui_door')} ${t(lang, 'userinfo.joined')}`,
         value: `${formatDate(member.joinedAt, lang)} (**${relativeAge(member.joinedAt, lang, now)}**)` });
     }
+    if (data.nitroSince) {
+      embed.addFields({ name: `${emoji('badgenitro')} ${t(lang, 'userinfo.nitroSince')}`,
+        value: `${formatDate(data.nitroSince, lang)} (**${relativeAge(data.nitroSince, lang, now)}**)` });
+      tierFields(embed, NITRO_TIERS, data.nitroSince, lang, now,
+        'userinfo.nitroBadgeCurrent', 'userinfo.nitroBadgeNext');
+    }
+    if (data.boostSince) {
+      embed.addFields({ name: `${emoji('badgebooster')} ${t(lang, 'userinfo.boostingSince')}`,
+        value: `${formatDate(data.boostSince, lang)} (**${relativeAge(data.boostSince, lang, now)}**)` });
+      tierFields(embed, BOOST_TIERS, data.boostSince, lang, now,
+        'userinfo.boostBadgeCurrent', 'userinfo.boostBadgeNext');
+    }
     embed.setFooter({ text: t(lang, 'userinfo.executedBy', { name: requesterName, views: data.views ?? 0 }), iconURL: data.requesterAvatarUrl || avatarUrl });
   } else {
     embed.setTitle(`${emoji(OPTION_EMOJI[view])} ${t(lang, `userinfo.opt.${view}` as LocaleKey)}`)
@@ -274,6 +308,23 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
         : user.displayAvatarURL({ size: 4096, extension: animated ? 'gif' : 'png' });
       embed.setImage(url);
       components.push(linkRow(t(lang, 'userinfo.openBrowser'), url));
+    } else if (view === 'banner') {
+      const url = user.bannerURL({ size: 4096 });
+      if (!url) embed.setDescription(t(lang, 'userinfo.banner.none'));
+      else { embed.setImage(url); components.push(linkRow(t(lang, 'userinfo.openBrowser'), url)); }
+    } else if (view === 'boostEvolution' || view === 'nitroEvolution') {
+      const since = view === 'boostEvolution' ? data.boostSince : data.nitroSince;
+      if (!since) {
+        embed.setDescription(t(lang, view === 'boostEvolution'
+          ? 'userinfo.boostEvolution.none' : 'userinfo.nitroEvolution.none'));
+      } else if (data.evolutionPng) {
+        embed.setImage('attachment://evolucao.png');
+      } else {
+        // Sem imagem gerada: lista textual das datas (fallback honesto).
+        const tiers = view === 'boostEvolution' ? BOOST_TIERS : NITRO_TIERS;
+        embed.setDescription(tiers.map((tier, i) =>
+          `${emoji(tier.emoji)} **${t(lang, 'userinfo.evolution.level')} ${i + 1}** — ${formatDate(addMonths(since, tier.months), lang)}`).join('\n'));
+      }
     } else if (view === 'guildTag') {
       const info = data.guildTag ?? parseGuildTag(user);
       const tag = info?.tag ?? null;
@@ -360,7 +411,9 @@ export function userinfoPayload(data: UserinfoData): UserinfoPayload {
   }
 
   if (view === 'profile') components.push(menuRow(data, rawName, view), userSelectRow(data));
-  return { content, embeds: [embed], components };
+  const files = data.evolutionPng && (view === 'boostEvolution' || view === 'nitroEvolution')
+    ? [new AttachmentBuilder(data.evolutionPng, { name: 'evolucao.png' })] : [];
+  return { content, embeds: [embed], components, files };
 }
 
 export async function buildUserinfoData(
@@ -378,12 +431,28 @@ export async function buildUserinfoData(
     ? await recordProfileView(targetId, requesterId, requesterName, guildId).catch(() => 0)
     : await getProfileViews(targetId).catch(() => 0);
   const history = await getProfileHistory(targetId).catch(() => null);
-  const { boosting, servers } = await checkBoostAcrossGuilds(client, targetId)
-    .catch(() => ({ boosting: !!member?.premiumSince, servers: [] as string[] }));
+  const { boosting, servers, premiumSince } = await checkBoostAcrossGuilds(client, targetId)
+    .catch(() => ({ boosting: !!member?.premiumSince, servers: [] as string[],
+      premiumSince: member?.premiumSince ?? null }));
+  const boostSince = premiumSince ?? member?.premiumSince ?? null;
   // Tag de servidor: payload CRU via REST (primary_guild/clan), sem exigir
   // identity_enabled — o objeto parseado do discord.js pode vir sem a tag.
   const rawUser = await client.rest?.get(Routes.user(targetId)).catch(() => null);
   const guildTag = parseGuildTag(rawUser) ?? parseGuildTag(user);
+  // Nitro: a API de bot NÃO entrega premium_since/premium_type (conferido no
+  // payload cru). Só usa se um dia vier — nunca inventa data.
+  const rawPremium = (rawUser as Record<string, any> | null)?.premium_since;
+  const nitroSince = rawPremium ? new Date(rawPremium) : null;
+  let evolutionPng: Buffer | null = null;
+  const evoSince = view === 'boostEvolution' ? boostSince : view === 'nitroEvolution' ? nitroSince : null;
+  if (evoSince && (view === 'boostEvolution' || view === 'nitroEvolution')) {
+    evolutionPng = await evolutionImage({
+      kind: view === 'boostEvolution' ? 'boost' : 'nitro',
+      name: member?.displayName || user.displayName || user.username,
+      avatarUrl: (member?.displayAvatarURL({ size: 256 }) || user.displayAvatarURL({ size: 256 })),
+      since: evoSince, lang: cfg?.language,
+    }).catch(() => null);
+  }
   let tagGuild: TagGuildInfo | null = null;
   const tagGuildId = guildTag?.guildId ?? null;
   const tg = tagGuildId ? client.guilds.cache.get(tagGuildId) : undefined;
@@ -415,7 +484,7 @@ export async function buildUserinfoData(
   return {
     user, member, xp, lang: cfg?.language, requesterId, requesterName,
     requesterAvatarUrl: requester?.displayAvatarURL({ size: 64 }), guildId, views, view,
-    history, servers, boosting, guildTag, tagGuild,
+    history, servers, boosting, boostSince, nitroSince, evolutionPng, guildTag, tagGuild,
   };
 }
 

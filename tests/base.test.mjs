@@ -511,8 +511,8 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   assert.match(text, /Conta criada em/); assert.match(text, /Entrou no servidor em/);
   assert.match(text, /Comando executado por: Vitor \| Visualizações: 18/);
   assert.match(text, /Mais informações\./);
-  assert.deepEqual(MENU_VIEWS, ['avatar', 'guildTag', 'colors', 'oldNames', 'oldAvatars', 'oldBanners', 'lastMessages', 'lastCall', 'servers', 'viewHistory']);
-  assert.doesNotMatch(text, /"label":"(Banner|Cargos|Nível e XP|Perfil)"/);
+  assert.deepEqual(MENU_VIEWS, ['avatar', 'banner', 'boostEvolution', 'nitroEvolution', 'guildTag', 'colors', 'oldNames', 'oldAvatars', 'oldBanners', 'lastMessages', 'lastCall', 'servers', 'viewHistory']);
+  assert.doesNotMatch(text, /"label":"(Cargos|Nível e XP|Perfil)"/);
   for (const opt of ['Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']) {
     assert.match(text, new RegExp(opt));
   }
@@ -558,7 +558,7 @@ test('userinfo: carregamento, resultado, erro, i18n e toggle', async () => {
   assert.equal(userSelect.type, 5); assert.equal(userSelect.placeholder, 'Ver informações de outros membros no servidor.');
   assert.equal(menu.placeholder, 'Mais informações.');
   assert.deepEqual(menu.options.map((o) => o.label),
-    ['Avatar', 'Tag de servidor', 'Cores do perfil', 'Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']);
+    ['Avatar', 'Banner', 'Evolução do Impulso', 'Evolução do Nitro', 'Tag de servidor', 'Cores do perfil', 'Nomes anteriores', 'Ícones antigos', 'Banners antigos', 'Últimas mensagens', 'Última call', 'Servidores', 'Histórico de visualizações']);
   assert.equal(menu.options.some((o) => o.default), false); // placeholder visível, não "Perfil"
   assert.ok(menu.options.every((o) => o.emoji?.id));
   const hist = { entries: [

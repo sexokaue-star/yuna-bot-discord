@@ -38,6 +38,7 @@ const userinfoMenu: ComponentHandler = {
       content: payload.content,
       embeds: payload.embeds,
       components: payload.components as never,
+      files: payload.files,
       allowedMentions: { parse: [] },
     });
   },

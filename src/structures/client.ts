@@ -1,6 +1,6 @@
 import { Client, Collection, GatewayIntentBits, type ChatInputCommandInteraction, type SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder, type User } from 'discord.js';
 
-export interface CommandReply { components: unknown[]; ephemeral: boolean; embeds?: unknown[]; content?: string }
+export interface CommandReply { components: unknown[]; ephemeral: boolean; embeds?: unknown[]; content?: string; files?: unknown[] }
 export interface CommandContext {
   userId: string;
   guildId: string | null;
