@@ -197,3 +197,29 @@ test('spec expandida: cards, filtros, copiar, permissoes, menu mobile', () => {
   const st = statusPage({session:null, online:true, guildCount:2, uptimeMs:1000, pingMs:30, commandCount:2});
   assert.match(st, /Atualizado em/); assert.match(st, /30 ms/);
 });
+
+test('ajustes: logo original, menu uma linha, avatar, rodapé, título 3 linhas', () => {
+  const session = {user:{id:'1',username:'vitor',avatar:'abc'},guilds:[],expires:1,csrf:'x'};
+  const home = homePage({online:true, guildCount:2, invite:'https://discord.com/oauth2/authorize?permissions=268528640', session});
+  assert.match(home, /flex-wrap:nowrap/);
+  assert.match(home, /id="usermenu"/);
+  const dd = home.slice(home.indexOf('user-dropdown'));
+  assert.match(dd, /Meus servidores/); assert.match(dd, /Sair/);
+  // animtoggle só no rodapé, com texto visível
+  assert.equal((home.match(/id="animtoggle"/g) || []).length, 1);
+  assert.ok(home.indexOf('id="animtoggle"') > home.indexOf('<footer>'));
+  assert.match(home, /<span>Animações ligadas<\/span>/);
+  assert.doesNotMatch(home, /sr-only">Animações/);
+  // título em 3 linhas
+  assert.match(home, /<h1>A Kurova cuida<br>do seu servidor,<br>do seu jeito\.<\/h1>/);
+  // topo marca economia/tickets em breve; sem promessa vazia; sem K solto em Economia
+  assert.match(home, /Economia e tickets: <b>em breve<\/b>/);
+  assert.doesNotMatch(home, /promessa vazia/);
+  assert.doesNotMatch(home, />K<\/h3>|>K\s*Economia|Economia\s*K</);
+  // convite permissões mínimas listadas, sem permissions=8
+  assert.doesNotMatch(home, /permissions=8(?!\d)/);
+  for (const perm of ['Ver canais','Enviar mensagens','Gerenciar mensagens','Gerenciar cargos','histórico'])
+    assert.match(home, new RegExp(perm));
+  // logo sem quadrado: sem border-radius na logo/hero
+  assert.doesNotMatch(home, /k-logo-hero\{[^}]*border-radius/);
+});

@@ -30,10 +30,10 @@ body.leaving main{opacity:0;transform:translateY(-8px);transition:.18s ease}
 #loader{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .35s ease}
 #loader p{color:var(--muted);margin:10px 0 0;text-align:center;font-size:15px;font-family:Unbounded,Inter,sans-serif}
 body.loaded #loader{opacity:0;pointer-events:none}
-nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:20px 0}
+nav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:nowrap;padding:20px 0}
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:25px;color:var(--text);text-decoration:none}
 .logo .k-emoji{filter:drop-shadow(0 4px 12px rgba(245,245,245,.5))}
-.navlinks{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.navlinks{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;white-space:nowrap}
 .navlinks a.link{color:var(--muted);text-decoration:none;font-weight:800;font-size:14.5px;padding:8px 12px;border-radius:999px;transition:.15s}
 .navlinks a.link:hover,.navlinks a.link.active{color:#fff;background:rgba(245,245,245,.22)}
 .btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent),#e8e8e8);color:#050505;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:900;border:0;cursor:pointer;font-size:15px;font-family:Inter,sans-serif;box-shadow:0 6px 0 #3a3a3a,0 12px 26px rgba(245,245,245,.32);transition:transform .12s,box-shadow .12s}
@@ -167,20 +167,44 @@ body.no-anim *,body.no-anim *::before,body.no-anim *::after{animation:none!impor
 body.no-anim #loader{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#loader{display:none!important}}
 
+.user-menu{position:relative;flex:none}
+.user-menu>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--text);font-weight:800;font-size:14.5px;padding:4px;border-radius:999px}
+.user-menu>summary::-webkit-details-marker{display:none}
+.user-menu>summary img,.user-menu .avatar-fallback{width:36px;height:36px;border-radius:50%;border:2px solid #c0c0c0;object-fit:cover;display:grid;place-items:center;background:#1c1c1c;color:#f5f5f5;font-weight:900}
+.user-menu .caret{font-size:11px;color:var(--muted)}
+.user-dropdown{position:absolute;right:0;top:calc(100% + 10px);z-index:40;min-width:210px;background:#101010;border:1px solid #2a2a2a;border-radius:10px;padding:8px;box-shadow:0 22px 44px rgba(0,0,0,.75)}
+.user-dropdown .who{padding:8px 10px 10px;border-bottom:1px solid #2a2a2a;margin-bottom:6px;color:var(--muted);font-size:13px}
+.user-dropdown .who b{display:block;color:var(--text);font-size:15px}
+.user-dropdown a{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font-weight:800;font-size:14.5px;padding:10px;border-radius:7px}
+.user-dropdown a:hover{background:#f5f5f5;color:#050505}
+footer .animtoggle{margin-left:auto}
+.hero h1{font-size:clamp(30px,4.6vw,50px);max-width:11ch}
+@media(max-width:860px){.navlinks a.link{padding:7px 7px;font-size:13.5px}.logo{font-size:21px}}
+@media(max-width:760px){nav{flex-wrap:wrap}.navlinks{white-space:normal}.hero h1{font-size:clamp(28px,8.5vw,40px)}}
+
 /* ===== tema geométrico low poly (home primeiro) ===== */
 body{font-weight:400}
 h1{letter-spacing:-.01em;text-transform:uppercase}
 .eyebrow{color:var(--silver);letter-spacing:.28em}
 .bg{background:radial-gradient(900px 520px at 85% -10%,rgba(192,192,192,.10),transparent 60%),linear-gradient(180deg,#0a0a0a,#050505 55%,#050505)}
-body[data-page="home"] .bg{background-image:linear-gradient(180deg,rgba(5,5,5,.55),rgba(5,5,5,.88) 70%,#050505),url("${KUROVA_BANNER}");background-size:cover;background-position:center top;background-repeat:no-repeat}
-.bg .fog{position:absolute;width:70vw;height:38vh;border-radius:50%;background:radial-gradient(ellipse,rgba(220,220,220,.09),transparent 70%);filter:blur(28px);animation:fogdrift 26s ease-in-out infinite alternate}
+body[data-page="home"] .bg{background:
+  radial-gradient(1100px 620px at 82% -12%,rgba(220,220,220,.13),transparent 62%),
+  radial-gradient(820px 520px at 8% 18%,rgba(192,192,192,.07),transparent 60%),
+  linear-gradient(180deg,#0b0b0b 0%,#050505 46%,#030303 100%)}
+.bg::before,.bg::after{content:"";position:absolute;pointer-events:none}
+.bg::before{inset:0;background:
+  linear-gradient(115deg,transparent 0 72%,rgba(245,245,245,.045) 72.2% 82%,transparent 82.2%),
+  linear-gradient(245deg,transparent 0 78%,rgba(192,192,192,.05) 78.2% 88%,transparent 88.2%),
+  linear-gradient(160deg,rgba(245,245,245,.035) 0 18%,transparent 18.2%)}
+.bg::after{inset:0;background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(0,0,0,.72) 100%)}
+.bg .fog{position:absolute;width:70vw;height:38vh;border-radius:50%;background:radial-gradient(ellipse,rgba(220,220,220,.055),transparent 70%);filter:blur(42px);animation:fogdrift 34s ease-in-out infinite alternate}
 .bg .fog.f2{right:-18vw;top:38vh;animation-duration:34s}
 .bg .fog.f1{left:-16vw;top:8vh}
 @keyframes fogdrift{from{transform:translateX(0)}to{transform:translateX(7vw)}}
-.bg svg.mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.5;animation:meshdrift 40s ease-in-out infinite alternate}
-body:not([data-page="home"]) .bg svg.mesh{opacity:.22}
+.bg svg.mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.55;animation:meshdrift 55s ease-in-out infinite alternate}
+body:not([data-page="home"]) .bg svg.mesh{opacity:.3}
 @keyframes meshdrift{from{transform:translateY(0)}to{transform:translateY(-18px)}}
-.logo img{width:40px;height:40px;border-radius:8px;display:block}
+.logo img{width:40px;height:40px;display:block;object-fit:contain;background:transparent}
 .logo .k-emoji{display:none}
 .btn{border-radius:6px;background:#f5f5f5;color:#050505;box-shadow:0 5px 0 #5a5a5a,0 12px 26px rgba(245,245,245,.14)}
 .btn:hover{box-shadow:0 7px 0 #5a5a5a,0 16px 34px rgba(245,245,245,.22)}
@@ -198,7 +222,7 @@ body:not([data-page="home"]) .bg svg.mesh{opacity:.22}
 .animtoggle,.menu-btn{border-radius:6px;border:1px solid var(--line);background:rgba(245,245,245,.04)}
 .hero-logo-wrap{position:relative;display:grid;place-items:center;padding:18px}
 .hero-logo-wrap::before{content:"";position:absolute;inset:0;background:radial-gradient(340px 340px at var(--mx,50%) var(--my,50%),rgba(245,245,245,.20),transparent 65%);pointer-events:none;transition:background .12s}
-.k-logo-hero{width:min(380px,78vw);height:auto;border-radius:18px;animation:logofloat 6s ease-in-out infinite;filter:drop-shadow(0 26px 44px rgba(0,0,0,.8))}
+.k-logo-hero{width:min(380px,78vw);height:auto;background:transparent;animation:logofloat 6s ease-in-out infinite;filter:drop-shadow(0 26px 44px rgba(0,0,0,.8))}
 @keyframes logofloat{50%{transform:translateY(-14px)}}
 .k-f1{fill:#f5f5f5}.k-f2{fill:#d9d9d9}.k-f3{fill:#bdbdbd}.k-f4{fill:#9e9e9e}.k-f5{fill:#2a2a2a}
 .k-hole-poly{fill:#050505}
@@ -225,25 +249,36 @@ const CLIENT_JS = `
   syncBtn();
   var menuBtn=document.getElementById('menubtn'),navLinks=document.getElementById('navlinks');
   if(menuBtn&&navLinks)menuBtn.addEventListener('click',function(){var open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open?'true':'false');});
+  var userMenu=document.getElementById('usermenu');
+  if(userMenu){document.addEventListener('click',function(e){if(!userMenu.contains(e.target))userMenu.removeAttribute('open');});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')userMenu.removeAttribute('open');});}
   var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var animOff=document.body.classList.contains('no-anim')||reduced;
   if(!animOff){
     var bg=document.querySelector('.bg'), mobile=window.innerWidth<640;
     if(bg){
-      // malha low poly: pontos ligados por linhas + triângulos discretos
-      var cols=mobile?6:10, rows=mobile?5:7, W=1000, H=700, pts=[], svg='';
-      for(var r=0;r<=rows;r++){pts.push([]);
-        for(var c=0;c<=cols;c++){
-          var x=c*W/cols+(c>0&&c<cols?(Math.random()*70-35):0);
-          var y=r*H/rows+(r>0&&r<rows?(Math.random()*60-30):0);
-          pts[r].push([x,y]);}}
-      for(var r2=0;r2<rows;r2++)for(var c2=0;c2<cols;c2++){
-        var a=pts[r2][c2],b=pts[r2][c2+1],d=pts[r2+1][c2],e=pts[r2+1][c2+1];
-        var g1=14+Math.floor(Math.random()*22), g2=14+Math.floor(Math.random()*22);
-        svg+='<polygon points="'+a+' '+b+' '+d+'" fill="rgb('+g1+','+g1+','+g1+')" stroke="rgba(192,192,192,.16)"/>';
-        svg+='<polygon points="'+b+' '+e+' '+d+'" fill="rgb('+g2+','+g2+','+g2+')" stroke="rgba(192,192,192,.16)"/>';}
-      for(var r3=0;r3<=rows;r3++)for(var c3=0;c3<=cols;c3++){
-        if(Math.random()<.55)svg+='<circle cx="'+pts[r3][c3][0]+'" cy="'+pts[r3][c3][1]+'" r="1.8" fill="rgba(245,245,245,.65)"/>';}
+      // fundo premium: linhas finas esparsas + facetas raríssimas nas bordas
+      var W=1200, H=800, pts=[], svg='';
+      var N=mobile?16:30;
+      for(var i=0;i<N;i++){
+        // pontos concentrados perto das bordas, centro limpo
+        var edge=Math.random()<0.72, x, y;
+        if(edge){var side=Math.floor(Math.random()*4);
+          if(side===0){x=Math.random()*W;y=Math.random()*H*0.22;}
+          else if(side===1){x=Math.random()*W;y=H-Math.random()*H*0.22;}
+          else if(side===2){x=Math.random()*W*0.18;y=Math.random()*H;}
+          else{x=W-Math.random()*W*0.18;y=Math.random()*H;}}
+        else{x=W*0.2+Math.random()*W*0.6;y=H*0.2+Math.random()*H*0.6;}
+        pts.push([x,y]);}
+      for(var i2=0;i2<N;i2++)for(var j=i2+1;j<N;j++){
+        var dx=pts[i2][0]-pts[j][0], dy=pts[i2][1]-pts[j][1], dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<240)svg+='<line x1="'+pts[i2][0]+'" y1="'+pts[i2][1]+'" x2="'+pts[j][0]+'" y2="'+pts[j][1]+'" stroke="rgba(220,220,220,'+(0.16*(1-dist/240)).toFixed(3)+')" stroke-width="1"/>';}
+      for(var k=0;k<pts.length;k++){
+        if(Math.random()<0.5)svg+='<circle cx="'+pts[k][0]+'" cy="'+pts[k][1]+'" r="1.4" fill="rgba(245,245,245,.5)"/>';}
+      // três facetas grandes e quase invisíveis nos cantos
+      svg+='<polygon points="0,0 340,0 0,260" fill="rgba(245,245,245,.028)"/>';
+      svg+='<polygon points="'+W+',0 '+W+',300 '+(W-380)+',0" fill="rgba(245,245,245,.035)"/>';
+      svg+='<polygon points="'+W+','+H+' '+(W-420)+','+H+' '+W+','+(H-280)+'" fill="rgba(192,192,192,.03)"/>';
       var mesh=document.createElementNS('http://www.w3.org/2000/svg','svg');
       mesh.setAttribute('class','mesh');mesh.setAttribute('viewBox','0 0 '+W+' '+H);
       mesh.setAttribute('preserveAspectRatio','none');mesh.innerHTML=svg;bg.appendChild(mesh);
@@ -293,22 +328,24 @@ export function layout(title: string, body: string, session?: Session | null, pa
   const link = (href: string, label: string, kind: PageKind) =>
     `<a class="link${page === kind ? ' active' : ''}" href="${href}">${label}</a>`;
   const user = session
-    ? `<span class="userchip">${session.user.avatar ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : ''}${esc(session.user.username)}</span>
-       <a class="btn ghost small" href="/dashboard">${ico('gear',15)}Meus servidores</a><a class="btn ghost small" href="/auth/logout">Sair</a>`
+    ? `<details class="user-menu" id="usermenu"><summary aria-label="Menu da conta de ${esc(session.user.username)}">${session.user.avatar ? `<img src="https://cdn.discordapp.com/avatars/${session.user.id}/${session.user.avatar}.png?size=64" alt="">` : `<span class="avatar-fallback">${esc(session.user.username.trim().charAt(0).toUpperCase() || '?')}</span>`}<span class="caret" aria-hidden="true">▾</span></summary>
+       <div class="user-dropdown"><div class="who">Conta Discord<b>${esc(session.user.username)}</b></div>
+       <a href="/dashboard">${ico('gear',16)}Meus servidores</a><a href="/auth/logout">${ico('info',16)}Sair</a></div></details>`
     : `<a class="btn small" href="/auth/login">${kurovaEmoji('heart',22)}Entrar com Discord</a>`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} — Kurova</title><meta name="description" content="Kurova, bot de Discord configurável pelo navegador: economia, níveis, moderação, boas-vindas e tickets.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
-<div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="border-radius:14px"></div><p>Kurova</p></div></div>
+<div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="background:transparent"></div><p>Kurova</p></div></div>
 <div class="bg" aria-hidden="true"><div class="fog f1"></div><div class="fog f2"></div></div>
 <main>
 <nav><a class="logo" href="/"><img src="${KUROVA_LOGO}" alt="Logo da Kurova" width="40" height="40">Kurova</a>
 <button class="menu-btn" id="menubtn" type="button" aria-expanded="false" aria-controls="navlinks">${kurovaEmoji('bell',22)}Menu</button>
 <div class="navlinks" id="navlinks">${link('/', 'Início', 'home')}${link('/comandos', 'Comandos', 'comandos')}${link('/status', 'Status', 'status')}${link('/faq', 'Perguntas frequentes', 'faq')}<a class="link" href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a>
-<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false" aria-label="Ligar ou desligar animações" title="Animações">${kurovaEmoji('star',24)}<span class="sr-only">Animações ligadas</span></button>${user}</div></nav>
+${user}</div></nav>
 ${body}
 <footer><span>Kurova — bot de Discord feito no Brasil.</span>
-<span><a href="/">Início</a> · <a href="/comandos">Comandos</a> · <a href="/status">Status</a> · <a href="/faq">Perguntas frequentes</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a> · <a href="/dashboard">Dashboard</a></span></footer>
+<span><a href="/">Início</a> · <a href="/comandos">Comandos</a> · <a href="/status">Status</a> · <a href="/faq">Perguntas frequentes</a> · <a href="${SUPPORT_URL}" target="_blank" rel="noopener">Suporte</a> · <a href="/dashboard">Dashboard</a></span>
+<button class="animtoggle" id="animtoggle" type="button" aria-pressed="false" aria-label="Ligar ou desligar animações">${kurovaEmoji('star',22)}<span>Animações ligadas</span></button></footer>
 </main><script>${CLIENT_JS}</script></body></html>`;
 }
 
@@ -330,8 +367,8 @@ export function homePage(opts: { online: boolean; guildCount: number; invite: st
   <div class="hero hero-grid">
     <div>
     <div class="eyebrow">Bot de Discord</div>
-    <h1>A Kurova cuida do seu servidor, do seu jeito.</h1>
-    <p class="lead">Economia, níveis, moderação, boas-vindas e tickets em um bot só — e tudo configurável por este painel, direto do navegador, sem precisar decorar comando nenhum.</p>
+    <h1>A Kurova cuida<br>do seu servidor,<br>do seu jeito.</h1>
+    <p class="lead">Níveis, moderação e boas-vindas em um bot só, configurável por este painel direto do navegador. Economia e tickets: <b>em breve</b>.</p>
     <div class="cta">
       ${session ? `<a class="btn" href="/dashboard">${ico('gear',17)}Abrir meu dashboard</a>` : `<a class="btn" href="/auth/login">${kurovaEmoji('heart',22)}Entrar com Discord</a>`}
       <a class="btn ghost" href="${invite}">${ico('plus',17)}Adicionar ao servidor</a>
@@ -362,6 +399,7 @@ export function homePage(opts: { online: boolean; guildCount: number; invite: st
       <div class="card"><div class="ico">${kurovaEmoji('shield',48)}</div><h3>Gerenciar mensagens</h3><p>Para a moderação apagar spam, links e palavras bloqueadas.</p></div>
       <div class="card"><div class="ico">${kurovaEmoji('check',48)}</div><h3>Gerenciar cargos</h3><p>Para entregar o cargo automático a quem entra no servidor.</p></div>
       <div class="card"><div class="ico">${kurovaEmoji('bell',48)}</div><h3>Embeds e histórico</h3><p>Para mensagens bonitas e ler o contexto recente dos canais.</p></div>
+      <div class="card"><div class="ico">${kurovaEmoji('gear',48)}</div><h3>Lista completa</h3><p>Ver canais · Enviar mensagens · Inserir links (embeds) · Ver histórico de mensagens · Gerenciar mensagens · Gerenciar cargos. Nada além disso, sem Administrador.</p></div>
     </div>
   </section>`, session, 'home');
 }
@@ -399,7 +437,7 @@ export function guildsPage(opts: {
        for(const c of cards){const show=c.dataset.name.includes(q);c.style.display=show?'':'none';if(show)vis++;}
        vazio.hidden=vis>0;});
        </script>`
-    : `<div class="card empty"><div style="display:flex;justify-content:center;margin-bottom:8px"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="border-radius:14px"></div>
+    : `<div class="card empty"><div style="display:flex;justify-content:center;margin-bottom:8px"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="background:transparent"></div>
        <h3>Nenhum servidor para gerenciar</h3>
        <p>Você não tem permissão de “Gerenciar servidor” em nenhum servidor, ou a lista ainda não carregou.<br>
        Crie um servidor no Discord ou peça permissão a um administrador e entre de novo.</p>
