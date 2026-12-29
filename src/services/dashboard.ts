@@ -1,9 +1,9 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
-import { MODULES, getGuildConfig, saveGuildConfig, sanitizeConfig } from '../database/index.js';
+import { getGuildConfig, saveGuildConfig, sanitizeConfig } from '../database/index.js';
 import { canManage, destroySession, makeSession, randomState, readSession, verifyCsrf, type Session } from './auth.js';
-import { esc, guildsPage, homePage, layout, messagePage } from './views.js';
+import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, esc, faqPage, guildsPage, homePage, messagePage, panelPage, statusPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
 
 const hits = new Map<string, { n: number; at: number }>();
@@ -35,6 +35,10 @@ export function startDashboard(env: Env, client: KurovaClient) {
       if (url.pathname === '/') {
         return send(res, 200, homePage({ online: client.isReady(), guildCount: client.guilds.cache.size, invite, session }));
       }
+      if (url.pathname === '/comandos') return send(res, 200, commandsPage(session, client.commands.size));
+      if (url.pathname === '/status') return send(res, 200, statusPage({ session, online: client.isReady(), guildCount: client.guilds.cache.size, uptimeMs: client.uptime, pingMs: client.ws.ping, commandCount: client.commands.size }));
+      if (url.pathname === '/faq') return send(res, 200, faqPage(session));
+      if (url.pathname === '/suporte') return send(res, 302, '', 'text/plain', { Location: SUPPORT_URL });
       if (url.pathname === '/auth/login') {
         if (!env.clientSecret) return send(res, 503, messagePage('Configuração pendente', 'Quase lá', `<p>O login ainda precisa do <b>DISCORD_CLIENT_SECRET</b> nas variáveis do Render e da redirect URI <code>${esc(redirectUri)}</code> no portal de desenvolvedores do Discord.</p><p class="muted">Sem isso o Discord recusa o login — por isso não fingimos que ele funciona.</p><a class="btn" href="/">Voltar</a>`));
         const state = randomState();
@@ -71,17 +75,9 @@ export function startDashboard(env: Env, client: KurovaClient) {
         const guild = session.guilds.find((g) => g.id === dashMatch[1]);
         if (!guild || !canManage(guild) || !client.guilds.cache.has(guild.id)) return send(res, 403, messagePage('Sem acesso', 'Sem acesso a este servidor', '<p class="muted">Você precisa da permissão de gerenciar servidor e a Kurova precisa estar nele.</p><a class="btn" href="/dashboard">Voltar</a>', session));
         const cfg = await getGuildConfig(guild.id);
-        const switches = MODULES.map((m) => `<div class="switch"><span>${m}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''} style="width:auto"></div>`).join('');
-        return send(res, 200, layout(guild.name, `<a href="/dashboard">← Servidores</a><h1>${esc(guild.name)}</h1><p class="muted">Painel atual — o redesign por módulos (Geral, Boas-vindas, Moderação) vem nas próximas etapas.</p>
-        <div class="card"><h2>Módulos</h2>${switches}</div>
-        <div class="card"><h2>Boas-vindas</h2>
-        <label>ID do canal de boas-vindas<input id="welcomeChannelId" value="${esc(cfg.welcomeChannelId || '')}"></label>
-        <label>Mensagem<textarea id="welcomeMessage" maxlength="500">${esc(cfg.welcomeMessage || '')}</textarea></label>
-        <label>ID do canal de despedida<input id="goodbyeChannelId" value="${esc(cfg.goodbyeChannelId || '')}"></label>
-        <label>Mensagem de despedida<textarea id="goodbyeMessage" maxlength="500">${esc(cfg.goodbyeMessage || '')}</textarea></label>
-        <label>ID do cargo automático (autorole)<input id="autoroleId" value="${esc(cfg.autoroleId || '')}"></label>
-        <button class="btn" onclick="save()">Salvar</button> <span id="msg" class="muted"></span></div>
-        <script>const modules=${JSON.stringify(MODULES)};async function save(){const body={modules:{},welcomeChannelId:val('welcomeChannelId'),welcomeMessage:val('welcomeMessage'),goodbyeChannelId:val('goodbyeChannelId'),goodbyeMessage:val('goodbyeMessage'),autoroleId:val('autoroleId')};modules.forEach(m=>body.modules[m]=document.getElementById('mod-'+m).checked);const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});document.getElementById('msg').textContent=r.ok?'Salvo.':'Erro ao salvar.';}function val(id){return document.getElementById(id).value}</script>`, session));
+        const wanted = url.searchParams.get('secao') || 'geral';
+        const section: PanelSection = (PANEL_SECTIONS.some(([id]) => id === wanted) ? wanted : 'geral') as PanelSection;
+        return send(res, 200, panelPage({ session, guild, cfg, section }));
       }
       const apiMatch = url.pathname.match(/^\/api\/guilds\/(\d+)\/config$/);
       if (apiMatch) {

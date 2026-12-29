@@ -94,3 +94,27 @@ test('seleção só lista gerenciáveis com botão certo', () => {
   assert.match(html, /Sem Bot/); assert.match(html, /Adicionar Kurova/);
   assert.ok(html.indexOf('Com Bot') < html.indexOf('Sem Bot'));
 });
+
+import { commandsPage, statusPage, faqPage, panelPage } from '../dist/services/views.js';
+test('páginas novas: comandos honesto, status real, faq, sem rosa/roxo', () => {
+  const cmd = commandsPage(null, 0);
+  assert.match(cmd, /0 comandos/); assert.match(cmd, /Em construção/); assert.match(cmd, /Buscar módulo/);
+  const st = statusPage({session:null, online:true, guildCount:2, uptimeMs:3661000, pingMs:42, commandCount:0});
+  assert.match(st, /Online/); assert.match(st, /42 ms/); assert.match(st, /1h 1min/);
+  assert.match(faqPage(null), /Perguntas frequentes/);
+  for (const html of [cmd, st, faqPage(null)]) {
+    assert.doesNotMatch(html, /#ec4899|pink|rosa|purple|roxo/i);
+    assert.match(html, /animtoggle/); assert.match(html, /prefers-reduced-motion/);
+    assert.match(html, /data-page=/); assert.doesNotMatch(html, /[\u{1F300}-\u{1FAFF}]/u);
+  }
+});
+test('painel tem menu lateral e seções honestas', () => {
+  const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'tok'};
+  const guild = {id:'111',name:'Servidor X',icon:null,permissions:'32',owner:true};
+  const cfg = defaultConfig('111');
+  const geral = panelPage({session, guild, cfg, section:'geral'});
+  for (const label of ['Geral','Boas-vindas','Moderação','Cargo automático','Níveis e XP','Comandos']) assert.match(geral, new RegExp(label));
+  assert.match(geral, /id="mod-economia"/); assert.match(geral, /Salvar/); assert.match(geral, /Alterações não salvas/);
+  assert.match(panelPage({session, guild, cfg, section:'moderacao'}), /Próxima etapa/);
+  assert.match(panelPage({session, guild, cfg, section:'boas-vindas'}), /welcomeChannelId/);
+});
