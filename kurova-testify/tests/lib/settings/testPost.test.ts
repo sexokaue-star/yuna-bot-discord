@@ -21,17 +21,19 @@ describe("testPostMessage", () => {
 			{ kind: "greeting", message: "Hi {user} from {server}", style: "text" },
 			member(),
 		);
-		const birthday = await testPostMessage({ kind: "birthday", message: "Happy birthday {username}!" }, member());
+		const birthday = await testPostMessage({ kind: "birthday", message: "Happy birthday, {user}! 🎂" }, member());
 		const announcement = await testPostMessage(
 			{ kind: "announcement", style: "text", message: "News for everybody" },
 			member(),
 		);
 
-		expect([greeting.content, birthday.content, announcement.content]).toEqual([
+		expect([greeting.content, announcement.content]).toEqual([
 			"Hi <@100000000000000002> from Test Server",
-			"Happy birthday kate!",
 			"News for everybody",
 		]);
+		// A birthday post is a container in its channel, and the legacy English default reads back in pt-BR.
+		expect(birthday.content).toBeUndefined();
+		expect(JSON.stringify(birthday.components)).toContain("Feliz aniversário, <@100000000000000002>!");
 		for (const built of [greeting, birthday, announcement]) expect(built.allowedMentions).toEqual({ parse: [] });
 	});
 });
@@ -91,5 +93,22 @@ describe("sendTestPost", () => {
 		const send = jest.fn((_message: unknown): Promise<object> => Promise.reject(closed));
 
 		expect(await sendTestPost({ kind: "plain", message: "Hi" }, member(send))).toBe("closed");
+	});
+
+	/** Discord's newer refusal for the same shut direct message must not surface as a generic failure. */
+	it("answers closed for the no-mutual-server refusal too", async () => {
+		const refused = new DiscordAPIError(
+			{ code: 50278, message: "Cannot send messages to this user due to having no mutual guilds" },
+			50278,
+			403,
+			"POST",
+			"/channels/1/messages",
+			{ body: undefined, files: undefined },
+		);
+		const send = jest.fn((_message: unknown): Promise<object> => Promise.reject(refused));
+
+		expect(await sendTestPost({ kind: "birthday", message: "Feliz aniversário, {user}!" }, member(send))).toBe(
+			"closed",
+		);
 	});
 });

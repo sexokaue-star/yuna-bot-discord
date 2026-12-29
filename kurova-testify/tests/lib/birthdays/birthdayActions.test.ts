@@ -31,7 +31,7 @@ describe("applyBirthdaySettings", () => {
 		await expect(applyBirthdaySettings(guild, { enabled: true }, null)).rejects.toThrow(/Escolha um canal/);
 
 		jest.mocked(canPostIn).mockReturnValue(false);
-		await expect(applyBirthdaySettings(guild, { channelId: CHANNEL }, null)).rejects.toThrow(/I cannot post/);
+		await expect(applyBirthdaySettings(guild, { channelId: CHANNEL }, null)).rejects.toThrow(/Não consigo postar nesse canal/);
 		expect(saveBirthdaySettings).not.toHaveBeenCalled();
 	});
 });
@@ -56,6 +56,13 @@ describe("birthdayPost", () => {
 			content: "@everyone, it is sam's day! <@1>",
 			allowedMentions: { users: ["1"] },
 		});
+	});
+
+	/** A default saved before pt-BR must not keep posting in English; a manager's own words are left alone. */
+	it("reads the legacy English default back in pt-BR", () => {
+		const post = birthdayPost({ id: "1", username: "sam" }, guild, { message: "Happy birthday, {user}! 🎂" });
+
+		expect(post.content).toBe("Feliz aniversário, <@1>! 🎂");
 	});
 });
 

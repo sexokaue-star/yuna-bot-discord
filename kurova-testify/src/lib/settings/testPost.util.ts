@@ -28,7 +28,8 @@ async function realPost(test: TestPost, member: GuildMember): Promise<MessageCre
 		case "goodbye":
 			return farewellFor(member, { message: test.message, style: test.style });
 		case "birthday":
-			return birthdayPost({ id: member.id, username: member.user.username }, member.guild, test);
+			// The real birthday post goes to its channel as a container, so the test must arrive the same way.
+			return containerPayload(birthdayPost({ id: member.id, username: member.user.username }, member.guild, test));
 		case "announcement":
 			return announcementMessage({
 				style: test.style,
@@ -43,6 +44,9 @@ async function realPost(test: TestPost, member: GuildMember): Promise<MessageCre
 	}
 }
 
+/** Discord's two refusals for a shut direct message: the old code, and the newer no-mutual-server one. */
+const DM_REFUSED = new Set<number>([RESTJSONErrorCodes.CannotSendMessagesToThisUser, 50278]);
+
 /** A note first, so the test itself arrives exactly as members will see it; `closed` when Discord will not deliver. */
 export async function sendTestPost(test: TestPost, member: GuildMember): Promise<"sent" | "closed"> {
 	const message = await testPostMessage(test, member);
@@ -56,7 +60,7 @@ export async function sendTestPost(test: TestPost, member: GuildMember): Promise
 		await member.send(message);
 		return "sent";
 	} catch (error) {
-		if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.CannotSendMessagesToThisUser) {
+		if (error instanceof DiscordAPIError && DM_REFUSED.has(Number(error.code))) {
 			return "closed";
 		}
 		throw error;

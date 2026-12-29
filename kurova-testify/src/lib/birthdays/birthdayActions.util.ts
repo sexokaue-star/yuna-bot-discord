@@ -30,6 +30,13 @@ import {
 
 /** A server's birthday posts: its settings, the birthdays members shared with it, and the one post they all make. */
 
+/** Defaults saved before the pt-BR default existed; reading one back must not keep the page and the post in English. */
+const LEGACY_BIRTHDAY_MESSAGES = new Set(["Happy birthday, {user}! 🎂", "Happy birthday, {user}!"]);
+
+export function birthdayMessage(message: string): string {
+	return LEGACY_BIRTHDAY_MESSAGES.has(message.trim()) ? DEFAULT_BIRTHDAY_MESSAGE : message;
+}
+
 export async function readBirthdaySettings(guild: Guild): Promise<BirthdaySettings> {
 	const stored = await getBirthdaySettings(guild.id);
 	const channelId = stored?.channelId ?? null;
@@ -37,7 +44,7 @@ export async function readBirthdaySettings(guild: Guild): Promise<BirthdaySettin
 	return {
 		enabled: stored?.enabled ?? false,
 		channelId,
-		message: stored?.message ?? DEFAULT_BIRTHDAY_MESSAGE,
+		message: birthdayMessage(stored?.message ?? DEFAULT_BIRTHDAY_MESSAGE),
 		canSend: channelId !== null && canPostIn(guild, channelId),
 	};
 }
@@ -54,7 +61,7 @@ export async function applyBirthdaySettings(
 		guild.id,
 		{
 			...nextPlace(guild, current, patch, nowhere),
-			message: patch.message ?? current.message,
+			message: birthdayMessage(patch.message ?? current.message),
 		},
 		updatedBy,
 	);
@@ -115,7 +122,7 @@ export function birthdayPost(
 ): MessageCreateOptions {
 	return {
 		content: truncate(
-			fillPost(settings.message, {
+			fillPost(birthdayMessage(settings.message), {
 				mention: `<@${member.id}>`,
 				username: member.username,
 				serverName: guild.name,
