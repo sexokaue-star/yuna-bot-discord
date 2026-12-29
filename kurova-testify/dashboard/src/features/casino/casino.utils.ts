@@ -1,0 +1,65 @@
+import { CASINO_GAMES, CASINO_LIMITS, type CasinoGame, type CasinoSettings, casinoProblem } from "@testify/shared";
+import { type TFunction } from "i18next";
+import { type TranslationKey } from "@/i18n";
+import { numberIn } from "@/lib/numberIn";
+import { problemText } from "@/lib/problemText";
+
+export const GAME_LABELS: Record<CasinoGame, TranslationKey> = {
+	roulette: "casino.roulette",
+	blackjack: "casino.blackjack",
+	slots: "casino.slots",
+	hilo: "casino.hilo",
+	coinflip: "casino.coinflip",
+	dice: "casino.dice",
+};
+
+export const GAME_HINTS: Record<CasinoGame, TranslationKey> = {
+	roulette: "casino.rouletteHint",
+	blackjack: "casino.blackjackHint",
+	slots: "casino.slotsHint",
+	hilo: "casino.hiloHint",
+	coinflip: "casino.coinflipHint",
+	dice: "casino.diceHint",
+};
+
+export function openGames(settings: Pick<CasinoSettings, "games">): number {
+	return CASINO_GAMES.filter((game) => settings.games[game]).length;
+}
+
+export interface LimitsDraft {
+	min: string;
+	max: string;
+}
+
+export function draftOf(settings: Pick<CasinoSettings, "minBet" | "maxBet">): LimitsDraft {
+	return { min: String(settings.minBet), max: settings.maxBet === null ? "" : String(settings.maxBet) };
+}
+
+function wholeBet(raw: string): number | null {
+	return numberIn(raw, CASINO_LIMITS.minBet, CASINO_LIMITS.maxBet);
+}
+
+export function limitsOf(draft: LimitsDraft): { minBet: number; maxBet: number | null } | null {
+	const minBet = wholeBet(draft.min);
+	const maxBet = draft.max.trim() === "" ? null : wholeBet(draft.max);
+	if (minBet === null || (draft.max.trim() !== "" && maxBet === null)) return null;
+
+	return { minBet, maxBet };
+}
+
+export function limitsProblem(draft: LimitsDraft, t: TFunction): string | null {
+	const range = { min: CASINO_LIMITS.minBet, max: CASINO_LIMITS.maxBet };
+
+	if (wholeBet(draft.min) === null) return t("casino.minBetRange", range);
+	if (draft.max.trim() !== "" && wholeBet(draft.max) === null) return t("casino.maxBetRange", range);
+
+	const limits = limitsOf(draft);
+
+	return limits === null ? null : problemText(casinoProblem(limits), t);
+}
+
+export function isDirty(draft: LimitsDraft, settings: Pick<CasinoSettings, "minBet" | "maxBet">): boolean {
+	const saved = draftOf(settings);
+
+	return draft.min.trim() !== saved.min || draft.max.trim() !== saved.max;
+}

@@ -1,0 +1,38 @@
+import { Check } from "lucide-react";
+import { type PresetAccent } from "@/hooks/useAccent";
+import { cn } from "@/lib/cn";
+
+export function AccentSwatch({
+	accent,
+	label,
+	selected,
+	onSelect,
+}: {
+	accent: PresetAccent;
+	label: string;
+	selected: boolean;
+	onSelect: (next: PresetAccent) => void;
+}): React.JSX.Element {
+	return (
+		<button
+			type="button"
+			data-accent={accent}
+			aria-pressed={selected}
+			onClick={() => {
+				onSelect(accent);
+			}}
+			className={cn(
+				"rounded-card group flex w-full items-center gap-3 border px-3 py-2 text-sm transition-colors duration-150",
+				"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+				selected ? "border-primary bg-primary/10" : "border-border hover:bg-muted",
+			)}
+		>
+			<span className="bg-primary forced-color-adjust-none flex size-6 shrink-0 items-center justify-center rounded-full">
+				{selected ? <Check size={14} className="text-primary-foreground" aria-hidden="true" /> : null}
+			</span>
+			<span className={selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}>
+				{label}
+			</span>
+		</button>
+	);
+}

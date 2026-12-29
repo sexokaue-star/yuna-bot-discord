@@ -1,0 +1,86 @@
+import { type ChangeRestore, stillAsLeft } from "@testify/shared";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { Refusal, Warning } from "@/components/form";
+import { Button } from "@/components/primitives";
+import { RestoreLines } from "@/features/changes/components/RestoreLines";
+import { RESTORE_SCREENS } from "@/features/changes/restore.labels";
+import { restoreLines } from "@/features/changes/restore.utils";
+import { useCurrentSetting, usePutBack } from "@/features/changes/useRestore";
+import { useChannels, useRoles } from "@/features/levelling/useLevelling";
+
+export function RestorePanel({
+	id,
+	guildId,
+	restore,
+	onClose,
+	onDone,
+}: {
+	id: string;
+	guildId: string;
+	restore: ChangeRestore;
+	onClose: () => void;
+	onDone: () => void;
+}): React.JSX.Element {
+	const { t } = useTranslation();
+	const current = useCurrentSetting(guildId, restore);
+	const channels = useChannels(guildId);
+	const roles = useRoles(guildId);
+	const putBack = usePutBack(guildId);
+
+	const frame = "bg-muted/40 rounded-field flex flex-col items-start gap-3 p-4 text-sm";
+
+	const failed = [current, channels, roles].find((read) => read.isLoadingError);
+	if (failed !== undefined) {
+		return (
+			<div id={id} className={frame}>
+				<Warning>{t("restore.couldNotRead")}</Warning>
+				<Button variant="secondary" onClick={() => void failed.refetch()}>
+					{t("common.tryAgain")}
+				</Button>
+			</div>
+		);
+	}
+
+	if (current.data === undefined || channels.data === undefined || roles.data === undefined) {
+		return (
+			<p id={id} role="status" className={`${frame} text-muted-foreground`}>
+				{t("restore.reading")}
+			</p>
+		);
+	}
+
+	if (!stillAsLeft(restore, current.data)) {
+		return (
+			<div id={id} className={frame}>
+				<Warning>{t("restore.changedSince")}</Warning>
+				<Link to={`/guilds/${guildId}${RESTORE_SCREENS[restore.action]}`} className="text-accent underline">
+					{t("restore.openPage")}
+				</Link>
+			</div>
+		);
+	}
+
+	const lines = restoreLines(restore, { channels: channels.data, roles: roles.data, t });
+
+	return (
+		<div id={id} className={frame}>
+			<p>{t("restore.explain")}</p>
+			<RestoreLines lines={lines} next="restore.backTo" />
+			<Refusal error={putBack.error} />
+			<div className="flex flex-wrap gap-3">
+				<Button
+					disabled={putBack.isPending}
+					onClick={() => {
+						putBack.mutate(restore, { onSuccess: onDone });
+					}}
+				>
+					{putBack.isPending ? t("restore.putting") : t("restore.confirm")}
+				</Button>
+				<Button variant="secondary" onClick={onClose}>
+					{t("common.cancel")}
+				</Button>
+			</div>
+		</div>
+	);
+}
