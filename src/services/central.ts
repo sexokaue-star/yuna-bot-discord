@@ -21,7 +21,8 @@ function categoryText(cat: CentralCategory, cfg: GuildConfig | null): string {
   switch (cat) {
     case 'comandos': {
       const cmds = ['ajuda', 'ping'].filter((c) => !cfg || cfg.commandToggles[c] !== false);
-      return `**Comandos ativos neste servidor**\n${cmds.map((c) => `\`/${c}\``).join(' · ') || 'Nenhum comando ativo aqui.'}`;
+      const prefix = cfg?.prefix || '!';
+      return `**Comandos ativos neste servidor**\n${cmds.map((c) => `\`/${c}\` ou \`${prefix}${c}\``).join(' · ') || 'Nenhum comando ativo aqui.'}`;
     }
     case 'niveis':
       return on('niveis')

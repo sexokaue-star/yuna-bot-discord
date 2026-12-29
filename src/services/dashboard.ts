@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
-import { getGuildConfig, getRanking, saveGuildConfig, sanitizeConfig } from '../database/index.js';
+import { getGuildConfig, getRanking, saveGuildConfig, sanitizeConfig, validatePrefix } from '../database/index.js';
 import { ChannelType } from 'discord.js';
 import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
 import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, type PanelSection } from './views.js';
@@ -97,7 +97,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
         const guild = session.guilds.find((g) => g.id === apiMatch[1]);
         if (!guild || !canManage(guild) || !client.guilds.cache.has(guild.id)) return json(res, 403, { error: 'sem acesso' });
         if (req.method === 'GET') return json(res, 200, await getGuildConfig(guild.id));
-        if (req.method === 'POST') { if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' }); return json(res, 200, await saveGuildConfig(sanitizeConfig(guild.id, await bodyJson(req)))); }
+        if (req.method === 'POST') { if (!verifyCsrf(session, req.headers['x-csrf-token'] as string | undefined)) return json(res, 403, { error: 'csrf' }); const body = await bodyJson(req); if (validatePrefix(body?.prefix) === null) return json(res, 400, { error: 'Prefixo inválido: use de 1 a 5 caracteres, sem espaços.' }); return json(res, 200, await saveGuildConfig(sanitizeConfig(guild.id, body))); }
         return json(res, 405, { error: 'método' });
       }
       const rankMatch = url.pathname.match(/^\/ranking\/(\d+)$/);

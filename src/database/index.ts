@@ -89,7 +89,7 @@ function rowToCfg(r: any): GuildConfig {
   return {
     ...d,
     modules: { ...d.modules, ...(r.modules || {}) },
-    prefix: r.prefix || d.prefix,
+    prefix: validatePrefix(r.prefix) || d.prefix,
     language: r.language || d.language,
     logChannelId: r.log_channel_id ?? null,
     welcomeChannelId: r.welcome_channel_id ?? null,
@@ -136,6 +136,13 @@ export async function saveGuildConfig(cfgIn: GuildConfig): Promise<GuildConfig> 
   return cfg;
 }
 
+/** Prefixo válido: 1 a 5 caracteres, sem espaços. Retorna null se inválido. */
+export function validatePrefix(v: unknown): string | null {
+  if (typeof v !== 'string') return null;
+  if (v.length < 1 || v.length > 5 || /\s/.test(v)) return null;
+  return v;
+}
+
 export function sanitizeConfig(guildId: string, input: any): GuildConfig {
   const d = defaultConfig(guildId);
   const s = (v: any, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
@@ -148,7 +155,7 @@ export function sanitizeConfig(guildId: string, input: any): GuildConfig {
   return {
     guildId,
     modules: Object.fromEntries(MODULES.map((m) => [m, input?.modules?.[m] !== false])),
-    prefix: (s(input?.prefix, 3) || d.prefix).replace(/\s/g, '') || d.prefix,
+    prefix: validatePrefix(input?.prefix) || d.prefix,
     language: input?.language === 'en-US' ? 'en-US' : 'pt-BR',
     logChannelId: id(input?.logChannelId),
     welcomeChannelId: id(input?.welcomeChannelId),

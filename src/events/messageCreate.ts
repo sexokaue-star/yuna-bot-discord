@@ -1,8 +1,9 @@
-import { Events, PermissionFlagsBits, type Message, type TextChannel } from 'discord.js';
+import { Events, MessageFlags, PermissionFlagsBits, type Message, type TextChannel } from 'discord.js';
 import type { BotEvent, KurovaClient } from '../structures/client.js';
 import { addXp, getGuildConfig, type GuildConfig } from '../database/index.js';
 import { MOD_REASON, checkMessage, isSpam, xpReady, type ModerationHit } from '../services/guildLogic.js';
 import { emoji } from '../config/emojis.js';
+import { isMentionOnly, parsePrefixCommand } from '../services/prefix.js';
 import { logger } from '../utils/logger.js';
 
 async function logToGuild(message: Message, cfg: GuildConfig, hit: Exclude<ModerationHit, null>) {
@@ -17,7 +18,7 @@ async function logToGuild(message: Message, cfg: GuildConfig, hit: Exclude<Moder
 
 const messageCreate: BotEvent = {
   name: Events.MessageCreate,
-  execute: async (_client: KurovaClient, message: Message) => {
+  execute: async (client: KurovaClient, message: Message) => {
     if (!message.guild || message.author.bot || !message.member) return;
     const cfg = await getGuildConfig(message.guild.id);
 
@@ -31,6 +32,40 @@ const messageCreate: BotEvent = {
         await logToGuild(message, cfg, hit);
         return; // mensagem removida não ganha XP
       }
+    }
+
+    // Menção sozinha: responde o prefixo atual do servidor.
+    if (client.user && isMentionOnly(message.content, client.user.id)) {
+      await message.reply({
+        content: `Meu prefixo aqui é \`${cfg.prefix}\` — tenta \`${cfg.prefix}ajuda\` ou \`/ajuda\`.`,
+        allowedMentions: { repliedUser: false },
+      }).catch(() => undefined);
+      return;
+    }
+
+    // Comando de prefixo (mesma função do slash, resposta pública).
+    const parsed = parsePrefixCommand(message.content, cfg.prefix);
+    const cmd = parsed ? client.commands.get(parsed.name) : undefined;
+    if (parsed && cmd?.run) {
+      if (!cfg.modules['utilidades'] || cfg.commandToggles[parsed.name] === false) {
+        await message.reply({
+          content: 'Esse comando está desligado neste servidor. Um administrador pode ligar no painel da Kurova.',
+          allowedMentions: { repliedUser: false },
+        }).catch(() => undefined);
+        return;
+      }
+      await cmd.run({
+        userId: message.author.id,
+        guildId: message.guild.id,
+        reply: async ({ components }) => {
+          await message.reply({
+            components: components as never,
+            flags: MessageFlags.IsComponentsV2,
+            allowedMentions: { repliedUser: false },
+          });
+        },
+      }, client);
+      return; // comando não ganha XP
     }
 
     // Níveis / XP

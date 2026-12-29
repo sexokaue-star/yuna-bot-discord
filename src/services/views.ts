@@ -621,7 +621,20 @@ export function panelPage(opts: {
       ? `<div class="switch soon"><span>${MODULE_LABEL[m] || m}<span class="soon-badge">Em breve</span></span><input type="checkbox" id="mod-${m}" disabled ${cfg.modules[m] ? 'checked' : ''}></div>`
       : `<div class="switch"><span>${MODULE_LABEL[m] || m}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''}></div>`).join('');
     content = `<div class="card"><h2 style="font-size:22px">Geral</h2>
-      <input type="hidden" id="prefix" value="${esc(cfg.prefix)}">
+      <label>Prefixo dos comandos
+        <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input id="prefix" value="${esc(cfg.prefix)}" maxlength="5" pattern="\\S{1,5}" autocomplete="off" spellcheck="false" style="width:110px;margin:6px 0 4px" aria-describedby="prefixHint">
+          <span class="muted">Exemplo: <code id="prefixExample">${esc(cfg.prefix)}ajuda</code></span>
+        </span>
+      </label>
+      <p class="muted" id="prefixHint" style="margin:0 0 14px">De 1 a 5 caracteres, sem espaços. Vale na hora ao salvar, sem reiniciar o bot.</p>
+      <script>
+      (function(){var el=document.getElementById('prefix'),ex=document.getElementById('prefixExample'),hint=document.getElementById('prefixHint');
+      el.addEventListener('input',function(){var v=el.value;ex.textContent=(v||'!')+'ajuda';
+        var ok=v.length>=1&&v.length<=5&&!/\\s/.test(v);
+        el.style.borderColor=ok?'':'#e5484d';
+        hint.textContent=ok?'De 1 a 5 caracteres, sem espaços. Vale na hora ao salvar, sem reiniciar o bot.':'Prefixo inválido: use de 1 a 5 caracteres, sem espaços.';});})();
+      </script>
       <label>Idioma<select id="language">
         <option value="pt-BR" ${cfg.language !== 'en-US' ? 'selected' : ''}>Português (Brasil)</option>
         <option value="en-US" ${cfg.language === 'en-US' ? 'selected' : ''}>English (US)</option>
@@ -700,7 +713,9 @@ export function panelPage(opts: {
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();}});
   function val(id){const el=document.getElementById(id);return el?el.value:'';}
   function on(id){const el=document.getElementById(id);if(!el)return false;return el.type==='checkbox'?el.checked:el.dataset.checked==='1';}
-  async function save(){const btn=document.getElementById('savebtn');btn.disabled=true;
+  async function save(){const pfx=val('prefix');
+    if(!(pfx.length>=1&&pfx.length<=5&&!/\\s/.test(pfx))){msg.className='err';msg.textContent='Prefixo inválido: use de 1 a 5 caracteres, sem espaços.';document.getElementById('savebar').classList.add('show');const pe=document.getElementById('prefix');if(pe)pe.focus();return;}
+    const btn=document.getElementById('savebtn');btn.disabled=true;
     msg.className='';msg.textContent='Salvando…';
     const body={modules:{},commandToggles:{},prefix:val('prefix'),language:val('language'),logChannelId:val('logChannelId'),
       welcomeChannelId:val('welcomeChannelId'),welcomeMessage:val('welcomeMessage'),
@@ -711,7 +726,7 @@ export function panelPage(opts: {
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
       if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo e aplicado.';if(window.kurovaHeartRain)window.kurovaHeartRain();setTimeout(()=>document.getElementById('savebar').classList.remove('show'),2600);}
-      else{msg.className='err';msg.textContent='Erro ao salvar. Tente de novo.';}}
+      else{let m='Erro ao salvar. Tente de novo.';try{const j=await r.json();if(j&&j.error)m=j.error;}catch(_){}msg.className='err';msg.textContent=m;}}
     catch(e){msg.className='err';msg.textContent='Erro de conexão ao salvar.';}
     btn.disabled=false;}
   </script>`;

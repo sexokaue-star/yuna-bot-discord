@@ -223,3 +223,57 @@ test('ajustes: logo original, menu uma linha, avatar, rodapé, título 3 linhas'
   // logo sem quadrado: sem border-radius na logo/hero
   assert.doesNotMatch(home, /k-logo-hero\{[^}]*border-radius/);
 });
+
+import { validatePrefix } from '../dist/database/index.js';
+import { parsePrefixCommand, isMentionOnly } from '../dist/services/prefix.js';
+import ajudaCmd from '../dist/commands/utilidades/ajuda.js';
+import pingCmd from '../dist/commands/utilidades/ping.js';
+test('prefixo: validação 1-5 sem espaços', () => {
+  assert.equal(validatePrefix('!'), '!');
+  assert.equal(validatePrefix('k!'), 'k!');
+  assert.equal(validatePrefix('12345'), '12345');
+  assert.equal(validatePrefix('123456'), null);
+  assert.equal(validatePrefix(''), null);
+  assert.equal(validatePrefix('a b'), null);
+  assert.equal(validatePrefix(' !'), null);
+  assert.equal(validatePrefix(null), null);
+  assert.equal(sanitizeConfig('1', { prefix: 'k?' }).prefix, 'k?');
+  assert.equal(sanitizeConfig('1', { prefix: 'com espaço' }).prefix, '!');
+  assert.equal(defaultConfig('1').prefix, '!');
+});
+test('prefixo: parse de comando e menção sozinha', () => {
+  assert.deepEqual(parsePrefixCommand('!ajuda', '!'), { name: 'ajuda', args: [] });
+  assert.deepEqual(parsePrefixCommand('k!PING agora', 'k!'), { name: 'ping', args: ['agora'] });
+  assert.equal(parsePrefixCommand('ajuda', '!'), null);
+  assert.equal(parsePrefixCommand('!', '!'), null);
+  assert.equal(parsePrefixCommand('! ajuda', '!')?.name, 'ajuda');
+  assert.equal(isMentionOnly('<@123>', '123'), true);
+  assert.equal(isMentionOnly('<@!123>', '123'), true);
+  assert.equal(isMentionOnly('<@123> oi', '123'), false);
+  assert.equal(isMentionOnly('<@999>', '123'), false);
+});
+test('ajuda/ping: mesma função run gera container V2 sem accent', async () => {
+  const client = new KurovaClient();
+  let payload;
+  await pingCmd.run({ userId: '1', guildId: null, reply: async (p) => { payload = p; } }, client);
+  const json = payload.components[0].toJSON();
+  assert.equal(json.type, 17);
+  assert.equal(json.accent_color, undefined);
+  let payload2;
+  await ajudaCmd.run({ userId: '42', guildId: null, reply: async (p) => { payload2 = p; } }, client);
+  const text = JSON.stringify(payload2.components[0].toJSON());
+  assert.match(text, /Central da Kurova/);
+  assert.match(text, /ajuda:42/);
+  assert.match(text, /Escolha uma categoria/);
+});
+test('painel geral mostra campo prefixo com exemplo', () => {
+  const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'tok'};
+  const guild = {id:'111',name:'Servidor X',icon:null,permissions:'32',owner:true};
+  const cfg = { ...defaultConfig('111'), prefix: 'k!' };
+  const html = panelPage({session, guild, cfg, section:'geral'});
+  assert.match(html, /id="prefix" value="k!"/);
+  assert.match(html, /prefixExample/);
+  assert.match(html, /k!ajuda/);
+  assert.match(html, /1 a 5 caracteres, sem espaços/);
+  assert.doesNotMatch(html, /type="hidden" id="prefix"/);
+});

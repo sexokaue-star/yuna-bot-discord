@@ -20,7 +20,7 @@ const ajudaMenu: ComponentHandler = {
     await interaction.update({
       components: [centralContainer({
         userId: ownerId,
-        avatarUrl: client.user?.displayAvatarURL() || '',
+        avatarUrl: client.user?.displayAvatarURL() || 'https://cdn.discordapp.com/embed/avatars/0.png',
         category: (interaction.values[0] || 'inicio') as CentralCategory,
         cfg,
       })],

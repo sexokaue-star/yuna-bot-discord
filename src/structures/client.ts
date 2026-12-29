@@ -1,8 +1,17 @@
 import { Client, Collection, GatewayIntentBits, type ChatInputCommandInteraction, type SlashCommandBuilder, type SlashCommandOptionsOnlyBuilder } from 'discord.js';
 
+export interface CommandReply { components: unknown[]; ephemeral: boolean }
+export interface CommandContext {
+  userId: string;
+  guildId: string | null;
+  reply: (payload: CommandReply) => Promise<void>;
+}
+
 export interface Command {
   data: SlashCommandBuilder | SlashCommandOptionsOnlyBuilder;
   execute: (interaction: ChatInputCommandInteraction, client: KurovaClient) => Promise<void>;
+  /** Mesma função usada por slash (efêmero) e por prefixo (público). */
+  run?: (ctx: CommandContext, client: KurovaClient) => Promise<void>;
 }
 
 export interface ComponentHandler {

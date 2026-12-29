@@ -1,20 +1,34 @@
 import { MessageFlags, SlashCommandBuilder } from 'discord.js';
-import type { Command } from '../../structures/client.js';
+import type { Command, CommandContext, KurovaClient } from '../../structures/client.js';
 import { getGuildConfig } from '../../database/index.js';
 import { centralContainer } from '../../services/central.js';
 
+async function run(ctx: CommandContext, client: KurovaClient) {
+  const cfg = ctx.guildId ? await getGuildConfig(ctx.guildId) : null;
+  await ctx.reply({
+    components: [centralContainer({
+      userId: ctx.userId,
+      avatarUrl: client.user?.displayAvatarURL() || 'https://cdn.discordapp.com/embed/avatars/0.png',
+      cfg,
+    })],
+    ephemeral: true,
+  });
+}
+
 const ajuda: Command = {
   data: new SlashCommandBuilder().setName('ajuda').setDescription('Abre a Central da Kurova.'),
+  run,
   execute: async (interaction, client) => {
-    const cfg = interaction.guildId ? await getGuildConfig(interaction.guildId) : null;
-    await interaction.reply({
-      components: [centralContainer({
-        userId: interaction.user.id,
-        avatarUrl: client.user?.displayAvatarURL() || '',
-        cfg,
-      })],
-      flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
-    });
+    await run({
+      userId: interaction.user.id,
+      guildId: interaction.guildId,
+      reply: async ({ components }) => {
+        await interaction.reply({
+          components: components as never,
+          flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+        });
+      },
+    }, client);
   },
 };
 export default ajuda;

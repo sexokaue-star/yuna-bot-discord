@@ -37,6 +37,7 @@
     "src/services/emojis.ts",
     "src/services/logo.ts",
     "src/services/central.ts",
-    "src/components/ajuda.ts"
+    "src/components/ajuda.ts",
+    "src/services/prefix.ts"
   ]
 }
