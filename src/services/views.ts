@@ -1218,7 +1218,7 @@ const VIP_CSS = `<style>
 .vip-plan[aria-checked="true"]{border-color:#f5f5f5;box-shadow:0 0 0 3px rgba(245,245,245,.25)}
 .vip-price{font-size:34px;font-weight:900}.vip-qr{display:block;margin:14px auto;max-width:min(280px,80vw);width:100%;background:#fff;border-radius:14px;padding:10px}
 .vip-code{word-break:break-all;background:#0d0d0d;border:2px solid var(--line);border-radius:14px;padding:12px;font-size:13px}
-.vip-status{font-weight:900;font-size:18px}.vip-table{width:100%;border-collapse:collapse}.vip-table td,.vip-table th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
+.vip-status{font-weight:900;font-size:18px}.vip-countdown{font-size:clamp(42px,9vw,64px);font-weight:900;text-align:center;letter-spacing:2px;margin:8px 0}.vip-countdown-label{text-align:center}.vip-table{width:100%;border-collapse:collapse}.vip-table td,.vip-table th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
 .vip-error{display:block;background:rgba(255,70,70,.14);border:2px solid #ff5a5a;border-radius:14px;padding:14px 16px;color:#ffd7d7;font-weight:800;font-size:16px;margin:14px 0}
 .vip-error[hidden]{display:none}
 @media(max-width:640px){.vip-grid{grid-template-columns:1fr}}
@@ -1244,46 +1244,17 @@ export function vipPage(opts: { session: Session; guilds: VipGuildOption[]; conf
     <label style="display:flex;gap:10px;align-items:flex-start"><input id="vip-terms" type="checkbox" style="width:auto;margin-top:4px"><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">termos</a> e a <a href="/reembolso" target="_blank" rel="noopener">política de reembolso</a>.</span></label>
     <p><button class="btn" id="vip-generate" type="button" ${opts.configured ? '' : 'disabled'}>Gerar Pix</button></p>
     <p id="vip-error" class="vip-error" role="alert" hidden></p>
-    <div id="vip-payment" hidden>
-      <p class="vip-status" id="vip-status">Aguardando pagamento…</p>
-      <p class="muted" id="vip-countdown"></p>
-      <img class="vip-qr" id="vip-qr" alt="QR Code Pix" hidden>
-      <p><b>Pix Copia e Cola</b></p>
-      <div class="vip-code" id="vip-code"></div>
-      <p><button class="btn ghost" id="vip-copy" type="button">Copiar código</button>
-      <button class="btn" id="vip-regenerate" type="button" hidden>Gerar outro Pix</button></p>
-      <p class="muted">Depois de pagar, esta tela confirma sozinha. Veja também em <a href="/meu-vip">Meu VIP</a>.</p>
-    </div>
   </div>` : '<div class="card empty">Nenhum servidor seu com a Kurova dentro e permissão de gerenciar. Adicione a Kurova ao servidor primeiro.</div>'}
   </section>
   <script>
   (function(){
-    var csrf=${JSON.stringify(opts.csrf)},plan='prata',orderId=null,timer=null,poll=null,expiresAt=0;
+    var csrf=${JSON.stringify(opts.csrf)},plan='prata';
     var prices={prata:'R$ 7,90',diamante:'R$ 14,90'},names={prata:'Prata',diamante:'Diamante'};
     var guild=document.getElementById('vip-guild');if(!guild)return;
     function summary(){var g=guild.options[guild.selectedIndex];document.getElementById('vip-summary').textContent='Resumo: VIP '+names[plan]+' por 30 dias em '+(g?g.text:'')+' — '+prices[plan]+' via Pix. Se o mesmo plano ainda estiver ativo, os dias somam.';}
     document.querySelectorAll('.vip-plan').forEach(function(b){b.addEventListener('click',function(){plan=b.dataset.plan;document.querySelectorAll('.vip-plan').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false')});summary();});});
     guild.addEventListener('change',summary);summary();
     function err(m){var e=document.getElementById('vip-error');e.textContent=m||'';e.hidden=!m;if(m)e.scrollIntoView({block:'nearest'});}
-    function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-    function show(o){
-      orderId=o.id;expiresAt=o.pixExpiresAt?Date.parse(o.pixExpiresAt):0;
-      document.getElementById('vip-payment').hidden=false;
-      var qr=document.getElementById('vip-qr');
-      if(o.qrCodeBase64){qr.src='data:image/png;base64,'+o.qrCodeBase64;qr.hidden=false;}else qr.hidden=true;
-      document.getElementById('vip-code').textContent=o.qrCode||'';
-      setStatus(o);
-    }
-    function setStatus(o){
-      var st=document.getElementById('vip-status'),rg=document.getElementById('vip-regenerate');
-      if(o.status==='approved'){st.textContent='Pagamento aprovado. VIP liberado!';rg.hidden=true;stop();}
-      else if(o.status==='expired'||o.status==='rejected'||o.status==='failed'){st.textContent=o.status==='expired'?'Pix expirado.':'Pagamento não concluído.';rg.hidden=false;stop();}
-      else{st.textContent='Aguardando pagamento…';rg.hidden=true;}
-      document.getElementById('vip-countdown').textContent=(o.status==='pending'&&expiresAt)?'Validade do Pix: '+fmt(expiresAt-Date.now()):'';
-    }
-    function stop(){if(timer)clearInterval(timer);if(poll)clearInterval(poll);timer=poll=null;}
-    function watch(){stop();timer=setInterval(function(){if(expiresAt)document.getElementById('vip-countdown').textContent='Validade do Pix: '+fmt(expiresAt-Date.now());},1000);
-      poll=setInterval(function(){fetch('/api/vip/orders/'+orderId).then(function(r){return r.json()}).then(function(o){if(o&&o.status)setStatus(o);}).catch(function(){});},4000);}
     function generate(){
       err('');
       if(!document.getElementById('vip-terms').checked){err('Aceite os termos para continuar.');return;}
@@ -1292,16 +1263,63 @@ export function vipPage(opts: { session: Session; guilds: VipGuildOption[]; conf
       var btn=document.getElementById('vip-generate');btn.disabled=true;
       fetch('/api/vip/orders',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':csrf},body:JSON.stringify({guildId:guild.value,plan:plan,email:email,terms:true})})
       .then(function(r){return r.json().then(function(o){if(!r.ok)throw new Error(o.error||'Não deu para gerar o Pix.');return o;});})
-      .then(function(o){show(o);if(o.status==='pending')watch();})
+      .then(function(o){window.location.href='/vip/pagamento/'+o.id;})
       .catch(function(e){err(e.message);})
       .finally(function(){btn.disabled=false;});
     }
     document.getElementById('vip-generate').addEventListener('click',generate);
-    document.getElementById('vip-regenerate').addEventListener('click',generate);
-    document.getElementById('vip-copy').addEventListener('click',function(){var c=document.getElementById('vip-code').textContent;navigator.clipboard&&navigator.clipboard.writeText(c);this.textContent='Copiado!';var b=this;setTimeout(function(){b.textContent='Copiar código';},2000);});
   })();
   </script>`;
   return layout('VIP', body, opts.session, 'simples');
+}
+
+export function vipPaymentPage(opts: { session: Session; csrf: string; guildName: string; order: { id: string; guildId: string; plan: string; amountCents: number; status: string; qrCode: string | null; qrCodeBase64: string | null; pixExpiresAt: Date | null; payerEmail: string } }) {
+  const o = opts.order;
+  const planName = o.plan === 'diamante' ? 'Diamante' : 'Prata';
+  const amount = `R$ ${(o.amountCents / 100).toFixed(2).replace('.', ',')}`;
+  const body = `${VIP_CSS}
+  <section><h1 style="font-size:clamp(30px,5vw,46px)">Pagamento Pix</h1>
+  <p class="sub">VIP ${esc(planName)} por 30 dias em <b>${esc(opts.guildName)}</b> — ${esc(amount)}.</p>
+  <div class="card">
+    <p class="vip-status" id="vip-status">Aguardando pagamento…</p>
+    <p class="muted vip-countdown-label">Tempo para pagar</p>
+    <div class="vip-countdown" id="vip-countdown">--:--</div>
+    ${o.qrCodeBase64 && /^[A-Za-z0-9+/=]+$/.test(o.qrCodeBase64) ? `<img class="vip-qr" id="vip-qr" alt="QR Code Pix" src="data:image/png;base64,${o.qrCodeBase64}">` : ''}
+    <p><b>Pix Copia e Cola</b></p>
+    <div class="vip-code" id="vip-code">${esc(o.qrCode || '')}</div>
+    <p><button class="btn ghost" id="vip-copy" type="button">Copiar código</button>
+    <button class="btn" id="vip-regenerate" type="button" hidden>Gerar outro Pix</button></p>
+    <p id="vip-error" class="vip-error" role="alert" hidden></p>
+    <p class="muted">Depois de pagar, esta tela confirma sozinha e te leva pro <a href="/meu-vip">Meu VIP</a>.</p>
+  </div></section>
+  <script>
+  (function(){
+    var csrf=${JSON.stringify(opts.csrf)},orderId=${JSON.stringify(o.id)},guildId=${JSON.stringify(o.guildId)},plan=${JSON.stringify(o.plan)},email=${JSON.stringify(o.payerEmail)};
+    var expiresAt=${o.pixExpiresAt ? Date.parse(String(o.pixExpiresAt)) : 0},timer=null,poll=null,done=false;
+    function fmt(ms){var s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+    function tick(){document.getElementById('vip-countdown').textContent=expiresAt?fmt(expiresAt-Date.now()):'--:--';}
+    function stop(){if(timer)clearInterval(timer);if(poll)clearInterval(poll);timer=poll=null;}
+    function setStatus(o){
+      if(o.pixExpiresAt)expiresAt=Date.parse(o.pixExpiresAt);
+      var st=document.getElementById('vip-status'),rg=document.getElementById('vip-regenerate');
+      if(o.status==='approved'){st.textContent='Pagamento aprovado. VIP liberado!';rg.hidden=true;stop();tick();if(!done){done=true;setTimeout(function(){window.location.href='/meu-vip';},1500);}return;}
+      if(o.status==='expired'||o.status==='rejected'||o.status==='failed'){st.textContent=o.status==='expired'?'Pix expirado.':'Pagamento não concluído.';rg.hidden=false;stop();document.getElementById('vip-countdown').textContent='00:00';return;}
+      st.textContent='Aguardando pagamento…';rg.hidden=true;tick();
+    }
+    tick();timer=setInterval(tick,1000);
+    function check(){fetch('/api/vip/orders/'+orderId).then(function(r){return r.json()}).then(function(o){if(o&&o.status)setStatus(o);}).catch(function(){});}
+    check();poll=setInterval(check,4000);
+    document.getElementById('vip-copy').addEventListener('click',function(){var c=document.getElementById('vip-code').textContent;navigator.clipboard&&navigator.clipboard.writeText(c);this.textContent='Copiado!';var b=this;setTimeout(function(){b.textContent='Copiar código';},2000);});
+    document.getElementById('vip-regenerate').addEventListener('click',function(){
+      var btn=this;btn.disabled=true;
+      fetch('/api/vip/orders',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':csrf},body:JSON.stringify({guildId:guildId,plan:plan,email:email,terms:true})})
+      .then(function(r){return r.json().then(function(o){if(!r.ok)throw new Error(o.error||'Não deu para gerar o Pix.');return o;});})
+      .then(function(o){window.location.href='/vip/pagamento/'+o.id;})
+      .catch(function(e){var el=document.getElementById('vip-error');el.textContent=e.message;el.hidden=false;btn.disabled=false;});
+    });
+  })();
+  </script>`;
+  return layout('Pagamento Pix', body, opts.session, 'simples');
 }
 export function myVipPage(opts: { session: Session; subscriptions: Array<{ guildId: string; guildName: string; plan: string; expiresAt: Date }>; orders: Array<{ id: string; guildName: string; plan: string; amountCents: number; status: string; createdAt: Date; vipExpiresAtAfter: Date | null }> }) {
   const fmtDate = (d: Date) => new Date(d).toLocaleString('pt-BR');

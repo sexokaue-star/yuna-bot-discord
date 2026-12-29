@@ -610,7 +610,7 @@ export interface VipOrderRow {
   status: string; mpOrderId: string | null; mpPaymentId: string | null;
   idempotencyKey: string; qrCode: string | null; qrCodeBase64: string | null;
   pixExpiresAt: Date | null; paidAt: Date | null; grantedAt: Date | null;
-  vipExpiresAtAfter: Date | null; createdAt: Date;
+  vipExpiresAtAfter: Date | null; createdAt: Date; payerEmail: string;
 }
 export interface VipSubscriptionRow { guildId: string; plan: string; expiresAt: Date }
 const rowToVipOrder = (r: any): VipOrderRow => ({
@@ -618,7 +618,7 @@ const rowToVipOrder = (r: any): VipOrderRow => ({
   status: r.status, mpOrderId: r.mp_order_id, mpPaymentId: r.mp_payment_id,
   idempotencyKey: r.idempotency_key, qrCode: r.qr_code, qrCodeBase64: r.qr_code_base64,
   pixExpiresAt: r.pix_expires_at, paidAt: r.paid_at, grantedAt: r.granted_at,
-  vipExpiresAtAfter: r.vip_expires_at_after, createdAt: r.created_at,
+  vipExpiresAtAfter: r.vip_expires_at_after, createdAt: r.created_at, payerEmail: r.payer_email,
 });
 export async function expireStaleVipOrders(): Promise<void> {
   if (pool) await pool.query(`UPDATE vip_orders SET status='expired', updated_at=now()

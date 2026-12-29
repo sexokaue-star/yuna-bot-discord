@@ -637,7 +637,7 @@ test('ticket-message: parseConfig, buildTicketMessage e migração', async () =>
 
 import { createHmac } from 'node:crypto';
 import { VIP_PLANS, verifyMpSignature, parseMpOrder, mpOrderState, mpOrderMatches, nextVipExpiry, createPixOrder, mpErrorDetail } from '../dist/services/vip.js';
-import { vipPage, myVipPage, termsPage, refundPage } from '../dist/services/views.js';
+import { vipPage, vipPaymentPage, myVipPage, termsPage, refundPage } from '../dist/services/views.js';
 test('VIP: preços só no servidor, Prata 7,90 e Diamante 14,90 por 30 dias', () => {
   assert.equal(VIP_PLANS.prata.amountCents, 790);
   assert.equal(VIP_PLANS.diamante.amountCents, 1490);
@@ -712,7 +712,10 @@ test('VIP: telas de pagamento, meu VIP, termos e reembolso', () => {
   const session = { user: { id: '1', username: 'v', avatar: null }, guilds: [], expires: Date.now() + 10000, csrf: 'csrf-teste' };
   const html = vipPage({ session, guilds: [{ id: '111', name: 'Servidor <x>' }], configured: false, environment: 'test', csrf: 'csrf-teste' });
   assert.match(html, /R\$ 7,90/); assert.match(html, /R\$ 14,90/);
-  assert.match(html, /Copiar código/); assert.match(html, /Gerar outro Pix/);
+  assert.match(html, /\/vip\/pagamento\//); // gerar redireciona pra tela separada
+  const pay = vipPaymentPage({ session, csrf: 'csrf-teste', guildName: 'Servidor <x>', order: { id: '11111111-1111-4111-8111-111111111111', guildId: '111', plan: 'prata', amountCents: 790, status: 'pending', qrCode: 'copia<cola', qrCodeBase64: 'aW1n', pixExpiresAt: new Date(Date.now()+1800000), payerEmail: 'a@b.com' } });
+  assert.match(pay, /Tempo para pagar/); assert.match(pay, /id="vip-countdown"/); assert.match(pay, /Copiar código/); assert.match(pay, /Gerar outro Pix/);
+  assert.match(pay, /\/meu-vip/); assert.match(pay, /copia&lt;cola/); assert.doesNotMatch(pay, /copia<cola/);
   assert.match(html, /id="vip-error" class="vip-error" role="alert" hidden/); // erro destacado, não muted
   assert.match(html, /\.vip-error\{[^}]*border:2px solid #ff5a5a/);
   assert.match(html, /Servidor &lt;x&gt;/); assert.doesNotMatch(html, /Servidor <x>/);
@@ -724,6 +727,7 @@ test('VIP: rotas com login, CSRF, permissão e webhook assinado', async () => {
   const { readFile } = await import('node:fs/promises');
   const src = await readFile(new URL('../src/services/dashboard.ts', import.meta.url), 'utf8');
   assert.match(src, /\/webhooks\/mercado-pago/);
+  assert.match(src, /pagamento/);
   assert.match(src, /verifyMpSignature/);
   assert.match(src, /liveCanManage\(guildId, session\.user\.id\)/);
   assert.match(src, /verifyCsrf\(session, req\.headers\['x-csrf-token'\]/);

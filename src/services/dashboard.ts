@@ -8,7 +8,7 @@ import { ChannelType, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { missingTicketPermissions, ticketPanelMessage } from './tickets.js';
 import { parseConfig } from './ticket-message.js';
 import { canManage, destroySession, makeSession, persistSession, randomState, resolveSession, verifyCsrf } from './auth.js';
-import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, vipPage, myVipPage, termsPage, refundPage, type PanelSection } from './views.js';
+import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePage, messagePage, panelPage, rankingPage, setupPage, statusPage, vipPage, vipPaymentPage, myVipPage, termsPage, refundPage, type PanelSection } from './views.js';
 import { logger } from '../utils/logger.js';
 import { resolveSiteLang, siteLangCookie, st } from '../locales/site/index.js';
 import { isSafeAutorole } from './guildLogic.js';
@@ -227,6 +227,17 @@ export function startDashboard(env: Env, client: KurovaClient) {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
         const guilds = session.guilds.filter((g) => canManage(g) && client.guilds.cache.has(g.id)).map((g) => ({ id: g.id, name: g.name }));
         return send(res, 200, vipPage({ session, guilds, configured: mpConfigured(mpCfg), environment: mpCfg.environment, csrf: session.csrf, preselectGuildId: url.searchParams.get('servidor') || undefined }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
+      }
+
+      const vipPayMatch = url.pathname.match(/^\/vip\/pagamento\/([0-9a-f-]{36})$/i);
+      if (vipPayMatch) {
+        if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
+        await expireStaleVipOrders();
+        const order = await getVipOrder(vipPayMatch[1]);
+        if (!order) return send(res, 404, messagePage('404', t('notFoundPage'), `<a class="btn" href="/vip">VIP</a>`, session, lang));
+        if (order.buyerId !== session.user.id && !(await liveCanManage(order.guildId, session.user.id))) return send(res, 403, messagePage(t('noAccessTitle'), t('noAccess'), `<p class="muted">${t('noAccessDesc')}</p>`, session, lang));
+        const guildName = session.guilds.find((g) => g.id === order.guildId)?.name || client.guilds.cache.get(order.guildId)?.name || order.guildId;
+        return send(res, 200, vipPaymentPage({ session, csrf: session.csrf, guildName, order }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
       }
       if (url.pathname === '/meu-vip') {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
