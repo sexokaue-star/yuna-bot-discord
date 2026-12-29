@@ -83,9 +83,9 @@ describe("noticeBoard", () => {
 		);
 
 		expect(thumbsOf(board).map((entry) => [entry["label"], entry["disabled"]])).toEqual([
-			["Thumbs up", false],
-			["Thumbs up · 1,234", false],
-			["You gave this a thumbs up · 3", true],
+			["Joinha", false],
+			["Joinha · 1,234", false],
+			["Você deu joinha nisto · 3", true],
 		]);
 	});
 
@@ -107,8 +107,8 @@ describe("noticeBoard", () => {
 	});
 
 	it("says an edit only when it came well after the post", () => {
-		expect(textOf(noticeBoard([notice(1)], null))).not.toContain("edited");
-		expect(textOf(noticeBoard([notice(1, { updatedAt: "2026-10-31T11:00:00.000Z" })], null))).toContain("edited");
+		expect(textOf(noticeBoard([notice(1)], null))).not.toContain("editada");
+		expect(textOf(noticeBoard([notice(1, { updatedAt: "2026-10-31T11:00:00.000Z" })], null))).toContain("editada");
 	});
 });
 
@@ -139,10 +139,10 @@ describe("noticeEditor", () => {
 			),
 		);
 
-		expect(text).toContain("👍 Thumbs up · 30");
-		expect(text).toContain("\\[click](https://example.com), `100000000000000003` and 28 more");
+		expect(text).toContain("Joinha · 30");
+		expect(text).toContain("\\[click](https://example.com), `100000000000000003` e mais 28");
 		expect(textOf(noticeEditor({ notice: notice(1), acks: { ackCount: 0, ackedBy: [] } }, OWNER))).toContain(
-			"Nobody yet.",
+			"Ninguém ainda.",
 		);
 	});
 });
@@ -164,9 +164,9 @@ describe("nextTone", () => {
 describe("noticeHint", () => {
 	it("counts what is new and names the command that reads it", () => {
 		expect(noticeHint(1, "/bot-notifications").data.description).toMatch(
-			/is 1 new notification .* `\/bot-notifications` to read it\./,
+			/Há 1 nova notificação .* `\/bot-notifications` para ler\./,
 		);
-		expect(noticeHint(3, "t?bot-notifications").data.description).toMatch(/are 3 new notifications .* read them\./);
+		expect(noticeHint(3, "t?bot-notifications").data.description).toMatch(/Há 3 novas notificações .* para ler\./);
 	});
 });
 
@@ -178,8 +178,8 @@ describe("a notification with a time", () => {
 	it("says when one goes up and comes down", () => {
 		const text = textOf(noticeBoard([waiting, notice(2)], OWNER, undefined, NOW));
 
-		expect(text).toContain("⏳ goes up <t:1793523600:R> · comes down <t:1793610000:R>");
-		expect(text).toContain("posted <t:1793440800:R>");
+		expect(text).toContain("⏳ entra no ar <t:1793523600:R> · sai do ar <t:1793610000:R>");
+		expect(text).toContain("postada <t:1793440800:R>");
 	});
 
 	/** Tell everybody again on one that is not up yet would mean nothing, so it is offered as Post now instead. */
@@ -188,9 +188,9 @@ describe("a notification with a time", () => {
 		const liveEditor = noticeEditor({ notice: notice(2) }, OWNER, NOW);
 
 		expect(actionsOf(waitingEditor)).toEqual(expect.arrayContaining(["start", "end", "again"]));
-		expect(buttonsOf(waitingEditor).map((entry) => entry["label"])).toContain("Post now");
+		expect(buttonsOf(waitingEditor).map((entry) => entry["label"])).toContain("Postar agora");
 		expect(actionsOf(liveEditor)).toContain("end");
 		expect(actionsOf(liveEditor)).not.toContain("start");
-		expect(textOf(liveEditor)).toContain("When it is removed");
+		expect(textOf(liveEditor)).toContain("Quando for removida");
 	});
 });

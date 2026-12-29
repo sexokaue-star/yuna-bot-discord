@@ -52,7 +52,7 @@ describe("pickedChannelId", () => {
 		const open = guildWith(channelGranting([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]));
 
 		await expect(pickedChannelId(channelSelect(["123"]), hidden)).rejects.toThrow(
-			"I need these permissions in <#123>: `view channel` and `send messages`",
+			"Eu preciso destas permissões em <#123>: `Ver canais` e `Enviar mensagens`",
 		);
 		await expect(pickedChannelId(channelSelect(["123"]), open)).resolves.toBe("123");
 	});
@@ -65,7 +65,7 @@ describe("pickedChannelId", () => {
 			permissionsFor: (who: { id: string }) => new PermissionsBitField(who.id === CHOOSER.id ? [] : both),
 		});
 
-		await expect(pickedChannelId(channelSelect(["123"]), botOnly)).rejects.toThrow(/post in yourself/);
+		await expect(pickedChannelId(channelSelect(["123"]), botOnly)).rejects.toThrow(/você mesmo consiga postar/);
 	});
 });
 
@@ -76,6 +76,6 @@ describe("requireSendable", () => {
 			channels: { fetch: jest.fn().mockRejectedValue(new Error("Unknown Channel")) },
 		} as unknown as Guild;
 
-		await expect(requireSendable(guild, "123")).rejects.toThrow(/cannot post in that channel/i);
+		await expect(requireSendable(guild, "123")).rejects.toThrow(/Não consigo postar nesse canal/);
 	});
 });

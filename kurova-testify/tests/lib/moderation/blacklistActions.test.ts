@@ -20,12 +20,12 @@ describe("who may be blacklisted", () => {
 
 	/** An owner who could block another owner could lock every one of them out of their own bot. */
 	it("refuses a bot owner", () => {
-		expect(blacklistProblem(clientFor(), OWNER)).toMatch(/bot owner/i);
+		expect(blacklistProblem(clientFor(), OWNER)).toMatch(/dono do bot/i);
 	});
 
 	/** The gate runs before every command, so blacklisting the bot would refuse the bot's own dispatch. */
 	it("refuses the bot itself", () => {
-		expect(blacklistProblem(clientFor(), BOT)).toMatch(/bot itself/i);
+		expect(blacklistProblem(clientFor(), BOT)).toMatch(/próprio bot/i);
 	});
 
 	it("throws something the user can read", () => {

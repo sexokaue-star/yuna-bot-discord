@@ -62,7 +62,7 @@ describe("the warning punishments panel", () => {
 
 	/** The panel outlives the permission it was opened with. */
 	it("refuses somebody who has lost Manage Server since opening it", async () => {
-		await expect(run(pressed({ manager: false }), "add", [])).rejects.toThrow(/Manage Server/);
+		await expect(run(pressed({ manager: false }), "add", [])).rejects.toThrow(/Gerenciar Servidor/);
 		expect(writeWarnLadder).not.toHaveBeenCalled();
 	});
 });

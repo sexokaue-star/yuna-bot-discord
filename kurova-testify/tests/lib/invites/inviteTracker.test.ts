@@ -97,7 +97,7 @@ describe("trackJoin", () => {
 		await trackJoin(client, member);
 
 		expect(recordJoin).toHaveBeenCalledWith(expect.objectContaining({ inviterId: null, code: "back" }));
-		expect(JSON.stringify(jest.mocked(channel.send).mock.calls[0]?.[0])).toContain("an invite I made");
+		expect(JSON.stringify(jest.mocked(channel.send).mock.calls[0]?.[0])).toContain("um convite que eu criei");
 	});
 
 	/** It vanishes from the list as one that was used up does, and an unused way back from the honeypot always runs out. */

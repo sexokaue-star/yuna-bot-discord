@@ -80,18 +80,18 @@ describe("applyRaidSettings", () => {
 
 	it("refuses to turn on with nothing to do", async () => {
 		await expect(applyRaidSettings(guild, { enabled: true }, null, true)).rejects.toThrow(
-			/minimum account age or an alert/,
+			/idade mínima de conta ou um canal de alertas/,
 		);
 		expect(saveRaidSettings).not.toHaveBeenCalled();
 	});
 
 	it("refuses a channel it cannot post in, @everyone, and a role from somewhere else", async () => {
 		jest.mocked(canPostIn).mockReturnValue(false);
-		await expect(applyRaidSettings(guild, { alertChannelId: CHANNEL }, null, true)).rejects.toThrow(/cannot post/);
+		await expect(applyRaidSettings(guild, { alertChannelId: CHANNEL }, null, true)).rejects.toThrow(/Não consigo postar/);
 
 		await expect(applyRaidSettings(guild, { pingRoleId: GUILD }, null, true)).rejects.toThrow(/@everyone/);
 		await expect(applyRaidSettings(guild, { pingRoleId: "300000000000000999" }, null, true)).rejects.toThrow(
-			/not in this/,
+			/não está neste servidor/,
 		);
 		expect(saveRaidSettings).not.toHaveBeenCalled();
 	});
@@ -238,9 +238,9 @@ describe("spikePost", () => {
 		const description = spikePost(spike, { pingRoleId: null }, NOW).embeds?.[0];
 		const json = JSON.stringify(description);
 
-		expect(json).toContain("…and 13 more.");
-		expect(json).toContain("2 of them were held back");
-		expect(json).toContain("Nobody has been kicked or banned.");
+		expect(json).toContain("…e mais 13.");
+		expect(json).toContain("2 foram segurados");
+		expect(json).toContain("Ninguém foi expulso ou banido.");
 	});
 });
 
@@ -257,7 +257,7 @@ describe("guardJoin", () => {
 		}
 
 		const titles = guild.send.mock.calls.map((call) => /## ([^\\"]+)/.exec(JSON.stringify(call[0]))?.[1]);
-		expect(titles).toEqual(["🛡️ Held back a new account", "🛡️ Held back a new account", "🚨 Joins are spiking"]);
+		expect(titles).toEqual(["<:kv_escudo:1587535661680824592> Conta nova segurada", "<:kv_escudo:1587535661680824592> Conta nova segurada", "<:kv_aviso:1587535513764765747> As entradas dispararam"]);
 	});
 
 	it("counts each account it held back, by server", async () => {

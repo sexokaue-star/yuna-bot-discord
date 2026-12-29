@@ -154,7 +154,7 @@ describe("readChannelTools", () => {
 
 		expect(readChannelTools(guild, READER).channels.map((channel) => channel.name)).toEqual(["chat"]);
 		expect(toolChannel(hidden as never, guild, READER)).toMatchObject({ canLock: false, canSlow: false });
-		expect(() => textChannelOf(guild, hidden.id, READER)).toThrow("That is not a text channel in this server.");
+		expect(() => textChannelOf(guild, hidden.id, READER)).toThrow("Isso não é um canal de texto neste servidor.");
 		expect(textChannelOf(guild, hidden.id).id).toBe(hidden.id);
 	});
 });

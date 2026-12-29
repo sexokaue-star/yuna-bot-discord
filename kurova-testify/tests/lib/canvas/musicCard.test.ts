@@ -18,7 +18,7 @@ const JPEG = [0xff, 0xd8, 0xff];
 
 describe("musicCardText", () => {
 	it("never draws an empty title", () => {
-		expect(musicCardText(track({ title: "   " })).title).toBe("Untitled");
+		expect(musicCardText(track({ title: "   " })).title).toBe("Sem título");
 	});
 });
 

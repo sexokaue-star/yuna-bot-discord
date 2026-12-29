@@ -80,7 +80,7 @@ describe("recordCase", () => {
 
 		expect(recorded).toEqual(expect.objectContaining({ number: 4, action: "ban", userId: SAM, moderatorId: MOD.id }));
 		expect(send).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [] } }));
-		expect(JSON.stringify(send.mock.calls[0])).toContain("Case 4");
+		expect(JSON.stringify(send.mock.calls[0])).toContain("Caso 4");
 	});
 
 	/** The action it records has already happened, so a failing record must not fail the command. */
@@ -172,6 +172,6 @@ describe("readCase and applyCaseSettings", () => {
 	it("refuses a log channel the bot cannot post in", async () => {
 		jest.mocked(canPostIn).mockReturnValue(false);
 
-		await expect(applyCaseSettings({ id: GUILD } as Guild, "400000000000000001", SAM)).rejects.toThrow(/cannot post/);
+		await expect(applyCaseSettings({ id: GUILD } as Guild, "400000000000000001", SAM)).rejects.toThrow(/Não consigo postar/);
 	});
 });

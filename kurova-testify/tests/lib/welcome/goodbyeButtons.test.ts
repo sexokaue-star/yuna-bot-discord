@@ -71,7 +71,7 @@ describe("the goodbye panel", () => {
 
 	it("refuses an empty message in words", async () => {
 		await expect(goodbye.run(pressed("modal", { typed: "   " }) as never, context("save-message"))).rejects.toThrow(
-			/Write something/,
+			/Escreva algo/,
 		);
 		expect(applyGoodbye).not.toHaveBeenCalled();
 	});

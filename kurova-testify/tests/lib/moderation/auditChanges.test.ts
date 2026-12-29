@@ -49,7 +49,7 @@ describe("what a change says", () => {
 
 		expect(channelChange(channel(1n, 1), channel(1n, 2))).toBeNull();
 		expect(linesOf(channelChange(channel(1n, 1), channel(2n, 1)))).toMatchObject({
-			Permissions: "<@&a> ✅ kick members ↩️ create instant invite",
+			Permissões: "<@&a> ✅ kick members ↩️ create instant invite",
 		});
 	});
 
@@ -66,6 +66,6 @@ describe("what a change says", () => {
 
 		expect(
 			linesOf(roleChange(role(PermissionFlagsBits.KickMembers), role(PermissionFlagsBits.BanMembers))),
-		).toMatchObject({ "Can now": "ban members", "Can no longer": "kick members" });
+		).toMatchObject({ "Agora pode": "ban members", "Não pode mais": "kick members" });
 	});
 });

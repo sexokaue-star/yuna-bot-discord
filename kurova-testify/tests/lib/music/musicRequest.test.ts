@@ -76,7 +76,7 @@ describe("queueRequest", () => {
 
 		expect(session.play).toHaveBeenCalledWith(1);
 		expect(session.queue.tracks.map((entry) => entry.title)).toEqual(["done", "new"]);
-		expect(note).toBe("Playing **new**.");
+		expect(note).toBe("Tocando **new**.");
 	});
 
 	it("queues behind a song that is playing", async () => {
@@ -86,7 +86,7 @@ describe("queueRequest", () => {
 		const { note } = await queueRequest(request());
 
 		expect(session.play).not.toHaveBeenCalled();
-		expect(note).toBe("Added **new** to the queue.");
+		expect(note).toBe("Adicionei **new** à fila.");
 	});
 
 	/** Two requests arriving while nothing played both started their own track, and one cut the other off. */
@@ -107,7 +107,7 @@ describe("queueRequest", () => {
 		joined();
 
 		expect(session.play).toHaveBeenCalledTimes(1);
-		expect([(await first).note, second.note]).toEqual(["Added **first** to the queue.", "Playing **second**."]);
+		expect([(await first).note, second.note]).toEqual(["Adicionei **first** à fila.", "Tocando **second**."]);
 	});
 
 	/** `/play` from another voice channel moved the bot out of the channel it was playing to. */
@@ -141,7 +141,7 @@ describe("queueRequest", () => {
 			}) as unknown as VoiceBasedChannel;
 
 		await expect(queueRequest({ ...request(), channel: closed(["Connect"]) })).rejects.toThrow(/<#voice-1>.*connect/i);
-		await expect(queueRequest({ ...request(), channel: closed([], true) })).rejects.toThrow(/full/);
+		await expect(queueRequest({ ...request(), channel: closed([], true) })).rejects.toThrow(/cheio/);
 		expect(resolveTracks).not.toHaveBeenCalled();
 	});
 
@@ -160,7 +160,7 @@ describe("queueRequest", () => {
 	/** A search that found nothing left a session behind, which `/music` then read as something playing. */
 	it("opens no session for a search that finds nothing or is refused", async () => {
 		resolveTracks.mockResolvedValueOnce([]);
-		await expect(queueRequest(request())).rejects.toThrow("Nothing turned up for that.");
+		await expect(queueRequest(request())).rejects.toThrow("Não apareceu nada para isso.");
 
 		const { MusicProblemError } = jest.requireActual<typeof Source>("@lib/music/musicSource.util");
 		resolveTracks.mockRejectedValueOnce(new MusicProblemError({ kind: "unavailable", advice: "Gone." }));
@@ -225,7 +225,7 @@ describe("queueRequest with the owner's choice of sources", () => {
 
 		expect(askedFor(0).source).toBe("youtube");
 		expect(askedFor(1).source).toBe("soundcloud");
-		expect(note).toMatch(/Playing \*\*from soundcloud\*\*.*came from SoundCloud/);
+		expect(note).toMatch(/Tocando \*\*from soundcloud\*\*.*veio do SoundCloud/);
 	});
 	it("tries SoundCloud when YouTube refuses the host's session", async () => {
 		getBotSettings.mockResolvedValue({ musicSources: "both" });
@@ -244,7 +244,7 @@ describe("queueRequest with the owner's choice of sources", () => {
 		resolveTracks.mockRejectedValue(botCheck());
 
 		await expect(queueRequest({ ...request(), query: requestedQuery("https://youtu.be/abc") })).rejects.toThrow(
-			/YouTube asked\. Put `sc:`/,
+			/YouTube asked\. Coloque `sc:`/,
 		);
 		expect(resolveTracks).toHaveBeenCalledTimes(1);
 	});
@@ -254,7 +254,7 @@ describe("queueRequest with the owner's choice of sources", () => {
 		getBotSettings.mockResolvedValue({ musicSources: "soundcloud" });
 
 		await expect(queueRequest({ ...request(), query: requestedQuery("https://youtu.be/abc") })).rejects.toThrow(
-			/switched YouTube off/,
+			/desativou o YouTube/,
 		);
 		expect(resolveTracks).not.toHaveBeenCalled();
 	});

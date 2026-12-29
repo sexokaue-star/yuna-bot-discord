@@ -56,7 +56,7 @@ describe("the raid protection panel", () => {
 
 		const unable = raidPanel({ ...CURRENT, minAccountAgeMinutes: 10080, canHold: false }, OWNER);
 		expect(buttonsOf(unable).find((button) => button.label === "Turn on")?.disabled).toBe(false);
-		expect(textOf(unable)).toContain("Moderate Members");
+		expect(textOf(unable)).toContain("Moderar membros");
 		expect(unable.allowedMentions).toEqual({ parse: [] });
 	});
 

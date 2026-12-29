@@ -74,7 +74,7 @@ describe("applyLottery", () => {
 	it("refuses before a channel is chosen", async () => {
 		const result = await applyLottery(GUILD, { entryFee: 100 }, ACTOR);
 
-		expect(result).toEqual({ problem: expect.stringMatching(/announced/i) });
+		expect(result).toEqual({ problem: expect.stringMatching(/anunciados/) });
 		expect(saved).not.toHaveBeenCalled();
 	});
 

@@ -52,7 +52,7 @@ describe("withPageFooter", () => {
 	it("keeps the footer's words and its picture", () => {
 		const paged = withPageFooter(embed({ footer: "Requested by Sam", footerIcon: "https://a.test/s.png" }), 1, 5);
 
-		expect(paged.data.footer).toEqual({ text: "Page 2 of 5 • Requested by Sam", icon_url: "https://a.test/s.png" });
+		expect(paged.data.footer).toEqual({ text: "Página 2 de 5 • Requested by Sam", icon_url: "https://a.test/s.png" });
 	});
 });
 

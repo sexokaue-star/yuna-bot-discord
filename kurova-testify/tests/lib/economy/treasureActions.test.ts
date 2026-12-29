@@ -57,7 +57,7 @@ describe("applyTreasure", () => {
 
 		const result = await applyTreasure(GUILD, { minMessages: 90 }, ACTOR);
 
-		expect(result).toEqual({ problem: expect.stringMatching(/fewest messages/i) });
+		expect(result).toEqual({ problem: expect.stringMatching(/mínimo de mensagens/) });
 		expect(saved).not.toHaveBeenCalled();
 	});
 

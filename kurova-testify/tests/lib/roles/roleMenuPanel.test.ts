@@ -94,21 +94,24 @@ describe("the private picker", () => {
 		const rendered = roleMenuPicker(MENU, offered([false, false], [true, false]));
 
 		expect(selectsOf(rendered)[0]?.options?.map((entry) => entry.value)).toEqual(["300000000000000001"]);
-		expect(textOf(rendered)).toMatch(/Not on offer right now: Role 2/);
+		expect(textOf(rendered)).toMatch(/Fora de oferta agora: Role 2/);
 	});
 
 	it("words what a pick did", () => {
-		expect(pickNote({ added: ["Red"], removed: ["Blue"], refused: [] })).toBe("Added Red. Removed Blue.");
-		expect(pickNote({ added: [], removed: [], refused: [] })).toBe("Nothing changed.");
-		expect(pickNote({ added: [], removed: [], refused: ["Mods"] })).toMatch(/Could not change Mods/);
+		expect(pickNote({ added: ["Red"], removed: ["Blue"], refused: [] })).toBe("Adicionei Red. Removi Blue.");
+		expect(pickNote({ added: [], removed: [], refused: [] })).toBe("Nada mudou.");
+		expect(pickNote({ added: [], removed: [], refused: ["Mods"] })).toMatch(/Não consegui mudar Mods/);
 	});
 });
 
 describe("the manager's panels", () => {
 	it("names each refused role beside the list", () => {
-		const rendered = roleMenuEditor({ menu: MENU, refused: ["Mods carries moderation or admin permissions."] }, OWNER);
+		const rendered = roleMenuEditor(
+			{ menu: MENU, refused: ["Mods tem permissões de moderação ou administração."] },
+			OWNER,
+		);
 
-		expect(textOf(rendered)).toMatch(/Not added[\s\S]*Mods carries/);
+		expect(textOf(rendered)).toMatch(/Não adicionados[\s\S]*Mods tem permissões/);
 	});
 
 	it("asks before deleting, with nothing else to press", () => {

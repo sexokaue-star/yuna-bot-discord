@@ -360,7 +360,7 @@ describe("resolveTracks", () => {
 		const binary = fakeYtDlp("broken", die("ERROR: Video unavailable"));
 
 		await expect(resolveTracks(query, USER, { ytDlp: binary, ffmpeg: null })).rejects.toThrow(
-			/That video is unavailable/,
+			/Esse vídeo está indisponível/,
 		);
 	});
 
@@ -370,7 +370,9 @@ describe("resolveTracks", () => {
 
 		const refused = resolveTracks(query, USER, { ytDlp: binary, ffmpeg: null });
 		await expect(refused).rejects.toBeInstanceOf(MusicProblemError);
-		await expect(resolveTracks(query, USER, { ytDlp: binary, ffmpeg: null })).rejects.toThrow(/prove it is not a bot/);
+		await expect(resolveTracks(query, USER, { ytDlp: binary, ffmpeg: null })).rejects.toThrow(
+			/provar que não é um robô/,
+		);
 	});
 
 	/** yt-dlp's own message is the useful one when nothing recognises it — "exited 1" tells nobody why. */
@@ -557,6 +559,8 @@ describe("resolveTracks on a SoundCloud search", () => {
 
 		const refused = resolveTracks(link, USER, { ytDlp: binary, ffmpeg: null });
 		await expect(refused).rejects.toBeInstanceOf(MusicProblemError);
-		await expect(resolveTracks(link, USER, { ytDlp: binary, ffmpeg: null })).rejects.toThrow(/no bot can play it/);
+		await expect(resolveTracks(link, USER, { ytDlp: binary, ffmpeg: null })).rejects.toThrow(
+			/nenhum bot consegue tocar/,
+		);
 	});
 });

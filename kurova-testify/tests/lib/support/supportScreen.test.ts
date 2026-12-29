@@ -49,7 +49,7 @@ describe("supportScreen", () => {
 		const screen = supportScreen({ answer, related: [] }, OPTIONS);
 
 		expect(screen.flags).toBe(MessageFlags.IsComponentsV2);
-		expect(textOf(screen)).toContain("Getting started");
+		expect(textOf(screen)).toContain("Primeiros passos");
 		expect(textOf(screen)).toContain("## Adding Testify");
 		expect(textOf(screen)).toContain("Open your servers.");
 	});

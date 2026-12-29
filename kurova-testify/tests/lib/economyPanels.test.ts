@@ -27,7 +27,7 @@ describe("the balance panel", () => {
 
 	it("greys Daily out until it can be claimed again", () => {
 		const daily = (lastDaily: Date | null) =>
-			buttonsOf(balancePanel(account({ lastDaily }), ALICE, OWNER)).find((control) => control.label === "Daily");
+			buttonsOf(balancePanel(account({ lastDaily }), ALICE, OWNER)).find((control) => control.label === "Diário");
 
 		expect(daily(null)?.disabled).not.toBe(true);
 		expect(daily(new Date())?.disabled).toBe(true);
@@ -72,10 +72,10 @@ describe("the inventory screen", () => {
 	});
 
 	it("says when a tool is ready to use again", () => {
-		expect(textOf(inventoryScreen(stocked, "alice", OWNER))).toContain("Ready now");
+		expect(textOf(inventoryScreen(stocked, "alice", OWNER))).toContain("Pronto agora");
 
 		const used = { ...stocked, lastFished: new Date() };
-		expect(textOf(inventoryScreen(used, "alice", OWNER))).toMatch(/Ready <t:\d+:R>/);
+		expect(textOf(inventoryScreen(used, "alice", OWNER))).toMatch(/Pronto <t:\d+:R>/);
 	});
 
 	/** Viewing someone else must never offer to spend their items. */
@@ -97,6 +97,6 @@ describe("the inventory screen", () => {
 			})),
 		} as Partial<EconomyAccount>);
 
-		expect(textOf(inventoryScreen(many, "alice", OWNER, 1))).toContain("Page 2 of");
+		expect(textOf(inventoryScreen(many, "alice", OWNER, 1))).toContain("Página 2 de");
 	});
 });

@@ -14,8 +14,8 @@ describe("musicSystemPanel", () => {
 		const labels = (state: MusicSettings): string[] =>
 			buttonsOf(musicSystemPanel(state, OWNER)).map((entry) => String(entry.label));
 
-		expect(labels(settings())).toContain("Turn off");
-		expect(labels(settings({ enabled: false }))).toContain("Turn on");
+		expect(labels(settings())).toContain("Desativar");
+		expect(labels(settings({ enabled: false }))).toContain("Ativar");
 	});
 
 	/** The router compares the last argument, so a missing owner would let anybody drive somebody else's panel. */

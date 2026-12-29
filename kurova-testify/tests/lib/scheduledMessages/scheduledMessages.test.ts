@@ -21,7 +21,7 @@ describe("nextAfter", () => {
 
 describe("postIn", () => {
 	it("refuses what is not a length of time, with an example", () => {
-		expect(() => postIn("tomorrow", NOW)).toThrow(/such as `30m`/);
+		expect(() => postIn("tomorrow", NOW)).toThrow(/tipo `30m`/);
 	});
 });
 

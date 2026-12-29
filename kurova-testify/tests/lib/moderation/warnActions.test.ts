@@ -97,7 +97,7 @@ describe("issueWarning", () => {
 		const since = warned.mock.calls[0]?.[5];
 		expect(since?.getTime()).toBeGreaterThanOrEqual(before - 30 * 86_400_000);
 		expect(since?.getTime()).toBeLessThanOrEqual(Date.now() - 30 * 86_400_000);
-		expect(JSON.stringify(user.send.mock.calls[0])).toContain("Warnings in the last 30 days");
+		expect(JSON.stringify(user.send.mock.calls[0])).toContain("Avisos nos últimos 30 dias");
 	});
 
 	/** A second warning mutes for ten minutes. */
@@ -114,7 +114,7 @@ describe("issueWarning", () => {
 			reason: "spam",
 		});
 
-		expect(member?.timeout).toHaveBeenCalledWith(600_000, expect.stringContaining("warning 2"));
+		expect(member?.timeout).toHaveBeenCalledWith(600_000, expect.stringContaining("aviso 2"));
 		expect(issued.outcome.problem).toBeNull();
 	});
 
@@ -152,7 +152,7 @@ describe("issueWarning", () => {
 		await issueWarning({ guild: guild as never, user: user as never, member: member as never, moderator, reason: "x" });
 
 		expect(order).toEqual(["dm", "kick"]);
-		expect(JSON.stringify(user.send.mock.calls[0])).toContain("Kick");
+		expect(JSON.stringify(user.send.mock.calls[0])).toContain("Expulsão");
 	});
 
 	it("tells somebody its step bans where to appeal", async () => {
@@ -197,8 +197,8 @@ describe("issueWarning", () => {
 
 		await issueWarning({ guild: guild as never, user: user as never, member: member as never, moderator, reason: "x" });
 
-		expect(JSON.stringify(user.send.mock.calls[0])).toContain("You were warned");
-		expect(JSON.stringify(user.send.mock.calls[0])).not.toContain("Kick");
+		expect(JSON.stringify(user.send.mock.calls[0])).toContain("Você foi avisado");
+		expect(JSON.stringify(user.send.mock.calls[0])).not.toContain("Expulsão");
 	});
 
 	/** A server that asks its moderators for two-factor refuses a kick the bot's own permissions allow. */
@@ -211,9 +211,9 @@ describe("issueWarning", () => {
 
 		await issueWarning({ guild: guild as never, user: user as never, member: member as never, moderator, reason: "x" });
 
-		expect(JSON.stringify(user.send.mock.calls[0])).toContain("Kick");
-		expect(JSON.stringify(edit.mock.calls[0])).toContain("You were warned");
-		expect(JSON.stringify(edit.mock.calls[0])).not.toContain("Kick");
+		expect(JSON.stringify(user.send.mock.calls[0])).toContain("Expulsão");
+		expect(JSON.stringify(edit.mock.calls[0])).toContain("Você foi avisado");
+		expect(JSON.stringify(edit.mock.calls[0])).not.toContain("Expulsão");
 	});
 
 	/** The link filter banned people without a word, so nobody it banned heard why or where to appeal. */
@@ -300,15 +300,15 @@ describe("applyWarnStep", () => {
 describe("warningActionText", () => {
 	/** Every warning from before punishments existed was only ever a warning. */
 	it("reads a warning with no step as a plain warning", () => {
-		expect(warningActionText({})).toBe("Warning only");
-		expect(warningActionText({ step: "nonsense", stepProblem: "left" })).toBe("Warning only");
+		expect(warningActionText({})).toBe("Só aviso");
+		expect(warningActionText({ step: "nonsense", stepProblem: "left" })).toBe("Só aviso");
 	});
 });
 
 describe("warnProblemText", () => {
 	it("names the permission the step needed", () => {
-		expect(warnProblemText("outranked", { action: "kick" })).toContain("Kick Members");
-		expect(warnProblemText("refused", { action: "timeout", minutes: 5 })).toContain("Moderate Members");
-		expect(warnProblemText("left", { action: "ban" })).toMatch(/no longer/);
+		expect(warnProblemText("outranked", { action: "kick" })).toContain("Expulsar membros");
+		expect(warnProblemText("refused", { action: "timeout", minutes: 5 })).toContain("Moderar membros");
+		expect(warnProblemText("left", { action: "ban" })).toMatch(/não está mais/);
 	});
 });

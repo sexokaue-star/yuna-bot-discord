@@ -97,7 +97,7 @@ describe("handing a member what they picked", () => {
 			),
 		);
 
-		await expect(applyRolePicks(guild, MENU, member, ["red"])).rejects.toThrow(/Manage Roles permission/);
+		await expect(applyRolePicks(guild, MENU, member, ["red"])).rejects.toThrow(/permissão Gerenciar Cargos/);
 	});
 });
 
@@ -157,7 +157,7 @@ describe("posting a menu", () => {
 		const guild = withChannels(server(), {});
 
 		await expect(publishRoleMenu(guild, MENU)).rejects.toBeInstanceOf(UserFacingError);
-		await expect(publishRoleMenu(guild, { ...MENU, roleIds: [] })).rejects.toThrow(/at least one role/);
+		await expect(publishRoleMenu(guild, { ...MENU, roleIds: [] })).rejects.toThrow(/pelo menos um cargo/);
 	});
 
 	/** Moving a posted menu takes the old post down, so two copies never hand out roles side by side. */

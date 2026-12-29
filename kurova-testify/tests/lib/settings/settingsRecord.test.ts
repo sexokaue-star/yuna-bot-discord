@@ -25,15 +25,15 @@ beforeEach(() => {
 
 describe("describeChange", () => {
 	it("words a switch as one, and names every other field that changed", () => {
-		expect(describeChange("starboard.update", { enabled: false }, { enabled: true })).toBe("Turned the starboard on");
-		expect(describeChange("lottery.update", { frozen: false }, { frozen: true })).toBe("Froze the lottery");
+		expect(describeChange("starboard.update", { enabled: false }, { enabled: true })).toBe("Ativou quadro de estrelas");
+		expect(describeChange("lottery.update", { frozen: false }, { frozen: true })).toBe("Congelou loteria");
 		expect(
 			describeChange(
 				"raid.update",
 				{ enabled: false, minAccountAgeMinutes: 0, spikeJoins: 5 },
 				{ enabled: true, minAccountAgeMinutes: 4320, spikeJoins: 8 },
 			),
-		).toBe("Turned raid protection on, changed the minimum account age and joins for a spike for raid protection");
+		).toBe("Ativou proteção contra raid, alterou idade mínima da conta e entradas para um pico (proteção contra raid)");
 		expect(describeChange("starboard.update", { threshold: 3 }, { threshold: 3 })).toBeNull();
 	});
 
@@ -67,7 +67,7 @@ describe("recordingChanges", () => {
 			guildId: guild.id,
 			action: "starboard.update",
 			source: "command",
-			summary: "Turned the starboard on, changed the stars needed for the starboard",
+			summary: "Ativou quadro de estrelas, alterou estrelas necessárias (quadro de estrelas)",
 		});
 		expect(restoreOf(entry.action, entry.before, entry.after)?.put).toEqual({ enabled: false, threshold: 3 });
 	});

@@ -5,9 +5,9 @@ const request = { question: "Best snack?", answers: "Crisps | Fruit | Cake", hou
 
 describe("parseAnswers", () => {
 	it("refuses a poll with fewer than two answers or more than ten", () => {
-		expect(() => parseAnswers("Yes")).toThrow("Give 2 to 10 answers");
+		expect(() => parseAnswers("Yes")).toThrow("Dê de 2 a 10 respostas");
 		expect(() => parseAnswers(Array.from({ length: 11 }, (_, index) => `Answer ${String(index)}`).join("|"))).toThrow(
-			"Give 2 to 10 answers",
+			"Dê de 2 a 10 respostas",
 		);
 	});
 
@@ -15,11 +15,11 @@ describe("parseAnswers", () => {
 	it("names the answer that is longer than Discord allows", () => {
 		const long = "x".repeat(POLL_LIMITS.maxAnswer + 1);
 
-		expect(() => parseAnswers(`Yes | ${long}`)).toThrow(`"${long}" is longer`);
+		expect(() => parseAnswers(`Yes | ${long}`)).toThrow(`"${long}" passou disso`);
 	});
 
 	it("refuses two answers that differ only in case", () => {
-		expect(() => parseAnswers("Yes | yes")).toThrow("Each answer has to be different.");
+		expect(() => parseAnswers("Yes | yes")).toThrow("Cada resposta precisa ser diferente.");
 	});
 });
 
@@ -37,14 +37,14 @@ describe("pollMessage", () => {
 	});
 
 	it("refuses an empty or overlong question", () => {
-		expect(() => pollMessage({ ...request, question: " \u200b " })).toThrow("Ask a question");
+		expect(() => pollMessage({ ...request, question: " \u200b " })).toThrow("Faça uma pergunta");
 		expect(() => pollMessage({ ...request, question: "x".repeat(POLL_LIMITS.maxQuestion + 1) })).toThrow(
-			"Keep the question to 300 characters.",
+			"Deixe a pergunta com até 300 caracteres.",
 		);
 	});
 
 	it("refuses a length Discord will not keep a poll open for", () => {
-		expect(() => pollMessage({ ...request, hours: 0 })).toThrow("from 1 hour to 768 hours");
-		expect(() => pollMessage({ ...request, hours: POLL_LIMITS.maxHours + 1 })).toThrow("from 1 hour to 768 hours");
+		expect(() => pollMessage({ ...request, hours: 0 })).toThrow("de 1 hora a 768 horas");
+		expect(() => pollMessage({ ...request, hours: POLL_LIMITS.maxHours + 1 })).toThrow("de 1 hora a 768 horas");
 	});
 });

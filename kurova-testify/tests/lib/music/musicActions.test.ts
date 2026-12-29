@@ -33,7 +33,7 @@ describe("voiceChannelOf", () => {
 	/** "Nothing happened" is the worst possible answer; the refusal says what to do instead. */
 	it("asks somebody in no channel to join one", () => {
 		expect(() => voiceChannelOf(member(null))).toThrow(UserFacingError);
-		expect(() => voiceChannelOf(member(null))).toThrow(/join a voice channel/i);
+		expect(() => voiceChannelOf(member(null))).toThrow(/canal de voz/i);
 	});
 });
 
@@ -47,7 +47,7 @@ describe("sameChannelAs", () => {
 
 	/** Otherwise anybody in the server could skip the track a different channel is listening to. */
 	it("refuses somebody in a different channel", () => {
-		expect(() => sameChannelAs(sessionIn("chan-1"), member("chan-2"))).toThrow(/voice channel/i);
+		expect(() => sameChannelAs(sessionIn("chan-1"), member("chan-2"))).toThrow(/canal de voz/i);
 	});
 
 	it("refuses somebody in no channel at all", () => {

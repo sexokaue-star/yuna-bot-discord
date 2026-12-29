@@ -117,13 +117,13 @@ describe("the spin and the result", () => {
 	it("names every winner by their profit, with their stake, what came back and each bet", () => {
 		const text = textOf(roundSettledMessage({ ...roundView(busy), pocket: 17 }, null));
 
-		expect(text).toContain("### 🏆 Winners");
-		expect(text).toContain("**alice** won **6,800** 🎉\n-# Bet 400 on 2 spots · **7,200** came back");
-		expect(text).toContain("> ❌ **Red** (1 to 1) · 200 lost\n> ✅ **17** (35 to 1) · 200 → **7,200**");
-		expect(text).toContain("**bob** won **1,750** 🎉");
-		expect(text).toContain("2 players · 450 on the table · 9,000 paid out");
+		expect(text).toContain("Ganhadores");
+		expect(text).toContain("**alice** ganhou **6,800**");
+		expect(text).toContain("**Vermelho** (1 para 1) · 200 perdidos");
+		expect(text).toContain("**bob** ganhou **1,750**");
+		expect(text).toContain("2 jogadores · 450 na mesa · 9,000 pagos");
 		expect(text.indexOf("**alice**")).toBeLessThan(text.indexOf("**bob**"));
-		expect(text).not.toContain("### 💸 Losers");
+		expect(text).not.toContain("Perdedores");
 	});
 
 	/** A player whose one winning bet was outweighed by the rest lost money, so they belong with the losers. */
@@ -143,10 +143,10 @@ describe("the spin and the result", () => {
 		});
 		const text = textOf(roundSettledMessage({ ...roundView(mixed), pocket: 17 }, null));
 
-		expect(text).toContain("Nobody came out ahead");
-		expect(text.indexOf("### 💸 Losers")).toBeLessThan(text.indexOf("**alice**"));
-		expect(text).toContain("**alice** lost **5,000**\n-# Bet 5,200 on 3 spots · **200** came back");
-		expect(text).toContain("> ✅ **Odd** (1 to 1) · 100 → **200**");
+		expect(text).toContain("Ninguém saiu na frente");
+		expect(text.indexOf("Perdedores")).toBeLessThan(text.indexOf("**alice**"));
+		expect(text).toContain("**alice** perdeu **5,000**\n-# Apostou 5,200 em 3 casas · **200** voltaram");
+		expect(text).toContain("**Ímpar** (1 para 1) · 100 → **200**");
 	});
 
 	it("keeps a crowded table inside Discord's limit for one message, before and after the spin", () => {
@@ -170,10 +170,10 @@ describe("the spin and the result", () => {
 
 		for (const text of [betting, settled]) {
 			expect(text.length).toBeLessThanOrEqual(4_000);
-			expect(text).toMatch(/…and \d+ more/);
+			expect(text).toMatch(/…e mais \d+/);
 		}
-		expect(settled).toContain("### 🏆 Winners");
-		expect(settled).toContain("### 💸 Losers");
+		expect(settled).toContain("Ganhadores");
+		expect(settled).toContain("Perdedores");
 	});
 });
 

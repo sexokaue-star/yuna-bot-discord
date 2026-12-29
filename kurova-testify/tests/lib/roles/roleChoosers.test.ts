@@ -111,7 +111,7 @@ describe("choosing a role the bot hands out by itself, in Discord", () => {
 		const interaction = picked(guild, ["plain"], MANAGE_SERVER);
 
 		await expect(levelling.run(interaction as never, context("reward-role", ["rewards", CHOOSER]))).rejects.toThrow(
-			/Manage Roles/,
+			/Gerenciar Cargos/,
 		);
 		expect(interaction.showModal).not.toHaveBeenCalled();
 	});
@@ -148,7 +148,7 @@ describe("pressing Verify", () => {
 
 		const { member } = fakeMember(guild, CHOOSER, ["plain"]);
 		Object.assign(guild.members, { fetch: jest.fn(() => Promise.resolve(member)) });
-		await expect(verify.run(pressed as never, context("start", []))).rejects.toThrow(/already verified/);
+		await expect(verify.run(pressed as never, context("start", []))).rejects.toThrow(/já está verificado/);
 	});
 
 	it("refuses a blacklisted account, as every control anybody may press does", async () => {

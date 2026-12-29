@@ -43,32 +43,28 @@ const empty: QueueState = { tracks: [], index: -1, loop: "off" };
 describe("the player controls", () => {
 	/** The command and the panel's buttons both answer with these, so a refusal cannot read differently on each. */
 	it("refuses to pause or resume a player that is not in that state", () => {
-		expect(() => pausePlayer(session(playing, { pause: () => false }))).toThrow(
-			new UserFacingError("Nothing is playing."),
-		);
-		expect(() => resumePlayer(session(playing, { resume: () => false }))).toThrow(
-			new UserFacingError("Nothing is paused."),
-		);
-		expect(pausePlayer(session(playing))).toBe("Paused.");
-		expect(resumePlayer(session(playing))).toBe("Resumed.");
+		expect(() => pausePlayer(session(playing, { pause: () => false }))).toThrow(new UserFacingError("Nada tocando."));
+		expect(() => resumePlayer(session(playing, { resume: () => false }))).toThrow(new UserFacingError("Nada pausado."));
+		expect(pausePlayer(session(playing))).toBe("Pausado.");
+		expect(resumePlayer(session(playing))).toBe("Retomado.");
 	});
 
 	it("names the track it skipped, and refuses when nothing is playing", () => {
 		const current = session(playing);
 
-		expect(skipTrack(current)).toBe("Skipped **now**.");
+		expect(skipTrack(current)).toBe("Pulei **now**.");
 		expect(current.skip).toHaveBeenCalled();
-		expect(() => skipTrack(session(empty))).toThrow(/Nothing is playing/);
+		expect(() => skipTrack(session(empty))).toThrow(/Nada tocando/);
 	});
 
 	it("stops, loops and shuffles", () => {
 		const current = session(playing);
 
-		expect(stopPlayer(current)).toBe("Stopped.");
+		expect(stopPlayer(current)).toBe("Parado.");
 		expect(current.stop).toHaveBeenCalled();
-		expect(loopPlayer(current, "queue")).toBe("Loop set to **queue**.");
+		expect(loopPlayer(current, "queue")).toBe("Loop definido para **fila**.");
 		expect(current.setLoop).toHaveBeenCalledWith("queue");
-		expect(shufflePlayer(current)).toBe("Shuffled the rest of the queue.");
+		expect(shufflePlayer(current)).toBe("Embaralhei o resto da fila.");
 		expect(current.queue.tracks[0]?.title).toBe("now");
 	});
 

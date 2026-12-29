@@ -41,7 +41,7 @@ describe("an audit log post", () => {
 		const text = textOf(drawn({}, { act: act() }));
 
 		expect(text).toMatch(
-			/Written by.*\n.*Done by:\*\* \[@man\\_dy]\(.*\/users\/100000000000000002\)\n.*off \\\*topic\\\*\n.*In/,
+			/Written by.*\n.*Feito por:\*\* \[@man\\_dy]\(.*\/users\/100000000000000002\)\n.*off \\\*topic\\\*\n.*In/,
 		);
 		expect(text).toContain(`<t:${String(AT / 1_000)}:R>`);
 		expect(text).toContain(`User \`${USER}\``);
@@ -49,7 +49,7 @@ describe("an audit log post", () => {
 
 	it("names nobody when Discord did not say, and AutoMod's rule when that acted", () => {
 		expect(textOf(drawn())).not.toContain("Done by");
-		expect(textOf(drawn({}, { act: act({ rule: "Bad words" }) }))).toContain("AutoMod, for the rule Bad words");
+		expect(textOf(drawn({}, { act: act({ rule: "Bad words" }) }))).toContain("AutoMod, pela regra Bad words");
 	});
 
 	it("takes what the audit entry teaches it, so somebody kicked is not said to have left", () => {
@@ -104,10 +104,10 @@ describe("an audit log post", () => {
 		const person = (is: "here" | "gone" | "banned", bot = false): unknown[] =>
 			labels(drawn({ person: { id: USER, bot, is } }));
 
-		expect(person("here")).toEqual(["Info", "Cases", "Warn", "Time out"]);
-		expect(person("here", true)).toEqual(["Info", "Cases"]);
-		expect(person("gone")).toEqual(["Info", "Cases"]);
-		expect(person("banned")).toEqual(["Info", "Cases", "Unban"]);
+		expect(person("here")).toEqual(["Info", "Casos", "Avisar", "Silenciar"]);
+		expect(person("here", true)).toEqual(["Info", "Casos"]);
+		expect(person("gone")).toEqual(["Info", "Casos"]);
+		expect(person("banned")).toEqual(["Info", "Casos", "Desbanir"]);
 	});
 
 	it("links to where it happened, and to the dashboard only when told an address Discord would take", () => {
@@ -115,7 +115,7 @@ describe("an audit log post", () => {
 		expect(labels(drawn({ jump })).slice(4)).toEqual(["Go to the channel"]);
 
 		const linked = drawn({ jump }, { screenUrl: "https://testify.example.com/guilds/1" });
-		expect(labels(linked).slice(4)).toEqual(["Go to the channel", "Dashboard"]);
+		expect(labels(linked).slice(4)).toEqual(["Go to the channel", "Painel"]);
 		expect(duplicateIds(linked)).toEqual([]);
 	});
 });

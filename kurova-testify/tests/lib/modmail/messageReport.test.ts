@@ -124,14 +124,14 @@ describe("reportDestination", () => {
 	it("refuses your own message, Discord's own, and a server with no mod mail", async () => {
 		const { guild } = world();
 
-		await expect(reportDestination(guild as never, AUTHOR, message() as never)).rejects.toThrow(/your own/);
+		await expect(reportDestination(guild as never, AUTHOR, message() as never)).rejects.toThrow(/sua própria mensagem/);
 		await expect(reportDestination(guild as never, REPORTER, message({ system: true }) as never)).rejects.toThrow(
-			/Discord's own/,
+			/próprio Discord/,
 		);
 
 		readModmailSettings.mockResolvedValueOnce({ enabled: false, channelId: STAFF, canUse: true, pingRoleId: null });
 		await expect(reportDestination(guild as never, REPORTER, message() as never)).rejects.toThrow(
-			/has not set up mod mail/,
+			/não configurou o mod mail/,
 		);
 	});
 });
@@ -150,12 +150,12 @@ describe("sendReport", () => {
 		const { reporter } = world();
 
 		await sendReport(reporter as never, SOURCE, MESSAGE, "Spam");
-		await expect(sendReport(reporter as never, SOURCE, MESSAGE, "Spam")).rejects.toThrow(/already/);
+		await expect(sendReport(reporter as never, SOURCE, MESSAGE, "Spam")).rejects.toThrow(/já denunciou/);
 
 		for (let index = 1; index < REPORT_LIMITS.perHour; index += 1) {
 			await sendReport(reporter as never, SOURCE, `90000000000000000${String(index)}`, "Spam");
 		}
-		await expect(sendReport(reporter as never, SOURCE, "900000000000000099", "Spam")).rejects.toThrow(/last hour/);
+		await expect(sendReport(reporter as never, SOURCE, "900000000000000099", "Spam")).rejects.toThrow(/última hora/);
 
 		expect(reportLimitProblem(GUILD, "200000000000000099", MESSAGE)).toBeNull();
 		expect(reportLimitProblem(GUILD, REPORTER, MESSAGE, Date.now() + 2 * 60 * 60 * 1_000)).toBeNull();
@@ -163,7 +163,7 @@ describe("sendReport", () => {
 
 	it("refuses a message that is gone, or in a channel the reporter cannot see", async () => {
 		await expect(sendReport(world({ deleted: true }).reporter as never, SOURCE, MESSAGE, "Spam")).rejects.toThrow(
-			/deleted/,
+			/foi apagada/,
 		);
 		await expect(sendReport(world({ visible: false }).reporter as never, SOURCE, MESSAGE, "Spam")).rejects.toThrow(
 			UserFacingError,

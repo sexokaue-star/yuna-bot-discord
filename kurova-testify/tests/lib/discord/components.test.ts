@@ -45,10 +45,10 @@ describe("row", () => {
 		const menu = channelSelect({ id: "a:menu" });
 
 		expect(row(...buttons(5)).components).toHaveLength(5);
-		expect(() => row()).toThrow(/1 to 5 buttons/);
-		expect(() => row(...buttons(6))).toThrow(/1 to 5 buttons/);
-		expect(() => row(menu, ...buttons(1))).toThrow(/one menu/);
-		expect(() => select({ id: "a:b", options: [] })).toThrow(/nothing to choose/);
+		expect(() => row()).toThrow(/1 a 5 botões/);
+		expect(() => row(...buttons(6))).toThrow(/1 a 5 botões/);
+		expect(() => row(menu, ...buttons(1))).toThrow(/um menu/);
+		expect(() => select({ id: "a:b", options: [] })).toThrow(/nada para escolher/);
 	});
 });
 
@@ -103,7 +103,7 @@ describe("quickAmountRow", () => {
 			(component) => component.toJSON() as unknown as { label: string; custom_id: string },
 		);
 
-		expect(buttons.slice(0, 3).map((built) => built.label)).toEqual(["25% — 250", "50% — 500", "All — 1000"]);
+		expect(buttons.slice(0, 3).map((built) => built.label)).toEqual(["25% — 250", "50% — 500", "Tudo — 1000"]);
 		expect(parseCustomId(buttons[0]?.custom_id ?? "")).toMatchObject({
 			action: "dep",
 			args: ["250", "quarter", OWNER],

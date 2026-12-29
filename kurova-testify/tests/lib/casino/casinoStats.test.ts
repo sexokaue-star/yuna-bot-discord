@@ -38,17 +38,17 @@ function fieldsOf(built: ReturnType<typeof casinoStatsEmbed>): Record<string, st
 describe("the casino stats card", () => {
 	it("works out rates to one decimal place, and never divides by nothing", () => {
 		expect(percentOf(45, 100)).toBe("45%");
-		expect(percentOf(1, 3)).toBe("33.3%");
+		expect(percentOf(1, 3)).toBe("33,3%");
 		expect(percentOf(5, 0)).toBe("0%");
 	});
 
 	it("titles one game's card after it, with no per-game breakdown", () => {
 		const built = casinoStatsEmbed(report(), { game: "roulette", guildName: "Rice", nameOf });
 
-		expect(built.data.title).toBe("🎡 Roulette stats");
-		expect(fieldsOf(built)["🎮 By game"]).toBeUndefined();
+		expect(built.data.title).toBe("Estatísticas de 🎡 Roleta");
+		expect(fieldsOf(built)["🎮 Por jogo"]).toBeUndefined();
 		// On one game's card the game is already named, so the standouts do not repeat it.
-		expect(fieldsOf(built)["🏆 Biggest win"]).toBe(`**35,000** by @${ALICE}`);
+		expect(fieldsOf(built)["🏆 Maior prêmio"]).toBe(`**35,000** de @${ALICE}`);
 	});
 
 	it("says when the reader has not played, and when nobody stands out yet", () => {
@@ -56,7 +56,7 @@ describe("the casino stats card", () => {
 			casinoStatsEmbed(report({ mine: null, topLoser: null }), { game: null, guildName: "Rice", nameOf }),
 		);
 
-		expect(fields["🙋 Your record"]).toBe("You have not played here yet.");
-		expect(fields["💸 Furthest behind"]).toBe("*Nobody yet*");
+		expect(fields["🙋 Seu histórico"]).toBe("Você ainda não jogou aqui.");
+		expect(fields["💸 Mais no prejuízo"]).toBe("*Ninguém ainda*");
 	});
 });

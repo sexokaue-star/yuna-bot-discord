@@ -174,7 +174,7 @@ describe("a message in the trap", () => {
 		expect(writeAuditLog).toHaveBeenCalledTimes(1);
 		const entry = jest.mocked(writeAuditLog).mock.calls[0]![2]!;
 		expect(entry).toMatchObject({ event: "honeypotCatch", screen: "/honeypot", person: { id: author.id, is: "gone" } });
-		expect(textOf(auditPost(entry, { at: 0, act: null, screenUrl: null }))).toMatch(/invite back[^]*Free nitro/);
+		expect(textOf(auditPost(entry, { at: 0, act: null, screenUrl: null }))).toMatch(/convite de retorno[^]*Free nitro/);
 		expect(client.logger.error).not.toHaveBeenCalled();
 	});
 
@@ -206,7 +206,7 @@ describe("a message in the trap", () => {
 		await watch(post());
 
 		const sent = jest.mocked(author.send).mock.calls.at(0)?.at(0) as never;
-		expect(textOf(sent)).toMatch(/removed from Kitchen[^]*#trap[^]*discord\.gg\/back[^]*Change your password/);
+		expect(textOf(sent)).toMatch(/removido de Kitchen[^]*#trap[^]*discord\.gg\/back[^]*Troque sua senha/);
 		expect(sent).toMatchObject({ allowedMentions: { parse: [] } });
 	});
 
@@ -439,7 +439,7 @@ describe("when something is in the way", () => {
 		expect(finishSoftban).not.toHaveBeenCalled();
 		expect(recordCase).toHaveBeenCalledWith(
 			guild,
-			expect.objectContaining({ reason: expect.stringContaining("could not be lifted") }),
+			expect.objectContaining({ reason: expect.stringContaining("não pôde ser removido") }),
 		);
 	});
 
@@ -453,7 +453,7 @@ describe("when something is in the way", () => {
 		expect(invite.delete).toHaveBeenCalled();
 		expect(recordCase).toHaveBeenCalledWith(
 			guild,
-			expect.objectContaining({ reason: expect.stringContaining("could not be messaged") }),
+			expect.objectContaining({ reason: expect.stringContaining("Não foi possível mandar mensagem") }),
 		);
 	});
 
@@ -463,7 +463,7 @@ describe("when something is in the way", () => {
 
 		await watch(post());
 
-		expect(textOf(jest.mocked(author.send).mock.calls.at(0)?.at(0) as never)).toContain("ask somebody in the server");
+		expect(textOf(jest.mocked(author.send).mock.calls.at(0)?.at(0) as never)).toContain("peça um novo a alguém do servidor");
 		expect(guild.members.ban).toHaveBeenCalled();
 	});
 });

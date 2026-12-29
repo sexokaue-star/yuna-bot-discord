@@ -31,8 +31,8 @@ describe("the reminder's confirmation", () => {
 	it("offers no choice when it was set in a DM", () => {
 		const direct = { ...REMINDER, guildId: null, channelId: null, deliver: "dm" as const };
 
-		expect(buttonsOf(reminderConfirm(direct, OWNER)).map((entry) => entry.label)).toEqual(["Cancel it"]);
-		expect(textOf(reminderConfirm(direct, OWNER))).toContain("by direct message");
+		expect(buttonsOf(reminderConfirm(direct, OWNER)).map((entry) => entry.label)).toEqual(["Cancelar"]);
+		expect(textOf(reminderConfirm(direct, OWNER))).toContain("por mensagem direta");
 	});
 });
 
@@ -51,7 +51,7 @@ describe("the list of reminders", () => {
 
 describe("the delivered reminder", () => {
 	it("mentions its owner in the channel, and links back to where it was set by DM", () => {
-		expect(deliveredText(REMINDER, "channel")).toMatch(/^⏰ <@100000000000000001>, you asked me to remind you/);
+		expect(deliveredText(REMINDER, "channel")).toMatch(/^⏰ <@100000000000000001>, você me pediu para te lembrar/);
 
 		const direct = deliveredText(REMINDER, "dm");
 		expect(direct).not.toContain("<@");

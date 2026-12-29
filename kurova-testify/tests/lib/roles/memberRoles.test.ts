@@ -51,8 +51,8 @@ describe("setMemberRoles", () => {
 
 		const result = await setMemberRoles(guild, member, [MIDDLE], reader, "mod");
 
-		expect(add).toHaveBeenCalledWith([MIDDLE], "Added by mod");
-		expect(remove).toHaveBeenCalledWith([LOW], "Removed by mod");
+		expect(add).toHaveBeenCalledWith([MIDDLE], "Adicionado por mod");
+		expect(remove).toHaveBeenCalledWith([LOW], "Removido por mod");
 		expect(result).toEqual(expect.objectContaining({ added: [MIDDLE], removed: [LOW] }));
 	});
 

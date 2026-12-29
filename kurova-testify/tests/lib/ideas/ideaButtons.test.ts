@@ -84,7 +84,7 @@ describe("the buttons on a posted idea", () => {
 	/** A role can be taken away while the form is open, so the submit is checked as well as the press. */
 	it("checks the permission again when the form comes back", async () => {
 		await expect(idea.run(pressed("modal", MEMBER, "x") as never, context("accept-save", ID))).rejects.toThrow(
-			/Manage Server/,
+			/Gerenciar Servidor/,
 		);
 		expect(decided).not.toHaveBeenCalled();
 	});

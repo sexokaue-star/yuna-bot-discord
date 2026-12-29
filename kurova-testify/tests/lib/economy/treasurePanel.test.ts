@@ -38,8 +38,8 @@ describe("the treasure settings", () => {
 	it("name the button that switches drops on when nothing is set up", () => {
 		const panel = treasurePanel(normaliseTreasure(null), OWNER);
 
-		expect(textOf(panel)).toContain("**Turn on**");
-		expect(buttonsOf(panel).map((control) => control.label)).toContain("Turn on");
+		expect(textOf(panel)).toContain("**Ativar**");
+		expect(buttonsOf(panel).map((control) => control.label)).toContain("Ativar");
 	});
 
 	it("name their owner on every control, so nobody else can press them", () => {

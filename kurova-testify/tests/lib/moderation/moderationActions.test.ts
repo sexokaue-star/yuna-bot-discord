@@ -76,7 +76,7 @@ describe("assertModeratable", () => {
 
 		expect(allowed.map(([name]) => name)).toEqual([]);
 		const owner = scene(cases["the server owner"] ?? {});
-		expect(() => assertModeratable(owner.ctx, owner.target)).toThrow(/server owner/i);
+		expect(() => assertModeratable(owner.ctx, owner.target)).toThrow(/dono do servidor/i);
 	});
 
 	/** The owner outranks everyone regardless of where their role sits. */
@@ -121,7 +121,7 @@ describe("dmEmbed", () => {
 	it("names the server and the reason, not the recipient", () => {
 		const data = dmEmbed(base).toJSON();
 
-		expect(data.fields?.map((field) => field.name)).toEqual(["Server", "Moderator", "Reason"]);
+		expect(data.fields?.map((field) => field.name)).toEqual(["Servidor", "Moderador", "Motivo"]);
 		expect(JSON.stringify(data)).toContain("spamming");
 	});
 });

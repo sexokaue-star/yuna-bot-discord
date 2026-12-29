@@ -144,7 +144,7 @@ describe("the manager's panel", () => {
 
 		expect(updated).toHaveBeenCalledWith(MENU.guildId, MENU.id, { roleIds: ["red"] }, MANAGER);
 		const shown = textOf(sentWith(picked.update));
-		expect(shown).toMatch(/High sits at or above your own highest role/);
-		expect(shown).toMatch(/Mods carries moderation or admin permissions/);
+		expect(shown).toMatch(/High está no mesmo nível ou acima do seu maior cargo/);
+		expect(shown).toMatch(/Mods tem permissões de moderação ou administração/);
 	});
 });

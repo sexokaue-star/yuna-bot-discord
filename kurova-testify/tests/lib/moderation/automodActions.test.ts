@@ -37,7 +37,7 @@ describe("createAutomodRule", () => {
 		const full = guildWith(create, [Spam, ...Array<AutoModerationRuleTriggerType>(6).fill(Keyword)]);
 
 		await expect(createAutomodRule(full, { preset: "spam" }, "why")).rejects.toThrow(UserFacingError);
-		await expect(createAutomodRule(full, { preset: "keyword", word: "x" }, "why")).rejects.toThrow(/6 rules/);
+		await expect(createAutomodRule(full, { preset: "keyword", word: "x" }, "why")).rejects.toThrow(/6 regras/);
 		await createAutomodRule(full, { preset: "flagged-words" }, "why");
 		expect(create).toHaveBeenCalledTimes(1);
 	});
@@ -71,7 +71,7 @@ describe("toRuleSummary", () => {
 		const summary = toRuleSummary({ ...rule, triggerType: 99 } as never, BOT);
 
 		expect(summary.preset).toBeNull();
-		expect(summary.trigger).toBe("Something else");
+		expect(summary.trigger).toBe("Outra coisa");
 	});
 });
 

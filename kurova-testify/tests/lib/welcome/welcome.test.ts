@@ -95,7 +95,7 @@ describe("checkBackground", () => {
 		const verdict = checkBackground({ contentType: "image/gif", size: 100 });
 
 		expect(verdict.ok).toBe(false);
-		expect(verdict.reason).toMatch(/still image/i);
+		expect(verdict.reason).toMatch(/imagem parada/i);
 	});
 });
 

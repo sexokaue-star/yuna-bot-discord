@@ -132,14 +132,14 @@ describe("blackjack", () => {
 		jest.mocked(findHand).mockResolvedValue(held("blackjack", blackjackState(["5", "6"], ["10", "7"], ["2"])));
 		jest.mocked(advanceHand).mockResolvedValue(false);
 
-		await expect(playBlackjack(PLAYER, "hit")).rejects.toThrow(/already moved on/);
+		await expect(playBlackjack(PLAYER, "hit")).rejects.toThrow(/já avançou/);
 	});
 
 	it("refuses to double when the wallet cannot cover it", async () => {
 		wallet = 50;
 		jest.mocked(findHand).mockResolvedValue(held("blackjack", blackjackState(["5", "6"], ["10", "7"], ["K"])));
 
-		await expect(playBlackjack(PLAYER, "double")).rejects.toThrow(/cannot cover/);
+		await expect(playBlackjack(PLAYER, "double")).rejects.toThrow(/não cobre/);
 		expect(claimHand).not.toHaveBeenCalled();
 	});
 
@@ -165,7 +165,7 @@ describe("hi-lo", () => {
 	it("refuses a call that cannot win, without drawing", async () => {
 		jest.mocked(findHand).mockResolvedValue(held("hilo", hilo({ current: card("A") })));
 
-		await expect(callHiLo(PLAYER, "higher")).rejects.toThrow(/Nothing is higher/);
+		await expect(callHiLo(PLAYER, "higher")).rejects.toThrow(/Não existe carta maior/);
 		expect(claimHand).not.toHaveBeenCalled();
 	});
 

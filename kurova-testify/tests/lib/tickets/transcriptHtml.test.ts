@@ -301,7 +301,7 @@ describe("transcriptHtml", () => {
 
 		expect(html).toContain('<span class="mention">@sam</span>');
 		expect(html).toContain('<span class="mention" style="color: #3498db; background: #3498db1a">@Support</span>');
-		expect(html).toContain('<span class="mention">#unknown-channel</span>');
+		expect(html).toContain('<span class="mention">#canal-desconhecido</span>');
 		expect(html).toContain('<span class="mention">@everyone</span>');
 		expect(html).toContain('class="message first mentioned"');
 	});
@@ -324,7 +324,7 @@ describe("transcriptHtml", () => {
 	it("shows who ran the command a bot's message answers", () => {
 		const html = page(transcript([message({ authorId: BOT, content: "", command: { name: "rank", userId: OWNER } })]));
 
-		expect(html).toMatch(/kate<\/span><span class="muted"> used <\/span><span class="command">\/rank<\/span>/);
+		expect(html).toMatch(/kate<\/span><span class="muted"> usou <\/span><span class="command">\/rank<\/span>/);
 	});
 
 	it("shows what a reply answers, linked when it is in the transcript and said plainly when it is gone", () => {
@@ -349,7 +349,7 @@ describe("transcriptHtml", () => {
 
 		expect(html).toContain('<a href="#m500000000000000001">my level reset</a>');
 		expect(html).toContain("<span>old</span>");
-		expect(html).toContain("Original message was deleted");
+		expect(html).toContain("A mensagem original foi apagada");
 	});
 
 	it("draws Discord's notices as a line of their own", () => {
@@ -362,9 +362,9 @@ describe("transcriptHtml", () => {
 			]),
 		);
 
-		expect(html).toContain('sam</span> pinned <a href="#m500000000000000001">a message</a> to this channel.');
-		expect(html).toContain("kate</span> joined the server.");
-		expect(html).toContain("kate</span> started a thread: <strong>Refunds</strong>");
+		expect(html).toContain('sam</span> fixou <a href="#m500000000000000001">uma mensagem</a> neste canal.');
+		expect(html).toContain("kate</span> entrou no servidor.");
+		expect(html).toContain("kate</span> iniciou um tópico: <strong>Refunds</strong>");
 	});
 
 	it("draws the buttons, a panel's layout and the reactions under a message", () => {
@@ -417,7 +417,7 @@ describe("transcriptHtml", () => {
 			'<span class="button b-danger"><span class="emoji-text inline">🔒</span><span>Close</span></span>',
 		);
 		expect(html).toContain('href="https://testify.example/docs"');
-		expect(html).toContain("Make a selection");
+		expect(html).toContain("Faça uma seleção");
 		expect(html).toContain('<span class="reaction"><span class="emoji-text reaction">👍</span><span>2</span></span>');
 	});
 
@@ -425,7 +425,7 @@ describe("transcriptHtml", () => {
 		const html = page(transcript([message({ content: "||secret||" })]));
 
 		expect(html).toContain(
-			'<label class="spoiler"><input type="checkbox" aria-label="Spoiler, select to show"><span>secret</span></label>',
+			'<label class="spoiler"><input type="checkbox" aria-label="Spoiler, selecione para mostrar"><span>secret</span></label>',
 		);
 	});
 
@@ -446,11 +446,11 @@ describe("transcriptHtml", () => {
 			[...page(data).matchAll(/class="(?:note|start)">([^<]*)</g)].map(([, text = ""]) => text);
 
 		expect(notes(transcript([message()], { earlierLeftOut: true }))).toEqual([
-			expect.stringContaining("earliest are left out"),
+			expect.stringContaining("mais antigas ficaram de fora"),
 		]);
 		expect(notes(transcript([]))).toEqual([
-			"This is the start of the #ticket-kate channel.",
-			"Nobody wrote anything in this ticket.",
+			"Este é o começo do canal #ticket-kate.",
+			"Ninguém escreveu nada neste ticket.",
 		]);
 	});
 

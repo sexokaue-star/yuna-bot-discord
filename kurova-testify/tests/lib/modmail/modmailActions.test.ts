@@ -134,7 +134,7 @@ describe("startConversation", () => {
 		const { client, guild, channel } = world({ member: false });
 
 		await expect(startConversation(client, guild, KATE as never, "Somebody keeps messaging me.")).rejects.toThrow(
-			/not in/,
+			/não está em/,
 		);
 		expect(channel.threads.create).not.toHaveBeenCalled();
 	});
@@ -161,7 +161,7 @@ describe("startConversation", () => {
 	it("takes the claim back when the thread cannot be made", async () => {
 		const { client, guild } = world({ threadFails: true });
 
-		await expect(startConversation(client, guild, KATE as never, "Hello.")).rejects.toThrow(/could not open/);
+		await expect(startConversation(client, guild, KATE as never, "Hello.")).rejects.toThrow(/Não consegui abrir/);
 		expect(dropConversation).toHaveBeenCalledWith(GUILD, conversation().id);
 	});
 });
@@ -192,7 +192,7 @@ describe("relaying", () => {
 		});
 
 		expect(KATE.send).toHaveBeenCalledWith({
-			content: "**Staff of Testify HQ**\nWe have dealt with it.",
+			content: "**Equipe de Testify HQ**\nWe have dealt with it.",
 			allowedMentions: { parse: [] },
 		});
 		expect(noteMessage).toHaveBeenCalledWith(conversation().id, false);
@@ -209,7 +209,7 @@ describe("relaying", () => {
 
 			expect(closeConversation).toHaveBeenCalledWith(GUILD, conversation().id, null);
 			expect(thread.send).not.toHaveBeenCalled();
-			expect(JSON.stringify(dm.reply.mock.calls)).toContain("closed");
+			expect(JSON.stringify(dm.reply.mock.calls)).toContain("fechada");
 		}
 	});
 
@@ -277,7 +277,7 @@ describe("a relay that fails", () => {
 
 		await relayFromMember(client, conversation(), dm as never);
 
-		expect(JSON.stringify(dm.reply.mock.calls)).toContain("could not pass");
+		expect(JSON.stringify(dm.reply.mock.calls)).toContain("Não consegui repassar");
 		expect(noteMessage).not.toHaveBeenCalled();
 	});
 });
@@ -290,7 +290,7 @@ describe("closeModmail", () => {
 		await closeModmail(client, GUILD, conversation().id, { id: "2", name: "sam" }, "staff");
 
 		expect(thread.edit).toHaveBeenCalledWith({ locked: true, archived: true });
-		expect(JSON.stringify(KATE.send.mock.calls)).toContain("closed");
+		expect(JSON.stringify(KATE.send.mock.calls)).toContain("fechada");
 	});
 
 	it("refuses a conversation already closed", async () => {
@@ -298,7 +298,7 @@ describe("closeModmail", () => {
 		jest.mocked(closeConversation).mockResolvedValue(null);
 
 		await expect(closeModmail(client, GUILD, conversation().id, { id: "2", name: "sam" }, "staff")).rejects.toThrow(
-			/already closed/,
+			/já está fechada/,
 		);
 	});
 });
@@ -308,8 +308,8 @@ describe("applyModmailSettings", () => {
 		const { guild } = world();
 		settings.mockResolvedValue(null);
 
-		await expect(applyModmailSettings(guild, { pingRoleId: GUILD }, "1", true)).rejects.toThrow(/everybody/);
-		await expect(applyModmailSettings(guild, { enabled: true }, "1", true)).rejects.toThrow(/Pick a channel/);
+		await expect(applyModmailSettings(guild, { pingRoleId: GUILD }, "1", true)).rejects.toThrow(/todo mundo/);
+		await expect(applyModmailSettings(guild, { enabled: true }, "1", true)).rejects.toThrow(/Escolha um canal/);
 	});
 });
 

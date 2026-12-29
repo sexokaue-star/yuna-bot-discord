@@ -23,7 +23,7 @@ describe("parseRange", () => {
 	it("names every field that is wrong, in order", () => {
 		expect(parseRange({ min: "x", max: "500" }, labels, rangeBounds)).toEqual({
 			ok: false,
-			problems: ["**Smallest** has to be a whole number.", "**Largest** has to be between 1 and 100."],
+			problems: ["**Smallest** precisa ser um número inteiro.", "**Largest** precisa ficar entre 1 e 100."],
 		});
 	});
 

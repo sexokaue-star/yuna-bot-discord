@@ -59,7 +59,7 @@ describe("commandReference", () => {
 		);
 
 		expect(page).toContain("- `/lottery enter`: Buy tickets.");
-		expect(page).toContain("- `/lottery delete`: Remove it. Needs **manage guild**.");
+		expect(page).toContain("- `/lottery delete`: Remove it. Precisa de **Gerenciar servidor**.");
 	});
 });
 

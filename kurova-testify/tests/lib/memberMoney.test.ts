@@ -4,7 +4,7 @@ import { levelBody, MEMBER_LIMITS, moneyBody, moneyProblem } from "@testify/shar
 describe("moneyProblem", () => {
 	/** Nothing else in the economy can produce a negative balance, so a manager must not be able to either. */
 	it("refuses taking more than they hold", () => {
-		expect(problemText(moneyProblem(-501, "wallet", 500))).toMatch(/only have 500/i);
+		expect(problemText(moneyProblem(-501, "wallet", 500))).toMatch(/só tem 500/);
 	});
 
 	it("refuses an amount that is nothing, a fraction or not a number", () => {
@@ -16,7 +16,7 @@ describe("moneyProblem", () => {
 	});
 
 	it("refuses a change past the cap", () => {
-		expect(problemText(moneyProblem(MEMBER_LIMITS.maxMoneyChange + 1, "wallet", 0))).toMatch(/cannot be more than/i);
+		expect(problemText(moneyProblem(MEMBER_LIMITS.maxMoneyChange + 1, "wallet", 0))).toMatch(/não pode passar de/);
 	});
 });
 

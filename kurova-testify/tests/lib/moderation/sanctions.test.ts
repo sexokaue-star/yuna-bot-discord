@@ -152,7 +152,7 @@ describe("softbans beside bans", () => {
 	it("refuses to put an end on a permanent ban", async () => {
 		const { user, guild } = world({ alreadyBanned: true });
 
-		await expect(softbanUser(guild as never, user as never, null, MOD, 1_000, "spam")).rejects.toThrow(/for good/);
+		await expect(softbanUser(guild as never, user as never, null, MOD, 1_000, "spam")).rejects.toThrow(/de vez/);
 		expect(createSoftban).not.toHaveBeenCalled();
 	});
 
@@ -173,7 +173,7 @@ describe("softbans beside bans", () => {
 		const { user, guild } = world();
 		jest.mocked(createSoftban).mockRejectedValueOnce(new Error("down"));
 
-		await expect(softbanUser(guild as never, user as never, null, MOD, 1e15, "spam")).rejects.toThrow(/five years/);
+		await expect(softbanUser(guild as never, user as never, null, MOD, 1e15, "spam")).rejects.toThrow(/cinco anos/);
 		await expect(softbanUser(guild as never, user as never, null, MOD, 1_000, "spam")).rejects.toThrow("down");
 		expect(guild.members.ban).not.toHaveBeenCalled();
 	});
@@ -199,7 +199,7 @@ describe("a ban Discord never answered for", () => {
 			.mockRejectedValueOnce(refusal(RESTJSONErrorCodes.UnknownBan))
 			.mockRejectedValueOnce(new Error("aborted"));
 
-		await expect(softbanUser(guild as never, user as never, null, MOD, 60_000, "spam")).rejects.toThrow(/still ends/);
+		await expect(softbanUser(guild as never, user as never, null, MOD, 60_000, "spam")).rejects.toThrow(/ainda termina/);
 		expect(deactivateSoftban).not.toHaveBeenCalled();
 	});
 
@@ -253,10 +253,10 @@ describe("timeouts", () => {
 		const { member, guild } = world();
 
 		await expect(timeoutMember(guild as never, member as never, MOD, 29 * 86_400_000, "spam")).rejects.toThrow(
-			/28 days/,
+			/28 dias/,
 		);
 		const typed = timeoutAndSay(Object.assign(member, { guild }) as never, member.user as never, "soon", "spam");
-		await expect(typed).rejects.toThrow(/not valid/);
+		await expect(typed).rejects.toThrow(/não é válida/);
 		expect(member.user.send).not.toHaveBeenCalled();
 	});
 
@@ -274,7 +274,7 @@ describe("timeouts", () => {
 		member.communicationDisabledUntilTimestamp = Date.now() - 60_000;
 
 		await expect(removeTimeout(guild as never, member as never, MOD, "Served its time")).rejects.toThrow(
-			/not currently timed out/,
+			/não está silenciado/,
 		);
 		expect([member.timeout.mock.calls.length, member.user.send.mock.calls.length]).toEqual([0, 0]);
 	});
@@ -285,7 +285,6 @@ describe("timeouts", () => {
 
 		await removeTimeout(guild as never, member as never, MOD, "Served its time");
 
-		const [message] = member.user.send.mock.calls[0] as unknown as [{ embeds: { toJSON(): { title?: string } }[] }];
-		expect(message.embeds[0]?.toJSON().title).toContain("Your timeout in Test Server was lifted");
+		expect(JSON.stringify(member.user.send.mock.calls[0])).toContain("Seu silenciamento em Test Server foi removido");
 	});
 });

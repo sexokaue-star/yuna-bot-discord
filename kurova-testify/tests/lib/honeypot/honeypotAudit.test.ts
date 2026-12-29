@@ -25,10 +25,10 @@ describe("the audit log's post about a catch", () => {
 		const text = textOf(post);
 
 		expect(text).toContain("[@mal\\_lory]");
-		expect(text).toContain(`Posted in:** <#${TRAP}>`);
-		expect(text).toContain("lifted straight away");
-		expect(text).toContain("Everything they posted in this server in the last 24 hours");
-		expect(text).toContain("Sent, with an invite back that works once");
+		expect(text).toContain(`Postado em:** <#${TRAP}>`);
+		expect(text).toContain("removido na hora");
+		expect(text).toContain("Tudo que a pessoa postou neste servidor nas últimas 24 horas");
+		expect(text).toContain("Enviado, com um convite de retorno que funciona uma vez");
 		expect(text).toContain("free\\_nitro.png");
 		expect(text).toContain("> \\*\\*Free nitro\\*\\* @everyone");
 		expect(post).toMatchObject({ allowedMentions: { parse: [] } });
@@ -37,13 +37,13 @@ describe("the audit log's post about a catch", () => {
 	it("has the buttons for somebody who has left, one to unban them while they are banned, and the screen", () => {
 		const labels = (more?: Partial<Caught>) => buttonsOf(drawn("hi", more)).map(({ label }) => label);
 
-		expect(labels()).toEqual(["Info", "Cases", "Dashboard"]);
-		expect(labels({ lifted: false })).toEqual(["Info", "Cases", "Unban", "Dashboard"]);
+		expect(labels()).toEqual(["Info", "Casos", "Painel"]);
+		expect(labels({ lifted: false })).toEqual(["Info", "Casos", "Desbanir", "Painel"]);
 	});
 
 	it("says so when they got no invite, or no note at all, or the ban is still on them", () => {
-		expect(textOf(drawn("hi", { invited: false }))).toContain("Sent without an invite");
-		expect(textOf(drawn("hi", { invited: false, noted: false }))).toContain("Not sent, as I cannot message them");
-		expect(textOf(drawn("hi", { lifted: false }))).toContain("Discord would not lift it");
+		expect(textOf(drawn("hi", { invited: false }))).toContain("Enviado sem convite");
+		expect(textOf(drawn("hi", { invited: false, noted: false }))).toContain("Não enviado, pois não consigo mandar mensagem");
+		expect(textOf(drawn("hi", { lifted: false }))).toContain("o Discord não removeu");
 	});
 });

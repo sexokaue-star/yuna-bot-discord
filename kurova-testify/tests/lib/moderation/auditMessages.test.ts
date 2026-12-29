@@ -41,10 +41,10 @@ describe("a deleted message", () => {
 			),
 		);
 
-		expect(text).toContain("Written by:** [@alice](https://discord.com/users/200000000000000002)");
+		expect(text).toContain("Escrita por:** [@alice](https://discord.com/users/200000000000000002)");
 		expect(text).toContain("cat\\_picture.png");
 		expect(text).toContain("wave");
-		expect(text).toContain("by [@bob](https://discord.com/users/300000000000000003)");
+		expect(text).toContain("de [@bob](https://discord.com/users/300000000000000003)");
 		expect(text).toContain("> hello");
 	});
 
@@ -54,20 +54,20 @@ describe("a deleted message", () => {
 			messageSnapshots: new Collection([["1", { content: "passed on", attachments: files(), stickers: files() }]]),
 		});
 
-		expect(drawn(messageDeleted(forwarded, GUILD))).toContain("What it forwarded**\n> passed on");
-		expect(drawn(messageDeleted(unseen(), GUILD))).toContain("Unknown, as I had not seen it");
+		expect(drawn(messageDeleted(forwarded, GUILD))).toContain("O que ela encaminhou**\n> passed on");
+		expect(drawn(messageDeleted(unseen(), GUILD))).toContain("Desconhecido, pois eu não tinha visto");
 	});
 });
 
 describe("an edited message", () => {
 	it("shows both texts, one of them empty or neither seen included", () => {
 		expect(drawn(messageEdited(message({ content: "" }), message({ content: "now with words" }), GUILD))).toMatch(
-			/Before\*\*\n> \*No text\*[^]*After\*\*\n> now with words/,
+			/Antes\*\*\n> \*Sem texto\*[^]*Depois\*\*\n> now with words/,
 		);
 
 		const now = Date.now();
 		const after = message({ content: "after", editedTimestamp: now });
-		expect(drawn(messageEdited(unseen(), after, GUILD, now))).toContain("Before:** Unknown");
+		expect(drawn(messageEdited(unseen(), after, GUILD, now))).toContain("Antes:** Desconhecido");
 	});
 
 	it("is not an edit when nothing somebody wrote changed", () => {
@@ -91,6 +91,6 @@ it("says how many messages were cleared and by whom they were written, most firs
 
 	const text = drawn(messagesCleared(cleared, { id: "5", guild: { id: GUILD } } as never));
 
-	expect(text).toContain("How many:** 4");
-	expect(text).toMatch(/@bob]\S+ × 2, \[@ann]\S+ × 1, 1 I had not seen/);
+	expect(text).toContain("Quantas:** 4");
+	expect(text).toMatch(/@bob]\S+ × 2, \[@ann]\S+ × 1, 1 que eu não tinha visto/);
 });

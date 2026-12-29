@@ -72,7 +72,7 @@ describe("assertMenuTarget", () => {
 
 		expect(() => assertMenuTarget(moderator, bot, null, BOT, false)).toThrow(/Bots/);
 		expect(() => assertMenuTarget(moderator, TARGET, target, BOT, false)).toThrow(UserFacingError);
-		expect(() => assertMenuTarget(moderator, TARGET, null, BOT, true)).toThrow(/not in this server/);
+		expect(() => assertMenuTarget(moderator, TARGET, null, BOT, true)).toThrow(/não está neste servidor/);
 		expect(() => assertMenuTarget(moderator, TARGET, null, BOT, false)).not.toThrow();
 	});
 });
@@ -92,7 +92,7 @@ describe("warnFromMenu", () => {
 	it("refuses an empty reason and an outranked member before anything is written", async () => {
 		const { moderator } = server(20);
 
-		await expect(warnFromMenu(moderator, TARGET, "")).rejects.toThrow(/needs a reason/);
+		await expect(warnFromMenu(moderator, TARGET, "")).rejects.toThrow(/precisa de um motivo/);
 		await expect(warnFromMenu(moderator, TARGET, "Spam")).rejects.toThrow(UserFacingError);
 		expect(issueWarning).not.toHaveBeenCalled();
 	});
@@ -104,6 +104,6 @@ describe("timeoutFromMenu", () => {
 
 		await timeoutFromMenu(moderator, TARGET, "2h", "");
 
-		expect(timeoutAndSay).toHaveBeenCalledWith(member, moderator.user, "2h", "No reason provided");
+		expect(timeoutAndSay).toHaveBeenCalledWith(member, moderator.user, "2h", "Nenhum motivo informado");
 	});
 });

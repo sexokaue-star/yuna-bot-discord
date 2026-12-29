@@ -51,33 +51,33 @@ describe("the honeypot panel", () => {
 		const panel = honeypotPanel(FRESH, OWNER);
 
 		expect(labelled(panel, "Turn on")?.disabled).toBe(true);
-		expect(labelled(panel, "Post the warning again")?.disabled).toBe(true);
-		expect(textOf(panel)).toContain("Nobody yet.");
+		expect(labelled(panel, "Postar o aviso de novo")?.disabled).toBe(true);
+		expect(textOf(panel)).toContain("Ninguém ainda.");
 		expect(textOf(panel)).not.toContain("⚠️");
 		expect(panel.allowedMentions).toEqual({ parse: [] });
 	});
 
 	it.each<[string, Partial<HoneypotOverview>, boolean, RegExp]>([
-		["it cannot ban", { canBan: false }, false, /Ban Members permission/],
-		["it cannot invite", { canInvite: false }, false, /Create Invite/],
-		["it cannot post", { canPost: false }, false, /cannot post the warning/],
-		["nobody else can post", { isOpen: false }, false, /Nobody could fall for it/],
-		["the warning is gone", { warningPosted: false }, false, /warning has been deleted/],
-		["a catch has no post of its own", { catchHasNoPost: true }, false, /Honeypot catch.* in `\/audit-logging`/],
+		["it cannot ban", { canBan: false }, false, /permissão Banir membros/],
+		["it cannot invite", { canInvite: false }, false, /Criar convite/],
+		["it cannot post", { canPost: false }, false, /Não consigo postar o aviso lá/],
+		["nobody else can post", { isOpen: false }, false, /Ninguém poderia cair nela/],
+		["the warning is gone", { warningPosted: false }, false, /aviso foi apagado/],
+		["a catch has no post of its own", { catchHasNoPost: true }, false, /Captura do honeypot.* em `\/audit-logging`/],
 	])("says so when %s, and only that", (_problem, state, channelGone, words) => {
 		const text = textOf(honeypotPanel({ ...WORKING, ...state }, OWNER, { channelGone }));
 
 		expect(text).toMatch(words);
-		expect(text.match(/⚠️/g)).toHaveLength(1);
+		expect(text.match(/kv_aviso/g)).toHaveLength(1);
 	});
 
 	it.each<[string, Partial<HoneypotOverview>, boolean, RegExp]>([
-		["it works", {}, false, /🟢 On — anybody who posts in <#\d+> is removed\./],
-		["it is off", { enabled: false }, false, /🔴 Off — posting in <#\d+> does nothing yet/],
-		["another feature uses the channel", { usedBy: COUNTING }, false, /nobody is removed — \*\*Counting\*\* uses/],
-		["it cannot ban", { canBan: false }, false, /On, but nobody is removed/],
-		["nobody else can post", { isOpen: false }, false, /On, but nobody is removed/],
-		["the channel is gone", { canPost: false, isOpen: false }, true, /Not set — the trap channel has been deleted/],
+		["it works", {}, false, /🟢 On — quem postar em <#\d+> é removido\./],
+		["it is off", { enabled: false }, false, /🔴 Off — postar em <#\d+> ainda não faz nada/],
+		["another feature uses the channel", { usedBy: COUNTING }, false, /ninguém é removido — \*\*Counting\*\* também usa/],
+		["it cannot ban", { canBan: false }, false, /Ligado, mas ninguém é removido/],
+		["nobody else can post", { isOpen: false }, false, /Ligado, mas ninguém é removido/],
+		["the channel is gone", { canPost: false, isOpen: false }, true, /Não configurado — o canal de armadilha foi apagado/],
 	])("opens with whether anybody is removed when %s", (_state, state, channelGone, words) => {
 		expect(textOf(honeypotPanel({ ...WORKING, ...state }, OWNER, { channelGone }))).toMatch(words);
 	});
@@ -140,8 +140,8 @@ describe("pressing it", () => {
 		async (held) => {
 			const press = pressed("button", { permissions: new PermissionsBitField(held) });
 
-			await expect(honeypotButton.run(press as never, context("off"))).rejects.toThrow(/Ban Members/);
-			await expect(honeypotButton.run(press as never, context("repost"))).rejects.toThrow(/Ban Members/);
+			await expect(honeypotButton.run(press as never, context("off"))).rejects.toThrow(/Banir Membros/);
+			await expect(honeypotButton.run(press as never, context("repost"))).rejects.toThrow(/Banir Membros/);
 			expect(applyHoneypot).not.toHaveBeenCalled();
 			expect(repostHoneypotWarning).not.toHaveBeenCalled();
 		},

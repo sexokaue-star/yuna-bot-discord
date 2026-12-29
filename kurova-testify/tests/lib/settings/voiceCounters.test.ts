@@ -34,7 +34,7 @@ const channel = (name: string): FakeChannel => ({ name, setName: jest.fn(() => P
 describe("syncVoiceCounters", () => {
 	/** A rename that changes nothing still costs one of two calls per ten minutes. */
 	it("does not rename a channel that already reads correctly", async () => {
-		const members = channel("Members: 5");
+		const members = channel("Membros: 5");
 		getVoiceCounter.mockResolvedValue({ memberChannelId: "m", botChannelId: null });
 
 		await syncVoiceCounters(createMockClient(), guildWith({ m: members }, 5, 0));
@@ -67,12 +67,12 @@ describe("syncVoiceCounters", () => {
 
 		await syncVoiceCounters(createMockClient(), guild);
 
-		expect(members.setName).toHaveBeenCalledWith("Members: 6", expect.any(String));
+		expect(members.setName).toHaveBeenCalledWith("Membros: 6", expect.any(String));
 	});
 
 	it("reads and renames twice, not once a member, when a crowd joins", async () => {
 		getVoiceCounter.mockClear();
-		const members = channel("Members: 0");
+		const members = channel("Membros: 0");
 		const guild = guildWith({ m: members }, 0, 0);
 		members.setName.mockImplementation((name: string) => {
 			members.name = name;
@@ -86,7 +86,7 @@ describe("syncVoiceCounters", () => {
 		});
 		await Promise.all(joins);
 
-		expect(members.name).toBe("Members: 50");
+		expect(members.name).toBe("Membros: 50");
 		expect(members.setName.mock.calls.length).toBeLessThanOrEqual(2);
 		expect(getVoiceCounter.mock.calls.length).toBeLessThanOrEqual(2);
 	});
@@ -97,7 +97,7 @@ describe("syncVoiceCounters", () => {
 
 		await syncVoiceCounters(createMockClient(), guildWith({ m: members }, 1, 5));
 
-		expect(members.setName).toHaveBeenCalledWith("Members: 0", expect.any(String));
+		expect(members.setName).toHaveBeenCalledWith("Membros: 0", expect.any(String));
 	});
 });
 
@@ -106,7 +106,7 @@ describe("the voice counters panel", () => {
 	it("refuses one channel for both counts, and keeps what was there", async () => {
 		getVoiceCounter.mockResolvedValue({ memberChannelId: "m", botChannelId: null });
 		const interaction = {
-			guild: guildWith({ m: channel("Members: 5") }, 5, 0),
+			guild: guildWith({ m: channel("Membros: 5") }, 5, 0),
 			user: { id: "100000000000000001" },
 			memberPermissions: new PermissionsBitField([PermissionFlagsBits.ManageGuild]),
 			isMessageComponent: () => true,
@@ -116,7 +116,7 @@ describe("the voice counters panel", () => {
 
 		await expect(
 			voiceStats.run(interaction as never, { client: createMockClient(), action: "bots", args: [] }),
-		).rejects.toThrow("already shows the other count");
+		).rejects.toThrow("já mostra a outra contagem");
 		expect(setVoiceCounter).not.toHaveBeenCalled();
 	});
 

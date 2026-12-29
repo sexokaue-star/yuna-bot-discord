@@ -61,7 +61,7 @@ describe("tellSoftbanStuck", () => {
 
 		expect(postToCaseLog).toHaveBeenCalledTimes(1);
 		const said = JSON.stringify(jest.mocked(postToCaseLog).mock.calls[0]?.[1]);
-		for (const part of ["<@100000000000000002>", "Ban Members", "Server Settings", "spam"])
+		for (const part of ["<@100000000000000002>", "Banir membros", "Configurações do servidor", "spam"])
 			expect(said).toContain(part);
 		expect(messaged).toEqual([]);
 	});

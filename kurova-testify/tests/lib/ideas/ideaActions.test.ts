@@ -90,7 +90,7 @@ describe("posting an idea", () => {
 	it("refuses one while the board is off", async () => {
 		jest.mocked(getIdeaSettings).mockResolvedValue({ enabled: false, channelId: "ok" });
 
-		await expect(submitIdea(guildWith(channel()), AUTHOR, "x", NOW)).rejects.toThrow(/no idea board yet/);
+		await expect(submitIdea(guildWith(channel()), AUTHOR, "x", NOW)).rejects.toThrow(/ainda não tem quadro de ideias/);
 		expect(createIdea).not.toHaveBeenCalled();
 	});
 
@@ -107,13 +107,13 @@ describe("posting an idea", () => {
 		const target = channel();
 		jest.mocked(createIdea).mockResolvedValue(null);
 
-		await expect(submitIdea(guildWith(target), AUTHOR, "A pets channel", NOW)).rejects.toThrow(/a moment ago/);
+		await expect(submitIdea(guildWith(target), AUTHOR, "A pets channel", NOW)).rejects.toThrow(/há pouco/);
 		expect(createIdea).toHaveBeenCalledWith(expect.anything(), { now: NOW, until: new Date(NOW.getTime() + 60_000) });
 		expect(target.send).not.toHaveBeenCalled();
 	});
 
 	it("refuses an empty idea", async () => {
-		await expect(submitIdea(guildWith(channel()), AUTHOR, "\u200b", NOW)).rejects.toThrow(/Say what your idea is/);
+		await expect(submitIdea(guildWith(channel()), AUTHOR, "\u200b", NOW)).rejects.toThrow(/Diga qual é sua ideia/);
 	});
 });
 
@@ -142,7 +142,7 @@ describe("deciding on an idea", () => {
 		);
 
 		expect(target.edit).toHaveBeenCalledTimes(1);
-		expect(JSON.stringify(send.mock.calls)).toContain("was accepted");
+		expect(JSON.stringify(send.mock.calls)).toContain("foi aceita");
 	});
 
 	it("still decides when the author's DMs are closed", async () => {
@@ -167,11 +167,11 @@ describe("the board's settings", () => {
 	it("will not turn on without a channel", async () => {
 		jest.mocked(getIdeaSettings).mockResolvedValue({ enabled: false, channelId: null });
 
-		await expect(applyIdeaSettings(guildWith(null), { enabled: true }, "1")).rejects.toThrow(/Pick a channel/);
+		await expect(applyIdeaSettings(guildWith(null), { enabled: true }, "1")).rejects.toThrow(/Escolha um canal/);
 		expect(saveIdeaSettings).not.toHaveBeenCalled();
 	});
 
 	it("refuses a channel it cannot post in", async () => {
-		await expect(applyIdeaSettings(guildWith(null), { channelId: "locked" }, "1")).rejects.toThrow(/cannot post/);
+		await expect(applyIdeaSettings(guildWith(null), { channelId: "locked" }, "1")).rejects.toThrow(/I cannot post/);
 	});
 });

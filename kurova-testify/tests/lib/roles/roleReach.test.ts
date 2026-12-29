@@ -20,8 +20,8 @@ describe("who may have the bot hand out a role", () => {
 
 	/** Discord's own Manage Roles rule, so the dashboard and the panel reach no further than the role list would. */
 	it("refuses a role at or above the person's own highest", () => {
-		expect(grantProblem(manager, "mine", guild)).toMatch(/your own highest role/);
-		expect(grantProblem(manager, "above-me", guild)).toMatch(/your own highest role/);
+		expect(grantProblem(manager, "mine", guild)).toMatch(/seu maior cargo/);
+		expect(grantProblem(manager, "above-me", guild)).toMatch(/seu maior cargo/);
 	});
 
 	it("lets the server's owner and the bot's owner past their own rank, but never past the bot's", () => {
@@ -29,13 +29,13 @@ describe("who may have the bot hand out a role", () => {
 
 		expect(grantProblem(owner, "above-me", guild)).toBeNull();
 		expect(grantProblem(undefined, "above-me", guild)).toBeNull();
-		expect(grantProblem(undefined, "above-bot", guild)).toMatch(/bot's own highest role/);
+		expect(grantProblem(undefined, "above-bot", guild)).toMatch(/maior cargo do bot/);
 	});
 
 	it("refuses @everyone, an integration's role and a role that is not there", () => {
-		expect(grantProblem(manager, GUILD_ID, guild)).toMatch(/managed by Discord/);
-		expect(grantProblem(manager, "integration", guild)).toMatch(/managed by Discord/);
-		expect(grantProblem(manager, "missing", guild)).toMatch(/not in this server/);
+		expect(grantProblem(manager, GUILD_ID, guild)).toMatch(/gerenciado pelo Discord/);
+		expect(grantProblem(manager, "integration", guild)).toMatch(/gerenciado pelo Discord/);
+		expect(grantProblem(manager, "missing", guild)).toMatch(/não está neste servidor/);
 	});
 });
 
@@ -46,7 +46,7 @@ describe("what may go on a menu members pick from", () => {
 
 		const mods = guild.roles.cache.get("mods");
 		expect(mods !== undefined && isPowerful(mods)).toBe(true);
-		expect(offerProblem(owner, "mods", guild)).toMatch(/moderation or admin permissions/);
+		expect(offerProblem(owner, "mods", guild)).toMatch(/permissões de moderação ou administração/);
 	});
 
 	it("allows a role whose permissions only let somebody talk", () => {
@@ -54,19 +54,19 @@ describe("what may go on a menu members pick from", () => {
 	});
 
 	it("checks the grant rule first", () => {
-		expect(offerProblem(manager, "above-me", guild)).toMatch(/your own highest role/);
+		expect(offerProblem(manager, "above-me", guild)).toMatch(/seu maior cargo/);
 	});
 });
 
 describe("whether a member's pick is honoured", () => {
 	it("needs only the bot's reach, since the member is asking for themselves", () => {
 		expect(pickProblem(guild.roles.cache.get("above-me"), guild)).toBeNull();
-		expect(pickProblem(guild.roles.cache.get("above-bot"), guild)).toMatch(/bot's own highest role/);
+		expect(pickProblem(guild.roles.cache.get("above-bot"), guild)).toMatch(/maior cargo do bot/);
 	});
 
 	/** A role can be given Kick Members after the menu was made, and the menu must stop handing it out. */
 	it("refuses a role that has since become powerful", () => {
-		expect(pickProblem(guild.roles.cache.get("mods"), guild)).toMatch(/now carries/);
+		expect(pickProblem(guild.roles.cache.get("mods"), guild)).toMatch(/agora tem permissões/);
 	});
 });
 
@@ -77,13 +77,17 @@ describe("who may choose a role the bot then hands out by itself", () => {
 	/** `/verify` and `/levelling` asked only Manage Server, so Admin could be set as a prize for pressing a button. */
 	it("asks for Manage Roles first, then the rule it is given", () => {
 		const cases = [
-			["without Manage Roles", chooserProblem(holding(PermissionFlagsBits.ManageGuild), "low", guild), /Manage Roles/],
+			[
+				"without Manage Roles",
+				chooserProblem(holding(PermissionFlagsBits.ManageGuild), "low", guild),
+				/Gerenciar Cargos/,
+			],
 			["a role in reach", chooserProblem(holding(PermissionFlagsBits.ManageRoles), "low", guild), null],
-			["a role above them", chooserProblem(holding(PermissionFlagsBits.ManageRoles), "above-me", guild), /highest/],
+			["a role above them", chooserProblem(holding(PermissionFlagsBits.ManageRoles), "above-me", guild), /maior cargo/],
 			[
 				"a role that moderates, for everybody",
 				chooserProblem(holding(PermissionFlagsBits.ManageRoles), "mods", guild, offerProblem),
-				/moderation or admin/,
+				/moderação ou administração/,
 			],
 		] as const;
 

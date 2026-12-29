@@ -36,6 +36,48 @@ describe("testPostMessage", () => {
 	});
 });
 
+describe("testPostMessage formats", () => {
+	/** Switching the welcome format must change the test: text stays text, embed stays an embed. */
+	it("keeps the chosen greeting and goodbye format", async () => {
+		const text = await testPostMessage({ kind: "greeting", message: "Oi {user}", style: "text" }, member());
+		const embed = await testPostMessage({ kind: "greeting", message: "Oi {user}", style: "embed" }, member());
+		const byeText = await testPostMessage({ kind: "goodbye", message: "Tchau {username}", style: "text" }, member());
+		const byeEmbed = await testPostMessage({ kind: "goodbye", message: "Tchau {username}", style: "embed" }, member());
+
+		expect(text.embeds).toBeUndefined();
+		expect(text.content).toContain("Oi <@");
+		expect(embed.embeds).toHaveLength(1);
+		expect(JSON.stringify(embed.embeds?.[0])).toContain("Boas-vindas a Test Server");
+		expect(byeText.embeds).toBeUndefined();
+		expect(byeEmbed.embeds).toHaveLength(1);
+		expect(JSON.stringify(byeEmbed.embeds?.[0])).toContain("Despedida de Test Server");
+	});
+
+	/** Container is its own choice: Components V2, no content/embeds, black accent, ping nobody in a test. */
+	it("builds container greeting, goodbye and announcement as Components V2", async () => {
+		const greeting = await testPostMessage({ kind: "greeting", message: "Oi {user}", style: "container" }, member());
+		const goodbye = await testPostMessage(
+			{ kind: "goodbye", message: "Tchau {username}", style: "container" },
+			member(),
+		);
+		const announcement = await testPostMessage(
+			{ kind: "announcement", style: "container", title: "Aviso", message: "Novidade" },
+			member(),
+		);
+		for (const built of [greeting, goodbye, announcement]) {
+			expect(built.content).toBeUndefined();
+			expect(built.embeds).toBeUndefined();
+			expect(Number(built.flags ?? 0) & 32768).toBe(32768);
+			expect(JSON.stringify(built.components)).toContain('"accent_color":0');
+			expect(built.allowedMentions).toEqual({ parse: [] });
+		}
+		expect(JSON.stringify(greeting.components)).toContain("Boas-vindas a Test Server");
+		expect(JSON.stringify(goodbye.components)).toContain("Despedida de Test Server");
+		expect(JSON.stringify(announcement.components)).toContain("Aviso");
+		expect(JSON.stringify(announcement.components)).toContain("-# Postado por kate");
+	});
+});
+
 describe("sendTestPost", () => {
 	it("answers closed, not a failure, when somebody's direct messages are shut", async () => {
 		const closed = new DiscordAPIError(

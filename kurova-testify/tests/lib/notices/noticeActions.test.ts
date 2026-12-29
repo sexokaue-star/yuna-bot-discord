@@ -238,7 +238,7 @@ describe("postNotice", () => {
 	it("says how many can be up when the cap is reached", async () => {
 		jest.mocked(createNotice).mockResolvedValue(null);
 
-		await expect(postNotice({ title: "x", body: "x", tone: "info" }, USER)).rejects.toThrow(/already 5/);
+		await expect(postNotice({ title: "x", body: "x", tone: "info" }, USER)).rejects.toThrow(/Já há 5/);
 	});
 });
 
@@ -280,7 +280,7 @@ describe("notifications with a time", () => {
 		jest.mocked(findNotice).mockResolvedValue(up);
 		jest.mocked(updateNotice).mockResolvedValue(up);
 
-		await expect(changeNotice(up.id, { startsAt: soon })).rejects.toThrow(/already up/);
+		await expect(changeNotice(up.id, { startsAt: soon })).rejects.toThrow(/já está no ar/);
 		expect(updateNotice).not.toHaveBeenCalled();
 
 		await changeNotice(up.id, { endsAt: soon });

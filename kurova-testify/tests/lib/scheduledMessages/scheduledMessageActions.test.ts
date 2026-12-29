@@ -50,12 +50,12 @@ describe("addSchedule", () => {
 		const fields = { channelId: CHANNEL, message: "Hello", repeat: "once" as const, nextAt: at(HOUR_MS) };
 
 		jest.mocked(countSchedules).mockResolvedValueOnce(SCHEDULE_LIMITS.maxPerGuild);
-		await expect(addSchedule(guild, fields, BY, NOW)).rejects.toThrow(/can keep 10/);
+		await expect(addSchedule(guild, fields, BY, NOW)).rejects.toThrow(/pode guardar 10/);
 
-		await expect(addSchedule(guild, { ...fields, nextAt: at(-MINUTE_MS) }, BY, NOW)).rejects.toThrow(/already gone/);
+		await expect(addSchedule(guild, { ...fields, nextAt: at(-MINUTE_MS) }, BY, NOW)).rejects.toThrow(/já passou/);
 
 		jest.mocked(canPostIn).mockReturnValue(false);
-		await expect(addSchedule(guild, fields, BY, NOW)).rejects.toThrow(/cannot post in/);
+		await expect(addSchedule(guild, fields, BY, NOW)).rejects.toThrow(/Não consigo postar em/);
 		expect(createSchedule).not.toHaveBeenCalled();
 	});
 });

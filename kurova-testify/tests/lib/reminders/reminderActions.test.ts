@@ -53,9 +53,9 @@ beforeEach(() => {
 
 describe("when a reminder is due", () => {
 	it("refuses something that is not a length of time, too soon or too far", () => {
-		expect(() => reminderDelay("tomorrow")).toThrow(/length of time/);
-		expect(() => reminderDelay("30s")).toThrow(/at least/);
-		expect(() => reminderDelay("400d")).toThrow(/at most/);
+		expect(() => reminderDelay("tomorrow")).toThrow(/intervalo/);
+		expect(() => reminderDelay("30s")).toThrow(/pelo menos/);
+		expect(() => reminderDelay("400d")).toThrow(/no máximo/);
 	});
 });
 
@@ -67,7 +67,7 @@ describe("what a reminder says", () => {
 	});
 
 	it("refuses one longer than the limit", () => {
-		expect(() => reminderText("x".repeat(501))).toThrow(/under 500/);
+		expect(() => reminderText("x".repeat(501))).toThrow(/menos de 500/);
 	});
 });
 
@@ -90,7 +90,7 @@ describe("setting a reminder", () => {
 
 		await expect(
 			setReminder({ userId: USER, guildId: GUILD, channelId: CHANNEL, when: "2h", about: "oven" }),
-		).rejects.toThrow(/already have 25/);
+		).rejects.toThrow(/já tem 25/);
 		expect(created).not.toHaveBeenCalled();
 	});
 });

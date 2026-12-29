@@ -78,9 +78,9 @@ describe("the audit panel", () => {
 			auditPanel(state({ events, routes: [{ scope: "memberJoin", channelId: JOINS }], all: false }), view),
 		);
 
-		expect(text).toMatch(new RegExp(`Members\\*\\* in <#${MAIN}>\\n-# 6 of 7 on\\n-# Member joined in <#${JOINS}>`));
-		expect(text).toMatch(/Roles\*\* in <#\d+>\n-# All off/);
-		expect(text).toMatch(/Server\*\* in <#\d+>\n-# All on/);
+		expect(text).toMatch(new RegExp(`Membros\\*\\* em <#${MAIN}>\\n-# 6 de 7 ligados\\n-# Membro entrou em <#${JOINS}>`));
+		expect(text).toMatch(/Cargos\*\* em <#\d+>\n-# Tudo desligado/);
+		expect(text).toMatch(/Servidor\*\* em <#\d+>\n-# Tudo ligado/);
 	});
 
 	it("warns about a deleted channel, one the bot cannot post in, and not being told who did things", () => {
@@ -99,7 +99,7 @@ describe("the audit panel", () => {
 		);
 
 		expect(text).toContain(`I need these permissions in <#${MAIN}>: \`send messages\``);
-		expect(text).toContain("The channel for Members has been deleted");
+		expect(text).toContain("O canal de Membros foi apagado");
 		expect(text).toContain("view audit log");
 	});
 
@@ -107,7 +107,7 @@ describe("the audit panel", () => {
 		const off = state({ enabled: false, channelId: null });
 
 		for (const screen of [auditGroupPanel(off, "Members", view), auditEventPanel(off, "banAdd", view)]) {
-			expect(textOf(screen)).toContain("This is off");
+			expect(textOf(screen)).toContain("Isto está desligado");
 		}
 	});
 });

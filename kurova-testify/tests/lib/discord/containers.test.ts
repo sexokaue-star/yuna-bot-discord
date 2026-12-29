@@ -92,7 +92,7 @@ describe("containerPayload", () => {
 		expect(components[0]!.toJSON().accent_color).toBe(0);
 
 		const rendered = JSON.stringify(components[0]!.toJSON());
-		for (const shown of ["Sam", "## Balance", "**Wallet**", "500", "-# Page 1", "avatar.png", "card.png", "Buy"]) {
+		for (const shown of ["Sam", "## Balance", "**Wallet:** 500", "-# Page 1", "avatar.png", "card.png", "Buy"]) {
 			expect(rendered).toContain(shown);
 		}
 	});
@@ -105,6 +105,25 @@ describe("containerPayload", () => {
 		const types = parts.map((part) => part.type);
 		expect(types.filter((type) => type === ComponentType.Separator)).toHaveLength(2);
 		expect(parts.map((part) => part.content ?? "").join("\n")).toContain("-# Page 1");
+	});
+
+	/** Inline fields keep label and value on one shared line, as the embed laid them out. */
+	it("renders inline fields inline, grouped on one line", () => {
+		const payload = containerPayload({
+			embeds: [
+				embed({
+					title: "Saldo",
+					fields: [
+						{ name: "Carteira", value: "500", inline: true },
+						{ name: "Banco", value: "1.000", inline: true },
+						{ name: "Detalhes", value: "texto longo" },
+					],
+				}),
+			],
+		});
+		const rendered = JSON.stringify(payload.components[0]!.toJSON());
+		expect(rendered).toContain("**Carteira:** 500  •  **Banco:** 1.000");
+		expect(rendered).toContain("**Detalhes**\\ntexto longo");
 	});
 
 	/** Unicode emoji wear the grey custom set; colour circles keep their meaning untouched. */

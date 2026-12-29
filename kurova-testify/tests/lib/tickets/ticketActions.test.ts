@@ -89,14 +89,14 @@ describe("normaliseTicketSetup", () => {
 
 describe("publishTicketPanel", () => {
 	it("refuses before a channel is chosen", async () => {
-		await expect(publishTicketPanel(guildWith(), normaliseTicketSetup(null))).rejects.toThrow(/channel/i);
+		await expect(publishTicketPanel(guildWith(), normaliseTicketSetup(null))).rejects.toThrow(/canal/);
 	});
 
 	/** A channel the bot lost access to would otherwise fail as a 500 rather than as advice. */
 	it("says so when the channel cannot be posted in", async () => {
 		const settings = { ...normaliseTicketSetup(null), panelChannelId: PANEL };
 
-		await expect(publishTicketPanel(guildWith(false), settings)).rejects.toThrow(/cannot post/i);
+		await expect(publishTicketPanel(guildWith(false), settings)).rejects.toThrow(/I cannot post/);
 	});
 
 	/** Posting again on a server that already has a panel would otherwise leave two buttons in the channel. */

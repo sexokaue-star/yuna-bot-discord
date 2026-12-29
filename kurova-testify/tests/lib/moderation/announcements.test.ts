@@ -29,9 +29,9 @@ describe("mentionProblem", () => {
 	/** Manage Server is not Mention Everyone, and the bot must not ping on behalf of somebody Discord would refuse. */
 	it("asks the person for Mention Everyone, then the bot", () => {
 		expect(mentionProblem(channelWhere(false, true), guild, READER, "everyone")).toMatch(
-			/You need the Mention Everyone/,
+			/Você precisa da permissão Mencionar/,
 		);
-		expect(mentionProblem(channelWhere(true, false), guild, READER, "here")).toMatch(/I need the Mention Everyone/);
+		expect(mentionProblem(channelWhere(true, false), guild, READER, "here")).toMatch(/Preciso da permissão Mencionar/);
 		expect(mentionProblem(channelWhere(true, true), guild, READER, "everyone")).toBeNull();
 		expect(mentionProblem(channelWhere(false, true), guild, undefined, "everyone")).toBeNull();
 	});
@@ -66,7 +66,24 @@ describe("announcementMessage", () => {
 		expect(embedded.content).toBe("@everyone");
 		expect(embedded.allowedMentions).toEqual({ parse: ["everyone"] });
 		expect(JSON.stringify(embedded.embeds)).toContain("Patch notes");
-		expect(JSON.stringify(embedded.embeds)).toContain("Posted by mod");
+		expect(JSON.stringify(embedded.embeds)).toContain("Postado por mod");
+	});
+});
+
+describe("announcementMessage container", () => {
+	it("keeps the requested ping inside the container and lets only it through", () => {
+		const built = announcementMessage({
+			style: "container",
+			title: "Aviso",
+			message: "Raid",
+			mentions: "everyone",
+			by: BY,
+		});
+		expect(built.content).toBeUndefined();
+		expect(built.embeds).toBeUndefined();
+		expect(JSON.stringify(built.components)).toContain("@everyone");
+		expect(JSON.stringify(built.components)).toContain("-# Postado por mod");
+		expect(built.allowedMentions).toEqual({ parse: ["everyone"] });
 	});
 });
 

@@ -364,7 +364,7 @@ describe("handleStarChange", () => {
 
 		await handleStarChange(client(), reaction(guild, { voters: [voter(AUTHOR)] }) as never);
 
-		expect(logger.debug).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("author's own ⭐"));
+		expect(logger.debug).toHaveBeenCalledWith(expect.anything(), expect.stringContaining("⭐ do próprio autor"));
 	});
 });
 
@@ -416,10 +416,10 @@ describe("addToStarboard", () => {
 	it("refuses a message already on the board, and one the claim says another run took", async () => {
 		const { guild, board } = world();
 		jest.mocked(findStarPost).mockResolvedValueOnce(post());
-		await expect(addToStarboard(starredMessage(guild) as never)).rejects.toThrow(/on the board already/);
+		await expect(addToStarboard(starredMessage(guild) as never)).rejects.toThrow(/já está no quadro/);
 
 		jest.mocked(claimStarPost).mockResolvedValueOnce({ post: post(), created: false });
-		await expect(addToStarboard(starredMessage(guild) as never)).rejects.toThrow(/on the board already/);
+		await expect(addToStarboard(starredMessage(guild) as never)).rejects.toThrow(/já está no quadro/);
 		expect(board.send).not.toHaveBeenCalled();
 	});
 
@@ -445,8 +445,8 @@ describe("addToStarboard", () => {
 	it("refuses while the starboard is off, and the board's own messages", async () => {
 		const { guild } = world();
 		jest.mocked(getStarboardSettings).mockResolvedValueOnce(settings({ enabled: false }));
-		await expect(addToStarboard(starredMessage(guild) as never)).rejects.toThrow(/off in this server/);
+		await expect(addToStarboard(starredMessage(guild) as never)).rejects.toThrow(/desligados neste servidor/);
 
-		await expect(addToStarboard(starredMessage(guild, { channelId: BOARD }) as never)).rejects.toThrow(/already/);
+		await expect(addToStarboard(starredMessage(guild, { channelId: BOARD }) as never)).rejects.toThrow(/já está no quadro/);
 	});
 });

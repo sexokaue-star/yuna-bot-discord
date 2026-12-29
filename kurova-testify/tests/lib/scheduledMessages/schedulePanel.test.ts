@@ -34,7 +34,9 @@ describe("scheduleHub", () => {
 describe("scheduleEditor", () => {
 	/** A post that will be skipped has to say so, or the panel reads as working. */
 	it("warns when the bot cannot post in its channel", () => {
-		expect(textOf(scheduleEditor({ schedule: schedule(1, { canSend: false }) }, OWNER))).toContain("Cannot post");
-		expect(textOf(scheduleEditor({ schedule: schedule(1) }, OWNER))).not.toContain("Cannot post");
+		expect(textOf(scheduleEditor({ schedule: schedule(1, { canSend: false }) }, OWNER))).toContain(
+			"Não dá para postar",
+		);
+		expect(textOf(scheduleEditor({ schedule: schedule(1) }, OWNER))).not.toContain("Não dá para postar");
 	});
 });

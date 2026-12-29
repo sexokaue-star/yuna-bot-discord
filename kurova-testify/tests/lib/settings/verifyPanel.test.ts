@@ -49,7 +49,7 @@ describe("normaliseVerify", () => {
 		const read = normaliseVerify(half);
 
 		expect(read).toMatchObject({ channelId: CHANNEL, roleId: null, messageId: null });
-		expect(textOf(verifyPanel({ config: read }, OWNER))).toContain("still needs a role to grant");
+		expect(textOf(verifyPanel({ config: read }, OWNER))).toContain("falta um cargo para dar");
 	});
 
 	/** The wording was a command option before, so an existing document has no message. */
@@ -88,8 +88,8 @@ describe("the verification panel", () => {
 
 	/** Naming what is missing beats a generic "not configured". */
 	it("says exactly what is still needed", () => {
-		expect(textOf(verifyPanel({ config: config({ channelId: null }) }, OWNER))).toMatch(/a channel/i);
-		expect(textOf(verifyPanel({ config: config({ roleId: null }) }, OWNER))).toMatch(/a role to grant/i);
+		expect(textOf(verifyPanel({ config: config({ channelId: null }) }, OWNER))).toMatch(/um canal/i);
+		expect(textOf(verifyPanel({ config: config({ roleId: null }) }, OWNER))).toMatch(/um cargo para dar/i);
 	});
 
 	it("cannot post until both are chosen", () => {
@@ -102,7 +102,7 @@ describe("the verification panel", () => {
 
 	/** A role above the bot's is warned about, since every verification would fail at the last step. */
 	it("warns when the chosen role sits above the bot", () => {
-		expect(textOf(verifyPanel({ config: config(), roleTooHigh: true }, OWNER))).toMatch(/above mine/i);
-		expect(textOf(ready)).not.toMatch(/above mine/i);
+		expect(textOf(verifyPanel({ config: config(), roleTooHigh: true }, OWNER))).toMatch(/acima do meu/i);
+		expect(textOf(ready)).not.toMatch(/acima do meu/i);
 	});
 });

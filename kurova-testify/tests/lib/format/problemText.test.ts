@@ -13,6 +13,6 @@ describe("problemText", () => {
 	});
 
 	it("interpolates the numbers the refusal carries", () => {
-		expect(problemText(moneyProblem(-501, "wallet", 500))).toBe("They only have 500 in their wallet.");
+		expect(problemText(moneyProblem(-501, "wallet", 500))).toBe("Essa pessoa só tem 500 na carteira.");
 	});
 });

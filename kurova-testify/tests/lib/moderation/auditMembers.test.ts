@@ -51,18 +51,18 @@ describe("joining and leaving", () => {
 		const using = { code: "abc", vanity: false, inviterId: "9" };
 		const old = drawn(memberJoined(member(), 1_234, using, MADE + 400 * DAY_MS));
 
-		expect(old).toContain("Member number:** 1,234");
-		expect(old).toContain("`abc`, made by <@9>");
+		expect(old).toContain("Número do membro:** 1,234");
+		expect(old).toContain("`abc`, criado por <@9>");
 		expect(old).not.toContain("new account");
-		expect(drawn(memberJoined(member(), 2, null, MADE + DAY_MS))).toContain("a new account");
+		expect(drawn(memberJoined(member(), 2, null, MADE + DAY_MS))).toContain("conta nova");
 	});
 
 	it("says how long they were here and with which roles, and calls a kick or a ban what it was", () => {
 		const gone = memberLeft(member(["a", "b"], { joinedTimestamp: MADE }), MADE + 40 * DAY_MS);
 
-		expect(drawn(gone)).toMatch(/Member left[^]*here for 40 days[^]*<@&b>, <@&a>/);
-		expect(drawn(gone, act(AuditLogEvent.MemberKick))).toMatch(/Member kicked[^]*\[@mandy]\(.*\/users\/2\)[^]*ads/);
-		expect(drawn(gone, act(AuditLogEvent.MemberBanAdd))).toContain("Member removed by a ban");
+		expect(drawn(gone)).toMatch(/Membro saiu[^]*ficou aqui por 40[^]*<@&b>, <@&a>/);
+		expect(drawn(gone, act(AuditLogEvent.MemberKick))).toMatch(/Membro expulso[^]*\[@mandy]\(.*\/users\/2\)[^]*ads/);
+		expect(drawn(gone, act(AuditLogEvent.MemberBanAdd))).toContain("Membro removido por banimento");
 	});
 });
 
@@ -73,9 +73,9 @@ it("says a ban had no reason only once that is known", () => {
 	const unexplained = { ...act(AuditLogEvent.MemberBanAdd), reason: null };
 
 	expect(drawn(ban())).not.toContain("Reason");
-	expect(drawn(ban(), unexplained)).toContain("Reason:** None given");
-	expect(drawn(ban(null))).toContain("Reason:** None given");
-	expect(drawn(ban("raid"))).toContain("Reason:** raid");
+	expect(drawn(ban(), unexplained)).toContain("Motivo:** Nenhum informado");
+	expect(drawn(ban(null))).toContain("Motivo:** Nenhum informado");
+	expect(drawn(ban("raid"))).toContain("Motivo:** raid");
 });
 
 describe("a member changing", () => {
@@ -83,26 +83,26 @@ describe("a member changing", () => {
 		const until = Date.now() + DAY_MS;
 
 		expect(memberChange(member(), member())).toBeNull();
-		expect(memberChange(member(), member(["a"]))?.title).toBe("Roles changed");
-		expect(memberChange(member(), member([], { nickname: "Al" }))?.title).toBe("Nickname changed");
+		expect(memberChange(member(), member(["a"]))?.title).toBe("Cargos alterados");
+		expect(memberChange(member(), member([], { nickname: "Al" }))?.title).toBe("Apelido alterado");
 		expect(memberChange(member(), member([], { communicationDisabledUntilTimestamp: until }))?.title).toBe(
-			"Member timed out",
+			"Membro silenciado",
 		);
-		expect(memberChange(member(), member(["a"], { nickname: "Al" }))?.title).toBe("Member updated");
+		expect(memberChange(member(), member(["a"], { nickname: "Al" }))?.title).toBe("Membro atualizado");
 	});
 
 	it("does not call a timeout that ran out one somebody lifted", () => {
 		const timedOut = (until: number): never => member([], { communicationDisabledUntilTimestamp: until });
 
 		expect(memberChange(timedOut(Date.now() - 1), member())).toBeNull();
-		expect(memberChange(timedOut(Date.now() + DAY_MS), member())?.title).toBe("Timeout lifted");
+		expect(memberChange(timedOut(Date.now() + DAY_MS), member())?.title).toBe("Silenciamento removido");
 	});
 
 	it("is read from Discord's own entry when the bot had not seen them before", () => {
 		const unseen = memberChange(member([], { partial: true }), member(["a"], { nickname: "Al" }));
 
 		const told = drawn(unseen, act(AuditLogEvent.MemberUpdate, { nick: { old: "Bob", new: "Al" } }));
-		expect(told).toMatch(/Nickname changed[^]*`Bob` → `Al`/);
+		expect(told).toMatch(/Apelido alterado[^]*`Bob` → `Al`/);
 		expect(unseen?.source?.changed).toMatchObject({ nick: "Al", $add: ["a"], $remove: [guild.id, "b"] });
 	});
 });
@@ -114,7 +114,7 @@ it("waits to be told what changed about somebody it had not seen, unless they ha
 
 	expect(change(null)?.needsAct).toBe(true);
 	expect(change(Date.now() - DAY_MS)?.needsAct).toBe(true);
-	expect(change(Date.now())).toMatchObject({ title: "Boost changed" });
+	expect(change(Date.now())).toMatchObject({ title: "Boost alterado" });
 	expect(change(Date.now())?.needsAct).toBeUndefined();
 });
 
@@ -124,5 +124,5 @@ it("reports a move between voice channels, and not a mute", () => {
 
 	expect(voiceChange(state("1"), state("1"))).toBeNull();
 	expect(drawn(voiceChange(state("1"), state("2")))).toContain("<#1> → <#2>");
-	expect(voiceChange(state("1"), state(null))?.title).toBe("Left voice");
+	expect(voiceChange(state("1"), state(null))?.title).toBe("Saiu da voz");
 });

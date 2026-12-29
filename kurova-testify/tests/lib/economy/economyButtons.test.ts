@@ -110,7 +110,7 @@ describe("the shop", () => {
 
 		await shopPress("buy-yes", "jobs", "delivery_driver");
 		expect(repository.setAccountFields).toHaveBeenCalledWith(expect.any(String), USER_ID, {
-			job: "Delivery Driver",
+			job: "Entregador",
 			jobShifts: 0,
 		});
 	});

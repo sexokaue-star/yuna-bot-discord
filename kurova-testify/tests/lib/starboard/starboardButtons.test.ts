@@ -66,7 +66,7 @@ describe("the starboard panel", () => {
 	it("refuses a number out of range in words", async () => {
 		await expect(
 			starboardSettings.run(pressed("modal", { typed: "500" }) as never, context("save-threshold")),
-		).rejects.toThrow(/whole number of stars/);
+		).rejects.toThrow(/número inteiro de estrelas/);
 	});
 
 	it("moves the board to the channel picked, and flips the author's own star", async () => {

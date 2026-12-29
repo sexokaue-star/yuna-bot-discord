@@ -266,7 +266,7 @@ describe("claimTicketFor", () => {
 		await expect(claimTicketFor(ticket({ claimedById: "100000000000000003" }), moderator.id)).rejects.toThrow(
 			"<@100000000000000003>",
 		);
-		await expect(claimTicketFor(ticket(), moderator.id)).rejects.toThrow("Somebody else has just claimed");
+		await expect(claimTicketFor(ticket(), moderator.id)).rejects.toThrow("Outra pessoa acabou de assumir");
 	});
 });
 

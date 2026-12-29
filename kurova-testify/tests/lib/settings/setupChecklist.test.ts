@@ -148,7 +148,7 @@ describe("runSetupStep", () => {
 		guild.channels.create.mockResolvedValueOnce(channel("7", "mod-log", 0));
 		jest.mocked(setAuditLogConfig).mockResolvedValueOnce(false);
 
-		await expect(runSetupStep(guild as never, member(), "audit-log")).rejects.toThrow("already set up");
+		await expect(runSetupStep(guild as never, member(), "audit-log")).rejects.toThrow("já está configurado");
 		jest.mocked(setAuditLogConfig).mockClear();
 	});
 
@@ -167,7 +167,7 @@ describe("runSetupStep", () => {
 	});
 
 	it("refuses a blocked step rather than guessing", async () => {
-		await expect(runSetupStep(guildWith([]) as never, member(false), "audit-log")).rejects.toThrow(/Manage Channels/);
+		await expect(runSetupStep(guildWith([]) as never, member(false), "audit-log")).rejects.toThrow(/Gerenciar Canais/);
 		expect(setAuditLogConfig).not.toHaveBeenCalled();
 	});
 

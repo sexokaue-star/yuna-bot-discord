@@ -109,16 +109,16 @@ describe("settingsScreen", () => {
 
 describe("the shared value formatters", () => {
 	it("mentions what is set, and never renders an empty cell", () => {
-		expect(channelValue(null)).toMatch(/not set/i);
-		expect(channelValue(undefined)).toMatch(/not set/i);
-		expect(roleValue([])).toMatch(/none/i);
+		expect(channelValue(null)).toMatch(/Não definido/);
+		expect(channelValue(undefined)).toMatch(/Não definido/);
+		expect(roleValue([])).toMatch(/nenhum/i);
 		expect(channelValue(CHANNEL)).toBe(`<#${CHANNEL}>`);
 		expect(roleValue([ROLE])).toBe(`<@&${ROLE}>`);
 	});
 
 	it("shows status as a dot and a word, never colour alone", () => {
-		expect(statusDot(true)).toMatch(/on/i);
-		expect(statusDot(false)).toMatch(/off/i);
+		expect(statusDot(true)).toMatch(/ligado/i);
+		expect(statusDot(false)).toMatch(/desligado/i);
 	});
 });
 
@@ -126,7 +126,7 @@ describe("the auto-role panel", () => {
 	/** A role above the bot is silently dead, and Discord never says so. */
 	it("warns about roles it cannot assign", () => {
 		const text = textOf(autoRolePanel({ roleIds: [ROLE], unusable: [ROLE] }, OWNER));
-		expect(text).toMatch(/cannot assign/i);
+		expect(text).toMatch(/Não consigo entregar/);
 	});
 });
 
@@ -155,7 +155,7 @@ describe("checkPrefix", () => {
 		expect(checkPrefix("   ").ok).toBe(false);
 		expect(checkPrefix("\u200b\u2060").ok).toBe(false);
 		expect(verdict.ok).toBe(false);
-		expect(verdict.ok ? "" : verdict.reason).toMatch(/spaces/i);
+		expect(verdict.ok ? "" : verdict.reason).toMatch(/espaços/);
 	});
 
 	/** The panel stopped at five while the dashboard took eight, so its form refused to open on a longer prefix. */
@@ -170,9 +170,9 @@ describe("the voice counter panel", () => {
 	it("labels which counter each menu changes, and explains the rename rate limit that makes counts lag", () => {
 		const rendered = textOf(voiceStatsPanel({ memberChannelId: CHANNEL, botChannelId: null }, OWNER));
 
-		expect(rendered).toMatch(/rate-limit/i);
-		expect(rendered).toMatch(/member counter/i);
-		expect(rendered).toMatch(/bot counter/i);
+		expect(rendered).toMatch(/limita renomeações/);
+		expect(rendered).toMatch(/contador de membros/i);
+		expect(rendered).toMatch(/contador de bots/i);
 	});
 
 	it("disables both actions until a channel is chosen", () => {

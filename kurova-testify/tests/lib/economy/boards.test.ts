@@ -83,7 +83,7 @@ describe("decorateRows", () => {
 	it("keeps a row for somebody who is no longer in the server", async () => {
 		const rows = await decorateRows(guild(), [{ userId: "9", primary: 5, secondary: 1 }], 1);
 
-		expect(rows[0]).toMatchObject({ displayName: "Left the server", avatarUrl: null, inGuild: false });
+		expect(rows[0]).toMatchObject({ displayName: "Saiu do servidor", avatarUrl: null, inGuild: false });
 	});
 
 	/** One bulk fetch, not one request per row — the board is the widest read on the page. */

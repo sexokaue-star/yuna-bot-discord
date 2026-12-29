@@ -57,7 +57,7 @@ describe("publishVerifyPanel", () => {
 	/** Permissions change after setup, and the message names the fix rather than reporting a raw Discord error. */
 	it("refuses a channel it can no longer post in", async () => {
 		const channel = { isSendable: () => false };
-		await expect(publishVerifyPanel(guildWith(channel), config())).rejects.toThrow(/cannot post/i);
+		await expect(publishVerifyPanel(guildWith(channel), config())).rejects.toThrow(/Não consigo.*postar/i);
 	});
 
 	/** A text channel the bot may see, holding `granted` there. */

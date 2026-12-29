@@ -60,7 +60,7 @@ beforeEach(() => {
 describe("the audit logging panel", () => {
 	/** The panel outlives the permission it was opened with, and switching the log off is what a demoted moderator wants. */
 	it("refuses somebody who has lost Manage Server since opening it, and changes nothing", async () => {
-		await expect(press("off", [], { manager: false })).rejects.toThrow(/manage guild/);
+		await expect(press("off", [], { manager: false })).rejects.toThrow(/Gerenciar servidor/);
 
 		expect(disableAuditLog).not.toHaveBeenCalled();
 		expect(stored).not.toHaveBeenCalled();
@@ -87,9 +87,9 @@ describe("the audit logging panel", () => {
 
 	it("limits how often one person sends a test", async () => {
 		for (let sent = 0; sent < TEST_POST_LIMITS.perMinute; sent += 1)
-			expect(await press("test")).toContain("reached 0 of 1");
+			expect(await press("test")).toContain("chegou a 0 de 1");
 
-		await expect(press("test")).rejects.toThrow(/try again in/);
+		await expect(press("test")).rejects.toThrow(/tente de novo em/);
 	});
 
 	it("asks before turning off only when channels would be forgotten", async () => {
@@ -98,7 +98,7 @@ describe("the audit logging panel", () => {
 
 		const routes = [{ scope: "Members", channelId: JOINS }];
 		stored.mockResolvedValue({ guildId: "1", channelId: MAIN, enabledLogs: ["all"], routes } as never);
-		expect(await press("off")).toContain("Turn audit logging off?");
+		expect(await press("off")).toContain("Desligar o registro de auditoria?");
 		expect(disableAuditLog).toHaveBeenCalledTimes(1);
 
 		await press("off-yes");
@@ -109,7 +109,7 @@ describe("the audit logging panel", () => {
 		stored.mockResolvedValue(null);
 
 		for (const action of ["route", "main"]) {
-			expect(await press(action, ["Members"], { values: [JOINS] })).toContain("turned off since");
+			expect(await press(action, ["Members"], { values: [JOINS] })).toContain("foi desligado desde então");
 		}
 		expect(changeAuditLog).not.toHaveBeenCalled();
 		expect(setAuditLogConfig).not.toHaveBeenCalled();

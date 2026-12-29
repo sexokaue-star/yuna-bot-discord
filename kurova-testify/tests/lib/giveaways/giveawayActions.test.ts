@@ -76,8 +76,8 @@ describe("startGiveaway", () => {
 	it("says giveaways are loading until the library has read them back after a restart", async () => {
 		manager.ready = false;
 
-		await expect(startGiveaway(client, guild, draft)).rejects.toThrow(/still loading/);
-		await expect(endGiveaway(client, GUILD, MESSAGE)).rejects.toThrow(/still loading/);
+		await expect(startGiveaway(client, guild, draft)).rejects.toThrow(/ainda estão carregando/);
+		await expect(endGiveaway(client, GUILD, MESSAGE)).rejects.toThrow(/ainda estão carregando/);
 	});
 
 	it("answers whoever asked when the library never does", async () => {

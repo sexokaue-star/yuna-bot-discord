@@ -26,7 +26,7 @@ function harness(channel = createMockChannel()): {
 describe("cleanupFooter", () => {
 	/** Sub-second values would otherwise read as "0 seconds". */
 	it("never claims zero seconds", () => {
-		expect(cleanupFooter(200)).toContain("1 second");
+		expect(cleanupFooter(200)).toContain("1 segundo");
 	});
 });
 

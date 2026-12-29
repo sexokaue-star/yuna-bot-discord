@@ -102,6 +102,6 @@ describe("statusLines", () => {
 	});
 
 	it("says what a missing FFmpeg costs", () => {
-		expect(statusLines({ ytDlp: null, ffmpeg: null }, false, NOW).join("\n")).toContain("volume cannot be changed");
+		expect(statusLines({ ytDlp: null, ffmpeg: null }, false, NOW).join("\n")).toContain("o volume não muda");
 	});
 });

@@ -29,7 +29,9 @@ describe("musicRefusal", () => {
 	});
 
 	it("refuses somebody with none of the DJ roles", () => {
-		expect(musicRefusal(settings({ djRoleIds: ["dj"] }), { roleIds: ["other"], manager: false })).toContain("DJ role");
+		expect(musicRefusal(settings({ djRoleIds: ["dj"] }), { roleIds: ["other"], manager: false })).toContain(
+			"cargo de DJ",
+		);
 	});
 
 	/** Otherwise a server could pick a role nobody holds and lock itself out of its own player. */

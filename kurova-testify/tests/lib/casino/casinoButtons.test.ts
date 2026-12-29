@@ -66,7 +66,7 @@ describe("the casino settings panel", () => {
 
 	/** The panel outlives the permission it was opened with. */
 	it("refuses somebody who has lost Manage Server since opening it", async () => {
-		await expect(run(pressed({ manager: false }), "close")).rejects.toThrow(/Manage Server/);
+		await expect(run(pressed({ manager: false }), "close")).rejects.toThrow(/Gerenciar Servidor/);
 		expect(applyCasinoSettings).not.toHaveBeenCalled();
 	});
 

@@ -38,8 +38,8 @@ describe("changeMoney", () => {
 		);
 
 		expect(outcomes.map((outcome) => (outcome instanceof UserFacingError ? outcome.message : outcome))).toEqual([
-			"They only have 40 in their wallet.",
-			"They only have 60 in their bank.",
+			"Essa pessoa só tem 40 na carteira.",
+			"Essa pessoa só tem 60 no banco.",
 		]);
 		expect([debitWallet, debitBank].map((debit) => jest.mocked(debit).mock.calls[0])).toEqual([
 			[GUILD, MEMBER, 100],

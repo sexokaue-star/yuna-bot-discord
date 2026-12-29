@@ -34,8 +34,8 @@ describe("formatDuration", () => {
 });
 
 describe("formatDurationLong", () => {
-	it("collapses anything that is not a length to zero seconds", () => {
-		const rows = [0, -5, Number.NaN, Number.POSITIVE_INFINITY].map((input) => [input, "0 seconds"] as const);
+	it("collapses anything that is not a length to zero segundos", () => {
+		const rows = [0, -5, Number.NaN, Number.POSITIVE_INFINITY].map((input) => [input, "0 segundos"] as const);
 
 		expect(wrong(rows, formatDurationLong)).toEqual([]);
 	});

@@ -116,7 +116,7 @@ describe("the notifications panel's controls", () => {
 			OWNER,
 			expect.any(Date),
 		);
-		expect(textOf(interaction.update.mock.calls[0]?.[0] as never)).toContain("Posted.");
+		expect(textOf(interaction.update.mock.calls[0]?.[0] as never)).toContain("Publicada.");
 	});
 
 	it("tells everybody again only when asked to", async () => {
@@ -171,13 +171,13 @@ describe("timing on the panel", () => {
 		const input = jest.mocked(postNotice).mock.calls[0]?.[0];
 		expect(Date.parse(input?.startsAt ?? "") - before).toBeGreaterThanOrEqual(2 * HOUR_MS);
 		expect(Date.parse(input?.endsAt ?? "") - Date.parse(input?.startsAt ?? "")).toBe(72 * HOUR_MS);
-		expect(textOf(interaction.update.mock.calls[0]?.[0] as never)).toContain("Scheduled.");
+		expect(textOf(interaction.update.mock.calls[0]?.[0] as never)).toContain("Agendada.");
 	});
 
 	it("refuses a length of time nobody could read, by the field's name", async () => {
 		const interaction = pressed("modal", { title: "x", body: "y", start: "soonish" });
 
-		await expect(notices.run(interaction as never, context("create", true, "info"))).rejects.toThrow(/Put it up in/);
+		await expect(notices.run(interaction as never, context("create", true, "info"))).rejects.toThrow(/Publicar em/);
 		expect(postNotice).not.toHaveBeenCalled();
 	});
 
@@ -245,11 +245,11 @@ describe("the thumbs up on a notification", () => {
 		const gone = press(READER);
 
 		await noticeAck.run(again as never, as([]));
-		await expect(noticeAck.run(gone as never, as([]))).rejects.toThrow(/not up any more/);
+		await expect(noticeAck.run(gone as never, as([]))).rejects.toThrow(/não está mais no ar/);
 
 		const answer = again.reply.mock.calls[0]?.[0] as { flags: number };
 		expect(answer.flags).toBe(MessageFlags.Ephemeral | MessageFlags.IsComponentsV2);
-		expect(JSON.stringify(answer)).toMatch(/already gave this notification a thumbs up/);
+		expect(JSON.stringify(answer)).toMatch(/já deu joinha nessa notificação/);
 		expect([again.update, gone.update].every((update) => update.mock.calls.length === 0)).toBe(true);
 	});
 

@@ -48,17 +48,17 @@ describe("the casino's settings", () => {
 		const closed = normaliseCasinoSettings({ enabled: false, disabledGames: [], minBet: 1, maxBet: null });
 		const noSlots = normaliseCasinoSettings({ enabled: true, disabledGames: ["slots"], minBet: 1, maxBet: null });
 
-		expect(casinoRefusal(closed, "roulette")).toMatch(/closed/);
-		expect(casinoRefusal(closed, null)).toMatch(/closed/);
-		expect(casinoRefusal(noSlots, "slots")).toMatch(/Slots is switched off/);
+		expect(casinoRefusal(closed, "roulette")).toMatch(/fechad/);
+		expect(casinoRefusal(closed, null)).toMatch(/fechad/);
+		expect(casinoRefusal(noSlots, "slots")).toMatch(/Caça-níqueis está desativado/);
 		expect(casinoRefusal(noSlots, "roulette")).toBeNull();
 	});
 
 	it("holds a bet to the limits", () => {
-		expect(betLimitRefusal({ minBet: 10, maxBet: 100 }, 9)).toMatch(/smallest/);
-		expect(betLimitRefusal({ minBet: 10, maxBet: 100 }, 101)).toMatch(/largest/);
+		expect(betLimitRefusal({ minBet: 10, maxBet: 100 }, 9)).toMatch(/menor aposta/);
+		expect(betLimitRefusal({ minBet: 10, maxBet: 100 }, 101)).toMatch(/maior aposta/);
 		expect(betLimitRefusal({ minBet: 10, maxBet: null }, 1_000_000)).toBeNull();
-		expect(limitsLine({ minBet: 10, maxBet: null })).toMatch(/no upper limit/);
+		expect(limitsLine({ minBet: 10, maxBet: null })).toMatch(/sem limite máximo/);
 	});
 
 	it("reads the limits form, a blank ceiling meaning none", () => {
@@ -83,9 +83,9 @@ describe("the settings panel", () => {
 	it("lists every game and what it pays in the lobby", () => {
 		const lobby = textOf(casinoLobby({ ...open, games: { ...open.games, dice: false } }));
 
-		expect(lobby).toContain("Roulette");
-		expect(lobby).toContain("3 to 2");
-		expect(lobby).toMatch(/Dice\*\* · switched off here/);
+		expect(lobby).toContain("Roleta");
+		expect(lobby).toContain("3 para 2");
+		expect(lobby).toMatch(/Dados\*\* · desativado aqui/);
 	});
 });
 
@@ -107,12 +107,12 @@ describe("an instant game's messages", () => {
 		const again = button(instantSettledMessage(outcome, 100, null, OWNER, Buffer.from("PNG")), "again");
 
 		expect(parseCustomId(String(again?.custom_id)).args).toEqual(["coinflip", "tails", "100", OWNER]);
-		expect(outcomeFor("coinflip", "tails", 100, () => 0)?.betLine).toBe("Tails");
+		expect(outcomeFor("coinflip", "tails", 100, () => 0)?.betLine).toBe("Coroa");
 	});
 
 	it("reads back only calls a button could have carried", () => {
 		expect(outcomeFor("coinflip", "edge", 100)).toBeNull();
-		expect(outcomeFor("dice", "over", 100)?.betLine).toBe("Over 7");
+		expect(outcomeFor("dice", "over", 100)?.betLine).toBe("Acima de 7");
 		expect(outcomeFor("slots", "line", 100)?.game).toBe("slots");
 	});
 });
@@ -132,8 +132,8 @@ describe("the hi-lo table", () => {
 		);
 
 		expect(button(message, "hl-higher")?.disabled).toBe(true);
-		expect(button(message, "hl-lower")?.label).toBe("Lower ×1.05");
-		expect(button(message, "hl-cash")?.label).toBe("Cash out · 100");
+		expect(button(message, "hl-lower")?.label).toBe("Menor ×1,05");
+		expect(button(message, "hl-cash")?.label).toBe("Sacar · 100");
 	});
 
 	it("tells a lost hand what the card was", () => {
@@ -150,7 +150,7 @@ describe("the hi-lo table", () => {
 		);
 
 		expect(textOf(message)).toContain("3♠");
-		expect(textOf(message)).toContain("You lost 100");
+		expect(textOf(message)).toContain("Você perdeu 100");
 		expect(accentOf(message)).toBe(RED);
 	});
 });

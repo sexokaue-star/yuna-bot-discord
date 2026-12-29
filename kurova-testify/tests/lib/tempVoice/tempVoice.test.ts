@@ -270,10 +270,10 @@ describe("settings", () => {
 
 		await expect(
 			applyTempVoiceSettings(guild as unknown as Guild, { lobbyChannelId: "400000000000000070" }, OWNER),
-		).rejects.toThrow(/voice channel/);
+		).rejects.toThrow(/canal de voz/);
 		await expect(
 			applyTempVoiceSettings(guild as unknown as Guild, { categoryId: "400000000000000070" }, OWNER),
-		).rejects.toThrow(/category/);
+		).rejects.toThrow(/categoria/);
 	});
 
 	it("will not turn on with no lobby, and turns off when the lobby is cleared", async () => {
@@ -302,7 +302,7 @@ describe("settings", () => {
 	it("will not make a lobby without the permissions", async () => {
 		const { guild } = world({ canManage: false });
 
-		await expect(makeLobby(guild as unknown as Guild, OWNER)).rejects.toThrow(/Manage Channels/);
+		await expect(makeLobby(guild as unknown as Guild, OWNER)).rejects.toThrow(/Gerenciar canais/);
 	});
 
 	it("reads typed names and limits, and refuses the rest in words", () => {
@@ -326,6 +326,6 @@ describe("tempVoiceSettingsPanel", () => {
 	};
 
 	it("says when the bot cannot make channels at all", () => {
-		expect(textOf(tempVoiceSettingsPanel({ ...base, canManage: false }, OWNER))).toContain("I cannot make channels");
+		expect(textOf(tempVoiceSettingsPanel({ ...base, canManage: false }, OWNER))).toContain("Não consigo criar canais");
 	});
 });

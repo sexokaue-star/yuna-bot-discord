@@ -131,7 +131,7 @@ describe("placing bets", () => {
 		repository.findRound.mockResolvedValue(record());
 		repository.addBets.mockResolvedValue(null);
 
-		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/chips are back/);
+		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/fichas voltaram/);
 		expect(payOut).toHaveBeenCalledWith(ALICE, 100);
 	});
 
@@ -141,7 +141,7 @@ describe("placing bets", () => {
 			record({ players: { [ALICE.userId]: { name: "a", joinedAt: 1, bets: full } } }),
 		);
 
-		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/already have 10/);
+		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/já tem 10/);
 		expect(takeStake).not.toHaveBeenCalled();
 	});
 
@@ -153,7 +153,7 @@ describe("placing bets", () => {
 		requireAccount.mockResolvedValueOnce({ wallet: 300 });
 
 		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(
-			/needs \*\*500\*\* and you have \*\*300\*\* in your wallet/,
+			/precisa de \*\*500\*\* e você tem \*\*300\*\* na carteira/,
 		);
 		expect(takeStake).not.toHaveBeenCalled();
 	});
@@ -164,7 +164,7 @@ describe("placing bets", () => {
 		repository.findRound.mockResolvedValue(record({ private: true, hostName: "alice" }));
 		repository.addBets.mockResolvedValue(record());
 
-		await expect(placeBets(client(), BOB, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/alice's private table/);
+		await expect(placeBets(client(), BOB, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/mesa privada de alice/);
 		expect(takeStake).not.toHaveBeenCalled();
 
 		await placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW);
@@ -173,10 +173,10 @@ describe("placing bets", () => {
 
 	it("refuses a table that has closed or been spun", async () => {
 		repository.findRound.mockResolvedValue(record({ closesAt: new Date(NOW - 1) }));
-		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/closed/);
+		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/fecharam/);
 
 		repository.findRound.mockResolvedValue(record({ status: "spinning" }));
-		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/closed/);
+		await expect(placeBets(client(), ALICE, ROUND, [{ kind: "red" }], NOW)).rejects.toThrow(/fecharam/);
 		expect(takeStake).not.toHaveBeenCalled();
 	});
 });
@@ -193,7 +193,7 @@ describe("the chip and clearing", () => {
 	it("refuses a chip bigger than the wallet, saying what the wallet holds", async () => {
 		repository.findRound.mockResolvedValue(record());
 
-		await expect(changeChip(ALICE, ROUND, "5000", NOW)).rejects.toThrow(/wallet holds \*\*1,000\*\*/);
+		await expect(changeChip(ALICE, ROUND, "5000", NOW)).rejects.toThrow(/carteira tem \*\*1,000\*\*/);
 		expect(repository.setSeatChip).not.toHaveBeenCalled();
 	});
 
@@ -342,15 +342,13 @@ describe("the spin", () => {
 
 	it("refuses to spin early for anybody but the host, at a public table, or with nothing bet", async () => {
 		repository.findRound.mockResolvedValue(record({ private: true, players: bets }));
-		await expect(spinNow(client(), { ...ALICE, userId: "333333333333333333" }, ROUND)).rejects.toThrow(
-			/whoever opened/,
-		);
+		await expect(spinNow(client(), { ...ALICE, userId: "333333333333333333" }, ROUND)).rejects.toThrow(/quem abriu/);
 
 		repository.findRound.mockResolvedValue(record({ players: bets }));
-		await expect(spinNow(client(), ALICE, ROUND)).rejects.toThrow(/private table/);
+		await expect(spinNow(client(), ALICE, ROUND)).rejects.toThrow(/mesa privada/);
 
 		repository.findRound.mockResolvedValue(record({ private: true }));
-		await expect(spinNow(client(), ALICE, ROUND)).rejects.toThrow(/chip down first/);
+		await expect(spinNow(client(), ALICE, ROUND)).rejects.toThrow(/ficha antes/);
 
 		expect(repository.claimRound).not.toHaveBeenCalled();
 	});

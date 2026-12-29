@@ -168,7 +168,7 @@ describe("choosing the trap channel", () => {
 	it("refuses a channel people talk in, and says how many would be removed", async () => {
 		const { guild } = world({ posts: people("1", "2", "3", "4", "4", "9"), staff: ["9"] });
 
-		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/^4 members posted in <#4/);
+		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/^4 membros postaram em <#4/);
 		expect(saveHoneypot).not.toHaveBeenCalled();
 	});
 
@@ -177,14 +177,14 @@ describe("choosing the trap channel", () => {
 		const quiet = threadOf(people("5", "6", "7"), 25);
 		trap.threads.cache.set("1", threadOf(people("2", "3"), 1)).set("2", quiet);
 
-		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/^3 members posted in/);
+		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/^3 membros postaram em/);
 		expect(quiet.messages.fetch).not.toHaveBeenCalled();
 	});
 
 	it("asks Discord about a hundred people at most", async () => {
 		const { guild, raw } = world({ posts: people(...Array.from({ length: 130 }, (_, index) => String(index))) });
 
-		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow("members posted in");
+		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow("membros postaram em");
 		expect(raw.members.fetch.mock.calls[0]?.[0].user).toHaveLength(100);
 	});
 
@@ -202,24 +202,24 @@ describe("choosing the trap channel", () => {
 		stored = { ...ON, enabled: false };
 		const { guild, trap } = world({ posts: people("1", "2", "3") });
 
-		await expect(applyHoneypot(guild, { enabled: true }, ADMIN)).rejects.toThrow(/would be removed/);
+		await expect(applyHoneypot(guild, { enabled: true }, ADMIN)).rejects.toThrow(/seria removido/);
 		expect(trap.send).not.toHaveBeenCalled();
 	});
 
 	it("refuses the server's own channels, and one another feature works in", async () => {
 		const { guild, raw } = world();
 		raw.rulesChannelId = TRAP;
-		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/this server's rules channel/);
+		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/canal de regras deste servidor/);
 
 		raw.rulesChannelId = null;
 		jest.mocked(placesOf).mockResolvedValue([COUNTING]);
-		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/^Counting already uses/);
+		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/^Counting já usa/);
 	});
 
 	/** With no history to read, a busy channel would look like an empty one. */
 	it("refuses a voice channel, one that is gone, and one it cannot post in or read back", async () => {
 		const { guild, raw, trap } = world();
-		await expect(applyHoneypot(guild, { channelId: "400000000000000009" }, ADMIN)).rejects.toThrow(/deleted/);
+		await expect(applyHoneypot(guild, { channelId: "400000000000000009" }, ADMIN)).rejects.toThrow(/foi apagado/);
 
 		const blind = new PermissionsBitField([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]);
 		trap.permissionsFor.mockReturnValue(blind);
@@ -229,16 +229,16 @@ describe("choosing the trap channel", () => {
 			TRAP,
 			channelOf(TRAP, () => raw, { type: ChannelType.GuildVoice }),
 		);
-		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/not a text/);
+		await expect(applyHoneypot(guild, { channelId: TRAP }, ADMIN)).rejects.toThrow(/não é um canal de texto/);
 	});
 });
 
 describe("turning it on and off", () => {
 	it("needs a channel, and Ban Members", async () => {
-		await expect(applyHoneypot(world().guild, { enabled: true }, ADMIN)).rejects.toThrow(/Pick a trap channel/);
+		await expect(applyHoneypot(world().guild, { enabled: true }, ADMIN)).rejects.toThrow(/Escolha um canal de armadilha/);
 
 		const { guild } = world({ holds: PermissionFlagsBits.SendMessages });
-		await expect(applyHoneypot(guild, { enabled: true, channelId: TRAP }, ADMIN)).rejects.toThrow(/Ban Members/);
+		await expect(applyHoneypot(guild, { enabled: true, channelId: TRAP }, ADMIN)).rejects.toThrow(/Banir membros/);
 		expect(saveHoneypot).not.toHaveBeenCalled();
 	});
 
@@ -336,6 +336,6 @@ describe("the warning", () => {
 		expect(trap.messages.delete).toHaveBeenCalledWith("old");
 
 		stored = { ...ON, enabled: false };
-		await expect(repostHoneypotWarning(guild)).rejects.toThrow(/is off/);
+		await expect(repostHoneypotWarning(guild)).rejects.toThrow(/está desligado/);
 	});
 });

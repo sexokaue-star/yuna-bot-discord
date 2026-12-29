@@ -94,7 +94,7 @@ describe("closeTicketFrom", () => {
 			.mocked(getTicketByChannel)
 			.mockResolvedValue({ ...(TICKET as object), guildId: "900000000000000002" } as never);
 		await expect(closeTicketFrom(client, guild, CHANNEL, closer, withRoles(STAFF))).rejects.toThrow(
-			/not open in this server/,
+			/não está aberto neste servidor/,
 		);
 
 		expect(send).not.toHaveBeenCalled();

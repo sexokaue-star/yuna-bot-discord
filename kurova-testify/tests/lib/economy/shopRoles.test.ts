@@ -74,7 +74,7 @@ describe("buyShopRole", () => {
 	it("gives the money back when Discord refuses the role", async () => {
 		const { guild, member, raw } = world({ refuses: true });
 
-		await expect(buyShopRole(guild, member, VIP)).rejects.toThrow(/money has been given back/);
+		await expect(buyShopRole(guild, member, VIP)).rejects.toThrow(/dinheiro foi devolvido/);
 		expect(adjustWallet).toHaveBeenCalledWith(GUILD, raw.id, 500);
 	});
 
@@ -90,19 +90,19 @@ describe("buyShopRole", () => {
 		expect(first.status).toBe("fulfilled");
 		expect(second).toMatchObject({
 			status: "rejected",
-			reason: expect.objectContaining({ message: expect.stringMatching(/already going through/) }),
+			reason: expect.objectContaining({ message: expect.stringMatching(/já está sendo processada/) }),
 		});
 		expect(debitWallet).toHaveBeenCalledTimes(1);
 	});
 
 	it("charges nothing for a role already held, or one that cannot be afforded", async () => {
 		await expect(buyShopRole(world({ holds: true }).guild, world({ holds: true }).member, VIP)).rejects.toThrow(
-			/already have/,
+			/já tem esse cargo/,
 		);
 		jest.mocked(debitWallet).mockResolvedValueOnce(null);
 		const { guild, member, raw } = world();
 
-		await expect(buyShopRole(guild, member, VIP)).rejects.toThrow(/afford/);
+		await expect(buyShopRole(guild, member, VIP)).rejects.toThrow(/saldo/);
 		expect(raw.roles.add).not.toHaveBeenCalled();
 	});
 });
@@ -112,10 +112,10 @@ describe("sellShopRole", () => {
 	it("refuses a role that moderates, and an eleventh role", async () => {
 		const { guild } = world();
 
-		await expect(sellShopRole(guild, undefined, MODS, 100, "1")).rejects.toThrow(/moderation or admin/);
+		await expect(sellShopRole(guild, undefined, MODS, 100, "1")).rejects.toThrow(/moderação ou administração/);
 		jest.mocked(findShopRole).mockResolvedValueOnce(null);
 		jest.mocked(countShopRoles).mockResolvedValueOnce(10);
-		await expect(sellShopRole(guild, undefined, VIP, 100, "1")).rejects.toThrow(/already sells 10/);
+		await expect(sellShopRole(guild, undefined, VIP, 100, "1")).rejects.toThrow(/já vende 10/);
 		expect(saveShopRole).not.toHaveBeenCalled();
 	});
 });
@@ -125,8 +125,8 @@ describe("who may change what the shop sells", () => {
 	it("refuses somebody who can manage the server but not its roles, and changes nothing", async () => {
 		const { guild, member } = world({ permissions: [PermissionsBitField.Flags.ManageGuild] });
 
-		await expect(sellShopRole(guild, member, VIP, 100, "1")).rejects.toThrow(/Manage Roles/);
-		await expect(withdrawShopRole(guild, member, VIP)).rejects.toThrow(/Manage Roles/);
+		await expect(sellShopRole(guild, member, VIP, 100, "1")).rejects.toThrow(/Gerenciar Cargos/);
+		await expect(withdrawShopRole(guild, member, VIP)).rejects.toThrow(/Gerenciar Cargos/);
 		expect(saveShopRole).not.toHaveBeenCalled();
 		expect(removeShopRole).not.toHaveBeenCalled();
 	});

@@ -36,15 +36,17 @@ const board = (overrides: Partial<BoardState> = {}): BoardState => ({
 describe("the board's words", () => {
 	/** The bot-wide board is not this server's, and a subtitle naming the server would say it was. */
 	it("says where the board reaches", () => {
-		expect(boardSubtitle(board(), "Testify HQ")).toBe("Testify HQ · Ranked by wallet and bank together");
-		expect(boardSubtitle(board({ scope: "global", sort: "bank" }), "Testify HQ")).toBe("Every server · Ranked by bank");
+		expect(boardSubtitle(board(), "Testify HQ")).toBe("Testify HQ · Ranking por carteira e banco juntos");
+		expect(boardSubtitle(board({ scope: "global", sort: "bank" }), "Testify HQ")).toBe(
+			"Todos os servidores · Ranking por banco",
+		);
 	});
 
 	it("describes the picture for anybody who cannot see it", () => {
 		const rows = [{ rank: 1, displayName: "Mel", avatarUrl: "", primary: "5,000", secondary: "200 banked" }];
 
-		expect(boardDescription(board(), "Testify HQ", rows, 27, 140)).toContain("You are 27th of 140. 1st: Mel, 5,000");
-		expect(boardDescription(board(), "Testify HQ", [], null, 140)).toContain("You are not on it yet.");
+		expect(boardDescription(board(), "Testify HQ", rows, 27, 140)).toContain("Você está em 27º de 140. 1º: Mel, 5,000");
+		expect(boardDescription(board(), "Testify HQ", [], null, 140)).toContain("Você ainda não está nele.");
 	});
 });
 
@@ -122,7 +124,7 @@ describe("boardMessage", () => {
 		jest.mocked(standingOnBoard).mockResolvedValue({ rank: 27, entry: { userId: OWNER, primary: 50, secondary: 5 } });
 		await boardMessage(GUILD, board(), OWNER, [GUILD.id]);
 
-		expect(drawn().viewer).toMatchObject({ rank: 27, primary: "50", secondary: "5 banked", you: true });
+		expect(drawn().viewer).toMatchObject({ rank: 27, primary: "50", secondary: "5 no banco", you: true });
 		expect(drawn().unranked).toBeNull();
 	});
 

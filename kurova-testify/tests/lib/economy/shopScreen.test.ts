@@ -108,7 +108,7 @@ describe("the catalogue screen", () => {
 
 	it("carries the page through the custom ID", () => {
 		const second = shopScreen({ section: "pets", page: 1 }, RICH, OWNER);
-		expect(textOf(second)).toContain("Page 2 of");
+		expect(textOf(second)).toContain("Página 2 de");
 	});
 });
 
@@ -119,7 +119,7 @@ describe("the detail screen", () => {
 		const poor = shopScreen({ section: "items", selectedId: item.id }, BROKE, OWNER);
 
 		expect(buttonsOf(poor)[0]?.disabled).toBe(true);
-		expect(textOf(poor)).toContain("cannot afford");
+		expect(textOf(poor)).toContain("não tem saldo");
 	});
 
 	it("says what the price was when it has changed since the button was drawn", () => {
@@ -130,7 +130,7 @@ describe("the detail screen", () => {
 			OWNER,
 		);
 
-		expect(textOf(moved)).toContain("The price was 100");
+		expect(textOf(moved)).toContain("O preço era 100");
 		expect(decodeShopState(parseCustomId(idsOf(moved)[0]!).args).price).toBe(900);
 	});
 

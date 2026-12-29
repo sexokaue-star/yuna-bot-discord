@@ -50,14 +50,14 @@ describe("musicPanel", () => {
 	it("says the queue has finished, and offers the last song again", () => {
 		const done = musicPanel(state({ queue: { tracks: [track("a")], index: 1, loop: "off" } }), OWNER);
 
-		expect(textOf(done)).toContain("The queue has finished");
-		expect(labels(done)).toEqual(["Add to queue", "Play the last one again"]);
+		expect(textOf(done)).toContain("A fila acabou");
+		expect(labels(done)).toEqual(["Adicionar à fila", "Tocar a última de novo"]);
 	});
 
 	it("names and pages from the last page when asked for one past the end", () => {
 		const panel = musicPanel({ ...longQueue(), page: 9_998 }, OWNER);
 
-		expect(labels(panel)).toContain("Page 3/3");
+		expect(labels(panel)).toContain("Página 3/3");
 		expect(idsOf(panel)).toContain(`${MUSIC_ID}:page:1:${OWNER}`);
 	});
 
@@ -96,7 +96,7 @@ describe("musicPanel", () => {
 	it("disables shuffle when there is nothing worth shuffling", () => {
 		const nearlyDone = state();
 		nearlyDone.queue = { ...nearlyDone.queue, index: 2 };
-		const shuffle = buttonsOf(musicPanel(nearlyDone, OWNER)).find((b) => String(b.label) === "Shuffle");
+		const shuffle = buttonsOf(musicPanel(nearlyDone, OWNER)).find((b) => String(b.label) === "Embaralhar");
 
 		expect(shuffle?.disabled).toBe(true);
 	});
@@ -165,13 +165,13 @@ describe("progressLine", () => {
 	it("says paused rather than counting down while paused", () => {
 		const line = progressLine(track("a"), 60_000, 1_700_000_000_000, true);
 
-		expect(line).toContain("Paused");
-		expect(line).toContain("2:00 left");
+		expect(line).toContain("Pausado");
+		expect(line).toContain("faltam 2:00");
 		expect(line).not.toContain("<t:");
 
 		const shown = textOf(musicPanel(state({ paused: true }), OWNER));
 		expect(shown).not.toContain("<t:");
-		expect(shown).toContain("left");
+		expect(shown).toContain("faltam");
 	});
 
 	/** A resource can report slightly past the end, and a bar longer than itself renders as nonsense. */
@@ -190,7 +190,7 @@ describe("progressLine", () => {
 describe("statusLine", () => {
 	/** Showing "100%" on a host that cannot re-encode promises a control that does not exist. */
 	it("says the track's own level when the host cannot change it", () => {
-		expect(statusLine(state(), track("a"))).toContain("track level");
+		expect(statusLine(state(), track("a"))).toContain("nível da faixa");
 	});
 });
 

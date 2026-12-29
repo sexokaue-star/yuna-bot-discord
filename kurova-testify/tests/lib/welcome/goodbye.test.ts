@@ -83,8 +83,8 @@ describe("readGoodbye", () => {
 
 describe("applyGoodbye", () => {
 	it("refuses to turn on with nowhere to post, and refuses a channel the bot cannot post in", async () => {
-		await expect(applyGoodbye(guild, { enabled: true }, OWNER)).rejects.toThrow("Pick a channel for the goodbye");
-		await expect(applyGoodbye(guild, { channelId: SILENT }, OWNER)).rejects.toThrow("I cannot post in that channel");
+		await expect(applyGoodbye(guild, { enabled: true }, OWNER)).rejects.toThrow("Escolha um canal para a despedida");
+		await expect(applyGoodbye(guild, { channelId: SILENT }, OWNER)).rejects.toThrow("Não consigo postar nesse canal");
 		expect(saveGoodbyeSettings).not.toHaveBeenCalled();
 	});
 
@@ -162,17 +162,17 @@ describe("goodbyePanel", () => {
 	});
 
 	it("cannot be switched on before a channel is chosen", () => {
-		const toggle = buttonsOf(goodbyePanel(settings(), OWNER)).find((button) => button.label === "Turn on");
+		const toggle = buttonsOf(goodbyePanel(settings(), OWNER)).find((button) => button.label === "Ativar");
 
 		expect(toggle?.disabled).toBe(true);
 	});
 
 	it("offers the other style, and says when it cannot post", () => {
 		const panel = goodbyePanel(settings({ enabled: true, channelId: SILENT, style: "embed" }), OWNER);
-		const toggle = buttonsOf(panel).find((button) => button.label === "Turn off");
+		const toggle = buttonsOf(panel).find((button) => button.label === "Desativar");
 
 		expect(toggle?.style).toBe(ButtonStyle.Danger);
-		expect(buttonsOf(panel).map((button) => button.label)).toContain("Use a plain message");
-		expect(textOf(panel)).toContain("I cannot post there");
+		expect(buttonsOf(panel).map((button) => button.label)).toContain("Usar um container");
+		expect(textOf(panel)).toContain("Não consigo postar lá");
 	});
 });

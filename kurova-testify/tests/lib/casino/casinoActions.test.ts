@@ -75,15 +75,15 @@ describe("taking a stake", () => {
 	it("refuses a bet outside the table's limits before any money moves", async () => {
 		jest.mocked(getCasinoSettings).mockResolvedValue({ enabled: true, disabledGames: [], minBet: 100, maxBet: 500 });
 
-		await expect(takeStake(PLAYER, "50")).rejects.toThrow(/smallest bet/);
-		await expect(takeStake(PLAYER, "600")).rejects.toThrow(/largest bet/);
+		await expect(takeStake(PLAYER, "50")).rejects.toThrow(/menor aposta/);
+		await expect(takeStake(PLAYER, "600")).rejects.toThrow(/maior aposta/);
 		expect(debitWallet).not.toHaveBeenCalled();
 	});
 
 	it("holds each chip to the limits rather than the pile put down together", async () => {
 		jest.mocked(getCasinoSettings).mockResolvedValue({ enabled: true, disabledGames: [], minBet: 100, maxBet: 200 });
 
-		await expect(takeStake(PLAYER, "50", 4)).rejects.toThrow(/smallest bet/);
+		await expect(takeStake(PLAYER, "50", 4)).rejects.toThrow(/menor aposta/);
 		await expect(takeStake(PLAYER, "200", 4)).resolves.toEqual({ bet: 800, wallet: 200 });
 	});
 
@@ -112,7 +112,7 @@ describe("an instant game", () => {
 		await dealing;
 
 		await expect(playInstant(responder(), clientRunningTimers(), PLAYER, "100", () => outcome(0))).rejects.toThrow(
-			/still being dealt/,
+			/ainda está sendo distribuído/,
 		);
 
 		release();

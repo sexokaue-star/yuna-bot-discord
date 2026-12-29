@@ -218,7 +218,7 @@ describe("a track that comes apart", () => {
 		for (let idle = 0; idle < 60 && session.active; idle++) await player.goIdle();
 
 		expect(events.at(-1)?.kind).toBe("queue-ended");
-		expect(session.notice()).toContain("Skipped **broadcast**");
+		expect(session.notice()).toContain("Pulei **broadcast**");
 	});
 });
 
@@ -641,7 +641,7 @@ describe("the live panel", () => {
 		session.destroy();
 		await jest.advanceTimersByTimeAsync(0);
 
-		expect(JSON.stringify(edit.mock.calls.at(-1)?.[0])).toContain("I have left the voice channel.");
+		expect(JSON.stringify(edit.mock.calls.at(-1)?.[0])).toContain("Saí do canal de voz.");
 	});
 
 	/** A deleted message answers with a 404 for ever, so retrying it every ten seconds is pure noise. */

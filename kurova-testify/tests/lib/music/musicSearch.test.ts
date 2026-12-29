@@ -68,7 +68,7 @@ describe("choicesFor", () => {
 
 describe("literalChoice", () => {
 	it("always leaves a way to press enter", () => {
-		expect(literalChoice("lofi")).toEqual({ name: "Search for “lofi”", value: "lofi" });
+		expect(literalChoice("lofi")).toEqual({ name: "Buscar por “lofi”", value: "lofi" });
 	});
 
 	it("keeps a very long query inside the limit", () => {

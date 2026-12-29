@@ -48,8 +48,8 @@ describe("the levelling panel", () => {
 	it("says when level-ups cannot reach their channel", () => {
 		const lost = { tab: "overview" as const, config: config({ levelUpChannelId: CHANNEL }), canSend: false };
 
-		expect(textOf(levelPanel(lost, OWNER))).toContain("I cannot post there");
-		expect(textOf(panel("overview", { levelUpChannelId: CHANNEL }))).not.toContain("I cannot post there");
+		expect(textOf(levelPanel(lost, OWNER))).toContain("Não consigo postar lá");
+		expect(textOf(panel("overview", { levelUpChannelId: CHANNEL }))).not.toContain("Não consigo postar lá");
 	});
 
 	/** Boost, reward and ignored roles are listed as mentions, which must not ping everybody holding them. */
@@ -118,7 +118,7 @@ describe("the levelling panel", () => {
 		/** Announcing in the current channel is already the default, so there is nothing to switch to. */
 		it("greys out Announce in chat when that is already what happens", () => {
 			const rendered = panel("overview", { levelUpChannelId: null });
-			expect(buttonsOf(rendered).find((control) => control.label === "Announce in chat")?.disabled).toBe(true);
+			expect(buttonsOf(rendered).find((control) => control.label === "Anunciar no chat")?.disabled).toBe(true);
 		});
 	});
 
@@ -132,7 +132,7 @@ describe("the levelling panel", () => {
 
 		/** Highest wins, and the panel has to say so or a guild will expect ×10. */
 		it("says several boost roles do not multiply together", () => {
-			expect(textOf(panel("boosts"))).toMatch(/best one/i);
+			expect(textOf(panel("boosts"))).toMatch(/melhor/i);
 		});
 
 		/** The button sits in a section beside its own role. */
