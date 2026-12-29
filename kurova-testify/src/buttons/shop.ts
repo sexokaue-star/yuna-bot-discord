@@ -41,7 +41,7 @@ async function balancesFor(guild: Guild, userId: string, account: EconomyAccount
 
 /** The screen drew it as for sale, so what it read has changed since: the wallet, or what the buyer owns. */
 const unsold = (name: string): UserFacingError =>
-	new UserFacingError(`You already have the ${name}, or can no longer afford it, so nothing was taken.`);
+	new UserFacingError(`Você já tem ${name} ou não tem mais como pagar, então nada foi cobrado.`);
 
 async function purchase(state: ShopState, guild: Guild, userId: string, account: EconomyAccount): Promise<string> {
 	const id = state.selectedId ?? "";
@@ -50,21 +50,21 @@ async function purchase(state: ShopState, guild: Guild, userId: string, account:
 	switch (state.section) {
 		case "houses": {
 			const house = findHouse(id);
-			if (!house) throw new UserFacingError("That house is no longer for sale.");
-			if (account.house !== null) throw new UserFacingError("You already own a house. Sell it first.");
+			if (!house) throw new UserFacingError("Essa casa não está mais à venda.");
+			if (account.house !== null) throw new UserFacingError("Você já tem uma casa. Venda ela primeiro.");
 
 			const deed = { houseId: house.id, name: house.name, emoji: house.emoji, value: house.price };
 			const sold = await fillSlot(guildId, userId, "house", { ...deed, purchasedAt: new Date() }, house.price);
 			if (!sold) throw unsold(house.name);
 
-			return `You bought ${house.emoji} **${house.name}**.`;
+			return `Você comprou ${house.emoji} **${house.name}**.`;
 		}
 
 		case "businesses": {
 			const business = findBusiness(id);
-			if (!business) throw new UserFacingError("That business is no longer for sale.");
+			if (!business) throw new UserFacingError("Esse negócio não está mais à venda.");
 			if (account.businesses.some((owned) => owned.businessId === business.id)) {
-				throw new UserFacingError("You already own that business.");
+				throw new UserFacingError("Você já tem esse negócio.");
 			}
 
 			const opened = {
@@ -78,28 +78,28 @@ async function purchase(state: ShopState, guild: Guild, userId: string, account:
 			};
 			if (!(await addBusiness(guildId, userId, opened, business.price))) throw unsold(business.name);
 
-			return `You bought ${business.emoji} **${business.name}**.`;
+			return `Você comprou ${business.emoji} **${business.name}**.`;
 		}
 
 		case "jobs": {
 			const job = findJob(id);
-			if (!job) throw new UserFacingError("That job is no longer going.");
+			if (!job) throw new UserFacingError("Esse emprego não está mais disponível.");
 
 			const owned = account.inventory.filter((entry) => entry.quantity > 0).map((entry) => entry.itemId);
 			const missing = job.requirements.filter((required) => !owned.includes(required));
 			if (missing.length > 0) {
 				const names = missing.map((required) => findShopItem(required)?.name ?? required);
-				throw new UserFacingError(`You still need: ${names.join(", ")}.`);
+				throw new UserFacingError(`Você ainda precisa de: ${names.join(", ")}.`);
 			}
 
 			await setAccountFields(guildId, userId, { job: job.name, jobShifts: 0 });
-			return `You are now a ${job.emoji} **${job.name}**.`;
+			return `Agora você é ${job.emoji} **${job.name}**.`;
 		}
 
 		case "pets": {
 			const pet = findPet(id);
-			if (!pet) throw new UserFacingError("That pet is no longer available.");
-			if (account.pet !== null) throw new UserFacingError("You already have a pet. Rehome it first.");
+			if (!pet) throw new UserFacingError("Esse pet não está mais disponível.");
+			if (account.pet !== null) throw new UserFacingError("Você já tem um pet. Doe ele primeiro.");
 
 			const adopted = {
 				petId: pet.id,
@@ -114,12 +114,12 @@ async function purchase(state: ShopState, guild: Guild, userId: string, account:
 			};
 			if (!(await fillSlot(guildId, userId, "pet", adopted, pet.price))) throw unsold(pet.name);
 
-			return `You adopted ${pet.emoji} **${pet.name}**. Look after it with \`/pet view\`.`;
+			return `Você adotou ${pet.emoji} **${pet.name}**. Cuide dele com \`/pet ver\`.`;
 		}
 
 		case "items": {
 			const item = findShopItem(id);
-			if (!item) throw new UserFacingError("That item is no longer for sale.");
+			if (!item) throw new UserFacingError("Esse item não está mais à venda.");
 
 			if (item.id === BANK_UPGRADE_ID) {
 				if (!(await buyBankUpgrade(guildId, userId, item.price))) throw unsold(item.name);
@@ -133,12 +133,12 @@ async function purchase(state: ShopState, guild: Guild, userId: string, account:
 					: await buyItem(guildId, userId, { ...bought, quantity: 1 }, item.price);
 			if (!sold) throw unsold(item.name);
 
-			return `Bought ${item.emoji} **${item.name}** for **${formatNumber(item.price)}**.`;
+			return `Comprou ${item.emoji} **${item.name}** por **${formatNumber(item.price)}**.`;
 		}
 
 		case "roles": {
 			const member = await guild.members.fetch(userId).catch(() => null);
-			if (member === null) throw new UserFacingError("You are no longer in this server.");
+			if (member === null) throw new UserFacingError("Você não está mais neste servidor.");
 			return buyShopRole(guild, member, id);
 		}
 	}
@@ -180,11 +180,11 @@ export default defineButton({
 
 		if (context.action === "sell") {
 			const account = await requireAccount(guildId, userId);
-			if (account.house === null) throw new UserFacingError("You do not own a house.");
+			if (account.house === null) throw new UserFacingError("Você não tem uma casa.");
 
 			const balances = await balancesFor(guild, userId, account);
 			const entry = findEntry({ section: "houses" }, balances, state.selectedId ?? "");
-			if (!entry) throw new UserFacingError("That is not something you own.");
+			if (!entry) throw new UserFacingError("Isso não é algo que você tenha.");
 
 			await interaction.update(sellConfirmScreen(entry, balances, userId, state));
 			return;
@@ -203,16 +203,18 @@ export default defineButton({
 
 		if (context.action === "sell-yes") {
 			const account = await requireAccount(guildId, userId);
-			if (account.house === null) throw new UserFacingError("You do not own a house.");
+			if (account.house === null) throw new UserFacingError("Você não tem uma casa.");
 			if (account.house.houseId !== state.selectedId) {
-				throw new UserFacingError("That was a house you no longer own. Open the shop again to sell the one you have.");
+				throw new UserFacingError(
+					"Essa era uma casa que você não tem mais. Abra a loja de novo para vender a que você tem.",
+				);
 			}
 
 			const refund = Math.floor(account.house.value / 2);
 			const name = account.house.name;
 
 			if (!(await emptySlot(guildId, userId, "house", account.house.houseId, refund))) {
-				throw new UserFacingError("That house has already been sold.");
+				throw new UserFacingError("Essa casa já foi vendida.");
 			}
 
 			const updated = await requireAccount(guildId, userId);
@@ -221,7 +223,7 @@ export default defineButton({
 					{ section: "houses", ...(state.from ? { from: state.from } : {}) },
 					await balancesFor(guild, userId, updated),
 					userId,
-					`Sold **${name}** for **${formatNumber(refund)}**.`,
+					`Vendido **${name}** por **${formatNumber(refund)}**.`,
 				),
 			);
 			return;

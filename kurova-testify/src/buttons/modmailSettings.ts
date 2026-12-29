@@ -11,7 +11,7 @@ export default defineButton({
 		const guild = interaction.guild;
 		if (guild === null || !interaction.isMessageComponent()) return;
 
-		requireManageServer(interaction, "change mod mail");
+		requireManageServer(interaction, "alterar o correio da moderação");
 
 		const ownerId = interaction.user.id;
 		const mentionsEveryRole = interaction.memberPermissions?.has(PermissionFlagsBits.MentionEveryone) === true;
@@ -21,7 +21,7 @@ export default defineButton({
 			if (channelId === null) return;
 
 			const settings = await applyModmailSettings(guild, { channelId }, ownerId, mentionsEveryRole);
-			await interaction.update(modmailSettingsPanel(settings, ownerId, `Threads will be made in <#${channelId}>.`));
+			await interaction.update(modmailSettingsPanel(settings, ownerId, `Os tópicos serão criados em <#${channelId}>.`));
 			return;
 		}
 
@@ -29,7 +29,7 @@ export default defineButton({
 			const pingRoleId = interaction.values[0] ?? null;
 			const settings = await applyModmailSettings(guild, { pingRoleId }, ownerId, mentionsEveryRole);
 			const note =
-				pingRoleId === null ? "Nobody is pinged when one opens." : `<@&${pingRoleId}> is pinged when one opens.`;
+				pingRoleId === null ? "Ninguém é mencionado quando um abre." : `<@&${pingRoleId}> é mencionado quando um abre.`;
 			await interaction.update(modmailSettingsPanel(settings, ownerId, note));
 			return;
 		}
@@ -37,7 +37,9 @@ export default defineButton({
 		if (context.action === "signed" && interaction.isStringSelectMenu()) {
 			const anonymous = interaction.values[0] === "anonymous";
 			const settings = await applyModmailSettings(guild, { anonymous }, ownerId, mentionsEveryRole);
-			const note = anonymous ? "Replies are signed as the server's staff." : "Replies are signed with each name.";
+			const note = anonymous
+				? "As respostas são assinadas como equipe do servidor."
+				: "As respostas são assinadas com o nome de cada um.";
 			await interaction.update(modmailSettingsPanel(settings, ownerId, note));
 			return;
 		}
@@ -46,7 +48,11 @@ export default defineButton({
 			const current = await readModmailSettings(guild);
 			const settings = await applyModmailSettings(guild, { enabled: !current.enabled }, ownerId, mentionsEveryRole);
 			await interaction.update(
-				modmailSettingsPanel(settings, ownerId, settings.enabled ? "Mod mail is on." : "Mod mail is off."),
+				modmailSettingsPanel(
+					settings,
+					ownerId,
+					settings.enabled ? "O correio da moderação está ativado." : "O correio da moderação está desativado.",
+				),
 			);
 		}
 	},

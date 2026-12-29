@@ -15,15 +15,15 @@ import {
 } from "@lib/notices";
 import { isScheduled, type Notice, NOTICE_LIMITS, NOTICE_TONES, type NoticeTone } from "@testify/shared";
 
-const KEEP_PLACEHOLDER = "Blank keeps it up until you remove it. Or 6h, 3d";
-const START_PLACEHOLDER = "Blank posts it now. Or 30m, 2h, 1d";
+const KEEP_PLACEHOLDER = "Em branco fica no ar até você remover. Ou 6h, 3d";
+const START_PLACEHOLDER = "Em branco posta agora. Ou 30m, 2h, 1d";
 
 function noticeForm(action: string, args: string[], notice?: Notice): ReturnType<typeof modalForm> {
 	const timing =
 		notice === undefined
 			? [
-					{ id: "start", label: "Put it up in", required: false, placeholder: START_PLACEHOLDER },
-					{ id: "keep", label: "Keep it up for", required: false, placeholder: KEEP_PLACEHOLDER },
+					{ id: "start", label: "Publicar em", required: false, placeholder: START_PLACEHOLDER },
+					{ id: "keep", label: "Manter no ar por", required: false, placeholder: KEEP_PLACEHOLDER },
 				]
 			: [];
 
@@ -31,21 +31,21 @@ function noticeForm(action: string, args: string[], notice?: Notice): ReturnType
 		id: NOTICE_PANEL_ID,
 		action,
 		args,
-		title: notice === undefined ? "New notification" : "Notification",
+		title: notice === undefined ? "Nova notificação" : "Notificação",
 		fields: [
 			{
 				id: "title",
-				label: "Title",
+				label: "Título",
 				maxLength: NOTICE_LIMITS.maxTitle,
-				placeholder: "Music is down for now",
+				placeholder: "A música está fora do ar por enquanto",
 				value: notice?.title ?? "",
 			},
 			{
 				id: "body",
-				label: "What everybody should know",
+				label: "O que todo mundo precisa saber",
 				paragraph: true,
 				maxLength: NOTICE_LIMITS.maxBody,
-				placeholder: "YouTube is refusing the bot. SoundCloud still plays while it is looked into.",
+				placeholder: "O YouTube está recusando o bot. O SoundCloud continua tocando enquanto isso é resolvido.",
 				value: notice?.body ?? "",
 			},
 			...timing,
@@ -62,7 +62,7 @@ function timeForm(
 		id: NOTICE_PANEL_ID,
 		action,
 		args,
-		title: "Notification",
+		title: "Notificação",
 		fields: [{ id: "time", required: false, ...field }],
 	});
 }
@@ -74,7 +74,7 @@ function typedLength(interaction: ComponentInteraction, id: string, label: strin
 	const ms = parseDuration(value);
 	if (ms === null) {
 		throw new UserFacingError(
-			`**${label}** takes a length of time, like \`30m\`, \`2h\` or \`3d\`, or can be left blank.`,
+			`**${label}** pede uma duração, como \`30m\`, \`2h\` ou \`3d\`, ou pode ficar em branco.`,
 		);
 	}
 	return ms;
@@ -83,7 +83,7 @@ function typedLength(interaction: ComponentInteraction, id: string, label: strin
 const isoAfter = (from: number, ms: number): string => new Date(from + ms).toISOString();
 
 /** Counted from when it goes up while it waits, and from now once it is up. */
-const endLabel = (waiting: boolean): string => (waiting ? "Keep it up for, once it goes up" : "Take it down in");
+const endLabel = (waiting: boolean): string => (waiting ? "Manter no ar por, depois de publicar" : "Tirar do ar em");
 
 const relative = (iso: string): string => `<t:${String(Math.floor(Date.parse(iso) / 1_000))}:R>`;
 
@@ -102,7 +102,7 @@ export default defineButton({
 	async run(interaction, context) {
 		// The panel is private to whoever ran it, and ownership is read from the env on every press as well.
 		if (!context.client.isOwner(interaction.user.id)) {
-			throw new UserFacingError("Only the bot's owners can change its notifications.");
+			throw new UserFacingError("Só os donos do bot podem alterar as notificações dele.");
 		}
 
 		const ownerId = interaction.user.id;
@@ -127,8 +127,8 @@ export default defineButton({
 
 			case "create": {
 				const now = Date.now();
-				const startIn = typedLength(interaction, "start", "Put it up in");
-				const keepFor = typedLength(interaction, "keep", "Keep it up for");
+				const startIn = typedLength(interaction, "start", "Publicar em");
+				const keepFor = typedLength(interaction, "keep", "Manter no ar por");
 				const startsAt = startIn === null ? now : now + startIn;
 				const notice = await postNotice(
 					{
@@ -142,8 +142,8 @@ export default defineButton({
 				);
 				await board(
 					startIn === null
-						? "Posted. Everybody is told about it after their next command, and on the dashboard."
-						: `Scheduled. It goes up ${relative(notice.publishedAt)}, and everybody is told after their next command from then.`,
+						? "Publicada. Todo mundo fica sabendo depois do próximo comando e no painel."
+						: `Agendada. Ela entra no ar ${relative(notice.publishedAt)} e todo mundo fica sabendo depois do próximo comando a partir daí.`,
 				);
 				return;
 			}
@@ -159,7 +159,7 @@ export default defineButton({
 				return;
 
 			case "save":
-				await editor(await changeNotice(first, typed(interaction)), { note: "Saved." });
+				await editor(await changeNotice(first, typed(interaction)), { note: "Salvo." });
 				return;
 
 			case "tone":
@@ -170,8 +170,8 @@ export default defineButton({
 				const waiting = isScheduled(await readNotice(first), new Date());
 				await editor(await changeNotice(first, { notifyAgain: true }), {
 					note: waiting
-						? "Posted. Everybody is told about it after their next command."
-						: "Everybody is told about it again after their next command.",
+						? "Publicada. Todo mundo fica sabendo depois do próximo comando."
+						: "Todo mundo fica sabendo de novo depois do próximo comando.",
 				});
 				return;
 			}
@@ -179,21 +179,21 @@ export default defineButton({
 			case "start":
 				if (interaction.isButton()) {
 					await interaction.showModal(
-						timeForm("start-save", [first, ownerId], { label: "Put it up in", placeholder: START_PLACEHOLDER }),
+						timeForm("start-save", [first, ownerId], { label: "Publicar em", placeholder: START_PLACEHOLDER }),
 					);
 				}
 				return;
 
 			case "start-save": {
 				const now = Date.now();
-				const startIn = typedLength(interaction, "time", "Put it up in");
+				const startIn = typedLength(interaction, "time", "Publicar em");
 				await editor(
 					await changeNotice(
 						first,
 						startIn === null ? { notifyAgain: true } : { startsAt: isoAfter(now, startIn) },
 						new Date(now),
 					),
-					{ note: startIn === null ? "Posted. Everybody is told about it after their next command." : "Moved." },
+					{ note: startIn === null ? "Publicada. Todo mundo fica sabendo depois do próximo comando." : "Movida." },
 				);
 				return;
 			}
@@ -213,7 +213,7 @@ export default defineButton({
 				const from = waiting ? Date.parse(current.publishedAt) : now;
 				await editor(
 					await changeNotice(first, { endsAt: keepFor === null ? null : isoAfter(from, keepFor) }, new Date(now)),
-					{ note: keepFor === null ? "It stays up until you remove it." : "Saved." },
+					{ note: keepFor === null ? "Ela fica no ar até você remover." : "Salvo." },
 				);
 				return;
 			}
@@ -225,7 +225,7 @@ export default defineButton({
 
 			case "remove-yes":
 				await removeNotice(first);
-				await board("Removed. Nobody sees it any more.");
+				await board("Removida. Ninguém mais vê.");
 				return;
 
 			case "board":

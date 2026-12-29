@@ -28,7 +28,7 @@ export default defineButton({
 
 		// Checked on the press and again on the form, since a role can change while the form is open.
 		if (interaction.memberPermissions?.has(PermissionFlagsBits.BanMembers) !== true) {
-			throw new UserFacingError("Only staff with the Ban Members permission can decide on appeals.");
+			throw new UserFacingError("Só a equipe com a permissão Banir Membros pode decidir os recursos.");
 		}
 
 		if (interaction.isButton()) {
@@ -37,11 +37,11 @@ export default defineButton({
 					id: APPEAL_ID,
 					action: `${action}-save`,
 					args: [appealId],
-					title: action === "accept" ? "Accept and lift the ban" : "Refuse this appeal",
+					title: action === "accept" ? "Aceitar e remover o banimento" : "Recusar este recurso",
 					fields: [
 						{
 							id: "reason",
-							label: action === "accept" ? "Anything to tell them (optional)" : "Why (they are told)",
+							label: action === "accept" ? "Algo para dizer à pessoa (opcional)" : "Motivo (a pessoa será avisada)",
 							paragraph: true,
 							required: action === "refuse",
 							maxLength: APPEAL_LIMITS.maxReason,
@@ -58,7 +58,7 @@ export default defineButton({
 			status: DECISIONS[action],
 			reason: interaction.fields.getTextInputValue("reason"),
 		});
-		if (!parsed.success) throw new UserFacingError("Give a reason under 500 characters, without HTML.");
+		if (!parsed.success) throw new UserFacingError("Informe um motivo com menos de 500 caracteres, sem HTML.");
 
 		await interaction.deferUpdate();
 		await decideOnAppeal(context.client, guild, appealId, parsed.data, interaction.user);

@@ -1,7 +1,7 @@
 import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
-import { containerPayload, modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
+import { modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
 import { recordsSettings } from "@lib/settings";
 import { applyGoodbye, farewellFor, GOODBYE_PANEL_ID, goodbyePanel, readGoodbye } from "@lib/welcome";
 import { GOODBYE_STYLES, type GoodbyeStyle, sanitiseText, WELCOME_LIMITS } from "@testify/shared";
@@ -19,7 +19,7 @@ export default recordsSettings(
 			const guild = interaction.guild;
 			if (guild === null) return;
 
-			requireManageServer(interaction, "change the goodbye message");
+			requireManageServer(interaction, "alterar a mensagem de despedida");
 
 			const ownerId = interaction.user.id;
 			const current = await readGoodbye(guild);
@@ -30,11 +30,11 @@ export default recordsSettings(
 						id: GOODBYE_PANEL_ID,
 						action: "save-message",
 						args: [ownerId],
-						title: "Goodbye message",
+						title: "Mensagem de despedida",
 						fields: [
 							{
 								id: "message",
-								label: "The message",
+								label: "A mensagem",
 								value: current.message,
 								paragraph: true,
 								maxLength: WELCOME_LIMITS.maxMessage,
@@ -47,9 +47,16 @@ export default recordsSettings(
 
 			if (interaction.isButton() && context.action === "preview") {
 				const member = await guild.members.fetch(interaction.user.id).catch(() => null);
-				if (member === null) throw new UserFacingError("I could not read your member profile.");
+				if (member === null) throw new UserFacingError("Não consegui ler o seu perfil de membro.");
 
-				await interaction.reply(containerPayload({ ...farewellFor(member, current), flags: MessageFlags.Ephemeral }));
+				const farewell = farewellFor(member, current);
+				await interaction.reply({
+					...farewell,
+					flags:
+						farewell.flags === undefined
+							? MessageFlags.Ephemeral
+							: [MessageFlags.Ephemeral, MessageFlags.IsComponentsV2],
+				});
 				return;
 			}
 
@@ -58,22 +65,29 @@ export default recordsSettings(
 
 			if (interaction.isModalSubmit() && context.action === "save-message") {
 				const message = sanitiseText(interaction.fields.getTextInputValue("message"));
-				if (message === "") throw new UserFacingError("Write something for the goodbye to say.");
+				if (message === "") throw new UserFacingError("Escreva algo para a despedida dizer.");
 				settings = await applyGoodbye(guild, { message }, ownerId);
-				note = "The goodbye message is saved.";
+				note = "A mensagem de despedida foi salva.";
 			} else if (interaction.isChannelSelectMenu() && context.action === "channel") {
 				const channelId = await pickedChannelId(interaction, guild);
 				if (channelId === null) return;
 				settings = await applyGoodbye(guild, { channelId }, ownerId);
-				note = `Goodbyes will be posted in <#${channelId}>.`;
+				note = `As despedidas serão postadas em <#${channelId}>.`;
 			} else if (interaction.isButton() && context.action === "style") {
 				const style = context.args[0];
 				if (!isStyle(style)) return;
 				settings = await applyGoodbye(guild, { style }, ownerId);
-				note = style === "embed" ? "The goodbye is sent as an embed." : "The goodbye is sent as a plain message.";
+				note =
+					style === "embed"
+						? "A despedida é enviada como embed."
+						: style === "container"
+							? "A despedida é enviada como container."
+							: "A despedida é enviada como mensagem simples.";
 			} else if (interaction.isButton() && context.action === "toggle") {
 				settings = await applyGoodbye(guild, { enabled: !current.enabled }, ownerId);
-				note = settings.enabled ? "Goodbye messages are on." : "Goodbye messages are off.";
+				note = settings.enabled
+					? "As mensagens de despedida estão ativadas."
+					: "As mensagens de despedida estão desativadas.";
 			} else {
 				return;
 			}

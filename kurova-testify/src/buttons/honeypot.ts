@@ -35,7 +35,9 @@ export default recordsSettings(
 				permissions?.has(PermissionFlagsBits.ManageGuild) !== true ||
 				!permissions.has(PermissionFlagsBits.BanMembers)
 			) {
-				throw new UserFacingError("You need Manage Server and Ban Members to change the honeypot.");
+				throw new UserFacingError(
+					"Você precisa das permissões Gerenciar Servidor e Banir Membros para alterar a armadilha.",
+				);
 			}
 
 			const ownerId = interaction.user.id;
@@ -51,11 +53,11 @@ export default recordsSettings(
 						id: HONEYPOT_PANEL_ID,
 						action: "save-message",
 						args: [ownerId],
-						title: "The warning in the channel",
+						title: "O aviso no canal",
 						fields: [
 							{
 								id: "message",
-								label: "What it says; empty for the usual warning",
+								label: "O que ele diz; vazio para o aviso padrão",
 								paragraph: true,
 								required: false,
 								maxLength: HONEYPOT_LIMITS.maxMessage,
@@ -71,7 +73,7 @@ export default recordsSettings(
 			await interaction.deferUpdate();
 
 			if (interaction.isButton() && context.action === "repost") {
-				await show(await repostHoneypotWarning(guild), "The warning is posted again.");
+				await show(await repostHoneypotWarning(guild), "O aviso foi postado de novo.");
 				return;
 			}
 
@@ -80,28 +82,31 @@ export default recordsSettings(
 
 			if (interaction.isModalSubmit() && context.action === "save-message") {
 				patch = { message: sanitiseText(formValue(interaction, "message")) };
-				note = "The warning is saved.";
+				note = "O aviso foi salvo.";
 			} else if (interaction.isChannelSelectMenu() && context.action === "channel") {
 				const channelId = interaction.values.length === 0 ? null : await pickedChannelId(interaction, guild);
 				patch = { channelId };
-				note = channelId === null ? "There is no trap channel now, so it is off." : `The trap is <#${channelId}>.`;
+				note =
+					channelId === null
+						? "Não há canal-armadilha agora, então está desativada."
+						: `A armadilha é <#${channelId}>.`;
 			} else if (interaction.isStringSelectMenu() && context.action === "exempt") {
 				const [chosen = ""] = interaction.values;
 				if (!isHoneypotExempt(chosen)) return;
 				patch = { exemptPermission: chosen };
-				note = "Who may post there is saved.";
+				note = "Quem pode postar lá foi salvo.";
 			} else if (interaction.isStringSelectMenu() && context.action === "cleanup") {
 				const cleanupHours = HONEYPOT_CLEANUP_HOURS.find((hours) => String(hours) === interaction.values[0]);
 				if (cleanupHours === undefined) return;
 				patch = { cleanupHours };
-				note = "How much is deleted is saved.";
+				note = "A quantidade apagada foi salva.";
 			} else if (interaction.isButton() && (context.action === "on" || context.action === "off")) {
 				const enabled = context.action === "on";
 				const { enabled: already } = await readHoneypotOverview(guild);
 				patch = { enabled };
-				if (already === enabled) note = `The honeypot is already ${enabled ? "on" : "off"}.`;
-				else if (enabled) note = "The honeypot is on, and its warning is posted.";
-				else note = "The honeypot is off, and its warning is taken down.";
+				if (already === enabled) note = `A armadilha já está ${enabled ? "ativada" : "desativada"}.`;
+				else if (enabled) note = "A armadilha está ativada e o aviso foi postado.";
+				else note = "A armadilha está desativada e o aviso foi removido.";
 			} else {
 				return;
 			}

@@ -22,7 +22,7 @@ export default recordsSettings(
 			const guild = interaction.guild;
 			if (guild === null) return;
 
-			requireManageServer(interaction, "change join-to-create channels");
+			requireManageServer(interaction, "alterar os canais temporários de voz");
 
 			const ownerId = interaction.user.id;
 			const current = await readTempVoiceSettings(guild);
@@ -34,18 +34,18 @@ export default recordsSettings(
 						id: TEMP_VOICE_SETTINGS_ID,
 						action: naming ? "save-name" : "save-limit",
 						args: [ownerId],
-						title: naming ? "Name for new channels" : "People per channel",
+						title: naming ? "Nome dos novos canais" : "Pessoas por canal",
 						fields: [
 							naming
 								? {
 										id: "value",
-										label: "Name, with {user} for theirs",
+										label: "Nome, com {user} para o nome da pessoa",
 										value: current.nameTemplate,
 										maxLength: TEMP_VOICE_LIMITS.maxTemplate,
 									}
 								: {
 										id: "value",
-										label: `People per channel (0 for no limit)`,
+										label: `Pessoas por canal (0 para sem limite)`,
 										value: String(current.userLimit),
 										maxLength: 2,
 									},
@@ -61,26 +61,29 @@ export default recordsSettings(
 			if (interaction.isModalSubmit() && context.action === "save-name") {
 				const nameTemplate = parseNameTemplate(interaction.fields.getTextInputValue("value"));
 				settings = await applyTempVoiceSettings(guild, { nameTemplate }, ownerId);
-				note = "New channels will use that name.";
+				note = "Os novos canais usarão esse nome.";
 			} else if (interaction.isModalSubmit() && context.action === "save-limit") {
 				const userLimit = parseUserLimit(interaction.fields.getTextInputValue("value"));
 				settings = await applyTempVoiceSettings(guild, { userLimit }, ownerId);
-				note = userLimit === 0 ? "New channels have no limit." : `New channels hold ${String(userLimit)}.`;
+				note = userLimit === 0 ? "Os novos canais não têm limite." : `Os novos canais comportam ${String(userLimit)}.`;
 			} else if (interaction.isChannelSelectMenu() && context.action === "lobby") {
 				const [lobbyChannelId = null] = interaction.values;
 				if (lobbyChannelId === null) return;
 				settings = await applyTempVoiceSettings(guild, { lobbyChannelId }, ownerId);
-				note = `Joining <#${lobbyChannelId}> will make a channel.`;
+				note = `Entrar em <#${lobbyChannelId}> vai criar um canal.`;
 			} else if (interaction.isChannelSelectMenu() && context.action === "category") {
 				const [categoryId = null] = interaction.values;
 				settings = await applyTempVoiceSettings(guild, { categoryId }, ownerId);
-				note = categoryId === null ? "New channels go beside the lobby." : `New channels go in <#${categoryId}>.`;
+				note =
+					categoryId === null
+						? "Os novos canais ficam ao lado do saguão."
+						: `Os novos canais vão para <#${categoryId}>.`;
 			} else if (interaction.isButton() && context.action === "make-lobby") {
 				settings = await makeLobby(guild, ownerId);
-				note = `Made <#${settings.lobbyChannelId ?? ""}>. Turn it on when you are ready.`;
+				note = `Criado <#${settings.lobbyChannelId ?? ""}>. Ative quando estiver pronto.`;
 			} else if (interaction.isButton() && context.action === "toggle") {
 				settings = await applyTempVoiceSettings(guild, { enabled: !current.enabled }, ownerId);
-				note = settings.enabled ? "Join to create is on." : "Join to create is off.";
+				note = settings.enabled ? "Entrar para criar está ativado." : "Entrar para criar está desativado.";
 			} else {
 				return;
 			}

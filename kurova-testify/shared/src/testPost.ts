@@ -2,6 +2,7 @@ import { z } from "zod";
 import { announcementBody } from "./announcements";
 import { BIRTHDAY_LIMITS } from "./birthdays";
 import { plainText } from "./text";
+import { GOODBYE_STYLES } from "./goodbye";
 import { WELCOME_LIMITS, WELCOME_STYLES } from "./welcome";
 
 /** Sent only to the person asking, as a direct message; the draft goes rather than the saved setting. */
@@ -22,7 +23,7 @@ export const testPostBody = z.discriminatedUnion("kind", [
 	z.object({
 		kind: z.literal("goodbye"),
 		message: plainText(1, WELCOME_LIMITS.maxMessage),
-		style: z.enum(["text", "embed"]),
+		style: z.enum(GOODBYE_STYLES),
 	}),
 	z.object({ kind: z.literal("birthday"), message: plainText(1, BIRTHDAY_LIMITS.maxMessage) }),
 	// The form's own fields, without the channel and the ping: a direct message pings nobody.

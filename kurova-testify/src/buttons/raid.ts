@@ -23,7 +23,9 @@ export default recordsSettings(
 				permissions?.has(PermissionFlagsBits.ManageGuild) !== true ||
 				!permissions.has(PermissionFlagsBits.ModerateMembers)
 			) {
-				throw new UserFacingError("You need Manage Server and Moderate Members to change raid protection.");
+				throw new UserFacingError(
+					"Você precisa das permissões Gerenciar Servidor e Moderar Membros para alterar a proteção contra raids.",
+				);
 			}
 
 			const ownerId = interaction.user.id;
@@ -35,11 +37,11 @@ export default recordsSettings(
 						id: RAID_PANEL_ID,
 						action: "save-age",
 						args: [ownerId],
-						title: "Minimum account age",
+						title: "Idade mínima da conta",
 						fields: [
 							{
 								id: "age",
-								label: "A length such as 30m, 12h or 7d; 0 for off",
+								label: "Uma duração como 30m, 12h ou 7d; 0 para desligar",
 								value:
 									current.minAccountAgeMinutes === 0 ? "0" : formatDuration(current.minAccountAgeMinutes * MINUTE_MS),
 								maxLength: 20,
@@ -56,17 +58,17 @@ export default recordsSettings(
 						id: RAID_PANEL_ID,
 						action: "save-spike",
 						args: [ownerId],
-						title: "Spike alert",
+						title: "Alerta de pico",
 						fields: [
 							{
 								id: "joins",
-								label: `Joins, from ${String(RAID_LIMITS.minSpikeJoins)} to ${String(RAID_LIMITS.maxSpikeJoins)}`,
+								label: `Entradas, de ${String(RAID_LIMITS.minSpikeJoins)} a ${String(RAID_LIMITS.maxSpikeJoins)}`,
 								value: String(current.spikeJoins),
 								maxLength: 3,
 							},
 							{
 								id: "minutes",
-								label: `Within minutes, from ${String(RAID_LIMITS.minSpikeMinutes)} to ${String(RAID_LIMITS.maxSpikeMinutes)}`,
+								label: `Em minutos, de ${String(RAID_LIMITS.minSpikeMinutes)} a ${String(RAID_LIMITS.maxSpikeMinutes)}`,
 								value: String(current.spikeMinutes),
 								maxLength: 2,
 							},
@@ -83,11 +85,11 @@ export default recordsSettings(
 				const minAccountAgeMinutes = ageFromText(interaction.fields.getTextInputValue("age"));
 				if (minAccountAgeMinutes === null) {
 					throw new UserFacingError(
-						"Give a length in whole minutes, such as `30m`, `12h` or `7d`, up to `28d`, Discord's longest timeout. `0` holds nobody back.",
+						"Informe uma duração em minutos inteiros, como `30m`, `12h` ou `7d`, até `28d`, o maior silenciamento do Discord. `0` não segura ninguém.",
 					);
 				}
 				patch = { minAccountAgeMinutes };
-				note = minAccountAgeMinutes === 0 ? "Nobody is held back now." : "The minimum account age is saved.";
+				note = minAccountAgeMinutes === 0 ? "Ninguém é segurado agora." : "A idade mínima da conta foi salva.";
 			} else if (interaction.isModalSubmit() && context.action === "save-spike") {
 				const spikeJoins = wholeNumber(
 					interaction.fields.getTextInputValue("joins"),
@@ -101,22 +103,25 @@ export default recordsSettings(
 				);
 				if (spikeJoins === null || spikeMinutes === null) {
 					throw new UserFacingError(
-						`Give from ${String(RAID_LIMITS.minSpikeJoins)} to ${String(RAID_LIMITS.maxSpikeJoins)} joins within ${String(RAID_LIMITS.minSpikeMinutes)} to ${String(RAID_LIMITS.maxSpikeMinutes)} minutes.`,
+						`Informe de ${String(RAID_LIMITS.minSpikeJoins)} a ${String(RAID_LIMITS.maxSpikeJoins)} entradas em ${String(RAID_LIMITS.minSpikeMinutes)} a ${String(RAID_LIMITS.maxSpikeMinutes)} minutos.`,
 					);
 				}
 				patch = { spikeJoins, spikeMinutes };
-				note = "The spike alert is saved.";
+				note = "O alerta de pico foi salvo.";
 			} else if (interaction.isChannelSelectMenu() && context.action === "channel") {
 				const alertChannelId = interaction.values.length === 0 ? null : await pickedChannelId(interaction, guild);
 				patch = { alertChannelId };
-				note = alertChannelId === null ? "Alerts are off." : `Alerts will be posted in <#${alertChannelId}>.`;
+				note =
+					alertChannelId === null
+						? "Os alertas estão desativados."
+						: `Os alertas serão postados em <#${alertChannelId}>.`;
 			} else if (interaction.isRoleSelectMenu() && context.action === "role") {
 				const pingRoleId = interaction.values[0] ?? null;
 				patch = { pingRoleId };
-				note = pingRoleId === null ? "A spike pings nobody now." : `A spike will ping <@&${pingRoleId}>.`;
+				note = pingRoleId === null ? "Um pico não menciona ninguém agora." : `Um pico vai mencionar <@&${pingRoleId}>.`;
 			} else if (interaction.isButton() && context.action === "toggle") {
 				patch = { enabled: !current.enabled };
-				note = current.enabled ? "Raid protection is off." : "Raid protection is on.";
+				note = current.enabled ? "A proteção contra raids está desativada." : "A proteção contra raids está ativada.";
 			} else {
 				return;
 			}

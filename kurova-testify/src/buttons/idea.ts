@@ -30,7 +30,7 @@ export default defineButton({
 			const voted = await voteOnIdea(guild.id, ideaId, interaction.user.id, action);
 			if (voted === null) {
 				const idea = await findIdea(guild.id, ideaId);
-				throw new UserFacingError(idea === null ? "That idea has been deleted." : "Voting has closed on this idea.");
+				throw new UserFacingError(idea === null ? "Essa ideia foi apagada." : "A votação dessa ideia já encerrou.");
 			}
 
 			await interaction.update(ideaPost(voted));
@@ -42,7 +42,7 @@ export default defineButton({
 
 		// Checked on the press and again on the form, since a role can change while the form is open.
 		if (interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) !== true) {
-			throw new UserFacingError("Only staff with the Manage Server permission can decide on ideas.");
+			throw new UserFacingError("Só a equipe com a permissão Gerenciar Servidor pode decidir as ideias.");
 		}
 
 		if (status !== "open" && interaction.isButton()) {
@@ -51,11 +51,11 @@ export default defineButton({
 					id: IDEA_ID,
 					action: `${action}-save`,
 					args: [ideaId],
-					title: status === "accepted" ? "Accept this idea" : "Decline this idea",
+					title: status === "accepted" ? "Aceitar esta ideia" : "Recusar esta ideia",
 					fields: [
 						{
 							id: "reason",
-							label: "Why (the author is told)",
+							label: "Motivo (quem enviou será avisado)",
 							paragraph: true,
 							required: false,
 							maxLength: IDEA_LIMITS.maxReason,
@@ -68,7 +68,7 @@ export default defineButton({
 
 		const reasonInput = interaction.isModalSubmit() ? interaction.fields.getTextInputValue("reason") : "";
 		const parsed = ideaDecision.safeParse({ status, reason: reasonInput });
-		if (!parsed.success) throw new UserFacingError("Keep the reason under 500 characters, without HTML.");
+		if (!parsed.success) throw new UserFacingError("Mantenha o motivo com menos de 500 caracteres, sem HTML.");
 
 		if (interaction.isModalSubmit() && !interaction.isFromMessage()) return;
 		await interaction.deferUpdate();

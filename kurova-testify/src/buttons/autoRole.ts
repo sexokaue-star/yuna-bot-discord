@@ -25,7 +25,7 @@ export default recordsSettings(
 			if (!interaction.isMessageComponent()) return;
 
 			if (!interaction.inCachedGuild() || !interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
-				throw new UserFacingError("You need the Manage Roles permission to change the auto-roles.");
+				throw new UserFacingError("Você precisa da permissão Gerenciar Cargos para alterar os cargos automáticos.");
 			}
 
 			const guild = interaction.guild;
@@ -45,7 +45,7 @@ export default recordsSettings(
 					if (!interaction.isRoleSelectMenu()) return;
 
 					const member = await guild.members.fetch(ownerId).catch(() => null);
-					if (member === null) throw new UserFacingError("I could not find you in this server.");
+					if (member === null) throw new UserFacingError("Não consegui encontrar você neste servidor.");
 
 					// Everybody who joins is given these, so nothing above the chooser and nothing that moderates.
 					const { kept, refused } = splitOffer(interaction.values.slice(0, MAX_AUTO_ROLES), (roleId) =>
@@ -58,7 +58,7 @@ export default recordsSettings(
 
 				case "clear": {
 					await setAutoRoles(guild.id, []);
-					await show([], "New members are given nothing.");
+					await show([], "Novos membros não recebem nenhum cargo.");
 					return;
 				}
 

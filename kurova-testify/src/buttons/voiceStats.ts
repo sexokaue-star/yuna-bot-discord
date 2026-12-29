@@ -32,7 +32,7 @@ export default recordsSettings(
 			const guild = interaction.guild;
 			if (guild === null || !interaction.isMessageComponent()) return;
 
-			requireManageServer(interaction, "change the voice counters");
+			requireManageServer(interaction, "alterar os contadores de voz");
 
 			const picked = interaction.isChannelSelectMenu() ? (interaction.values[0] ?? null) : null;
 			const save = (patch: VoiceStatsPatch): Promise<void> => saveVoiceCounters(context.client, guild, patch);
@@ -47,11 +47,11 @@ export default recordsSettings(
 					break;
 				case "refresh":
 					refreshVoiceCounters(context.client, guild);
-					note = "Updating now. Discord may hold a rename back for up to ten minutes.";
+					note = "Atualizando agora. O Discord pode segurar uma renomeação por até dez minutos.";
 					break;
 				case "off":
 					await save({ memberChannelId: null, botChannelId: null });
-					note = "Counters removed. The channel names stay as they are.";
+					note = "Contadores removidos. Os nomes dos canais ficam como estão.";
 					break;
 				default:
 					return;

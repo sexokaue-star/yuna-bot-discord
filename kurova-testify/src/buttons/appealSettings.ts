@@ -11,7 +11,7 @@ export default defineButton({
 		const guild = interaction.guild;
 		if (guild === null || !interaction.isMessageComponent()) return;
 
-		requireManageServer(interaction, "change ban appeals");
+		requireManageServer(interaction, "alterar os recursos de banimento");
 
 		const { client } = context;
 		const ownerId = interaction.user.id;
@@ -21,7 +21,9 @@ export default defineButton({
 			if (channelId === null) return;
 
 			const settings = await applyAppealSettings(client, guild, { channelId }, ownerId);
-			await interaction.update(appealSettingsPanel(settings, ownerId, `Appeals will be shown in <#${channelId}>.`));
+			await interaction.update(
+				appealSettingsPanel(settings, ownerId, `Os recursos serão mostrados em <#${channelId}>.`),
+			);
 			return;
 		}
 
@@ -31,7 +33,7 @@ export default defineButton({
 
 			const settings = await applyAppealSettings(client, guild, { cooldownDays: days }, ownerId);
 			await interaction.update(
-				appealSettingsPanel(settings, ownerId, `After a refusal, somebody waits ${String(days)} days.`),
+				appealSettingsPanel(settings, ownerId, `Depois de uma recusa, a pessoa espera ${String(days)} dias.`),
 			);
 			return;
 		}
@@ -40,7 +42,11 @@ export default defineButton({
 			const current = await readAppealSettings(client, guild);
 			const settings = await applyAppealSettings(client, guild, { enabled: !current.enabled }, ownerId);
 			await interaction.update(
-				appealSettingsPanel(settings, ownerId, settings.enabled ? "Ban appeals are on." : "Ban appeals are off."),
+				appealSettingsPanel(
+					settings,
+					ownerId,
+					settings.enabled ? "Os recursos de banimento estão ativados." : "Os recursos de banimento estão desativados.",
+				),
 			);
 		}
 	},

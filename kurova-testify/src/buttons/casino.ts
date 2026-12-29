@@ -25,7 +25,7 @@ import {
 import { type CasinoGame, isCasinoGame } from "@testify/shared";
 
 const stale = (): UserFacingError =>
-	new UserFacingError("That button no longer knows what it was for. Start a new game.");
+	new UserFacingError("Esse botão não sabe mais para que servia. Comece um novo jogo.");
 
 /** Every new game passes the gates the command does, not only the ones the old message was sent through. */
 async function admit(client: TestifyClient, player: Player, game: CasinoGame): Promise<void> {
@@ -52,7 +52,7 @@ async function playAgain(
 			{ userId: player.userId, name: interaction.user.globalName ?? interaction.user.username, private: false },
 			chip,
 		);
-		if (round === null) throw new UserFacingError("A new round is already starting here.");
+		if (round === null) throw new UserFacingError("Uma nova rodada já está começando aqui.");
 		await interaction.update(roundBettingMessage(await tableView(round)));
 		return;
 	}

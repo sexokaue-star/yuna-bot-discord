@@ -26,7 +26,7 @@ export default recordsSettings(
 		async run(interaction, context) {
 			if (interaction.guild === null) return;
 
-			requireManageServer(interaction, "change the prefix");
+			requireManageServer(interaction, "alterar o prefixo");
 
 			const guildId = interaction.guild.id;
 			const ownerId = interaction.user.id;
@@ -45,11 +45,11 @@ export default recordsSettings(
 							id: PREFIX_PANEL_ID,
 							action: "save",
 							args: [ownerId],
-							title: "Text command prefix",
+							title: "Prefixo dos comandos de texto",
 							fields: [
 								{
 									id: "prefix",
-									label: `Up to ${PREFIX_LIMITS.maxLength} characters, no spaces`,
+									label: `Até ${PREFIX_LIMITS.maxLength} caracteres, sem espaços`,
 									value: state.prefix,
 									maxLength: PREFIX_LIMITS.maxLength,
 								},
@@ -66,7 +66,7 @@ export default recordsSettings(
 					if (!parsed.ok) throw new UserFacingError(parsed.reason);
 
 					await setPrefix(guildId, parsed.value);
-					await show({ ...state, prefix: parsed.value }, `Commands now start with ${inlineCode(parsed.value)}.`);
+					await show({ ...state, prefix: parsed.value }, `Os comandos agora começam com ${inlineCode(parsed.value)}.`);
 					return;
 				}
 
@@ -74,7 +74,7 @@ export default recordsSettings(
 					const isEnabled = !state.isEnabled;
 
 					await setPrefixEnabled(guildId, isEnabled);
-					await show({ ...state, isEnabled }, isEnabled ? undefined : "Only slash commands work now.");
+					await show({ ...state, isEnabled }, isEnabled ? undefined : "Agora só funcionam os comandos de barra.");
 					return;
 				}
 
@@ -82,7 +82,7 @@ export default recordsSettings(
 					await setPrefix(guildId, instanceConfig().defaultPrefix);
 					await show(
 						{ ...state, prefix: instanceConfig().defaultPrefix },
-						`Back to ${inlineCode(instanceConfig().defaultPrefix)}.`,
+						`Voltou para ${inlineCode(instanceConfig().defaultPrefix)}.`,
 					);
 					return;
 				}

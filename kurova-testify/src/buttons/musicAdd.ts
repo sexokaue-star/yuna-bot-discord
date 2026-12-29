@@ -11,7 +11,7 @@ const QUERY_FIELD = "query";
 
 /** Re-checked on the submit as well, because a form can sit open while a role or a switch changes. */
 async function requireMusicAccess(interaction: ComponentInteraction, client: TestifyClient): Promise<GuildMember> {
-	if (!interaction.inCachedGuild()) throw new UserFacingError("This only works inside a server.");
+	if (!interaction.inCachedGuild()) throw new UserFacingError("Isso só funciona dentro de um servidor.");
 	const { guild, member } = interaction;
 	const refusal = await checkMusicControl(client, { userId: interaction.user.id, guildId: guild.id, member });
 	if (refusal !== null) throw new UserFacingError(refusalText(refusal));
@@ -33,12 +33,12 @@ export default defineButton({
 				modalForm({
 					id: MUSIC_ADD_ID,
 					action: "submit",
-					title: "Add to the queue",
+					title: "Adicionar à fila",
 					fields: [
 						{
 							id: QUERY_FIELD,
-							label: "A link, or what to search for",
-							placeholder: "Artist and title, or a YouTube or SoundCloud link",
+							label: "Um link, ou o que buscar",
+							placeholder: "Artista e título, ou um link do YouTube ou SoundCloud",
 							maxLength: 500,
 						},
 					],

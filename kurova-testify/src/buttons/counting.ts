@@ -40,7 +40,7 @@ export default recordsSettings(
 		async run(interaction, context) {
 			if (interaction.guild === null) return;
 
-			requireManageServer(interaction, "change counting");
+			requireManageServer(interaction, "alterar a contagem");
 
 			const guild = interaction.guild;
 			const ownerId = interaction.user.id;
@@ -58,7 +58,7 @@ export default recordsSettings(
 					await setCounting(guild.id, channelId, state.goal);
 					await show(
 						{ ...state, channelId, canPost: true },
-						state.channelId === null ? "Counting starts at **1**." : undefined,
+						state.channelId === null ? "A contagem começa no **1**." : undefined,
 					);
 					return;
 				}
@@ -67,7 +67,7 @@ export default recordsSettings(
 					if (state.channelId === null) return;
 
 					await resetCount(guild.id);
-					await show({ ...state, count: 0 }, "Back to **1**.");
+					await show({ ...state, count: 0 }, "Voltou para o **1**.");
 					return;
 				}
 
@@ -80,11 +80,11 @@ export default recordsSettings(
 							id: COUNTING_PANEL_ID,
 							action: "save-goal",
 							args: [ownerId],
-							title: "Counting goal",
+							title: "Meta da contagem",
 							fields: [
 								{
 									id: "goal",
-									label: `Between ${COUNTING_LIMITS.minGoal} and ${COUNTING_LIMITS.maxGoal}`,
+									label: `Entre ${COUNTING_LIMITS.minGoal} e ${COUNTING_LIMITS.maxGoal}`,
 									value: String(state.goal),
 								},
 							],
@@ -97,20 +97,23 @@ export default recordsSettings(
 					if (!interaction.isModalSubmit()) return;
 					if (state.channelId === null) return;
 
-					const parsed = parseWholeNumber(interaction.fields.getTextInputValue("goal"), "Goal", {
+					const parsed = parseWholeNumber(interaction.fields.getTextInputValue("goal"), "Meta", {
 						min: COUNTING_LIMITS.minGoal,
 						max: COUNTING_LIMITS.maxGoal,
 					});
 					if (!parsed.ok) throw new UserFacingError(parsed.reason);
 
 					await setCounting(guild.id, state.channelId, parsed.value);
-					await show({ ...state, goal: parsed.value }, `Counting up to **${formatNumber(parsed.value)}**.`);
+					await show({ ...state, goal: parsed.value }, `Contando até **${formatNumber(parsed.value)}**.`);
 					return;
 				}
 
 				case "off": {
 					await disableCounting(guild.id);
-					await show({ channelId: null, count: 0, goal: COUNTING_LIMITS.maxGoal, canPost: true }, "Counting is off.");
+					await show(
+						{ channelId: null, count: 0, goal: COUNTING_LIMITS.maxGoal, canPost: true },
+						"A contagem está desativada.",
+					);
 					return;
 				}
 

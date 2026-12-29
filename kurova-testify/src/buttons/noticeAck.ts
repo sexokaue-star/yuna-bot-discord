@@ -21,11 +21,11 @@ export default defineButton({
 
 		const [noticeId = ""] = context.args;
 		const claim = await acknowledgeNotice(noticeId, userId);
-		if (claim === "gone") throw new UserFacingError("That notification is not up any more.");
+		if (claim === "gone") throw new UserFacingError("Essa notificação não está mais no ar.");
 		if (claim === "already") {
 			await interaction.reply(
 				containerPayload({
-					embeds: [embed({ category: "info", description: "👍 You already gave this notification a thumbs up." })],
+					embeds: [embed({ category: "info", description: "👍 Você já deu joinha nessa notificação." })],
 					flags: MessageFlags.Ephemeral,
 				}),
 			);

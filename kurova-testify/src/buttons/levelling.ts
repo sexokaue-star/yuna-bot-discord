@@ -48,7 +48,7 @@ export default recordsSettings(
 			const { guild } = interaction;
 			if (guild === null) return;
 
-			requireManageServer(interaction, "change the levelling settings");
+			requireManageServer(interaction, "alterar as configurações de níveis");
 
 			const guildId = guild.id;
 			const ownerId = interaction.user.id;
@@ -59,7 +59,7 @@ export default recordsSettings(
 			// A reward is handed to whoever reaches the level, so whoever chooses it passes the dashboard's checks.
 			const refuseReward = async (roleId: string): Promise<void> => {
 				const member = await guild.members.fetch(ownerId).catch(() => null);
-				if (member === null) throw new UserFacingError("I could not find you in this server.");
+				if (member === null) throw new UserFacingError("Não consegui encontrar você neste servidor.");
 				const problem = chooserProblem(member, roleId, guild);
 				if (problem !== null) throw new UserFacingError(escapeMarkdown(problem));
 			};
@@ -87,21 +87,27 @@ export default recordsSettings(
 				case "toggle":
 					await save(
 						{ ...config, enabled: !config.enabled },
-						config.enabled ? "Levelling is off. XP already earned is kept." : "Levelling is on.",
+						config.enabled ? "Os níveis estão desativados. O XP já ganho é mantido." : "Os níveis estão ativados.",
 					);
 					return;
 
 				case "announce":
-					await save({ ...config, announce: !config.announce }, config.announce ? "Level-ups are silent." : undefined);
+					await save(
+						{ ...config, announce: !config.announce },
+						config.announce ? "As subidas de nível são silenciosas." : undefined,
+					);
 					return;
 
 				case "here":
-					await save({ ...config, levelUpChannelId: null }, "Level-ups are announced wherever the member was talking.");
+					await save(
+						{ ...config, levelUpChannelId: null },
+						"As subidas de nível são anunciadas onde o membro estava conversando.",
+					);
 					return;
 
 				case "reset": {
 					await deleteLevelSettings(guildId);
-					await show(await currentConfig(guildId), "Configuration cleared. Earned XP is untouched.");
+					await show(await currentConfig(guildId), "Configuração limpa. O XP ganho não foi alterado.");
 					return;
 				}
 
@@ -131,7 +137,7 @@ export default recordsSettings(
 					if (roleId === undefined) return;
 
 					const boost = config.boosts.find((entry) => entry.roleId === roleId);
-					if (boost === undefined) throw new UserFacingError("That role is not boosting any more. Reopen the panel.");
+					if (boost === undefined) throw new UserFacingError("Esse cargo não dá mais bônus. Abra o painel de novo.");
 
 					await save({ ...config, boosts: withBoost(config.boosts, roleId, nextMultiplier(boost.multiplier)) });
 					return;
@@ -149,11 +155,11 @@ export default recordsSettings(
 							id: LEVEL_PANEL_ID,
 							action: "reward-level",
 							args: [tab, roleId, ownerId],
-							title: "Give this role at which level?",
+							title: "Dar este cargo em qual nível?",
 							fields: [
 								{
 									id: "level",
-									label: `Level (1 to ${LEVEL_LIMITS.maxRewardLevel})`,
+									label: `Nível (1 a ${LEVEL_LIMITS.maxRewardLevel})`,
 									placeholder: "10",
 									maxLength: 3,
 								},
@@ -170,7 +176,7 @@ export default recordsSettings(
 					if (roleId === undefined) return;
 					await refuseReward(roleId);
 
-					const parsed = parseWholeNumber(interaction.fields.getTextInputValue("level"), "Level", {
+					const parsed = parseWholeNumber(interaction.fields.getTextInputValue("level"), "Nível", {
 						min: 1,
 						max: LEVEL_LIMITS.maxRewardLevel,
 					});
@@ -178,10 +184,10 @@ export default recordsSettings(
 
 					const rewards = withReward(config.rewards, parsed.value, roleId);
 					if (rewards === config.rewards) {
-						throw new UserFacingError(`You already have ${LEVEL_LIMITS.maxRewards} rewards. Remove one first.`);
+						throw new UserFacingError(`Você já tem ${LEVEL_LIMITS.maxRewards} recompensas. Remova uma primeiro.`);
 					}
 
-					await save({ ...config, rewards }, `<@&${roleId}> is now given at level ${parsed.value}.`);
+					await save({ ...config, rewards }, `<@&${roleId}> agora é dado no nível ${parsed.value}.`);
 					return;
 				}
 
@@ -198,8 +204,8 @@ export default recordsSettings(
 					await save(
 						{ ...config, stackRewards: !config.stackRewards },
 						config.stackRewards
-							? "Members will keep only their highest reward from now on."
-							: "Members will keep every reward they earn.",
+							? "A partir de agora, os membros manterão só a maior recompensa."
+							: "Os membros manterão todas as recompensas que ganharem.",
 					);
 					return;
 

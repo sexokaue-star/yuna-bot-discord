@@ -21,7 +21,7 @@ export default defineButton({
 		const guild = interaction.guild;
 		if (guild === null) return;
 
-		requireManageServer(interaction, "change scheduled messages");
+		requireManageServer(interaction, "alterar as mensagens agendadas");
 
 		const ownerId = interaction.user.id;
 		const [id = ""] = context.args;
@@ -53,8 +53,8 @@ export default defineButton({
 							id: SCHEDULE_PANEL_ID,
 							action: "save-time",
 							args: [id, ownerId],
-							title: "When to post it",
-							fields: [{ id: "in", label: "How long from now", placeholder: "30m, 2h or 3d" }],
+							title: "Quando postar",
+							fields: [{ id: "in", label: "Daqui a quanto tempo", placeholder: "30m, 2h ou 3d" }],
 						}),
 					);
 				}
@@ -62,7 +62,7 @@ export default defineButton({
 
 			case "save-time":
 				await changeSchedule(guild, id, { nextAt: postIn(formValue(interaction, "in")) }, ownerId);
-				await editor("Moved.");
+				await editor("Movida.");
 				return;
 
 			case "edit":
@@ -72,11 +72,11 @@ export default defineButton({
 							id: SCHEDULE_PANEL_ID,
 							action: "save-message",
 							args: [id, ownerId],
-							title: "Scheduled message",
+							title: "Mensagem agendada",
 							fields: [
 								{
 									id: "message",
-									label: "What to post",
+									label: "O que postar",
 									paragraph: true,
 									maxLength: SCHEDULE_LIMITS.maxMessage,
 									value: (await readSchedule(guild, id)).message,
@@ -89,7 +89,7 @@ export default defineButton({
 
 			case "save-message":
 				await changeSchedule(guild, id, { message: formValue(interaction, "message") }, ownerId);
-				await editor("Saved.");
+				await editor("Salvo.");
 				return;
 
 			case "repeat": {
@@ -103,7 +103,7 @@ export default defineButton({
 				const channelId = await pickedChannelId(interaction, guild);
 				if (channelId === null) return;
 				await changeSchedule(guild, id, { channelId }, ownerId);
-				await editor(`It will post in <#${channelId}>.`);
+				await editor(`Ela será postada em <#${channelId}>.`);
 				return;
 			}
 
@@ -116,7 +116,7 @@ export default defineButton({
 				await removeSchedule(guild, id);
 				await redrawPanel(
 					interaction,
-					scheduleHub((await readSchedules(guild)).messages, ownerId, "Deleted. It will not be posted."),
+					scheduleHub((await readSchedules(guild)).messages, ownerId, "Apagada. Ela não será postada."),
 				);
 				return;
 

@@ -22,10 +22,11 @@ export default defineButton({
 
 		const [menuId = ""] = context.args;
 		const menu = await findRoleMenu(guild.id, menuId);
-		if (menu === null) throw new UserFacingError("This role menu has been deleted. Ask a manager for a new one.");
+		if (menu === null)
+			throw new UserFacingError("Este menu de cargos foi apagado. Peça outro a quem gerencia o servidor.");
 
 		const member = await guild.members.fetch(interaction.user.id).catch(() => null);
-		if (member === null) throw new UserFacingError("I could not find you in this server.");
+		if (member === null) throw new UserFacingError("Não consegui encontrar você neste servidor.");
 
 		if (context.action === "open" && interaction.isButton()) {
 			await interaction.reply({
@@ -43,7 +44,7 @@ export default defineButton({
 		const roleIds = replacesAll ? menu.roleIds : menu.roleIds.filter((roleId) => shown.has(roleId));
 		const outcome = await applyRolePicks(guild, { ...menu, roleIds }, member, interaction.values);
 		const names = (ids: string[]): string[] =>
-			ids.map((id) => escapeMarkdown(guild.roles.cache.get(id)?.name ?? "a deleted role"));
+			ids.map((id) => escapeMarkdown(guild.roles.cache.get(id)?.name ?? "um cargo apagado"));
 		const refreshed = await guild.members.fetch({ user: member.id, force: true }).catch(() => member);
 
 		await interaction.update(

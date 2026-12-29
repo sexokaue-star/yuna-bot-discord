@@ -27,7 +27,7 @@ export default defineButton({
 		if (!guild) throw new UserFacingError(strings.generic.guildOnly);
 
 		const setup = await getTicketSetup(guild.id, { evenIfOff: context.action !== "open" });
-		if (!setup) throw new UserFacingError("The ticket system is not configured in this server.");
+		if (!setup) throw new UserFacingError("O sistema de tickets não está configurado neste servidor.");
 
 		// The panel button is pressed outside any ticket, so it runs before the checks every other action needs.
 		if (context.action === "open") {
@@ -50,7 +50,7 @@ export default defineButton({
 		}
 
 		const ticket = await getTicketByChannel(interaction.channelId ?? "");
-		if (!ticket) throw new UserFacingError("This is not a ticket channel.");
+		if (!ticket) throw new UserFacingError("Este não é um canal de ticket.");
 
 		const channel = interaction.channel;
 		if (channel?.type !== ChannelType.GuildText) throw new UserFacingError(strings.ticket.error);

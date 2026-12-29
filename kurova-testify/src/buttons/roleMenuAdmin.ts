@@ -25,8 +25,8 @@ import { ROLE_MENU_LIMITS, roleMenuBody } from "@testify/shared";
 function wordingFrom(interaction: ComponentInteraction): { title: string; description: string } {
 	const title = roleMenuBody.shape.title.safeParse(formValue(interaction, "title"));
 	const description = roleMenuBody.shape.description.safeParse(formValue(interaction, "description"));
-	if (!title.success) throw new UserFacingError("A menu needs a title of up to 80 characters, without HTML.");
-	if (!description.success) throw new UserFacingError("Keep the description under 1,000 characters, without HTML.");
+	if (!title.success) throw new UserFacingError("Um menu precisa de um título com até 80 caracteres, sem HTML.");
+	if (!description.success) throw new UserFacingError("Mantenha a descrição com menos de 1.000 caracteres, sem HTML.");
 
 	return { title: title.data, description: description.data };
 }
@@ -36,22 +36,22 @@ function wordingForm(action: string, args: string[], menu?: StoredRoleMenu): Ret
 		id: ROLE_MENU_ADMIN_ID,
 		action,
 		args,
-		title: menu === undefined ? "New role menu" : "Role menu wording",
+		title: menu === undefined ? "Novo menu de cargos" : "Textos do menu de cargos",
 		fields: [
 			{
 				id: "title",
-				label: "Title",
+				label: "Título",
 				maxLength: ROLE_MENU_LIMITS.maxTitle,
-				placeholder: "Pick your roles",
+				placeholder: "Escolha seus cargos",
 				value: menu?.title ?? "",
 			},
 			{
 				id: "description",
-				label: "Description",
+				label: "Descrição",
 				paragraph: true,
 				required: false,
 				maxLength: ROLE_MENU_LIMITS.maxDescription,
-				placeholder: "What these roles are for, shown above the list.",
+				placeholder: "Para que servem esses cargos, mostrado acima da lista.",
 				value: menu?.description ?? "",
 			},
 		],
@@ -60,7 +60,7 @@ function wordingForm(action: string, args: string[], menu?: StoredRoleMenu): Ret
 
 async function menuOf(guild: Guild, menuId: string): Promise<StoredRoleMenu> {
 	const menu = await findRoleMenu(guild.id, menuId);
-	if (menu === null) throw new UserFacingError("That role menu has been deleted.");
+	if (menu === null) throw new UserFacingError("Esse menu de cargos foi apagado.");
 
 	return menu;
 }
@@ -74,7 +74,7 @@ export default defineButton({
 		if (guild === null) return;
 
 		if (!interaction.inCachedGuild() || !interaction.member.permissions.has(PermissionFlagsBits.ManageRoles)) {
-			throw new UserFacingError("You need the Manage Roles permission to change role menus.");
+			throw new UserFacingError("Você precisa da permissão Gerenciar Cargos para alterar os menus de cargos.");
 		}
 
 		const ownerId = interaction.user.id;
@@ -92,7 +92,7 @@ export default defineButton({
 			case "new": {
 				if (!interaction.isButton()) return;
 				if ((await countRoleMenus(guild.id)) >= ROLE_MENU_LIMITS.maxPerGuild) {
-					throw new UserFacingError("That is as many menus as a server can have. Delete one to make another.");
+					throw new UserFacingError("Esse é o máximo de menus que um servidor pode ter. Apague um para criar outro.");
 				}
 
 				await interaction.showModal(wordingForm("new-save", [ownerId]));
@@ -102,14 +102,14 @@ export default defineButton({
 			case "new-save": {
 				const wording = wordingFrom(interaction);
 				if ((await countRoleMenus(guild.id)) >= ROLE_MENU_LIMITS.maxPerGuild) {
-					throw new UserFacingError("That is as many menus as a server can have. Delete one to make another.");
+					throw new UserFacingError("Esse é o máximo de menus que um servidor pode ter. Apague um para criar outro.");
 				}
 
 				const channelId = interaction.channelId ?? guild.systemChannelId;
-				if (channelId === null) throw new UserFacingError("Open `/role-menu` from a text channel.");
+				if (channelId === null) throw new UserFacingError("Abra `/menu-cargos` em um canal de texto.");
 
 				const menu = await createRoleMenu(guild.id, { ...wording, channelId, roleIds: [], mode: "many" }, ownerId);
-				await redrawPanel(interaction, editor(menu, { note: "Made. Pick the roles to offer, then post it." }));
+				await redrawPanel(interaction, editor(menu, { note: "Criado. Escolha os cargos a oferecer e depois poste." }));
 				return;
 			}
 
@@ -128,7 +128,7 @@ export default defineButton({
 			case "text-save": {
 				const wording = wordingFrom(interaction);
 				const result = await changeRoleMenu(guild, await menuOf(guild, menuId), wording, ownerId);
-				await redrawPanel(interaction, editor(result.menu, withNote(result.note ?? "Wording saved.")));
+				await redrawPanel(interaction, editor(result.menu, withNote(result.note ?? "Textos salvos.")));
 				return;
 			}
 
@@ -144,7 +144,7 @@ export default defineButton({
 				if (!interaction.isRoleSelectMenu()) return;
 
 				const member = await guild.members.fetch(ownerId).catch(() => null);
-				if (member === null) throw new UserFacingError("I could not find you in this server.");
+				if (member === null) throw new UserFacingError("Não consegui encontrar você neste servidor.");
 
 				const { kept, refused } = splitOffer(interaction.values, (roleId) => offerProblem(member, roleId, guild));
 				const result = await changeRoleMenu(guild, await menuOf(guild, menuId), { roleIds: kept }, ownerId);
@@ -164,7 +164,7 @@ export default defineButton({
 			case "post": {
 				const menu = await menuOf(guild, menuId);
 				const messageId = await publishRoleMenu(guild, menu);
-				await redrawPanel(interaction, editor({ ...menu, messageId }, { note: `Posted in <#${menu.channelId}>.` }));
+				await redrawPanel(interaction, editor({ ...menu, messageId }, { note: `Postado em <#${menu.channelId}>.` }));
 				return;
 			}
 
@@ -180,7 +180,10 @@ export default defineButton({
 				const menu = await menuOf(guild, menuId);
 				await takeDownRoleMenu(guild, menu);
 				await deleteRoleMenu(guild.id, menu.id);
-				await redrawPanel(interaction, roleMenuHub(await listRoleMenus(guild.id), ownerId, `Deleted ${menu.title}.`));
+				await redrawPanel(
+					interaction,
+					roleMenuHub(await listRoleMenus(guild.id), ownerId, `${menu.title} foi apagado.`),
+				);
 				return;
 			}
 

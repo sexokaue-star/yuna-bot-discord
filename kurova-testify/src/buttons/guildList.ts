@@ -7,7 +7,7 @@ export default paginatedButton<GuildSummary>({
 	pageSize: GUILD_PAGE_SIZE,
 	// Asked on every page as `/guild-list` asks it, so somebody no longer an owner cannot keep paging.
 	resolve: (_key, context) => {
-		if (!context.client.isOwner(context.userId)) throw new UserFacingError("Only the bot's owners can use these.");
+		if (!context.client.isOwner(context.userId)) throw new UserFacingError("Só os donos do bot podem usar isto.");
 		return Promise.resolve(guildSummaries(context.client));
 	},
 	render: renderGuildPage,

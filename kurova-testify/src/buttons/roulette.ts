@@ -81,12 +81,12 @@ export default defineButton({
 						id: ROULETTE_ID,
 						action: "numset",
 						args: [roundId],
-						title: "Bet on numbers",
+						title: "Apostar em números",
 						fields: [
 							{
 								id: "numbers",
-								label: "Which numbers? One chip on each.",
-								placeholder: "e.g. 17, or 7 17 32",
+								label: "Quais números? Uma ficha em cada um.",
+								placeholder: "ex.: 17, ou 7 17 32",
 								maxLength: 60,
 							},
 						],
@@ -97,7 +97,7 @@ export default defineButton({
 			case "numset": {
 				if (!interaction.isModalSubmit() || !interaction.isFromMessage()) return;
 				const numbers = parseNumbers(interaction.fields.getTextInputValue("numbers"));
-				if (numbers === null) throw new UserFacingError("Give numbers from 0 to 36, like `17` or `7 17 32`.");
+				if (numbers === null) throw new UserFacingError("Informe números de 0 a 36, como `17` ou `7 17 32`.");
 
 				await interaction.deferUpdate();
 				await admit(context.client, seat);
@@ -118,8 +118,8 @@ export default defineButton({
 						id: ROULETTE_ID,
 						action: "chipset",
 						args: [roundId],
-						title: "Change your chip",
-						fields: [{ id: "chip", label: "How much is each of your chips?", placeholder: "e.g. 250, half or all" }],
+						title: "Alterar sua ficha",
+						fields: [{ id: "chip", label: "Quanto vale cada ficha sua?", placeholder: "ex.: 250, half ou all" }],
 					}),
 				);
 				return;
@@ -164,7 +164,7 @@ export default defineButton({
 				if (!Number.isSafeInteger(chip) || chip <= 0) return;
 				const isPrivate = access === "private";
 				if (isPrivate && hostId !== seat.userId) {
-					throw new UserFacingError("That was a private table. Open your own with `/casino roulette`.");
+					throw new UserFacingError("Essa era uma mesa privada. Abra a sua com `/cassino roleta`.");
 				}
 
 				await interaction.deferUpdate();
@@ -174,7 +174,7 @@ export default defineButton({
 					{ userId: seat.userId, name: seat.name, private: isPrivate },
 					chip,
 				);
-				if (round === null) throw new UserFacingError("A new round is already starting here.");
+				if (round === null) throw new UserFacingError("Uma nova rodada já está começando aqui.");
 				await redraw(interaction, String(round._id));
 				return;
 			}

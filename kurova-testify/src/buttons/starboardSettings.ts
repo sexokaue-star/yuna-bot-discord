@@ -21,7 +21,7 @@ export default recordsSettings(
 			const guild = interaction.guild;
 			if (guild === null) return;
 
-			requireManageServer(interaction, "change the starboard");
+			requireManageServer(interaction, "alterar o quadro de estrelas");
 
 			const ownerId = interaction.user.id;
 			const current = await readStarboardSettings(guild);
@@ -32,11 +32,11 @@ export default recordsSettings(
 						id: STARBOARD_SETTINGS_ID,
 						action: "save-threshold",
 						args: [ownerId],
-						title: "Stars needed",
+						title: "Estrelas necessárias",
 						fields: [
 							{
 								id: "threshold",
-								label: `Stars needed (${String(STARBOARD_LIMITS.minThreshold)} to ${String(STARBOARD_LIMITS.maxThreshold)})`,
+								label: `Estrelas necessárias (${String(STARBOARD_LIMITS.minThreshold)} a ${String(STARBOARD_LIMITS.maxThreshold)})`,
 								value: String(current.threshold),
 								maxLength: 2,
 							},
@@ -52,18 +52,18 @@ export default recordsSettings(
 			if (interaction.isModalSubmit() && context.action === "save-threshold") {
 				const threshold = parseThreshold(interaction.fields.getTextInputValue("threshold"));
 				settings = await applyStarboardSettings(guild, { threshold }, ownerId);
-				note = `A message now needs ${String(threshold)} ⭐.`;
+				note = `Agora uma mensagem precisa de ${String(threshold)} ⭐.`;
 			} else if (interaction.isChannelSelectMenu() && context.action === "channel") {
 				const channelId = await pickedChannelId(interaction, guild, BOARD_NEEDS);
 				if (channelId === null) return;
 				settings = await applyStarboardSettings(guild, { channelId }, ownerId);
-				note = `Starred messages will be reposted in <#${channelId}>.`;
+				note = `As mensagens com estrelas serão repostadas em <#${channelId}>.`;
 			} else if (interaction.isButton() && context.action === "self") {
 				settings = await applyStarboardSettings(guild, { selfStar: !current.selfStar }, ownerId);
-				note = settings.selfStar ? "The author's own star counts." : "The author's own star no longer counts.";
+				note = settings.selfStar ? "A estrela do próprio autor conta." : "A estrela do próprio autor não conta mais.";
 			} else if (interaction.isButton() && context.action === "toggle") {
 				settings = await applyStarboardSettings(guild, { enabled: !current.enabled }, ownerId);
-				note = settings.enabled ? "The starboard is on." : "The starboard is off.";
+				note = settings.enabled ? "O quadro de estrelas está ativado." : "O quadro de estrelas está desativado.";
 			} else {
 				return;
 			}

@@ -27,7 +27,7 @@ export const EMBED_COLOURS = [
 
 export type EmbedColour = (typeof EMBED_COLOURS)[number]["value"];
 
-export const ANNOUNCEMENT_STYLES = ["text", "embed"] as const;
+export const ANNOUNCEMENT_STYLES = ["text", "embed", "container"] as const;
 
 export type AnnouncementStyle = (typeof ANNOUNCEMENT_STYLES)[number];
 

@@ -4,7 +4,7 @@ import { createMiddleware } from "hono/factory";
 import { type ApiBindings, readerOf } from "@api/context";
 import { badRequest, forbidden, notInGuild } from "@api/errors";
 import { botName } from "@core/brand";
-import { humanisePermission } from "@lib/format";
+import { permissionName } from "@core/language";
 import { grantProblem } from "@lib/roles";
 
 /** Nothing on the web may reach further than its person could in Discord itself, whatever a request says. */
@@ -19,8 +19,8 @@ export function holdsPermission(context: Context<ApiBindings>, ...flags: bigint[
 /** The permission the matching Discord command asks for. */
 export function demandPermission(context: Context<ApiBindings>, ...flags: bigint[]): void {
 	if (!holdsPermission(context, ...flags)) {
-		const names = new PermissionsBitField(flags).toArray().map(humanisePermission).join(" and ");
-		throw forbidden("missing_permission", `You need the ${names} permission in that server to do that.`);
+		const names = new PermissionsBitField(flags).toArray().map((flag) => permissionName("pt", flag)).join(" e ");
+		throw forbidden("missing_permission", `Você precisa da permissão ${names} nesse servidor para fazer isso.`);
 	}
 }
 
@@ -39,10 +39,10 @@ export function requireBotPermission(...flags: bigint[]): ReturnType<typeof crea
 	return createMiddleware<ApiBindings>(async (context, next) => {
 		const me = context.get("guild")?.members.me ?? null;
 		if (me?.permissions.has(flags) !== true) {
-			const names = new PermissionsBitField(flags).toArray().map(humanisePermission).join(" and ");
+			const names = new PermissionsBitField(flags).toArray().map((flag) => permissionName("pt", flag)).join(" e ");
 			throw forbidden(
 				"bot_missing_permission",
-				`${botName()} needs the ${names} permission in this server to do that.`,
+				`A ${botName()} precisa da permissão ${names} neste servidor para fazer isso.`,
 			);
 		}
 		await next();

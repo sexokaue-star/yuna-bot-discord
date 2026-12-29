@@ -16,7 +16,7 @@ export default recordsSettings(
 			const guild = interaction.guild;
 			if (guild === null) return;
 
-			requireManageServer(interaction, "change birthday posts");
+			requireManageServer(interaction, "alterar as postagens de aniversário");
 
 			const ownerId = interaction.user.id;
 			const current = await readBirthdaySettings(guild);
@@ -27,11 +27,11 @@ export default recordsSettings(
 						id: BIRTHDAY_PANEL_ID,
 						action: "save-message",
 						args: [ownerId],
-						title: "Birthday message",
+						title: "Mensagem de aniversário",
 						fields: [
 							{
 								id: "message",
-								label: "The message",
+								label: "A mensagem",
 								value: current.message,
 								paragraph: true,
 								maxLength: BIRTHDAY_LIMITS.maxMessage,
@@ -47,17 +47,19 @@ export default recordsSettings(
 
 			if (interaction.isModalSubmit() && context.action === "save-message") {
 				const message = sanitiseText(interaction.fields.getTextInputValue("message"));
-				if (message === "") throw new UserFacingError("Write something for the birthday post to say.");
+				if (message === "") throw new UserFacingError("Escreva algo para a postagem de aniversário dizer.");
 				settings = await applyBirthdaySettings(guild, { message }, ownerId);
-				note = "The birthday message is saved.";
+				note = "A mensagem de aniversário foi salva.";
 			} else if (interaction.isChannelSelectMenu() && context.action === "channel") {
 				const channelId = await pickedChannelId(interaction, guild);
 				if (channelId === null) return;
 				settings = await applyBirthdaySettings(guild, { channelId }, ownerId);
-				note = `Birthdays will be posted in <#${channelId}>.`;
+				note = `Os aniversários serão postados em <#${channelId}>.`;
 			} else if (interaction.isButton() && context.action === "toggle") {
 				settings = await applyBirthdaySettings(guild, { enabled: !current.enabled }, ownerId);
-				note = settings.enabled ? "Birthday posts are on." : "Birthday posts are off.";
+				note = settings.enabled
+					? "As postagens de aniversário estão ativadas."
+					: "As postagens de aniversário estão desativadas.";
 			} else {
 				return;
 			}

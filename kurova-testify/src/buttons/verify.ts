@@ -29,7 +29,7 @@ export default defineButton({
 		if (refused !== null) throw new UserFacingError(refusalText(refused));
 
 		const config = await getVerifyConfig(guild.id);
-		if (!config) throw new UserFacingError("Verification is not set up in this server.");
+		if (!config) throw new UserFacingError("A verificação não está configurada neste servidor.");
 
 		if (context.action === "start") {
 			if (!interaction.isButton()) return;
@@ -43,10 +43,10 @@ export default defineButton({
 
 			const modal = new ModalBuilder()
 				.setCustomId(customId("verify", "submit"))
-				.setTitle(`Verification code: ${code}`)
+				.setTitle(`Código de verificação: ${code}`)
 				.addLabelComponents(
 					new LabelBuilder()
-						.setLabel("Type the code shown in the title")
+						.setLabel("Digite o código mostrado no título")
 						.setTextInputComponent(
 							new TextInputBuilder()
 								.setCustomId("code")
@@ -69,14 +69,16 @@ export default defineButton({
 		if (pending?.code !== supplied) throw new UserFacingError(strings.verification.wrongCode);
 
 		const member = await guild.members.fetch(interaction.user.id).catch(() => null);
-		if (!member) throw new UserFacingError("I could not find you in this server.");
+		if (!member) throw new UserFacingError("Não consegui encontrar você neste servidor.");
 
 		// Asked on every pass, because the role can be moved above the bot or given moderation permissions after setup.
 		const problem = pickProblem(guild.roles.cache.get(config.roleId), guild);
 		if (problem !== null)
-			throw new UserFacingError(`${escapeMarkdown(problem)} Ask the staff to choose another role for verifying.`);
+			throw new UserFacingError(
+				`${escapeMarkdown(problem)} Peça para a equipe escolher outro cargo para a verificação.`,
+			);
 
-		await member.roles.add(config.roleId, "Verification passed");
+		await member.roles.add(config.roleId, "Verificação aprovada");
 		await markVerified(guild.id, interaction.user.id);
 
 		await interaction.reply(

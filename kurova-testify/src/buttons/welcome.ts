@@ -2,7 +2,7 @@ import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { disableWelcome, getWelcome, saveWelcome } from "@database/repositories/welcomeRepository";
-import { containerPayload, modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
+import { modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
 import { readWelcomeConfig, recordsSettings } from "@lib/settings";
 import {
 	canGreet,
@@ -28,7 +28,7 @@ export default recordsSettings(
 		async run(interaction, context) {
 			if (interaction.guild === null) return;
 
-			requireManageServer(interaction, "change the welcome messages");
+			requireManageServer(interaction, "alterar as mensagens de boas-vindas");
 
 			const guild = interaction.guild;
 			const ownerId = interaction.user.id;
@@ -56,7 +56,10 @@ export default recordsSettings(
 					const { message, style } = await readWelcomeConfig(guild.id);
 					const saved = await saveWelcome(guild.id, { channelId, message, style });
 
-					await show(normaliseWelcome(saved), config === null ? "Set up. Press Preview to see it." : undefined);
+					await show(
+						normaliseWelcome(saved),
+						config === null ? "Configurado. Toque em Pré-visualizar para ver." : undefined,
+					);
 					return;
 				}
 
@@ -73,18 +76,18 @@ export default recordsSettings(
 
 				case "edit": {
 					if (!interaction.isMessageComponent()) return;
-					if (config === null) throw new UserFacingError("Pick a channel first.");
+					if (config === null) throw new UserFacingError("Escolha um canal primeiro.");
 
 					await interaction.showModal(
 						modalForm({
 							id: WELCOME_PANEL_ID,
 							action: "save-message",
 							args: [ownerId],
-							title: "The welcome message",
+							title: "A mensagem de boas-vindas",
 							fields: [
 								{
 									id: "message",
-									label: "Use {user}, {server} and {count}",
+									label: "Use {user}, {server} e {count}",
 									paragraph: true,
 									value: config.message,
 									maxLength: WELCOME_LIMITS.maxMessage,
@@ -100,10 +103,10 @@ export default recordsSettings(
 					if (config === null) return;
 
 					const message = interaction.fields.getTextInputValue("message").trim();
-					if (message.length === 0) throw new UserFacingError("The greeting cannot be empty.");
+					if (message.length === 0) throw new UserFacingError("A saudação não pode ficar vazia.");
 
 					await saveWelcome(guild.id, { message });
-					await show({ ...config, message }, "Message updated.");
+					await show({ ...config, message }, "Mensagem atualizada.");
 					return;
 				}
 
@@ -112,10 +115,17 @@ export default recordsSettings(
 					if (interaction.member === null) return;
 
 					const member = await guild.members.fetch(ownerId).catch(() => null);
-					if (member === null) throw new UserFacingError("I could not read your member profile to build a preview.");
+					if (member === null)
+						throw new UserFacingError("Não consegui ler o seu perfil de membro para montar a pré-visualização.");
 
 					const greeting = await greetingFor(member, config, await getWelcome(guild.id));
-					await interaction.reply(containerPayload({ ...greeting, flags: MessageFlags.Ephemeral }));
+					await interaction.reply({
+						...greeting,
+						flags:
+							greeting.flags === undefined
+								? MessageFlags.Ephemeral
+								: [MessageFlags.Ephemeral, MessageFlags.IsComponentsV2],
+					});
 					return;
 				}
 
@@ -123,13 +133,13 @@ export default recordsSettings(
 					if (config === null) return;
 
 					await saveWelcome(guild.id, { background: null });
-					await show({ ...config, hasBackground: false }, "Background removed. The card uses the default again.");
+					await show({ ...config, hasBackground: false }, "Fundo removido. O cartão voltou ao padrão.");
 					return;
 				}
 
 				case "off": {
 					await disableWelcome(guild.id);
-					await show(null, "Nobody will be greeted from now on.");
+					await show(null, "Ninguém será recebido a partir de agora.");
 					return;
 				}
 

@@ -18,21 +18,21 @@ function responderForm(action: string, args: string[], responder?: AutoResponder
 		id: AUTO_RESPONDER_PANEL_ID,
 		action,
 		args,
-		title: responder === undefined ? "New auto-responder" : "Auto-responder",
+		title: responder === undefined ? "Nova resposta automática" : "Resposta automática",
 		fields: [
 			{
 				id: "trigger",
-				label: "The words it answers",
+				label: "As palavras que ela responde",
 				maxLength: AUTO_RESPONDER_LIMITS.maxTrigger,
-				placeholder: "how do i get roles",
+				placeholder: "como pego cargos",
 				value: responder?.trigger ?? "",
 			},
 			{
 				id: "reply",
-				label: "What it replies",
+				label: "O que ela responde",
 				paragraph: true,
 				maxLength: AUTO_RESPONDER_LIMITS.maxReply,
-				placeholder: "Pick them in #roles.",
+				placeholder: "Escolha no #cargos.",
 				value: responder?.reply ?? "",
 			},
 		],
@@ -51,7 +51,7 @@ export default defineButton({
 		const guild = interaction.guild;
 		if (guild === null) return;
 
-		requireManageServer(interaction, "change auto-responders");
+		requireManageServer(interaction, "alterar as respostas automáticas");
 
 		const ownerId = interaction.user.id;
 		const [id = ""] = context.args;
@@ -67,7 +67,7 @@ export default defineButton({
 				const responder = await addAutoResponder(guild.id, { ...typed(interaction), match: "word" }, ownerId);
 				await redrawPanel(
 					interaction,
-					autoResponderEditor({ responder, note: "Added. It answers from now on." }, ownerId),
+					autoResponderEditor({ responder, note: "Adicionada. Ela responde a partir de agora." }, ownerId),
 				);
 				return;
 			}
@@ -93,7 +93,7 @@ export default defineButton({
 					{ ...typed(interaction), match: current.match },
 					ownerId,
 				);
-				await redrawPanel(interaction, autoResponderEditor({ responder, note: "Saved." }, ownerId));
+				await redrawPanel(interaction, autoResponderEditor({ responder, note: "Salvo." }, ownerId));
 				return;
 			}
 
@@ -122,7 +122,7 @@ export default defineButton({
 
 			case "delete-yes":
 				await removeAutoResponder(guild.id, id);
-				await hub("Deleted. It no longer answers.");
+				await hub("Apagada. Ela não responde mais.");
 				return;
 
 			case "hub":

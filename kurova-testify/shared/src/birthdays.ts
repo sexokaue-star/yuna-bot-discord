@@ -9,7 +9,7 @@ export const BIRTHDAY_LIMITS = {
 
 export const BIRTHDAY_PLACEHOLDERS = ["{user}", "{username}", "{server}"] as const;
 
-export const DEFAULT_BIRTHDAY_MESSAGE = "Happy birthday, {user}! 🎂";
+export const DEFAULT_BIRTHDAY_MESSAGE = "Feliz aniversário, {user}! 🎂";
 
 export const MONTHS = [
 	"January",

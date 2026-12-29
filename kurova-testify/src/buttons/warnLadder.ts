@@ -11,7 +11,7 @@ import {
 } from "@lib/moderation";
 import { expiryOf, stepFromValue, WARN_LIMITS, type WarnStep } from "@testify/shared";
 
-const STALE = "That step has changed since this panel was drawn. Open it again with `/warn punishments`.";
+const STALE = "Esse passo mudou desde que este painel foi aberto. Abra de novo com `/advertir punicoes`.";
 
 export default defineButton({
 	id: WARN_LADDER_ID,
@@ -21,7 +21,7 @@ export default defineButton({
 		const guild = interaction.guild;
 		if (guild === null || !interaction.isMessageComponent()) return;
 
-		requireManageServer(interaction, "change warning punishments");
+		requireManageServer(interaction, "alterar as punições por advertência");
 
 		const { steps } = await readWarnLadder(guild.id);
 		let next: WarnStep[];
@@ -49,19 +49,19 @@ export default defineButton({
 			}
 
 			next = steps.map((current, at) => (at === index ? step : current));
-			note = `Warning ${String(index + 1)} now means: ${stepLabel(step)}.`;
+			note = `A advertência ${String(index + 1)} agora significa: ${stepLabel(step)}.`;
 		} else if (action === "add") {
 			if (steps.length >= WARN_LIMITS.maxSteps) {
-				throw new UserFacingError(`A server can set up to ${String(WARN_LIMITS.maxSteps)} steps.`);
+				throw new UserFacingError(`Um servidor pode definir até ${String(WARN_LIMITS.maxSteps)} passos.`);
 			}
 
 			next = [...steps, { action: "warn" }];
-			note = `Added warning ${String(next.length)}. Pick what it does from its menu.`;
+			note = `Advertência ${String(next.length)} adicionada. Escolha o que ela faz no menu dela.`;
 		} else if (action === "pop") {
 			if (steps.length === 0) throw new UserFacingError(STALE);
 
 			next = steps.slice(0, -1);
-			note = `Removed warning ${String(steps.length)}.`;
+			note = `Advertência ${String(steps.length)} removida.`;
 		} else {
 			return;
 		}

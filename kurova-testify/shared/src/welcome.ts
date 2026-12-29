@@ -8,7 +8,7 @@ export const WELCOME_LIMITS = {
 	maxBackgroundBytes: 4 * 1024 * 1024,
 } as const;
 
-export const WELCOME_STYLES = ["text", "embed", "card"] as const;
+export const WELCOME_STYLES = ["text", "embed", "container", "card"] as const;
 
 export type WelcomeStyle = (typeof WELCOME_STYLES)[number];
 
@@ -20,7 +20,7 @@ export const WELCOME_PLACEHOLDERS = ["{user}", "{username}", "{server}", "{count
 
 export type WelcomePlaceholder = (typeof WELCOME_PLACEHOLDERS)[number];
 
-export const DEFAULT_WELCOME_MESSAGE = "Welcome to **{server}**, {user}! You are member **{count}**.";
+export const DEFAULT_WELCOME_MESSAGE = "Boas-vindas a **{server}**, {user}! Você é o membro **{count}**.";
 
 interface GreetingContext {
 	mention: string;

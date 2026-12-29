@@ -11,10 +11,10 @@ export default defineButton({
 		if (!interaction.isButton()) return;
 
 		const [targetId, viewerId = interaction.user.id] = args;
-		if (targetId === undefined) throw new UserFacingError("That button is no longer valid.");
+		if (targetId === undefined) throw new UserFacingError("Esse botão não é mais válido.");
 
 		const target = await client.users.fetch(targetId).catch(() => null);
-		if (!target) throw new UserFacingError("I could not find that user any more.");
+		if (!target) throw new UserFacingError("Não consegui encontrar esse usuário.");
 
 		if (action === "info") {
 			const member = await interaction.guild?.members.fetch(targetId).catch(() => null);

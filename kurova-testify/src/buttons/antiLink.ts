@@ -1,7 +1,7 @@
 import { defineButton } from "@core/button";
 import { disableAntiLink, getAntiLink, setAntiLink } from "@database/repositories/antiLinkRepository";
 import { requireManageServer } from "@lib/discord";
-import { humanisePermission } from "@lib/format";
+import { permissionName, readerLanguage } from "@core/language";
 import {
 	ANTILINK_PANEL_ID,
 	antiLinkPanel,
@@ -32,7 +32,7 @@ export default recordsSettings(
 			if (interaction.guild === null) return;
 			if (!interaction.isMessageComponent()) return;
 
-			requireManageServer(interaction, "change link removal");
+			requireManageServer(interaction, "alterar a remoção de links");
 
 			const guildId = interaction.guild.id;
 			const ownerId = interaction.user.id;
@@ -46,12 +46,12 @@ export default recordsSettings(
 				case "toggle": {
 					if (state.enabled) {
 						await disableAntiLink(guildId);
-						await show({ ...state, enabled: false }, "Links are allowed again.");
+						await show({ ...state, enabled: false }, "Os links voltaram a ser permitidos.");
 						return;
 					}
 
 					await setAntiLink(guildId, state.bypass);
-					await show({ ...state, enabled: true }, "Links will be removed from now on.");
+					await show({ ...state, enabled: true }, "Os links serão removidos a partir de agora.");
 					return;
 				}
 
@@ -63,7 +63,10 @@ export default recordsSettings(
 					if (chosen === undefined || !isBypassPermission(chosen)) return;
 
 					await setAntiLink(guildId, chosen);
-					await show({ ...state, bypass: chosen }, `${humanisePermission(chosen)} may still post links.`);
+					await show(
+						{ ...state, bypass: chosen },
+						`Quem tem a permissão ${permissionName(readerLanguage(interaction), chosen)} ainda pode postar links.`,
+					);
 					return;
 				}
 

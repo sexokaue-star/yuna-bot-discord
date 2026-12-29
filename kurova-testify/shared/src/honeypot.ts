@@ -29,10 +29,10 @@ export const HONEYPOT_LIMITS = {
 } as const;
 
 /** Above the warning whatever it says, so nobody can reword the trap into looking like an ordinary channel. */
-export const HONEYPOT_HEADING = "## 🚫 Do not post in this channel";
+export const HONEYPOT_HEADING = "## 🚫 Não poste neste canal";
 
 export const DEFAULT_HONEYPOT_MESSAGE =
-	"This channel is a trap for spam bots and hacked accounts. **Anybody who posts here is removed from the server straight away**, and their recent messages are deleted.\n\nThere is nothing to see or do here, so please talk in another channel.";
+	"Este canal é uma armadilha para bots de spam e contas hackeadas. **Quem postar aqui é removido do servidor na hora**, e as mensagens recentes são apagadas.\n\nNão há nada para ver ou fazer aqui, então converse em outro canal.";
 
 export const DEFAULT_HONEYPOT = {
 	enabled: false,

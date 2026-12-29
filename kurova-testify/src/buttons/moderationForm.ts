@@ -22,7 +22,7 @@ export default defineButton({
 		}
 
 		const target = await client.users.fetch(targetId).catch(() => null);
-		if (target === null) throw new UserFacingError("Discord no longer knows that account.");
+		if (target === null) throw new UserFacingError("O Discord não reconhece mais essa conta.");
 		const reason = interaction.fields.getTextInputValue("reason").trim();
 
 		await interaction.deferReply({ flags: MessageFlags.Ephemeral });

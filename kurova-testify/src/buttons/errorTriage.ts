@@ -42,14 +42,15 @@ export default defineButton({
 	async run(interaction, context) {
 		if (!interaction.isButton() || !isTriageState(context.action)) return;
 
-		const marked = `-# Marked as ${context.action} by ${interaction.user.username}`;
+		const state = { pending: "pendente", solved: "resolvido", unsolved: "não resolvido" }[context.action];
+		const marked = `-# Marcado como ${state} por ${interaction.user.username}`;
 		const original = interaction.message.embeds[0];
 
 		// A report posted before the black containers still carries its embed; a newer one is read back as text.
 		if (original !== undefined) {
 			const updated = EmbedBuilder.from(original)
 				.setColor(theme.colours.default)
-				.setFooter({ text: `Marked as ${context.action} by ${interaction.user.username}` });
+				.setFooter({ text: `Marcado como ${state} por ${interaction.user.username}` });
 
 			await interaction.update(containerPayload({ embeds: [updated], components: [triageRow(context.action)] }));
 			return;
@@ -63,7 +64,12 @@ export default defineButton({
 		for (const component of interaction.message.components) shownIn(component.toJSON(), found);
 		if (found.texts.length === 0) return;
 
-		const body = truncate(found.texts.filter((line) => !line.startsWith("-# Marked as ")).join("\n\n"), 3_800);
+		const body = truncate(
+			found.texts
+				.filter((line) => !line.startsWith("-# Marcado como ") && !line.startsWith("-# Marked as "))
+				.join("\n\n"),
+			3_800,
+		);
 		const parts: ContainerPart[] = [
 			found.thumbnail === null ? text(body) : sectionWithThumbnail(body, found.thumbnail),
 			...found.images.map((url) => gallery(url)),

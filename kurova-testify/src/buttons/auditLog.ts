@@ -74,8 +74,8 @@ export default defineButton({
 				await show(
 					auditPanel,
 					state.enabled
-						? `✅ The main channel is now <#${channelId}>.`
-						: "✅ Audit logging is on, with every kind of event.",
+						? `✅ O canal principal agora é <#${channelId}>.`
+						: "✅ O registro de auditoria está ativado, com todos os tipos de evento.",
 				);
 				return;
 			}
@@ -85,7 +85,7 @@ export default defineButton({
 				if (channelId === null || !isAuditScope(about)) return;
 
 				await save({ routes: [{ scope: about, channelId }] });
-				await show(ownScreen, `✅ Saved. The channel for ${scopeLabel(about)} is <#${channelId}>.`);
+				await show(ownScreen, `✅ Salvo. O canal de ${scopeLabel(about)} é <#${channelId}>.`);
 				return;
 			}
 
@@ -98,7 +98,7 @@ export default defineButton({
 			case "events":
 				if (!interaction.isStringSelectMenu()) return;
 				await save({ events: switched(interaction) });
-				await show(ownScreen, "✅ Saved.");
+				await show(ownScreen, "✅ Salvo.");
 				return;
 
 			case "mute":
@@ -116,7 +116,7 @@ export default defineButton({
 
 			case "all":
 				await save({ events: EVERY_AUDIT_EVENT });
-				await show(auditPanel, "✅ Every kind of event is on.");
+				await show(auditPanel, "✅ Todos os tipos de evento estão ativados.");
 				return;
 
 			case "test": {
@@ -138,7 +138,7 @@ export default defineButton({
 					return;
 				}
 				await disableAuditLog(guild.id);
-				await show(auditPanel, "✅ Audit logging is off.");
+				await show(auditPanel, "✅ O registro de auditoria está desativado.");
 				return;
 
 			case "home":

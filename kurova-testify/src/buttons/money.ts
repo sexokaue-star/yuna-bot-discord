@@ -24,7 +24,7 @@ async function move(
 	const updated = action === "dep" ? await deposit(guildId, userId, amount) : await withdraw(guildId, userId, amount);
 	if (!updated) {
 		throw new UserFacingError(
-			`You do not have ${formatNumber(amount)} in your ${action === "dep" ? "wallet" : "bank"}.`,
+			`Você não tem ${formatNumber(amount)} na sua ${action === "dep" ? "carteira" : "conta do banco"}.`,
 		);
 	}
 
@@ -50,8 +50,8 @@ export default defineButton({
 					id: MONEY_PANEL_ID,
 					action: `${moneyAction(action, origin)}-save`,
 					args: [userId],
-					title: `${moneyTitle(action)} an amount`,
-					fields: [{ id: "amount", label: "How much?", placeholder: "e.g. 250, half or all" }],
+					title: `${moneyTitle(action)} um valor`,
+					fields: [{ id: "amount", label: "Quanto?", placeholder: "ex.: 250, half ou all" }],
 				}),
 			);
 			return;

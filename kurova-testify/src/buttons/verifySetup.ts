@@ -30,7 +30,7 @@ export default recordsSettings(
 		async run(interaction, context) {
 			if (interaction.guild === null) return;
 
-			requireManageServer(interaction, "change verification");
+			requireManageServer(interaction, "alterar a verificação");
 
 			const guild = interaction.guild;
 			const ownerId = interaction.user.id;
@@ -64,7 +64,7 @@ export default recordsSettings(
 
 					// Whoever verifies is given it, so it asks what the dashboard does: Manage Roles, and a role in reach.
 					const member = await guild.members.fetch(ownerId).catch(() => null);
-					if (member === null) throw new UserFacingError("I could not find you in this server.");
+					if (member === null) throw new UserFacingError("Não consegui encontrar você neste servidor.");
 					const problem = chooserProblem(member, roleId, guild, offerProblem);
 					if (problem !== null) {
 						await show(config, escapeMarkdown(problem));
@@ -84,11 +84,11 @@ export default recordsSettings(
 							id: VERIFY_PANEL_ID,
 							action: "save-message",
 							args: [ownerId],
-							title: "What the panel says",
+							title: "O que o painel diz",
 							fields: [
 								{
 									id: "message",
-									label: "Shown above the Verify button",
+									label: "Aparece acima do botão Verificar",
 									paragraph: true,
 									value: config.message,
 									maxLength: VERIFY_LIMITS.maxMessage,
@@ -103,7 +103,7 @@ export default recordsSettings(
 					if (!interaction.isModalSubmit()) return;
 
 					const message = interaction.fields.getTextInputValue("message").trim();
-					if (message.length === 0) throw new UserFacingError("The panel needs something to say.");
+					if (message.length === 0) throw new UserFacingError("O painel precisa dizer alguma coisa.");
 
 					await saveVerifyConfig(guild.id, { message });
 					const next = { ...config, message };
@@ -112,22 +112,25 @@ export default recordsSettings(
 						next.messageId = await publishVerifyPanel(guild, next, readerLanguage(interaction));
 						await saveVerifyConfig(guild.id, { messageId: next.messageId });
 					}
-					await show(next, "Wording updated.");
+					await show(next, "Texto atualizado.");
 					return;
 				}
 
 				case "post": {
-					if (!isReady(config)) throw new UserFacingError("Pick a channel and a role first.");
+					if (!isReady(config)) throw new UserFacingError("Escolha um canal e um cargo primeiro.");
 
 					const messageId = await publishVerifyPanel(guild, config, readerLanguage(interaction));
 					await saveVerifyConfig(guild.id, { messageId });
-					await show({ ...config, messageId }, "Panel posted. Members can verify now.");
+					await show({ ...config, messageId }, "Painel postado. Os membros já podem se verificar.");
 					return;
 				}
 
 				case "off": {
 					await deleteVerifyConfig(guild.id);
-					await show(await currentConfig(guild.id), "Verification is off. The posted panel no longer works.");
+					await show(
+						await currentConfig(guild.id),
+						"A verificação está desativada. O painel postado não funciona mais.",
+					);
 					return;
 				}
 

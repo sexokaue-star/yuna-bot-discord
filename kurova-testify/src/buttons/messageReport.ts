@@ -24,7 +24,7 @@ export default defineButton({
 		await sendReport(interaction.member, channelId, messageId, interaction.fields.getTextInputValue("reason").trim());
 		await interaction.editReply(
 			containerPayload({
-				embeds: [successEmbed("Thank you. The moderators have been sent the message and what you said about it.")],
+				embeds: [successEmbed("Obrigado. Os moderadores receberam a mensagem e o que você disse sobre ela.")],
 			}),
 		);
 	},

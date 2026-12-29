@@ -44,27 +44,31 @@ function rangeForm(options: {
 
 const FORMS: Record<string, Form | undefined> = {
 	messages: rangeForm({
-		title: "Messages between drops",
-		labels: { min: "Fewest messages", max: "Most messages", order: "The fewest cannot be more than the most." },
+		title: "Mensagens entre quedas",
+		labels: {
+			min: "Mínimo de mensagens",
+			max: "Máximo de mensagens",
+			order: "O mínimo não pode ser maior que o máximo.",
+		},
 		limits: { min: TREASURE_LIMITS.minMessages, max: TREASURE_LIMITS.maxMessages },
 		held: (current) => ({ min: current.minMessages, max: current.maxMessages }),
 		patch: (minMessages, maxMessages) => ({ minMessages, maxMessages }),
 	}),
 	amount: rangeForm({
-		title: "Drop size",
-		labels: { min: "Smallest drop", max: "Largest drop", order: "The smallest cannot be more than the largest." },
+		title: "Tamanho da queda",
+		labels: { min: "Menor queda", max: "Maior queda", order: "O menor não pode ser maior que o maior." },
 		limits: { min: TREASURE_LIMITS.minAmount, max: TREASURE_LIMITS.maxAmount },
 		held: (current) => ({ min: current.minAmount, max: current.maxAmount }),
 		patch: (minAmount, maxAmount) => ({ minAmount, maxAmount }),
 	}),
 	cooldown: {
-		title: "Cooldown",
+		title: "Tempo de espera",
 		fields: (current) => [
-			{ id: "minutes", label: "Minutes between drops", value: String(Math.round(current.cooldownMs / MINUTE_MS)) },
+			{ id: "minutes", label: "Minutos entre quedas", value: String(Math.round(current.cooldownMs / MINUTE_MS)) },
 		],
 		read: (typed) => {
 			const limits = { min: TREASURE_LIMITS.minCooldownMinutes, max: TREASURE_LIMITS.maxCooldownMinutes };
-			const minutes = parseWholeNumber(typed("minutes"), "Minutes", limits);
+			const minutes = parseWholeNumber(typed("minutes"), "Minutos", limits);
 			if (!minutes.ok) throw new UserFacingError(minutes.reason);
 			return { cooldownMs: minutes.value * MINUTE_MS };
 		},
@@ -82,7 +86,7 @@ export default recordsSettings(
 			const guildId = interaction.guild.id;
 			const userId = interaction.user.id;
 
-			requireManageServer(interaction, "change treasure drops");
+			requireManageServer(interaction, "alterar as quedas de tesouro");
 
 			const save = async (patch: TreasurePatch): Promise<TreasureSettings> => {
 				const result = await applyTreasure(guildId, patch, userId);

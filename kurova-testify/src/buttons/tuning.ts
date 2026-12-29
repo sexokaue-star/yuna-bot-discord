@@ -18,7 +18,7 @@ export default defineButton({
 		if (guild === null) return;
 
 		// Checked on the press and again on the form, since a role can change while the form is open.
-		requireManageServer(interaction, "change the economy and XP rates");
+		requireManageServer(interaction, "alterar as taxas de economia e XP");
 
 		const ownerId = interaction.user.id;
 		const update = async (changes: Parameters<typeof saveTuning>[1], note: string): Promise<void> => {
@@ -31,20 +31,20 @@ export default defineButton({
 			const value = interaction.values[0];
 			if (context.action === "pay") {
 				const payRate = pick(TUNING_RATES, value);
-				if (payRate !== undefined) await update({ payRate }, `Pay is now ${String(payRate)}% of the usual.`);
+				if (payRate !== undefined) await update({ payRate }, `O pagamento agora é ${String(payRate)}% do normal.`);
 			} else if (context.action === "xp") {
 				const xpRate = pick(TUNING_RATES, value);
-				if (xpRate !== undefined) await update({ xpRate }, `XP is now ${String(xpRate)}% of the usual.`);
+				if (xpRate !== undefined) await update({ xpRate }, `O XP agora é ${String(xpRate)}% do normal.`);
 			} else if (context.action === "cooldown") {
 				const xpCooldownSeconds = pick(XP_COOLDOWN_SECONDS, value);
-				if (xpCooldownSeconds !== undefined) await update({ xpCooldownSeconds }, "The XP cooldown has changed.");
+				if (xpCooldownSeconds !== undefined) await update({ xpCooldownSeconds }, "O tempo de espera do XP mudou.");
 			}
 			return;
 		}
 
 		if (context.action === "robbing" && interaction.isButton()) {
 			const robbing = !(await getTuning(guild.id)).robbing;
-			await update({ robbing }, robbing ? "Robbing is on." : "Robbing is off.");
+			await update({ robbing }, robbing ? "Os roubos estão ativados." : "Os roubos estão desativados.");
 			return;
 		}
 
@@ -55,11 +55,11 @@ export default defineButton({
 					id: TUNING_PANEL_ID,
 					action: "wallet-save",
 					args: [ownerId],
-					title: "Starting wallet",
+					title: "Carteira inicial",
 					fields: [
 						{
 							id: "amount",
-							label: `Between 0 and ${formatNumber(TUNING_LIMITS.maxStartingWallet)}`,
+							label: `Entre 0 e ${formatNumber(TUNING_LIMITS.maxStartingWallet)}`,
 							value: String(current.startingWallet),
 							maxLength: 6,
 						},
@@ -73,10 +73,10 @@ export default defineButton({
 			const amount = Number(interaction.fields.getTextInputValue("amount").replace(/[,\s]/g, ""));
 			if (!Number.isInteger(amount) || amount < 0 || amount > TUNING_LIMITS.maxStartingWallet) {
 				throw new UserFacingError(
-					`Give a whole number between 0 and ${formatNumber(TUNING_LIMITS.maxStartingWallet)}.`,
+					`Informe um número inteiro entre 0 e ${formatNumber(TUNING_LIMITS.maxStartingWallet)}.`,
 				);
 			}
-			await update({ startingWallet: amount }, `New accounts start with ${formatNumber(amount)}.`);
+			await update({ startingWallet: amount }, `As novas contas começam com ${formatNumber(amount)}.`);
 		}
 	},
 });

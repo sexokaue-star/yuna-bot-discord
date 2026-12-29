@@ -19,7 +19,7 @@ export default defineButton({
 		const guildId = interaction.guildId;
 		if (guildId === null) return;
 
-		requireManageServer(interaction, "change the casino");
+		requireManageServer(interaction, "alterar o cassino");
 
 		const current = await readCasinoSettings(guildId);
 		let patch: CasinoPatch;
@@ -30,13 +30,13 @@ export default defineButton({
 				case "open":
 				case "close":
 					patch = { enabled: context.action === "open" };
-					note = context.action === "open" ? "The casino is open." : "The casino is closed.";
+					note = context.action === "open" ? "O cassino está aberto." : "O cassino está fechado.";
 					break;
 				case "game": {
 					const game = context.args[0];
 					if (game === undefined || !isCasinoGame(game)) return;
 					patch = { games: { [game]: !current.games[game] } };
-					note = `${CASINO_GAME_LABELS[game]} is ${current.games[game] ? "off" : "on"}.`;
+					note = `${CASINO_GAME_LABELS[game]} está ${current.games[game] ? "desativado" : "ativado"}.`;
 					break;
 				}
 				case "limits":
@@ -45,14 +45,14 @@ export default defineButton({
 							id: CASINO_SETTINGS_ID,
 							action: "save-limits",
 							args: [interaction.user.id],
-							title: "Bet limits",
+							title: "Limites de aposta",
 							fields: [
-								{ id: "min", label: "Smallest bet", value: String(current.minBet) },
+								{ id: "min", label: "Menor aposta", value: String(current.minBet) },
 								{
 									id: "max",
-									label: "Largest bet",
+									label: "Maior aposta",
 									value: current.maxBet === null ? "" : String(current.maxBet),
-									placeholder: "Leave blank for no limit",
+									placeholder: "Deixe em branco para não ter limite",
 									required: false,
 								},
 							],
@@ -69,7 +69,7 @@ export default defineButton({
 			);
 			if (!limits.ok) throw new UserFacingError(limits.reason);
 			patch = { minBet: limits.minBet, maxBet: limits.maxBet };
-			note = "The bet limits are saved.";
+			note = "Os limites de aposta foram salvos.";
 		} else {
 			return;
 		}

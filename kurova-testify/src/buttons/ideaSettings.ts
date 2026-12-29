@@ -13,7 +13,7 @@ export default recordsSettings(
 			const guild = interaction.guild;
 			if (guild === null || !interaction.isMessageComponent()) return;
 
-			requireManageServer(interaction, "change the idea board");
+			requireManageServer(interaction, "alterar o mural de ideias");
 
 			const ownerId = interaction.user.id;
 
@@ -22,7 +22,7 @@ export default recordsSettings(
 				if (channelId === null) return;
 
 				const settings = await applyIdeaSettings(guild, { channelId }, ownerId);
-				await interaction.update(ideaSettingsPanel(settings, ownerId, `Ideas will be posted in <#${channelId}>.`));
+				await interaction.update(ideaSettingsPanel(settings, ownerId, `As ideias serão postadas em <#${channelId}>.`));
 				return;
 			}
 
@@ -30,7 +30,11 @@ export default recordsSettings(
 				const current = await readIdeaSettings(guild);
 				const settings = await applyIdeaSettings(guild, { enabled: !current.enabled }, ownerId);
 				await interaction.update(
-					ideaSettingsPanel(settings, ownerId, settings.enabled ? "The idea board is on." : "The idea board is off."),
+					ideaSettingsPanel(
+						settings,
+						ownerId,
+						settings.enabled ? "O mural de ideias está ativado." : "O mural de ideias está desativado.",
+					),
 				);
 			}
 		},

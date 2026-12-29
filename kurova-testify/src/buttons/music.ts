@@ -30,7 +30,7 @@ async function runSystemAction(interaction: ComponentInteraction, action: string
 	if (!interaction.inCachedGuild() || !interaction.isMessageComponent()) return;
 	const guild = interaction.guild;
 
-	requireManageServer(interaction, "change the music system");
+	requireManageServer(interaction, "alterar o sistema de música");
 
 	let note: string;
 
@@ -39,11 +39,11 @@ async function runSystemAction(interaction: ComponentInteraction, action: string
 
 		const djRoleIds = interaction.values.slice(0, MUSIC_LIMITS.maxDjRoles);
 		await applyMusicSettings(guild.id, { djRoleIds }, interaction.user.id);
-		note = djRoleIds.length === 0 ? "Opened the player up to everybody." : "Updated the DJ roles.";
+		note = djRoleIds.length === 0 ? "O player foi liberado para todo mundo." : "Os cargos de DJ foram atualizados.";
 	} else {
 		const enabled = action === "system-on";
 		await applyMusicSettings(guild.id, { enabled }, interaction.user.id);
-		note = enabled ? "Music is on." : "Music is off.";
+		note = enabled ? "A música está ativada." : "A música está desativada.";
 	}
 
 	await interaction.update(musicSystemPanel(await readMusicSettings(guild.id), interaction.user.id, note));
@@ -85,8 +85,8 @@ export default recordsSettings(
 					note = resumePlayer(session);
 					break;
 				case "previous": {
-					if (session.queue.tracks.length === 0) throw new UserFacingError("Nothing has been played yet.");
-					note = session.queue.index <= 0 ? "Started this one again." : "Back a track.";
+					if (session.queue.tracks.length === 0) throw new UserFacingError("Nada foi tocado ainda.");
+					note = session.queue.index <= 0 ? "Esta começou de novo." : "Voltou uma faixa.";
 					session.previous();
 					break;
 				}

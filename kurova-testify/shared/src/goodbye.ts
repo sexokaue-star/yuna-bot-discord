@@ -3,11 +3,11 @@ import { snowflake } from "./schemas";
 import { plainText } from "./text";
 import { WELCOME_LIMITS } from "./welcome";
 
-export const GOODBYE_STYLES = ["text", "embed"] as const;
+export const GOODBYE_STYLES = ["text", "embed", "container"] as const;
 
 export type GoodbyeStyle = (typeof GOODBYE_STYLES)[number];
 
-export const DEFAULT_GOODBYE_MESSAGE = "**{username}** has left **{server}**. There are **{count}** of us now.";
+export const DEFAULT_GOODBYE_MESSAGE = "**{username}** saiu de **{server}**. Agora somos **{count}**.";
 
 export interface GoodbyeSettings {
 	enabled: boolean;

@@ -10,7 +10,7 @@ export const SETTINGS_LIMITS = {
 } as const;
 
 /** The built-in default; a host may set another in `testify.config.json`, which the bot and the API read instead. */
-export const DEFAULT_PREFIX = "t?";
+export const DEFAULT_PREFIX = "k!";
 
 export const BYPASS_PERMISSIONS = ["ManageMessages", "ManageGuild", "ModerateMembers", "Administrator"] as const;
 
