@@ -264,7 +264,7 @@ test('ajuda/ping: mesma função run gera container V2', async () => {
   const text = JSON.stringify(payload2.components[0].toJSON());
   assert.match(text, /◆ Central da Kurova/);
   assert.match(text, /ajuda:42:inicio/);
-  assert.equal(payload2.components[0].toJSON().accent_color, 0xf5f5f5);
+  assert.equal(payload2.components[0].toJSON().accent_color, 0x000000);
 });
 test('painel geral mostra campo prefixo com exemplo', () => {
   const session = {user:{id:'1',username:'v',avatar:null},guilds:[],expires:1,csrf:'tok'};
@@ -744,7 +744,7 @@ test('central nova: botões inline, ativo azul, sistemas/site/vip', () => {
   const cfg = { ...defaultConfig('111'), prefix: 'k!', ticketChannelId: '999', autoroleId: '888' };
   const av = 'https://cdn.discordapp.com/embed/avatars/0.png';
   const home = centralContainer({ userId: '1', avatarUrl: av, cfg }).toJSON();
-  assert.equal(home.accent_color, 0xf5f5f5);
+  assert.equal(home.accent_color, 0x000000);
   assert.ok(home.components.length <= 10);
   const row = home.components.find((c) => c.type === 1);
   assert.deepEqual(row.components.map((b) => b.label), ['Início', 'Comandos', 'Sistemas', 'Site']);

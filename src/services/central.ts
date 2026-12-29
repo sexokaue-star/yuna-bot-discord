@@ -66,7 +66,7 @@ function categoryText(cat: CentralCategory, cfg: GuildConfig | null, vip: Centra
   }
 }
 
-/** Central da Kurova: container V2 com accent #F5F5F5, botões de categoria
+/** Central da Kurova: container V2 com accent #000000, botões de categoria
  *  em linha (cinza, ativo azul). VIP só aparece com pagamento configurado. */
 export function centralContainer(opts: {
   userId: string; avatarUrl: string; category?: CentralCategory; cfg?: GuildConfig | null;
@@ -80,7 +80,7 @@ export function centralContainer(opts: {
   const lang = opts.cfg?.language;
   const prefix = opts.cfg?.prefix || '!';
   const container = new ContainerBuilder()
-    .setAccentColor(0xf5f5f5)
+    .setAccentColor(0x000000)
     .addSectionComponents(new SectionBuilder()
       .addTextDisplayComponents(new TextDisplayBuilder().setContent(
         `## ◆ ${t(lang, 'central.title')}\n${t(lang, 'central.tagline')}\n-# ${t(lang, 'central.home.prefix')} \`${prefix}\` · ${t(lang, 'central.home.slash')}`))
