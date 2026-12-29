@@ -15,7 +15,7 @@ const ajuda: Command = {
       ? Object.entries(cfg.modules).filter(([, on]) => on).map(([m]) => m).join(', ') || 'nenhum'
       : '—';
     await interaction.reply({
-      content: `${emoji('heart')} **Kurova**\n${cmds || 'Nenhum comando ativo aqui.'}\n\nMódulos ativos: ${modulos}\nConfigure tudo no painel: ${(process.env.PUBLIC_URL||'https://kurova.onrender.com').replace(/\/$/,'')}/dashboard`,
+      content: `${emoji('heart')} **Kurova**\n${cmds || 'Nenhum comando ativo aqui.'}\n\nMódulos ativos: ${modulos}\nConfigure tudo no painel: ${(process.env.PUBLIC_URL||'https://kurova-bot.onrender.com').replace(/\/$/,'')}/dashboard`,
       flags: MessageFlags.Ephemeral,
     });
   },

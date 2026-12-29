@@ -61,6 +61,8 @@ h1{font-size:clamp(36px,6vw,58px);line-height:1.06;margin:12px 0 16px}
 section{margin-top:56px}h2{font-size:clamp(24px,4vw,32px);margin:0 0 8px}
 .sub{color:var(--muted);margin:0 0 24px;max-width:660px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.guildgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,330px));gap:14px}
+.guild{padding:18px}.guild .btn{align-self:flex-start;padding:9px 16px;font-size:14.5px}.guild img.icon,.guild .fallback{width:44px;height:44px;font-size:17px}.guild .name{font-size:16px}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:24px;backdrop-filter:blur(8px);transition:transform .2s,border-color .2s,box-shadow .2s}
 .card:hover{border-color:var(--accent);transform:translateY(-7px);box-shadow:0 18px 38px rgba(245,245,245,.28),0 0 0 4px rgba(192,192,192,.14)}
 .card .ico{margin-bottom:12px;display:flex}
@@ -90,7 +92,12 @@ input,textarea,select{width:100%;background:#0d0d0d;color:var(--text);border:2px
 input:focus,textarea:focus,select:focus{outline:3px solid rgba(245,245,245,.5);border-color:transparent}
 label{font-size:14px;color:#e8e8e8;font-weight:700}
 .switch{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px solid rgba(192,192,192,.2)}
-.switch input{width:auto;margin:0;accent-color:var(--accent);transform:scale(1.35)}
+.switch input{appearance:none;-webkit-appearance:none;width:52px;height:29px;flex:none;margin:0;border-radius:999px;background:#2a2a2a;border:2px solid var(--line);position:relative;cursor:pointer;transition:.2s;padding:0}
+.switch input::after{content:'';position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#8a8a8a;transition:.2s}
+.switch input:checked{background:#f5f5f5;border-color:#f5f5f5}
+.switch input:checked::after{left:25px;background:#050505}
+.switch input:disabled{opacity:.45;cursor:not-allowed}
+.switch.soon{opacity:.65}.soon-badge{font-size:11px;font-weight:900;border:2px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);margin-left:8px;vertical-align:2px}
 .muted{color:var(--muted)}code{background:var(--panel2);padding:2px 7px;border-radius:6px;font-size:13px;word-break:break-all}
 .notice{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:2px solid rgba(245,245,245,.45);border-radius:18px;padding:14px 16px;color:var(--muted);font-size:14.5px;margin:0 0 22px}
 .notice .ico-svg{margin-top:2px;color:var(--accent);animation:bob 2.4s ease-in-out infinite}
@@ -108,7 +115,9 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 .sidebar a{display:flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none;font-weight:800;font-size:14.5px;padding:9px 12px;border-radius:14px;transition:.15s}
 .sidebar a:hover{color:#fff;background:rgba(245,245,245,.18);transform:translateX(3px)}
 .sidebar a.active{color:#050505;background:linear-gradient(135deg,var(--accent),#e8e8e8)}
-.savebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.savebar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:60;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;background:#101010;border:2px solid #f5f5f5;border-radius:18px;padding:12px 16px;box-shadow:0 18px 44px rgba(0,0,0,.7);transition:transform .25s;max-width:min(94vw,640px)}
+.savebar.show{transform:translate(-50%,0)}
+.savebar .btn{padding:9px 18px}
 #msg{display:inline-flex;gap:7px;align-items:center;font-weight:800}
 #msg.saved{color:#f5f5f5}#msg.saved .ico-svg{animation:pop .45s ease}
 #msg.dirty{color:#f5f5f5}#msg.err{color:var(--red)}
@@ -139,7 +148,7 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 @keyframes envbob{50%{transform:translateY(-5px)}}
 .k-emoji--ticket{animation:ticketfloat 3.2s ease-in-out infinite}
 @keyframes ticketfloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
-@media(max-width:760px){.panel{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:6px}.sidebar .gname{width:100%}.sidebar a{padding:8px 11px}.hero-grid{grid-template-columns:1fr}.mascot-wrap{order:-1}.k-mascot{max-width:min(210px,58vw)}}
+@media(max-width:760px){.panel{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:10px;scrollbar-width:none}.sidebar::-webkit-scrollbar{display:none}.sidebar .gname{display:none}.sidebar a{padding:8px 12px;white-space:nowrap;flex:none}.sidebar a:hover{transform:none}.hero-grid{grid-template-columns:1fr}.mascot-wrap{order:-1}.k-mascot{max-width:min(210px,58vw)}}
 @media(max-width:560px){.hero{padding:30px 0 24px}.cta .btn{flex:1;justify-content:center}nav{padding:16px 0}.navlinks a.link{padding:7px 8px}}
 
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
@@ -429,7 +438,7 @@ export function guildsPage(opts: {
   }).join('');
   const body = manageable.length
     ? `<input class="search" id="busca" type="search" placeholder="Buscar servidor…" aria-label="Buscar servidor">
-       <div class="grid" id="lista">${cards}</div>
+       <div class="guildgrid" id="lista">${cards}</div>
        <p class="muted" id="sem-resultado" hidden>Nenhum servidor com esse nome.</p>
        <script>
        const busca=document.getElementById('busca'),cards=[...document.querySelectorAll('#lista .guild')],vazio=document.getElementById('sem-resultado');
@@ -443,9 +452,9 @@ export function guildsPage(opts: {
        Crie um servidor no Discord ou peça permissão a um administrador e entre de novo.</p>
        <p><a class="btn ghost" href="/auth/login">Entrar de novo</a></p></div>`;
   return layout('Meus servidores', `
-  <div class="hero" style="padding:36px 0 8px">
+  <div class="hero" style="padding:14px 0 6px">
     <div class="eyebrow">Dashboard</div>
-    <h1 style="font-size:clamp(30px,5vw,42px)">Seus servidores</h1>
+    <h1 style="font-size:clamp(21px,3.4vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px">Seus servidores</h1>
     <p class="lead">Só aparecem os servidores onde você pode gerenciar. Escolha um para configurar a Kurova.</p>
   </div>
   ${body}`, session, 'servidores');
@@ -480,7 +489,7 @@ export function commandsPage(session: Session | null, commandCount: number) {
   <div class="filters" role="group" aria-label="Filtrar por módulo">
     ${[['todos','Todos'],['utilidades','Utilidades'],['economia','Economia'],['niveis','Níveis'],['moderacao','Moderação'],['boas-vindas','Boas-vindas'],['tickets','Tickets']].map(([v,l],i)=>`<button type="button" data-filter="${v}" class="${i===0?'active':''}">${l}</button>`).join('')}
   </div>
-  <div class="grid" id="lista">${cards}</div>
+  <div class="guildgrid" id="lista">${cards}</div>
   <p class="muted" id="sem-resultado" hidden>Nada com esse nome.</p>
   <script>
   const busca=document.getElementById('busca'),cards=[...document.querySelectorAll('#lista .card')],vazio=document.getElementById('sem-resultado');
@@ -560,10 +569,10 @@ export function faqPage(session: Session | null) {
 }
 
 export const PANEL_SECTIONS = [
-  ['geral', 'heart', 'Geral'],
+  ['geral', 'gear', 'Geral'],
   ['boas-vindas', 'envelope', 'Boas-vindas'],
   ['moderacao', 'shield', 'Moderação'],
-  ['autorole', 'ticket', 'Cargo automático'],
+  ['autorole', 'ico:userplus', 'Cargo automático'],
   ['niveis', 'star', 'Níveis e XP'],
   ['comandos', 'coin', 'Comandos'],
 ] as const;
@@ -586,7 +595,7 @@ export function panelPage(opts: {
   const roles = opts.roles || [];
   const ranking = opts.ranking || [];
   const sidebar = PANEL_SECTIONS.map(([id, icone, label]) =>
-    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${kurovaEmoji(icone as KurovaEmoji,26)}${label}</a>`).join('')
+    `<a href="/dashboard/${guild.id}?secao=${id}" class="${section === id ? 'active' : ''}">${icone.startsWith('ico:') ? ico(icone.slice(4) as never,22) : kurovaEmoji(icone as KurovaEmoji,26)}${label}</a>`).join('')
     + `<a href="/ranking/${guild.id}">${ico('trophy',18)}Ranking público</a>`;
   const channelSelect = (id: string, label: string, value: string | null) => `
     <label>${label}<select id="${id}">
@@ -601,17 +610,19 @@ export function panelPage(opts: {
     </div>`;
   let content = '';
   if (section === 'geral') {
-    const switches = MODULES.map((m) =>
-      `<div class="switch"><span>${MODULE_LABEL[m] || m}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''}></div>`).join('');
+    const SOON = ['economia', 'tickets', 'sugestoes'];
+    const switches = MODULES.map((m) => SOON.includes(m)
+      ? `<div class="switch soon"><span>${MODULE_LABEL[m] || m}<span class="soon-badge">Em breve</span></span><input type="checkbox" id="mod-${m}" disabled ${cfg.modules[m] ? 'checked' : ''}></div>`
+      : `<div class="switch"><span>${MODULE_LABEL[m] || m}</span><input type="checkbox" id="mod-${m}" ${cfg.modules[m] ? 'checked' : ''}></div>`).join('');
     content = `<div class="card"><h2 style="font-size:22px">Geral</h2>
-      <label>Prefixo (guardado para comandos de texto futuros; hoje os comandos são de barra)<input id="prefix" maxlength="3" value="${esc(cfg.prefix)}"></label>
+      <input type="hidden" id="prefix" value="${esc(cfg.prefix)}">
       <label>Idioma<select id="language">
         <option value="pt-BR" ${cfg.language !== 'en-US' ? 'selected' : ''}>Português (Brasil)</option>
         <option value="en-US" ${cfg.language === 'en-US' ? 'selected' : ''}>English (US)</option>
       </select></label>
       ${channelSelect('logChannelId', 'Canal de logs da moderação', cfg.logChannelId)}
       <h3 style="margin:18px 0 4px">Módulos do servidor</h3>
-      <p class="muted">Ligue ou desligue cada módulo. Economia, tickets e sugestões chegam em breve — o interruptor já fica guardado.</p>${switches}</div>`;
+      <p class="muted">Ligue ou desligue cada módulo. Economia, tickets e sugestões estão em breve.</p>${switches}</div>`;
   } else if (section === 'boas-vindas') {
     content = `<div class="card"><h2 style="font-size:22px">Boas-vindas e despedida</h2>
       <p class="muted">Use <code>{usuario}</code>, <code>{servidor}</code> e <code>{membros}</code> nas mensagens. A prévia atualiza enquanto você digita.</p>
@@ -678,7 +689,7 @@ export function panelPage(opts: {
   const saveScript = `<script>
   const modules=${JSON.stringify(MODULES)}, commands=${JSON.stringify(COMMANDS)};
   const msg=document.getElementById('msg');let dirty=false;
-  function markDirty(){if(!dirty){dirty=true;msg.className='dirty';msg.textContent='Alterações não salvas.';}}
+  function markDirty(){if(!dirty){dirty=true;msg.className='dirty';msg.textContent='Você tem alterações não salvas';document.getElementById('savebar').classList.add('show');}}
   document.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',markDirty));
   window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();}});
   function val(id){const el=document.getElementById(id);return el?el.value:'';}
@@ -693,19 +704,19 @@ export function panelPage(opts: {
     modules.forEach(m=>body.modules[m]=on('mod-'+m));
     commands.forEach(c=>body.commandToggles[c]=on('cmd-'+c));
     try{const r=await fetch('/api/guilds/${guild.id}/config',{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':'${session.csrf}'},body:JSON.stringify(body)});
-      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo e aplicado.';if(window.kurovaHeartRain)window.kurovaHeartRain();}
+      if(r.ok){dirty=false;msg.className='saved';msg.innerHTML='${ico('check',18)}Salvo e aplicado.';if(window.kurovaHeartRain)window.kurovaHeartRain();setTimeout(()=>document.getElementById('savebar').classList.remove('show'),2600);}
       else{msg.className='err';msg.textContent='Erro ao salvar. Tente de novo.';}}
     catch(e){msg.className='err';msg.textContent='Erro de conexão ao salvar.';}
     btn.disabled=false;}
   </script>`;
   return layout(guild.name, `
-  <p style="margin:18px 0 0"><a href="/dashboard">← Meus servidores</a></p>
-  <div class="hero" style="padding:14px 0 18px"><div class="eyebrow">Painel do servidor</div>
-  <h1 style="font-size:clamp(28px,5vw,40px);margin-bottom:4px">${esc(guild.name)}</h1></div>
+  <p style="margin:10px 0 0"><a href="/dashboard">← Meus servidores</a></p>
+  <div class="hero" style="padding:6px 0 10px"><div class="eyebrow">Painel do servidor</div>
+  <h1 style="font-size:clamp(20px,3.2vw,27px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px">${esc(guild.name)}</h1></div>
   <div class="panel">
     <aside class="sidebar"><div class="gname">${esc(guild.name)}</div>${sidebar}</aside>
     <div>${content}${hidden}
-    <div class="savebar"><button class="btn" id="savebtn" onclick="save()">${ico('check',17)}Salvar</button><span id="msg" role="status"></span></div>
+    <div class="savebar" id="savebar"><span id="msg" role="status">Você tem alterações não salvas</span><button class="btn ghost" type="button" onclick="location.reload()">Descartar</button><button class="btn" id="savebtn" onclick="save()">${ico('check',17)}Salvar</button></div>
     </div>
   </div>${saveScript}`, session, 'painel');
 }

@@ -115,7 +115,7 @@ test('painel tem menu lateral e seções funcionais', () => {
   const cfg = defaultConfig('111');
   const geral = panelPage({session, guild, cfg, section:'geral'});
   for (const label of ['Geral','Boas-vindas','Moderação','Cargo automático','Níveis e XP','Comandos']) assert.match(geral, new RegExp(label));
-  assert.match(geral, /id="mod-economia"/); assert.match(geral, /Salvar/); assert.match(geral, /Alterações não salvas/);
+  assert.match(geral, /id="mod-economia"/); assert.match(geral, /Salvar/); assert.match(geral, /Você tem alterações não salvas/);
   const channels=[{id:'222',name:'geral'}]; const roles=[{id:'333',name:'Membro'}];
   assert.match(panelPage({session, guild, cfg, section:'moderacao', channels, roles}), /Anti-spam/);
   assert.doesNotMatch(panelPage({session, guild, cfg, section:'moderacao', channels, roles}), /Próxima etapa/);
