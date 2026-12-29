@@ -5,7 +5,7 @@ import { BotMark } from "@/components/brand/BotMark";
 describe("BotMark", () => {
 	it("shows the original transparent Kurova logo", () => {
 		const { container } = render(<BotMark src={undefined} name="Kurova" />);
-		expect(container.querySelector("img")).toHaveAttribute("src", "/favicon.png");
+		expect(container.querySelector("img")).toHaveAttribute("src", expect.stringMatching(/^data:image\/png;base64,/));
 		expect(container.querySelector("img")).toHaveClass("bg-transparent", "object-contain");
 	});
 });
