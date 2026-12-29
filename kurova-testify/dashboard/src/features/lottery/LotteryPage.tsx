@@ -1,0 +1,244 @@
+import { LOTTERY_FREQUENCIES, LOTTERY_LIMITS } from "@testify/shared";
+import { Coins, Snowflake, Ticket, Trash2, Users } from "lucide-react";
+import { useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
+import { useParams } from "react-router";
+import { ErrorState } from "@/app/ErrorState";
+import { LeaveGuard } from "@/app/LeaveGuard";
+import {
+	ChannelPicker,
+	Field,
+	NumberInput,
+	Refusal,
+	RowActions,
+	SavingIndicator,
+	savingStateOf,
+	SELECT,
+	SettingRows,
+	Warning,
+} from "@/components/form";
+import { Button, PageHeader, Skeleton, StatTile, Summary } from "@/components/primitives";
+import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
+import { useChannels } from "@/features/levelling/useLevelling";
+import { DrawHistory } from "@/features/lottery/components/DrawHistory";
+import { FREQUENCY_LABELS, RESCHEDULE_NOTES } from "@/features/lottery/lottery.labels";
+import {
+	type Draft,
+	draftOf,
+	draftProblem,
+	isDirty,
+	reschedules,
+	winnersWarning,
+} from "@/features/lottery/lottery.utils";
+import { useEndLottery, useLottery, useSaveLottery } from "@/features/lottery/useLottery";
+import { useDraft } from "@/hooks/useDraft";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { cn } from "@/lib/cn";
+import { dateAndTime } from "@/lib/datetime";
+import { formatNumber } from "@/lib/intl";
+import { oneOf } from "@/lib/oneOf";
+
+export function LotteryPage(): React.JSX.Element {
+	const { t } = useTranslation();
+	const { guildId = "" } = useParams();
+
+	const lottery = useLottery(guildId);
+	const channels = useChannels(guildId);
+	const overview = useGuildOverview(guildId);
+	const save = useSaveLottery(guildId);
+	const end = useEndLottery(guildId);
+
+	usePageTitle(t("lottery.title"), overview.data?.name);
+
+	const settings = lottery.data;
+	const [draft, setDraft] = useDraft<Draft>(settings === undefined ? undefined : draftOf(settings));
+	const [confirming, setConfirming] = useState(false);
+
+	if (lottery.isLoadingError) return <ErrorState error={lottery.error} onRetry={() => void lottery.refetch()} />;
+	if (channels.isLoadingError) return <ErrorState error={channels.error} onRetry={() => void channels.refetch()} />;
+	if (settings === undefined || draft === undefined || channels.isPending) return <Skeleton className="h-96 w-full" />;
+
+	const problem = draftProblem(draft, t);
+	const dirty = isDirty(draft, settings);
+	const busy = save.isPending || end.isPending;
+	const warning = winnersWarning(draft, settings, t);
+
+	function set<K extends keyof Draft>(field: K, value: Draft[K]): void {
+		setDraft((current) => ({ ...current, [field]: value }));
+	}
+
+	return (
+		<>
+			<LeaveGuard when={dirty && !busy} />
+			<PageHeader
+				server={overview.data}
+				title={t("lottery.title")}
+				subtitle={t("lottery.subtitle")}
+				action={<SavingIndicator state={savingStateOf(busy, save.isSuccess && !dirty)} />}
+			/>
+
+			<Summary>
+				{!settings.enabled
+					? t("lottery.summaryOff")
+					: settings.frozen
+						? t("lottery.summaryFrozen", { pot: formatNumber(settings.prizePool) })
+						: settings.nextDrawAt === null
+							? t("lottery.summaryRunning", { pot: formatNumber(settings.prizePool) })
+							: t("lottery.summaryNext", {
+									pot: formatNumber(settings.prizePool),
+									when: dateAndTime(settings.nextDrawAt),
+								})}
+			</Summary>
+
+			{settings.enabled && (
+				<div className="grid gap-4 sm:grid-cols-3">
+					<StatTile icon={Coins} label={t("lottery.prizePool")} value={settings.prizePool} />
+					<StatTile icon={Ticket} label={t("lottery.ticketsSold")} value={settings.ticketsSold} />
+					<StatTile icon={Users} label={t("lottery.entrants")} value={settings.entrants} />
+				</div>
+			)}
+
+			<SettingRows
+				title={t("lottery.howTitle")}
+				description={<Trans i18nKey="lottery.howBody" components={{ command: <code /> }} />}
+			>
+				<ChannelPicker
+					label={t("lottery.announcements")}
+					hint={t("lottery.announcementsHint")}
+					channels={channels.data}
+					value={draft.announcementChannelId}
+					allowNone={false}
+					onChange={(id) => {
+						set("announcementChannelId", id);
+					}}
+				/>
+
+				<Field label={t("lottery.draw")} htmlFor="lottery-frequency" hint={t("lottery.drawHint")}>
+					<select
+						id="lottery-frequency"
+						className={cn(SELECT, "max-w-48")}
+						value={draft.frequency}
+						onChange={(event) => {
+							set("frequency", oneOf(LOTTERY_FREQUENCIES, event.target.value, "weekly"));
+						}}
+					>
+						{LOTTERY_FREQUENCIES.map((frequency) => (
+							<option key={frequency} value={frequency}>
+								{t(FREQUENCY_LABELS[frequency])}
+							</option>
+						))}
+					</select>
+				</Field>
+
+				<Field label={t("lottery.ticketPrice")} htmlFor="lottery-fee">
+					<NumberInput
+						id="lottery-fee"
+						min={LOTTERY_LIMITS.minEntryFee}
+						max={LOTTERY_LIMITS.maxEntryFee}
+						value={draft.entryFee}
+						onChange={(value) => {
+							set("entryFee", value);
+						}}
+						className="max-w-40"
+					/>
+				</Field>
+
+				<Field label={t("lottery.winnersADraw")} htmlFor="lottery-winners">
+					<NumberInput
+						id="lottery-winners"
+						min={LOTTERY_LIMITS.minWinners}
+						max={LOTTERY_LIMITS.maxWinners}
+						value={draft.maxWinners}
+						onChange={(value) => {
+							set("maxWinners", value);
+						}}
+						className="max-w-40"
+					/>
+				</Field>
+
+				<Field label={t("lottery.startingPot")} htmlFor="lottery-base" hint={t("lottery.startingPotHint")}>
+					<NumberInput
+						id="lottery-base"
+						min={LOTTERY_LIMITS.minBasePool}
+						max={LOTTERY_LIMITS.maxBasePool}
+						value={draft.basePrizePool}
+						onChange={(value) => {
+							set("basePrizePool", value);
+						}}
+						className="max-w-40"
+					/>
+				</Field>
+
+				{warning !== null && <Warning>{warning}</Warning>}
+				{reschedules(draft, settings) && settings.enabled && <Warning>{t(RESCHEDULE_NOTES[draft.frequency])}</Warning>}
+				{problem !== null && <Warning>{problem}</Warning>}
+				<Refusal error={save.error} />
+
+				<RowActions>
+					<Button
+						disabled={!dirty || problem !== null || busy}
+						onClick={() => {
+							save.mutate({
+								entryFee: draft.entryFee,
+								basePrizePool: draft.basePrizePool,
+								maxWinners: draft.maxWinners,
+								frequency: draft.frequency,
+								...(draft.announcementChannelId === null ? {} : { announcementChannelId: draft.announcementChannelId }),
+							});
+						}}
+					>
+						{settings.enabled ? t("common.saveChanges") : t("lottery.start")}
+					</Button>
+					{settings.enabled && (
+						<Button
+							variant="ghost"
+							disabled={busy}
+							onClick={() => {
+								save.mutate({ frozen: !settings.frozen });
+							}}
+						>
+							<Snowflake size={16} aria-hidden="true" /> {settings.frozen ? t("lottery.unfreeze") : t("lottery.freeze")}
+						</Button>
+					)}
+				</RowActions>
+			</SettingRows>
+
+			<DrawHistory draws={settings.history} nextDrawAt={settings.enabled ? settings.nextDrawAt : null} />
+
+			{settings.enabled && (
+				<SettingRows
+					title={t("lottery.endIt")}
+					description={t("lottery.endPot", { pot: formatNumber(settings.prizePool) })}
+				>
+					<RowActions>
+						<Button
+							variant="ghost"
+							disabled={busy}
+							onClick={() => {
+								setConfirming((was) => !was);
+							}}
+						>
+							<Trash2 size={16} aria-hidden="true" /> {t("lottery.endIt")}
+						</Button>
+					</RowActions>
+					{confirming && (
+						<RowActions>
+							<Warning>{t("lottery.cannotUndo")}</Warning>
+							<Button
+								variant="destructive"
+								disabled={busy}
+								onClick={() => {
+									end.mutate();
+									setConfirming(false);
+								}}
+							>
+								{t("lottery.yesEndIt")}
+							</Button>
+						</RowActions>
+					)}
+					<Refusal error={end.error} fallback="common.couldNotEnd" />
+				</SettingRows>
+			)}
+		</>
+	);
+}

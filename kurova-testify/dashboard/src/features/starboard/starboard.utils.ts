@@ -1,0 +1,13 @@
+import { type StarboardSettings } from "@testify/shared";
+import { type TFunction } from "i18next";
+
+export function starboardSummary(
+	settings: Pick<StarboardSettings, "enabled" | "channelId" | "threshold" | "selfStar">,
+	channel: string,
+	t: TFunction,
+): string {
+	if (settings.channelId === null) return t("starboard.summaryNoChannel");
+	if (!settings.enabled) return t("starboard.summaryOff", { channel });
+
+	return t(settings.selfStar ? "starboard.summaryOnSelf" : "starboard.summaryOn", { n: settings.threshold, channel });
+}
