@@ -26,7 +26,7 @@ describe("the command runner", () => {
 	/** The form is generated from the command's own metadata, so a declared option becomes a field for free. */
 	it("builds a field per declared option, and a select for one with choices", async () => {
 		renderTab();
-		await userEvent.selectOptions(await screen.findByLabelText("Command"), "role-info");
+		await userEvent.selectOptions(await screen.findByLabelText("Command"), "roleinfo");
 
 		expect(screen.getByLabelText(/^role/)).toBeInTheDocument();
 		expect(screen.getByLabelText(/detail \(optional\)/)).toHaveRole("combobox");
@@ -42,7 +42,7 @@ describe("the command runner", () => {
 			}),
 		);
 		const { client } = renderTab();
-		await userEvent.selectOptions(await screen.findByLabelText("Command"), "role-info");
+		await userEvent.selectOptions(await screen.findByLabelText("Command"), "roleinfo");
 		await userEvent.type(screen.getByLabelText(/^role/), "300000000000000001");
 		expect(screen.getByRole("button", { name: /Run it/ })).toBeDisabled();
 		await userEvent.type(screen.getByLabelText("Server ID"), "900000000000000001");

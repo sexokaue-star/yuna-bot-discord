@@ -12,7 +12,7 @@ import {
 	HIDDEN_CATEGORIES,
 	isCategory,
 } from "@config/categories";
-import { KV_EMOJIS } from "@config/emojis";
+import { commandEmoji, KV_EMOJIS } from "@config/emojis";
 import { theme } from "@config/theme";
 import { botName } from "@core/brand";
 import { customId } from "@core/button";
@@ -167,7 +167,11 @@ export function categoryPage(
 				lines.push("", `**Também** ${aliases.map((alias) => inlineCode(`${prefix}${alias}`)).join(", ")}`);
 			}
 
-			return { name: usage(command, surface, prefix), value: truncate(lines.join("\n"), 1_000), inline: false };
+			return {
+				name: `${commandEmoji(command.name) ?? categoryEmoji(category)} ${usage(command, surface, prefix)}`,
+				value: truncate(lines.join("\n"), 1_000),
+				inline: false,
+			};
 		}),
 		footer: `${categoryLabel(category)} • Página ${current + 1} de ${pages.length}`,
 	});
@@ -178,7 +182,7 @@ export function commandPage(command: Command, surface: Surface, prefix: string):
 
 	return embed({
 		category: command.category,
-		title: usage(command, surface, prefix),
+		title: `${commandEmoji(command.name) ?? categoryEmoji(command.category)} ${usage(command, surface, prefix)}`,
 		description: ptDescription(command.name, command.description),
 		fields: [
 			{ name: "Categoria", value: categoryLabel(command.category), inline: true },

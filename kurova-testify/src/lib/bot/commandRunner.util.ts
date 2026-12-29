@@ -33,9 +33,9 @@ export const ALLOWED_IN_DASHBOARD: readonly string[] = [
 	"member-count",
 	"permissions",
 	"ping",
-	"role-info",
-	"server-info",
-	"user-info",
+	"roleinfo",
+	"serverinfo",
+	"userinfo",
 ];
 
 /** `/eval` turns a stolen session cookie into a shell, and no allowlist entry is worth that. */

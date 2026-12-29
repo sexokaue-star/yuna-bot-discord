@@ -64,11 +64,11 @@ const FEATURE_NAMES: Record<string, string> = {
 };
 
 export default defineCommand({
-	name: "server-info",
+	name: "serverinfo",
 	description: "Displays information about this server.",
 	category: "info",
 	private: true,
-	aliases: ["server", "guildinfo"],
+	aliases: ["server", "guildinfo", "server-info", "info-servidor"],
 	guildOnly: true,
 
 	async run(interaction) {

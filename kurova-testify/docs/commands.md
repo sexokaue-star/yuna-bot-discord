@@ -104,9 +104,9 @@
 | `/ping`              | Checks the bot's latency.                                                         | —                                    | `t?latency`                    | —            |
 | `/privacy`           | Shows what the bot's usage analytics record about you, and lets you opt out.      | `info`, `opt-out`, `opt-in`, `erase` | —                              | —            |
 | `/profile`           | Views and edits your public profile.                                              | `view`, `set`, `delete`              | —                              | —            |
-| `/role-info`         | Shows information about a role.                                                   | —                                    | —                              | —            |
-| `/server-info`       | Displays information about this server.                                           | —                                    | `t?server`, `t?guildinfo`      | —            |
-| `/user-info`         | Shows information about a user.                                                   | —                                    | `t?whois`, `t?ui`              | —            |
+| `/roleinfo`         | Shows information about a role.                                                   | —                                    | —                              | —            |
+| `/serverinfo`       | Displays information about this server.                                           | —                                    | `t?server`, `t?guildinfo`      | —            |
+| `/userinfo`         | Shows information about a user.                                                   | —                                    | `t?whois`, `t?ui`              | —            |
 
 ## 📈 Levelling
 

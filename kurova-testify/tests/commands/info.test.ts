@@ -34,7 +34,7 @@ it("/permissions names every permission once, however many there are", async () 
 });
 
 /** The bot meets members as they speak, so the role's own list said 0 for a role a whole server held. */
-it("/role-info counts everybody holding the role, not only the members the bot has met", async () => {
+it("/roleinfo counts everybody holding the role, not only the members the bot has met", async () => {
 	const role = createMockRole({
 		id: "9",
 		colors: { primaryColor: 0 } as never,

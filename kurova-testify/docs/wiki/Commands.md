@@ -28,7 +28,7 @@ t?ban @someone spamming
 | ------------- | --------------------------------------------------------------------------------------- |
 | 💰 Economy    | `/balance`, `/work`, `/daily`, `/rob`, `/heist`, `/shop`, `/pet`, `/lottery`            |
 | 🛡️ Moderation | `/ban`, `/kick`, `/mute`, `/warn`, `/case`, `/softban`, `/lock`, `/clear`               |
-| 📚 Info       | `/user-info`, `/server-info`, `/profile`, `/help`, `/ask`, `/delete-my-data`            |
+| 📚 Info       | `/userinfo`, `/serverinfo`, `/profile`, `/help`, `/ask`, `/delete-my-data`            |
 | ⚙️ Settings   | `/automod`, `/raid-protection`, `/honeypot`, `/welcome`, `/auto-responder`, `/schedule` |
 | 👥 Community  | `/birthday`, `/poll`, `/remind`, `/idea`, `/starboard`, `/temp-voice`                   |
 | 📈 Levelling  | `/rank`, `/levelling`                                                                   |

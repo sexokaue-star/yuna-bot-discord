@@ -24,7 +24,7 @@ import {
 } from "@lib/moderation";
 
 const GATES: Partial<Record<string, Parameters<typeof checkContextMenu>[2]>> = {
-	info: { switchedBy: "user-info" },
+	info: { switchedBy: "userinfo" },
 	cases: CASES_MENU,
 	warn: WARN_MENU,
 	timeout: TIMEOUT_MENU,

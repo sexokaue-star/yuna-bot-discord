@@ -3,11 +3,11 @@ import { reply } from "@lib/discord";
 import { userInfoCard } from "@lib/info";
 
 export default defineCommand({
-	name: "user-info",
+	name: "userinfo",
 	description: "Shows information about a user.",
 	category: "info",
 	private: true,
-	aliases: ["whois", "ui"],
+	aliases: ["whois", "ui", "user-info", "info-usuario"],
 	options: [{ name: "user", description: "The user to look up. Defaults to you.", type: "user" }],
 
 	async run(interaction) {

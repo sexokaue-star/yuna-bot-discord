@@ -5,7 +5,7 @@ topic: community
 keywords: profile, about me, bio, favourite song, birthday, hobbies, user profile
 questions: How do I set up my profile? | How do I delete my profile? | Can I edit my profile on the dashboard?
 commands: profile
-related: privacy, user-info
+related: privacy, userinfo
 ---
 Your profile is about you rather than a server, so it follows you everywhere the bot is.
 

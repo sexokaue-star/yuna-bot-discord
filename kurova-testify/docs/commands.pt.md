@@ -99,9 +99,9 @@
 | `/bot`                | Informação sobre a própria Kurova.                               | `info`, `tempo-online`, `especificacoes` | —                                              | —                  |
 | `/canal-estatisticas` | Publica estatísticas da Kurova que se atualizam em um canal.     | `definir`, `remover`                     | `k!canal-estatisticas`                         | Gerenciar servidor |
 | `/contagem-membros`   | Mostra gráficos da composição de membros deste servidor.         | —                                        | `k!contagem-membros`                           | —                  |
-| `/info-cargo`         | Mostra informações sobre um cargo.                               | —                                        | `k!info-cargo`                                 | —                  |
-| `/info-servidor`      | Mostra informações sobre este servidor.                          | —                                        | `k!info-servidor`, `k!server`, `k!guildinfo`   | —                  |
-| `/info-usuario`       | Mostra informações sobre um usuário.                             | —                                        | `k!info-usuario`, `k!whois`, `k!ui`            | —                  |
+| `/roleinfo`         | Mostra informações sobre um cargo.                               | —                                        | `k!roleinfo`                                 | —                  |
+| `/serverinfo`      | Mostra informações sobre este servidor.                          | —                                        | `k!serverinfo`, `k!server`, `k!guildinfo`   | —                  |
+| `/userinfo`       | Mostra informações sobre um usuário.                             | —                                        | `k!userinfo`, `k!whois`, `k!ui`            | —                  |
 | `/perfil`             | Veja e edite seu perfil público.                                 | `ver`, `definir`, `apagar`               | `k!perfil`                                     | —                  |
 | `/perguntar`          | Responde perguntas sobre a Kurova, o painel e a configuração.    | —                                        | `k!perguntar`, `k!support`, `k!faq`            | —                  |
 | `/permissoes`         | Lista as permissões que um membro tem neste servidor.            | —                                        | `k!permissoes`                                 | —                  |

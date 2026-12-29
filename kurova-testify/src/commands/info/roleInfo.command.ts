@@ -5,10 +5,11 @@ import { embed, reply, roleColour } from "@lib/discord";
 import { discordTime, escapeMarkdown, formatNumber } from "@lib/format";
 
 export default defineCommand({
-	name: "role-info",
+	name: "roleinfo",
 	description: "Shows information about a role.",
 	category: "info",
 	private: true,
+	aliases: ["role-info", "info-cargo"],
 	guildOnly: true,
 	options: [{ name: "role", description: "The role to look up.", type: "role", required: true }],
 

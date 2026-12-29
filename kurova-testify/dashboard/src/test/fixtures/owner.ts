@@ -74,7 +74,7 @@ export const runnable: CommandCatalogue = {
 			nsfw: false,
 		},
 		{
-			name: "role-info",
+			name: "roleinfo",
 			description: "Details about a role.",
 			category: "info",
 			aliases: [],
