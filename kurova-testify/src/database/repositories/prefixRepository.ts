@@ -8,6 +8,12 @@ interface PrefixConfig {
 	isEnabled: boolean;
 }
 
+/** A prefix saved while `t?` was the default reads back as the current default; any other choice is kept. */
+function prefixOf(record: PrefixSettings | null): string {
+	const fallback = instanceConfig().defaultPrefix;
+	return record?.prefix === undefined || record.prefix === "t?" ? fallback : record.prefix;
+}
+
 /** Read on every message, so cached; a write forgets rather than sets, as two saves can answer out of order. */
 const cache = new ReadCache<PrefixConfig>();
 
@@ -16,7 +22,7 @@ export async function getPrefixConfig(guildId: string): Promise<PrefixConfig> {
 		const record = await GuildPrefix.findOne({ guildId }).lean<PrefixSettings>().exec();
 
 		return {
-			prefix: record?.prefix ?? instanceConfig().defaultPrefix,
+			prefix: prefixOf(record),
 			// A server that has never touched the setting gets prefix commands on.
 			isEnabled: record?.isEnabled ?? true,
 		};
@@ -43,7 +49,7 @@ export async function setPrefixEnabled(guildId: string, isEnabled: boolean): Pro
 		const record = await GuildPrefix.findOneAndUpdate({ guildId }, { $set: { isEnabled } }, UPSERT)
 			.lean<PrefixSettings>()
 			.exec();
-		return { prefix: record?.prefix ?? instanceConfig().defaultPrefix, isEnabled };
+		return { prefix: prefixOf(record), isEnabled };
 	} finally {
 		cache.forget(guildId);
 	}

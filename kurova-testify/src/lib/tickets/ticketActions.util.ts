@@ -15,6 +15,10 @@ import { type TicketPatch, type TicketSettings, ticketBlocked } from "@testify/s
 
 const DEFAULT_DESCRIPTION = "Aperte o botão abaixo e já te atendemos.";
 const DEFAULT_LABEL = "Criar ticket";
+const LEGACY_DESCRIPTIONS = new Set([
+	"Press the button below and we will be with you shortly.",
+	"Click the button below to open a ticket.",
+]);
 
 /** The first records have no `messageId` field at all, rather than a null one. */
 type StoredTicketSetup = Omit<TicketSetupRecord, "messageId"> & { messageId?: string | null };
@@ -29,8 +33,14 @@ export function normaliseTicketSetup(setup: StoredTicketSetup | null, openTicket
 		categoryId: chosen(setup?.categoryId),
 		transcriptChannelId: chosen(setup?.transcriptChannelId),
 		staffRoleId: chosen(setup?.handlerRoleId),
-		description: setup?.description ?? DEFAULT_DESCRIPTION,
-		buttonLabel: setup?.buttonLabel ?? DEFAULT_LABEL,
+		description:
+			setup?.description === undefined || LEGACY_DESCRIPTIONS.has(setup.description.trim())
+				? DEFAULT_DESCRIPTION
+				: setup.description,
+		buttonLabel:
+			setup?.buttonLabel === undefined || setup.buttonLabel.trim() === "Create ticket"
+				? DEFAULT_LABEL
+				: setup.buttonLabel,
 		posted: (setup?.messageId ?? null) !== null,
 		openTickets,
 	};
@@ -80,7 +90,8 @@ export async function publishTicketPanel(
 
 /** The staff role is pinged as each ticket opens, so it is one its chooser could ping, and never @everyone. */
 export function staffRoleProblem(guild: Guild, roleId: string, mentionsEveryRole: boolean): string | null {
-	if (roleId === guild.id) return "Escolha um cargo da equipe em vez do @everyone, ou todo membro veria todos os tickets.";
+	if (roleId === guild.id)
+		return "Escolha um cargo da equipe em vez do @everyone, ou todo membro veria todos os tickets.";
 	const role = guild.roles.cache.get(roleId);
 	return role === undefined ? "Esse cargo não está neste servidor." : pingProblem(role, mentionsEveryRole);
 }

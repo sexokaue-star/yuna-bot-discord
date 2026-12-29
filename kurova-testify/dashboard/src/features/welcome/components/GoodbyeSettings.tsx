@@ -34,11 +34,13 @@ export function GoodbyeSettings({
 	const config = useGoodbye(guildId);
 	const update = useUpdateGoodbye(guildId);
 	const [draft = "", setDraft] = useDraft(config.data?.message);
+	const [styleDraft, setStyleDraft] = useDraft(config.data?.style);
 
 	if (config.isLoadingError) return <ErrorState as="h2" error={config.error} onRetry={() => void config.refetch()} />;
 	if (config.isPending) return <Skeleton className="h-72 w-full" />;
 
 	const goodbye: Goodbye = config.data;
+	const style = styleDraft ?? goodbye.style;
 	// The bot refuses to switch goodbyes on with nowhere to post them.
 	const needsChannel = goodbye.channelId === null;
 	const cannotSend = !goodbye.canSend && channels.some(({ id }) => id === goodbye.channelId);
@@ -72,15 +74,16 @@ export function GoodbyeSettings({
 			{refusedWhere && <Refusal error={update.error} />}
 
 			<FieldGroup label={t("welcome.sentAs")}>
-				{GOODBYE_STYLES.map((style) => (
+				{GOODBYE_STYLES.map((styleOption) => (
 					<StyleChoice
-						key={style}
+						key={styleOption}
 						group="goodbye-style"
-						style={style}
-						checked={goodbye.style === style}
+						style={styleOption}
+						checked={style === styleOption}
 						disabled={needsChannel}
 						onChange={() => {
-							update.mutate({ style });
+							setStyleDraft(styleOption);
+							update.mutate({ style: styleOption });
 						}}
 					/>
 				))}
@@ -96,15 +99,9 @@ export function GoodbyeSettings({
 				onDraft={setDraft}
 				onSave={(message) => update.mutateAsync({ message })}
 			>
-				<GreetingPreview
-					message={draft}
-					style={goodbye.style}
-					guildName={guildName}
-					memberCount={memberCount}
-					leaving
-				/>
+				<GreetingPreview message={draft} style={style} guildName={guildName} memberCount={memberCount} leaving />
 				<p className="text-muted-foreground text-xs">{t("goodbye.mentionNote")}</p>
-				<SendTest test={{ kind: "goodbye", message: draft, style: goodbye.style }} />
+				<SendTest test={{ kind: "goodbye", message: draft, style }} />
 			</MessageEditor>
 
 			{!refusedWhere && <Refusal error={update.error} />}

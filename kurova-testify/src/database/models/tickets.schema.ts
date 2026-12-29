@@ -26,7 +26,7 @@ const ticketSetupSchema = new Schema<TicketSetupRecord>(
 		transcriptChannelId: { type: String, required: true },
 		handlerRoleId: { type: String, required: true },
 		everyoneRoleId: { type: String, required: true },
-		description: { type: String, required: true, default: "Click the button below to open a ticket." },
+		description: { type: String, required: true, default: "Aperte o botão abaixo e já te atendemos." },
 		buttonLabel: { type: String, required: true, default: "Criar ticket" },
 		buttonEmoji: { type: String, required: true, default: "🎫" },
 		messageId: { type: String, default: null },

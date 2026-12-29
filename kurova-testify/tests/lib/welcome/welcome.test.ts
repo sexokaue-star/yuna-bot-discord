@@ -46,6 +46,14 @@ describe("normaliseWelcome", () => {
 
 		expect([null, { ...file, data: Buffer.alloc(0) }, file].map(has)).toEqual([false, false, true]);
 	});
+
+	/** The English default saved before pt-BR reads back in Portuguese; custom words stay. */
+	it("migrates the saved English default", () => {
+		const legacy = stored({ message: "Welcome to **{server}**, {user}! You are member **{count}**." });
+
+		expect(normaliseWelcome(legacy)?.message).toBe("Boas-vindas a **{server}**, {user}! Você é o membro **{count}**.");
+		expect(normaliseWelcome(stored())?.message).toBe("Hello {user}");
+	});
 });
 
 describe("fillTemplate", () => {

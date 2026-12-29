@@ -85,6 +85,16 @@ describe("normaliseTicketSetup", () => {
 
 		expect(settings).toMatchObject({ panelChannelId: null, categoryId: null, transcriptChannelId: PANEL });
 	});
+
+	it("migrates the saved English defaults", () => {
+		const settings = normaliseTicketSetup({
+			description: "Click the button below to open a ticket.",
+			buttonLabel: "Create ticket",
+		} as never);
+
+		expect(settings.description).toBe("Aperte o botão abaixo e já te atendemos.");
+		expect(settings.buttonLabel).toBe("Criar ticket");
+	});
 });
 
 describe("publishTicketPanel", () => {
@@ -96,7 +106,7 @@ describe("publishTicketPanel", () => {
 	it("says so when the channel cannot be posted in", async () => {
 		const settings = { ...normaliseTicketSetup(null), panelChannelId: PANEL };
 
-		await expect(publishTicketPanel(guildWith(false), settings)).rejects.toThrow(/I cannot post/);
+		await expect(publishTicketPanel(guildWith(false), settings)).rejects.toThrow(/Não consigo postar nesse canal/);
 	});
 
 	/** Posting again on a server that already has a panel would otherwise leave two buttons in the channel. */
@@ -133,7 +143,7 @@ describe("applyTickets", () => {
 	it("refuses until all four destinations are chosen", async () => {
 		const result = await applyTickets(guildWith(), { panelChannelId: PANEL }, EVERYONE, true);
 
-		expect(result).toEqual({ problem: expect.stringMatching(/category/i) });
+		expect(result).toEqual({ problem: expect.stringMatching(/categoria/) });
 		expect(saved).not.toHaveBeenCalled();
 	});
 
@@ -168,7 +178,7 @@ describe("applyTickets", () => {
 		const quiet = { ...complete, staffRoleId: "300000000000000004" };
 
 		expect(await applyTickets(guildWith(), quiet, EVERYONE, false)).toEqual({
-			problem: expect.stringMatching(/Mention Everyone/),
+			problem: expect.stringMatching(/Mencionar Todos/),
 		});
 		expect(await applyTickets(guildWith(), { ...complete, staffRoleId: EVERYONE }, EVERYONE, true)).toEqual({
 			problem: expect.stringMatching(/@everyone/),

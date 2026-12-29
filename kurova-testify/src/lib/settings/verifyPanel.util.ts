@@ -12,6 +12,7 @@ import { VERIFY_LIMITS } from "@testify/shared";
 /** Setting up verification, as one screen rather than a command with three required options. */
 
 export const DEFAULT_VERIFY_MESSAGE = "Aperte o botão abaixo para se verificar e liberar o resto do servidor.";
+const LEGACY_VERIFY_MESSAGE = "Press the button below to verify yourself and unlock the rest of the server.";
 
 type NotAlwaysStored = "message" | "channelId" | "roleId" | "messageId";
 export type StoredVerifySettings = Omit<StoredVerifyConfig, NotAlwaysStored> &
@@ -27,7 +28,10 @@ export function normaliseVerify(settings: StoredVerifySettings | null): VerifyCo
 		roleId: settings.roleId ?? null,
 		messageId: settings.messageId ?? null,
 		// `?? ""` would render an empty panel, so a blank stored value falls back too.
-		message: settings.message === undefined || settings.message === "" ? DEFAULT_VERIFY_MESSAGE : settings.message,
+		message:
+			settings.message === undefined || settings.message === "" || settings.message.trim() === LEGACY_VERIFY_MESSAGE
+				? DEFAULT_VERIFY_MESSAGE
+				: settings.message,
 		verifiedCount: settings.verifiedCount,
 	};
 }
@@ -82,7 +86,8 @@ export function verifyPanel(state: VerifyPanelState, ownerId: string): Container
 				? [
 						{
 							label: "⚠️ Esse cargo está acima do meu",
-							value: "Não consigo dá-lo a ninguém. Suba meu cargo em Configurações do servidor → Cargos ou escolha um mais baixo.",
+							value:
+								"Não consigo dá-lo a ninguém. Suba meu cargo em Configurações do servidor → Cargos ou escolha um mais baixo.",
 						},
 					]
 				: []),

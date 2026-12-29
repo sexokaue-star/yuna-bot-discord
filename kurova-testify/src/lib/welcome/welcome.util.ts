@@ -45,6 +45,13 @@ export type StoredWelcomeSettings = Omit<WelcomeSettings, "style" | "background"
 	background?: Partial<NonNullable<WelcomeSettings["background"]>> | null;
 };
 
+/** The English default saved before pt-BR; a manager's own words are never touched. */
+const LEGACY_WELCOME_MESSAGE = "Welcome to **{server}**, {user}! You are member **{count}**.";
+
+export function welcomeMessage(message: string): string {
+	return message.trim() === LEGACY_WELCOME_MESSAGE ? DEFAULT_WELCOME_MESSAGE : message;
+}
+
 /** Folds the old `isEmbed` flag into the three-way style, so no other file knows it existed. */
 export function normaliseWelcome(settings: StoredWelcomeSettings | null): WelcomeConfig | null {
 	if (settings === null) return null;
@@ -52,7 +59,7 @@ export function normaliseWelcome(settings: StoredWelcomeSettings | null): Welcom
 
 	return {
 		channelId: settings.channelId,
-		message: settings.message,
+		message: welcomeMessage(settings.message),
 		style: settings.style ?? (settings.isEmbed ? "embed" : "text"),
 		hasBackground: background !== null && background.data?.byteLength !== 0,
 	};
@@ -73,7 +80,10 @@ export function checkBackground(file: {
 	}
 
 	if (file.contentType.includes("gif")) {
-		return { ok: false, reason: "GIFs animados não podem ser usados — o cartão é uma imagem parada. Tente um PNG ou JPG." };
+		return {
+			ok: false,
+			reason: "GIFs animados não podem ser usados — o cartão é uma imagem parada. Tente um PNG ou JPG.",
+		};
 	}
 
 	if (file.size > WELCOME_LIMITS.maxBackgroundBytes) {

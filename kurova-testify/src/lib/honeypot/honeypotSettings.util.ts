@@ -1,8 +1,17 @@
 import { DiscordAPIError, type Guild, type GuildMember, RESTJSONErrorCodes } from "discord.js";
 import { type StoredHoneypot } from "@database/repositories/honeypotRepository";
-import { DEFAULT_HONEYPOT, type HoneypotExempt, honeypotExemptions, type HoneypotSettings } from "@testify/shared";
+import {
+	DEFAULT_HONEYPOT,
+	DEFAULT_HONEYPOT_MESSAGE,
+	type HoneypotExempt,
+	honeypotExemptions,
+	type HoneypotSettings,
+} from "@testify/shared";
 
 /** Reading a server's honeypot, for the watcher, the panel and the dashboard alike. */
+
+const LEGACY_HONEYPOT_MESSAGE =
+	"This channel is a trap for spam bots and hacked accounts. **Anybody who posts here is removed from the server straight away**, and their recent messages are deleted.\n\nThere is nothing to see or do here, so please talk in another channel.";
 
 export function normaliseHoneypot(stored: StoredHoneypot | null): HoneypotSettings {
 	return {
@@ -10,7 +19,10 @@ export function normaliseHoneypot(stored: StoredHoneypot | null): HoneypotSettin
 		channelId: stored?.channelId ?? null,
 		exemptPermission: stored?.exemptPermission ?? DEFAULT_HONEYPOT.exemptPermission,
 		cleanupHours: stored?.cleanupHours ?? DEFAULT_HONEYPOT.cleanupHours,
-		message: stored?.message ?? DEFAULT_HONEYPOT.message,
+		message:
+			stored?.message === undefined || stored.message.trim() === LEGACY_HONEYPOT_MESSAGE
+				? DEFAULT_HONEYPOT_MESSAGE
+				: stored.message,
 	};
 }
 

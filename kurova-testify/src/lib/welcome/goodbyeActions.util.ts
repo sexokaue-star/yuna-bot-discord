@@ -14,6 +14,12 @@ import { DEFAULT_GOODBYE_MESSAGE, type GoodbyePatch, type GoodbyeSettings } from
 
 /** Saying goodbye when somebody leaves: the settings, and the one message the event, the preview and the dashboard share. */
 
+const LEGACY_GOODBYE_MESSAGE = "**{username}** has left **{server}**. There are **{count}** of us now.";
+
+export function goodbyeMessage(message: string): string {
+	return message.trim() === LEGACY_GOODBYE_MESSAGE ? DEFAULT_GOODBYE_MESSAGE : message;
+}
+
 export async function readGoodbye(guild: Guild): Promise<GoodbyeSettings> {
 	const stored = await getGoodbyeSettings(guild.id);
 	const channelId = stored?.channelId ?? null;
@@ -22,7 +28,7 @@ export async function readGoodbye(guild: Guild): Promise<GoodbyeSettings> {
 	return {
 		enabled: stored?.enabled ?? false,
 		channelId,
-		message: stored?.message ?? DEFAULT_GOODBYE_MESSAGE,
+		message: goodbyeMessage(stored?.message ?? DEFAULT_GOODBYE_MESSAGE),
 		style,
 		canSend: channelId !== null && canPostIn(guild, channelId, postNeeds(style)),
 	};
@@ -41,7 +47,7 @@ export async function applyGoodbye(
 		guild.id,
 		{
 			...nextPlace(guild, current, patch, nowhere, postNeeds(style)),
-			message: patch.message ?? current.message,
+			message: goodbyeMessage(patch.message ?? current.message),
 			style,
 		},
 		updatedBy,
@@ -54,7 +60,7 @@ export function farewellFor(
 	member: Pick<GuildMember | PartialGuildMember, "id" | "user" | "guild">,
 	settings: Pick<GoodbyeSettings, "message" | "style">,
 ): MessageCreateOptions {
-	const message = fillPost(settings.message, {
+	const message = fillPost(goodbyeMessage(settings.message), {
 		mention: `<@${member.id}>`,
 		username: member.user.username,
 		serverName: member.guild.name,

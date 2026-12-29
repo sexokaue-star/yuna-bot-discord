@@ -40,12 +40,14 @@ export function WelcomePage(): React.JSX.Element {
 	usePageTitle(t("welcome.title"), overview.data?.name);
 
 	const [draft = "", setDraft] = useDraft(config.data?.message);
+	const [styleDraft, setStyleDraft] = useDraft(config.data?.style);
 
 	if (config.isPending || channels.isPending) return <Skeleton className="h-96 w-full" />;
 	if (config.isLoadingError) return <ErrorState error={config.error} onRetry={() => void config.refetch()} />;
 	if (channels.isLoadingError) return <ErrorState error={channels.error} onRetry={() => void channels.refetch()} />;
 
 	const welcome = config.data;
+	const style = styleDraft ?? welcome.style;
 	// The stored record requires a channel, so the API refuses every write except "off" until there is one.
 	const needsChannel = welcome.channelId === null;
 	const refusedWhere = update.variables?.channelId !== undefined || update.variables?.enabled !== undefined;
@@ -94,15 +96,16 @@ export function WelcomePage(): React.JSX.Element {
 				{refusedWhere && <Refusal error={update.error} />}
 
 				<FieldGroup label={t("welcome.sentAs")}>
-					{WELCOME_STYLES.map((style) => (
+					{WELCOME_STYLES.map((styleOption) => (
 						<StyleChoice
-							key={style}
+							key={styleOption}
 							group="welcome-style"
-							style={style}
-							checked={welcome.style === style}
+							style={styleOption}
+							checked={style === styleOption}
 							disabled={needsChannel}
 							onChange={() => {
-								update.mutate({ style });
+								setStyleDraft(styleOption);
+								update.mutate({ style: styleOption });
 							}}
 						/>
 					))}
@@ -118,8 +121,8 @@ export function WelcomePage(): React.JSX.Element {
 					onDraft={setDraft}
 					onSave={(message) => update.mutateAsync({ message })}
 				>
-					<GreetingPreview message={draft} style={welcome.style} guildName={guildName} memberCount={memberCount} />
-					<SendTest test={{ kind: "greeting", message: draft, style: welcome.style }} />
+					<GreetingPreview message={draft} style={style} guildName={guildName} memberCount={memberCount} />
+					<SendTest test={{ kind: "greeting", message: draft, style }} />
 				</MessageEditor>
 
 				{!refusedWhere && <Refusal error={update.error} />}

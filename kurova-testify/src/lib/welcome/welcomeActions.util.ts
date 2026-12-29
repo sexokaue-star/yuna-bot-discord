@@ -7,7 +7,7 @@ import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { escapeMarkdown, truncate } from "@lib/format/format.util";
 import { type WelcomeConfig } from "@lib/welcome/welcome.types";
-import { fillPost } from "@lib/welcome/welcome.util";
+import { fillPost, welcomeMessage } from "@lib/welcome/welcome.util";
 import { type WelcomeStyle } from "@testify/shared";
 
 /** The greeting, built once for the join event, the Preview button and `/welcome test`. */
@@ -32,7 +32,7 @@ export async function greetingFor(
 	settings: Pick<WelcomeSettings, "background"> | null,
 	memberCount: number = member.guild.memberCount,
 ): Promise<Greeting> {
-	const message = fillPost(config.message, {
+	const message = fillPost(welcomeMessage(config.message), {
 		mention: `<@${member.id}>`,
 		username: member.user.username,
 		serverName: member.guild.name,

@@ -64,6 +64,14 @@ describe("normaliseVerify", () => {
 	it("falls back for a blank message too", () => {
 		expect(normaliseVerify(stored({ message: "" })).message).toBe(DEFAULT_VERIFY_MESSAGE);
 	});
+
+	it("migrates the saved English default", () => {
+		const legacy = stored({
+			message: "Press the button below to verify yourself and unlock the rest of the server.",
+		});
+
+		expect(normaliseVerify(legacy).message).toBe(DEFAULT_VERIFY_MESSAGE);
+	});
 });
 
 describe("the verification panel", () => {
