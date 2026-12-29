@@ -1,0 +1,33 @@
+import { createMiddleware } from "hono/factory";
+import { type ApiBindings } from "@api/context";
+import { forbidden } from "@api/errors";
+import { findBlacklistEntry } from "@database/repositories/blacklistRepository";
+
+/**
+ * A blacklisted account may read the public routes, sign in to read why, sign out and delete its own data, as
+ * `/delete-my-data` still runs in Discord; every other route refuses it.
+ */
+const OPEN: readonly { methods: readonly string[]; path: RegExp }[] = [
+	{ methods: ["GET", "HEAD"], path: /^\/api\/(?:status|(?:health|bot|site)(?:\/[^?]*)?)$/ },
+	{ methods: ["GET", "HEAD"], path: /^\/api\/support(?:\/articles\/[^/]+)?$/ },
+	{ methods: ["GET", "HEAD"], path: /^\/api\/auth\/(?:login|callback|me)$/ },
+	{ methods: ["POST"], path: /^\/api\/auth\/(?:logout|logout-all|erase)$/ },
+];
+
+export function openToTheBlacklisted(method: string, path: string): boolean {
+	return OPEN.some((route) => route.methods.includes(method) && route.path.test(path));
+}
+
+export const refuseBlacklisted = createMiddleware<ApiBindings>(async (context, next) => {
+	const session = context.get("session");
+
+	if (
+		session !== undefined &&
+		!openToTheBlacklisted(context.req.method, context.req.path) &&
+		(await findBlacklistEntry(session.userId)) !== null
+	) {
+		throw forbidden("blacklisted", "You are blocked from using this bot. You can still delete your data.");
+	}
+
+	await next();
+});

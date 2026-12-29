@@ -1,0 +1,74 @@
+import { defineButton } from "@core/button";
+import { modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
+import { recordsSettings } from "@lib/settings";
+import {
+	applyStarboardSettings,
+	BOARD_NEEDS,
+	parseThreshold,
+	readStarboardSettings,
+	STARBOARD_SETTINGS_ID,
+	starboardSettingsPanel,
+} from "@lib/starboard";
+import { STARBOARD_LIMITS } from "@testify/shared";
+
+export default recordsSettings(
+	["starboard.update"],
+	defineButton({
+		id: STARBOARD_SETTINGS_ID,
+		ownerOnly: true,
+
+		async run(interaction, context) {
+			const guild = interaction.guild;
+			if (guild === null) return;
+
+			requireManageServer(interaction, "change the starboard");
+
+			const ownerId = interaction.user.id;
+			const current = await readStarboardSettings(guild);
+
+			if (interaction.isButton() && context.action === "threshold") {
+				await interaction.showModal(
+					modalForm({
+						id: STARBOARD_SETTINGS_ID,
+						action: "save-threshold",
+						args: [ownerId],
+						title: "Stars needed",
+						fields: [
+							{
+								id: "threshold",
+								label: `Stars needed (${String(STARBOARD_LIMITS.minThreshold)} to ${String(STARBOARD_LIMITS.maxThreshold)})`,
+								value: String(current.threshold),
+								maxLength: 2,
+							},
+						],
+					}),
+				);
+				return;
+			}
+
+			let settings;
+			let note: string;
+
+			if (interaction.isModalSubmit() && context.action === "save-threshold") {
+				const threshold = parseThreshold(interaction.fields.getTextInputValue("threshold"));
+				settings = await applyStarboardSettings(guild, { threshold }, ownerId);
+				note = `A message now needs ${String(threshold)} ⭐.`;
+			} else if (interaction.isChannelSelectMenu() && context.action === "channel") {
+				const channelId = await pickedChannelId(interaction, guild, BOARD_NEEDS);
+				if (channelId === null) return;
+				settings = await applyStarboardSettings(guild, { channelId }, ownerId);
+				note = `Starred messages will be reposted in <#${channelId}>.`;
+			} else if (interaction.isButton() && context.action === "self") {
+				settings = await applyStarboardSettings(guild, { selfStar: !current.selfStar }, ownerId);
+				note = settings.selfStar ? "The author's own star counts." : "The author's own star no longer counts.";
+			} else if (interaction.isButton() && context.action === "toggle") {
+				settings = await applyStarboardSettings(guild, { enabled: !current.enabled }, ownerId);
+				note = settings.enabled ? "The starboard is on." : "The starboard is off.";
+			} else {
+				return;
+			}
+
+			await redrawPanel(interaction, starboardSettingsPanel(settings, ownerId, note));
+		},
+	}),
+);

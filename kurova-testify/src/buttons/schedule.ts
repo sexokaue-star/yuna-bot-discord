@@ -1,0 +1,128 @@
+import { defineButton } from "@core/button";
+import { formValue, modalForm, pickedChannelId, redrawPanel, requireManageServer } from "@lib/discord";
+import {
+	changeSchedule,
+	nextRepeat,
+	postIn,
+	readSchedule,
+	readSchedules,
+	removeSchedule,
+	SCHEDULE_PANEL_ID,
+	scheduleEditor,
+	scheduleHub,
+} from "@lib/scheduledMessages";
+import { SCHEDULE_LIMITS } from "@testify/shared";
+
+export default defineButton({
+	id: SCHEDULE_PANEL_ID,
+	ownerOnly: true,
+
+	async run(interaction, context) {
+		const guild = interaction.guild;
+		if (guild === null) return;
+
+		requireManageServer(interaction, "change scheduled messages");
+
+		const ownerId = interaction.user.id;
+		const [id = ""] = context.args;
+		const editor = async (note?: string, confirmingDelete = false): Promise<void> =>
+			redrawPanel(
+				interaction,
+				scheduleEditor(
+					{
+						schedule: await readSchedule(guild, id),
+						...(note === undefined ? {} : { note }),
+						confirmingDelete,
+					},
+					ownerId,
+				),
+			);
+
+		switch (context.action) {
+			case "open": {
+				if (!interaction.isStringSelectMenu()) return;
+				const schedule = await readSchedule(guild, interaction.values[0] ?? "");
+				await redrawPanel(interaction, scheduleEditor({ schedule }, ownerId));
+				return;
+			}
+
+			case "time":
+				if (interaction.isButton()) {
+					await interaction.showModal(
+						modalForm({
+							id: SCHEDULE_PANEL_ID,
+							action: "save-time",
+							args: [id, ownerId],
+							title: "When to post it",
+							fields: [{ id: "in", label: "How long from now", placeholder: "30m, 2h or 3d" }],
+						}),
+					);
+				}
+				return;
+
+			case "save-time":
+				await changeSchedule(guild, id, { nextAt: postIn(formValue(interaction, "in")) }, ownerId);
+				await editor("Moved.");
+				return;
+
+			case "edit":
+				if (interaction.isButton()) {
+					await interaction.showModal(
+						modalForm({
+							id: SCHEDULE_PANEL_ID,
+							action: "save-message",
+							args: [id, ownerId],
+							title: "Scheduled message",
+							fields: [
+								{
+									id: "message",
+									label: "What to post",
+									paragraph: true,
+									maxLength: SCHEDULE_LIMITS.maxMessage,
+									value: (await readSchedule(guild, id)).message,
+								},
+							],
+						}),
+					);
+				}
+				return;
+
+			case "save-message":
+				await changeSchedule(guild, id, { message: formValue(interaction, "message") }, ownerId);
+				await editor("Saved.");
+				return;
+
+			case "repeat": {
+				const current = await readSchedule(guild, id);
+				await changeSchedule(guild, id, { repeat: nextRepeat(current.repeat) }, ownerId);
+				await editor();
+				return;
+			}
+
+			case "channel": {
+				const channelId = await pickedChannelId(interaction, guild);
+				if (channelId === null) return;
+				await changeSchedule(guild, id, { channelId }, ownerId);
+				await editor(`It will post in <#${channelId}>.`);
+				return;
+			}
+
+			case "delete":
+			case "delete-no":
+				await editor(undefined, context.action === "delete");
+				return;
+
+			case "delete-yes":
+				await removeSchedule(guild, id);
+				await redrawPanel(
+					interaction,
+					scheduleHub((await readSchedules(guild)).messages, ownerId, "Deleted. It will not be posted."),
+				);
+				return;
+
+			case "hub":
+				await redrawPanel(interaction, scheduleHub((await readSchedules(guild)).messages, ownerId));
+				return;
+		}
+	},
+});

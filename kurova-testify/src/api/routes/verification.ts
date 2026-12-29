@@ -1,0 +1,102 @@
+import { type Guild, PermissionFlagsBits } from "discord.js";
+import { type Context, Hono } from "hono";
+import { auditSettings } from "@api/audit";
+import { type ApiBindings, guildOf } from "@api/context";
+import { badRequest } from "@api/errors";
+import { demandPermission, requireGrantable } from "@api/middleware/reach";
+import { requireGuild } from "@api/middleware/session";
+import { parseBody } from "@api/validate";
+import { botName } from "@core/brand";
+import { deleteVerifyConfig, getVerifyConfig, saveVerifyConfig } from "@database/repositories/verificationRepository";
+import { requireSendable } from "@lib/discord";
+import { offerProblem } from "@lib/roles";
+import {
+	isReady,
+	normaliseVerify,
+	publishVerifyPanel,
+	readVerificationConfig,
+	roleTooHigh,
+	type VerifyConfig,
+} from "@lib/settings";
+import { type VerificationConfigResponse, type VerificationPatch, verificationPatchSchema } from "@testify/shared";
+
+export const verification = new Hono<ApiBindings>();
+
+verification.use("*", requireGuild);
+
+verification.get("/", async (context) => context.json(await readVerificationConfig(guildOf(context))));
+
+/** A save edits a panel already posted, but a first post is always the explicit publish. */
+verification.patch("/", async (context) => {
+	const guild = guildOf(context);
+	const patch = await parseBody(context, verificationPatchSchema);
+	// Refused before anything is read, so a request the caller may not make learns nothing about the stored config.
+	if (typeof patch.roleId === "string") {
+		demandPermission(context, PermissionFlagsBits.ManageRoles);
+		// Whoever verifies is given it, so nothing that moderates, as a role menu refuses.
+		requireGrantable(context, [patch.roleId], offerProblem);
+	}
+	const before = await readVerificationConfig(guild);
+
+	if (patch.enabled === false) {
+		await deleteVerifyConfig(guild.id);
+		return answer(context, guild, patch, before);
+	}
+
+	const stored = normaliseVerify(await getVerifyConfig(guild.id));
+	const next: VerifyConfig = {
+		...stored,
+		channelId: patch.channelId ?? stored.channelId,
+		roleId: patch.roleId ?? stored.roleId,
+		message: patch.message ?? stored.message,
+		// A panel posted in the old channel is not the panel in the new one, so the id cannot carry over.
+		messageId: patch.channelId !== undefined && patch.channelId !== stored.channelId ? null : stored.messageId,
+	};
+
+	if (patch.publish === true && !isReady(next)) {
+		throw badRequest("Choose a channel and a role before turning verification on.");
+	}
+	if (next.channelId !== null && next.channelId !== before.channelId) await requireSendable(guild, next.channelId);
+
+	if (roleTooHigh(guild, next.roleId)) {
+		const name = botName();
+		throw badRequest(`That role sits at or above ${name}'s own, so ${name} cannot give it to anybody.`);
+	}
+
+	const shouldPublish = patch.publish === true || (next.messageId !== null && patch.message !== undefined);
+	if (shouldPublish && isReady(next)) next.messageId = await publishVerifyPanel(guild, next);
+
+	await saveVerifyConfig(guild.id, {
+		...(next.channelId === null ? {} : { channelId: next.channelId }),
+		...(next.roleId === null ? {} : { roleId: next.roleId }),
+		message: next.message,
+		messageId: next.messageId,
+	});
+
+	return answer(context, guild, patch, before);
+});
+
+async function answer(
+	context: Context<ApiBindings>,
+	guild: Guild,
+	patch: VerificationPatch,
+	before: VerificationConfigResponse,
+): Promise<Response> {
+	const after = await readVerificationConfig(guild);
+
+	await auditSettings(context, { action: "verification.update", summary: summarise(patch), before, after });
+
+	return context.json(after);
+}
+
+function summarise(patch: VerificationPatch): string {
+	const parts: string[] = [];
+
+	if (patch.enabled === false) parts.push("Turned verification off");
+	if (patch.channelId !== undefined) parts.push("Changed the verification channel");
+	if (patch.roleId !== undefined) parts.push("Changed the verified role");
+	if (patch.message !== undefined) parts.push("Edited what the panel says");
+	if (patch.publish === true) parts.push("Posted the verification panel");
+
+	return parts.length === 0 ? "Changed the verification settings" : parts.join(", ");
+}
