@@ -1,11 +1,11 @@
-import { createServer } from "node:http";
-import { logger } from "./logger.js";
+import { createServer } from 'node:http';
 
-/** Servidor HTTP mínimo p/ Render (porta) + keep-alive ping. */
-export function startHealthServer(isReady: () => boolean): void {
-  const port = Number(process.env.PORT ?? 3000);
+export function startHealthServer(): void {
+  const port = Number(process.env.PORT ?? 10000);
   createServer((_req, res) => {
-    res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-    res.end(isReady() ? "Kurova online 🖤" : "Kurova iniciando…");
-  }).listen(port, () => logger.info(`Health server na porta ${port}.`));
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Kurova online 🖤');
+  }).listen(port, () => {
+    console.log(`Health server na porta ${port}.`);
+  });
 }

@@ -1,25 +1,19 @@
-import "dotenv/config";
-import { Client, GatewayIntentBits, Partials } from "discord.js";
-import { loadEnv } from "./config/env.js";
-import { loadEvents } from "./handlers/eventLoader.js";
-import { logger } from "./utils/logger.js";
-import { startHealthServer } from "./utils/healthServer.js";
+import 'dotenv/config';
+import { Client, GatewayIntentBits } from 'discord.js';
+import { startHealthServer } from './utils/healthServer.js';
+import { onReady } from './events/ready.js';
 
-const env = loadEnv();
+const token = process.env.DISCORD_TOKEN;
+if (!token) {
+  console.error('DISCORD_TOKEN não definido.');
+  process.exit(1);
+}
 
 const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMembers,
-    GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent,
-  ],
-  partials: [Partials.Message, Partials.Channel, Partials.GuildMember],
+  intents: [GatewayIntentBits.Guilds],
 });
 
-loadEvents(client);
-startHealthServer(() => client.isReady());
+client.once('ready', onReady);
 
-process.on("unhandledRejection", (error) => logger.error("Rejeição não tratada", error));
-
-await client.login(env.discordToken);
+startHealthServer();
+await client.login(token);
