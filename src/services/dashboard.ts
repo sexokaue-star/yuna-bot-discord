@@ -31,7 +31,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
       const url = new URL(req.url || '/', env.publicUrl);
       const session = readSession(req.headers.cookie, env.sessionSecret);
 
-      if (url.pathname === '/health') return send(res, 200, 'Kurova online 🖤', 'text/plain; charset=utf-8');
+      if (url.pathname === '/health') return send(res, 200, 'Kurova online', 'text/plain; charset=utf-8');
       if (url.pathname === '/') {
         return send(res, 200, homePage({ online: client.isReady(), guildCount: client.guilds.cache.size, invite, session }));
       }

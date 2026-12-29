@@ -25,6 +25,8 @@
     "src/database/index.ts",
     "src/services/dashboard.ts",
     "src/services/auth.ts",
-    "src/services/views.ts"
+    "src/services/views.ts",
+    "src/services/icons.ts",
+    "src/config/emojis.ts"
   ]
 }

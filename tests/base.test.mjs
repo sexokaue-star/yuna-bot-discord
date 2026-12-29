@@ -76,11 +76,11 @@ test('CSRF aceita token da sessão e rejeita outro', () => {
   assert.equal(verifyCsrf(s, 'token-errado-do-mesmo-tamanho!!'), false);
   assert.equal(verifyCsrf(s, undefined), false);
 });
-test('home mostra status real, rosa e botões', () => {
+test('home mostra status real, tema monocromático e botões', () => {
   const html = homePage({online:true, guildCount:2, invite:'https://discord.com/oauth2/authorize?x=1', session:null});
   assert.match(html, /Online agora em 2 servidores/);
   assert.match(html, /Entrar com Discord/); assert.match(html, /Adicionar ao servidor/);
-  assert.match(html, /#ec4899/); assert.match(html, /Economia/);
+  assert.doesNotMatch(html, /#ec4899|pink|rosa/i); assert.match(html, /--accent:#ffffff/); assert.match(html, /Economia/); assert.match(html, /ico-svg/); assert.doesNotMatch(html, /[\u{1F300}-\u{1FAFF}]/u);
   assert.match(homePage({online:false, guildCount:0, invite:'x', session:null}), /Offline/);
 });
 test('seleção só lista gerenciáveis com botão certo', () => {
