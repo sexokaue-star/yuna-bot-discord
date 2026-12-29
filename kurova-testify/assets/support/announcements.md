@@ -1,17 +1,17 @@
 ---
 id: announcements
-title: Announcements, embeds and posting as the bot
+title: Anúncios, embeds e postar como o bot
 topic: moderation
-keywords: announce, announcement, embed, say, post as bot, create embed, thread, message as bot, custom embed
-questions: How do I make an announcement? | How do I make the bot say something? | How do I create an embed?
+keywords: anunciar, anúncio, embed, dizer, postar como bot, criar embed, tópico, mensagem como bot, embed personalizado
+questions: Como faço um anúncio? | Como faço o bot dizer alguma coisa? | Como crio um embed?
 commands: announce, say, create
 related: sticky
 ---
-Three commands post messages for you.
+Três comandos postam mensagens por você.
 
-- `/announce` posts an announcement embed in a channel, with a title, description, colour and an optional everyone ping. It needs **Manage Server**.
-- `/say` sends a message through the bot, as plain text or an embed. It needs **Manage Server**.
-- `/create embed` builds a custom embed with an image, thumbnail, footer and up to three fields. `/create thread` opens a thread. Both need **Manage Messages**.
+- `/anunciar` posta um embed de anúncio em um canal, com título, descrição, cor e uma menção opcional a todo mundo. Precisa de **Gerenciar Servidor**.
+- `/dizer` envia uma mensagem pelo bot, como texto simples ou embed. Precisa de **Gerenciar Servidor**.
+- `/criar embed` monta um embed personalizado com imagem, miniatura, rodapé e até três campos. `/criar topico` abre um tópico. Os dois precisam de **Gerenciar Mensagens**.
 
-### On the dashboard
-Open your server, then **Announcements** under Messages. Write the message as an embed or plain text, watch the preview, and choose who it pings: nobody, `@everyone` or `@here`. Nobody is the default. Pinging everybody needs **Mention Everyone** in that channel, for you and for {bot}, and `/announce` asks the same.
+### No painel
+Abra o seu servidor e depois **Anúncios**, em Mensagens. Escreva a mensagem como embed ou texto simples, veja a pré-visualização e escolha quem ela menciona: ninguém, `@everyone` ou `@here`. Ninguém é o padrão. Mencionar todo mundo precisa da permissão **Mencionar @everyone** naquele canal, para você e para a {bot}, e o `/anunciar` pede o mesmo.

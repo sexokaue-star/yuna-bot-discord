@@ -18,6 +18,7 @@ import { useBirthdays, useUpdateBirthdays } from "@/features/birthdays/useBirthd
 import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
 import { useChannels } from "@/features/levelling/useLevelling";
 import { SendTest } from "@/features/test-post/SendTest";
+import { localisedDefault } from "@/features/welcome/defaultMessages";
 import { GreetingPreview } from "@/features/welcome/components/GreetingPreview";
 import { MessageEditor } from "@/features/welcome/components/MessageEditor";
 import { useDraft } from "@/hooks/useDraft";
@@ -36,7 +37,8 @@ export function BirthdaysPage(): React.JSX.Element {
 
 	usePageTitle(t("birthdays.title"), overview.data?.name);
 
-	const [draft = "", setDraft] = useDraft(config.data?.message);
+	const savedMessage = config.data === undefined ? undefined : localisedDefault("birthday", config.data.message, t);
+	const [draft = "", setDraft] = useDraft(savedMessage);
 
 	if (config.isPending || channels.isPending) return <Skeleton className="h-96 w-full" />;
 	if (config.isLoadingError) return <ErrorState error={config.error} onRetry={() => void config.refetch()} />;
@@ -83,7 +85,7 @@ export function BirthdaysPage(): React.JSX.Element {
 					label={t("birthdays.message")}
 					saveLabel={t("birthdays.saveMessage")}
 					draft={draft}
-					saved={birthdays.message}
+					saved={savedMessage ?? birthdays.message}
 					disabled={needsChannel}
 					max={BIRTHDAY_LIMITS.maxMessage}
 					tokens={BIRTHDAY_PLACEHOLDERS}

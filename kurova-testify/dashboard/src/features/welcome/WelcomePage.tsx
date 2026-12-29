@@ -16,6 +16,7 @@ import { PageHeader, Skeleton, Summary } from "@/components/primitives";
 import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
 import { useChannels } from "@/features/levelling/useLevelling";
 import { SendTest } from "@/features/test-post/SendTest";
+import { localisedDefault } from "@/features/welcome/defaultMessages";
 import { GoodbyeSettings } from "@/features/welcome/components/GoodbyeSettings";
 import { GreetingPreview } from "@/features/welcome/components/GreetingPreview";
 import { MessageEditor } from "@/features/welcome/components/MessageEditor";
@@ -39,7 +40,8 @@ export function WelcomePage(): React.JSX.Element {
 
 	usePageTitle(t("welcome.title"), overview.data?.name);
 
-	const [draft = "", setDraft] = useDraft(config.data?.message);
+	const savedMessage = config.data === undefined ? undefined : localisedDefault("welcome", config.data.message, t);
+	const [draft = "", setDraft] = useDraft(savedMessage);
 	const [styleDraft, setStyleDraft] = useDraft(config.data?.style);
 
 	if (config.isPending || channels.isPending) return <Skeleton className="h-96 w-full" />;
@@ -116,7 +118,7 @@ export function WelcomePage(): React.JSX.Element {
 					label={t("welcome.message")}
 					saveLabel={t("welcome.saveMessage")}
 					draft={draft}
-					saved={welcome.message}
+					saved={savedMessage ?? welcome.message}
 					disabled={needsChannel}
 					onDraft={setDraft}
 					onSave={(message) => update.mutateAsync({ message })}

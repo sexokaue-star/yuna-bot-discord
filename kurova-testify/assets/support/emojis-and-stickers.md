@@ -1,13 +1,13 @@
 ---
 id: emojis-and-stickers
-title: Adding emojis and stickers
+title: Adicionar emojis e adesivos
 topic: moderation
-keywords: emoji, emojis, sticker, stickers, steal emoji, add emoji, copy emoji, expressions
-questions: How do I add an emoji to my server? | How do I steal an emoji?
+keywords: emoji, emojis, adesivo, adesivos, roubar emoji, adicionar emoji, copiar emoji, expressões
+questions: Como adiciono um emoji ao meu servidor? | Como roubo um emoji?
 commands: add
 related: bot-permissions
 ---
-- `/add emoji` copies an emoji from another server into yours. Paste the emoji and give it a name.
-- `/add sticker` adds a sticker, with a name and optional tags.
+- `/adicionar emoji` copia um emoji de outro servidor para o seu. Cole o emoji e dê um nome a ele.
+- `/adicionar adesivo` adiciona um adesivo, com um nome e etiquetas opcionais.
 
-Both need **Manage Expressions**, for you and for the bot. The bot is not given that on the invite, so add it to the bot's role first.
+Os dois pedem **Gerenciar Expressões**, de você e do bot. O bot não recebe essa permissão no convite, então adicione-a ao cargo dela antes.

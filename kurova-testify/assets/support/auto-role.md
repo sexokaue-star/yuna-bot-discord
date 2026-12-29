@@ -1,17 +1,17 @@
 ---
 id: auto-role
-title: Giving roles to new members automatically
+title: Dar cargos aos novos membros automaticamente
 topic: setup
-keywords: auto role, autorole, join role, roles on join, default role, give role on join, automatic role, member role
-questions: How do I give new members a role automatically? | How do I set up auto role?
+keywords: cargo automático, cargo ao entrar, cargos na entrada, cargo padrão, dar cargo ao entrar, cargo de membro
+questions: Como dou um cargo aos novos membros automaticamente? | Como configuro o cargo automático?
 commands: auto-role
 related: role-order, verification
 ---
-{bot} can hand one or more roles to everybody the moment they join.
+A {bot} pode entregar um ou mais cargos a todo mundo no momento em que a pessoa entra.
 
-- **In Discord:** run `/auto-role` and tick the roles in the panel.
-- **On the dashboard:** open your server's **Settings** and find **Roles on join**.
+- **No Discord:** rode `/cargo-automatico` e marque os cargos no painel.
+- **No painel:** abra as **Configurações** do seu servidor e encontre **Cargos ao entrar**.
 
-What is ticked is what new members get. Deselect a role to stop giving it.
+O que estiver marcado é o que os novos membros recebem. Desmarque um cargo para parar de entregá-lo.
 
-> **Tip:** The bot's role must sit above every role it hands out, and roles managed by an integration cannot be given at all.
+> **Dica:** O cargo do bot precisa ficar acima de todos os cargos que ela entrega, e cargos gerenciados por uma integração não podem ser entregues de jeito nenhum.

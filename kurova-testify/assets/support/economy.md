@@ -1,21 +1,21 @@
 ---
 id: economy
-title: Getting started with the economy
+title: Começar na economia
 topic: community
-keywords: economy, money, coins, cash, balance, wallet, bank, account, start, begin, create account, explainer
-questions: How does the economy work? | How do I start the economy? | How do I get money?
+keywords: economia, dinheiro, moedas, grana, saldo, carteira, banco, conta, começar, início, criar conta, explicação
+questions: Como a economia funciona? | Como começo na economia? | Como consigo dinheiro?
 commands: economy, balance, shop, inventory, cooldowns, economy-info
 related: earning-money, bank-and-wallet, shop
 featured: true
 ---
-Each server has its own economy, so money earned in one server stays there.
+Cada servidor tem a própria economia, então o dinheiro ganho num servidor fica lá.
 
-### Getting started
-1. Run `/economy create` to open an account. You start with {fact:economy.startingWallet} in your wallet.
-2. Earn money with `/daily`, `/work`, `/beg` and more.
-3. Check it with `/balance`.
-4. Spend it in `/shop`, and use what you own from `/inventory`.
+### Primeiros passos
+1. Rode `/economia criar` para abrir uma conta. Você começa com {fact:economy.startingWallet} na carteira.
+2. Ganhe dinheiro com `/diario`, `/trabalhar`, `/mendigar` e mais.
+3. Confira com `/saldo`.
+4. Gaste na `/loja` e use o que você tem pelo `/inventario`.
 
-`/cooldowns` shows when each way of earning is ready again, and `/economy-info account` shows everything about an account.
+O `/tempos-espera` mostra quando cada forma de ganhar fica pronta de novo, e o `/info-economia conta` mostra tudo sobre uma conta.
 
-> **Tip:** Keep savings in the bank. Robbers can only take what is in your wallet.
+> **Dica:** Guarde suas economias no banco. Ladrões só conseguem levar o que está na sua carteira.

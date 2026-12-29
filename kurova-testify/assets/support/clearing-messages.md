@@ -1,17 +1,17 @@
 ---
 id: clearing-messages
-title: Deleting messages in bulk
+title: Apagar mensagens em massa
 topic: moderation
-keywords: clear, purge, prune, delete messages, bulk delete, clean channel, remove messages
-questions: How do I delete lots of messages at once? | How do I purge messages? | How do I delete someone's messages?
+keywords: limpar, apagar mensagens, apagar em massa, limpar canal, remover mensagens
+questions: Como apago muitas mensagens de uma vez? | Como limpo as mensagens? | Como apago as mensagens de alguém?
 commands: clear
 related: channel-controls
 ---
-`/clear` deletes up to 100 recent messages in the channel you run it in. It needs **Manage Messages**.
+O `/limpar` apaga até 100 mensagens recentes no canal em que você rodar. Precisa de **Gerenciar Mensagens**.
 
-- Give the number of messages to delete, from 1 to 100.
-- Add a user to delete only their messages.
+- Informe o número de mensagens para apagar, de 1 a 100.
+- Adicione um usuário para apagar só as mensagens dele.
 
-`{prefix}purge` and `{prefix}prune` work as prefix aliases.
+`{prefix}purge` e `{prefix}prune` funcionam como apelidos de prefixo.
 
-> **Tip:** Discord will not bulk delete messages older than two weeks.
+> **Dica:** O Discord não apaga em massa mensagens com mais de duas semanas.

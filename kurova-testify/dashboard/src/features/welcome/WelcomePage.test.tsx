@@ -108,7 +108,7 @@ describe("the welcome page", () => {
 		await user.click(screen.getByRole("button", { name: /discard/i }));
 		await user.click(document.body);
 
-		expect(box).toHaveValue(welcomeConfig.message);
+		expect(box).toHaveValue("Welcome to **{server}**, {user}! You are member **{count}**.");
 		expect(captured.sent).toBe(0);
 	});
 

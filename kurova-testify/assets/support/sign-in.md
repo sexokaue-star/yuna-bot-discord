@@ -1,19 +1,19 @@
 ---
 id: sign-in
-title: Signing in to the dashboard
+title: Entrar no painel
 topic: dashboard
-keywords: sign in, log in, login, logout, logging in, account, oauth, authorise, sign out, log out, session expired
-questions: How do I log in to the dashboard? | How do I sign out? | Why was I signed out?
+keywords: entrar, login, logar, sair, conta, oauth, autorizar, deslogar, sessão expirada, painel
+questions: Como entro no painel? | Como saio da conta? | Por que fui deslogado?
 related: server-missing, privacy
 ---
-The dashboard signs you in with Discord, so there is no separate password.
+O painel entra com o Discord, então não existe uma senha separada.
 
-### Signing in
-1. Press **Sign in with Discord**.
-2. Discord asks you to approve the dashboard. It receives your user ID, username, avatar and the list of servers you are in, never your password or email.
-3. You land back on the page you were trying to open.
+### Entrando
+1. Aperte **Entrar com Discord**.
+2. O Discord pede para você aprovar o painel. Ele recebe seu ID de usuário, nome de usuário, avatar e a lista de servidores em que você está, nunca sua senha ou seu e-mail.
+3. Você volta para a página que estava tentando abrir.
 
-### Signing out
-Use **Sign out** at the bottom of the sidebar. The session ends straight away.
+### Saindo
+Use **Sair** no fim da barra lateral. A sessão termina na hora.
 
-> **Tip:** Being sent to the sign-in page unexpectedly means the session expired. Sign in again and you return to where you were.
+> **Dica:** Ser mandado para a página de entrada do nada significa que a sessão expirou. Entre de novo e você volta para onde estava.

@@ -2,7 +2,7 @@
 
 # 📋 Commands
 
-**Every command works as `/name` and as `t?name` — one implementation, two ways in.**
+**Every command works as `/name` and as `k!name` — one implementation, two ways in.**
 
 ![commands: 93](https://img.shields.io/badge/commands-93-8b5cf6?style=for-the-badge) ![subcommands: 153](https://img.shields.io/badge/subcommands-153-0ea5e9?style=for-the-badge) ![prefix aliases: 110](https://img.shields.io/badge/prefix%20aliases-110-16a34a?style=for-the-badge)
 
@@ -33,14 +33,14 @@
 | Command        | Description                                                             | Subcommands                                                       | Prefix aliases                                                                                | Needs                       |
 | -------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | --------------------------- |
 | `/afk`         | Tells anybody who mentions you that you are away, until you next speak. | —                                                                 | —                                                                                             | —                           |
-| `/birthday`    | Shares your birthday with this server, or sets up birthday posts.       | `set`, `remove`, `list`, `settings`                               | `t?birthdays`                                                                                 | Manage guild for `settings` |
+| `/birthday`    | Shares your birthday with this server, or sets up birthday posts.       | `set`, `remove`, `list`, `settings`                               | `k!birthdays`                                                                                 | Manage guild for `settings` |
 | `/calculate`   | Evaluates a mathematical expression.                                    | —                                                                 | —                                                                                             | —                           |
 | `/idea`        | Posts an idea for this server, for members to vote on.                  | `submit`, `settings`                                              | —                                                                                             | Manage guild for `settings` |
 | `/impersonate` | Sends a message through a webhook that looks like another member.       | —                                                                 | —                                                                                             | Manage webhooks             |
 | `/invites`     | Shows whose invites brought members in, and turns invite tracking on.   | `view`, `top`, `settings`                                         | —                                                                                             | Manage guild for `settings` |
-| `/lookup`      | Looks something up for you.                                             | `advice`, `animal-fact`, `meme`, `minecraft`, `translate`, `wiki` | `t?advice`, `t?animal-fact`, `t?animalfact`, `t?meme`, `t?minecraft`, `t?translate`, `t?wiki` | —                           |
+| `/lookup`      | Looks something up for you.                                             | `advice`, `animal-fact`, `meme`, `minecraft`, `translate`, `wiki` | `k!advice`, `k!animal-fact`, `k!animalfact`, `k!meme`, `k!minecraft`, `k!translate`, `k!wiki` | —                           |
 | `/poll`        | Posts a poll people vote on.                                            | —                                                                 | —                                                                                             | Send polls                  |
-| `/remind`      | Reminds you of something later.                                         | `me`, `list`                                                      | `t?remindme`, `t?reminders`                                                                   | —                           |
+| `/remind`      | Reminds you of something later.                                         | `me`, `list`                                                      | `k!remindme`, `k!reminders`                                                                   | —                           |
 | `/starboard`   | Sets up the starboard, where messages with enough ⭐ are reposted.      | —                                                                 | —                                                                                             | Manage guild                |
 | `/temp-voice`  | Sets up join-to-create voice channels, deleted once they empty.         | —                                                                 | —                                                                                             | Manage guild                |
 
@@ -48,72 +48,72 @@
 
 | Command         | Description                                       | Subcommands                                           | Prefix aliases              | Needs                                                     |
 | --------------- | ------------------------------------------------- | ----------------------------------------------------- | --------------------------- | --------------------------------------------------------- |
-| `/balance`      | Shows a wallet and bank balance.                  | —                                                     | `t?bal`, `t?money`          | —                                                         |
+| `/balance`      | Shows a wallet and bank balance.                  | —                                                     | `k!bal`, `k!money`          | —                                                         |
 | `/beg`          | Asks strangers for spare change.                  | —                                                     | —                           | —                                                         |
 | `/cooldowns`    | Shows your active economy cooldowns.              | —                                                     | —                           | —                                                         |
 | `/daily`        | Claims your daily reward.                         | —                                                     | —                           | —                                                         |
-| `/deposit`      | Moves money from your wallet into the bank.       | —                                                     | `t?dep`                     | —                                                         |
+| `/deposit`      | Moves money from your wallet into the bank.       | —                                                     | `k!dep`                     | —                                                         |
 | `/economy`      | Manages your economy account.                     | `create`, `delete`, `settings`, `shop-role`, `status` | —                           | Manage guild for `settings`; Manage roles for `shop-role` |
 | `/economy-info` | Detailed economy information.                     | `account`, `server`                                   | —                           | —                                                         |
 | `/give`         | Grants currency or XP to a member.                | `currency`, `xp`                                      | —                           | Administrator                                             |
 | `/heist`        | Starts a group heist that other members can join. | —                                                     | —                           | —                                                         |
-| `/inventory`    | Shows what you own, and uses it.                  | —                                                     | `t?inv`, `t?use`, `t?items` | —                                                         |
-| `/leaderboard`  | Shows the top ten, by money or by level.          | `economy`, `levels`                                   | `t?lb`, `t?top`             | —                                                         |
+| `/inventory`    | Shows what you own, and uses it.                  | —                                                     | `k!inv`, `k!use`, `k!items` | —                                                         |
+| `/leaderboard`  | Shows the top ten, by money or by level.          | `economy`, `levels`                                   | `k!lb`, `k!top`             | —                                                         |
 | `/lottery`      | Runs and enters the server lottery.               | `info`, `enter`, `setup`, `freeze`, `delete`          | —                           | Manage guild for `setup`, `freeze`, `delete`              |
-| `/pet`          | Looks after your pet. Adopt one from the shop.    | `shop`, `rename`, `rehome`, `view`, `feed`, `walk`    | `t?rehome`                  | —                                                         |
+| `/pet`          | Looks after your pet. Adopt one from the shop.    | `shop`, `rename`, `rehome`, `view`, `feed`, `walk`    | `k!rehome`                  | —                                                         |
 | `/reset`        | Resets economy or level data.                     | `user`, `server`, `levels`                            | —                           | Administrator                                             |
 | `/rob`          | Tries to rob another member's wallet.             | —                                                     | —                           | —                                                         |
-| `/shop`         | Browses and buys from the shop.                   | —                                                     | `t?store`, `t?buy`          | —                                                         |
+| `/shop`         | Browses and buys from the shop.                   | —                                                     | `k!store`, `k!buy`          | —                                                         |
 | `/transfer`     | Sends money from your wallet to someone else.     | —                                                     | —                           | —                                                         |
 | `/treasure`     | Configures random money drops in chat.            | `configure`, `status`                                 | —                           | Manage guild                                              |
-| `/withdraw`     | Moves money from the bank into your wallet.       | —                                                     | `t?with`                    | —                                                         |
+| `/withdraw`     | Moves money from the bank into your wallet.       | —                                                     | `k!with`                    | —                                                         |
 | `/work`         | Works a shift for money.                          | —                                                     | —                           | —                                                         |
 
 ## 🎰 Casino
 
 | Command   | Description                                                   | Subcommands                                                                               | Prefix aliases                                                                               | Needs                       |
 | --------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------- |
-| `/casino` | Roulette, blackjack, slots and more, played with your wallet. | `roulette`, `blackjack`, `slots`, `hilo`, `coinflip`, `dice`, `info`, `stats`, `settings` | `t?roulette`, `t?blackjack`, `t?bj`, `t?slots`, `t?hilo`, `t?coinflip`, `t?gamble`, `t?dice` | Manage guild for `settings` |
+| `/casino` | Roulette, blackjack, slots and more, played with your wallet. | `roulette`, `blackjack`, `slots`, `hilo`, `coinflip`, `dice`, `info`, `stats`, `settings` | `k!roulette`, `k!blackjack`, `k!bj`, `k!slots`, `k!hilo`, `k!coinflip`, `k!gamble`, `k!dice` | Manage guild for `settings` |
 
 ## 🎮 Fun
 
 | Command | Description                                                                | Subcommands                                                                                            | Prefix aliases                                                                                                                                                                                                | Needs |
 | ------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `/fun`  | Jokes, generators and other nonsense.                                      | `ascii`, `dad-joke`, `fake-tweet`, `hack`, `iq`, `nitro`, `master-oogway`, `pepe-sign`, `relationship` | `t?ascii`, `t?dad-joke`, `t?dadjoke`, `t?fake-tweet`, `t?faketweet`, `t?tweet`, `t?hack`, `t?iq`, `t?nitro`, `t?master-oogway`, `t?oogway`, `t?pepe-sign`, `t?sign`, `t?pepesign`, `t?relationship`, `t?ship` | —     |
+| `/fun`  | Jokes, generators and other nonsense.                                      | `ascii`, `dad-joke`, `fake-tweet`, `hack`, `iq`, `nitro`, `master-oogway`, `pepe-sign`, `relationship` | `k!ascii`, `k!dad-joke`, `k!dadjoke`, `k!fake-tweet`, `k!faketweet`, `k!tweet`, `k!hack`, `k!iq`, `k!nitro`, `k!master-oogway`, `k!oogway`, `k!pepe-sign`, `k!sign`, `k!pepesign`, `k!relationship`, `k!ship` | —     |
 | `/how`  | Calculates how much of something you are. Results are definitely accurate. | `gay`, `sus`, `stupid`, `simp`, `drunk`, `high`                                                        | —                                                                                                                                                                                                             | —     |
 
 ## 🎯 Games
 
 | Command | Description        | Subcommands                                                                              | Prefix aliases                                                                                                                                                              | Needs |
 | ------- | ------------------ | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `/game` | Something to play. | `8ball`, `fast-type`, `guess-the-number`, `guess-the-pokemon`, `rps`, `would-you-rather` | `t?8ball`, `t?fast-type`, `t?fasttype`, `t?guess-the-number`, `t?guessnumber`, `t?guess-the-pokemon`, `t?pokemon`, `t?guesspokemon`, `t?rps`, `t?would-you-rather`, `t?wyr` | —     |
+| `/game` | Something to play. | `8ball`, `fast-type`, `guess-the-number`, `guess-the-pokemon`, `rps`, `would-you-rather` | `k!8ball`, `k!fast-type`, `k!fasttype`, `k!guess-the-number`, `k!guessnumber`, `k!guess-the-pokemon`, `k!pokemon`, `k!guesspokemon`, `k!rps`, `k!would-you-rather`, `k!wyr` | —     |
 
 ## 📚 Info
 
 | Command              | Description                                                                       | Subcommands                          | Prefix aliases                 | Needs        |
 | -------------------- | --------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------ | ------------ |
-| `/ask`               | Answers questions about the bot, its dashboard, and setting it up.                | —                                    | `t?support`, `t?faq`           | —            |
-| `/avatar`            | Shows a user's avatar and banner.                                                 | —                                    | `t?av`, `t?pfp`                | —            |
+| `/ask`               | Answers questions about the bot, its dashboard, and setting it up.                | —                                    | `k!support`, `k!faq`           | —            |
+| `/avatar`            | Shows a user's avatar and banner.                                                 | —                                    | `k!av`, `k!pfp`                | —            |
 | `/bot`               | Information about the bot itself.                                                 | `info`, `uptime`, `specs`            | —                              | —            |
-| `/bot-notifications` | Shows what the bot's owners want everybody to know, such as a feature being down. | —                                    | `t?notifications`, `t?notices` | —            |
+| `/bot-notifications` | Shows what the bot's owners want everybody to know, such as a feature being down. | —                                    | `k!notifications`, `k!notices` | —            |
 | `/bot-stats-channel` | Posts a self-updating bot statistics message in a channel.                        | `set`, `remove`                      | —                              | Manage guild |
-| `/delete-my-data`    | Deletes everything the bot keeps about you, in every server. It can't be undone.  | —                                    | `t?deletemydata`               | —            |
-| `/help`              | Everything the bot can do, category by category.                                  | —                                    | `t?commands`, `t?h`            | —            |
+| `/delete-my-data`    | Deletes everything the bot keeps about you, in every server. It can't be undone.  | —                                    | `k!deletemydata`               | —            |
+| `/help`              | Everything the bot can do, category by category.                                  | —                                    | `k!commands`, `k!h`            | —            |
 | `/member-count`      | Charts the member breakdown for this server.                                      | —                                    | —                              | —            |
 | `/permissions`       | Lists the permissions a member has in this server.                                | —                                    | —                              | —            |
-| `/ping`              | Checks the bot's latency.                                                         | —                                    | `t?latency`                    | —            |
+| `/ping`              | Checks the bot's latency.                                                         | —                                    | `k!latency`                    | —            |
 | `/privacy`           | Shows what the bot's usage analytics record about you, and lets you opt out.      | `info`, `opt-out`, `opt-in`, `erase` | —                              | —            |
 | `/profile`           | Views and edits your public profile.                                              | `view`, `set`, `delete`              | —                              | —            |
 | `/roleinfo`         | Shows information about a role.                                                   | —                                    | —                              | —            |
-| `/serverinfo`       | Displays information about this server.                                           | —                                    | `t?server`, `t?guildinfo`      | —            |
-| `/userinfo`         | Shows information about a user.                                                   | —                                    | `t?whois`, `t?ui`              | —            |
+| `/serverinfo`       | Displays information about this server.                                           | —                                    | `k!server`, `k!guildinfo`      | —            |
+| `/userinfo`         | Shows information about a user.                                                   | —                                    | `k!whois`, `k!ui`              | —            |
 
 ## 📈 Levelling
 
 | Command      | Description                               | Subcommands                                              | Prefix aliases    | Needs        |
 | ------------ | ----------------------------------------- | -------------------------------------------------------- | ----------------- | ------------ |
-| `/levelling` | Configures the levelling system.          | `setup`, `edit`, `boosts`, `rewards`, `ignored`, `reset` | `t?levels`        | Manage guild |
-| `/rank`      | Shows your level and rank in this server. | —                                                        | `t?level`, `t?xp` | —            |
+| `/levelling` | Configures the levelling system.          | `setup`, `edit`, `boosts`, `rewards`, `ignored`, `reset` | `k!levels`        | Manage guild |
+| `/rank`      | Shows your level and rank in this server. | —                                                        | `k!level`, `k!xp` | —            |
 
 ## 🛡️ Moderation
 
@@ -123,13 +123,13 @@
 | `/announce` | Posts an announcement embed in a channel.                                           | —                                                                  | —                    | Manage guild                                                |
 | `/appeals`  | Lets banned members appeal on the dashboard, and picks where staff see the appeals. | —                                                                  | —                    | Manage guild                                                |
 | `/ban`      | Bans a user from the server.                                                        | —                                                                  | —                    | Ban members                                                 |
-| `/case`     | Looks up moderation cases, and chooses where they are logged.                       | `view`, `list`, `log`                                              | `t?cases`            | Moderate members for `view`, `list`; Manage guild for `log` |
-| `/clear`    | Bulk deletes recent messages in this channel.                                       | —                                                                  | `t?purge`, `t?prune` | Manage messages                                             |
+| `/case`     | Looks up moderation cases, and chooses where they are logged.                       | `view`, `list`, `log`                                              | `k!cases`            | Moderate members for `view`, `list`; Manage guild for `log` |
+| `/clear`    | Bulk deletes recent messages in this channel.                                       | —                                                                  | `k!purge`, `k!prune` | Manage messages                                             |
 | `/create`   | Creates embeds and threads.                                                         | `embed`, `thread`                                                  | —                    | Manage messages                                             |
 | `/kick`     | Kicks a member from the server.                                                     | —                                                                  | —                    | Kick members                                                |
 | `/lock`     | Stops everyone from sending messages in a channel.                                  | —                                                                  | —                    | Manage channels                                             |
 | `/modmail`  | Lets members write privately to the server's staff, in threads only staff can see.  | `open`, `close`, `settings`                                        | —                    | Manage messages for `close`; Manage guild for `settings`    |
-| `/mute`     | Times a member out.                                                                 | —                                                                  | `t?timeout`          | Moderate members                                            |
+| `/mute`     | Times a member out.                                                                 | —                                                                  | `k!timeout`          | Moderate members                                            |
 | `/nickname` | Changes or clears a member's nickname.                                              | —                                                                  | —                    | Manage nicknames                                            |
 | `/role`     | Adds or removes a role from a member.                                               | `add`, `remove`                                                    | —                    | Manage roles                                                |
 | `/say`      | Sends a message through the bot.                                                    | —                                                                  | —                    | Manage guild                                                |
@@ -144,28 +144,28 @@
 
 | Command  | Description                             | Subcommands                                                                                                                           | Prefix aliases                                        | Needs                     |
 | -------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------- |
-| `/music` | Controls the player.                    | `queue`, `nowplaying`, `skip`, `pause`, `resume`, `stop`, `loop`, `shuffle`, `remove`, `clear`, `volume`, `system`, `leave`, `status` | `t?q`, `t?np`, `t?s`, `t?vol`, `t?disconnect`, `t?dc` | Manage guild for `system` |
-| `/play`  | Plays a track, or adds it to the queue. | —                                                                                                                                     | `t?p`                                                 | —                         |
+| `/music` | Controls the player.                    | `queue`, `nowplaying`, `skip`, `pause`, `resume`, `stop`, `loop`, `shuffle`, `remove`, `clear`, `volume`, `system`, `leave`, `status` | `k!q`, `k!np`, `k!s`, `k!vol`, `k!disconnect`, `k!dc` | Manage guild for `system` |
+| `/play`  | Plays a track, or adds it to the queue. | —                                                                                                                                     | `k!p`                                                 | —                         |
 
 ## ⚙️ Settings
 
 | Command            | Description                                                          | Subcommands                                                          | Prefix aliases                                   | Needs                          |
 | ------------------ | -------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------ |
-| `/anti-link`       | Deletes links posted by members without the bypass permission.       | —                                                                    | `t?antilink`, `t?link-filter`                    | Manage guild                   |
-| `/audit-logging`   | Chooses which server events get logged, and where.                   | —                                                                    | `t?auditlog`, `t?logging`                        | Manage guild                   |
-| `/auto-responder`  | Words the bot answers with a reply you write.                        | —                                                                    | `t?autoresponder`, `t?auto-reply`, `t?autoreply` | Manage guild                   |
-| `/auto-role`       | Gives roles automatically to new members.                            | —                                                                    | `t?autorole`, `t?join-roles`                     | Manage roles                   |
+| `/anti-link`       | Deletes links posted by members without the bypass permission.       | —                                                                    | `k!antilink`, `k!link-filter`                    | Manage guild                   |
+| `/audit-logging`   | Chooses which server events get logged, and where.                   | —                                                                    | `k!auditlog`, `k!logging`                        | Manage guild                   |
+| `/auto-responder`  | Words the bot answers with a reply you write.                        | —                                                                    | `k!autoresponder`, `k!auto-reply`, `k!autoreply` | Manage guild                   |
+| `/auto-role`       | Gives roles automatically to new members.                            | —                                                                    | `k!autorole`, `k!join-roles`                     | Manage roles                   |
 | `/automod`         | Creates Discord AutoMod rules.                                       | `flagged-words`, `spam`, `mention-spam`, `keyword`, `list`, `delete` | —                                                | Manage guild                   |
-| `/counting`        | Runs the counting game in a channel.                                 | —                                                                    | `t?count`                                        | Manage guild                   |
-| `/honeypot`        | Sets a trap channel that removes spam bots and hacked accounts.      | —                                                                    | `t?honey-pot`, `t?trap`, `t?trap-channel`        | Ban members; Manage guild      |
+| `/counting`        | Runs the counting game in a channel.                                 | —                                                                    | `k!count`                                        | Manage guild                   |
+| `/honeypot`        | Sets a trap channel that removes spam bots and hacked accounts.      | —                                                                    | `k!honey-pot`, `k!trap`, `k!trap-channel`        | Ban members; Manage guild      |
 | `/prefix`          | Shows and changes the prefix for text commands.                      | —                                                                    | —                                                | Manage guild                   |
-| `/raid-protection` | Holds back brand new accounts and alerts staff when joins spike.     | —                                                                    | `t?raid`, `t?anti-raid`                          | Manage guild; Moderate members |
-| `/role-menu`       | Posts menus members pick their own roles from.                       | —                                                                    | `t?rolemenu`, `t?self-roles`, `t?selfroles`      | Manage roles                   |
-| `/schedule`        | Posts a message later, once or every day or week.                    | `add`, `list`                                                        | `t?schedules`                                    | Manage guild                   |
+| `/raid-protection` | Holds back brand new accounts and alerts staff when joins spike.     | —                                                                    | `k!raid`, `k!anti-raid`                          | Manage guild; Moderate members |
+| `/role-menu`       | Posts menus members pick their own roles from.                       | —                                                                    | `k!rolemenu`, `k!self-roles`, `k!selfroles`      | Manage roles                   |
+| `/schedule`        | Posts a message later, once or every day or week.                    | `add`, `list`                                                        | `k!schedules`                                    | Manage guild                   |
 | `/sticky-message`  | Keeps a message pinned to the bottom of a channel.                   | `setup`, `disable`, `check`                                          | —                                                | Manage guild                   |
-| `/verify`          | Configures the verification system.                                  | `setup`, `edit`, `disable`                                           | `t?verification`                                 | Manage guild                   |
-| `/voice-stats`     | Shows live member and bot counts in voice channel names.             | —                                                                    | `t?voicestats`, `t?counters`                     | Manage guild                   |
-| `/welcome`         | Greets new members when they join, and says goodbye when they leave. | `setup`, `background`, `goodbye`, `test`                             | `t?welcome-system`, `t?greet`, `t?goodbye`       | Manage guild                   |
+| `/verify`          | Configures the verification system.                                  | `setup`, `edit`, `disable`                                           | `k!verification`                                 | Manage guild                   |
+| `/voice-stats`     | Shows live member and bot counts in voice channel names.             | —                                                                    | `k!voicestats`, `k!counters`                     | Manage guild                   |
+| `/welcome`         | Greets new members when they join, and says goodbye when they leave. | `setup`, `background`, `goodbye`, `test`                             | `k!welcome-system`, `k!greet`, `k!goodbye`       | Manage guild                   |
 
 ## 🎫 Tickets
 

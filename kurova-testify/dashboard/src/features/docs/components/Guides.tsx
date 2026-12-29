@@ -33,7 +33,6 @@ function GuideList(): React.JSX.Element {
 							<li key={article.id}>
 								<Link
 									to={`/docs/guides/${article.id}`}
-									lang="en"
 									className={cn(INLINE_TARGET, "text-muted-foreground hover:text-foreground text-sm")}
 								>
 									{article.title}
@@ -86,9 +85,7 @@ function Guide({ id }: { id: string }): React.JSX.Element {
 				<SiteError title={t("docs.guides.missingTitle")} body={t("docs.guides.missingBody")} />
 			) : (
 				<Card className="flex flex-col gap-4">
-					<h1 lang="en" className="font-display text-xl font-bold tracking-tight">
-						{article.title}
-					</h1>
+					<h1 className="font-display text-xl font-bold tracking-tight">{article.title}</h1>
 					<ArticleBody body={article.body} heading="h2" />
 					{(reply.data?.related.length ?? 0) > 0 && (
 						<div className="border-border flex flex-col gap-2 border-t pt-4">
@@ -98,7 +95,6 @@ function Guide({ id }: { id: string }): React.JSX.Element {
 									<li key={link.id}>
 										<Link
 											to={`/docs/guides/${link.id}`}
-											lang="en"
 											className="bg-muted hover:text-foreground text-muted-foreground rounded-chip inline-flex min-h-6 items-center px-2 text-sm"
 										>
 											{link.title}

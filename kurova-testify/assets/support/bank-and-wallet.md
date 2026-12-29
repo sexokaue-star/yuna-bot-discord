@@ -1,22 +1,22 @@
 ---
 id: bank-and-wallet
-title: Your wallet and your bank
+title: Sua carteira e seu banco
 topic: community
-keywords: wallet, bank, deposit, withdraw, transfer, send money, pay someone, give money, balance, bank upgrade, interest, savings
-questions: What is the difference between wallet and bank? | How do I deposit money? | How do I send money to someone? | What does a Bank Upgrade do?
+keywords: carteira, banco, depositar, sacar, transferir, enviar dinheiro, pagar alguém, dar dinheiro, saldo, melhoria do banco, juros, poupança
+questions: Qual é a diferença entre carteira e banco? | Como deposito dinheiro? | Como envio dinheiro para alguém? | O que faz uma Melhoria do Banco?
 commands: deposit, withdraw, transfer, balance
 related: economy, robbing
 ---
-Your money sits in two places.
+Seu dinheiro fica em dois lugares.
 
-- **Wallet**: what you spend from, and what robbers can take.
-- **Bank**: safe from robbers. Passive income lands here.
+- **Carteira**: de onde você gasta, e o que os ladrões podem levar.
+- **Banco**: a salvo dos ladrões. A renda passiva cai aqui.
 
-### Bank Upgrades
-Each **Bank Upgrade** from the shop earns {fact:economy.bankInterest} interest a day on up to {fact:economy.bankUpgradeCovers} of your bank balance, paid every hour. A bank takes up to {fact:economy.bankUpgradeMax}, and one starts working as soon as you buy it. One bought before they earned interest is in `/inventory`: press **Use**.
+### Melhorias do Banco
+Cada **Melhoria do Banco** da loja rende {fact:economy.bankInterest} de juros por dia sobre até {fact:economy.bankUpgradeCovers} do seu saldo no banco, pagos a cada hora. Um banco aceita até {fact:economy.bankUpgradeMax}, e uma melhoria começa a funcionar assim que você compra. Uma comprada antes de render juros está no `/inventario`: clique em **Usar**.
 
-### Moving money
-- `/deposit` moves money into the bank, and `/withdraw` moves it back. Give an amount or `all`, or leave it out and pick from buttons.
-- `/transfer` sends money from your wallet to another member.
+### Movimentar dinheiro
+- `/depositar` leva o dinheiro para o banco, e `/sacar` traz de volta. Informe um valor ou `all` (tudo), ou deixe em branco e escolha pelos botões.
+- `/transferir` envia dinheiro da sua carteira para outro membro.
 
-`/balance` shows both, for you or for someone else.
+O `/saldo` mostra os dois, o seu ou o de outra pessoa.

@@ -1,12 +1,20 @@
 import { type BotFeature, commandIsOff } from "@testify/shared";
 import { type TranslationKey } from "@/i18n";
 
+type SceneOption = { name: string; value: string } | { name: string; valueKey: TranslationKey };
+
 export const SCENES: readonly {
 	command: string;
 	prefixName: string;
-	options: readonly ({ name: string; value: string } | { name: string; valueKey: TranslationKey })[];
+	options: readonly SceneOption[];
+	pt: { command: string; prefixName: string; options: readonly SceneOption[] };
 }[] = [
-	{ command: "play", prefixName: "play", options: [{ name: "query", valueKey: "landing.composer.query" }] },
+	{
+		command: "play",
+		prefixName: "play",
+		options: [{ name: "query", valueKey: "landing.composer.query" }],
+		pt: { command: "tocar", prefixName: "tocar", options: [{ name: "busca", valueKey: "landing.composer.query" }] },
+	},
 	{
 		command: "remind me",
 		prefixName: "remindme",
@@ -14,6 +22,14 @@ export const SCENES: readonly {
 			{ name: "in", value: "2h" },
 			{ name: "about", valueKey: "landing.composer.reminder" },
 		],
+		pt: {
+			command: "lembrar me",
+			prefixName: "lembrar",
+			options: [
+				{ name: "em", value: "2h" },
+				{ name: "sobre", valueKey: "landing.composer.reminder" },
+			],
+		},
 	},
 	{
 		command: "warn create",
@@ -22,8 +38,53 @@ export const SCENES: readonly {
 			{ name: "user", value: "@Sam" },
 			{ name: "reason", valueKey: "landing.composer.reason" },
 		],
+		pt: {
+			command: "advertir criar",
+			prefixName: "advertir criar",
+			options: [
+				{ name: "usuario", value: "@Sam" },
+				{ name: "motivo", valueKey: "landing.composer.reason" },
+			],
+		},
 	},
 ];
+
+/** The name each landing command carries in Portuguese Discord menus. */
+export const PT_COMMANDS: Record<string, string> = {
+	warn: "advertir",
+	case: "caso",
+	automod: "automod",
+	"raid-protection": "protecao-raid",
+	honeypot: "armadilha",
+	rank: "rank",
+	levelling: "niveis",
+	play: "tocar",
+	music: "musica",
+	balance: "saldo",
+	work: "trabalhar",
+	shop: "loja",
+	casino: "cassino",
+	ticket: "ticket",
+	modmail: "correio-moderacao",
+	appeals: "recursos",
+	welcome: "boas-vindas",
+	"role-menu": "menu-cargos",
+	starboard: "quadro-estrelas",
+	birthday: "aniversario",
+	remind: "lembrar",
+	giveaway: "sorteio",
+	poll: "enquete",
+	game: "jogo",
+	fun: "diversao",
+	"auto-responder": "resposta-automatica",
+	"sticky-message": "mensagem-fixa",
+	schedule: "agendar",
+	"temp-voice": "voz-temporaria",
+};
+
+export function commandName(command: string, language: string | undefined): string {
+	return language === "pt" ? (PT_COMMANDS[command] ?? command) : command;
+}
 
 interface LandingFeature {
 	look: string;
@@ -91,6 +152,7 @@ export const FEATURES: readonly LandingFeature[] = [
 
 /** What the getting-started steps show typed: a feature's setup, and a command any member runs. */
 export const START_EXAMPLES = { setup: "welcome setup", member: "rank" } as const;
+export const START_EXAMPLES_PT = { setup: "boas-vindas configurar", member: "rank" } as const;
 
 /** Exact keys, which `Trans` can type quickly; a question about the dashboard is left out on a copy without one. */
 export const QUESTIONS = [

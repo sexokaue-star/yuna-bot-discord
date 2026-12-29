@@ -1,16 +1,16 @@
 ---
-id: userinfo
-title: Information about members, roles and the server
+id: user-info
+title: Informações sobre membros, cargos e o servidor
 topic: community
-keywords: user info, whois, server info, avatar, pfp, role info, member count, permissions, information
-questions: How do I see someone's avatar? | How do I see server information? | How do I check someone's permissions?
+keywords: informações do usuário, quem é, informações do servidor, avatar, foto de perfil, informações do cargo, contagem de membros, permissões, informações
+questions: Como vejo o avatar de alguém? | Como vejo as informações do servidor? | Como vejo as permissões de alguém?
 commands: userinfo, avatar, serverinfo, roleinfo, member-count, permissions, bot
 related: profile
 ---
-- `/userinfo`: when someone's account was made, when they joined, their nickname and their highest role.
-- `/avatar`: someone's avatar and banner, full size.
-- `/serverinfo`: details about this server.
-- `/roleinfo`: details about one role.
-- `/member-count`: a chart of the members, as bars, a pie or a doughnut.
-- `/permissions`: the permissions a member has here.
-- `/bot`: information about {bot} itself, how long it has been up and what it runs on.
+- `/userinfo`: quando a conta da pessoa foi criada, quando ela entrou, o apelido dela e o cargo mais alto dela.
+- `/avatar`: o avatar e o banner de alguém, em tamanho cheio.
+- `/serverinfo`: detalhes sobre este servidor.
+- `/roleinfo`: detalhes sobre um cargo.
+- `/contagem-membros`: um gráfico dos membros, em barras, pizza ou rosca.
+- `/permissoes`: as permissões que um membro tem aqui.
+- `/bot`: informações sobre a própria {bot}, há quanto tempo ela está online e em que ela roda.

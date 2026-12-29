@@ -1,19 +1,19 @@
 ---
 id: lookup
-title: Looking things up
+title: Buscando informações
 topic: community
-keywords: lookup, translate, translation, wikipedia, wiki, meme, advice, animal fact, minecraft server status
-questions: How do I translate something? | How do I search Wikipedia? | How do I check a Minecraft server?
+keywords: buscar, traduzir, tradução, wikipedia, wiki, meme, conselho, fato animal, status de servidor de minecraft
+questions: Como traduzo alguma coisa? | Como pesquiso na Wikipédia? | Como verifico um servidor de Minecraft?
 commands: lookup, calculate
 related: fun-commands
 ---
-`/lookup` fetches things from outside Discord.
+O `/buscar` traz informações de fora do Discord.
 
-- `/lookup translate`: translate text into one of 15 languages.
-- `/lookup wiki`: a Wikipedia summary.
-- `/lookup meme`: a random meme from Reddit.
-- `/lookup advice`: a piece of random advice.
-- `/lookup animal-fact`: a fact and a photo of an animal.
-- `/lookup minecraft`: whether a Minecraft server is online.
+- `/buscar traduzir`: traduz um texto para um de 15 idiomas.
+- `/buscar wiki`: um resumo da Wikipédia.
+- `/buscar meme`: um meme aleatório do Reddit.
+- `/buscar conselho`: um conselho aleatório.
+- `/buscar fato-animal`: um fato e uma foto de um animal.
+- `/buscar minecraft`: se um servidor de Minecraft está online.
 
-Each also works as its own prefix command, such as `{prefix}translate` or `{prefix}wiki`.
+Cada um também funciona como comando de prefixo próprio, como `{prefix}traduzir` ou `{prefix}wiki`.

@@ -1,18 +1,18 @@
 ---
 id: switch-commands-off
-title: Turning off a command
+title: Desligar um comando
 topic: dashboard
-keywords: disable command, turn off command, switch off, block command, remove command, hide command, enable command, turn on, disable
-questions: How do I disable a command? | Can I turn off a command in my server? | How do I block a command?
+keywords: desativar comando, desligar comando, bloquear comando, remover comando, esconder comando, ativar comando, ligar, desativar
+questions: Como desativo um comando? | Posso desligar um comando no meu servidor? | Como bloqueio um comando?
 related: command-switched-off
 ---
-Any command can be switched off in your server without removing the bot.
+Qualquer comando pode ser desligado no seu servidor sem tirar a Kurova dele.
 
-### Steps
-1. Open your server on the dashboard.
-2. Choose **Commands** in the sidebar.
-3. Use the switch beside the command. Search by name or alias to find it quickly.
+### Passos
+1. Abra seu servidor no painel.
+2. Escolha **Comandos** na barra lateral.
+3. Use o interruptor do lado do comando. Pesquise pelo nome ou apelido para achar rápido.
 
-A switched-off command refuses to run, as a slash command and as a prefix command, for everybody in that server, and says so.
+Um comando desligado se recusa a rodar, como comando de barra e como comando de prefixo, para todo mundo naquele servidor, e avisa isso.
 
-> **Tip:** `/help` cannot be switched off, because it is how members find out what is still available.
+> **Dica:** O `/ajuda` não pode ser desligado, porque é como os membros descobrem o que ainda está disponível.

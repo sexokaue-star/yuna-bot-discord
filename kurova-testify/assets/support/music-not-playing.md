@@ -1,20 +1,20 @@
 ---
 id: music-not-playing
-title: Music is not playing
+title: A música não está tocando
 topic: music
-keywords: music not working, no sound, silent, bot not joining voice, cannot play, video unavailable, music stopped, nothing plays, youtube not working, page needs to be reloaded
-questions: Why is the music not playing? | The bot will not join my voice channel | Why did the song stop?
+keywords: música não funciona, sem som, silêncio, bot não entra na voz, não consigo tocar, vídeo indisponível, música parou, nada toca, youtube não funciona, a página precisa ser recarregada
+questions: Por que a música não está tocando? | Ela não entra no meu canal de voz | Por que a música parou?
 commands: music, play
 related: music-access, music, bot-permissions
 ---
-### Check these first
-1. **Are you in a voice channel?** Join one before running `/play`.
-2. **Can the bot join it?** It needs **Connect** and **Speak** there, and the channel must not be full.
-3. **Is music switched on?** A server can turn it off, or limit it to DJ roles.
-4. **Is the track available?** Private, removed and age-restricted videos cannot be played, and the player shows the reason for a minute.
+### Confira isto primeiro
+1. **Você está em um canal de voz?** Entre em um antes de usar o `/tocar`.
+2. **Ela consegue entrar nele?** Ela precisa de **Conectar** e **Falar** ali, e o canal não pode estar cheio.
+3. **A música está ativada?** Um servidor pode desligá-la ou limitá-la aos cargos de DJ.
+4. **A faixa está disponível?** Vídeos privados, removidos e com restrição de idade não podem ser tocados, e o player mostra o motivo por um minuto.
 
-### YouTube refuses but SoundCloud works
-When YouTube says it would not hand over the audio, it has stopped trusting the server the bot runs on — the song is fine. Put `sc:` before your search to use SoundCloud meanwhile, and tell whoever hosts the bot: they may need to update its player, or switch music to SoundCloud.
+### O YouTube recusa, mas o SoundCloud funciona
+Quando o YouTube diz que não vai entregar o áudio, ele deixou de confiar no servidor onde ela roda — a música está bem. Coloque `sc:` antes da sua busca para usar o SoundCloud enquanto isso e avise quem hospeda o bot: talvez precise atualizar o player dela ou trocar a música para o SoundCloud.
 
-### Still nothing
-`/music status` shows which players the host has installed and how old they are. If it reports something missing, only the person who hosts the bot can fix it.
+### Ainda nada
+O `/musica status` mostra quais players quem hospeda instalou e há quanto tempo. Se ele relatar algo faltando, só a pessoa que hospeda o bot pode resolver.

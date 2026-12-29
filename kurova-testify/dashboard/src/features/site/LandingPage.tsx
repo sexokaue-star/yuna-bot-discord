@@ -1,4 +1,5 @@
 import commandList from "@repo/docs/commands.md?raw";
+import commandListPt from "@repo/docs/commands.pt.md?raw";
 import { DEFAULT_PREFIX, inviteUrl } from "@testify/shared";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useMemo } from "react";
@@ -13,7 +14,14 @@ import { commandTotal, withoutSwitchedOff } from "@/features/docs/commandList.ut
 import { Composer } from "@/features/site/components/Composer";
 import { LanguageLinks } from "@/features/site/components/LanguageLinks";
 import { paletteFrom } from "@/features/site/composer.utils";
-import { FEATURES, QUESTIONS, shownFeatures, START_EXAMPLES } from "@/features/site/landing.content";
+import {
+	commandName,
+	FEATURES,
+	QUESTIONS,
+	shownFeatures,
+	START_EXAMPLES,
+	START_EXAMPLES_PT,
+} from "@/features/site/landing.content";
 import { useFeaturesOff } from "@/features/site/useFeaturesOff";
 import { useLanguageHome } from "@/features/site/useLanguageHome";
 import { useSite } from "@/features/site/useSite";
@@ -38,13 +46,16 @@ const ARROW = "text-muted-foreground transition-transform duration-150 group-hov
 
 /** `locale` is the language a language home's address names; the English home at `/` leaves it unset. */
 export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	useLanguageHome(locale);
 	usePageTitle(t("landing.pageTitle"));
 	const site = useSite();
 	const bot = useBot();
 	const featuresOff = useFeaturesOff();
-	const commands = useMemo(() => withoutSwitchedOff(commandList, featuresOff), [featuresOff]);
+	const commands = useMemo(
+		() => withoutSwitchedOff(i18n.resolvedLanguage === "pt" ? commandListPt : commandList, featuresOff),
+		[featuresOff, i18n.resolvedLanguage],
+	);
 	const palette = useMemo(() => paletteFrom(commands), [commands]);
 	const features = shownFeatures(FEATURES, featuresOff);
 	const total = commandTotal(commands);
@@ -115,7 +126,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 									<ul aria-label={t("landing.features.commandsLabel")} className="mt-auto flex flex-wrap gap-2 pt-1">
 										{feature.commands.map((command) => (
 											<li key={command} className={COMMAND_CHIP}>
-												/{command}
+												/{commandName(command, i18n.resolvedLanguage)}
 											</li>
 										))}
 									</ul>
@@ -151,7 +162,8 @@ function GettingStarted({
 	dashboard: boolean;
 	prefix: string;
 }): React.JSX.Element {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
+	const examples = i18n.resolvedLanguage === "pt" ? START_EXAMPLES_PT : START_EXAMPLES;
 	const steps = [
 		{ title: t("landing.start.addTitle"), body: t("landing.start.addBody") },
 		{
@@ -159,7 +171,7 @@ function GettingStarted({
 			body: (
 				<Trans
 					i18nKey={dashboard ? "landing.start.setupBody" : "landing.start.setupBodyNoDashboard"}
-					values={{ example: START_EXAMPLES.setup }}
+					values={{ example: examples.setup }}
 					components={{ code: INLINE_CODE }}
 				/>
 			),
@@ -169,7 +181,7 @@ function GettingStarted({
 			body: (
 				<Trans
 					i18nKey="landing.start.useBody"
-					values={{ command: START_EXAMPLES.member, prefix }}
+					values={{ command: examples.member, prefix }}
 					components={{ code: INLINE_CODE }}
 				/>
 			),

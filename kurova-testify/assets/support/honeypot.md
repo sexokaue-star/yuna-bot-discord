@@ -1,25 +1,25 @@
 ---
 id: honeypot
-title: The honeypot, a trap for spam bots
+title: O canal armadilha, uma armadilha paro bots de spam
 topic: moderation
-keywords: honeypot, honey pot, trap, trap channel, bait channel, spam bot, spambots, scam, hacked account, compromised account, free nitro, removed for posting
-questions: How do I catch spam bots? | What is a honeypot channel? | Why was I removed for posting in a channel? | How do I stop hacked accounts spamming?
+keywords: canal armadilha, armadilha, canal isca, bot de spam, bots de spam, golpe, conta hackeada, conta comprometida, nitro grátis, removido por postar, honeypot
+questions: Como pego bots de spam? | O que é um canal armadilha? | Por que fui removido por postar num canal? | Como impeço contas hackeadas de fazer spam?
 commands: honeypot
 related: raid-protection, bans, moderation-cases, audit-log
 ---
-A honeypot is a channel nobody should post in. Spam bots and hacked accounts post in every channel they can see, so whoever posts there is removed at once and their recent messages are deleted across the server.
+Um canal armadilha é um canal onde ninguém deve postar. Bots de spam e contas hackeadas postam em todos os canais que conseguem ver, então quem posta lá é removido na hora e tem as mensagens recentes apagadas no servidor inteiro.
 
-### What happens to somebody it catches
-1. {bot} sends them a message saying why, with an invite back that works once and lasts {fact:honeypot.inviteLasts}.
-2. They are banned, which deletes their recent messages, and unbanned straight away.
-3. It is recorded as a softban you can look up with `/case`. If the audit log has **Honeypot catch** turned on, it posts the whole thing there once, instead of the ban, the unban and each deletion.
+### O que acontece com quem cai nela
+1. A {bot} manda uma mensagem para a pessoa explicando o motivo, com um convite de volta que funciona uma vez e dura {fact:honeypot.inviteLasts}.
+2. Ela é banida, o que apaga as mensagens recentes dela, e desbanida logo em seguida.
+3. Isso fica registrado como um softban que você pode consultar com `/caso`. Se o registro de auditoria tiver **Captura na armadilha** ligado, ele posta tudo lá uma vez só, em vez do banimento, do desbanimento e de cada exclusão.
 
-Bots, webhooks, the server's owner and staff with the permission you choose are left alone.
+Bots, webhooks, o dono do servidor e a equipe com a permissão que você escolher ficam de fora.
 
-### Setting it up
-Make a new channel that everybody can see and post in. Then run `/honeypot`, which needs Manage Server and Ban Members, or open your server on the dashboard and pick **Honeypot** under Moderation. Choose the channel, then turn it on, and {bot} posts a warning there.
+### Configurar
+Crie um canal novo que todo mundo consiga ver e onde todo mundo consiga postar. Depois rode `/armadilha`, que pede Gerenciar Servidor e Banir Membros, ou abra seu servidor no painel e escolha **Canal armadilha**, dentro de Moderação. Escolha o canal, ligue, e a {bot} posta um aviso lá.
 
-A channel your members already use is refused, because everybody who talks there would be removed. If another feature, such as counting, is pointed at the trap later, nobody is removed until one of them is moved, and `/honeypot` says so. {bot} needs **Ban Members**, **Create Invite** to send a way back, and a role above the members it should remove.
+Um canal que seus membros já usam é recusado, porque todo mundo que conversa lá seria removido. Se outro recurso, como a contagem, for apontado para a armadilha depois, ninguém é removido até um dos dois ser movido, e o `/armadilha` avisa isso. A {bot} precisa de **Banir Membros**, de **Criar Convite** para mandar um caminho de volta e de um cargo acima dos membros que ela deve remover.
 
-### If you were removed
-Use the invite {bot} sent you. If you did not post in that channel, somebody else is probably using your account: change your Discord password, then open **User Settings → Authorised Apps** and remove anything you do not know. If your messages are closed to server members, ask somebody in the server for a new invite.
+### Se você foi removido
+Use o convite que a {bot} mandou para você. Se você não postou naquele canal, provavelmente outra pessoa está usando sua conta: troque sua senha do Discord, depois abra **Configurações do usuário → Aplicativos autorizados** e remova tudo o que você não conhecer. Se suas mensagens estiverem fechadas para membros do servidor, peça um convite novo a alguém do servidor.

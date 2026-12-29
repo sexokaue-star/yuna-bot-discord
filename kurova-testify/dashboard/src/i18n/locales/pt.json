@@ -807,7 +807,8 @@
 		"tokenUsername": "O nome, sem mencionar",
 		"tooLong": "Essa mensagem é mais longa do que o Discord aceita. Encurte antes de salvar.",
 		"styleContainer": "Container",
-		"styleContainerHint": "Um container da Kurova sem cor lateral, com título e texto."
+		"styleContainerHint": "Um container da Kurova sem cor lateral, com título e texto.",
+		"defaultMessage": "Boas-vindas a **{server}**, {user}! Você é o membro **{count}**."
 	},
 	"goodbye": {
 		"summaryOn": "Uma despedida é publicada em {{channel}} quando alguém sai.",
@@ -822,7 +823,8 @@
 		"saveMessage": "Salvar despedida",
 		"say": "Enviar despedida quando alguém sair",
 		"sayHint": "Desligado, a {{bot}} não diz nada quando alguém sai. A mensagem fica salva.",
-		"sendTo": "Enviar a despedida para"
+		"sendTo": "Enviar a despedida para",
+		"defaultMessage": "**{username}** saiu de **{server}**. Agora somos **{count}**."
 	},
 	"birthdays": {
 		"summaryOn": "Cada aniversário compartilhado é publicado em {{channel}} no dia.",
@@ -843,7 +845,8 @@
 		"sharedCount_other": "{{count, number}} compartilhados",
 		"emptyTitle": "Ninguém compartilhou um aniversário ainda",
 		"emptyBody": "Os membros compartilham o aniversário aqui com /aniversario definir. Sem isso, nenhum aniversário é publicado.",
-		"on": "{{day}} {{month}}"
+		"on": "{{day}} {{month}}",
+		"defaultMessage": "Feliz aniversário, {user}! 🎂"
 	},
 	"cases": {
 		"summaryLog": "Cada ação de moderação é numerada aqui como um caso e postada em {{channel}} como acontece.",
@@ -2207,7 +2210,7 @@
 		"analyticsRefused": "Não foi possível ler as análises agora. Tente de novo em instantes.",
 		"analyticsUnreachable": "As análises não estão respondendo agora. Tente de novo em instantes.",
 		"analyticsAuditOff": "Ainda não há registro de quem executou cada comando.",
-		"countsUnavailable": "Os números de uso estão indisponíveis no momento.",
+		"countsUnavailable": "Os números de uso estão indisponíveis no momento. {{reason}}",
 		"detailDaysNote": "As figuras do painel alcançam os dias do {{days}}, que é o tempo que as análises mantém eventos brutos. Os comandos cobrem toda a janela.",
 		"countedBefore_one": "Inclui {{count, number}} executar a Kurova contou-se antes de análises. Essas contagens são retiradas 90 dias após eles foram feitos.",
 		"countedBefore_many": "Inclui o {{count, number}} roda a Kurova contado antes de análises. Essas contagens são retiradas 90 dias depois de terem sido feitas.",
@@ -3319,23 +3322,23 @@
 		"title": "Comande seu servidor direto do chat.",
 		"lede": "{{bot}} traz moderação, níveis, música, tickets e um cassino para o Discord. Digite um comando ou configure tudo aqui, no seu navegador.",
 		"invite": "Adicionar ao Discord",
-		"featuresTitle": "O que o {{bot}} faz",
+		"featuresTitle": "O que a {{bot}} faz",
 		"allCommands_one": "Veja o comando {{count, number}}",
 		"allCommands_many": "Ver todos os comandos {{count, number}}",
 		"allCommands_other": "Ver todos os comandos {{count, number}}",
 		"features": {
 			"moderation": "Moderação",
-			"moderationBody": "Avisos que aumentam por conta própria, casos numerados, proteção contra ataques, um honeypot que captura bots de spam, o próprio automod do Discord, e um registro de auditoria com um canal para cada tipo de evento.",
+			"moderationBody": "Advertências que aumentam por conta própria, casos numerados, proteção contra raid, um canal armadilha que captura bots de spam, o próprio AutoMod do Discord e um registro de auditoria com um canal para cada tipo de evento.",
 			"levelling": "Níveis",
-			"levellingBody": "XP para participar, cargos por nível e um cartão de rank para cada membro.",
+			"levellingBody": "XP por participar, cargos por nível e um cartão de nível para cada membro.",
 			"music": "Música",
 			"musicBody": "YouTube e SoundCloud, com um painel ao vivo que qualquer um no canal de voz pode usar.",
-			"casino": "Economia e casino",
+			"casino": "Economia e cassino",
 			"casinoBody": "Carteiras, loja, pets e seis jogos de cassino com probabilidades testadas.",
-			"tickets": "Tickets e modmail",
+			"tickets": "Tickets e correio da moderação",
 			"ticketsBody": "Canais de suporte privados abertos por um botão, com transcrição ao fechar, além de modmail e apelos de banimento.",
 			"community": "Comunidade",
-			"communityBody": "Cartões de boas-vindas, menus de cargos, starboard, quadro de ideias, aniversários e lembretes.",
+			"communityBody": "Cartões de boas-vindas, menus de cargos, destaques, quadro de ideias, aniversários e lembretes.",
 			"games": "Sorteios e jogos",
 			"gamesBody": "Sorteios que você encerra ou refaz, enquetes, seis jogos no chat e comandos divertidos.",
 			"tools": "Ferramentas de servidor",
@@ -3345,10 +3348,10 @@
 		"start": {
 			"title": "Configure no seu servidor",
 			"addTitle": "Adicionar a um servidor",
-			"addBody": "Escolha um servidor que você gerencia e permita as permissões que o {{bot}} pede.",
+			"addBody": "Escolha um servidor que você gerencia e permita as permissões que a {{bot}} pede.",
 			"setupTitle": "Ative o que quiser.",
 			"setupBody": "Execute o comando de configuração de um recurso, como <code>/{{example}}</code>, ou configure-o no painel no seu navegador.",
-			"setupBodyNoDashboard": "Execute o comando de configuração de um recurso, como <code>/{{example}}</code>. <code>/help</code> lista todos os comandos.",
+			"setupBodyNoDashboard": "Execute o comando de configuração de um recurso, como <code>/{{example}}</code>. <code>/ajuda</code> lista todos os comandos.",
 			"useTitle": "Seus membros usam",
 			"useBody": "Todo comando funciona como <code>/{{command}}</code> ou <code>{{prefix}}{{command}}</code>, e o menu de barra segue o idioma do Discord de cada membro."
 		},
@@ -3358,7 +3361,7 @@
 			"costQuestion": "Custa alguma coisa?",
 			"costAnswer": "Não. Todos os recursos são gratuitos, sem plano premium.",
 			"otherBotsQuestion": "Qual é a diferença do MEE6, Dyno ou Carl-bot?",
-			"otherBotsAnswer": "Ele cobre boa parte do mesmo terreno, além de economia, cassino e música. Todos os recursos são gratuitos, sem plano premium.",
+			"otherBotsAnswer": "Ela cobre boa parte do mesmo terreno, além de economia, cassino e música. Todos os recursos são gratuitos, sem plano premium.",
 			"switchOffQuestion": "Posso desligar os comandos que não quero?",
 			"switchOffAnswer": "Sim. Na tela de comandos do painel você pode desligar qualquer comando em um servidor.",
 			"languagesQuestion": "Quais idiomas ela fala?",
@@ -3368,13 +3371,13 @@
 		},
 		"composer": {
 			"channel": "geral",
-			"query": "lofi bate",
-			"reminder": "stand-up com os mods",
-			"reason": "Publicar links de convites",
-			"twin": "Ou digite-o sem a barra:",
-			"example": "Um exemplo de um comando digitado em Discord: {{command}}",
+			"query": "lofi para estudar",
+			"reminder": "reunião com a equipe",
+			"reason": "divulgar links de convite",
+			"twin": "Ou digite sem a barra:",
+			"example": "Um exemplo de comando digitado no Discord: {{command}}",
 			"pause": "Pausar o exemplo",
-			"play": "Toque o exemplo"
+			"play": "Reproduzir o exemplo"
 		}
 	},
 	"docs": {

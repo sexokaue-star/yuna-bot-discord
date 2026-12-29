@@ -90,7 +90,7 @@ describe("the landing page", () => {
 		expect(
 			await screen.findByText(/an example of a command typed in discord: \/play query: lofi beats/i),
 		).toBeInTheDocument();
-		expect(screen.getByText("t?play lofi beats")).toBeInTheDocument();
+		expect(screen.getByText("k!play lofi beats")).toBeInTheDocument();
 	});
 
 	/** A crawler reaches the other languages' versions only by links it can follow, each named in its own language. */

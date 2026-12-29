@@ -1,23 +1,23 @@
 ---
 id: what-is-the-bot
-title: What {bot} does
+title: O que a {bot} faz
 topic: getting-started
-keywords: free, price, cost, premium, about, what, features, overview, purpose, introduction, capabilities, everything, explainer
-questions: What can this bot do? | What is {bot}? | What features does the bot have? | Is the bot free? | Is there a premium version?
+keywords: grátis, preço, custo, premium, sobre, o que, recursos, visão geral, propósito, introdução, capacidades, tudo
+questions: O que esto bot faz? | O que é a {bot}? | Quais recursos o bot tem? | O bot é grátis? | Tem versão premium?
 related: first-steps, add-the-bot, how-commands-work
 featured: true
 ---
-{bot} is an all-in-one Discord bot. One bot covers what most servers need, and you switch on only the parts you want. Every feature is free, with no premium version.
+A {bot} é umo bot de Discord completa. Umo bot só cobre o que a maioria dos servidores precisa, e você liga só as partes que quer. Todos os recursos são grátis, sem versão premium.
 
-### What it can do
-- **Community:** welcome messages, levelling with role rewards, leaderboards and counting.
-- **Moderation:** warnings, timeouts, bans and softbans, AutoMod filters, link filtering and an audit log.
-- **Server tools:** tickets, verification, roles on join, sticky messages and member count channels.
-- **Economy:** money, a shop, jobs, pets, a lottery, giveaways and random treasure drops.
-- **Entertainment:** music from YouTube and SoundCloud, games, and plenty of fun commands.
+### O que ela faz
+- **Comunidade:** mensagens de boas-vindas, níveis com recompensas de cargos, rankings e contagem.
+- **Moderação:** advertências, timeouts, banimentos e banimentos temporários, filtros do AutoMod, filtro de links e registro de auditoria.
+- **Ferramentas do servidor:** tickets, verificação, cargos ao entrar, mensagens fixas e canais de contagem de membros.
+- **Economia:** dinheiro, uma loja, empregos, pets, uma loteria, sorteios e drops aleatórios de tesouro.
+- **Diversão:** música do YouTube e do SoundCloud, jogos e muitos comandos divertidos.
 
-### Two ways to use it
-- **In Discord**, with slash commands like `/help`, or prefix commands like `{prefix}help`.
-- **On this dashboard**, where server managers can set everything up with a click.
+### Dois jeitos de usar
+- **No Discord**, com comandos de barra como `/ajuda`, ou comandos de prefixo como `{prefix}ajuda`.
+- **Neste painel**, onde quem gerencia o servidor configura tudo com um clique.
 
-> **Tip:** Nothing is switched on by default, so a new server stays quiet until you choose what it does.
+> **Dica:** Nada vem ligado por padrão, então um servidor novo fica quieto até você escolher o que ela faz.

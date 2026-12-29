@@ -1,31 +1,31 @@
 ---
 id: music-queue
-title: Managing the queue
+title: Gerenciando a fila
 topic: music
-keywords: queue, skip, pause, resume, stop, loop, repeat, shuffle, remove track, clear queue, now playing, leave, disconnect, add to queue
-questions: How do I skip a song? | How do I loop a song? | How do I see the queue? | How do I make the bot leave? | How do I add a song to the queue?
+keywords: fila, pular, pausar, continuar, parar, repetir, loop, embaralhar, remover faixa, limpar a fila, tocando agora, sair, desconectar, adicionar à fila
+questions: Como pulo uma música? | Como repito uma música? | Como vejo a fila? | Como faço ela sair? | Como adiciono uma música à fila?
 commands: music
 related: music, music-volume
 ---
-All of these are under `/music`, and most have a button on the player panel too.
+Todos estes ficam em `/musica`, e a maioria também tem um botão no painel do player.
 
-### Adding to it
-- `/play` adds a song. So does **Add to queue** on the player panel, which anybody allowed to use the music system can press.
+### Adicionando à fila
+- `/tocar` adiciona uma música. O **Adicionar à fila** no painel do player também, e qualquer pessoa com permissão para usar o sistema de música pode apertá-lo.
 
-### Moving through it
-- `/music queue` shows what is playing and what is next. `/music nowplaying` shows only the current track.
-- `/music skip` jumps to the next track.
-- `/music pause` and `/music resume` pause and carry on.
+### Passando pelas faixas
+- `/musica fila` mostra o que está tocando e o que vem depois. `/musica tocando-agora` mostra só a faixa atual.
+- `/musica pular` vai para a próxima faixa.
+- `/musica pausar` e `/musica continuar` pausam e retomam.
 
-### Changing it
-- `/music loop` repeats the current track, the whole queue, or nothing.
-- `/music shuffle` shuffles what has not played yet.
-- `/music remove` takes out one track by its position in the queue.
-- `/music clear` removes everything after the current track.
+### Alterando a fila
+- `/musica repetir` repete a faixa atual, a fila inteira ou nada.
+- `/musica embaralhar` embaralha o que ainda não tocou.
+- `/musica remover` tira uma faixa pela posição dela na fila.
+- `/musica limpar` remove tudo depois da faixa atual.
 
-### Stopping
-- `/music stop` stops and clears the queue.
-- `/music leave` stops and leaves the voice channel.
-- The bot leaves by itself two minutes after the queue ends, or after the last person leaves the channel.
+### Parando
+- `/musica parar` para e limpa a fila.
+- `/musica sair` para e sai do canal de voz.
+- Ela sai sozinha dois minutos depois que a fila acaba, ou depois que a última pessoa sai do canal.
 
-Short prefix aliases work too: `{prefix}q`, `{prefix}np`, `{prefix}s` and `{prefix}dc`.
+Os atalhos curtos de prefixo também funcionam: `{prefix}q`, `{prefix}np`, `{prefix}s` e `{prefix}dc`.

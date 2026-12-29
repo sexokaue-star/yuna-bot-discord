@@ -1,18 +1,18 @@
 ---
 id: leaderboards
-title: Leaderboards and ranks
+title: Rankings e posições
 topic: community
-keywords: leaderboard, leaderboards, top, rank, ranking, richest, highest level, scores, lb, wallet, bank, global, every server, all servers, bot wide
-questions: Where is the leaderboard? | How do I see the richest members? | How do I see who has the highest level? | Who has the most money in their wallet? | Is there a leaderboard across every server?
+keywords: ranking, rankings, topo, posição, classificação, mais ricos, maior nível, pontuações, lb, carteira, banco, global, todos os servidores, todos os servidores juntos, bot inteira
+questions: Onde fica o ranking? | Como vejo os membros mais ricos? | Como vejo quem tem o maior nível? | Quem tem mais dinheiro na carteira? | Tem um ranking de todos os servidores juntos?
 commands: leaderboard, rank
 related: levelling, dashboard-members
 ---
-`/leaderboard economy` shows the ten richest people, and `/leaderboard levels` the ten highest levels in this server.
+O `/ranking economia` mostra as dez pessoas mais ricas, e o `/ranking niveis`, os dez maiores níveis neste servidor.
 
-- If you are not in the top ten, your own rank is shown underneath.
-- Buttons on the money board switch between **This server** and **Every server**, which adds up each person's money in every server {bot} is in, and between ranking by **Total**, **Wallet** or **Bank**. Only the person who asked can press them.
-- **scope** and **sort** choose where the money board starts.
+- Se você não estiver entre os dez primeiros, sua própria posição aparece embaixo.
+- Botões no ranking de dinheiro alternam entre **Este servidor** e **Todos os servidores**, que soma o dinheiro de cada pessoa em todos os servidores em que a {bot} está, e entre ordenar por **Total**, **Carteira** ou **Banco**. Só quem pediu pode apertá-los.
+- **escopo** e **ordenar** escolhem como o ranking de dinheiro começa.
 
-`/rank` shows your own level, XP and position as an image card, or someone else's if you name them.
+O `/rank` mostra seu próprio nível, XP e posição num cartão com imagem, ou os de outra pessoa, se você indicar quem.
 
-On the dashboard, open your server, then **Members** and its **Leaderboards** tab to see both as tables.
+No painel, abra seu servidor, depois **Membros** e a aba **Rankings** dela, para ver os dois como tabelas.

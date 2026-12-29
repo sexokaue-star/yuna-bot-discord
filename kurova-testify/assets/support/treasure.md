@@ -1,19 +1,19 @@
 ---
 id: treasure
-title: Random money drops
+title: Drops aleatórios de dinheiro
 topic: setup
-keywords: treasure, drops, money drop, random money, chat rewards, loot, treasure drops, explainer
-questions: How do treasure drops work? | How do I give members random money for chatting?
+keywords: tesouro, drops, drop de dinheiro, dinheiro aleatório, recompensas no chat, loot, drops de tesouro
+questions: Como funcionam os drops de tesouro? | Como dou dinheiro aleatório aos membros por conversarem?
 commands: treasure
 related: economy
 ---
-Treasure hands out money at random while people chat. Every so often, whoever sends the message it lands on finds it, and it goes straight into their wallet.
+O tesouro distribui dinheiro aleatoriamente enquanto o pessoal conversa. De vez em quando, quem enviar a mensagem em que ele cair encontra o tesouro, e ele vai direto para a carteira da pessoa.
 
-### What you control
-- How many messages pass between drops: by default a random number from {fact:treasure.minMessages} to {fact:treasure.maxMessages}.
-- How much a drop is worth: by default {fact:treasure.minAmount} to {fact:treasure.maxAmount}.
-- The shortest time between two drops: by default {fact:treasure.cooldown}.
+### O que você controla
+- Quantas mensagens passam entre os drops: por padrão, um número aleatório de {fact:treasure.minMessages} a {fact:treasure.maxMessages}.
+- Quanto vale um drop: por padrão, de {fact:treasure.minAmount} a {fact:treasure.maxAmount}.
+- O menor tempo entre dois drops: por padrão, {fact:treasure.cooldown}.
 
-### Setting it up
-- **In Discord:** `/treasure configure` turns it on and sets the ranges, and `/treasure status` shows them.
-- **On the dashboard:** open your server, then **Treasure** under Economy.
+### Configurando
+- **No Discord:** `/tesouro configurar` liga e define os intervalos, e `/tesouro status` mostra eles.
+- **No painel:** abra seu servidor e depois **Tesouro**, em Economia.

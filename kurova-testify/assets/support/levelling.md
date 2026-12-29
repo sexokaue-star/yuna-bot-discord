@@ -1,24 +1,24 @@
 ---
 id: levelling
-title: Setting up levelling
+title: Configurando os níveis
 topic: setup
-keywords: levelling, leveling, level, levels, xp, experience, rank, level up, level-up messages, announcements, turn on levelling, explainer
-questions: How do I set up levelling? | How does XP work? | How do I turn on levels? | Where are level-ups announced?
+keywords: níveis, nivel, level, xp, experiência, rank, subir de nível, mensagens de nível, anúncios, ativar níveis, explicação
+questions: Como configuro os níveis? | Como funciona o XP? | Como ativo os níveis? | Onde são anunciadas as subidas de nível?
 commands: levelling, rank, leaderboard
 related: level-rewards, leaderboards, levels-not-counting
 featured: true
 ---
-Members earn XP by chatting and level up as it adds up.
+Os membros ganham XP conversando e sobem de nível conforme ele se acumula.
 
-### How XP works
-- Each message earns {fact:levelling.xpMin} to {fact:levelling.xpMax} XP. After earning some, a member waits {fact:levelling.xpCooldown} before their messages count again.
-- Level 1 takes {fact:levelling.xpForLevel1} XP, level 5 takes {fact:levelling.xpForLevel5} and level 10 takes {fact:levelling.xpForLevel10}, so each level takes longer than the last.
+### Como funciona o XP
+- Cada mensagem rende de {fact:levelling.xpMin} a {fact:levelling.xpMax} de XP. Depois de ganhar XP, o membro espera {fact:levelling.xpCooldown} para as mensagens voltarem a contar.
+- O nível 1 pede {fact:levelling.xpForLevel1} de XP, o nível 5 pede {fact:levelling.xpForLevel5} e o nível 10 pede {fact:levelling.xpForLevel10}, então cada nível demora mais que o anterior.
 
-### Turning it on
-- **In Discord:** run `/levelling setup`. It opens the levelling panel and switches it on.
-- **On the dashboard:** open your server, then **Levelling** under Community.
+### Ativando
+- **No Discord:** use `/niveis configurar`. Isso abre o painel de níveis e já ativa o sistema.
+- **No painel:** abra seu servidor e depois **Níveis**, em Comunidade.
 
-### Level-up messages
-Choose a channel for them, or leave it empty and they are posted where the member was chatting. You can also silence them completely.
+### Mensagens de subida de nível
+Escolha um canal para elas ou deixe vazio e elas serão postadas onde o membro estava conversando. Você também pode silenciá-las por completo.
 
-> **Tip:** Turning levelling off stops new XP, but nobody loses what they have already earned.
+> **Dica:** Desativar os níveis interrompe o XP novo, mas ninguém perde o que já ganhou.

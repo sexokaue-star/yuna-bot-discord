@@ -1,24 +1,24 @@
 ---
 id: moderation-cases
-title: Moderation cases
+title: Casos de moderação
 topic: moderation
-keywords: case, cases, case number, mod log, moderation log, history, record, infractions, punishments
-questions: How do I see a member's moderation history? | What is a case number? | Where are moderation actions logged? | How do I look up a case?
+keywords: caso, casos, número do caso, registro de moderação, histórico, registro, infrações, punições
+questions: Como vejo o histórico de moderação de um membro? | O que é um número de caso? | Onde as ações de moderação são registradas? | Como consulto um caso?
 commands: case, warn, mute, kick, ban, softban, unban
 related: warnings, moderation, audit-log
 ---
-Every warning, timeout, kick, ban, softban and unban is a numbered case, whether it came from a command, the dashboard or a warning's automatic step.
+Toda advertência, timeout, expulsão, banimento, banimento temporário e desbanimento é um caso numerado, tenha vindo de um comando, do painel ou da etapa automática de uma advertência.
 
-### Looking one up
-- `/case view` shows one case by its number.
-- `/case list` shows the server's latest cases, or one member's when you name them.
+### Consultando um caso
+- `/caso ver` mostra um caso pelo número dele.
+- `/caso listar` mostra os casos mais recentes do servidor, ou os de um membro quando você o nomeia.
 
-Both need Moderate Members, and both answer only you.
+Os dois exigem Moderar Membros e os dois respondem só para você.
 
-### Posting cases to a channel
-Run `/case log` with a channel, which needs Manage Server. Each new case is posted there as it happens, and nobody it names is pinged. Run it with no channel to stop.
+### Postando casos em um canal
+Use `/caso registro` com um canal, o que exige Gerenciar Servidor. Cada caso novo é postado lá assim que acontece, e ninguém citado nele é marcado. Use o comando sem canal para parar.
 
-### On the dashboard
-Open your server, then **Cases** under Moderation. Search by case number, a member's name or ID, or the reason, and narrow the list to one kind of action.
+### No painel
+Abra seu servidor e depois **Casos**, em Moderação. Pesquise pelo número do caso, pelo nome ou ID de um membro ou pelo motivo, e restrinja a lista a um tipo de ação.
 
-> Warnings given before cases existed are listed too, without a number.
+> As advertências dadas antes de os casos existirem também aparecem na lista, sem número.

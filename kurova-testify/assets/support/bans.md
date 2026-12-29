@@ -1,22 +1,22 @@
 ---
 id: bans
-title: Bans, unbans and softbans
+title: Banimentos, desbanimentos e banimentos temporários
 topic: moderation
-keywords: ban, ban a member, unban, softban, temporary ban, tempban, kick, kick a member, remove member, ban length, how long, hours, days, week
-questions: How do I ban someone? | How do I kick someone? | How do I unban someone? | How do I ban someone temporarily? | What is a softban?
+keywords: banir, banir um membro, desbanir, banimento temporário, expulsar, expulsar um membro, remover membro, duração do banimento, quanto tempo, horas, dias, semana
+questions: Como bano alguém? | Como expulso alguém? | Como desbano alguém? | Como bano alguém temporariamente? | O que é um banimento temporário?
 commands: kick, ban, unban, softban
 related: moderation, dashboard-members
 ---
-All of these need **Ban Members**, except kicking, which needs **Kick Members**.
+Todos precisam de **Banir Membros**, menos expulsar, que precisa de **Expulsar Membros**.
 
-- `/kick` removes a member, who can rejoin with an invite.
-- `/ban` keeps someone out for good. It can also delete up to 7 days of their messages.
-- `/unban` lets them back in. It takes their user ID.
+- `/expulsar` remove um membro, que pode voltar com um convite.
+- `/banir` mantém a pessoa fora de vez. Também pode apagar até 7 dias de mensagens dela.
+- `/desbanir` deixa a pessoa voltar. Usa o ID de usuário dela.
 
-### Softbans
-A softban is a ban that lifts itself. `/softban add` takes a length such as `12h` or `7d`, and the ban ends on its own when the time is up.
-- `/softban list` shows the active ones.
-- `/softban remove` lifts one early. So does **Lift it now** on the member's page on the dashboard.
+### Banimentos temporários
+Um banimento temporário é um banimento que se desfaz sozinho. O `/banimento-temporario adicionar` aceita uma duração como `12h` ou `7d`, e o banimento termina sozinho quando o tempo acaba.
+- `/banimento-temporario listar` mostra os ativos.
+- `/banimento-temporario remover` tira um antes da hora. O botão **Tirar agora**, na página do membro no painel, faz o mesmo.
 
-### On the dashboard
-Open your server, then **Bans** under Moderation. It lists everybody banned, with the reason Discord holds and when a softban lifts, and **Unban** beside each. Search by name, ID or reason. It needs **Ban Members**, and every unban is a numbered case.
+### No painel
+Abra o seu servidor e depois **Banimentos**, em Moderação. Ele lista todo mundo que está banido, com o motivo que o Discord guarda e quando um banimento temporário acaba, e **Desbanir** ao lado de cada um. Busque por nome, ID ou motivo. Precisa de **Banir Membros**, e cada desbanimento vira um caso numerado.

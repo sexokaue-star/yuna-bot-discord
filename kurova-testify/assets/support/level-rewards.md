@@ -1,21 +1,21 @@
 ---
 id: level-rewards
-title: Level rewards, XP boosts and ignored channels
+title: Recompensas de nível, bônus de XP e canais ignorados
 topic: setup
-keywords: level rewards, role rewards, level roles, reward roles, xp boost, multiplier, double xp, ignored channels, no xp channels, stack roles, explainer
-questions: How do I give a role at a level? | How do level rewards work? | How do I give a role bonus XP? | How do I stop a channel earning XP?
+keywords: recompensas de nível, cargos de recompensa, cargos de nível, cargos de prêmio, bônus de xp, multiplicador, xp em dobro, canais ignorados, canais sem xp, acumular cargos, explicação
+questions: Como dou um cargo num nível? | Como funcionam as recompensas de nível? | Como dou XP bônus a um cargo? | Como impeço um canal de render XP?
 commands: levelling
 related: levelling, role-order
 ---
-All three live on the levelling panel, reached with `/levelling setup` or **Levelling** on the dashboard.
+Os três ficam no painel de níveis, que você abre com `/niveis configurar` ou por **Níveis** no painel.
 
-### Rewards
-Roles handed out when a member reaches a level, up to {fact:levelling.maxRewards} of them, at levels up to {fact:levelling.maxRewardLevel}. Choose whether members keep every reward they pass, or only the highest.
+### Recompensas
+Cargos entregues quando um membro alcança um nível, até {fact:levelling.maxRewards} deles, em níveis de até {fact:levelling.maxRewardLevel}. Escolha se os membros ficam com todas as recompensas pelas quais passarem, ou só com a maior.
 
-### Boosts
-Roles that earn extra XP, up to {fact:levelling.maxBoosts}, each with a multiplier up to {fact:levelling.maxMultiplier}×. Somebody holding several gets the highest multiplier, not all of them multiplied together.
+### Bônus
+Cargos que rendem XP extra, até {fact:levelling.maxBoosts}, cada um com um multiplicador de até {fact:levelling.maxMultiplier}×. Quem tiver vários fica com o maior multiplicador, e não com todos multiplicados juntos.
 
-### Ignored
-Up to {fact:levelling.maxIgnoredChannels} channels and {fact:levelling.maxIgnoredRoles} roles that earn no XP at all.
+### Ignorados
+Até {fact:levelling.maxIgnoredChannels} canais e {fact:levelling.maxIgnoredRoles} cargos que não rendem XP nenhum.
 
-> **Tip:** The bot's role must sit above every reward role, or Discord refuses to hand it out. The dashboard warns you when one does not.
+> **Dica:** O cargo do bot precisa ficar acima de todos os cargos de recompensa, senão o Discord recusa entregá-los. O painel avisa quando algum não está.

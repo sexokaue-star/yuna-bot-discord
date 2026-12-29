@@ -1,23 +1,23 @@
 ---
 id: right-click-actions
-title: Right-click actions
+title: Ações do botão direito
 topic: moderation
-keywords: right click, right-click, apps menu, context menu, long press, report message, report a message, warn from menu, time out from menu, add to starboard, star a message
-questions: How do I report a message? | Can I warn somebody by right-clicking them? | How do I put a message on the starboard myself? | Where is the Apps menu?
+keywords: botão direito, clique direito, menu de apps, menu de contexto, pressionar e segurar, denunciar mensagem, denunciar uma mensagem, advertir pelo menu, silenciar pelo menu, adicionar ao quadro de estrelas, estrelar uma mensagem
+questions: Como denuncio uma mensagem? | Posso advertir alguém clicando com o botão direito nela? | Como coloco uma mensagem no quadro de estrelas eu mesmo? | Onde fica o menu Apps?
 commands: warn, mute, modmail, starboard
 related: modmail, starboard, warnings
 ---
-Some things {bot} does are on the right-click menu, so you can do them without typing a command.
+Algumas coisas que a {bot} faz ficam no menu do botão direito, então você pode fazê-las sem digitar um comando.
 
-### Where to find them
-Right-click a member or a message, or press and hold it on a phone, and open **Apps**. They only appear in a server, and only to people who could use them.
+### Onde encontrá-las
+Clique com o botão direito em um membro ou em uma mensagem, ou pressione e segure no celular, e abra **Apps**. Elas só aparecem em um servidor, e só para quem poderia usá-las.
 
-### On a member
-- **Warn** opens a form for the reason, then warns them exactly as `/warn create` does: the warning is numbered, counts towards the server's punishments and is sent to them. It needs Moderate Members.
-- **Time out** opens a form for how long, like `10m`, `2h` or `3d`, and an optional reason, then times them out as `/mute` does. It needs Moderate Members, for you and for {bot}.
+### Em um membro
+- **Advertir** abre um formulário para o motivo e depois adverte a pessoa exatamente como o `/advertir criar`: a advertência é numerada, conta para as punições do servidor e é enviada para ela. Exige Moderar Membros.
+- **Silenciar** abre um formulário para o tempo, como `10m`, `2h` ou `3d`, e um motivo opcional, e depois aplica o timeout como o `/silenciar` faz. Exige Moderar Membros, para você e para a {bot}.
 
-### On a message
-- **Report message** sends the message, who wrote it and what you say is wrong with it to the server's mod mail channel, where the staff can jump to it. Anybody can report, a few times an hour, and only once for each message. It works once the server has set up mod mail with `/modmail settings`.
-- **Add to starboard** puts the message on the starboard however many stars it has. It needs Manage Messages, and the starboard has to be on.
+### Em uma mensagem
+- **Denunciar mensagem** envia a mensagem, quem a escreveu e o que você diz estar errado nela para o canal do correio da moderação do servidor, onde a equipe pode ir direto até ela. Qualquer pessoa pode denunciar, algumas vezes por hora, e só uma vez por mensagem. Funciona depois que o servidor configura o correio da moderação com `/correio-moderacao configuracoes`.
+- **Adicionar ao quadro de estrelas** coloca a mensagem no quadro de estrelas, não importa quantas estrelas ela tenha. Exige Gerenciar Mensagens, e o quadro de estrelas precisa estar ativado.
 
-> The answers are only shown to you. Switching a command off in a server switches its action off too: `/warn` for Warn, `/mute` for Time out, `/modmail` for Report message and `/starboard` for Add to starboard.
+> As respostas só são mostradas para você. Desligar um comando em um servidor desliga a ação dele também: `/advertir` para Advertir, `/silenciar` para Silenciar, `/correio-moderacao` para Denunciar mensagem e `/quadro-estrelas` para Adicionar ao quadro de estrelas.

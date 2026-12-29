@@ -1,32 +1,32 @@
 ---
 id: warnings
-title: Warnings
+title: Advertências
 topic: moderation
-keywords: warn, warning, warnings, search warnings, recent warnings, strike, infraction, warn list, clear warnings, delete warning, edit warning, punishment, punishments, escalate, auto mute, auto kick, auto ban, expire, expiry, old warnings, decay
-questions: How do I warn someone? | How do I see someone's warnings? | How do I remove a warning? | Can a warning mute, kick or ban someone automatically? | How do I set punishments for warnings? | Do warnings expire?
+keywords: advertir, advertência, advertências, pesquisar advertências, advertências recentes, infração, lista de advertências, limpar advertências, apagar advertência, editar advertência, punição, punições, escalar, silenciar automático, expulsar automático, banir automático, expirar, validade, advertências antigas
+questions: Como advirto alguém? | Como vejo as advertências de alguém? | Como tiro uma advertência? | Uma advertência pode silenciar, expulsar ou banir alguém automaticamente? | Como defino as punições das advertências? | As advertências expiram?
 commands: warn
 related: moderation, dashboard-members, link-filter
 ---
-Warnings are a record of what a member did, kept per server. They need **Moderate Members**.
+As advertências são um registro do que um membro fez, guardado por servidor. Elas precisam de **Moderar Membros**.
 
-### Commands
-- `/warn create` warns a member, with a reason.
-- `/warn list` shows a member's warnings.
-- `/warn info` shows one warning in full, with its edit history.
-- `/warn edit` changes a warning's reason.
-- `/warn remove` deletes one warning, and `/warn clear` deletes them all.
-- `/warn punishments` sets what each warning does. It needs **Manage Server**.
+### Comandos
+- `/advertir criar` adverte um membro, com um motivo.
+- `/advertir listar` mostra as advertências de um membro.
+- `/advertir info` mostra uma advertência inteira, com o histórico de edições dela.
+- `/advertir editar` muda o motivo de uma advertência.
+- `/advertir remover` apaga uma advertência, e `/advertir limpar` apaga todas.
+- `/advertir punicoes` define o que cada advertência faz. Precisa de **Gerenciar Servidor**.
 
-When a command needs a particular warning, start typing and pick it from the list, so there is no ID to copy.
+Quando um comando precisa de uma advertência específica, comece a digitar e escolha ela na lista, sem precisar copiar ID nenhum.
 
-### Punishments
-Each warning number can do something on top of being recorded: nothing more, a timeout from five minutes to a week, a kick, or a ban. For example, the first warning could be only a warning, the second a ten-minute timeout, the third a kick and the fourth a ban. Past the last step, the last one repeats.
+### Punições
+Cada número de advertência pode fazer alguma coisa além de ser registrado: nada a mais, um timeout de cinco minutos a uma semana, uma expulsão ou um banimento. Por exemplo, a primeira advertência pode ser só uma advertência, a segunda um timeout de dez minutos, a terceira uma expulsão e a quarta um banimento. Depois do último passo, o último se repete.
 
-Warnings can also stop counting after a while: pick a window from seven days to a year in `/warn punishments`, or on the dashboard. A warning older than that no longer pushes a member up the steps, so a member warned once a year ago starts again from the first step. It stays on their record, and `/warn list` marks it as no longer counting.
+As advertências também podem parar de contar depois de um tempo: escolha uma janela de sete dias a um ano em `/advertir punicoes`, ou no painel. Uma advertência mais velha que isso não empurra mais o membro pelos passos, então um membro advertido uma vez há um ano começa de novo do primeiro passo. Ela continua no registro dele, e o `/advertir listar` marca ela como não contando mais.
 
-The member is told the reason and what happens next before it happens. If the bot cannot carry out a step, because its role is not above the member's or it lacks the permission, the warning is still recorded and whoever issued it is told why.
+O membro é avisado do motivo e do que acontece em seguida antes de acontecer. Se a Kurova não conseguir aplicar um passo, porque o cargo dela não fica acima do cargo do membro ou porque falta a permissão, a advertência ainda é registrada e quem deu ela é avisado do porquê.
 
-### On the dashboard
-**Warnings**, under Moderation, shows the five most recent warnings with their reason, who gave them, when, and what each one did, and each can be edited or removed. Search by a member's name or Discord ID to see all of theirs. You can warn somebody by finding them by name or by pasting their Discord ID, and set the punishments there too. A member's page, reached through **Members**, has the same controls for that one person.
+### No painel
+**Advertências**, em Moderação, mostra as cinco advertências mais recentes com o motivo, quem deu, quando e o que cada uma fez, e cada uma pode ser editada ou removida. Pesquise pelo nome ou pelo ID do Discord de um membro para ver todas as dele. Você pode advertir alguém achando a pessoa pelo nome ou colando o ID do Discord dela, e definir as punições por lá também. A página de um membro, acessada por **Membros**, tem os mesmos controles para aquela pessoa.
 
-> **Tip:** Link filtering records every link it removes as a warning, so its warnings count towards the punishments too.
+> **Dica:** O filtro de links registra cada link que remove como uma advertência, então as advertências dele também contam para as punições.

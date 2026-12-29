@@ -1,24 +1,24 @@
 ---
 id: status-page
-title: Checking whether the bot is online
+title: Ver se a Kurova está online
 topic: dashboard
-keywords: status, online, offline, uptime, lag, slow, latency, ping, outage, down, is the bot down
-questions: Is the bot down? | Is the bot online? | Why is the bot slow?
+keywords: status, online, offline, tempo online, lag, lenta, latência, ping, queda, fora do ar, a Kurova caiu
+questions: A Kurova caiu? | A Kurova está online? | Por que a Kurova está lenta?
 commands: ping, bot
 related: bot-not-responding
 ---
-The [status page](/status) shows how the bot is doing right now and over the last 30 days. Anybody can open it, without signing in.
+A [página de status](/status) mostra como a Kurova está agora e nos últimos 30 dias. Qualquer pessoa pode abrir, sem entrar na conta.
 
-- **The headline** says whether everything is working, partly working or down.
-- **The version** the bot is running, with a link to its releases.
-- **Uptime and speed**: how long it has been online, and how quickly Discord answers it.
-- **History**: uptime for each of the last 30 days, and the last day in half-hour steps.
+- **O título** diz se está tudo funcionando, funcionando em parte ou fora do ar.
+- **A versão** que a Kurova está rodando, com um link para os lançamentos dela.
+- **Tempo online e velocidade**: há quanto tempo ela está online e com que rapidez o Discord responde a ela.
+- **Histórico**: o tempo online de cada um dos últimos 30 dias, e o último dia em intervalos de meia hora.
 
-Signed in, you also see:
+Com a conta conectada, você também vê:
 
-- **Health checks**: its database, memory and commands, and how each one is doing.
-- **Services**: the outside services it relies on, such as Discord and YouTube.
+- **Verificações de saúde**: o banco de dados, a memória e os comandos dela, e como cada um está.
+- **Serviços**: os serviços externos dos quais ela depende, como o Discord e o YouTube.
 
-In Discord, `/ping` shows the bot's latency and `/bot uptime` how long it has been running.
+No Discord, `/ping` mostra a latência da Kurova e `/bot tempo-online` há quanto tempo ela está rodando.
 
-> **Tip:** If the page itself will not load, the bot is offline, and only whoever hosts it can start it again.
+> **Dica:** Se a própria página não carregar, a Kurova está offline, e só quem hospeda ela consegue ligar de novo.

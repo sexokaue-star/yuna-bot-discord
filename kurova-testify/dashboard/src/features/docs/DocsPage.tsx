@@ -176,7 +176,7 @@ function DocView({ page, articleId, guided }: DocViewProps): React.JSX.Element {
 				<SectionHeading>{t(GROUP_LABELS[page.group])}</SectionHeading>
 				<Title className={PAGE_TITLE}>{t(page.titleKey)}</Title>
 				<p className="text-muted-foreground">{t(page.summaryKey)}</p>
-				{i18n.resolvedLanguage !== "en" && !(page.slug === "commands" && i18n.resolvedLanguage === "pt") && (
+				{i18n.resolvedLanguage !== "en" && i18n.resolvedLanguage !== "pt" && (
 					<p className="text-muted-foreground flex items-center gap-2 text-sm">
 						<Languages size={15} aria-hidden="true" className="shrink-0" />
 						{t("docs.englishOnly")}
@@ -258,7 +258,7 @@ function MarkdownDoc({ page }: { page: MarkdownPage }): React.JSX.Element {
 					className="hidden xl:sticky xl:top-6 xl:flex xl:max-h-[calc(100dvh-3rem)] xl:flex-col xl:gap-2 xl:self-start xl:overflow-y-auto"
 				>
 					<SectionHeading as="h2">{t("docs.onThisPage")}</SectionHeading>
-					<ul lang="en" className="flex flex-col gap-1 text-sm">
+					<ul className="flex flex-col gap-1 text-sm">
 						{doc.headings
 							.filter((heading) => heading.level <= 3)
 							.map((heading) => (

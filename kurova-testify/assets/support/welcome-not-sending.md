@@ -1,14 +1,14 @@
 ---
 id: welcome-not-sending
-title: Welcome messages are not being sent
+title: As mensagens de boas-vindas não estão sendo enviadas
 topic: troubleshooting
-keywords: welcome not working, no welcome message, greeting not sent, welcome card missing
-questions: Why is the welcome message not sending?
+keywords: boas-vindas não funciona, sem mensagem de boas-vindas, saudação não enviada, cartão de boas-vindas faltando
+questions: Por que a mensagem de boas-vindas não está sendo enviada?
 commands: welcome
 related: welcome, welcome-styles
 ---
-1. **Is the greeting switched on,** with a channel chosen? Check **Welcome** on the dashboard.
-2. **Can the bot post there?** It needs **Send Messages**, plus **Attach Files** for the image card.
-3. **Test it:** `/welcome test` sends you the greeting a new member would get.
+1. **A saudação está ligada,** com um canal escolhido? Confira **Boas-vindas** no painel.
+2. **A Kurova consegue postar lá?** Ela precisa de **Enviar Mensagens**, e de **Anexar Arquivos** para o cartão com imagem.
+3. **Teste:** `/boas-vindas testar` te envia a saudação que um membro novo receberia.
 
-> **Tip:** A channel's own permission overrides can block the bot even when its role allows posting.
+> **Dica:** As permissões próprias de um canal podem bloquear a Kurova mesmo quando o cargo dela permite postar.

@@ -1,17 +1,17 @@
 ---
 id: missing-permissions
-title: “You need” or “I need” these permissions
+title: “Você precisa” ou “eu preciso” destas permissões
 topic: troubleshooting
-keywords: you need these permissions, i need these permissions, permission error, missing permission, not allowed, forbidden, missingpermission
-questions: Why does it say I need permissions? | Why does the bot say it needs permissions?
+keywords: você precisa destas permissões, eu preciso destas permissões, erro de permissão, permissão faltando, não permitido, proibido, missingpermission
+questions: Por que diz que eu preciso de permissões? | Por que o bot diz que precisa de permissões?
 related: role-order, permissions, bot-permissions
 ---
-A command checks permissions before it runs, and the reply says whose are missing.
+Um comando confere as permissões antes de rodar, e a resposta diz de quem elas estão faltando.
 
-### “You need these permissions”
-You do not have what the command needs, such as **Ban Members** for `/ban`. Ask an admin for a role that has it.
+### “Você precisa destas permissões”
+Você não tem o que o comando exige, como **Banir Membros** para o `/banir`. Peça a um administrador um cargo que tenha essa permissão.
 
-### “I need these permissions”
-The bot is missing what it needs. Give its role that permission in **Server Settings → Roles**, and check the channel's own overrides, which can take it away in one channel.
+### “Eu preciso destas permissões”
+Está faltando para ela o que ela precisa. Dê essa permissão ao cargo dela em **Configurações do Servidor → Cargos** e confira as permissões específicas do canal, que podem tirá-la em um canal só.
 
-> **Tip:** For roles, the bot's role also has to sit above the role it is changing.
+> **Dica:** Para cargos, o cargo dela também precisa estar acima do cargo que ela está alterando.

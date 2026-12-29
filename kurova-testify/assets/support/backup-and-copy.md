@@ -1,21 +1,21 @@
 ---
 id: backup-and-copy
-title: Back up a server's settings, or copy them to another
+title: Fazer backup das configurações de um servidor, ou copiá-las para outro
 topic: dashboard
-keywords: backup, back up, export, import, restore settings, copy settings, copy setup, clone server, settings file, another server, same setup
-questions: How do I back up my server's settings? | Can I copy my setup to another server? | How do I restore settings from a backup? | Can I export my settings to a file?
+keywords: backup, exportar, importar, restaurar configurações, copiar configurações, copiar setup, clonar servidor, arquivo de configurações, outro servidor, mesma configuração
+questions: Como faço backup das configurações do meu servidor? | Posso copiar minha configuração para outro servidor? | Como restauro configurações de um backup? | Posso exportar minhas configurações para um arquivo?
 related: dashboard-tour
 ---
-The dashboard can save a server's settings to a file, put them back later, or copy another server's setup across. Open your server, then **Back up and copy** in the sidebar.
+O painel consegue salvar as configurações de um servidor em um arquivo, colocá-las de volta depois, ou copiar a configuração de outro servidor. Abra o seu servidor e depois **Backup e cópia**, na barra lateral.
 
-### Saving a backup
-Press **Download a backup**. The file holds how {bot} is set up — welcome, levelling, the starboard, raid protection, the prefix and the rest — and no messages and nobody's data. A section you are not allowed to read is left out, and the page says which.
+### Salvar um backup
+Clique em **Baixar um backup**. O arquivo guarda como a {bot} está configurada — boas-vindas, níveis, starboard, proteção contra raid, o prefixo e o resto — e nenhuma mensagem nem dado de ninguém. Uma seção que você não tem permissão para ler fica de fora, e a página diz quais.
 
-### Bringing settings in
-Choose a backup file, or pick another server you manage and press **Read its settings**. Nothing changes yet: the page lists each section, says what it would change and which channels and roles it could not find, and leaves ticked only what is different. Press **Apply** to save what is ticked.
-- **Channels and roles are matched by name**, because another server's have different ids. Anything with no match here stays as it is.
-- **Each section is saved the way its own screen saves it**, so the same permissions apply, and a section you could not change by hand is refused and says why.
-- Every section saved is a change on the [Changes page](/guilds), so it can be put back from there.
-- **Only a backup downloaded from this page can be brought in.** The file is read in your browser and never uploaded, and a program, a script, an archive or anything else that is not exactly a backup is refused before anything in it is read. Choosing a program or a script tells the bot's owners who chose it. If somebody tells you to choose a file there, stop and check it is a backup you downloaded from that page yourself.
+### Trazer configurações
+Escolha um arquivo de backup, ou escolha outro servidor que você gerencia e clique em **Ler as configurações dele**. Nada muda ainda: a página lista cada seção, diz o que mudaria e quais canais e cargos não encontrou, e deixa marcado só o que é diferente. Clique em **Aplicar** para salvar o que estiver marcado.
+- **Canais e cargos são combinados pelo nome**, porque os de outro servidor têm IDs diferentes. O que não tiver correspondente aqui fica como está.
+- **Cada seção é salva do mesmo jeito que a tela dela salva**, então valem as mesmas permissões, e uma seção que você não poderia mudar na mão é recusada, com o motivo.
+- Cada seção salva vira uma alteração na [página de Alterações](/guilds), então dá para desfazer por lá.
+- **Só um backup baixado desta página pode ser trazido.** O arquivo é lido no seu navegador e nunca é enviado, e um programa, um script, um arquivo compactado ou qualquer outra coisa que não seja exatamente um backup é recusado antes de qualquer coisa dele ser lida. Escolher um programa ou um script avisa os donos do bot quem escolheu. Se alguém mandar você escolher um arquivo ali, pare e confira se é um backup que você mesmo baixou daquela página.
 
-> A backup cannot hold tickets, giveaways, role menus or posts. It is how {bot} is set up, not what it has posted.
+> Um backup não guarda tickets, sorteios, menus de cargos nem postagens. Ele é como a {bot} está configurada, não o que ela postou.

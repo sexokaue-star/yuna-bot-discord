@@ -1,11 +1,11 @@
 ---
 id: server-only
-title: “This command only works inside a server”
+title: “Este comando só funciona dentro de um servidor”
 topic: troubleshooting
-keywords: direct message, dm, only works in server, private message, server only
-questions: Why does a command not work in DMs?
+keywords: mensagem direta, dm, só funciona no servidor, mensagem privada, só no servidor
+questions: Por que um comando não funciona na DM?
 related: how-commands-work
 ---
-Many commands act on a server, such as moderation, the economy and levelling, so they cannot run in a direct message. Run them in a channel of the server instead.
+Muitos comandos mexem em um servidor, como moderação, economia e níveis, então não rodam em mensagem direta. Rode eles em um canal do servidor.
 
-Commands that do work in DMs include `/help`, `/ask`, `/ping`, `/profile` and the fun commands.
+Entre os comandos que funcionam na DM estão `/ajuda`, `/perguntar`, `/ping`, `/perfil` e os comandos de diversão.

@@ -1,26 +1,26 @@
 ---
 id: moderation
-title: Moderating members
+title: Moderando membros
 topic: moderation
-keywords: moderation, moderate, punish, discipline, mod commands, moderator tools, rule breakers
-questions: What moderation commands are there? | How do I moderate my server?
+keywords: moderação, moderar, punir, disciplina, comandos de moderação, ferramentas de moderador, quem quebra as regras
+questions: Quais comandos de moderação existem? | Como modero meu servidor?
 commands: warn, mute, kick, ban, softban, case, clear, lock, slowmode
 related: warnings, timeouts, bans, moderation-cases, raid-protection, honeypot, audit-log
 ---
-{bot}'s moderation commands each need the matching Discord permission, and the bot needs it too.
+Cada comando de moderação da {bot} exige a permissão correspondente do Discord, e ela também precisa tê-la.
 
-### Dealing with a member
-- **Warnings** keep a record: `/warn`.
-- **Timeouts** stop someone talking for a while: `/mute` and `/unmute`.
-- **Kicks** remove someone who can rejoin: `/kick`.
-- **Bans** keep someone out: `/ban`, `/unban`, and `/softban` for a ban that lifts itself.
+### Lidando com um membro
+- **Advertências** mantêm um registro: `/advertir`.
+- **Timeouts** impedem alguém de falar por um tempo: `/silenciar` e `/dessilenciar`.
+- **Expulsões** removem alguém que pode voltar: `/expulsar`.
+- **Banimentos** mantêm alguém fora: `/banir`, `/desbanir` e `/banimento-temporario` para um banimento que se desfaz sozinho.
 
-Each of these is a numbered case you can look up later with `/case`, `/raid-protection` holds back brand new accounts before they can cause trouble, and `/honeypot` sets a trap channel that catches spam bots.
+Cada um desses é um caso numerado que você pode consultar depois com `/caso`, o `/protecao-raid` segura contas recém-criadas antes que causem problemas, e o `/armadilha` configura um canal armadilha que pego bots de spam.
 
-### Keeping channels tidy
-- `/clear` deletes recent messages in bulk.
-- `/lock` and `/unlock` close and reopen a channel.
-- `/slowmode` limits how often people can post.
+### Mantendo os canais organizados
+- `/limpar` apaga mensagens recentes em massa.
+- `/trancar` e `/destrancar` fecham e reabrem um canal.
+- `/modo-lento` limita a frequência com que as pessoas podem postar.
 
-### On the dashboard
-Open your server, then **Members**, then a member. Their warnings and any softban are on their page, and you can manage both there.
+### No painel
+Abra seu servidor, depois **Membros** e então um membro. As advertências dele e qualquer banimento temporário estão na página dele, e você pode gerenciar os dois por lá.

@@ -1,17 +1,17 @@
 ---
 id: languages
-title: The bot in your language
+title: O bot no seu idioma
 topic: getting-started
-keywords: language, languages, translation, translated, german, spanish, french, italian, russian, dutch, japanese, english, locale
-questions: Does the bot speak my language? | Can the bot reply in my language? | How do I change the bot’s language? | Why are the commands in German? | Can I use the dashboard in another language?
+keywords: idioma, idiomas, tradução, traduzido, português, alemão, espanhol, francês, italiano, russo, holandês, japonês, inglês, localidade
+questions: O bot fala meu idioma? | O bot pode responder no meu idioma? | Como mudo o idioma do bot? | Por que os comandos estão em alemão? | Posso usar o painel em outro idioma?
 related: dashboard-tour
 ---
-{bot} speaks English, German, Spanish, French, Italian, Russian, Dutch and Japanese.
+A {bot} fala nove idiomas: português, inglês, alemão, espanhol, francês, italiano, russo, holandês e japonês.
 
-### In Discord
-The descriptions in the slash command menu and the right-click actions under **Apps** follow the language your Discord is set to, in **User Settings**, **Language**. So do the messages every command shares: why a command was refused, a cooldown, and the apology if something breaks. The commands keep their English names, like `/help`, so everybody types the same thing.
-- A prefix command, like `{prefix}help`, cannot tell which language you use, so it follows the server's language, which a server's owner sets in **Server Settings**, **Community**.
-- Most of what a command answers is still in English.
+### No Discord
+As descrições no menu de comandos slash e as ações de clique direito em **Aplicativos** seguem o idioma em que seu Discord está, em **Configurações do usuário**, **Idioma**. O mesmo vale para as mensagens que todos os comandos compartilham: por que um comando foi recusado, um tempo de espera e o pedido de desculpas se algo quebrar. Em português, os comandos também têm nomes em português, como `/ajuda` e `/banir`; nos outros idiomas, eles mantêm os nomes em inglês.
+- Um comando de prefixo, como `{prefix}ajuda`, não tem como saber qual idioma você usa, então ele segue o idioma do servidor, que o dono do servidor define em **Configurações do servidor**, **Comunidade**.
+- Boa parte do que um comando responde ainda sai em inglês.
 
-### On the dashboard
-Choose a language on the [Appearance](/appearance) page, or from the website's header. The dashboard remembers it in your browser.
+### No painel
+Escolha um idioma na página de [Aparência](/appearance), ou pelo cabeçalho do site. O painel lembra a escolha no seu navegador.

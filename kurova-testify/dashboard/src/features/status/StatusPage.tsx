@@ -101,7 +101,7 @@ export function StatusPage(): React.JSX.Element {
 
 			<Card className="flex flex-col gap-3">
 				<h2 className={CARD_HEADING}>{t("status.updatesTitle", { name })}</h2>
-				<p className="text-muted-foreground text-sm">{t("status.updatesBody")}</p>
+				<p className="text-muted-foreground text-sm">{t("status.updatesBody", { name })}</p>
 				<ul className="flex flex-col gap-2 text-sm">
 					<li className="flex flex-wrap items-baseline gap-x-3">
 						<span className="font-mono text-xs">{t("status.version", { version: report.version })}</span>

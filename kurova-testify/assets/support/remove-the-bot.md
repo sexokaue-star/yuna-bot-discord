@@ -1,13 +1,13 @@
 ---
 id: remove-the-bot
-title: Removing {bot} from a server
+title: Removendo a {bot} de um servidor
 topic: getting-started
-keywords: remove bot, uninstall, leave server, get rid of bot, delete bot
-questions: How do I remove the bot? | How do I kick the bot from my server?
+keywords: remover bot, desinstalar, sair do servidor, se livrar do bot, apagar bot
+questions: Como removo ela? | Como expulso ela do meu servidor?
 related: switch-commands-off
 ---
-Anybody with **Kick Members** can remove the bot: right-click it in the member list and choose **Kick**.
+Qualquer pessoa com **Expulsar Membros** pode removê-la: clique com o botão direito nela na lista de membros e escolha **Expulsar**.
 
-If you only want part of it gone, you do not have to remove it:
-- Switch that feature off on its own screen, or with its command.
-- Turn single commands off under **Commands** on the dashboard.
+Se você só quer parte dela fora, não precisa removê-la:
+- Desligue aquele recurso na tela dele, ou com o comando dele.
+- Desligue comandos individuais em **Comandos**, no painel.

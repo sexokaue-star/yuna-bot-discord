@@ -1,19 +1,19 @@
 ---
 id: giveaways
-title: Running a giveaway
+title: Fazer um sorteio
 topic: setup
-keywords: giveaway, giveaways, prize, draw, winner, reroll, contest, raffle, end giveaway
-questions: How do I start a giveaway? | How do I reroll a giveaway? | How do I end a giveaway early?
+keywords: sorteio, sorteios, prêmio, sortear, vencedor, resortear, concurso, rifa, encerrar sorteio
+questions: Como começo um sorteio? | Como resorteio um sorteio? | Como encerro um sorteio antes da hora?
 commands: giveaway
 related: lottery
 ---
-Members enter a giveaway by reacting with 🎉, and winners are drawn when the time is up.
+Os membros entram num sorteio reagindo com 🎉, e os vencedores são sorteados quando o tempo acaba.
 
-### In Discord
-- `/giveaway start` takes the prize and how long it runs, such as `1h` or `3d`, plus how many winners and where to post it.
-- `/giveaway end` ends one early, `/giveaway reroll` draws new winners, and `/giveaway delete` removes one. Start typing and each offers this server's giveaways by prize, so there is no message ID to find.
+### No Discord
+- `/sorteio iniciar` pede o prêmio e por quanto tempo ele roda, como `1h` ou `3d`, além de quantos vencedores são e onde postar.
+- `/sorteio encerrar` encerra um antes da hora, `/sorteio resortear` sorteia novos vencedores e `/sorteio apagar` remove um. Comece a digitar e cada um oferece os sorteios deste servidor pelo prêmio, então não há ID de mensagem para procurar.
 
-### On the dashboard
-Open your server, then **Giveaways** under Entertainment. Every giveaway has its own end, reroll and delete buttons, so there is no message ID to copy.
+### No painel
+Abra seu servidor e depois **Sorteios**, dentro de Diversão. Cada sorteio tem os próprios botões de encerrar, resortear e apagar, então não há ID de mensagem para copiar.
 
-A giveaway runs from {fact:giveaway.minDuration} to {fact:giveaway.maxDuration}, with up to {fact:giveaway.maxWinners} winners. Bots cannot win.
+Um sorteio roda de {fact:giveaway.minDuration} a {fact:giveaway.maxDuration}, com até {fact:giveaway.maxWinners} vencedores. Bots não podem ganhar.

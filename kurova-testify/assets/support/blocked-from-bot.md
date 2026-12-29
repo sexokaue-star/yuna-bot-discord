@@ -1,18 +1,18 @@
 ---
 id: blocked-from-bot
-title: “You are blocked from using this bot”
+title: “Você está bloqueado de usar esto bot”
 topic: troubleshooting
-keywords: blocked, blacklisted, banned from bot, blacklist, cannot use bot, spam, abuse
-questions: Why am I blocked from using the bot? | Can I get blacklisted for spamming commands?
+keywords: bloqueado, lista negra, banido do bot, não consigo usar o bot, spam, abuso
+questions: Por que estou bloqueado de usar o bot? | Posso entrar para a lista negra por spammar comandos?
 related: getting-more-help
 ---
-The bot's owner has blocked your account from every command and from the dashboard, in every server. The message gives the reason they recorded, and when.
+O dono do bot bloqueou a sua conta de todos os comandos e do painel, em todos os servidores. A mensagem mostra o motivo que ele registrou, e quando.
 
-The usual reasons are in the [terms of use](/terms):
-- Spamming commands or buttons far more than using them needs.
-- Using scripts or several accounts to farm rewards or get round a cooldown.
-- Exploiting a bug instead of reporting it.
+Os motivos mais comuns estão nos [termos de uso](/terms):
+- Spammar comandos ou botões muito além do que usar precisa.
+- Usar scripts ou várias contas para farmar recompensas ou driblar um tempo de espera.
+- Explorar um bug em vez de reportá-lo.
 
-Server staff cannot lift it, and nor does deleting your data. If you think it is a mistake, contact the bot's owners, which is the only way to have it lifted: the message names them, and so does the dashboard when you sign in.
+A equipe do servidor não consegue tirar o bloqueio, e apagar os seus dados também não. Se você acha que é um engano, fale com os donos do bot, que é o único jeito de tirar: a mensagem nomeia eles, e o painel também, quando você entra.
 
-> **Tip:** A block never stops you deleting your data. `/delete-my-data` still works, and so does signing in to the dashboard, which then shows only why you are blocked and Delete my data. Deleting your data leaves the block in place.
+> **Dica:** Um bloqueio nunca impede você de apagar os seus dados. O `/apagar-meus-dados` continua funcionando, e entrar no painel também, que então mostra só por que você está bloqueado e Apagar meus dados. Apagar os seus dados mantém o bloqueio.

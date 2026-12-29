@@ -1,23 +1,23 @@
 ---
 id: ideas
-title: Running an idea board
+title: Manter um quadro de ideias
 topic: community
-keywords: idea, ideas, idea board, suggestion board, suggestions channel, vote, upvote, downvote, accept idea, decline idea, feature request
-questions: How do I set up a suggestions channel for my server? | How do members post ideas? | How do I accept or decline an idea? | How do people vote on ideas?
+keywords: ideia, ideias, quadro de ideias, quadro de sugestões, canal de sugestões, votar, voto positivo, voto negativo, aceitar ideia, recusar ideia, pedido de recurso
+questions: Como configuro um canal de sugestões para meu servidor? | Como os membros postam ideias? | Como aceito ou recuso uma ideia? | Como as pessoas votam nas ideias?
 commands: idea
 related: report-a-problem
 ---
-An idea board is a channel where members post ideas for your server and everybody votes on them.
+Um quadro de ideias é um canal onde os membros postam ideias para o seu servidor e todo mundo vota nelas.
 
-### Setting it up
-Run `/idea settings`, pick the channel ideas go to, and turn it on. You need **Manage Server**. On the dashboard it is **Idea board** under Community.
+### Configurar
+Rode `/ideia configuracoes`, escolha o canal para onde as ideias vão e ligue. Você precisa de **Gerenciar Servidor**. No painel, é o **Quadro de ideias**, dentro de Comunidade.
 
-### Posting and voting
-- Members post with `/idea submit`. Each idea gets a number and its own post in the board's channel.
-- Anybody votes with 👍 or 👎 on the post. Pressing the same one again takes the vote back.
-- A member can post one idea a minute.
+### Postar e votar
+- Os membros postam com `/ideia enviar`. Cada ideia ganha um número e uma postagem própria no canal do quadro.
+- Qualquer pessoa vota com 👍 ou 👎 na postagem. Apertar o mesmo de novo retira o voto.
+- Um membro pode postar uma ideia por minuto.
 
-### Deciding
-Staff with **Manage Server** press **Accept** or **Decline** on the post and can give a reason. Voting closes, the post shows the decision, and the author is told by DM. **Reopen** undoes it. The dashboard does the same, and can delete an idea.
+### Decidir
+A equipe com **Gerenciar Servidor** aperta **Aceitar** ou **Recusar** na postagem e pode dar um motivo. A votação fecha, a postagem mostra a decisão e o autor é avisado por DM. **Reabrir** desfaz isso. O painel faz o mesmo e também pode apagar uma ideia.
 
-> **Tip:** `/idea` is for your own server. `/suggest` is different: it sends a suggestion about {bot} itself to its developers.
+> **Dica:** O `/ideia` é para o seu próprio servidor. O `/sugerir` é diferente: ele manda uma sugestão sobre a própria {bot} para os desenvolvedores dela.

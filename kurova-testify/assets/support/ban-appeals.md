@@ -1,21 +1,21 @@
 ---
 id: ban-appeals
-title: Ban appeals
+title: Recursos de banimento
 topic: moderation
-keywords: appeal, appeals, ban appeal, unban request, appeal a ban, banned, let me back, get unbanned, appeal channel
-questions: How do I appeal a ban? | I was banned, how do I ask to come back? | How do I set up ban appeals? | How do I accept or refuse an appeal?
+keywords: recurso, recursos, recorrer de banimento, pedir desbanimento, banido, me deixa voltar, ser desbanido, canal de recursos
+questions: Como recorro de um banimento? | Fui banido, como peço para voltar? | Como configuro os recursos de banimento? | Como aceito ou recuso um recurso?
 commands: appeals, ban
 related: bans, moderation
 ---
-A ban appeal lets somebody you banned ask to come back, without needing a way to reach your staff first.
+Um recurso de banimento deixa quem você baniu pedir para voltar, sem precisar de um jeito de falar com a sua equipe antes.
 
-### Setting it up
-Run `/appeals`, pick a channel only staff can see, and turn appeals on. You need **Manage Server**. On the dashboard it is **Appeals** under Moderation. Appeals are written on the dashboard, so they only work while {bot} runs one.
+### Como configurar
+Rode `/recursos`, escolha um canal que só a equipe veja e ligue os recursos. Você precisa de **Gerenciar Servidor**. No painel, é **Recursos**, em Moderação. Os recursos são escritos no painel, então só funcionam enquanto a {bot} tiver um no ar.
 
-### Appealing
-Banned members open the [Appeal a ban](/appeals) page and sign in with Discord. The message {bot} sends with a ban links there. The page lists every server that has banned them and takes appeals, and each takes one appeal at a time.
+### Recorrer
+Membros banidos abrem a página [Recorrer de um banimento](/appeals) e entram com o Discord. A mensagem que a {bot} envia com um banimento tem o link para lá. A página lista todos os servidores que baniram a pessoa e aceitam recursos, e cada um aceita um recurso por vez.
 
-### Deciding
-Each appeal is posted to the channel you picked, with **Accept** and **Refuse**. Either needs **Ban Members**. Accepting lifts the ban. Refusing needs a reason, and after a refusal the member waits before appealing again. You choose how long, from a week to three months. They are told your decision and reason by DM. The dashboard lists every appeal and can decide them too.
+### Decidir
+Cada recurso é postado no canal que você escolheu, com **Aceitar** e **Recusar**. Os dois precisam de **Banir Membros**. Aceitar tira o banimento. Recusar precisa de um motivo, e depois de uma recusa o membro espera antes de recorrer de novo. Você escolhe quanto tempo, de uma semana a três meses. A pessoa recebe a sua decisão e o motivo por DM. O painel lista todos os recursos e também consegue decidir.
 
-> **Tip:** An appeal never pings anybody, whatever it says.
+> **Dica:** Um recurso nunca menciona ninguém, diga o que disser.

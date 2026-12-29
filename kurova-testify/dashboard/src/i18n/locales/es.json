@@ -807,7 +807,8 @@
 		"tokenUsername": "Su nombre, sin enlace",
 		"tooLong": "Ese mensaje es más largo de lo que Discord acepta. Acórtalo antes de guardar.",
 		"styleContainer": "Contenedor",
-		"styleContainerHint": "Un contenedor de Kurova sin color lateral, con título y mensaje."
+		"styleContainerHint": "Un contenedor de Kurova sin color lateral, con título y mensaje.",
+		"defaultMessage": "¡Bienvenido a **{server}**, {user}! Eres el miembro **{count}**."
 	},
 	"goodbye": {
 		"summaryOn": "Cuando alguien se va, se publica una despedida en {{channel}}.",
@@ -822,7 +823,8 @@
 		"saveMessage": "Guardar despedida",
 		"say": "Despedirse cuando alguien se va",
 		"sayHint": "Desactivado, {{bot}} no dice nada cuando alguien se va. El mensaje se conserva.",
-		"sendTo": "Enviar la despedida a"
+		"sendTo": "Enviar la despedida a",
+		"defaultMessage": "**{username}** salió de **{server}**. Ahora somos **{count}**."
 	},
 	"birthdays": {
 		"summaryOn": "Cada cumpleaños compartido se publica en {{channel}} ese día.",
@@ -843,7 +845,8 @@
 		"sharedCount_other": "{{count, number}} compartidos",
 		"emptyTitle": "Nadie ha compartido su cumpleaños todavía",
 		"emptyBody": "Los miembros comparten el suyo aquí con /birthday set. Sin eso, no se publica ningún cumpleaños.",
-		"on": "{{day}} de {{month}}"
+		"on": "{{day}} de {{month}}",
+		"defaultMessage": "¡Feliz cumpleaños, {user}! 🎂"
 	},
 	"cases": {
 		"summaryLog": "Cada acción de moderación se numera aquí como un caso y se publica en {{channel}} en cuanto ocurre.",

@@ -1,22 +1,22 @@
 ---
 id: dashboard-access
-title: Give somebody part of the dashboard
+title: Dar a alguém parte do painel
 topic: dashboard
-keywords: dashboard access, give access, share dashboard, helper, moderator access, add user, user id, screens, permissions, take away access, who can use the dashboard
-questions: How do I let a moderator use the dashboard? | Can I give someone access to only some screens? | How do I add someone to the dashboard without Manage Server? | How do I take away someone's dashboard access?
+keywords: acesso ao painel, dar acesso, compartilhar painel, dashboard, ajudante, acesso de moderador, adicionar usuário, id do usuário, telas, permissões, tirar acesso, quem pode usar o painel
+questions: Como deixo um moderador usar o painel? | Posso dar acesso a só algumas telas? | Como adiciono alguém ao painel sem Gerenciar Servidor? | Como tiro o acesso de alguém ao painel?
 related: server-missing, permissions
 ---
-Everybody with **Manage Server** or **Administrator**, and the server's owner, sees every screen. The owner and admins can give anybody else some of the screens, by user ID, from the server's **Dashboard access** screen in the sidebar.
+Todo mundo com **Gerenciar Servidor** ou **Administrador**, além do dono do servidor, vê todas as telas. O dono e os administradores podem dar algumas telas a qualquer outra pessoa, pelo ID do usuário, na tela **Acesso ao painel** do servidor, na barra lateral.
 
-### Give somebody access
-1. In Discord, turn on Developer Mode, right-click them and choose **Copy User ID**.
-2. On **Dashboard access**, paste the ID, tick the screens they need, and choose **Give access**. A section's own box ticks every screen in it.
-3. They sign in to {bot}'s dashboard and find the server under **Shared with you**.
+### Dar acesso a alguém
+1. No Discord, ative o Modo desenvolvedor, clique com o botão direito na pessoa e escolha **Copiar ID do usuário**.
+2. Em **Acesso ao painel**, cole o ID, marque as telas de que ela precisa e escolha **Dar acesso**. A caixinha de uma seção marca todas as telas dela.
+3. A pessoa entra no painel da {bot} e encontra o servidor em **Compartilhado com você**.
 
-### What a screen gives them
-- It stands in for Manage Server on that screen only, so a moderation screen can be shared without handing out any settings.
-- Kicking, banning, timeouts and handing out roles still need that permission in Discord, exactly as the commands do.
-- The access screen itself is never shared.
+### O que uma tela libera
+- Ela vale como Gerenciar Servidor só naquela tela, então dá para compartilhar uma tela de moderação sem entregar nenhuma configuração.
+- Expulsar, banir, aplicar castigos e entregar cargos ainda exigem a permissão correspondente no Discord, igualzinho aos comandos.
+- A própria tela de acesso nunca é compartilhada.
 
-### Keep track of it
-Open anybody on the list to see who gave them access and when, when they were last there, and what they changed. Change their screens or take their access away from the same page. Leaving the server ends their access too.
+### Acompanhar quem tem acesso
+Abra qualquer pessoa da lista para ver quem deu o acesso e quando, quando ela esteve lá pela última vez e o que ela alterou. Na mesma página dá para mudar as telas dela ou tirar o acesso. Sair do servidor também encerra o acesso.

@@ -1,24 +1,24 @@
 ---
 id: tickets-for-staff
-title: Handling tickets as staff
+title: Cuidar dos tickets como equipe
 topic: setup
-keywords: claim ticket, close ticket, lock ticket, add member to ticket, transcript, ticket buttons, staff role, handle tickets
-questions: How do I close a ticket? | How do I claim a ticket? | How do I add someone to a ticket?
+keywords: assumir ticket, fechar ticket, bloquear ticket, adicionar membro ao ticket, transcrição, botões do ticket, cargo da equipe, atender tickets
+questions: Como fecho um ticket? | Como assumo um ticket? | Como adiciono alguém a um ticket?
 commands: ticket
 related: tickets
 ---
-Every ticket channel starts with a message holding the controls.
+Todo canal de ticket começa com uma mensagem com os controles.
 
-- **Claim** marks the ticket as yours, so other staff know it is handled.
-- **Lock** stops the member writing, and **Unlock** lets them write again.
-- **Members** adds or removes another member from the ticket.
-- **Close** posts a transcript to the transcripts channel and deletes the ticket after {fact:ticket.closeDelay}.
+- **Assumir** marca o ticket como seu, para o resto da equipe saber que está sendo atendido.
+- **Bloquear** impede o membro de escrever, e **Desbloquear** deixa ele escrever de novo.
+- **Membros** adiciona ou remove outro membro do ticket.
+- **Fechar** posta uma transcrição no canal de transcrições e apaga o ticket depois de {fact:ticket.closeDelay}.
 
-Only the staff role can claim, lock or add members. The member who opened the ticket can close it too.
+Só o cargo da equipe pode assumir, bloquear ou adicionar membros. O membro que abriu o ticket também pode fechar.
 
-> **Tip:** A member can have one ticket open at a time, so they are asked to close it before opening another.
+> **Dica:** Um membro pode ter um ticket aberto por vez, então pedem para ele fechar o atual antes de abrir outro.
 
-### On the dashboard
-Open your server, then **Tickets** under Moderation. Every open ticket is listed, oldest first, with who opened and who claimed it. **Close** files the transcript and deletes the channel, like the button, and asks for the staff role.
+### No painel
+Abra seu servidor e depois **Tickets**, em Moderação. Todo ticket aberto é listado, do mais antigo para o mais novo, com quem abriu e quem assumiu. **Fechar** arquiva a transcrição e apaga o canal, igual ao botão, e pede o cargo da equipe.
 
-Closed tickets are listed below, newest first, for {fact:ticket.transcriptKeep}. Each opens its transcript, read from its post in the transcripts channel, so you see only the ones in a channel you can see. **Delete transcript** deletes that post in Discord too, and asks for Manage Messages in that channel.
+Os tickets fechados ficam listados embaixo, do mais novo para o mais antigo, por {fact:ticket.transcriptKeep}. Cada um abre a transcrição dele, lida da postagem no canal de transcrições, então você só vê os que estão em um canal que você consegue ver. **Excluir transcrição** apaga essa postagem no Discord também, e pede Gerenciar Mensagens naquele canal.

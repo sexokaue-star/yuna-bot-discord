@@ -1,29 +1,29 @@
 ---
 id: music
-title: Playing music
+title: Tocando música
 topic: music
-keywords: music, play, song, songs, youtube, soundcloud, player, voice, listen, play music, spotify, playlist, explainer
-questions: How do I play music? | How do I play a song from YouTube? | Can I use Spotify links?
+keywords: música, tocar, música, músicas, youtube, soundcloud, player, voz, ouvir, tocar música, spotify, playlist, explicação
+questions: Como toco música? | Como toco uma música do YouTube? | Posso usar links do Spotify?
 commands: play, music
 related: music-queue, music-access, music-not-playing
 featured: true
 ---
-### Playing something
-1. Join a voice channel.
-2. Run `/play` with a YouTube or SoundCloud link, or just a search.
-3. The bot joins your channel and starts playing. Anything added while a song plays joins the queue, and anything added after the queue has finished plays straight away.
+### Tocando alguma coisa
+1. Entre em um canal de voz.
+2. Use `/tocar` com um link do YouTube ou do SoundCloud, ou só uma busca.
+3. Ela entra no seu canal e começa a tocar. Tudo que for adicionado enquanto uma música toca entra na fila, e tudo que for adicionado depois que a fila acabar toca na hora.
 
-Add `next` to `/play` to put a track straight after the current one. A playlist link adds its tracks, up to the first 100.
+Adicione `proximo` ao `/tocar` para colocar uma faixa logo depois da atual. Um link de playlist adiciona as faixas dela, até as 100 primeiras.
 
-### The player
-The bot posts a player panel with the track's artwork, which updates while the track plays and has buttons for the common controls. `/music` has the rest.
-- **Add to queue** opens a box for a link or a search. Anybody allowed to use the music system can press it, not only the person who started the player.
+### O player
+Ela posta um painel do player com a capa da faixa, que se atualiza enquanto a faixa toca e tem botões para os controles mais comuns. O `/musica` tem o resto.
+- **Adicionar à fila** abre uma caixa para um link ou uma busca. Qualquer pessoa com permissão para usar o sistema de música pode apertá-lo, não só quem iniciou o player.
 
-### What works
-- **YouTube** and **SoundCloud** links and searches. While you type, `/play` suggests songs from both, each marked with where it is from.
-- Put `yt:` or `sc:` before a search to use just one of them.
-- If YouTube will not answer, a search is tried on SoundCloud instead, and the player says so.
-- The bot's owner can limit the bot to one of the two. `/music status` says which it is using.
-- **Spotify links are refused**, because Spotify's audio is protected. Search for the track by name instead.
+### O que funciona
+- Links e buscas do **YouTube** e do **SoundCloud**. Enquanto você digita, o `/tocar` sugere músicas dos dois, cada uma marcada com a origem.
+- Coloque `yt:` ou `sc:` antes de uma busca para usar só um deles.
+- Se o YouTube não responder, a busca é tentada no SoundCloud, e o player avisa isso.
+- Quem é dono do bot pode limitá-la a um dos dois. O `/musica status` diz qual ela está usando.
+- **Links do Spotify são recusados**, porque o áudio do Spotify é protegido. Busque a faixa pelo nome.
 
-> **Tip:** You need to be in the same voice channel as the bot to control it.
+> **Dica:** Você precisa estar no mesmo canal de voz que ela para controlá-la.

@@ -1,17 +1,17 @@
 ---
 id: change-prefix
-title: Changing the prefix
+title: Mudar o prefixo
 topic: setup
-keywords: prefix, change prefix, set prefix, t?, text command prefix, custom prefix, disable prefix, prefix commands off
-questions: How do I change the prefix? | What is the prefix? | How do I turn off prefix commands?
+keywords: prefixo, mudar prefixo, definir prefixo, k!, prefixo de comando de texto, prefixo personalizado, desativar prefixo, comandos de prefixo desligados
+questions: Como mudo o prefixo? | Qual é o prefixo? | Como desligo os comandos de prefixo?
 commands: prefix
 related: how-commands-work, prefix-not-working
 ---
-The prefix goes in front of a text command, such as `{prefix}help`. Each server has its own, and it starts as `{fact:prefix.default}`.
+O prefixo vai na frente de um comando de texto, como `{prefix}ajuda`. Cada servidor tem o seu, e ele começa como `{fact:prefix.default}`.
 
-- **In Discord:** run `/prefix`. It needs **Manage Server**.
-- **On the dashboard:** open your server's **Settings** and find **Command prefix**.
+- **No Discord:** rode `/prefixo`. Precisa de **Gerenciar Servidor**.
+- **No painel:** abra as **Configurações** do seu servidor e encontre **Prefixo de comando**.
 
-A prefix can be up to {fact:prefix.maxLength} characters, with no spaces. You can also switch prefix commands off, so only slash commands work in that server.
+Um prefixo pode ter até {fact:prefix.maxLength} caracteres, sem espaços. Você também pode desligar os comandos de prefixo, para só os comandos de barra funcionarem naquele servidor.
 
-> **Tip:** Forgot it? Mention the bot on its own in a channel and it replies with the prefix.
+> **Dica:** Esqueceu? Mencione o bot sozinha em um canal e ela responde com o prefixo.

@@ -1,19 +1,19 @@
 ---
 id: counting
-title: The counting game
+title: O jogo de contagem
 topic: setup
-keywords: counting, count, counting channel, counting game, numbers game, count up
-questions: How do I set up counting? | How does the counting game work? | How do I make a counting channel?
+keywords: contagem, contar, canal de contagem, jogo de contagem, jogo de números, contar para cima
+questions: Como configuro a contagem? | Como funciona o jogo de contagem? | Como faço um canal de contagem?
 commands: counting
 related: dashboard-settings
 ---
-In the counting channel, members count upwards, one number per message.
+No canal de contagem, os membros contam para cima, um número por mensagem.
 
-- Nobody may count twice in a row.
-- A wrong number puts everyone back to 1.
+- Ninguém pode contar duas vezes seguidas.
+- Um número errado volta todo mundo para o 1.
 
-### Setting it up
-- **In Discord:** run `/counting`. The panel shows the next number and the goal, with buttons to reset or change them.
-- **On the dashboard:** open your server's **Settings** and find **Counting**.
+### Como configurar
+- **No Discord:** rode `/contagem`. O painel mostra o próximo número e a meta, com botões para reiniciar ou mudar os dois.
+- **No painel:** abra as **Configurações** do seu servidor e encontre **Contagem**.
 
-> **Tip:** Moving the game to another channel keeps the current number. Turning it off does not.
+> **Dica:** Mover o jogo para outro canal mantém o número atual. Desligar, não.

@@ -12,6 +12,7 @@ import { EditablePost } from "@/features/channels/components/EditablePost";
 import { ROLE_LABELS } from "@/features/channels/place.labels";
 import { describeDetail, featureLabel } from "@/features/guild-overview/featureStatus.labels";
 import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
+import { localisedDefault } from "@/features/welcome/defaultMessages";
 import { useGoodbye, useUpdateGoodbye } from "@/features/welcome/useGoodbye";
 import { useUpdateWelcome, useWelcome } from "@/features/welcome/useWelcome";
 import { channelLabel } from "@/lib/channels";
@@ -104,6 +105,7 @@ function BlockBody({
 }
 
 function WelcomePost({ guildId }: { guildId: string }): React.JSX.Element {
+	const { t } = useTranslation();
 	const welcome = useWelcome(guildId);
 	const update = useUpdateWelcome(guildId);
 	const overview = useGuildOverview(guildId);
@@ -116,7 +118,7 @@ function WelcomePost({ guildId }: { guildId: string }): React.JSX.Element {
 		<EditablePost
 			id="welcome-message"
 			testOf={(message) => ({ kind: "greeting", message, style: welcome.data.style })}
-			message={welcome.data.message}
+			message={localisedDefault("welcome", welcome.data.message, t)}
 			style={welcome.data.style}
 			guildName={overview.data.name}
 			memberCount={overview.data.memberCount}
@@ -130,6 +132,7 @@ function WelcomePost({ guildId }: { guildId: string }): React.JSX.Element {
 }
 
 function GoodbyePost({ guildId }: { guildId: string }): React.JSX.Element {
+	const { t } = useTranslation();
 	const goodbye = useGoodbye(guildId);
 	const update = useUpdateGoodbye(guildId);
 	const overview = useGuildOverview(guildId);
@@ -142,7 +145,7 @@ function GoodbyePost({ guildId }: { guildId: string }): React.JSX.Element {
 		<EditablePost
 			id="goodbye-message"
 			testOf={(message) => ({ kind: "goodbye", message, style: goodbye.data.style })}
-			message={goodbye.data.message}
+			message={localisedDefault("goodbye", goodbye.data.message, t)}
 			style={goodbye.data.style}
 			leaving
 			guildName={overview.data.name}
@@ -157,6 +160,7 @@ function GoodbyePost({ guildId }: { guildId: string }): React.JSX.Element {
 }
 
 function BirthdayPost({ guildId }: { guildId: string }): React.JSX.Element {
+	const { t } = useTranslation();
 	const birthdays = useBirthdays(guildId);
 	const update = useUpdateBirthdays(guildId);
 	const overview = useGuildOverview(guildId);
@@ -169,7 +173,7 @@ function BirthdayPost({ guildId }: { guildId: string }): React.JSX.Element {
 		<EditablePost
 			id="birthday-message"
 			testOf={(message) => ({ kind: "birthday", message })}
-			message={birthdays.data.message}
+			message={localisedDefault("birthday", birthdays.data.message, t)}
 			guildName={overview.data.name}
 			memberCount={overview.data.memberCount}
 			tokens={BIRTHDAY_PLACEHOLDERS}

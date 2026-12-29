@@ -1,23 +1,23 @@
 ---
 id: starboard
-title: Setting up a starboard
+title: Configurar os destaques
 topic: community
-keywords: starboard, star board, stars, star, highlights, highlights channel, best messages, hall of fame, repost, star reaction
-questions: How do I set up a starboard? | How do I repost messages that get lots of stars? | Why did a starred message not reach the starboard? | How many stars does a message need?
+keywords: destaques, starboard, estrelas, estrela, canal de destaques, melhores mensagens, hall da fama, repostar, reação de estrela
+questions: Como configuro os destaques? | Como reposto mensagens que recebem muitas estrelas? | Por que uma mensagem com estrelas não foi para os destaques? | De quantas estrelas uma mensagem precisa?
 commands: starboard
 related: ideas
 ---
-A starboard reposts the messages your members like most. React to a message with ⭐, and once it has enough stars {bot} posts a copy in your highlights channel with a link back to the original.
+Os destaques repostam as mensagens que seus membros mais gostam. Reaja a uma mensagem com ⭐ e, quando ela tiver estrelas suficientes, a {bot} posta uma cópia no seu canal de destaques com um link de volta para a original.
 
-### Setting it up
-Run `/starboard`, pick the channel reposts go to, and turn it on. You need **Manage Server**. On the dashboard it is **Starboard** under Community.
-- **Stars needed:** from {fact:starboard.minStars} to {fact:starboard.maxStars}. It starts at {fact:starboard.defaultStars}.
-- **The author's own star:** off to begin with, so nobody can star their own message onto the board.
+### Configurando
+Rode `/quadro-estrelas`, escolha o canal para onde as repostagens vão e ligue. Você precisa de **Gerenciar Servidor**. No painel, é **Destaques**, em Comunidade.
+- **Estrelas necessárias:** de {fact:starboard.minStars} a {fact:starboard.maxStars}. Começa em {fact:starboard.defaultStars}.
+- **A estrela do próprio autor:** desligada no começo, para ninguém colocar a própria mensagem nos destaques.
 
-### How it behaves
-- The count on a repost follows stars being added and taken away, and the repost stays if the count drops.
-- Stars on the board itself do not count.
-- Deleting the original takes its repost down too. A repost a moderator deletes stays off the board for good.
-- A message from an age-restricted channel only reaches a board that is age-restricted too.
+### Como funciona
+- A contagem em uma repostagem acompanha as estrelas adicionadas e tiradas, e a repostagem fica mesmo se a contagem cair.
+- Estrelas no próprio canal de destaques não contam.
+- Apagar a mensagem original tira a repostagem também. Uma repostagem que um moderador apaga fica fora dos destaques para sempre.
+- Uma mensagem de um canal com restrição de idade só chega a um canal de destaques que também tenha restrição de idade.
 
-> **Tip:** if nothing reaches the board, check that {bot} can see the channel the message is in, with **View Channel** and **Read Message History**, and can **Send Messages** and **Embed Links** in the board's channel. The panel and the dashboard both warn when it cannot post there.
+> **Dica:** se nada chegar aos destaques, confira se a {bot} consegue ver o canal onde a mensagem está, com **Ver Canal** e **Ler Histórico de Mensagens**, e se consegue **Enviar Mensagens** e **Inserir Links** no canal de destaques. O painel no Discord e o painel web avisam quando ela não consegue postar lá.

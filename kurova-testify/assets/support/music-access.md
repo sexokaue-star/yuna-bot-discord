@@ -1,18 +1,18 @@
 ---
 id: music-access
-title: Choosing who can use the music player
+title: Escolhendo quem pode usar o player de música
 topic: music
-keywords: dj role, dj, djs, music roles, who can play, music permission, turn off music, disable music, music system, restrict, limit, control
-questions: How do I set a DJ role? | How do I turn music off? | Who can control the music?
+keywords: cargo de dj, dj, djs, cargos de música, quem pode tocar, permissão de música, desligar a música, desativar a música, sistema de música, restringir, limitar, controlar
+questions: Como defino um cargo de DJ? | Como desligo a música? | Quem pode controlar a música?
 commands: music
 related: music
 ---
-A server can switch music off, or keep the player for a few roles.
+Um servidor pode desligar a música ou deixar o player só para alguns cargos.
 
-- **In Discord:** run `/music system`. It needs **Manage Server**.
-- **On the dashboard:** open your server, then **Music** under Entertainment.
+- **No Discord:** use `/musica sistema`. Exige **Gerenciar Servidor**.
+- **No painel:** abra seu servidor e depois **Música**, em Entretenimento.
 
-### DJ roles
-With no DJ roles ticked, anybody can use the player. Tick some, and only members holding one of them can run music commands.
+### Cargos de DJ
+Sem nenhum cargo de DJ selecionado, qualquer pessoa pode usar o player. Selecione alguns e só os membros que tiverem um deles poderão usar os comandos de música.
 
-> **Tip:** People with Manage Server can always use the player, whatever the DJ roles say. Turning music off, though, turns it off for everybody.
+> **Dica:** Quem tem Gerenciar Servidor sempre pode usar o player, digam os cargos de DJ o que disserem. Desligar a música, porém, desliga para todo mundo.

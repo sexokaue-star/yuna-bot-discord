@@ -24,7 +24,7 @@ export function Markdown({
 	const anchors = new Set(doc.headings.map((heading) => heading.id));
 
 	return (
-		<div lang="en" className="flex min-w-0 flex-col gap-4">
+		<div className="flex min-w-0 flex-col gap-4">
 			{doc.blocks.map((block) => (
 				<Blocks
 					key={block.file}

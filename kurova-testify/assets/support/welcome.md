@@ -1,26 +1,26 @@
 ---
 id: welcome
-title: Welcoming new members
+title: Receber membros novos
 topic: setup
-keywords: welcome, greet, greeting, join message, new member, welcome message, welcome channel, joins
-questions: How do I set up a welcome message? | How do I greet new members? | How do I choose the welcome channel?
+keywords: boas-vindas, receber, saudação, mensagem de entrada, membro novo, mensagem de boas-vindas, canal de boas-vindas, entrou
+questions: Como configuro uma mensagem de boas-vindas? | Como recebo os membros novos? | Como escolho o canal de boas-vindas?
 commands: welcome
 related: welcome-styles, goodbye, auto-role, welcome-not-sending
 ---
-{bot} can greet everybody who joins, in a channel you choose.
+A {bot} pode receber todo mundo que entra, em um canal que você escolher.
 
-### In Discord
-1. Run `/welcome setup` to open the welcome panel.
-2. Pick the channel, edit the message and choose a style.
-3. Run `/welcome test` to be sent the greeting a new member would get.
+### No Discord
+1. Rode `/boas-vindas configurar` para abrir o painel de boas-vindas.
+2. Escolha o canal, edite a mensagem e escolha um estilo.
+3. Rode `/boas-vindas testar` para receber a saudação que um membro novo receberia.
 
-### On the dashboard
-Open your server, then **Welcome** under Community. The preview updates as you type.
+### No painel web
+Abra seu servidor e depois **Boas-vindas**, em Comunidade. A prévia atualiza enquanto você digita.
 
-### Placeholders
-- `{user}` mentions the new member.
-- `{username}` is their name without a mention.
-- `{server}` is the server's name.
-- `{count}` is the new member count.
+### Marcadores
+- `{user}` menciona o membro novo.
+- `{username}` é o nome dele sem menção.
+- `{server}` é o nome do servidor.
+- `{count}` é a nova contagem de membros.
 
-The message can be up to {fact:welcome.maxMessage} characters.
+A mensagem pode ter até {fact:welcome.maxMessage} caracteres.

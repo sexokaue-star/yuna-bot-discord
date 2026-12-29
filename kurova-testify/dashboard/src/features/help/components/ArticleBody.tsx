@@ -12,7 +12,7 @@ export function ArticleBody({ body, heading = "h4" }: { body: string; heading?: 
 	const blocks = useMemo(() => articleBlocks(body), [body]);
 
 	return (
-		<div lang="en" className="flex flex-col gap-3 text-sm">
+		<div className="flex flex-col gap-3 text-sm">
 			{blocks.map((block, index) => (
 				<Block key={index} block={block} heading={heading} />
 			))}

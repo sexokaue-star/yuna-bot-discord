@@ -1,13 +1,13 @@
 ---
 id: dashboard-on-phone
-title: Using the dashboard on a phone
+title: Usar o painel no celular
 topic: dashboard
-keywords: phone, mobile, tablet, small screen, menu button, drawer, sidebar hidden, app
-questions: Does the dashboard work on mobile? | Where is the menu on my phone?
+keywords: celular, telefone, tablet, tela pequena, botão de menu, gaveta, barra lateral escondida, aplicativo, app
+questions: O painel funciona no celular? | Onde fica o menu no meu celular?
 related: dashboard-tour
 ---
-The dashboard works on phones and tablets as well as computers.
+O painel funciona em celulares e tablets, além de computadores.
 
-- On a narrow screen the sidebar folds into a menu. Tap the **menu button** at the top left to open it.
-- The name of the server you are changing sits above every screen, so you always know which one you are in.
-- Wide tables scroll sideways inside their card rather than stretching the page.
+- Numa tela estreita, a barra lateral vira um menu. Toque no **botão de menu** no canto superior esquerdo para abrir.
+- O nome do servidor que você está alterando fica acima de cada tela, então você sempre sabe onde está.
+- Tabelas largas rolam para o lado dentro do próprio cartão, em vez de esticar a página.

@@ -1,24 +1,24 @@
 ---
 id: tickets
-title: Setting up tickets
+title: Configurar tickets
 topic: setup
-keywords: tickets, ticket, support ticket, contact staff, help desk, ticket panel, transcripts, open ticket, modmail, explainer
-questions: How do I set up tickets? | How do members contact staff? | How do I make a ticket panel?
+keywords: tickets, ticket, ticket de suporte, falar com a equipe, atendimento, painel de tickets, transcrições, abrir ticket, modmail
+questions: Como configuro os tickets? | Como os membros falam com a equipe? | Como faço um painel de tickets?
 commands: ticket
 related: tickets-for-staff
 ---
-Tickets give members a button that opens a private channel with your staff.
+Os tickets dão aos membros um botão que abre um canal privado com a sua equipe.
 
-### In Discord
-Run `/ticket setup`, which asks for four things:
-1. **panel-channel**: where the button is posted.
-2. **category**: where new ticket channels are created.
-3. **transcripts**: where a closed ticket's transcript is sent.
-4. **staff-role**: the role that can see and handle every ticket.
+### No Discord
+Rode `/ticket configurar`, que pede quatro coisas:
+1. **canal-painel**: onde o botão é postado.
+2. **categoria**: onde os canais de ticket novos são criados.
+3. **transcricoes**: para onde a transcrição de um ticket fechado é enviada.
+4. **cargo-equipe**: o cargo que pode ver e atender todos os tickets.
 
-You can also set the panel's message and the button's wording.
+Você também pode definir a mensagem do painel e o texto do botão.
 
-### On the dashboard
-Open your server, then **Tickets** under Moderation. Choose the four destinations, then publish the panel.
+### No painel
+Abra seu servidor e depois **Tickets**, em Moderação. Escolha os quatro destinos e depois publique o painel.
 
-`/ticket status` shows the setup, and `/ticket disable` turns tickets off. Open ticket channels are left alone, and the panel message has to be deleted by hand.
+`/ticket status` mostra a configuração, e `/ticket desativar` desliga os tickets. Os canais de ticket abertos ficam como estão, e a mensagem do painel precisa ser apagada na mão.

@@ -1,19 +1,19 @@
 ---
 id: welcome-styles
-title: Welcome message styles and the image card
+title: Estilos da mensagem de boas-vindas e o cartão com imagem
 topic: setup
-keywords: welcome card, welcome image, background, welcome style, embed, text, card, image card, picture, banner
-questions: How do I add an image to the welcome message? | How do I change the welcome card background? | What welcome styles are there?
+keywords: cartão de boas-vindas, imagem de boas-vindas, fundo, estilo de boas-vindas, embed, texto, cartão, cartão com imagem, foto, banner
+questions: Como coloco uma imagem na mensagem de boas-vindas? | Como troco o fundo do cartão de boas-vindas? | Quais estilos de boas-vindas existem?
 commands: welcome
 related: welcome
 ---
-A greeting can take one of three styles:
+Uma saudação pode ter um de três estilos:
 
-- **Text**: an ordinary message in the channel.
-- **Embed**: a coloured panel, easier to spot in a busy channel.
-- **Card**: a drawn image with the member's avatar, plus the message.
+- **Texto**: uma mensagem comum no canal.
+- **Embed**: um painel colorido, mais fácil de ver em um canal movimentado.
+- **Cartão**: uma imagem desenhada com o avatar do membro, junto com a mensagem.
 
-### Changing the card's background
-Run `/welcome background` and attach a PNG or JPG. Around 1024×400 looks best, and the file can be up to {fact:welcome.maxBackgroundMb}. The panel's **Remove background** button goes back to the default.
+### Trocando o fundo do cartão
+Rode `/boas-vindas fundo` e anexe um PNG ou JPG. Por volta de 1024×400 fica melhor, e o arquivo pode ter até {fact:welcome.maxBackgroundMb}. O botão **Remover fundo** do painel volta para o padrão.
 
-> **Tip:** The bot needs **Attach Files** in the welcome channel to post the card.
+> **Dica:** A Kurova precisa de **Anexar Arquivos** no canal de boas-vindas para postar o cartão.

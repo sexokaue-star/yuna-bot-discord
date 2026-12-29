@@ -1,16 +1,16 @@
 ---
 id: polls
-title: Running a poll
+title: Fazendo uma enquete
 topic: community
-keywords: poll, polls, vote, voting, survey, multiple choice, ask the server, opinion, choose
-questions: How do I make a poll? | How do I run a vote? | Can people pick more than one answer? | How long does a poll last?
+keywords: enquete, enquetes, votar, votação, pesquisa, múltipla escolha, perguntar ao servidor, opinião, escolher
+questions: Como faço uma enquete? | Como faço uma votação? | As pessoas podem escolher mais de uma resposta? | Quanto tempo dura uma enquete?
 commands: poll
 related: ideas
 ---
-`/poll` posts one of Discord's own polls, which Discord counts and closes by itself.
+O `/enquete` posta uma das enquetes do próprio Discord, que o Discord conta e fecha sozinho.
 
-- **Answers:** {fact:poll.minAnswers} to {fact:poll.maxAnswers}, separated by `|`, such as `/poll question:Pizza tonight? answers:Yes | No | Maybe`.
-- **How long:** {fact:poll.defaultDuration} unless you say, and up to {fact:poll.maxDuration}, given in hours.
-- **More than one answer:** turn on `multiple`.
+- **Respostas:** de {fact:poll.minAnswers} a {fact:poll.maxAnswers}, separadas por `|`, como `/enquete pergunta:Pizza hoje à noite? respostas:Sim | Não | Talvez`.
+- **Duração:** {fact:poll.defaultDuration}, a menos que você diga outra, e até {fact:poll.maxDuration}, informada em horas.
+- **Mais de uma resposta:** ative `multiplo`.
 
-You need the **Send Polls** permission in the channel, which Discord calls Create Polls, and so does {bot}. Nobody is pinged by the question.
+Você precisa da permissão **Enviar Enquetes** no canal, que o Discord chama de Criar Enquetes, e a {bot} também. Ninguém é marcado pela pergunta.

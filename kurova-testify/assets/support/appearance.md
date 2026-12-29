@@ -1,15 +1,15 @@
 ---
 id: appearance
-title: Changing the dashboard's theme and language
+title: Mudar o tema e o idioma do painel
 topic: dashboard
-keywords: theme, dark mode, light mode, language, translate, colour, accent, appearance, motion, animation, spanish, german, french, italian, russian, dutch, japanese
-questions: How do I switch to dark mode? | Can I change the dashboard's language? | How do I turn off animations?
+keywords: tema, modo escuro, modo claro, idioma, traduzir, cor, destaque, aparência, movimento, animação, português, inglês, espanhol, alemão, francês, italiano, russo, holandês, japonês
+questions: Como ativo o modo escuro? | Posso mudar o idioma do painel? | Como desligo as animações?
 ---
-Open [Appearance](/appearance) from the bottom of the sidebar, or with the palette button at the top of the website. You don't need to sign in.
+Abra [Aparência](/appearance) na parte de baixo da barra lateral, ou pelo botão de paleta no topo do site. Você não precisa entrar na conta.
 
-- **Theme**: light, dark, or match your device.
-- **Accent colour**: the colour of buttons and highlights.
-- **Motion**: follow your device, always animate, or hold everything still.
-- **Language**: English, Spanish, German, French, Italian, Russian, Dutch or Japanese.
+- **Tema**: claro, escuro ou igual ao do seu aparelho.
+- **Cor de destaque**: a cor dos botões e dos realces.
+- **Movimento**: seguir o seu aparelho, sempre animar ou deixar tudo parado.
+- **Idioma**: português (Brasil), inglês, espanhol, alemão, francês, italiano, russo, holandês ou japonês.
 
-Your choices are saved in this browser and affect nobody else.
+Suas escolhas ficam salvas neste navegador e não afetam mais ninguém.

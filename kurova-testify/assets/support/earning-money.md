@@ -1,25 +1,25 @@
 ---
 id: earning-money
-title: Ways to earn money
+title: Formas de ganhar dinheiro
 topic: community
-keywords: earn money, make money, daily, work, beg, income, get rich, fishing, hunting, interest, passive income, rewards, streak, daily streak, explainer
-questions: How do I earn money? | How does the daily reward work? | How often can I work?
+keywords: ganhar dinheiro, fazer dinheiro, diário, trabalhar, mendigar, renda, ficar rico, pescar, caçar, juros, renda passiva, recompensas, sequência, sequência diária, explicação
+questions: Como ganho dinheiro? | Como funciona a recompensa diária? | De quanto em quanto tempo posso trabalhar?
 commands: daily, work, beg
 related: jobs, casino, robbing, heists, shop
 ---
-- `/daily`: {fact:economy.dailyBase} plus {fact:economy.dailyStreakBonus} for each day in your streak, up to {fact:economy.dailyMax}, then wait {fact:cooldown.daily}.
-- `/work`: your job's pay, or {fact:economy.workMin} to {fact:economy.workMax} for odd jobs without one, then wait {fact:cooldown.work}.
-- `/beg`: up to {fact:economy.begMax}, then wait {fact:cooldown.beg}.
-- **Fishing Rod** and **Hunting Rifle**: buy one from `/shop` once, then use it from `/inventory` every {fact:cooldown.fish} for the rod or {fact:cooldown.hunt} for the rifle.
+- `/diario`: {fact:economy.dailyBase}, mais {fact:economy.dailyStreakBonus} por cada dia da sua sequência, até {fact:economy.dailyMax}; depois é esperar {fact:cooldown.daily}.
+- `/trabalhar`: o pagamento do seu emprego, ou de {fact:economy.workMin} a {fact:economy.workMax} em bicos, se você não tiver um; depois é esperar {fact:cooldown.work}.
+- `/mendigar`: até {fact:economy.begMax}; depois é esperar {fact:cooldown.beg}.
+- **Vara de pesca** e **Rifle de caça**: compre uma vez na `/loja` e use pelo `/inventario` a cada {fact:cooldown.fish}, no caso da vara, ou {fact:cooldown.hunt}, no caso do rifle.
 
-### Keeping a streak
-Claim `/daily` again within two days of the last claim and the streak grows, up to {fact:economy.dailyStreakCap} days. Miss that and it starts again from 1.
+### Manter a sequência
+Resgate o `/diario` de novo em até dois dias depois do último resgate e a sequência cresce, até {fact:economy.dailyStreakCap} dias. Se passar disso, ela recomeça do 1.
 
-### Riskier ways
-Gambling, robbing and heists can pay more, and can lose you money.
+### Formas mais arriscadas
+Apostar, roubar e fazer assaltos pode render mais, e também pode fazer você perder dinheiro.
 
-### Passive income
-These pay into your bank every hour, and `/economy-info account` shows the total:
-- Houses and businesses from the shop.
-- A pet, while it is fed and happy.
-- Bank Upgrades, which earn interest on what you keep in the bank.
+### Renda passiva
+Estas pagam no seu banco a cada hora, e o `/info-economia conta` mostra o total:
+- Casas e negócios da loja.
+- Um pet, enquanto ele estiver alimentado e feliz.
+- Melhorias do banco, que rendem juros sobre o que você guarda no banco.

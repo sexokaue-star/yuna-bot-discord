@@ -1,24 +1,24 @@
 ---
 id: scheduled-messages
-title: Scheduling a message
+title: Agendar uma mensagem
 topic: setup
-keywords: schedule, scheduled message, scheduled post, timed message, post later, recurring message, daily message, weekly message, repeat message
-questions: How do I schedule a message? | Can the bot post a message every day? | How do I post an announcement later? | Why was my scheduled message not posted?
+keywords: agendar, mensagem agendada, post agendado, mensagem programada, postar depois, mensagem recorrente, mensagem diária, mensagem semanal, repetir mensagem
+questions: Como agendo uma mensagem? | A Kurova pode postar uma mensagem todo dia? | Como posto um aviso depois? | Por que minha mensagem agendada não foi postada?
 commands: schedule
 related: announcements, auto-responders
 ---
-{bot} can post a message later, once or every day or week from then.
+A {bot} pode postar uma mensagem depois, uma única vez ou todo dia ou toda semana a partir daí.
 
-### In Discord
-`/schedule add` takes the channel, how long from now, how often and the message, such as `/schedule add channel:#news in:2h repeat:once message:Game night starts now!`. `/schedule list` shows them all, soonest first, and changes or deletes any of them. You need **Manage Server**.
+### No Discord
+`/agendar adicionar` recebe o canal, daqui a quanto tempo, com que frequência e a mensagem, por exemplo `/agendar adicionar canal:#avisos em:2h repetir:uma vez mensagem:A noite de jogos começou!`. `/agendar listar` mostra todas, da mais próxima para a mais distante, e altera ou apaga qualquer uma delas. Você precisa de **Gerenciar Servidor**.
 
-### On the dashboard
-**Scheduled messages** under Messages takes a date and time in your own time zone.
+### No painel
+**Mensagens agendadas**, em Mensagens, recebe uma data e hora no seu próprio fuso horário.
 
-### How it behaves
-- A daily message repeats every 24 hours from its first post, and a weekly one every 7 days. It keeps to that moment, so on your clock it moves by an hour when the clocks change.
-- A post more than {fact:schedule.lateBy} late, say because {bot} was offline, is skipped rather than posted late. A repeating one carries on at its next time.
-- Nobody it mentions is pinged.
-- A server can keep {fact:schedule.maxPerServer}, scheduled up to {fact:schedule.maxAhead} ahead.
+### Como funciona
+- Uma mensagem diária repete a cada 24 horas a partir da primeira postagem, e uma semanal a cada 7 dias. Ela mantém esse momento, então no seu relógio ela muda uma hora quando o horário muda.
+- Uma postagem mais de {fact:schedule.lateBy} atrasada, por exemplo porque a {bot} estava offline, é pulada em vez de postada atrasada. Uma que se repete continua no próximo horário.
+- Ninguém mencionado nela é pingado.
+- Um servidor pode guardar {fact:schedule.maxPerServer}, agendadas com até {fact:schedule.maxAhead} de antecedência.
 
-> **Tip:** if a post is skipped, check that {bot} can send messages in its channel. The panel and the dashboard both warn when it cannot.
+> **Dica:** se uma postagem for pulada, confira se a {bot} consegue enviar mensagens no canal dela. O painel no Discord e o painel web avisam quando ela não consegue.

@@ -782,7 +782,8 @@
 		"tokenUsername": "Their name, unlinked",
 		"tooLong": "That message is longer than Discord will accept. Shorten it before saving.",
 		"styleContainer": "Container",
-		"styleContainerHint": "A Kurova container with no side colour, with a title and the message."
+		"styleContainerHint": "A Kurova container with no side colour, with a title and the message.",
+		"defaultMessage": "Welcome to **{server}**, {user}! You are member **{count}**."
 	},
 	"goodbye": {
 		"summaryOn": "A goodbye is posted in {{channel}} when somebody leaves.",
@@ -797,7 +798,8 @@
 		"saveMessage": "Save goodbye",
 		"say": "Say goodbye when somebody leaves",
 		"sayHint": "Off means {{bot}} says nothing when somebody leaves. The message is kept.",
-		"sendTo": "Send the goodbye to"
+		"sendTo": "Send the goodbye to",
+		"defaultMessage": "**{username}** has left **{server}**. There are **{count}** of us now."
 	},
 	"birthdays": {
 		"summaryOn": "Each shared birthday is posted in {{channel}} on the day.",
@@ -817,7 +819,8 @@
 		"sharedCount_other": "{{count, number}} shared",
 		"emptyTitle": "Nobody has shared a birthday yet",
 		"emptyBody": "Members share theirs here with /birthday set. Nobody’s birthday is posted without it.",
-		"on": "{{day}} {{month}}"
+		"on": "{{day}} {{month}}",
+		"defaultMessage": "Happy birthday, {user}! 🎂"
 	},
 	"cases": {
 		"summaryLog": "Every moderation action is numbered here as a case and posted in {{channel}} as it happens.",

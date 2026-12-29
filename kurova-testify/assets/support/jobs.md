@@ -1,21 +1,21 @@
 ---
 id: jobs
-title: Jobs and working
+title: Empregos e trabalho
 topic: community
-keywords: job, jobs, work, career, cashier, programmer, doctor, delivery driver, salary, pay, job level, promotion, raise
-questions: How do I get a job? | How much does work pay? | How do I change my job? | How do I level up my job?
+keywords: emprego, empregos, trabalho, carreira, caixa, programador, médico, entregador, salário, pagamento, nível do emprego, promoção, aumento
+questions: Como consigo um emprego? | Quanto o trabalho paga? | Como mudo de emprego? | Como subo o nível do meu emprego?
 commands: work, shop
 related: earning-money, shop
 ---
-`/work` pays out, then you wait {fact:cooldown.work} before working again.
+O `/trabalhar` paga, e depois você espera {fact:cooldown.work} antes de trabalhar de novo.
 
-### Getting a job
-Open `/shop` and choose **Jobs**. Each job lists its pay and what it needs. Some, such as programmer and doctor, need a laptop from the shop first.
+### Conseguir um emprego
+Abra a `/loja` e escolha **Empregos**. Cada emprego lista quanto paga e o que ele pede. Alguns, como programador e médico, precisam primeiro de um notebook da loja.
 
-### Job levels
-Every {fact:economy.shiftsPerLevel} shifts in the same job take you up a level, to level {fact:economy.jobMaxLevel} at most, and each level adds {fact:economy.jobLevelBonus} of the job's pay. A new job starts at level 1 again, so the shop asks first if that would cost you a level.
+### Níveis do emprego
+A cada {fact:economy.shiftsPerLevel} turnos no mesmo emprego, você sobe um nível, até o nível {fact:economy.jobMaxLevel} no máximo, e cada nível adiciona {fact:economy.jobLevelBonus} do pagamento do emprego. Um emprego novo começa de novo no nível 1, então a loja pergunta antes se isso fosse custar um nível seu.
 
-### Odd jobs
-Without a job, `/work` finds you odd jobs paying {fact:economy.workMin} to {fact:economy.workMax}.
+### Bicos
+Sem emprego, o `/trabalhar` arranja bicos para você, pagando de {fact:economy.workMin} a {fact:economy.workMax}.
 
-> **Tip:** `/economy-info account` shows your current job and its level.
+> **Dica:** O `/info-economia conta` mostra seu emprego atual e o nível dele.

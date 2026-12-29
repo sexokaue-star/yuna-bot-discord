@@ -1,20 +1,20 @@
 ---
 id: sticky
-title: Sticky messages
+title: Mensagens fixas
 topic: setup
-keywords: sticky, sticky message, pinned message, keep message at bottom, pin to bottom, repost
-questions: How do I keep a message at the bottom of a channel? | How do sticky messages work?
+keywords: fixa, mensagem fixa, mensagem grudada, manter mensagem no fim, fixar no fim, repostar, sticky
+questions: Como mantenho uma mensagem no fim de um canal? | Como funcionam as mensagens fixas?
 commands: sticky-message
 related: announcements
 ---
-A sticky message stays at the bottom of a channel: after a set number of new messages, {bot} posts it again underneath.
+Uma mensagem fixa fica no fim de um canal: depois de um número definido de mensagens novas, a {bot} posta ela de novo embaixo.
 
-### In Discord
-- `/sticky-message setup` takes the channel, the message and **cap**: how many messages pass before it reposts, from {fact:sticky.minCap} to {fact:sticky.maxCap}.
-- `/sticky-message check` lists the active ones.
-- `/sticky-message disable` removes one.
+### No Discord
+- `/mensagem-fixa configurar` recebe o canal, a mensagem e o **limite**: quantas mensagens passam antes de ela repostar, de {fact:sticky.minCap} a {fact:sticky.maxCap}.
+- `/mensagem-fixa verificar` lista as que estão ativas.
+- `/mensagem-fixa desativar` remove uma.
 
-### On the dashboard
-Open your server, then **Sticky** under Messages.
+### No painel
+Abra seu servidor e depois **Mensagem fixa**, em Mensagens.
 
-There can be one per channel, and up to {fact:sticky.maxPerServer} in a server.
+Pode ter uma por canal, e até {fact:sticky.maxPerServer} em um servidor.

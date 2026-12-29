@@ -1,11 +1,11 @@
 ---
 id: bot-paused
-title: “The bot is paused right now”
+title: “O bot está pausada agora”
 topic: troubleshooting
-keywords: paused, bot paused, not running, invisible, maintenance
-questions: Why does the bot say it is paused?
+keywords: pausada, bot pausada, não está rodando, invisível, manutenção
+questions: Por que o bot diz que está pausada?
 related: status-page, bot-not-responding
 ---
-The bot's owner has paused it, usually for maintenance. While paused, every command replies with this message instead of running, and the bot appears offline.
+O dono do bot pausou ela, geralmente para manutenção. Enquanto pausada, todo comando responde com essa mensagem em vez de rodar, e o bot aparece offline.
 
-Nothing in your server's settings is lost, and it carries on as before once the owner resumes it.
+Nada nas configurações do seu servidor se perde, e ela continua como antes assim que o dono retomar.

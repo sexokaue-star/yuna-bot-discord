@@ -807,7 +807,8 @@
 		"tokenUsername": "Leur nom, sans lien",
 		"tooLong": "Ce message dépasse ce que Discord accepte. Raccourcissez-le avant d’enregistrer.",
 		"styleContainer": "Conteneur",
-		"styleContainerHint": "Un conteneur Kurova sans couleur latérale, avec un titre et le message."
+		"styleContainerHint": "Un conteneur Kurova sans couleur latérale, avec un titre et le message.",
+		"defaultMessage": "Bienvenue sur **{server}**, {user} ! Tu es le membre **{count}**."
 	},
 	"goodbye": {
 		"summaryOn": "Un au revoir est publié dans {{channel}} quand quelqu’un part.",
@@ -822,7 +823,8 @@
 		"saveMessage": "Enregistrer l’au revoir",
 		"say": "Dire au revoir quand quelqu’un part",
 		"sayHint": "Désactivé, {{bot}} ne dit rien quand quelqu’un part. Le message est conservé.",
-		"sendTo": "Envoyer l’au revoir dans"
+		"sendTo": "Envoyer l’au revoir dans",
+		"defaultMessage": "**{username}** a quitté **{server}**. Nous sommes maintenant **{count}**."
 	},
 	"birthdays": {
 		"summaryOn": "Chaque anniversaire partagé est publié dans {{channel}} le jour même.",
@@ -843,7 +845,8 @@
 		"sharedCount_other": "{{count, number}} partagés",
 		"emptyTitle": "Personne n’a encore partagé d’anniversaire",
 		"emptyBody": "Les membres partagent le leur ici avec /birthday set. Sans cela, aucun anniversaire n’est publié.",
-		"on": "{{day}} {{month}}"
+		"on": "{{day}} {{month}}",
+		"defaultMessage": "Joyeux anniversaire, {user} ! 🎂"
 	},
 	"cases": {
 		"summaryLog": "Chaque action de modération est numérotée ici comme un dossier et publiée dans {{channel}} dès qu’elle a lieu.",

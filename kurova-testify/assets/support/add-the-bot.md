@@ -1,20 +1,20 @@
 ---
 id: add-the-bot
-title: Adding {bot} to your server
+title: Adicionar a {bot} ao seu servidor
 topic: getting-started
-keywords: add, invite, install, join, authorise, get the bot, put the bot, new server, invite link
-questions: How do I add the bot to my server? | How do I invite the bot? | How do I get the bot into my server?
+keywords: adicionar, convidar, instalar, entrar, autorizar, colocar o bot, novo servidor, link de convite
+questions: Como adiciono o bot ao meu servidor? | Como convido o bot? | Como coloco o bot no meu servidor?
 related: bot-permissions, first-steps, server-missing
 featured: true
 ---
-You need the **Manage Server** permission in a server to add a bot to it.
+Você precisa da permissão **Gerenciar Servidor** em um servidor para adicionar um bot a ele.
 
-### Steps
-1. Sign in to the dashboard and open the [servers page](/guilds).
-2. Find the server under **Add {bot}**. Servers where you do not have Manage Server are under **Needs somebody else**.
-3. Press **Add**. Discord opens its own consent screen with that server already picked.
-4. Check the permissions and press **Authorise**.
+### Passo a passo
+1. Entre no painel e abra a [página de servidores](/guilds).
+2. Encontre o servidor em **Adicionar a {bot}**. Os servidores em que você não tem Gerenciar Servidor ficam em **Precisa de outra pessoa**.
+3. Clique em **Adicionar**. O Discord abre a tela de autorização dele, já com esse servidor selecionado.
+4. Confira as permissões e clique em **Autorizar**.
 
-The servers page refreshes within a minute, and the server moves to **Ready to configure**.
+A página de servidores atualiza em até um minuto, e o servidor passa para **Pronto para configurar**.
 
-> **Tip:** The bot asks for a fixed set of permissions rather than Administrator, so it can only do what its features need.
+> **Dica:** O bot pede um conjunto fixo de permissões, em vez de Administrador, então ela só consegue fazer o que os recursos dela precisam.

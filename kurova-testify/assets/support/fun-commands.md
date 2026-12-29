@@ -1,18 +1,18 @@
 ---
 id: fun-commands
-title: Fun commands
+title: Comandos de diversão
 topic: community
-keywords: fun, jokes, dad joke, ascii, fake tweet, hack, iq, nitro, oogway, pepe sign, relationship, ship, how gay, how sus
-questions: What fun commands are there? | How do I ship two people?
+keywords: diversão, piadas, piada, ascii, tweet falso, hackear, qi, nitro, oogway, placa do pepe, relacionamento, ship, quanto gay, quanto suspeito
+questions: Quais comandos de diversão existem? | Como faço ship de duas pessoas?
 commands: fun, how
 related: games, lookup
 ---
-Two commands are purely for fun.
+Dois comandos são pura diversão.
 
-### /fun
-Dad jokes, ASCII art, fake tweets, a fake hack, an IQ test, a fake Nitro gift, Master Oogway's wisdom, a Pepe sign and a relationship checker.
+### /diversao
+Piadas, arte ASCII, tweets falsos, um hack falso, um teste de QI, um presente falso de Nitro, a sabedoria do Mestre Oogway, uma placa do Pepe e um verificador de relacionamento.
 
-### /how
-Measures how sus, smart or simp somebody is, among others. The results are definitely accurate.
+### /quanto
+Mede o quanto alguém é suspeito, inteligente ou simp, entre outros. Os resultados são definitivamente precisos.
 
-Each one also works as its own prefix command, such as `{prefix}dadjoke` or `{prefix}ship`.
+Cada um também funciona como comando de prefixo próprio, como `{prefix}dadjoke` ou `{prefix}ship`.

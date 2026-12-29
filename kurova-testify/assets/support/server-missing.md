@@ -1,21 +1,21 @@
 ---
 id: server-missing
-title: A server is missing from the servers page
+title: Um servidor não aparece na página de servidores
 topic: dashboard
-keywords: server missing, shared with you, dashboard access, only some screens, not listed, not showing, cannot see server, no permission, manage server, where is my server, guild missing, doesn't show up, server list, servers page, missing from the dashboard
-questions: Why is my server not on the dashboard? | Why can't I see my server? | My server doesn't show up
+keywords: servidor faltando, compartilhado com você, acesso ao painel, só algumas telas, não listado, não aparece, não consigo ver o servidor, sem permissão, gerenciar servidor, cadê meu servidor, lista de servidores, página de servidores, faltando no painel
+questions: Por que meu servidor não está no painel? | Por que não consigo ver meu servidor? | Meu servidor não aparece
 related: add-the-bot, permissions, sign-in
 ---
-The servers page lists the servers where you have **Manage Server**, and the servers whose admins gave you some of their dashboard screens. Other permissions, such as Manage Channels or Ban Members, are not enough.
+A página de servidores lista os servidores onde você tem **Gerenciar Servidor** e os servidores cujos admins liberaram algumas telas do painel para você. Outras permissões, como Gerenciar Canais ou Banir Membros, não bastam.
 
-### If a server is missing
-1. Ask the server's owner or an admin for a role with Manage Server, or to give you the screens you need on its **Dashboard access** screen.
-2. Reload the [servers page](/guilds). The list comes from Discord and refreshes within a minute.
+### Se um servidor estiver faltando
+1. Peça ao dono do servidor ou a um admin um cargo com Gerenciar Servidor, ou que libere as telas que você precisa na tela **Acesso ao painel** do servidor.
+2. Recarregue a [página de servidores](/guilds). A lista vem do Discord e atualiza em até um minuto.
 
-### If only some screens open
-A server listed under **Shared with you** opens only the screens its admins gave you. Ask one of them if you need another.
+### Se só algumas telas abrirem
+Um servidor listado em **Compartilhado com você** abre só as telas que os admins liberaram para você. Peça a um deles se precisar de outra.
 
-### Other labels you might see
-- **Add** means you can invite the bot to that server yourself.
-- **No permission** means somebody with Manage Server has to add it.
-- A server where the bot has been removed shows an invite rather than its settings.
+### Outros rótulos que você pode ver
+- **Adicionar** significa que você mesmo pode convidar a Kurova para aquele servidor.
+- **Sem permissão** significa que alguém com Gerenciar Servidor precisa adicionar.
+- Um servidor de onde a Kurova foi removida mostra um convite em vez das configurações.

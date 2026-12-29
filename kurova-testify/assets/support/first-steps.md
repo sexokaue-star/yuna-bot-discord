@@ -1,21 +1,21 @@
 ---
 id: first-steps
-title: Setting up a new server: a checklist
+title: Configurar um servidor novo: um passo a passo
 topic: getting-started
-keywords: checklist, getting started, new server, first, begin, start, setup guide, where to start, order
-questions: Where do I start? | What should I set up first? | How do I set up the bot?
+keywords: passo a passo, começar, servidor novo, primeiro, início, guia de configuração, por onde começar, ordem
+questions: Por onde começo? | O que devo configurar primeiro? | Como configuro o bot?
 related: add-the-bot, role-order, dashboard-tour
 featured: true
 ---
-A good order for setting up {bot} in a new server.
+Uma boa ordem para configurar a {bot} num servidor novo.
 
-### Checklist
-1. **Add the bot**, then drag its role near the top of **Server Settings → Roles** in Discord so it can manage the roles it hands out.
-2. **Pick a prefix**, or keep `{prefix}`. Open your server's **Settings** on the dashboard, or run `/prefix`.
-3. **Greet people** with a welcome message and an image card.
-4. **Protect the server** with verification, AutoMod filters, link filtering and an audit log.
-5. **Reward activity** with levelling and level rewards.
-6. **Give members a way to reach staff** with a ticket panel.
-7. **Tell your members** about `/help` and `/ask`.
+### Passo a passo
+1. **Adicione o bot** e depois arraste o cargo dela para perto do topo em **Configurações do servidor → Cargos**, no Discord, para ela conseguir gerenciar os cargos que entrega.
+2. **Escolha um prefixo**, ou mantenha `{prefix}`. Abra as **Configurações** do seu servidor no painel, ou rode `/prefixo`.
+3. **Receba as pessoas** com uma mensagem de boas-vindas e um cartão com imagem.
+4. **Proteja o servidor** com verificação, filtros do AutoMod, filtro de links e um registro de auditoria.
+5. **Recompense a atividade** com níveis e recompensas de nível.
+6. **Dê aos membros um jeito de falar com a equipe** com um painel de tickets.
+7. **Conte aos seus membros** sobre o `/ajuda` e o `/perguntar`.
 
-> **Tip:** Every feature can be set up from Discord or from the dashboard, and both change the same settings.
+> **Dica:** Todo recurso pode ser configurado pelo Discord ou pelo painel, e os dois mudam as mesmas configurações.

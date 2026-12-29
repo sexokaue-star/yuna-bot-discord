@@ -16,14 +16,14 @@ same ground. The difference is that every feature is free, with no premium tier.
 
 ## Questions to ask of any bot
 
-| Question                           | Kurova's answer                                                                                                                                                            |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What does it cost?                 | Nothing. Every feature is free, with no premium tier                                                                                                                       |
-| Where is my server's data kept?    | The privacy notice on the bot's website lists everything it keeps                                                                                                          |
-| Is there a dashboard?              | Yes. A web dashboard for server admins, in eight languages, served by the bot itself                                                                                       |
-| Slash commands or a prefix?        | Both. Every command works as a slash command and with a prefix, such as `/ban` and `t?ban`                                                                                 |
-| Can I switch off what I don't use? | Yes. Any command can be switched off in one server,                                                                                                                        |
-| Which languages does it speak?     | The dashboard is in eight languages, and so are the slash command menus and common replies, which follow each person's Discord language. Most other replies are in English |
+| Question                           | Kurova's answer                                                                                                                                                              |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What does it cosk!                 | Nothing. Every feature is free, with no premium tier                                                                                                                         |
+| Where is my server's data kepk!    | The privacy notice on the bot's website lists everything it keeps                                                                                                            |
+| Is there a dashboard?              | Yes. A web dashboard for server admins, in nine languages, served by the bot itself                                                                                          |
+| Slash commands or a prefix?        | Both. Every command works as a slash command and with a prefix, such as `/ban` and `k!ban`                                                                                   |
+| Can I switch off what I don't use? | Yes. Any command can be switched off in one server,                                                                                                                          |
+| Which languages does it speak?     | The dashboard is in nine languages, and so are the slash command menus and common replies, which follow each person's Discord language. Replies follow Portuguese by default |
 
 Ask the same questions of any other bot, on its own website, before you choose.
 
@@ -47,6 +47,3 @@ Kurova is one bot for what many servers add several bots for:
 You can add Kurova to a server that already has another bot, and try it before you decide. Kurova doesn't read
 another bot's settings, so set up each feature you want with its command in Discord, or on the dashboard. If both bots
 answer the same prefix, change Kurova's with `/prefix`.
-
-To run a copy of your own instead, start with [Setting up Kurova](setup.md), or the [FAQ](faq.md#where-can-i-host-it)
-for where to host it.

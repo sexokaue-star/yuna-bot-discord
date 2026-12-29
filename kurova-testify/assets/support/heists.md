@@ -1,16 +1,16 @@
 ---
 id: heists
-title: Heists
+title: Assaltos
 topic: community
-keywords: heist, group heist, bank job, team robbery, stake, explainer
-questions: How do heists work? | How do I start a heist?
+keywords: assalto, assalto em grupo, roubo a banco, roubo em equipe, aposta, explicação
+questions: Como funcionam os assaltos? | Como começo um assalto?
 commands: heist
 related: earning-money, robbing
 ---
-A heist is a group job. Everybody who joins puts in the same stake.
+Um assalto é um trabalho em grupo. Todo mundo que entra coloca a mesma aposta.
 
-1. Run `/heist`, optionally with a stake. You need that much in your wallet.
-2. Other members join with the button within {fact:economy.heistJoin}.
-3. It needs {fact:economy.heistMin} to {fact:economy.heistMax} people, and goes ahead once the time is up, or sooner if whoever started it presses **Start now**.
+1. Rode `/assalto`, se quiser com uma aposta. Você precisa ter esse valor na carteira.
+2. Outros membros entram pelo botão em até {fact:economy.heistJoin}.
+3. Precisa de {fact:economy.heistMin} a {fact:economy.heistMax} pessoas, e ele acontece quando o tempo acaba, ou antes, se quem começou apertar **Começar agora**.
 
-Everybody in the crew then waits {fact:cooldown.heist} before joining or starting another.
+Depois, todo mundo da equipe espera {fact:cooldown.heist} antes de entrar ou começar outro.

@@ -1,19 +1,19 @@
 ---
 id: link-filter
-title: Blocking links
+title: Bloqueando links
 topic: setup
-keywords: anti link, antilink, links, block links, delete links, link filter, link filtering, invite links, urls, bypass
-questions: How do I block links? | How do I stop people posting invite links? | Who can still post links?
+keywords: anti link, antilink, links, bloquear links, apagar links, filtro de links, filtragem de links, links de convite, urls, permissão de exceção
+questions: Como bloqueio links? | Como impeço as pessoas de postarem links de convite? | Quem ainda pode postar links?
 commands: anti-link
 related: automod, warnings
 ---
-Link filtering deletes links posted by anybody without the **bypass permission**.
+A filtragem de links apaga os links postados por qualquer pessoa sem a **permissão de exceção**.
 
-### Setting it up
-- **In Discord:** run `/anti-link`, turn it on, and choose the bypass permission.
-- **On the dashboard:** open your server's **Settings** and find **Link filtering**.
+### Configurando
+- **No Discord:** use `/anti-link`, ative o filtro e escolha a permissão de exceção.
+- **No painel:** abra as **Configurações** do seu servidor e encontre **Filtragem de links**.
 
-### The bypass permission
-Members holding it may still post links. Choose from Manage Messages, which covers most moderators, Manage Server, Timeout Members or Administrator.
+### A permissão de exceção
+Quem a tiver ainda pode postar links. Escolha entre Gerenciar Mensagens, que cobre a maioria dos moderadores, Gerenciar Servidor, Moderar Membros ou Administrador.
 
-> **Tip:** Every removed link is recorded as a warning, so repeat offenders show up in `/warn list`.
+> **Dica:** Todo link removido é registrado como uma advertência, então quem repete a infração aparece no `/advertir listar`.

@@ -1,17 +1,17 @@
 ---
 id: profile
-title: Your profile
+title: Seu perfil
 topic: community
-keywords: profile, about me, bio, favourite song, birthday, hobbies, user profile
-questions: How do I set up my profile? | How do I delete my profile? | Can I edit my profile on the dashboard?
+keywords: perfil, sobre mim, bio, música favorita, aniversário, hobbies, perfil de usuário
+questions: Como configuro meu perfil? | Como apago meu perfil? | Posso editar meu perfil no painel?
 commands: profile
-related: privacy, userinfo
+related: privacy, user-info
 ---
-Your profile is about you rather than a server, so it follows you everywhere the bot is.
+Seu perfil é sobre você, e não sobre um servidor, então ele acompanha você em todo lugar onde ela estiver.
 
-- `/profile set` fills it in: a line about you and a favourite song, plus a favourite game, hobbies and birthday if you like.
-- `/profile view` shows yours, or someone else's.
-- `/profile delete` removes it.
-- On the dashboard, your picture opens [your account](/account), whose Profile tab edits the same profile by the same rules.
+- `/perfil definir` preenche ele: uma linha sobre você e uma música favorita, além de um jogo favorito, hobbies e aniversário, se você quiser.
+- `/perfil ver` mostra o seu, ou o de outra pessoa.
+- `/perfil apagar` remove ele.
+- No painel, a sua foto abre a [sua conta](/account), cuja aba Perfil edita o mesmo perfil pelas mesmas regras.
 
-> **Tip:** Your profile's birthday shows its year to anybody who views it. A server's birthday posts use `/birthday set` instead, which never shows a year.
+> **Dica:** O aniversário do seu perfil mostra o ano para qualquer pessoa que o veja. As postagens de aniversário de um servidor usam `/aniversario definir`, que nunca mostra um ano.

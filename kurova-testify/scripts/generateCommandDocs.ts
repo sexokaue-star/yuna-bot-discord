@@ -101,7 +101,7 @@ const anchor = (heading: string): string =>
 
 function build(language: DocLanguage): string[] {
 	const pt = language === "pt";
-	const prefix = pt ? "k!" : "t?";
+	const prefix = pt ? "k!" : "k!";
 	const lines: string[] = [
 		'<div align="center">',
 		"",
@@ -109,7 +109,7 @@ function build(language: DocLanguage): string[] {
 		"",
 		pt
 			? "**Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**"
-			: "**Every command works as `/name` and as `t?name` — one implementation, two ways in.**",
+			: "**Every command works as `/name` and as `k!name` — one implementation, two ways in.**",
 		"",
 		[
 			badge(pt ? "comandos" : "commands", listed.length, "8b5cf6"),

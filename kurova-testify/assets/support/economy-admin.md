@@ -1,28 +1,28 @@
 ---
 id: economy-admin
-title: Managing the economy as an admin
+title: Gerenciar a economia como administrador
 topic: community
-keywords: give money, give xp, reset economy, reset levels, wipe, admin economy, economy info server, add money, pay rate, xp rate, starting money, turn off robbing, double xp
-questions: How do I give someone money? | How do I reset the economy? | How do I reset everyone's levels? | How do I change how much the economy pays? | How do I turn off robbing? | How do I make XP faster?
+keywords: dar dinheiro, dar xp, redefinir economia, redefinir níveis, apagar tudo, economia do admin, info da economia do servidor, adicionar dinheiro, taxa de pagamento, taxa de xp, dinheiro inicial, desligar roubos, xp em dobro
+questions: Como dou dinheiro a alguém? | Como redefino a economia? | Como redefino os níveis de todo mundo? | Como mudo quanto a economia paga? | Como desligo os roubos? | Como faço o XP render mais rápido?
 commands: give, reset, economy-info, economy
 related: dashboard-members
 ---
-These need **Administrator**.
+Estes comandos pedem **Administrador**.
 
-- `/give currency` adds money to a member's wallet or bank, and `/give xp` adds XP.
-- `/reset user` wipes one member's economy account.
-- `/reset server` wipes every economy account in the server.
-- `/reset levels` wipes every level in the server.
+- `/dar moedas` adiciona dinheiro à carteira ou ao banco de um membro, e `/dar xp` adiciona XP.
+- `/redefinir usuario` apaga a conta de economia de um membro.
+- `/redefinir servidor` apaga todas as contas de economia do servidor.
+- `/redefinir niveis` apaga todos os níveis do servidor.
 
-`/economy-info server` shows the economy's totals for the server.
+O `/info-economia servidor` mostra os totais da economia do servidor.
 
-### Pay and rates
-`/economy settings` needs **Manage Server** and changes how this server's economy and XP differ from {bot}'s own numbers:
-- **Pay** scales `/daily`, `/work` and `/beg`, from a quarter to three times the usual.
-- **New accounts start with** sets the starting wallet, for accounts opened from then on.
-- **Robbing** can be turned off, and `/rob` is then refused.
-- **XP** scales what each message earns before any boost role, and **XP cooldown** sets the wait between messages that earn it.
+### Pagamento e taxas
+O `/economia configuracoes` pede **Gerenciar Servidor** e muda como a economia e o XP deste servidor se diferenciam dos números da própria {bot}:
+- **Pagamento** escala o `/diario`, o `/trabalhar` e o `/mendigar`, de um quarto a três vezes o normal.
+- **Novas contas começam com** define a carteira inicial, para as contas abertas dali em diante.
+- **Roubos** podem ser desligados, e o `/roubar` passa a ser recusado.
+- **XP** escala o que cada mensagem rende antes de qualquer cargo de bônus, e o **tempo entre mensagens com XP** define a espera entre mensagens que rendem XP.
 
-On the dashboard the first three are **Economy settings** under Economy, and the XP ones are on the Levelling page.
+No painel, os três primeiros ficam em **Configuração da economia**, dentro de Economia, e os de XP ficam na página de Níveis.
 
-> **Tip:** On the dashboard, a member's page can add or take money and XP too. It asks **Administrator**, just as `/give` does.
+> **Dica:** No painel, a página de um membro também pode adicionar ou tirar dinheiro e XP. Ela pede **Administrador**, igual ao `/dar`.

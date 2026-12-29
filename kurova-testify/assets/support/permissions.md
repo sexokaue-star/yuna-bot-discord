@@ -1,17 +1,17 @@
 ---
 id: permissions
-title: Who can change the settings
+title: Quem pode mudar as configurações
 topic: getting-started
-keywords: permission, permissions, manage server, admin, administrator, who can, allowed, access, staff, moderator, roles needed
-questions: Who can change the bot's settings? | What permission do I need? | Can moderators configure the bot?
+keywords: permissão, permissões, gerenciar servidor, admin, administrador, quem pode, permitido, acesso, equipe, moderador, cargos necessários
+questions: Quem pode mudar as configurações do bot? | De que permissão eu preciso? | Moderadores podem configurá-la?
 related: missing-permissions, bot-permissions
 ---
-Changing how {bot} works in a server needs the **Manage Server** permission, in Discord and on the dashboard alike.
+Mudar como a {bot} funciona em um servidor exige a permissão **Gerenciar Servidor**, tanto no Discord quanto no painel.
 
-- The dashboard checks it again on every request, so somebody who loses the permission loses access on their next click.
-- Moderation commands need the matching Discord permission: `/ban` needs **Ban Members**, `/kick` needs **Kick Members** and `/mute` needs **Moderate Members**.
-- A few economy admin commands, such as `/give` and `/reset`, need **Administrator**.
+- O painel confere isso de novo a cada solicitação, então quem perde a permissão perde o acesso no próximo clique.
+- Os comandos de moderação exigem a permissão correspondente do Discord: `/banir` exige **Banir Membros**, `/expulsar` exige **Expulsar Membros** e `/silenciar` exige **Moderar Membros**.
+- Alguns comandos administrativos de economia, como `/dar` e `/redefinir`, exigem **Administrador**.
 
-When you run a command you cannot use, the reply names the permission you are missing.
+Quando você usa um comando que não pode usar, a resposta nomeia a permissão que está faltando para você.
 
-> **Tip:** Every command's page, found with `/ask` or on the [command list](/commands), lists the permission it needs.
+> **Dica:** A página de cada comando, encontrada com `/perguntar` ou na [lista de comandos](/commands), lista a permissão que ele exige.

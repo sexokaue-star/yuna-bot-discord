@@ -1,15 +1,15 @@
 ---
 id: bot-stats-channel
-title: A self-updating statistics message
+title: Uma mensagem de estatísticas que se atualiza sozinha
 topic: setup
-keywords: bot stats channel, statistics message, stats message, bot statistics, live stats
-questions: How do I post the bot's statistics in a channel?
+keywords: canal de estatísticas do bot, mensagem de estatísticas, estatísticas do bot, estatísticas ao vivo
+questions: Como posto as estatísticas do bot em um canal?
 commands: bot-stats-channel
 related: voice-stats
 ---
-`/bot-stats-channel set` posts a message about the bot, such as its servers and uptime, that keeps itself up to date.
+O `/canal-estatisticas definir` posta uma mensagem sobre o bot, como os servidores dela e o tempo online, que se mantém atualizada sozinha.
 
-- `/bot-stats-channel set` chooses the channel.
-- `/bot-stats-channel remove` stops it.
+- `/canal-estatisticas definir` escolhe o canal.
+- `/canal-estatisticas remover` para com isso.
 
-It needs **Manage Server**.
+Precisa de **Gerenciar Servidor**.

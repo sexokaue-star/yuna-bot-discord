@@ -1,19 +1,19 @@
 ---
 id: role-order
-title: The bot cannot give or remove a role
+title: A Kurova não consegue dar ou tirar um cargo
 topic: troubleshooting
-keywords: role hierarchy, role order, cannot give role, missing permissions, manage roles, higher role, role position, reward role not given, auto role not working, missingpermission
-questions: Why can't the bot give a role? | The bot says it is missing permissions for a role | Why are level rewards not given?
+keywords: hierarquia de cargos, ordem dos cargos, não consegue dar cargo, sem permissão, gerenciar cargos, cargo acima, posição do cargo, recompensa de nível não entregue, cargo automático não funciona
+questions: Por que a Kurova não consegue dar um cargo? | A Kurova diz que falta permissão para um cargo | Por que as recompensas de nível não são entregues?
 commands: role
 related: missing-permissions, level-rewards, auto-role
 ---
-Discord only lets a bot manage roles that sit **below its own highest role**. This affects level rewards, roles on join, verification and `/role`.
+O Discord só deixa um bot gerenciar cargos que fiquem **abaixo do cargo mais alto dele**. Isso afeta recompensas de nível, cargos ao entrar, verificação e o `/cargo`.
 
-### Fixing it
-1. Open **Server Settings → Roles** in Discord.
-2. Drag the bot's role above every role it should hand out.
-3. Make sure the bot's role has **Manage Roles**.
+### Resolvendo
+1. Abra **Configurações do Servidor → Cargos** no Discord.
+2. Arraste o cargo da Kurova para cima de todos os cargos que ela deve entregar.
+3. Confira se o cargo da Kurova tem **Gerenciar Cargos**.
 
-The dashboard's levelling screen warns you when a role you pick sits above the bot's.
+A tela de níveis do painel avisa quando um cargo que você escolhe fica acima do cargo da Kurova.
 
-> **Tip:** No bot can give a role that an integration manages, such as a server booster role.
+> **Dica:** Nenhum bot consegue dar um cargo gerenciado por uma integração, como o cargo de impulsionador do servidor.

@@ -152,7 +152,7 @@ export function AskCard({ name }: { name: string }): React.JSX.Element {
 									index === active ? "bg-muted outline-ring outline-1 -outline-offset-1" : "hover:bg-muted/60",
 								)}
 							>
-								<span lang="en" className="font-medium">
+								<span className="font-medium">
 									{entry.title}
 								</span>
 								<span className="text-muted-foreground text-xs">{t(TOPIC_LABELS[entry.topic])}</span>
@@ -251,7 +251,7 @@ function Links({
 			<ul aria-labelledby={labelId} className="flex flex-wrap gap-2">
 				{links.map((link) => (
 					<li key={link.id} className="min-w-0">
-						<Button variant="secondary" lang="en" className="max-w-full text-left" onClick={() => onOpen(link.id)}>
+						<Button variant="secondary" className="max-w-full text-left" onClick={() => onOpen(link.id)}>
 							{link.title}
 						</Button>
 					</li>
@@ -283,8 +283,7 @@ function Browse({
 								<li key={entry.id}>
 									<button
 										type="button"
-										lang="en"
-										className={cn(LINK, "min-h-6 text-left")}
+														className={cn(LINK, "min-h-6 text-left")}
 										onClick={() => onOpen(entry.id)}
 									>
 										{entry.title}

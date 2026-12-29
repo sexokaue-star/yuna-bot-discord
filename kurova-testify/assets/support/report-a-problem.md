@@ -1,17 +1,17 @@
 ---
 id: report-a-problem
-title: Reporting a bug or suggesting a feature
+title: Relatando um erro ou sugerindo um recurso
 topic: getting-started
-keywords: bug, report, bug report, suggestion, suggest, feedback, feature request, idea, contact developers
-questions: How do I report a bug? | How do I suggest a feature? | How do I contact the developers?
+keywords: erro, relatar, relatório de erro, sugestão, sugerir, feedback, pedido de recurso, ideia, falar com os desenvolvedores
+questions: Como relato um erro? | Como sugiro um recurso? | Como falo com os desenvolvedores?
 commands: bug-report, suggest
 related: getting-more-help
 ---
-Two commands send feedback straight to the people who run the bot.
+Dois comandos enviam feedback direto para as pessoas que mantêm ela.
 
-- `/bug-report` asks for a short summary and the details. Say what you did, what you expected and what happened instead.
-- `/suggest` sends an idea.
+- `/relatar-erro` pede um resumo curto e os detalhes. Diga o que você fez, o que esperava e o que aconteceu em vez disso.
+- `/sugerir` envia uma ideia.
 
-Each can be used once a minute.
+Cada um pode ser usado uma vez por minuto.
 
-> **Tip:** For a quick answer from a person, use the support server linked at the bottom of the [Help page](/help).
+> **Dica:** Para uma resposta rápida de uma pessoa, use o servidor de suporte linkado no fim da [página de Ajuda](/help).

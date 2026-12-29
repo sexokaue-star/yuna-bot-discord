@@ -14,6 +14,7 @@ import {
 import { Skeleton } from "@/components/primitives";
 import { SendTest } from "@/features/test-post/SendTest";
 import { GreetingPreview } from "@/features/welcome/components/GreetingPreview";
+import { localisedDefault } from "@/features/welcome/defaultMessages";
 import { MessageEditor } from "@/features/welcome/components/MessageEditor";
 import { StyleChoice } from "@/features/welcome/components/StyleChoice";
 import { useGoodbye, useUpdateGoodbye } from "@/features/welcome/useGoodbye";
@@ -33,7 +34,8 @@ export function GoodbyeSettings({
 	const { t } = useTranslation();
 	const config = useGoodbye(guildId);
 	const update = useUpdateGoodbye(guildId);
-	const [draft = "", setDraft] = useDraft(config.data?.message);
+	const savedMessage = config.data === undefined ? undefined : localisedDefault("goodbye", config.data.message, t);
+	const [draft = "", setDraft] = useDraft(savedMessage);
 	const [styleDraft, setStyleDraft] = useDraft(config.data?.style);
 
 	if (config.isLoadingError) return <ErrorState as="h2" error={config.error} onRetry={() => void config.refetch()} />;
@@ -94,7 +96,7 @@ export function GoodbyeSettings({
 				label={t("goodbye.message")}
 				saveLabel={t("goodbye.saveMessage")}
 				draft={draft}
-				saved={goodbye.message}
+				saved={savedMessage ?? goodbye.message}
 				disabled={needsChannel}
 				onDraft={setDraft}
 				onSave={(message) => update.mutateAsync({ message })}

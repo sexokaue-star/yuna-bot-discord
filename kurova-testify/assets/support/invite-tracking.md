@@ -1,21 +1,21 @@
 ---
 id: invite-tracking
-title: Invite tracking
+title: Acompanhamento de convites
 topic: community
-keywords: invites, invite tracking, who invited, inviter, invite leaderboard, invite count, invited by, referral, top inviters
-questions: How do I see who invited someone? | How do I track invites? | Who has invited the most members? | How many people has my invite brought?
+keywords: convites, acompanhamento de convites, quem convidou, quem trouxe, ranking de convites, contagem de convites, convidado por, indicação, quem mais convida
+questions: Como vejo quem convidou alguém? | Como acompanho os convites? | Quem convidou mais membros? | Quantas pessoas meu convite trouxe?
 commands: invites
 related: dashboard-members
 ---
-Invite tracking records which invite each new member joined with, so you can see whose invites bring people in and how many of them stay.
+O acompanhamento de convites registra com qual convite cada membro novo entrou, então você consegue ver os convites de quem trazem gente e quantas dessas pessoas ficam.
 
-### Turning it on
-Run `/invites settings` and turn it on. You need **Manage Server**, and so does {bot}, because Discord only lists a server's invites to somebody who has it. Pick a channel if you want each join announced; nobody is pinged. On the dashboard it is **Invites** under Stats.
+### Ligar
+Rode `/convites configuracoes` e ligue. Você precisa de **Gerenciar Servidor**, e a {bot} também, porque o Discord só lista os convites de um servidor para quem tem essa permissão. Escolha um canal se quiser que cada entrada seja anunciada; ninguém é mencionado. No painel, é **Convites**, dentro de Estatísticas.
 
-### Seeing it
-- `/invites view` shows how many members somebody's invites brought, how many are still here, and whose invite they joined with.
-- `/invites top` ranks the members whose invites brought in the most people who stayed.
-- A member's page on the dashboard says whose invite they joined with.
+### Ver os números
+- `/convites ver` mostra quantos membros os convites de alguém trouxeram, quantos ainda estão aqui e com o convite de quem essa pessoa entrou.
+- `/convites topo` classifica os membros cujos convites trouxeram mais gente que ficou.
+- A página de um membro no painel diz com o convite de quem ele entrou.
 
-### What it cannot tell
-Counting starts when you turn it on. When two people join at the same moment, or {bot} has just restarted, the invite may not be told apart, and the join is recorded as unknown rather than guessed.
+### O que ele não consegue dizer
+A contagem começa quando você liga. Quando duas pessoas entram no mesmo instante, ou a {bot} acabou de reiniciar, pode não dar para distinguir o convite, e a entrada fica registrada como desconhecida em vez de ser chutada.

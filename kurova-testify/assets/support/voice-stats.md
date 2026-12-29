@@ -1,15 +1,15 @@
 ---
 id: voice-stats
-title: Member count channels
+title: Canais de contagem de membros
 topic: setup
-keywords: voice stats, member count channel, counters, member counter, bot counter, channel name count, server stats channel
-questions: How do I show the member count in a channel name? | How do member count channels work?
+keywords: estatísticas de voz, canal de contagem de membros, contadores, contador de membros, contador de bots, contagem no nome do canal, canal de estatísticas do servidor
+questions: Como mostro a contagem de membros no nome de um canal? | Como funcionam os canais de contagem de membros?
 commands: voice-stats
 related: bot-stats-channel
 ---
-{bot} can rename voice channels to show how many members and bots your server has.
+A {bot} pode renomear canais de voz para mostrar quantos membros e bots seu servidor tem.
 
-- **In Discord:** run `/voice-stats` and pick a channel for the member counter, the bot counter, or both.
-- **On the dashboard:** open your server's **Settings** and find **Member count channels**.
+- **No Discord:** rode `/estatisticas-voz` e escolha um canal para o contador de membros, o contador de bots, ou os dois.
+- **No painel:** abra as **Configurações** do seu servidor e ache **Canais de contagem de membros**.
 
-> **Tip:** Discord lets a channel be renamed only twice every ten minutes, so the counts can lag a little behind.
+> **Dica:** O Discord só deixa renomear um canal duas vezes a cada dez minutos, então as contagens podem ficar um pouco atrasadas.

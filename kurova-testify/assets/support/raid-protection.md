@@ -1,21 +1,21 @@
 ---
 id: raid-protection
-title: Raid protection
+title: Proteção contra raids
 topic: moderation
-keywords: raid, raids, anti raid, antiraid, join spike, mass join, new accounts, alt accounts, account age, bots joining
-questions: How do I stop raids? | Can the bot stop brand new accounts? | How do I get told when lots of people join? | Does raid protection kick people?
+keywords: raid, raids, anti raid, antiraid, pico de entradas, entrada em massa, contas novas, contas alternativas, idade da conta, bots entrando
+questions: Como impeço raids? | Ela consegue segurar contas recém-criadas? | Como sou avisado quando muita gente entra? | A proteção contra raids expulsa pessoas?
 commands: raid-protection, unmute
 related: moderation, timeouts, verification
 ---
-Raid protection holds back brand new accounts and tells your staff when lots of people join at once. It never kicks or bans anybody.
+A proteção contra raids segura contas recém-criadas e avisa a sua equipe quando muita gente entra de uma vez. Ela nunca expulsa nem bane ninguém.
 
-### Holding back new accounts
-Set a minimum account age in minutes, hours or days, up to {fact:raid.maxAccountAge}. An account newer than that is timed out until it is old enough, and {bot} tells them why. {fact:raid.maxAccountAge} is the most because that is Discord's longest timeout. Lift a hold sooner with `/unmute`. {bot} needs the Moderate Members permission for this.
+### Segurando contas novas
+Defina uma idade mínima da conta em minutos, horas ou dias, até {fact:raid.maxAccountAge}. Uma conta mais nova que isso fica em timeout até ter idade suficiente, e a {bot} avisa o motivo para ela. {fact:raid.maxAccountAge} é o máximo porque esse é o timeout mais longo do Discord. Libere uma conta antes com `/dessilenciar`. A {bot} precisa da permissão Moderar Membros para isso.
 
-### Spike alerts
-Pick a channel, and {bot} posts there when a number of members join within a few minutes, naming the newest and how new their accounts are. It can ping one staff role, which is the only thing an alert ever pings. A spike that goes on is reported again every {fact:raid.alertEvery}, not once a join. Each held account is reported in the same channel too.
+### Alertas de pico
+Escolha um canal e a {bot} posta lá quando vários membros entrarem em poucos minutos, nomeando os mais novos e quão novas são as contas deles. Ela pode marcar um cargo da equipe, que é a única coisa que um alerta marca. Um pico que continua é relatado de novo a cada {fact:raid.alertEvery}, e não a cada entrada. Cada conta segurada também é relatada no mesmo canal.
 
-### Setting it up
-Run `/raid-protection`, which needs Manage Server and Moderate Members, or open your server on the dashboard and pick **Raid protection** under Moderation.
+### Configurando
+Use `/protecao-raid`, que exige Gerenciar Servidor e Moderar Membros, ou abra seu servidor no painel e escolha **Proteção contra raids**, em Moderação.
 
-> If a raid is happening, pause invites or raise the verification level under **Server Settings → Safety Setup** in Discord.
+> Se uma raid estiver acontecendo, pause os convites ou eleve o nível de verificação em **Configurações do Servidor → Configuração de Segurança** no Discord.

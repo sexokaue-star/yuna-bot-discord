@@ -1,19 +1,19 @@
 ---
 id: dashboard-settings
-title: The server settings page
+title: A página de configurações do servidor
 topic: dashboard
-keywords: settings page, server settings, prefix, nickname, link filtering, roles on join, verification, counting, member count channels
-questions: What is on the settings page? | Where do I change the prefix on the dashboard? | How do I change the bot's nickname?
+keywords: página de configurações, configurações do servidor, prefixo, apelido, filtro de links, cargos ao entrar, verificação, contagem, canais de contagem de membros
+questions: O que tem na página de configurações? | Onde mudo o prefixo no painel? | Como mudo o apelido do bot?
 related: change-prefix, link-filter, auto-role, verification, counting, voice-stats
 ---
-Open your server, then **Settings**. It holds the switches that do not have a screen of their own.
+Abra seu servidor e depois **Configurações**. É lá que ficam os interruptores que não têm uma tela própria.
 
-- **Command prefix**: change it, or switch prefix commands off so only slash commands work.
-- **{bot}’s name here**: the bot's nickname in this server.
-- **Link filtering**: delete links from anyone without the bypass permission.
-- **Roles on join**: roles every new member gets.
-- **Verification**: make new members pass a check before they get a role.
-- **Counting**: one channel where members count upwards.
-- **Member count channels**: voice channels renamed to show the member and bot counts.
+- **Prefixo de comando**: mude o prefixo, ou desligue os comandos de prefixo para só os comandos slash funcionarem.
+- **Nome da {bot} aqui**: o apelido do bot neste servidor.
+- **Filtro de links**: apaga links de qualquer pessoa sem a permissão de exceção.
+- **Cargos ao entrar**: os cargos que todo membro novo recebe.
+- **Verificação**: faz os membros novos passarem por uma conferência antes de receber um cargo.
+- **Contagem**: um canal onde os membros contam para cima.
+- **Canais de contagem de membros**: canais de voz renomeados para mostrar as contagens de membros e de bots.
 
-Each card saves on its own, and if the bot refuses a change, the reason appears inside that card.
+Cada cartão salva por conta própria e, se o bot recusar uma alteração, o motivo aparece dentro daquele cartão.

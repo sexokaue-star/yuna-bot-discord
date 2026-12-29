@@ -4,22 +4,30 @@ import { type TranslationKey } from "@/i18n";
 
 export const DOC_FILES = [
 	"docs/features.md",
+	"docs/features.pt.md",
 	"docs/comparison.md",
+	"docs/comparison.pt.md",
 	"docs/showcase.md",
+	"docs/showcase.pt.md",
 	"docs/commands.md",
 	"docs/commands.pt.md",
 	"docs/faq.md",
+	"docs/faq.pt.md",
 ] as const;
 
 type DocFile = (typeof DOC_FILES)[number];
 
 export const LOADERS: Record<DocFile, () => Promise<string>> = {
 	"docs/features.md": async () => (await import("@repo/docs/features.md?raw")).default,
+	"docs/features.pt.md": async () => (await import("@repo/docs/features.pt.md?raw")).default,
 	"docs/comparison.md": async () => (await import("@repo/docs/comparison.md?raw")).default,
+	"docs/comparison.pt.md": async () => (await import("@repo/docs/comparison.pt.md?raw")).default,
 	"docs/showcase.md": async () => (await import("@repo/docs/showcase.md?raw")).default,
+	"docs/showcase.pt.md": async () => (await import("@repo/docs/showcase.pt.md?raw")).default,
 	"docs/commands.md": async () => (await import("@repo/docs/commands.md?raw")).default,
 	"docs/commands.pt.md": async () => (await import("@repo/docs/commands.pt.md?raw")).default,
 	"docs/faq.md": async () => (await import("@repo/docs/faq.md?raw")).default,
+	"docs/faq.pt.md": async () => (await import("@repo/docs/faq.pt.md?raw")).default,
 };
 
 export const DOC_GROUPS = ["use"] as const;
@@ -122,6 +130,22 @@ export const DOC_PAGES: readonly DocPage[] = [
 	},
 ];
 
+const PT_FILES: Partial<Record<DocFile, DocFile>> = {
+	"docs/features.md": "docs/features.pt.md",
+	"docs/comparison.md": "docs/comparison.pt.md",
+	"docs/showcase.md": "docs/showcase.pt.md",
+	"docs/commands.md": "docs/commands.pt.md",
+	"docs/faq.md": "docs/faq.pt.md",
+};
+
+const PT_SECTIONS: Record<string, string> = {
+	Features: "Recursos",
+	"Slash and prefix": "Barra e prefixo",
+	"Command categories": "Categorias de comandos",
+	Questions: "Perguntas",
+	Troubleshooting: "Solução de problemas",
+};
+
 export function docPage(slug: string | undefined): DocPage | undefined {
 	return DOC_PAGES.find((page) => page.slug === slug);
 }
@@ -177,9 +201,9 @@ export async function sourcesOf(
 ): Promise<MarkdownSource[]> {
 	return Promise.all(
 		page.sources.map(async (source) => {
-			const file = language === "pt" && source.file === "docs/commands.md" ? "docs/commands.pt.md" : source.file;
+			const file = language === "pt" ? (PT_FILES[source.file] ?? source.file) : source.file;
 			const markdown = await load(file);
-			const sections = source.sections;
+			const sections = language === "pt" ? source.sections?.map((name) => PT_SECTIONS[name] ?? name) : source.sections;
 			// A file shown alone takes the page's title; beside others, its own title says where it starts.
 			if (sections === undefined) return { file, markdown, dropTitle: page.sources.length === 1 };
 

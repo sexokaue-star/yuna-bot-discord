@@ -3,7 +3,7 @@ import { createInstance, type TFunction } from "i18next";
 import { commandTotal } from "@/features/docs/commandList.utils";
 import { DOC_PAGES } from "@/features/docs/docs.pages";
 import { type PrerenderedPage } from "@/features/docs/prerender";
-import { FEATURES, QUESTIONS, START_EXAMPLES } from "@/features/site/landing.content";
+import { commandName, FEATURES, QUESTIONS, START_EXAMPLES, START_EXAMPLES_PT } from "@/features/site/landing.content";
 import { DEFAULT_LOCALE, homePath, type Locale, LOCALE_NAMES, LOCALES } from "@/i18n/languages";
 import de from "@/i18n/locales/de.json";
 import en from "@/i18n/locales/en.json";
@@ -64,7 +64,9 @@ function translators(): (locale: Locale) => TFunction {
 function homeHtml(t: TFunction, here: Locale): string {
 	const total = commandTotal(commandList);
 	const cards = FEATURES.map((feature) => {
-		const commands = feature.commands.map((command) => `<li><code>/${escapeHtml(command)}</code></li>`).join("");
+		const commands = feature.commands
+			.map((command) => `<li><code>/${escapeHtml(commandName(command, here))}</code></li>`)
+			.join("");
 		return [
 			`<li><h3>${escapeHtml(t(feature.titleKey))}</h3>`,
 			`<p>${escapeHtml(t(feature.bodyKey))}</p>`,
@@ -79,12 +81,17 @@ function homeHtml(t: TFunction, here: Locale): string {
 		},
 		{
 			title: t("landing.start.setupTitle"),
-			body: rich(t("landing.start.setupBody", { example: START_EXAMPLES.setup })),
+			body: rich(t("landing.start.setupBody", { example: (here === "pt" ? START_EXAMPLES_PT : START_EXAMPLES).setup })),
 			after: "",
 		},
 		{
 			title: t("landing.start.useTitle"),
-			body: rich(t("landing.start.useBody", { command: START_EXAMPLES.member, prefix: PREFIX })),
+			body: rich(
+				t("landing.start.useBody", {
+					command: (here === "pt" ? START_EXAMPLES_PT : START_EXAMPLES).member,
+					prefix: PREFIX,
+				}),
+			),
 			after: "",
 		},
 	].map((step) => `<li><h3>${escapeHtml(step.title)}</h3><p>${step.body}</p>${step.after}</li>`);

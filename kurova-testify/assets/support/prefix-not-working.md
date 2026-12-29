@@ -1,14 +1,14 @@
 ---
 id: prefix-not-working
-title: Prefix commands are not working
+title: Os comandos de prefixo não estão funcionando
 topic: troubleshooting
-keywords: prefix not working, prefix commands off, wrong prefix, text commands not working, forgot prefix
-questions: Why are prefix commands not working? | I forgot the prefix
+keywords: prefixo não funciona, comandos de prefixo desligados, prefixo errado, comandos de texto não funcionam, esqueci o prefixo
+questions: Por que os comandos de prefixo não estão funcionando? | Esqueci o prefixo
 commands: prefix
 related: change-prefix, bot-not-responding
 ---
-1. **Check the prefix.** Mention the bot on its own and it replies with this server's prefix.
-2. **Check prefix commands are on.** A server can switch them off so only slash commands work. It is under **Command prefix** on the dashboard's **Settings** page.
-3. **Check the bot can read and reply** in that channel.
+1. **Confira o prefixo.** Mencione ela sozinha e ela responde com o prefixo deste servidor.
+2. **Confira se os comandos de prefixo estão ativados.** Um servidor pode desligá-los para só os comandos de barra funcionarem. Isso fica em **Prefixo de comando**, na página **Configurações** do painel.
+3. **Confira se ela consegue ler e responder** naquele canal.
 
-> **Tip:** Slash commands keep working either way, so try `/help`.
+> **Dica:** Os comandos de barra continuam funcionando de qualquer jeito, então tente `/ajuda`.

@@ -1,30 +1,30 @@
 ---
 id: audit-log
-title: Logging server events
+title: Registrar os eventos do servidor
 topic: setup
-keywords: audit log, logging, logs, log channel, record events, message deleted, edited messages, joins, leaves, bans, track changes, separate log channels, who deleted, who banned
-questions: How do I set up logging? | How do I log deleted messages? | How do I see who changed something? | How do I send different logs to different channels? | Why does the log not say who did it?
+keywords: registro de auditoria, logs, canal de logs, registrar eventos, mensagem apagada, mensagens editadas, entradas, saídas, banimentos, acompanhar mudanças, canais de log separados, quem apagou, quem baniu
+questions: Como configuro os registros? | Como registro mensagens apagadas? | Como vejo quem mudou alguma coisa? | Como envio registros diferentes para canais diferentes? | Por que o registro não diz quem fez?
 commands: audit-logging
 related: moderation, honeypot
 ---
-The audit log posts server events to a channel you choose, so moderators can see what happened and who did it.
+O registro de auditoria posta os eventos do servidor em um canal que você escolhe, para a moderação ver o que aconteceu e quem fez.
 
-### What it can record
-Deleted and edited messages; channels, roles and threads being created, changed or deleted; members joining, leaving and changing; bans and unbans; emoji, invite and server changes; voice channel activity; and honeypot catches.
+### O que ele pode registrar
+Mensagens apagadas e editadas; canais, cargos e tópicos criados, alterados ou apagados; membros entrando, saindo e mudando; banimentos e desbanimentos; mudanças em emojis, convites e no servidor; atividade em canais de voz; e capturas da armadilha (honeypot).
 
-### Setting it up
-- **In Discord:** run `/audit-logging` and choose a channel. Everything is logged from then on, and each change you make in the panel saves straight away.
-- **On the dashboard:** open your server, then **Audit log** under Moderation. Turn on **Record server events**, choose the main channel, tick the events you want, or a whole group at once, and press **Save changes**.
+### Como configurar
+- **No Discord:** rode `/registro-auditoria` e escolha um canal. Tudo passa a ser registrado a partir daí, e cada mudança que você fizer no painel salva na hora.
+- **No painel:** abra o seu servidor e depois **Registro de auditoria**, em Moderação. Ligue **Registrar os eventos do servidor**, escolha o canal principal, marque os eventos que você quer, ou um grupo inteiro de uma vez, e clique em **Salvar alterações**.
 
-### Different logs in different channels
-Every log goes to the main channel until you say otherwise. Give a group, such as Messages or Members, a channel of its own, or a single event, such as Member joined. In Discord, press **Change** beside a group; on the dashboard, use the picker beside it.
+### Registros diferentes em canais diferentes
+Todo registro vai para o canal principal até você dizer o contrário. Dê a um grupo, como Mensagens ou Membros, um canal próprio, ou a um evento só, como Membro entrou. No Discord, clique em **Alterar** ao lado de um grupo; no painel, use o seletor ao lado dele.
 
-Press **Send a test** to post a sample in every channel the log uses and see which ones it reached. If a channel is deleted, or the bot can no longer post there, its logs are lost until you choose another: they are never moved to the main channel, which more people may be able to read.
+Clique em **Enviar um teste** para postar um exemplo em cada canal que o registro usa e ver quais foram alcançados. Se um canal for apagado, ou o bot não puder mais postar nele, os registros dele se perdem até você escolher outro: eles nunca são movidos para o canal principal, que mais gente pode conseguir ler.
 
-### Who did it
-Posts name the person who made the change, and their reason, when the bot has the **View Audit Log** permission. Discord does not say who deleted a message when people delete their own, so those posts name only who wrote it.
+### Quem fez
+As postagens nomeiam a pessoa que fez a mudança, e o motivo dela, quando o bot tem a permissão **Ver Registro de Auditoria**. O Discord não diz quem apagou uma mensagem quando a própria pessoa apaga, então essas postagens nomeiam só quem escreveu.
 
-### The buttons under a post
-A post about a member has buttons for their details, cases, a warning, a timeout, or lifting a ban. They work only for people with the permission the command itself needs, and only they see the answer.
+### Os botões abaixo de uma postagem
+Uma postagem sobre um membro tem botões para os detalhes dele, os casos, um aviso, um castigo (timeout) ou tirar um banimento. Eles só funcionam para quem tem a permissão que o próprio comando pede, e só essa pessoa vê a resposta.
 
-> **Tip:** Choose a channel only moderators can read, because the log quotes messages and names who did what.
+> **Dica:** Escolha um canal que só a moderação possa ler, porque o registro cita mensagens e nomeia quem fez o quê.

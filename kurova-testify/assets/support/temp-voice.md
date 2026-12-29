@@ -1,24 +1,24 @@
 ---
 id: temp-voice
-title: Join-to-create voice channels
+title: Canais de voz entrar-para-criar
 topic: community
-keywords: join to create, temp voice, temporary voice channel, temporary channels, own voice channel, private voice channel, voice lobby, auto voice channels, voice rooms
-questions: How do I give members their own voice channel? | How do I set up join to create? | Why is no voice channel being made when somebody joins the lobby? | How do I make voice channels that delete themselves?
+keywords: entrar para criar, voz temporária, canal de voz temporário, canais temporários, canal de voz próprio, canal de voz privado, saguão de voz, canais de voz automáticos, salas de voz
+questions: Como dou aos membros um canal de voz próprio? | Como configuro o entrar-para-criar? | Por que nenhum canal de voz é criado quando alguém entra no saguão? | Como faço canais de voz que se apagam sozinhos?
 commands: temp-voice
 related: voice-stats
 ---
-Join to create gives everybody who joins a lobby voice channel a channel of their own. {bot} moves them into it and deletes it once the last person leaves.
+O entrar-para-criar dá a todo mundo que entra em um canal de voz saguão um canal próprio. A {bot} move a pessoa para ele e apaga o canal quando a última pessoa sai.
 
-### Setting it up
-Run `/temp-voice`, pick a voice channel to be the lobby or press the button that makes one, and turn it on. You need **Manage Server**, and making a lobby from the dashboard also needs **Manage Channels**. On the dashboard it is **Join to create** under Community.
-- **Category:** new channels go in the lobby's own category unless you choose another, and take that category's permissions.
-- **Name:** `{user}` becomes the member's name.
-- **People per channel:** 0 for no limit, up to {fact:tempVoice.maxPeople}.
+### Configurando
+Rode `/voz-temporaria`, escolha um canal de voz para ser o saguão ou aperte o botão que cria um, e ligue. Você precisa de **Gerenciar Servidor**, e criar um saguão pelo painel também precisa de **Gerenciar Canais**. No painel, é **Entrar para criar**, em Comunidade.
+- **Categoria:** os canais novos vão para a categoria do próprio saguão, a menos que você escolha outra, e pegam as permissões dessa categoria.
+- **Nome:** `{user}` vira o nome do membro.
+- **Pessoas por canal:** 0 para sem limite, até {fact:tempVoice.maxPeople}.
 
-### How it behaves
-- Somebody who already has a channel is moved back into it rather than given a second one.
-- A member gets at most one new channel every {fact:tempVoice.makePause}, so hopping in and out of the lobby does not fill the server.
-- When {bot} has **Manage Roles**, each channel's owner can rename it or change its limit.
-- {bot} only ever deletes channels it made itself.
+### Como funciona
+- Quem já tem um canal é movido de volta para ele, em vez de ganhar um segundo.
+- Um membro ganha no máximo um canal novo a cada {fact:tempVoice.makePause}, então ficar entrando e saindo do saguão não enche o servidor.
+- Quando a {bot} tem **Gerenciar Cargos**, o dono de cada canal pode renomear ele ou mudar o limite.
+- A {bot} só apaga canais que ela mesma criou.
 
-> **Tip:** {bot} needs **Manage Channels** and **Move Members**. Without them nothing is made, and the panel and the dashboard both say so.
+> **Dica:** A {bot} precisa de **Gerenciar Canais** e **Mover Membros**. Sem isso nada é criado, e o painel no Discord e o painel web avisam.

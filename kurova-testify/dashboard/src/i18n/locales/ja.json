@@ -757,7 +757,8 @@
 		"tokenUsername": "その人の名前（リンクなし）",
 		"tooLong": "そのメッセージは Discord が受け付ける長さを超えています。保存する前に短くしてください。",
 		"styleContainer": "コンテナ",
-		"styleContainerHint": "タイトルとメッセージ入りの側面の色がないKurovaコンテナ。"
+		"styleContainerHint": "タイトルとメッセージ入りの側面の色がないKurovaコンテナ。",
+		"defaultMessage": "**{server}**へようこそ、{user}さん！あなたは**{count}**人目のメンバーです。"
 	},
 	"goodbye": {
 		"summaryOn": "誰かが退出すると {{channel}} にお別れメッセージが投稿されます。",
@@ -772,7 +773,8 @@
 		"saveMessage": "お別れメッセージを保存",
 		"say": "退出時にお別れを言う",
 		"sayHint": "オフにすると、誰かが退出しても {{bot}} は何も言いません。メッセージは保存されたままです。",
-		"sendTo": "お別れメッセージの送信先"
+		"sendTo": "お別れメッセージの送信先",
+		"defaultMessage": "**{username}**さんが**{server}**を退出しました。現在のメンバーは**{count}**人です。"
 	},
 	"birthdays": {
 		"summaryOn": "共有された誕生日は当日 {{channel}} に投稿されます。",
@@ -791,7 +793,8 @@
 		"sharedCount_other": "{{count, number}} 件共有済み",
 		"emptyTitle": "まだ誰も誕生日を共有していません",
 		"emptyBody": "メンバーはここで /birthday set を使って共有します。共有しない限り誕生日は投稿されません。",
-		"on": "{{month}}{{day}}日"
+		"on": "{{month}}{{day}}日",
+		"defaultMessage": "お誕生日おめでとう、{user}さん！🎂"
 	},
 	"cases": {
 		"summaryLog": "すべてのモデレーション操作はここでケースとして番号が付けられ、発生時に {{channel}} に投稿されます。",

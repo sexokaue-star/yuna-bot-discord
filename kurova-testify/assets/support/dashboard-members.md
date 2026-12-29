@@ -1,20 +1,20 @@
 ---
 id: dashboard-members
-title: Leaderboards and member pages on the dashboard
+title: Rankings e páginas de membros no painel
 topic: dashboard
-keywords: members page, leaderboard dashboard, member page, edit balance, give xp, set level, warnings dashboard, find me, member detail, kick from dashboard, ban from dashboard
-questions: How do I change someone's level on the dashboard? | How do I give someone XP or money from the dashboard? | Where do I see a member's warnings? | Can I kick or ban someone from the dashboard?
+keywords: página de membros, ranking no painel, página do membro, editar saldo, dar xp, definir nível, advertências no painel, me encontrar, detalhes do membro, expulsar pelo painel, banir pelo painel
+questions: Como mudo o nível de alguém no painel? | Como dou XP ou dinheiro a alguém pelo painel? | Onde vejo as advertências de um membro? | Posso expulsar ou banir alguém pelo painel?
 related: member-directory, leaderboards, warnings, bans
 ---
-Open your server, then **Members** and its **Leaderboards** tab.
+Abra seu servidor, depois **Membros** e a aba **Rankings** dela.
 
-### The leaderboards
-Money and levels each have a table, the same boards `/leaderboard` shows in Discord. The money board can be ranked by total, wallet or bank, for this server or every server {bot} is in. **Find me** jumps to the page you are on.
+### Os rankings
+Dinheiro e níveis têm uma tabela cada, os mesmos rankings que o `/ranking` mostra no Discord. O ranking de dinheiro pode ser ordenado por total, carteira ou banco, neste servidor ou em todos os servidores em que a {bot} está. **Me encontrar** pula para a página em que você está.
 
-### One member's page
-Choose a member to see their standing, roles and joining date, and to manage them:
-- **Warnings**: issue one, edit or delete one, or clear them all. A new warning is sent to them and applies the server's punishments, the same as `/warn`.
-- **Kick or ban**: give a reason and type their username, or their Discord ID, to confirm. A ban can also delete up to seven days of their messages, and still works on somebody who has left.
-- **Level and XP**: set a level, or add or take away XP. Role rewards for the new level are handed out at the same time.
-- **Money**: add to or take from their wallet or bank.
-- **Active softban**: lift it early.
+### A página de um membro
+Escolha um membro para ver a posição dele, os cargos e a data em que entrou, e para gerenciá-lo:
+- **Advertências**: aplicar uma, editar ou apagar uma, ou limpar todas. Uma advertência nova é enviada para a pessoa e aplica as punições do servidor, igual ao `/advertir`.
+- **Expulsar ou banir**: informe um motivo e digite o nome de usuário da pessoa, ou o ID do Discord dela, para confirmar. Um banimento também pode apagar até sete dias de mensagens dela, e funciona mesmo se ela já tiver saído.
+- **Nível e XP**: definir um nível, ou adicionar e tirar XP. Os cargos de recompensa do novo nível são entregues na hora.
+- **Dinheiro**: adicionar ou tirar da carteira ou do banco dela.
+- **Softban ativo**: encerrar antes da hora.

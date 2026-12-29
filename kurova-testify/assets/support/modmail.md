@@ -1,24 +1,24 @@
 ---
 id: modmail
-title: Mod mail
+title: Correio da moderação
 topic: moderation
-keywords: mod mail, modmail, contact staff, message staff, message the mods, report privately, private message staff, staff inbox, dm the bot
-questions: How do I message the staff privately? | How do I set up mod mail? | How do members contact the mods? | How do I reply to mod mail?
+keywords: correio da moderação, modmail, falar com a equipe, mensagem para a equipe, mensagem para os mods, denunciar em privado, mensagem privada para a equipe, caixa de entrada da equipe, dm para o bot
+questions: Como falo com a equipe em privado? | Como configuro o correio da moderação? | Como os membros falam com os mods? | Como respondo ao correio da moderação?
 commands: modmail
 related: moderation, tickets-for-staff
 ---
-Mod mail lets a member write privately to your staff. Each conversation gets its own thread in a channel only staff can see, and everything is relayed through {bot}'s direct messages.
+O correio da moderação permite que um membro escreva em privado para a sua equipe. Cada conversa ganha um tópico próprio em um canal que só a equipe vê, e tudo é retransmitido pelas mensagens diretas da {bot}.
 
-### Setting it up
-Run `/modmail settings`, pick the channel, and turn it on. You need **Manage Server**. Choose a role to ping when a conversation opens, and whether replies are signed with each staff member's name or as the server's staff. On the dashboard it is **Mod mail** under Moderation.
+### Configurando
+Use `/correio-moderacao configuracoes`, escolha o canal e ative. Você precisa de **Gerenciar Servidor**. Escolha um cargo para marcar quando uma conversa abrir e se as respostas serão assinadas com o nome de cada membro da equipe ou como a equipe do servidor. No painel, é **Correio da moderação**, em Moderação.
 
-### Writing to staff
-Members run `/modmail open` in the server, or send {bot} a direct message and pick the server. Their first message opens the thread, and anything they send {bot} after that goes to the same thread until it closes. A member can have one conversation open at a time.
+### Escrevendo para a equipe
+Os membros usam `/correio-moderacao abrir` no servidor ou enviam uma mensagem direta para a {bot} e escolhem o servidor. A primeira mensagem deles abre o tópico, e tudo que enviarem para a {bot} depois disso vai para o mesmo tópico até ele fechar. Um membro pode ter uma conversa aberta por vez.
 
-### Replying
-Everything staff write in the thread goes to the member, except a message starting with `//`, which stays in the thread as a note. A ✅ means it was delivered.
+### Respondendo
+Tudo que a equipe escreve no tópico vai para o membro, exceto uma mensagem começando com `//`, que fica no tópico como anotação. Um ✅ significa que foi entregue.
 
-### Closing
-**Close** on the thread's first post, or `/modmail close` in the thread, ends it and locks the thread. Either needs **Manage Messages**. The member can close it too, from the message {bot} sent them.
+### Fechando
+**Fechar** na primeira postagem do tópico, ou `/correio-moderacao fechar` dentro do tópico, encerra a conversa e tranca o tópico. Os dois exigem **Gerenciar Mensagens**. O membro também pode fechar, pela mensagem que a {bot} enviou para ele.
 
-> **Tip:** Nothing relayed ever pings anybody, whatever it says.
+> **Dica:** Nada do que é retransmitido marca ninguém, seja lá o que disser.

@@ -1,15 +1,15 @@
 ---
 id: bot-not-responding
-title: The bot is not answering
+title: O bot não está respondendo
 topic: troubleshooting
-keywords: not responding, not working, no reply, offline, silent, ignoring, does nothing, broken, down, dead, not replying, no response
-questions: Why is the bot not responding? | The bot isn't working | Why does the bot ignore me?
+keywords: não responde, não funciona, sem resposta, offline, quieta, ignorando, não faz nada, quebrada, caiu, morta
+questions: Por que o bot não está respondendo? | O bot não está funcionando | Por que o bot me ignora?
 related: status-page, prefix-not-working, missing-permissions, blocked-from-bot
 ---
-### Work through these
-1. **Is it online?** The [status page](/status) says whether it is, and how quickly it is answering.
-2. **Can it see the channel?** It needs **View Channel**, **Send Messages** and **Embed Links** there. A channel's permission overrides are the usual cause.
-3. **Is the command switched on** for this server, under **Commands** on the dashboard?
-4. **For prefix commands**, is it this server's prefix, and are prefix commands switched on? Mention the bot to find out.
+### Confira estas coisas
+1. **Ela está online?** A [página de status](/status) diz se está, e com que rapidez está respondendo.
+2. **Ela consegue ver o canal?** Ela precisa de **Ver Canal**, **Enviar Mensagens** e **Inserir Links** ali. As permissões específicas do canal são a causa mais comum.
+3. **O comando está ligado** para este servidor, em **Comandos**, no painel?
+4. **Nos comandos de prefixo**, é o prefixo deste servidor, e os comandos de prefixo estão ligados? Mencione o bot para descobrir.
 
-If a command does reply with a message, that message says what is wrong: a missing permission, a cooldown, or a switched-off command.
+Se um comando responder com uma mensagem, essa mensagem diz o que está errado: uma permissão faltando, um tempo de espera, ou um comando desligado.

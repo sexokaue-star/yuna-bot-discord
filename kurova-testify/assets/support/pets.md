@@ -2,23 +2,23 @@
 id: pets
 title: Pets
 topic: community
-keywords: pet, pets, adopt, feed pet, walk pet, rename pet, rehome, pet shop, happiness, hunger, pet income
-questions: How do I get a pet? | How do I look after my pet? | How do I get rid of my pet? | Do pets earn money? | Why has my pet stopped earning?
+keywords: pet, pets, adotar, alimentar pet, passear com pet, renomear pet, novo lar, loja de pets, felicidade, fome, renda do pet
+questions: Como consigo um pet? | Como cuido do meu pet? | Como me livro do meu pet? | Pets ganham dinheiro? | Por que meu pet parou de ganhar?
 commands: pet
 related: shop
 ---
-Adopt a pet from the **Pets** section of `/shop`, or browse them with `/pet shop`. Pets come in five rarities, from common to legendary.
+Adote um pet na seção **Pets** do `/loja`, ou navegue por eles com `/pet loja`. Os pets vêm em cinco raridades, de comum a lendário.
 
-### Looking after it
-- `/pet view` shows its mood, hunger and happiness.
-- `/pet feed` feeds it. Every pet has its own feeding cost.
-- `/pet walk` takes it out and cheers it up.
+### Cuidando dele
+- `/pet ver` mostra o humor, a fome e a felicidade dele.
+- `/pet alimentar` alimenta ele. Cada pet tem seu próprio custo de alimentação.
+- `/pet passear` leva ele para passear e anima ele.
 
-A pet gets hungrier and more bored every hour, so feed and walk it every day or two. One that has been left for days may need several walks.
+Um pet fica com mais fome e mais entediado a cada hora, então alimente e passeie com ele a cada um ou dois dias. Um que ficou dias abandonado pode precisar de vários passeios.
 
-### What it earns
-Most pets pay into your bank every hour while they are fed and happy, and the shop shows how much. A pet earns while its fullness and its happiness are both above half; `/pet view` says when it has stopped and what it needs. A few common pets are just for company.
+### O que ele rende
+A maioria dos pets paga no seu banco a cada hora enquanto estão alimentados e felizes, e a loja mostra quanto. Um pet rende enquanto a saciedade e a felicidade dele estiverem ambas acima da metade; o `/pet ver` diz quando ele parou e do que ele precisa. Alguns pets comuns são só para companhia.
 
-### Other commands
-- `/pet rename` gives it a name of your own.
-- `/pet rehome` gives it up for half of what you paid.
+### Outros comandos
+- `/pet renomear` dá a ele um nome seu.
+- `/pet novo-lar` entrega ele por metade do que você pagou.

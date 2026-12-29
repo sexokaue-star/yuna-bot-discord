@@ -1,21 +1,21 @@
 ---
 id: lottery
-title: Running the lottery
+title: Fazendo a loteria funcionar
 topic: setup
-keywords: lottery, lottery tickets, pot, draw, jackpot, lotto, entry fee, prize pool, explainer
-questions: How does the lottery work? | How do I set up a lottery? | How do I enter the lottery?
+keywords: loteria, bilhetes de loteria, prêmio acumulado, sorteio, prêmio, taxa de entrada, explicação
+questions: Como funciona a loteria? | Como configuro uma loteria? | Como participo da loteria?
 commands: lottery
 related: economy, giveaways
 ---
-The lottery is a pot that members buy tickets into, drawn on a schedule.
+A loteria é um prêmio acumulado em que os membros compram bilhetes, sorteado em horários programados.
 
-### For members
-- `/lottery enter` buys tickets. Each ticket adds its fee to the pot.
-- `/lottery info` shows the pot and when the next draw is.
+### Para os membros
+- `/loteria participar` compra bilhetes. Cada bilhete adiciona sua taxa ao prêmio acumulado.
+- `/loteria info` mostra o prêmio acumulado e quando será o próximo sorteio.
 
-### For managers
-- `/lottery setup` sets the ticket price, the channel for results, the draw schedule (hourly, daily or weekly), the number of winners and a starting pot added to every round.
-- `/lottery freeze` pauses ticket sales, and `/lottery delete` removes the lottery.
-- On the dashboard, open your server, then **Lottery** under Economy.
+### Para quem gerencia
+- `/loteria configurar` define o preço do bilhete, o canal dos resultados, a frequência do sorteio (de hora em hora, diária ou semanal), o número de vencedores e um prêmio inicial adicionado a cada rodada.
+- `/loteria congelar` pausa a venda de bilhetes, e `/loteria apagar` remove a loteria.
+- No painel, abra seu servidor e depois **Loteria**, em Economia.
 
-Setting up, freezing and deleting need **Manage Server**. The pot is shared equally between up to {fact:lottery.maxWinners} winners.
+Configurar, congelar e apagar exigem **Gerenciar Servidor**. O prêmio é dividido igualmente entre até {fact:lottery.maxWinners} vencedores.

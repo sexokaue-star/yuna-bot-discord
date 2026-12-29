@@ -1,19 +1,19 @@
 ---
 id: reminders
-title: Setting a reminder
+title: Criando um lembrete
 topic: community
-keywords: remind, reminder, reminders, remind me, timer, alarm, later, cancel reminder, dm reminder, ping me
-questions: How do I set a reminder? | Can the bot remind me to do something later? | How do I cancel a reminder? | Can a reminder come by DM? | Can I change a reminder?
+keywords: lembrar, lembrete, lembretes, me lembre, timer, alarme, depois, cancelar lembrete, lembrete por dm, me marcar
+questions: Como crio um lembrete? | Ela pode me lembrar de fazer algo depois? | Como cancelo um lembrete? | Um lembrete pode vir por DM? | Posso mudar um lembrete?
 commands: remind
 related: how-commands-work
 ---
-`/remind me` takes when and what, such as `/remind me in:2h about:check the oven`. Only you see the answer, and when the time comes {bot} pings you in the channel you set it in.
+O `/lembrar me` recebe quando e o quê, como `/lembrar me em:2h sobre:ver o forno`. Só você vê a resposta e, quando a hora chega, a {bot} marca você no canal em que você criou o lembrete.
 
-- **By DM instead:** press **DM me instead** on the answer. A reminder set in a DM always arrives by DM.
-- **Cancel one:** press **Cancel it** on the answer, or run `/remind list`, which shows every reminder you have with a Cancel beside each.
-- **With the prefix:** `{prefix}remindme 2h check the oven` does the same.
-- **On the dashboard:** the Reminders tab of [your account](/account) lists every one you have, in every server, and changes its words, its time or how it arrives.
+- **Por DM:** aperte **Enviar por DM** na resposta. Um lembrete criado em uma DM sempre chega por DM.
+- **Cancelar um:** aperte **Cancelar** na resposta ou use `/lembrar listar`, que mostra todos os seus lembretes com um Cancelar ao lado de cada um.
+- **Com o prefixo:** `{prefix}lembrarme 2h ver o forno` faz o mesmo.
+- **No painel:** a aba Lembretes da [sua conta](/account) lista todos os que você tem, em todos os servidores, e muda o texto, o horário ou como eles chegam.
 
-A reminder can be from {fact:reminder.min} to {fact:reminder.max} away, and you can have {fact:reminder.maxActive} at once. They are kept in the database, so a restart does not lose one.
+Um lembrete pode ser de {fact:reminder.min} a {fact:reminder.max} no futuro, e você pode ter {fact:reminder.maxActive} de uma vez. Eles ficam guardados no banco de dados, então uma reinicialização não perde nenhum.
 
-> **Tip:** If you have left the server, or {bot} can no longer post in that channel, the reminder comes by DM. If your DMs are closed too, it cannot reach you and is dropped.
+> **Dica:** Se você tiver saído do servidor, ou a {bot} não puder mais postar naquele canal, o lembrete vem por DM. Se as suas DMs também estiverem fechadas, ele não consegue chegar até você e é descartado.

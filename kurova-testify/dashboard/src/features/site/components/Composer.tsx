@@ -25,7 +25,7 @@ export function Composer({
 	featuresOff: ReadonlySet<BotFeature>;
 	prefix: string;
 }): React.JSX.Element | null {
-	const { t } = useTranslation();
+	const { t, i18n } = useTranslation();
 	const reduced = usePrefersReducedMotion();
 	const visible = useDocumentVisible();
 	const [paused, setPaused] = useState(false);
@@ -34,14 +34,18 @@ export function Composer({
 			SCENES.filter((scene) => {
 				const [command = "", subcommand] = scene.command.split(" ");
 				return !commandIsOff(featuresOff, command, subcommand);
-			}).map((scene) => ({
-				...scene,
-				options: scene.options.map((option) => ({
-					name: option.name,
-					value: "valueKey" in option ? t(option.valueKey) : option.value,
-				})),
-			})),
-		[t, featuresOff],
+			}).map((scene) => {
+				const shown = i18n.resolvedLanguage === "pt" ? scene.pt : scene;
+				return {
+					command: shown.command,
+					prefixName: shown.prefixName,
+					options: shown.options.map((option) => ({
+						name: option.name,
+						value: "valueKey" in option ? t(option.valueKey) : option.value,
+					})),
+				};
+			}),
+		[t, i18n.resolvedLanguage, featuresOff],
 	);
 	const [position, setPosition] = useState({ scene: 0, frame: 0 });
 	const scene = scenes[position.scene % scenes.length] ?? scenes[0];

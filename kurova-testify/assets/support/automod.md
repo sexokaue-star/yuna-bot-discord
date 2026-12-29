@@ -1,20 +1,20 @@
 ---
 id: automod
-title: AutoMod filters
+title: Filtros do AutoMod
 topic: setup
-keywords: automod, auto mod, filter, bad words, swear, profanity, spam, mention spam, keyword, block words, flagged words
-questions: How do I block bad words? | How do I stop spam? | How do I set up AutoMod?
+keywords: automod, filtro, palavrões, xingamentos, spam, spam de menções, palavra-chave, bloquear palavras, palavras sinalizadas
+questions: Como bloqueio palavrões? | Como paro o spam? | Como configuro o AutoMod?
 commands: automod
 related: link-filter, moderation
 ---
-AutoMod rules are Discord's own message filters. {bot} sets them up, and Discord enforces them.
+As regras do AutoMod são os filtros de mensagem do próprio Discord. A {bot} configura, e o Discord aplica.
 
-### The rules you can create
-- `/automod flagged-words` blocks profanity, sexual content and slurs.
-- `/automod spam` blocks spam messages.
-- `/automod mention-spam` blocks messages that mention too many people.
-- `/automod keyword` blocks a word or phrase of your own.
+### As regras que você pode criar
+- `/automod palavras-sinalizadas` bloqueia palavrões, conteúdo sexual e insultos.
+- `/automod spam` bloqueia mensagens de spam.
+- `/automod spam-mencoes` bloqueia mensagens que mencionam gente demais.
+- `/automod palavra-chave` bloqueia uma palavra ou frase sua.
 
-`/automod list` shows the rules, and `/automod delete` removes one. On the dashboard, open your server, then **AutoMod** under Moderation.
+O `/automod listar` mostra as regras, e o `/automod apagar` remove uma. No painel, abra o seu servidor e depois **AutoMod**, em Moderação.
 
-> **Tip:** Because Discord runs these rules, they keep working even while the bot is offline. They also appear under **Server Settings → AutoMod** in Discord.
+> **Dica:** Como é o Discord que roda essas regras, elas continuam funcionando mesmo com o bot offline. Elas também aparecem em **Configurações do Servidor → AutoMod**, no Discord.

@@ -1,15 +1,15 @@
 ---
 id: cooldown-message
-title: “Slow down — try again in…”
+title: “Vai com calma — tente de novo em…”
 topic: troubleshooting
-keywords: cooldown, slow down, try again later, wait, rate limit, too fast, cooldowns
-questions: Why does it tell me to slow down? | How long is the cooldown?
+keywords: tempo de espera, vai com calma, tente de novo depois, esperar, limite, rápido demais, cooldown
+questions: Por que ela manda eu ir com calma? | Quanto tempo é a espera?
 commands: cooldowns
 related: earning-money
 ---
-Some commands can only be used every so often, and the message says how long is left.
+Alguns comandos só podem ser usados de tempos em tempos, e a mensagem diz quanto falta.
 
-- A command's page, found with `/ask`, says how often it can be used.
-- Economy commands such as `/daily`, `/work` and `/rob` have their own timers. `/cooldowns` lists yours.
+- A página de um comando, encontrada com `/perguntar`, diz de quanto em quanto tempo ele pode ser usado.
+- Comandos de economia como `/diario`, `/trabalhar` e `/roubar` têm os próprios temporizadores. O `/tempos-espera` lista os seus.
 
-Cooldowns are per server, so waiting in one server does not affect another.
+Os tempos de espera são por servidor, então esperar em um servidor não afeta outro.

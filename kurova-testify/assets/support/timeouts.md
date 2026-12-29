@@ -1,20 +1,20 @@
 ---
 id: timeouts
-title: Timing members out
+title: Silenciar membros temporariamente
 topic: moderation
-keywords: mute, timeout, time out, unmute, silence, shut up, temporary mute, how long, length, minutes, hours, days
-questions: How do I mute someone? | How do I time someone out? | How do I unmute someone?
+keywords: silenciar, timeout, castigo, dessilenciar, calar, silêncio temporário, quanto tempo, duração, minutos, horas, dias
+questions: Como silencio alguém? | Como coloco alguém de castigo? | Como tiro o silêncio de alguém?
 commands: mute, unmute
 related: moderation, role-order
 ---
-A timeout stops a member sending messages, reacting or joining voice until it ends. It needs **Moderate Members**.
+Um timeout impede um membro de enviar mensagens, reagir ou entrar em voz até acabar. Precisa de **Moderar Membros**.
 
-- `/mute` times a member out. Give a length such as `10m`, `2h` or `3d`, and optionally a reason.
-- `/unmute` lifts it early.
+- `/silenciar` coloca um membro de castigo. Informe uma duração como `10m`, `2h` ou `3d` e, se quiser, um motivo.
+- `/dessilenciar` tira o castigo antes do fim.
 
-`{prefix}timeout` works as a prefix alias for `/mute`.
+`{prefix}timeout` funciona como apelido de prefixo para o `/silenciar`.
 
-> **Tip:** Discord will not let anyone time out a member whose highest role is above their own, or above the bot's.
+> **Dica:** O Discord não deixa ninguém silenciar um membro cujo cargo mais alto fique acima do seu, ou acima do cargo da Kurova.
 
-### On the dashboard
-Open your server, then **Members**, then a member. **Time out** asks for a length and a reason, then their username typed back, and **Lift the timeout** ends one early. Both need **Moderate Members**, and each is a numbered case.
+### No painel
+Abra seu servidor, depois **Membros** e um membro. **Silenciar** pede uma duração e um motivo, depois o nome de usuário digitado de volta, e **Tirar o silêncio** encerra um antes do fim. Os dois precisam de **Moderar Membros**, e cada um vira um caso numerado.

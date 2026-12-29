@@ -3,7 +3,7 @@
 ## Features
 
 Kurova is one bot that covers what most servers add several bots for. Every command works as a slash command and with a
-prefix (`/ban` and `t?ban`), and a server can switch off anything it doesn't want.
+prefix (`/ban` and `k!ban`), and a server can switch off anything it doesn't want.
 
 [`commands.md`](commands.md) lists every command, subcommand and alias, and is generated from the code, so it is always
 current. In Discord, `/help` shows the same list.
@@ -69,7 +69,7 @@ current. In Discord, `/help` shows the same list.
 - Games: guess the number, guess the Pokémon, fast typing, rock paper scissors and the magic 8-ball
 - `/ask`, a help desk that answers from written help articles
 - Any command can be switched off for one server, or by the bot's owner for every server
-- The slash command menus and the bot's common replies in eight languages, following each person's Discord language
+- The slash command menus and the bot's common replies in nine languages, following each person's Discord language
 - Notices from the bot's owners, for example when music is down; anybody can give one a thumbs up, and only the
   owners see who
 
@@ -105,14 +105,14 @@ Every command works both ways:
 
 ```text
 /ban user:@someone reason:spamming
-t?ban @someone spamming
+k!ban @someone spamming
 ```
 
-The prefix is `t?` unless a server changes it, and capital letters don't matter, so `T?help` works too. `/prefix` shows
-a server's prefix, and anyone with **Manage Server** can change it there, put it back to `t?`, or switch prefix commands
+The prefix is `k!` unless a server changes it, and capital letters don't matter, so `K!ajuda` works too. `/prefix` shows
+a server's prefix, and anyone with **Manage Server** can change it there, put it back to `k!`, or switch prefix commands
 off so only slash commands work.
 
-Many commands also have short names for the prefix, such as `t?bal` for `t?balance`. [`commands.md`](commands.md) lists
+Many commands also have short names for the prefix, such as `k!bal` for `k!balance`. [`commands.md`](commands.md) lists
 them beside each command.
 
 Some slash commands answer only you, which Discord shows as "Only you can see this". An ordinary message can't do that,

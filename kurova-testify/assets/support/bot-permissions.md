@@ -1,23 +1,23 @@
 ---
 id: bot-permissions
-title: The permissions {bot} asks for
+title: As permissões que a {bot} pede
 topic: getting-started
-keywords: bot permissions, invite permissions, why permissions, administrator, what access, manage roles, connect, speak
-questions: What permissions does the bot need? | Why does the bot ask for these permissions? | Does the bot need administrator?
+keywords: permissões do bot, permissões do convite, por que permissões, administrador, qual acesso, gerenciar cargos, conectar, falar
+questions: De quais permissões o bot precisa? | Por que o bot pede essas permissões? | O bot precisa de administrador?
 related: role-order, missing-permissions, add-the-bot
 ---
-The invite asks for a fixed list rather than Administrator:
+O convite pede uma lista fixa, em vez de Administrador:
 
 {fact:invite.permissions}.
 
-### Why these
-- **Manage Roles** for level rewards, roles on join, verification and `/role`.
-- **Manage Channels** for tickets, member count channels, `/lock` and `/slowmode`.
-- **Manage Messages** for `/clear`, link filtering and sticky messages.
-- **Kick Members**, **Ban Members** and **Moderate Members** for the moderation commands.
-- **View Audit Log** so the audit log can say who made a change.
+### Por que essas
+- **Gerenciar Cargos** para recompensas de nível, cargos ao entrar, verificação e o `/cargo`.
+- **Gerenciar Canais** para tickets, canais de contagem de membros, o `/trancar` e o `/modo-lento`.
+- **Gerenciar Mensagens** para o `/limpar`, o filtro de links e as mensagens fixadas.
+- **Expulsar Membros**, **Banir Membros** e **Moderar Membros** para os comandos de moderação.
+- **Ver Registro de Auditoria** para o registro de auditoria poder dizer quem fez uma mudança.
 
-### Worth knowing
-- Music needs **Connect** and **Speak** in the voice channel. Most servers give those to everyone, but check the channel if the bot cannot join.
-- `/impersonate` needs **Manage Webhooks** and `/add` needs **Manage Expressions**, which the invite does not include. Give them to the bot's role if you want those commands.
-- A channel's own permission overrides can still take any of these away in that one channel.
+### Bom saber
+- A música precisa de **Conectar** e **Falar** no canal de voz. A maioria dos servidores dá isso para todo mundo, mas confira o canal se o bot não conseguir entrar.
+- O `/imitar` precisa de **Gerenciar Webhooks** e o `/adicionar` precisa de **Gerenciar Expressões**, que o convite não inclui. Dê essas permissões ao cargo do bot se você quiser esses comandos.
+- As permissões específicas de um canal ainda podem tirar qualquer uma dessas naquele canal só.
