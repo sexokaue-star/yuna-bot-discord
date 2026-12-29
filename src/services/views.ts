@@ -144,7 +144,7 @@ details.faq p{color:var(--muted);margin:10px 0 0}
 .tkprev .tk-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tkprev .tk-btn{border-radius:4px;padding:6px 14px;font-weight:600;color:#fff;background:#4e5058}
 .tkprev .tk-btn.red{background:#da373c}
-.tkprev.embed{border-left:4px solid #2b2d31;background:#2b2d31}.tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tk-typecard{border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:10px 0}.tk-select{border:1px solid #1e1f22;background:#1e1f22;border-radius:6px;padding:9px 12px;margin-top:10px;color:#b5bac1}@media(max-width:640px){.tk-grid{grid-template-columns:1fr}}.tkprev .tk-btn{display:inline-flex;align-items:center;gap:6px}.tkprev .tk-btn img{width:18px;height:18px;object-fit:contain}
+.tkprev.embed{border-left:4px solid #2b2d31;background:#2b2d31}.tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}.tk-grid>label{min-width:0}.tk-btnrow{grid-template-columns:1fr 160px}.tk-typecard{border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:10px 0}.tk-select{border:1px solid #1e1f22;background:#1e1f22;border-radius:6px;padding:9px 12px;margin-top:10px;color:#b5bac1}@media(max-width:640px){.tk-grid{grid-template-columns:1fr}}.tkprev .tk-btn{display:inline-flex;align-items:center;gap:6px}.tkprev .tk-btn img{width:18px;height:18px;object-fit:contain}
 .preview .mention{background:rgba(192,192,192,.35);border-radius:4px;padding:0 3px;color:#f5f5f5}
 .rankrow{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:2px solid rgba(192,192,192,.2)}
 .rankrow .pos{font-weight:900;width:34px;color:var(--accent)}
@@ -786,7 +786,7 @@ export function panelPage(opts: {
       </div>`;
     const typeCards = [0,1,2,3,4].map((i) => {
       const type = cfg.ticketTypes[i];
-      return `<div class="tk-typecard" id="ticketTypeCard${i}" ${type ? '' : 'hidden'}>
+      return `<div class="tk-typecard tk-grid" id="ticketTypeCard${i}" ${type ? '' : 'hidden'}>
         <label>${t('ticketTypeName', { n: i + 1 })}<input id="ticketTypeName${i}" maxlength="50" value="${esc(type?.name || '')}"></label>
         <label>${t('ticketTypeDesc', { n: i + 1 })}<input id="ticketTypeDesc${i}" maxlength="100" value="${esc(type?.description || '')}"></label>
       </div>`;
@@ -797,23 +797,29 @@ export function panelPage(opts: {
       <p class="muted">${t('ticketsSub')}</p>${warn}
       <h3 style="margin:18px 0 4px">${t('ticketSecConfig')}</h3>
       <div class="switch"><span>${t('ticketsEnabled')}</span><input type="checkbox" id="mod-tickets" ${cfg.modules['tickets'] !== false ? 'checked' : ''}></div>
-      ${channelSelect('ticketChannelId', t('ticketChannel'), cfg.ticketChannelId)}
-      ${optionSelect('ticketCategoryId', t('ticketCategory'), cfg.ticketCategoryId, categories)}
-      ${optionSelect('ticketStaffRoleId', t('ticketStaffRole'), cfg.ticketStaffRoleId, staffRoles, '@')}
-      ${channelSelect('ticketLogChannelId', t('ticketLogChannel'), cfg.ticketLogChannelId)}
+      <div class="tk-grid">
+        ${channelSelect('ticketChannelId', t('ticketChannel'), cfg.ticketChannelId)}
+        ${optionSelect('ticketCategoryId', t('ticketCategory'), cfg.ticketCategoryId, categories)}
+      </div>
+      <div class="tk-grid">
+        ${optionSelect('ticketStaffRoleId', t('ticketStaffRole'), cfg.ticketStaffRoleId, staffRoles, '@')}
+        ${channelSelect('ticketLogChannelId', t('ticketLogChannel'), cfg.ticketLogChannelId)}
+      </div>
       <h3 style="margin:22px 0 4px">${t('ticketSecMessages')}</h3>
       <p class="muted">${t('ticketWelcomeSub')}</p>
       <p class="muted">${t('ticketVarsLabel')} <code>{usuario}</code> <code>{tipo}</code> <code>{assunto}</code> <code>{descricao}</code> <code>{atendente}</code> <code>{servidor}</code></p>
       ${editor('ticketOpen', open, t('ticketOpenMsgTitle'))}
       ${editor('ticketInside', inside, t('ticketWelcomeTitle'))}
       <label>${t('ticketFieldNotice')} <span class="muted">(300)</span><textarea id="ticketTranscriptNotice" maxlength="300" rows="2">${esc(cfg.ticketTranscriptNotice ?? bt(cfg.language, 'tickets.defaultTranscriptNotice'))}</textarea></label>
-      <label>${t('ticketFieldClaimed')} <span class="muted">(200)</span><input id="ticketClaimedText" maxlength="200" value="${esc(cfg.ticketClaimedText ?? bt(cfg.language, 'tickets.defaultClaimedText'))}"></label>
-      <label>${t('ticketFieldCloseConfirm')} <span class="muted">(300)</span><textarea id="ticketCloseConfirmText" maxlength="300" rows="2">${esc(cfg.ticketCloseConfirmText ?? bt(cfg.language, 'tickets.defaultCloseConfirm'))}</textarea></label>
       <div class="tk-grid">
+        <label>${t('ticketFieldClaimed')} <span class="muted">(200)</span><input id="ticketClaimedText" maxlength="200" value="${esc(cfg.ticketClaimedText ?? bt(cfg.language, 'tickets.defaultClaimedText'))}"></label>
+        <label>${t('ticketFieldCloseConfirm')} <span class="muted">(300)</span><textarea id="ticketCloseConfirmText" maxlength="300" rows="2">${esc(cfg.ticketCloseConfirmText ?? bt(cfg.language, 'tickets.defaultCloseConfirm'))}</textarea></label>
+      </div>
+      <div class="tk-grid tk-btnrow">
         <label>${t('ticketClaimLabel')} <span class="muted">(40)</span><input id="ticketClaimLabel" maxlength="40" value="${esc(cfg.ticketClaimLabel ?? bt(cfg.language, 'tickets.claim'))}"></label>
         <label>${t('ticketEmojiLabel')}<input id="ticketClaimEmoji" maxlength="60" value="${esc(cfg.ticketClaimEmoji || '')}" placeholder="🙋 ou &lt;:nome:id&gt;"></label>
       </div>
-      <div class="tk-grid">
+      <div class="tk-grid tk-btnrow">
         <label>${t('ticketCloseLabel')} <span class="muted">(40)</span><input id="ticketCloseLabel" maxlength="40" value="${esc(cfg.ticketCloseLabel ?? bt(cfg.language, 'tickets.close'))}"></label>
         <label>${t('ticketEmojiLabel')}<input id="ticketCloseEmoji" maxlength="60" value="${esc(cfg.ticketCloseEmoji || '')}" placeholder="🔒 ou &lt;:nome:id&gt;"></label>
       </div>
