@@ -10,6 +10,7 @@ import { PANEL_SECTIONS, SUPPORT_URL, commandsPage, faqPage, guildsPage, homePag
 import { logger } from '../utils/logger.js';
 import { resolveSiteLang, siteLangCookie, st } from '../locales/site/index.js';
 import { isSafeAutorole } from './guildLogic.js';
+import { FAVICON_32, FAVICON_180 } from './favicon.js';
 
 const hits = new Map<string, { n: number; at: number }>();
 function rateLimited(req: IncomingMessage, limit = 120) {
@@ -55,6 +56,14 @@ export function startDashboard(env: Env, client: KurovaClient) {
       const t = (k: Parameters<typeof st>[1], v?: Record<string,string|number>) => st(lang, k, v);
       const session = await resolveSession(req.headers.cookie, env.sessionSecret);
 
+      if (url.pathname === '/favicon-32.png' || url.pathname === '/favicon.ico') {
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+        return res.end(FAVICON_32);
+      }
+      if (url.pathname === '/apple-touch-icon.png' || url.pathname === '/favicon-180.png') {
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+        return res.end(FAVICON_180);
+      }
       if (url.pathname === '/health') return send(res, 200, 'Kurova online', 'text/plain; charset=utf-8');
       if (url.pathname === '/') {
         return send(res, 200, homePage({ online: client.isReady(), guildCount: client.guilds.cache.size, invite, session, lang }), 'text/html; charset=utf-8', langHead);

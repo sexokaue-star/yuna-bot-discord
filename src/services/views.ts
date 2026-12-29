@@ -464,7 +464,7 @@ export function layout(title: string, body: string, session?: Session | null, pa
     + LANGS.map(([code, , name]) => `<button class="lang-opt" type="button" role="menuitemradio" aria-checked="${lang === code ? 'true' : 'false'}" data-lang="${code}"><span class="check">${ico('check',16)}</span>${name}</button>`).join('')
     + `</div></div>`;
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} — Kurova</title><meta name="description" content="${esc(t('metaDesc'))}">
+<title>${esc(title)} — Kurova</title><meta name="description" content="${esc(t('metaDesc'))}"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"><style>${CSS}.user-dropdown .logout-btn{background:none;border:0;width:100%;text-align:left;font:inherit;cursor:pointer}</style><noscript><style>#loader{display:none!important}.navlinks{display:flex!important}</style></noscript></head><body data-page="${page}">
 <div id="loader" aria-hidden="true"><div><div style="display:flex;justify-content:center"><img src="${KUROVA_LOGO}" alt="" width="84" height="84" style="background:transparent"></div><p>Kurova</p></div></div>
 <div class="bg" aria-hidden="true"><div class="fog f1"></div><div class="fog f2"></div></div><div class="cursor-dot" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"></div>
