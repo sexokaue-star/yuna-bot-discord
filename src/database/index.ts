@@ -622,7 +622,7 @@ const rowToVipOrder = (r: any): VipOrderRow => ({
 });
 export async function expireStaleVipOrders(): Promise<void> {
   if (pool) await pool.query(`UPDATE vip_orders SET status='expired', updated_at=now()
-    WHERE status='pending' AND pix_expires_at IS NOT NULL AND pix_expires_at < now()`);
+    WHERE status='pending' AND pix_expires_at IS NOT NULL AND LEAST(pix_expires_at, created_at + interval '30 minutes') < now()`);
 }
 /** Reserva o pedido. Se já existe pendente igual (servidor+plano+comprador),
  *  devolve o existente em vez de criar outra cobrança. */

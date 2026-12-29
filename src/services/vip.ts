@@ -11,6 +11,19 @@ export const VIP_PLANS = {
 export type VipPlanId = keyof typeof VIP_PLANS;
 export const isVipPlan = (v: unknown): v is VipPlanId => v === 'prata' || v === 'diamante';
 export const PIX_EXPIRY_MINUTES = 30;
+/** Validade do Pix: no máximo 30 min. O MP devolve date_of_expiration
+ *  de ~24h por padrão; usar isso direto mostrava 1439:52 no contador. */
+export function pixExpiry(now: Date, mpExpiresAt?: string | null): Date {
+  const cap = now.getTime() + PIX_EXPIRY_MINUTES * 60000;
+  const mp = mpExpiresAt ? Date.parse(mpExpiresAt) : NaN;
+  return new Date(Number.isFinite(mp) ? Math.min(mp, cap) : cap);
+}
+/** Limita validade já salva (pedidos antigos com 24h) a createdAt+30min. */
+export function clampPixExpiry(createdAt: Date | string, pixExpiresAt: Date | string | null): Date | null {
+  if (!pixExpiresAt) return null;
+  const cap = new Date(createdAt).getTime() + PIX_EXPIRY_MINUTES * 60000;
+  return new Date(Math.min(new Date(pixExpiresAt).getTime(), cap));
+}
 
 export interface MpConfig { accessToken?: string; webhookSecret?: string; environment: 'test' | 'production'; simulateApproved: boolean }
 export const mpConfigured = (c: MpConfig) => !!c.accessToken && !!c.webhookSecret;

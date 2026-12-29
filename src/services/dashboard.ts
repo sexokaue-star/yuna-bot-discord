@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { Env } from '../config/env.js';
 import type { KurovaClient } from '../structures/client.js';
 import { attachMpOrder, expireStaleVipOrders, failVipOrder, getGuildConfig, getRanking, getVipOrder, getVipOrderByMpId, grantVipDays, listVipForBuyer, reserveVipOrder, saveGuildConfig, sanitizeConfig, setVipOrderStatus, validatePrefix, type VipOrderRow } from '../database/index.js';
-import { VIP_PLANS, createPixOrder, getMpOrder, isVipPlan, mpConfigured, mpOrderMatches, mpOrderState, verifyMpSignature, type MpConfig, type MpOrder } from './vip.js';
+import { VIP_PLANS, clampPixExpiry, pixExpiry, createPixOrder, getMpOrder, isVipPlan, mpConfigured, mpOrderMatches, mpOrderState, verifyMpSignature, type MpConfig, type MpOrder } from './vip.js';
 import { randomUUID } from 'node:crypto';
 import { ChannelType, MessageFlags, PermissionFlagsBits } from 'discord.js';
 import { missingTicketPermissions, ticketPanelMessage } from './tickets.js';
@@ -50,7 +50,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
   }
 
   const mpCfg: MpConfig = { accessToken: env.mpAccessToken, webhookSecret: env.mpWebhookSecret, environment: env.mpEnvironment, simulateApproved: env.mpSimulateApproved };
-  const vipOrderJson = (o: VipOrderRow) => ({ id: o.id, guildId: o.guildId, plan: o.plan, amountCents: o.amountCents, status: o.status, qrCode: o.qrCode, qrCodeBase64: o.qrCodeBase64, pixExpiresAt: o.pixExpiresAt, vipExpiresAtAfter: o.vipExpiresAtAfter });
+  const vipOrderJson = (o: VipOrderRow) => ({ id: o.id, guildId: o.guildId, plan: o.plan, amountCents: o.amountCents, status: o.status, qrCode: o.qrCode, qrCodeBase64: o.qrCodeBase64, pixExpiresAt: clampPixExpiry(o.createdAt, o.pixExpiresAt), vipExpiresAtAfter: o.vipExpiresAtAfter });
   // Consulta a order no Mercado Pago, confere referência/valor/servidor e
   // libera os dias uma única vez se aprovada. Usado pelo webhook e pelo
   // polling da tela de pagamento.
@@ -237,7 +237,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
         if (!order) return send(res, 404, messagePage('404', t('notFoundPage'), `<a class="btn" href="/vip">VIP</a>`, session, lang));
         if (order.buyerId !== session.user.id && !(await liveCanManage(order.guildId, session.user.id))) return send(res, 403, messagePage(t('noAccessTitle'), t('noAccess'), `<p class="muted">${t('noAccessDesc')}</p>`, session, lang));
         const guildName = session.guilds.find((g) => g.id === order.guildId)?.name || client.guilds.cache.get(order.guildId)?.name || order.guildId;
-        return send(res, 200, vipPaymentPage({ session, csrf: session.csrf, guildName, order }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
+        return send(res, 200, vipPaymentPage({ session, csrf: session.csrf, guildName, order: { ...order, pixExpiresAt: clampPixExpiry(order.createdAt, order.pixExpiresAt) } }), 'text/html; charset=utf-8', { ...langHead, 'Cache-Control': 'no-store' });
       }
       if (url.pathname === '/meu-vip') {
         if (!session) return send(res, 302, '', 'text/plain', { Location: '/auth/login' });
@@ -266,7 +266,7 @@ export function startDashboard(env: Env, client: KurovaClient) {
         if (!reserved.created) return json(res, 409, { error: 'Já existe um Pix sendo gerado. Aguarde alguns segundos.' });
         try {
           const mp = await createPixOrder(mpCfg, { orderId: order.id, guildId, plan: body.plan, payerEmail: email, idempotencyKey: order.idempotencyKey });
-          const expires = mp.expiresAt ? new Date(mp.expiresAt) : new Date(Date.now() + 30 * 60000);
+          const expires = pixExpiry(new Date(), mp.expiresAt); // teto 30min, MP devolve ~24h
           order = (await attachMpOrder(order.id, { mpOrderId: mp.id, mpPaymentId: mp.paymentId, qrCode: mp.qrCode, qrCodeBase64: mp.qrCodeBase64, pixExpiresAt: expires })) || order;
           order = await syncVipOrder(order, mp);
         } catch (e) {

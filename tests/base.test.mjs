@@ -636,7 +636,7 @@ test('ticket-message: parseConfig, buildTicketMessage e migração', async () =>
 });
 
 import { createHmac } from 'node:crypto';
-import { VIP_PLANS, verifyMpSignature, parseMpOrder, mpOrderState, mpOrderMatches, nextVipExpiry, createPixOrder, mpErrorDetail } from '../dist/services/vip.js';
+import { VIP_PLANS, verifyMpSignature, parseMpOrder, mpOrderState, mpOrderMatches, nextVipExpiry, createPixOrder, mpErrorDetail, pixExpiry, clampPixExpiry } from '../dist/services/vip.js';
 import { vipPage, vipPaymentPage, myVipPage, termsPage, refundPage } from '../dist/services/views.js';
 test('VIP: preços só no servidor, Prata 7,90 e Diamante 14,90 por 30 dias', () => {
   assert.equal(VIP_PLANS.prata.amountCents, 790);
@@ -714,7 +714,11 @@ test('VIP: telas de pagamento, meu VIP, termos e reembolso', () => {
   assert.match(html, /R\$ 7,90/); assert.match(html, /R\$ 14,90/);
   assert.match(html, /\/vip\/pagamento\//); // gerar redireciona pra tela separada
   const pay = vipPaymentPage({ session, csrf: 'csrf-teste', guildName: 'Servidor <x>', order: { id: '11111111-1111-4111-8111-111111111111', guildId: '111', plan: 'prata', amountCents: 790, status: 'pending', qrCode: 'copia<cola', qrCodeBase64: 'aW1n', pixExpiresAt: new Date(Date.now()+1800000), payerEmail: 'a@b.com' } });
-  assert.match(pay, /Tempo para pagar/); assert.match(pay, /id="vip-countdown"/); assert.match(pay, /Copiar código/); assert.match(pay, /Gerar outro Pix/);
+  assert.match(pay, /Tempo para pagar/); assert.match(pay, /Math\.min\(1800/); // contador nunca passa de 30:00
+  const now=new Date(); assert.equal(pixExpiry(now,new Date(now.getTime()+864e5).toISOString()).getTime(),now.getTime()+1800000); // MP 24h -> teto 30min
+  assert.equal(clampPixExpiry(now,new Date(now.getTime()+864e5)).getTime(),now.getTime()+1800000);
+  const approved=vipPaymentPage({ session, csrf:'csrf-teste', guildName:'S', order:{ id:'11111111-1111-4111-8111-111111111111', guildId:'111', plan:'prata', amountCents:790, status:'approved', qrCode:'x', qrCodeBase64:'aW1n', pixExpiresAt:new Date(Date.now()+864e5), payerEmail:'a@b.com' } });
+  assert.match(approved,/id="vip-pay-box" hidden/); assert.match(approved,/Pagamento aprovado/); assert.match(pay, /id="vip-countdown"/); assert.match(pay, /Copiar código/); assert.match(pay, /Gerar outro Pix/);
   assert.match(pay, /\/meu-vip/); assert.match(pay, /copia&lt;cola/); assert.doesNotMatch(pay, /copia<cola/);
   assert.match(html, /id="vip-error" class="vip-error" role="alert" hidden/); // erro destacado, não muted
   assert.match(html, /\.vip-error\{[^}]*border:2px solid #ff5a5a/);
