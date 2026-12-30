@@ -1,0 +1,46 @@
+import { z } from "zod";
+import { snowflake } from "./schemas";
+import { plainLine } from "./text";
+
+export const TEMP_VOICE_LIMITS = {
+	maxTemplate: 60,
+	/** Discord's own cap on a voice channel's user limit. */
+	maxUserLimit: 99,
+	defaultTemplate: "Canal de {user}",
+} as const;
+
+export const TEMP_VOICE_LOBBY_NAME = "➕ New channel";
+
+export interface TempVoiceSettings {
+	enabled: boolean;
+	lobbyChannelId: string | null;
+	/** Where new channels go; null puts them beside the lobby. */
+	categoryId: string | null;
+	nameTemplate: string;
+	/** Zero for no limit. */
+	userLimit: number;
+	/** False when the bot lacks Manage Channels or Move Members, without which nothing can be made. */
+	canManage: boolean;
+	active: number;
+}
+
+export const tempVoicePatch = z
+	.object({
+		enabled: z.boolean().optional(),
+		lobbyChannelId: snowflake.nullable().optional(),
+		categoryId: snowflake.nullable().optional(),
+		nameTemplate: plainLine(1, TEMP_VOICE_LIMITS.maxTemplate).optional(),
+		userLimit: z.number().int().min(0).max(TEMP_VOICE_LIMITS.maxUserLimit).optional(),
+	})
+	.refine((patch) => Object.values(patch).some((value) => value !== undefined), "nothing to change");
+
+export type TempVoicePatch = z.infer<typeof tempVoicePatch>;
+
+/** `{user}` becomes the joiner's name; Discord caps a channel name at 100 characters, and never leaves one empty. */
+export function tempChannelName(template: string, displayName: string): string {
+	const name = template
+		.replaceAll("{user}", () => displayName)
+		.trim()
+		.slice(0, 100);
+	return name === "" ? `Canal de ${displayName.slice(0, 90)}` : name;
+}

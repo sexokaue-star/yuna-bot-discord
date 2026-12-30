@@ -1,0 +1,30 @@
+{
+	"name": "@testify/shared",
+	"version": "2.10.5",
+	"private": true,
+	"description": "Types and zod schemas shared by the bot's API and the dashboard.",
+	"license": "MIT",
+	"main": "dist/index.js",
+	"module": "dist/index.mjs",
+	"types": "src/index.ts",
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsup"
+	},
+	"dependencies": {
+		"zod": "4.6.7"
+	},
+	"devDependencies": {
+		"tsup": "9.0.0"
+	},
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"development": "./src/index.ts",
+			"import": "./dist/index.mjs",
+			"require": "./dist/index.js"
+		}
+	}
+}

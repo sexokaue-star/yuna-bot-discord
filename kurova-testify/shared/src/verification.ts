@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { snowflake } from "./schemas";
+import { plainText } from "./text";
+
+export const VERIFY_LIMITS = {
+	maxMessage: 1_000,
+} as const;
+
+export interface VerificationConfigResponse {
+	enabled: boolean;
+	channelId: string | null;
+	roleId: string | null;
+	message: string;
+	posted: boolean;
+	verifiedCount: number;
+	/** Discord refuses a role at or above the bot's own, and the form is the only place to say so in time. */
+	roleTooHigh: boolean;
+}
+
+export const verificationPatchSchema = z
+	.object({
+		enabled: z.boolean(),
+		channelId: snowflake.nullable(),
+		roleId: snowflake.nullable(),
+		message: plainText(1, VERIFY_LIMITS.maxMessage),
+		/** Posts the panel, or edits the one already there; never implied by another field. */
+		publish: z.literal(true),
+	})
+	.partial()
+	.refine((patch) => Object.keys(patch).length > 0, "must change something");
+
+export type VerificationPatch = z.infer<typeof verificationPatchSchema>;
+
+export function verificationBlocked(config: { channelId: string | null; roleId: string | null }): string | null {
+	const missing = [
+		config.channelId === null ? "a channel" : null,
+		config.roleId === null ? "a role to grant" : null,
+	].filter((part): part is string => part !== null);
+
+	return missing.length === 0 ? null : `Choose ${missing.join(" and ")} before posting the panel.`;
+}

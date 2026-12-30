@@ -1,0 +1,100 @@
+import { type Types } from "mongoose";
+import { ScheduledPost, type ScheduledMessageRecord } from "@database/models/scheduledMessage.schema";
+import { recordIn } from "@database/recordFilter.util";
+
+export type StoredSchedule = Pick<ScheduledMessageRecord, "guildId" | "channelId" | "message" | "repeat" | "nextAt"> & {
+	id: string;
+};
+
+export type ScheduleFields = Pick<ScheduledMessageRecord, "channelId" | "message" | "repeat" | "nextAt">;
+
+type Lean = ScheduledMessageRecord & { _id: Types.ObjectId };
+
+function toSchedule(row: Lean): StoredSchedule {
+	return {
+		id: row._id.toString(),
+		guildId: row.guildId,
+		channelId: row.channelId,
+		message: row.message,
+		repeat: row.repeat,
+		nextAt: row.nextAt,
+	};
+}
+
+export async function listSchedules(guildId: string): Promise<StoredSchedule[]> {
+	const rows = await ScheduledPost.find({ guildId }).sort({ nextAt: 1, _id: 1 }).lean<Lean[]>().exec();
+	return rows.map(toSchedule);
+}
+
+export async function countSchedules(guildId: string): Promise<number> {
+	return ScheduledPost.countDocuments({ guildId }).exec();
+}
+
+export async function findSchedule(guildId: string, id: string): Promise<StoredSchedule | null> {
+	const filter = recordIn(guildId, id);
+	if (filter === null) return null;
+	const row = await ScheduledPost.findOne(filter).lean<Lean>().exec();
+	return row === null ? null : toSchedule(row);
+}
+
+export async function createSchedule(
+	guildId: string,
+	fields: ScheduleFields,
+	updatedBy: string | null,
+): Promise<StoredSchedule> {
+	const row = await ScheduledPost.create({ guildId, ...fields, claimedUntil: null, updatedBy });
+	return toSchedule(row.toObject<Lean>());
+}
+
+/** Releases any claim, so a post rescheduled mid-send is posted at its new time. */
+export async function updateSchedule(
+	guildId: string,
+	id: string,
+	fields: Partial<ScheduleFields>,
+	updatedBy: string | null,
+): Promise<StoredSchedule | null> {
+	const filter = recordIn(guildId, id);
+	if (filter === null) return null;
+
+	const row = await ScheduledPost.findOneAndUpdate(
+		filter,
+		{ $set: { ...fields, claimedUntil: null, updatedBy } },
+		{ returnDocument: "after" },
+	)
+		.lean<Lean>()
+		.exec();
+	return row === null ? null : toSchedule(row);
+}
+
+export async function deleteSchedule(guildId: string, id: string): Promise<boolean> {
+	const filter = recordIn(guildId, id);
+	if (filter === null) return false;
+	return (await ScheduledPost.deleteOne(filter).exec()).deletedCount > 0;
+}
+
+/** Takes the soonest due post nobody is sending, across every server, holding it for `leaseMs`. */
+export async function claimDueSchedule(now: Date, leaseMs: number): Promise<StoredSchedule | null> {
+	const row = await ScheduledPost.findOneAndUpdate(
+		{ nextAt: { $lte: now }, $or: [{ claimedUntil: null }, { claimedUntil: { $lte: now } }] },
+		{ $set: { claimedUntil: new Date(now.getTime() + leaseMs) } },
+		{ returnDocument: "after", sort: { nextAt: 1 } },
+	)
+		.lean<Lean>()
+		.exec();
+
+	return row === null ? null : toSchedule(row);
+}
+
+/** Moves a post on to its next time, or deletes a one-off, matched on its claim time so an edit made mid-send is kept. */
+export async function settleSchedule(claimed: StoredSchedule, nextAt: Date | null): Promise<void> {
+	const filter = { _id: claimed.id, nextAt: claimed.nextAt };
+	if (nextAt === null) {
+		await ScheduledPost.deleteOne(filter).exec();
+		return;
+	}
+	await ScheduledPost.updateOne(filter, { $set: { nextAt, claimedUntil: null } }).exec();
+}
+
+export async function purgeSchedules(guildId: string): Promise<void> {
+	await ScheduledPost.deleteMany({ guildId }).exec();
+}

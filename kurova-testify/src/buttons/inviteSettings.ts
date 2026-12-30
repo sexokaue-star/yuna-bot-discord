@@ -1,0 +1,40 @@
+import { defineButton } from "@core/button";
+import { pickedChannelId, requireManageServer } from "@lib/discord";
+import { applyInviteSettings, INVITE_SETTINGS_ID, inviteSettingsPanel, readInviteSettings } from "@lib/invites";
+
+export default defineButton({
+	id: INVITE_SETTINGS_ID,
+	ownerOnly: true,
+
+	async run(interaction, context) {
+		const guild = interaction.guild;
+		if (guild === null || !interaction.isMessageComponent()) return;
+
+		requireManageServer(interaction, "alterar o rastreamento de convites");
+
+		const ownerId = interaction.user.id;
+
+		if (context.action === "channel" && interaction.isChannelSelectMenu()) {
+			const logChannelId = interaction.values.length === 0 ? null : await pickedChannelId(interaction, guild);
+			const settings = await applyInviteSettings(guild, { logChannelId }, ownerId);
+			const note =
+				logChannelId === null
+					? "As entradas não são anunciadas."
+					: `As entradas serão anunciadas em <#${logChannelId}>.`;
+			await interaction.update(inviteSettingsPanel(settings, ownerId, note));
+			return;
+		}
+
+		if (context.action === "toggle") {
+			const current = await readInviteSettings(guild);
+			const settings = await applyInviteSettings(guild, { enabled: !current.enabled }, ownerId);
+			await interaction.update(
+				inviteSettingsPanel(
+					settings,
+					ownerId,
+					settings.enabled ? "O rastreamento de convites está ativado." : "O rastreamento de convites está desativado.",
+				),
+			);
+		}
+	},
+});
