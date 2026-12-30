@@ -24,7 +24,8 @@ const run = promisify(execFile);
  */
 export async function versionOf(name: Program, path: string): Promise<string | null> {
 	try {
-		const { stdout } = await run(path, [VERSION_FLAG[name]], { encoding: "utf8", timeout: 10_000, windowsHide: true });
+		// A cold yt-dlp on a small host takes most of ten seconds just to unpack itself, so the probe waits longer.
+		const { stdout } = await run(path, [VERSION_FLAG[name]], { encoding: "utf8", timeout: 30_000, windowsHide: true });
 		const [first = ""] = stdout.trim().split("\n");
 		return first === "" ? null : first.trim();
 	} catch {
@@ -128,6 +129,31 @@ export async function findBinaries(env: {
 	const ytDlp = pickYtDlp(ytDlps, env.MUSIC_YTDLP_PATH);
 
 	return { ytDlp: ytDlp?.path ?? null, ffmpeg: ffmpegs[0]?.path ?? null, ytDlpVersion: ytDlp?.version ?? null };
+}
+
+let cached: Promise<MusicBinaries> | null = null;
+
+/**
+ * One lookup for the whole process, primed at start-up: locating a binary runs it, and a second cold probe under
+ * load once timed out and left `/play` saying yt-dlp was missing while the start-up line said it was ready.
+ * A lookup that found nothing is not kept, so the next request probes again instead of failing until a restart.
+ */
+export function cachedBinaries(env: {
+	MUSIC_YTDLP_PATH?: string | undefined;
+	MUSIC_FFMPEG_PATH?: string | undefined;
+}): Promise<MusicBinaries> {
+	cached ??= findBinaries(env).then(
+		(found) => {
+			if (found.ytDlp === null) cached = null;
+			return found;
+		},
+		(error: unknown) => {
+			cached = null;
+			throw error;
+		},
+	);
+
+	return cached;
 }
 
 /** Where the programs are is for the bot's owners, since a path can carry the name of whoever runs it. */

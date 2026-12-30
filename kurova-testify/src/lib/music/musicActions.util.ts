@@ -9,7 +9,7 @@ import { LENS_EVENTS, recordEvent, recordMusicProblem } from "@lib/bot/shardlens
 import { reply } from "@lib/discord/reply.util";
 import { escapeMarkdown } from "@lib/format/format.util";
 import { type MusicBinaries, type ProblemKind, type Query, type Track } from "@lib/music/music.types";
-import { findBinaries } from "@lib/music/musicBinaries.util";
+import { cachedBinaries } from "@lib/music/musicBinaries.util";
 import { aboutTheTrack } from "@lib/music/musicProblem.util";
 import { isPlaylistUrl, resolveQuery } from "@lib/music/musicQuery.util";
 import { addTracks } from "@lib/music/musicQueue.util";
@@ -17,17 +17,14 @@ import { findSession, type MusicSession, type SessionEvent, sessionFor } from "@
 import { readMusicSettings } from "@lib/music/musicSettings.util";
 import { MusicProblemError, PLAYLIST_LIMIT, resolveTracks } from "@lib/music/musicSource.util";
 import { allowsSource, fallsBackToSoundCloud, readMusicSources, withinSources } from "@lib/music/musicSources.util";
+import { spotifyEntries, spotifyRef, spotifySearchTerms, type SpotifyEntry } from "@lib/music/musicSpotify.util";
 import { MUSIC_LIMITS, type MusicPatch, type MusicSettings, type MusicSourceChoice } from "@testify/shared";
 
 /** What `/play`, the music controls and the panel buttons all need, written once. */
 
-let cached: Promise<MusicBinaries> | null = null;
-
-/** Memoised because locating a binary runs it. */
+/** The start-up lookup, shared: locating a binary runs it, and a second cold probe can time out under load. */
 export function musicBinaries(client: TestifyClient): Promise<MusicBinaries> {
-	cached ??= findBinaries(client.env);
-
-	return cached;
+	return cachedBinaries(client.env);
 }
 
 /** The voice channel the person is in, or advice on what to do about not being in one. */
@@ -80,9 +77,9 @@ function requireJoinable(channel: VoiceBasedChannel, language: BotLanguage): voi
 export function requestedQuery(raw: string): Query {
 	const query = resolveQuery(raw);
 	if (query === null) throw new UserFacingError("Diga o que tocar — um link, ou algumas palavras para buscar.");
-	if (query.source === "spotify") {
+	if (query.kind === "url" && query.source === "spotify" && spotifyRef(query.url) === null) {
 		throw new UserFacingError(
-			"As músicas do Spotify são protegidas por DRM, então nada consegue tocar elas. Busque a faixa pelo nome.",
+			"Esse link do Spotify não é de uma faixa, álbum ou playlist. Mande o link da música, ou busque pelo nome.",
 		);
 	}
 
@@ -116,12 +113,16 @@ function warnHost(request: TrackRequest, kind: ProblemKind): void {
 	if (advice !== null) request.client.logger.warn(advice);
 }
 
+/** How many Spotify playlist rows are matched at once; each match is a search of its own. */
+const SPOTIFY_MATCH_BATCH = 5;
+const SPOTIFY_PLAYLIST_LIMIT = 25;
+
 /** Resolves the query, moving a plain search to SoundCloud when YouTube refuses the host and the owner allows both. */
 async function findTracks(
 	request: TrackRequest,
 	query: Query,
 	sources: MusicSourceChoice,
-): Promise<{ found: Track[]; fellBack: boolean }> {
+): Promise<{ found: Track[]; fellBack: boolean; spotify: boolean }> {
 	const binaries = await musicBinaries(request.client);
 	// Only the first search result is played, so asking for more is requests YouTube can hold against the host.
 	const ask = async (asked: Query): Promise<Track[]> => {
@@ -144,10 +145,47 @@ async function findTracks(
 		}
 	};
 
+	// A Spotify link names the tracks; each is matched by artist and title, since Spotify audio itself is DRM.
+	if (query.kind === "url" && query.source === "spotify") {
+		const entries = (await spotifyEntries(query.url)).slice(0, SPOTIFY_PLAYLIST_LIMIT);
+		const matched: Track[] = [];
+		for (let at = 0; at < entries.length; at += SPOTIFY_MATCH_BATCH) {
+			const batch = await Promise.allSettled(
+				entries.slice(at, at + SPOTIFY_MATCH_BATCH).map(async (entry: SpotifyEntry) => {
+					const terms = spotifySearchTerms(entry);
+					let found: Track[];
+					try {
+						found = await ask({ kind: "search", terms, source: "youtube", named: true });
+					} catch {
+						found = await ask({ kind: "search", terms, source: "soundcloud", named: true });
+					}
+					const track = found[0];
+					if (track === undefined) throw new UserFacingError(`Não achei **${entry.title}** para tocar.`);
+					return {
+						...track,
+						title: entry.title,
+						author: entry.artist ?? track.author,
+						durationMs: entry.durationMs ?? track.durationMs,
+						source: "spotify" as const,
+					};
+				}),
+			);
+			for (const result of batch) if (result.status === "fulfilled") matched.push(result.value);
+		}
+		if (matched.length === 0) throw new UserFacingError("Não achei nenhuma faixa desse link do Spotify para tocar.");
+		return { found: matched, fellBack: false, spotify: true };
+	}
+
+	const spotifySearch = query.kind === "search" && query.source === "spotify";
 	try {
 		const found = await ask(query);
-		if (found.length > 0 || !fallsBackToSoundCloud(query, sources)) return { found, fellBack: false };
+		if (found.length > 0 || (!fallsBackToSoundCloud(query, sources) && !spotifySearch)) {
+			return { found, fellBack: false, spotify: false };
+		}
 	} catch (error) {
+		if (spotifySearch && (error instanceof ServiceError || error instanceof MusicProblemError)) {
+			return { found: await ask({ ...query, source: "soundcloud" }), fellBack: true, spotify: false };
+		}
 		// A source that never answered (timeout, network) is worth the same fallback as a refusal.
 		if (error instanceof ServiceError) {
 			if (!fallsBackToSoundCloud(query, sources)) throw error;
@@ -163,7 +201,7 @@ async function findTracks(
 		}
 	}
 
-	return { found: await ask({ ...query, source: "soundcloud" }), fellBack: true };
+	return { found: await ask({ ...query, source: "soundcloud" }), fellBack: true, spotify: false };
 }
 
 /** Finds the tracks and adds them, starting the first at once when nothing is playing; `/play` and Add to queue share it. */
@@ -173,7 +211,7 @@ export async function queueRequest(request: TrackRequest): Promise<{ session: Mu
 	const playing = findSession(request.guild.id);
 	if (playing !== null) refuseOtherChannel(playing, request.channel);
 	requireJoinable(request.channel, request.language);
-	const { found, fellBack } = await findTracks(request, query, sources);
+	const { found, fellBack, spotify } = await findTracks(request, query, sources);
 
 	if (found.length === 0) throw new UserFacingError("Não apareceu nada para isso.");
 
@@ -191,7 +229,11 @@ export async function queueRequest(request: TrackRequest): Promise<{ session: Mu
 	if (added.start !== null) await session.play(added.start);
 
 	const asked = requestNote(tracks, added.start !== null);
-	const note = fellBack ? `${asked} O YouTube não respondeu, então veio do SoundCloud.` : asked;
+	const note = spotify
+		? `${asked} Veio do Spotify, tocando pela faixa correspondente.`
+		: fellBack
+			? `${asked} O YouTube não respondeu, então veio do SoundCloud.`
+			: asked;
 
 	const skipped = added.start !== null && session.queue.index !== added.start ? session.notice() : undefined;
 	if (skipped === undefined) return { session, note };

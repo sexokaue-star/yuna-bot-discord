@@ -2070,6 +2070,8 @@
 		"sourceBothHint": "Подсказки приходят из YouTube и SoundCloud вместе, а поиск, который YouTube отклонил, повторяется в SoundCloud.",
 		"sourceYoutubeHint": "Только YouTube. Ссылки SoundCloud отклоняются.",
 		"sourceSoundcloudHint": "Только SoundCloud. Ссылки YouTube отклоняются.",
+		"sourceSpotify": "Spotify",
+		"sourceSpotifyHint": "Только Spotify. Ссылки Spotify играют через соответствующий трек, потому что аудио Spotify защищено; поиск по названию тоже подбирается.",
 		"username": "Имя пользователя",
 		"shutDown": "Выключить",
 		"stopping": "{{bot}} останавливается. Эта страница вот-вот перестанет отвечать.",

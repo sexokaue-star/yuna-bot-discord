@@ -1,6 +1,7 @@
 import { delimiter, isAbsolute, join } from "node:path";
 import {
 	ageInDays,
+	cachedBinaries,
 	candidatesFor,
 	findBinaries,
 	pickYtDlp,
@@ -50,6 +51,13 @@ describe("findBinaries", () => {
 
 		expect(found.ytDlp).toBe("node");
 		expect(turns).toBeGreaterThan(0);
+	});
+});
+
+describe("cachedBinaries", () => {
+	/** Start-up primes it and `/play` reuses that answer, instead of probing a cold binary a second time. */
+	it("is one lookup for the whole process", () => {
+		expect(cachedBinaries({ MUSIC_YTDLP_PATH: "node" })).toBe(cachedBinaries({ MUSIC_YTDLP_PATH: "node" }));
 	});
 });
 

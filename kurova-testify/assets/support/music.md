@@ -10,7 +10,7 @@ featured: true
 ---
 ### Tocando alguma coisa
 1. Entre em um canal de voz.
-2. Use `/play` com um link do YouTube ou do SoundCloud, ou só uma busca.
+2. Use `/play` com um link do YouTube, do SoundCloud ou do Spotify, ou só uma busca.
 3. Ela entra no seu canal e começa a tocar. Tudo que for adicionado enquanto uma música toca entra na fila, e tudo que for adicionado depois que a fila acabar toca na hora.
 
 Adicione `proximo` ao `/play` para colocar uma faixa logo depois da atual. Um link de playlist adiciona as faixas dela, até as 100 primeiras.
@@ -21,9 +21,9 @@ Ela posta um painel do player com a capa da faixa, que se atualiza enquanto a fa
 
 ### O que funciona
 - Links e buscas do **YouTube** e do **SoundCloud**. Enquanto você digita, o `/play` sugere músicas dos dois, cada uma marcada com a origem.
-- Coloque `yt:` ou `sc:` antes de uma busca para usar só um deles.
+- Coloque `yt:`, `sc:` ou `sp:` antes de uma busca para usar só um deles.
 - Se o YouTube não responder, a busca é tentada no SoundCloud, e o player avisa isso.
-- Quem é dono do bot pode limitá-la a um dos dois. O `/musica status` diz qual ela está usando.
-- **Links do Spotify são recusados**, porque o áudio do Spotify é protegido. Busque a faixa pelo nome.
+- Quem é dono do bot pode escolher a fonte no painel: todas, só YouTube, só SoundCloud ou só Spotify. O `/musica status` diz qual ela está usando.
+- **Links do Spotify tocam pela faixa correspondente**: o áudio do Spotify é protegido, então ela lê o nome e o artista do link e toca a mesma música de outra fonte.
 
 > **Dica:** Você precisa estar no mesmo canal de voz que ela para controlá-la.

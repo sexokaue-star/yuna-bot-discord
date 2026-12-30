@@ -24,7 +24,8 @@ describe("the control tab", () => {
 		await user.click(await screen.findByRole("button", { name: "YouTube" }));
 
 		expect(await screen.findByText("Not today.")).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Both" })).toHaveAttribute("aria-pressed", "true");
+		expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+		expect(screen.getByRole("button", { name: "Spotify" })).toBeInTheDocument();
 	});
 
 	/** Its read is its own, so a failure here must not take pause or shut down with it. */

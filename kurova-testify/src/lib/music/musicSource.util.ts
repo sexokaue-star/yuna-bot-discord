@@ -286,7 +286,7 @@ export async function resolveTracks(
 	// A link to a channel or an artist is a list too, and read in full it is one request for everything they ever posted.
 	// A YouTube search is read flat as well: formats are only needed for the one track that plays, and
 	// describeTrack asks for those then. SoundCloud stays full so DRM-locked results can be skipped.
-	const flatSearch = query.kind === "search" && query.source === "youtube";
+	const flatSearch = query.kind === "search" && (query.source === "youtube" || query.source === "spotify");
 	const listed = flat || flatSearch || query.kind === "url";
 
 	const args = [

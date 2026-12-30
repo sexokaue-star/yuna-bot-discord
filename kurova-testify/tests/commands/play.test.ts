@@ -7,7 +7,7 @@ import type * as MusicSource from "@lib/music/musicSource.util";
 
 jest.mock("@lib/music/musicBinaries.util", () => ({
 	...jest.requireActual<typeof MusicBinaries>("@lib/music/musicBinaries.util"),
-	findBinaries: () => Promise.resolve({ ytDlp: "/bin/yt-dlp", ffmpeg: null }),
+	cachedBinaries: () => Promise.resolve({ ytDlp: "/bin/yt-dlp", ffmpeg: null }),
 }));
 
 jest.mock("@lib/music/musicSource.util", () => ({

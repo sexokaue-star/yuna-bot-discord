@@ -24,7 +24,7 @@ export const musicPatch = z
 
 export type MusicPatch = z.infer<typeof musicPatch>;
 
-export const MUSIC_SOURCE_CHOICES = ["both", "youtube", "soundcloud"] as const;
+export const MUSIC_SOURCE_CHOICES = ["both", "youtube", "soundcloud", "spotify"] as const;
 
 export type MusicSourceChoice = (typeof MUSIC_SOURCE_CHOICES)[number];
 

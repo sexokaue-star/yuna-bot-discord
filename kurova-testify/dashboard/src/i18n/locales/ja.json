@@ -1887,6 +1887,8 @@
 		"sourceBothHint": "候補は YouTube と SoundCloud の両方から表示され、YouTube が拒否した検索は SoundCloud で試します。",
 		"sourceYoutubeHint": "YouTube のみ。SoundCloud のリンクは拒否されます。",
 		"sourceSoundcloudHint": "SoundCloud のみ。YouTube のリンクは拒否されます。",
+		"sourceSpotify": "Spotify",
+		"sourceSpotifyHint": "Spotifyのみ。Spotifyの音声は保護されているため、リンクは対応する曲で再生されます。名前検索も対応付けされます。",
 		"username": "ユーザー名",
 		"shutDown": "シャットダウン",
 		"stopping": "{{bot}} を停止しています。このページはまもなく応答しなくなります。",

@@ -12,6 +12,7 @@ export * from "./musicSearch.util";
 export * from "./musicSession.util";
 export * from "./musicSettings.util";
 export * from "./musicSource.util";
+export * from "./musicSpotify.util";
 export * from "./musicSources.util";
 export * from "./musicSystemPanel.util";
 export * from "./musicTypeahead.util";

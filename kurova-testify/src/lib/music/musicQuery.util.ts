@@ -12,6 +12,7 @@ const HOSTS: { pattern: RegExp; source: MusicSource }[] = [
 const PREFIXES: { prefix: string; source: MusicSource }[] = [
 	{ prefix: "yt:", source: "youtube" },
 	{ prefix: "sc:", source: "soundcloud" },
+	{ prefix: "sp:", source: "spotify" },
 ];
 
 /** A name may end in the root's dot, which resolvers ignore, so `localhost.` is still `localhost`. */

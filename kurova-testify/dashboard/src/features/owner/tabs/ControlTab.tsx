@@ -34,6 +34,7 @@ const SOURCE_LABELS: Record<MusicSourceChoice, { label: TranslationKey; hint: Tr
 	both: { label: "owner.sourceBoth", hint: "owner.sourceBothHint" },
 	youtube: { label: "owner.sourceYoutube", hint: "owner.sourceYoutubeHint" },
 	soundcloud: { label: "owner.sourceSoundcloud", hint: "owner.sourceSoundcloudHint" },
+	spotify: { label: "owner.sourceSpotify", hint: "owner.sourceSpotifyHint" },
 };
 
 function MusicSourcesCard(): React.JSX.Element {

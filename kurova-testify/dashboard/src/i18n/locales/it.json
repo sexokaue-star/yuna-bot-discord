@@ -2009,6 +2009,8 @@
 		"sourceBothHint": "I suggerimenti arrivano da YouTube e SoundCloud insieme, e una ricerca rifiutata da YouTube viene provata su SoundCloud.",
 		"sourceYoutubeHint": "Solo YouTube. I link di SoundCloud vengono rifiutati.",
 		"sourceSoundcloudHint": "Solo SoundCloud. I link di YouTube vengono rifiutati.",
+		"sourceSpotify": "Spotify",
+		"sourceSpotifyHint": "Solo Spotify. I link Spotify suonano tramite il brano corrispondente, perché l'audio Spotify è protetto; anche le ricerche per nome vengono abbinate.",
 		"username": "Nome utente",
 		"shutDown": "Spegni",
 		"stopping": "{{bot}} si sta fermando. Questa pagina smetterà di rispondere tra poco.",

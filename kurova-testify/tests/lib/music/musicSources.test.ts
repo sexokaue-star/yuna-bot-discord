@@ -27,6 +27,12 @@ describe("allowsSource", () => {
 			["soundcloud", "youtube", false],
 			["youtube", "youtube", true],
 			["soundcloud", "soundcloud", true],
+			["both", "spotify", true],
+			["spotify", "spotify", true],
+			["spotify", "youtube", false],
+			["spotify", "soundcloud", false],
+			["youtube", "spotify", false],
+			["soundcloud", "spotify", false],
 		] as const;
 
 		expect(cases.filter(([sources, source, allowed]) => allowsSource(sources, source) !== allowed)).toEqual([]);
@@ -46,5 +52,12 @@ describe("withinSources", () => {
 		expect(() => withinSources(youtubeLink, "soundcloud")).toThrow(/só do SoundCloud/);
 		expect(() => withinSources(soundCloudLink, "youtube")).toThrow(/só do YouTube/);
 		expect(withinSources(soundCloudLink, "both")).toBe(soundCloudLink);
+	});
+
+	it("sends an unnamed search to the chosen service, Spotify included", () => {
+		const search: Query = { kind: "search", terms: "lofi", source: "youtube" };
+		expect(withinSources(search, "spotify").source).toBe("spotify");
+		expect(withinSources(search, "soundcloud").source).toBe("soundcloud");
+		expect(withinSources(search, "both").source).toBe("youtube");
 	});
 });

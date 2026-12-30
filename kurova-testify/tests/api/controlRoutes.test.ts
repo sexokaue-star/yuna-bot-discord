@@ -340,7 +340,7 @@ describe("music sources", () => {
 	});
 
 	it("refuses a body that names no source it offers", async () => {
-		const bodies = [{}, { sources: "spotify" }, { sources: null }];
+		const bodies = [{}, { sources: "deezer" }, { sources: null }];
 		const statuses = await Promise.all(
 			bodies.map(async (body) => (await send("/music", { method: "PUT", body })).status),
 		);

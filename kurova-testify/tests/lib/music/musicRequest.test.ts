@@ -10,7 +10,7 @@ jest.mock("@lib/music/musicSource.util", () => ({
 	resolveTracks: jest.fn(),
 }));
 jest.mock("@lib/music/musicBinaries.util", () => ({
-	findBinaries: () => Promise.resolve({ ytDlp: "/bin/yt-dlp", ffmpeg: null }),
+	cachedBinaries: () => Promise.resolve({ ytDlp: "/bin/yt-dlp", ffmpeg: null }),
 }));
 jest.mock("@lib/music/musicSession.util", () => ({ sessionFor: jest.fn(), findSession: jest.fn() }));
 jest.mock("@database/repositories/botSettingsRepository", () => ({ getBotSettings: jest.fn() }));
@@ -273,8 +273,9 @@ describe("queueRequest with the owner's choice of sources", () => {
 });
 
 describe("requestedQuery", () => {
-	it("refuses Spotify by name, because its streams are DRM-protected", () => {
-		expect(() => requestedQuery("https://open.spotify.com/track/abc")).toThrow(/Spotify/);
+	it("accepts a Spotify track link, which is matched elsewhere since its audio is DRM-protected", () => {
+		expect(requestedQuery("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC").source).toBe("spotify");
+		expect(() => requestedQuery("https://open.spotify.com/artist/abc")).toThrow(/Spotify/);
 	});
 
 	it("refuses nothing at all", () => {

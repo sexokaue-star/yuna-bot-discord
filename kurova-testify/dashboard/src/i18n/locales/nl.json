@@ -1948,6 +1948,8 @@
 		"sourceBothHint": "Suggesties komen van YouTube en SoundCloud samen, en een zoekopdracht die YouTube weigert, wordt op SoundCloud geprobeerd.",
 		"sourceYoutubeHint": "Alleen YouTube. SoundCloud-links worden geweigerd.",
 		"sourceSoundcloudHint": "Alleen SoundCloud. YouTube-links worden geweigerd.",
+		"sourceSpotify": "Spotify",
+		"sourceSpotifyHint": "Alleen Spotify. Spotify-links spelen via het overeenkomende nummer, omdat Spotify-audio beschermd is; zoekopdrachten op naam worden ook gematcht.",
 		"username": "Gebruikersnaam",
 		"shutDown": "Afsluiten",
 		"stopping": "{{bot}} stopt. Deze pagina reageert zo meteen niet meer.",

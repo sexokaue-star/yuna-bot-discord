@@ -41,6 +41,16 @@ async function searchAll(
 	);
 
 	const lists = answers.map((answer) => (answer.status === "fulfilled" ? answer.value.slice(0, SEARCH_RESULTS) : []));
+	// A Spotify search is matched on YouTube, but the row must carry the Spotify search, not a YouTube link the
+	// owner's Spotify-only choice would then refuse.
+	if (query.source === "spotify") {
+		return interleave(lists)
+			.map((track) => {
+				const terms = `${track.author === null ? "" : `${track.author} `}${track.title}`;
+				return { name: `Spotify · ${track.title}`.slice(0, CHOICE_MAX), value: `sp:${terms}`.slice(0, CHOICE_MAX) };
+			})
+			.slice(0, SEARCH_RESULTS);
+	}
 	const refused = answers.find((answer) => answer.status === "rejected");
 	if (refused !== undefined && lists.every((list) => list.length === 0)) throw refused.reason;
 

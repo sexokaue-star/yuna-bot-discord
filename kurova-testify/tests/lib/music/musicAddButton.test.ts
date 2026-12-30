@@ -76,8 +76,8 @@ describe("submitting the form", () => {
 		expect(queueRequest).not.toHaveBeenCalled();
 	});
 
-	it("refuses a Spotify link by name rather than playing nothing", async () => {
-		const interaction = submitted("https://open.spotify.com/track/abc");
+	it("refuses a Spotify artist page by name rather than playing nothing", async () => {
+		const interaction = submitted("https://open.spotify.com/artist/abc");
 
 		await expect(musicAdd.run(interaction as never, context("submit"))).rejects.toThrow(/Spotify/);
 		expect(interaction.deferReply).not.toHaveBeenCalled();
