@@ -128,7 +128,7 @@ what runs.
   compiled assets as static files. The runtime install is
   `npm ci --omit=dev --ignore-scripts --workspace @testify/shared --include-workspace-root`.
 - **Three font packages are installed for what the cards' own fonts lack.** The bot brings the fonts its rank,
-  leaderboard, welcome and casino cards are set in. `fonts-dejavu-core`, `fonts-noto-color-emoji` and
+  leaderboard and welcome cards are set in. `fonts-dejavu-core`, `fonts-noto-color-emoji` and
   `fonts-wqy-zenhei` add symbols, emoji and Chinese, Japanese and Korean, and the bot's own copies of those stay out
   of the image.
 - **Install scripts are skipped.** `prepare` runs husky, which needs a `.git` the build context does not carry;

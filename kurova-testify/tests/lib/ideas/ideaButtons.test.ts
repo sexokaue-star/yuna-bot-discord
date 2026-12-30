@@ -35,7 +35,7 @@ const STORED = {
 	messageId: "500000000000000001",
 	authorId: "100000000000000002",
 	authorName: "alice",
-	text: "Pets",
+	text: "Movies",
 	status: "open",
 	reason: "",
 	decidedBy: null,

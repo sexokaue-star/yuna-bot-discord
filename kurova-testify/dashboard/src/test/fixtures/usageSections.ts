@@ -68,12 +68,12 @@ export const panels: PanelsReport = {
 	days: 30,
 	buttons: [
 		{
-			id: "shop",
+			id: "ticket",
 			presses: 120,
 			failures: 2,
 			actions: [
-				{ key: "buy", count: 80 },
-				{ key: "open", count: 40 },
+				{ key: "open", count: 80 },
+				{ key: "close", count: 40 },
 			],
 		},
 	],
@@ -90,7 +90,7 @@ export const activity: BotActivityReport = {
 		refusedBy: [{ key: "model", count: 5 }],
 		articles: [{ key: "levelling-setup", count: 8 }],
 	},
-	refusals: { total: 6, reasons: [{ key: "cooldown", count: 6 }], commands: [{ key: "work", count: 6 }] },
+	refusals: { total: 6, reasons: [{ key: "cooldown", count: 6 }], commands: [{ key: "rank", count: 6 }] },
 	automatic: [
 		{ action: "auto_reply", count: 0 },
 		{ action: "level_up", count: 31 },
@@ -291,7 +291,7 @@ export const runsPage: RunsPage = {
 			kind: "button",
 			command: null,
 			sub: null,
-			handler: "shop:buy",
+			handler: "ticket:open",
 			outcome: "ok",
 			answerMs: 90,
 			userId: null,

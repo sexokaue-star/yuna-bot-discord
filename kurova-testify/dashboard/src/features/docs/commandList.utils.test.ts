@@ -11,25 +11,24 @@ describe("the command list with features switched off", () => {
 		expect(withoutSwitchedOff(commandList, switchedOff([]).off)).toBe(commandList);
 	});
 
-	/** The page is read on a bot without the casino, so it must not list `/casino` or count it. */
+	/** The page is read on a bot without giveaways, so it must not list `/giveaway` or count it. */
 	it("drops a switched-off category whole, with its summary line, and lowers the counts", () => {
-		const trimmed = withoutSwitchedOff(commandList, switchedOff(["casino"]).off);
+		const trimmed = withoutSwitchedOff(commandList, switchedOff(["giveaways"]).off);
 
-		expect(trimmed).not.toContain(" Casino");
-		expect(trimmed).not.toContain("`/casino`");
+		expect(trimmed).not.toContain(" Giveaways");
+		expect(trimmed).not.toContain("`/giveaway`");
 		expect(badge(trimmed, "commands")).toBe(badge(commandList, "commands") - 1);
-		expect(trimmed).toContain(" Economy");
+		expect(trimmed).toContain(" Levelling");
 	});
 
-	it("keeps a shared command with only the subcommands still on, and drops a right-click action that is off", () => {
-		const trimmed = withoutSwitchedOff(commandList, switchedOff(["economy", "modmail"]).off);
+	it("keeps the commands still on, and drops a right-click action that is off", () => {
+		const trimmed = withoutSwitchedOff(commandList, switchedOff(["giveaways", "modmail"]).off);
 		const leaderboard = trimmed.split("\n").find((line) => line.startsWith("| `/leaderboard`")) ?? "";
 
 		expect(leaderboard).toContain("`levels`");
-		expect(leaderboard).not.toContain("`economy`");
 		expect(trimmed).not.toContain("**Report message**");
 		expect(trimmed).toContain("**Warn**");
-		expect(trimmed).not.toContain("`/balance`");
+		expect(trimmed).not.toContain("`/giveaway`");
 		expect(badge(trimmed, "subcommands")).toBeLessThan(badge(commandList, "subcommands"));
 	});
 });
@@ -40,14 +39,14 @@ describe("commandTotal", () => {
 		const all = commandTotal(commandList);
 
 		expect(all).toBe(badge(commandList, "commands"));
-		expect(commandTotal(withoutSwitchedOff(commandList, switchedOff(["casino"]).off))).toBe((all ?? 0) - 1);
+		expect(commandTotal(withoutSwitchedOff(commandList, switchedOff(["giveaways"]).off))).toBe((all ?? 0) - 1);
 	});
 
 	it("trims the Portuguese list by its Portuguese names and counts it", () => {
-		const trimmed = withoutSwitchedOff(commandListPt, switchedOff(["casino"]).off);
+		const trimmed = withoutSwitchedOff(commandListPt, switchedOff(["giveaways"]).off);
 
-		expect(trimmed).not.toContain(" Cassino");
-		expect(trimmed).not.toContain("`/cassino`");
+		expect(trimmed).not.toContain(" Sorteios");
+		expect(trimmed).not.toContain("`/sorteio`");
 		expect(commandTotal(commandListPt)).toBe(commandTotal(commandList));
 		expect(commandTotal(trimmed)).toBe((commandTotal(commandListPt) ?? 0) - 1);
 	});

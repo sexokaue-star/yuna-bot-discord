@@ -53,7 +53,7 @@ export interface ActivityEntry {
 	guild: { id: string; name: string | null } | null;
 	channelId: string | null;
 	surface: ActivitySurface | null;
-	/** `ban`, `casino spin`, `roulette · bet` or a dashboard action such as `welcome.update`. */
+	/** `ban` or a dashboard action such as `welcome.update`. */
 	name: string;
 	options: ActivityOption[];
 	/** A dashboard or console change in words, as its Changes entry says it. */

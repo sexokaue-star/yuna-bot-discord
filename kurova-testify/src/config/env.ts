@@ -61,7 +61,7 @@ export const envFields = z.object({
 	CHANNEL_SUGGESTION_LOG: id.optional(),
 	CHANNEL_EVAL_LOG: id.optional(),
 
-	// Features this bot runs without, such as `casino,economy`. Blank runs every one.
+	// Features this bot runs without, such as `levelling,tickets`. Blank runs every one.
 	DISABLED_FEATURES: z
 		.string()
 		.transform((value) =>

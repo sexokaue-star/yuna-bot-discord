@@ -23,10 +23,10 @@ describe("find.mjs", () => {
 		() => {
 			const cases: [query: string, kind: string][] = [
 				["/warn create", "sub"],
-				["t?bal", "alias"],
+				["t?lb", "alias"],
 				["/fun dad-joke", "sub"],
 				["dad-joke", "folded"],
-				["shop:buy:3:123", "button"],
+				["ticket:open:3:123", "button"],
 				["Report message", "menu"],
 				["guildMemberAdd", "event"],
 				["afk", "message"],
@@ -34,7 +34,7 @@ describe("find.mjs", () => {
 				["/guilds/123456789012345678/levelling", "page"],
 				["/api/guilds/123/levelling/boosts", "api"],
 				["tickets", "article"],
-				["casino", "feature"],
+				["tickets", "feature"],
 			];
 			const wrong = cases.filter(([query, kind]) => {
 				const { status, out } = run("testify-map/scripts/find.mjs", query);

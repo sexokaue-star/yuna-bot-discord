@@ -88,7 +88,7 @@ export function ownHandler(client: TestifyClient, customId: string | null): { id
 	return client.buttons.has(id) ? { id, action } : null;
 }
 
-/** The handler and its action as one name, `shop:buy`, or null for anything not the bot's own. */
+/** The handler and its action as one name, `ticket:close`, or null for anything not the bot's own. */
 export function ownHandlerName(client: TestifyClient, customId: string | null): string | null {
 	const handler = ownHandler(client, customId);
 	if (handler === null) return null;

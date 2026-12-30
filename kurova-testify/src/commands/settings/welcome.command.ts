@@ -95,7 +95,9 @@ export default recordsSettings(
 					});
 
 					await reply(interaction, {
-						embeds: [successEmbed("Fundo salvo, e a saudação agora é um cartão com imagem. Teste com `/boas-vindas testar`.")],
+						embeds: [
+							successEmbed("Fundo salvo, e a saudação agora é um cartão com imagem. Teste com `/boas-vindas testar`."),
+						],
 					});
 				},
 			},
@@ -116,7 +118,8 @@ export default recordsSettings(
 					const guild = inGuild(interaction);
 					const settings = await getWelcome(guild.id);
 					const config = normaliseWelcome(settings);
-					if (config === null) throw new UserFacingError("O sistema de boas-vindas não está configurado. Use `/boas-vindas configurar`.");
+					if (config === null)
+						throw new UserFacingError("O sistema de boas-vindas não está configurado. Use `/boas-vindas configurar`.");
 
 					await interaction.deferReply();
 

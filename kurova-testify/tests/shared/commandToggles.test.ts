@@ -4,7 +4,7 @@ const state = { disabled: ["ban"], disabledGlobally: ["rank"] };
 
 describe("availabilityOf", () => {
 	it("reads a command nobody has touched as on", () => {
-		expect(availabilityOf("beg", state)).toBe("on");
+		expect(availabilityOf("ping", state)).toBe("on");
 	});
 
 	it("distinguishes off here from off everywhere", () => {

@@ -110,14 +110,6 @@ const THINGS: Record<string, TranslationKey> = {
 	"proteção contra raid": "changes.thing.raidProtection",
 	"the honeypot": "changes.thing.honeypot",
 	honeypot: "changes.thing.honeypot",
-	"treasure drops": "changes.thing.treasureDrops",
-	"drops de tesouro": "changes.thing.treasureDrops",
-	"the treasure": "changes.thing.treasure",
-	treasure: "changes.thing.treasure",
-	tesouro: "changes.thing.treasure",
-	"the lottery": "changes.thing.lottery",
-	lottery: "changes.thing.lottery",
-	loteria: "changes.thing.lottery",
 	"prefix commands": "changes.thing.prefixCommands",
 	"comandos de prefixo": "changes.thing.prefixCommands",
 	"link filtering": "changes.thing.linkFiltering",
@@ -131,9 +123,6 @@ const THINGS: Record<string, TranslationKey> = {
 	"ban appeals": "changes.thing.banAppeals",
 	verification: "changes.thing.verification",
 	verificação: "changes.thing.verification",
-	"the casino": "changes.thing.casino",
-	casino: "changes.thing.casino",
-	cassino: "changes.thing.casino",
 	"moderation cases": "changes.thing.moderationCases",
 	"casos de moderação": "changes.thing.moderationCases",
 	"cargos ao entrar": "changes.thing.autoRoles",
@@ -153,19 +142,11 @@ const THINGS: Record<string, TranslationKey> = {
 	"the spike alert": "changes.thing.spikeAlert",
 	"the minimum account age": "changes.thing.minimumAccountAge",
 	"the counting channel": "changes.thing.countingChannel",
-	wallet: "changes.thing.wallet",
-	bank: "changes.thing.bank",
 	embed: "changes.thing.embed",
 	container: "changes.thing.container",
 	text: "changes.thing.plainMessage",
 	"mensagem simples": "changes.thing.plainMessage",
 	card: "changes.thing.card",
-	Roleta: "changes.thing.roulette",
-	Blackjack: "changes.thing.blackjack",
-	"Caça-níqueis": "changes.thing.slots",
-	"Hi-Lo": "changes.thing.hilo",
-	"Cara ou coroa": "changes.thing.coinflip",
-	Dados: "changes.thing.dice",
 	"a mensagem de boas-vindas": "changes.thing.testGreeting",
 	"a mensagem de despedida": "changes.thing.testGoodbye",
 	"a mensagem de aniversário": "changes.thing.testBirthday",
@@ -175,7 +156,6 @@ const THINGS: Record<string, TranslationKey> = {
 	declined: "changes.thing.statusDeclined",
 	open: "changes.thing.statusOpen",
 	"the levelling settings": "changes.thing.levellingSettings",
-	"the casino settings": "changes.thing.casinoSettings",
 	"the counting settings": "changes.thing.countingSettings",
 };
 
@@ -225,26 +205,6 @@ const FIELDS: Record<string, TranslationKey> = {
 	roleId: "changes.field.role",
 	cargos: "changes.field.roles",
 	roleIds: "changes.field.roles",
-	"mínimo de mensagens": "changes.field.minMessages",
-	minMessages: "changes.field.minMessages",
-	"máximo de mensagens": "changes.field.maxMessages",
-	maxMessages: "changes.field.maxMessages",
-	"menor drop": "changes.field.minAmount",
-	minAmount: "changes.field.minAmount",
-	"maior drop": "changes.field.maxAmount",
-	maxAmount: "changes.field.maxAmount",
-	"tempo de espera": "changes.field.cooldown",
-	cooldownMs: "changes.field.cooldown",
-	"preço do bilhete": "changes.field.entryFee",
-	entryFee: "changes.field.entryFee",
-	"bolo inicial": "changes.field.basePrizePool",
-	basePrizePool: "changes.field.basePrizePool",
-	ganhadores: "changes.field.maxWinners",
-	maxWinners: "changes.field.maxWinners",
-	"agenda do sorteio": "changes.field.frequency",
-	frequency: "changes.field.frequency",
-	"canal de anúncio": "changes.field.announcementChannel",
-	announcementChannelId: "changes.field.announcementChannel",
 	prefixo: "changes.field.prefix",
 	prefix: "changes.field.prefix",
 	"permissão de exceção": "changes.field.bypassPermission",
@@ -266,7 +226,6 @@ const EXACT: Record<string, TranslationKey> = {
 	"Own stars count": "changes.summary.ownStarsCount",
 	"Own stars do not count": "changes.summary.ownStarsDontCount",
 	"Reset the count": "changes.summary.resetCount",
-	"Changed the economy and XP rates": "changes.summary.economyRatesChanged",
 	"Paused the bot": "changes.summary.botPaused",
 	"Resumed the bot": "changes.summary.botResumed",
 	"Shut the bot down from the dashboard": "changes.summary.botShutDown",
@@ -278,8 +237,6 @@ const EXACT: Record<string, TranslationKey> = {
 	"Changed the ticket settings": "changes.summary.ticketSettingsChanged",
 	"Closed a ticket": "changes.summary.ticketClosed",
 	"Deleted a ticket transcript": "changes.summary.transcriptDeleted",
-	"Ended the lottery and cleared the pot": "changes.summary.lotteryEnded",
-	"Reset the treasure settings to their defaults": "changes.summary.treasureReset",
 	"Cleared the levelling configuration": "changes.summary.levellingCleared",
 	"Changed the voice stat channels": "changes.summary.voiceStatsChanged",
 	"Stopped posting moderation cases": "changes.summary.casesStopped",
@@ -305,7 +262,6 @@ const EXACT: Record<string, TranslationKey> = {
 	"Posted the verification panel": "changes.summary.verificationPanelPosted",
 	"Renamed new voice channels": "changes.summary.newVoiceRenamed",
 	"Moved where new voice channels go": "changes.summary.newVoiceMoved",
-	"Changed the casino's bet limits": "changes.summary.casinoBetLimitsChanged",
 };
 
 function thing(name: string, t: TFunction): string | null {
@@ -374,16 +330,6 @@ const RULES: Rule[] = [
 		},
 	],
 	[
-		/^Changed the (lottery|treasure) (.+)$/,
-		(match, t, also) => {
-			const named = fields(match[2] ?? "", t);
-			const of = thing(match[1] ?? "", t);
-			if (named === null || of === null) return null;
-			const key = also ? "changes.summary.alsoChangedFields" : "changes.summary.changedFields";
-			return t(key, { fields: named, thing: of });
-		},
-	],
-	[
 		/^Turned (.+) (on|off) from the setup checklist$/,
 		(match, t) => {
 			const named = thing(match[1] ?? "", t);
@@ -433,8 +379,6 @@ const RULES: Rule[] = [
 	[/^Changed the role menu (.+)$/, withName("changes.summary.roleMenuChanged")],
 	[/^Posted the role menu (.+)$/, withName("changes.summary.roleMenuPosted")],
 	[/^Deleted the role menu (.+)$/, withName("changes.summary.roleMenuDeleted")],
-	[/^Put (.+) on sale in the shop$/, withName("changes.summary.shopPut")],
-	[/^Took (.+) off sale in the shop$/, withName("changes.summary.shopTook")],
 	[/^Posted the notification "(.+)"$/, withName("changes.summary.notificationPosted")],
 	[/^Changed the notification "(.+)"$/, withName("changes.summary.notificationChanged")],
 	[/^Removed the notification "(.+)"$/, withName("changes.summary.notificationRemoved")],
@@ -476,15 +420,6 @@ const RULES: Rule[] = [
 	],
 	[/^Gave (.+) (\S+) XP$/, (m, t) => t("changes.summary.xpGiven", { name: m[1], value: m[2] })],
 	[/^Set (.+) to level (\d+)$/, (m, t) => t("changes.summary.levelSet", { name: m[1], value: m[2] })],
-	[
-		/^(Added|Took) (\S+) (?:to|from) (.+)[’']s (wallet|bank)$/,
-		(match, t) => {
-			const purse = thing(match[4] ?? "", t);
-			if (purse === null) return null;
-			const key = match[1] === "Added" ? "changes.summary.moneyAdded" : "changes.summary.moneyTook";
-			return t(key, { value: match[2], name: match[3], thing: purse });
-		},
-	],
 	[
 		/^Gave (.+) to (\d+) members?$/,
 		(m, t) => t("changes.summary.roleGivenMembers", { name: m[1], count: Number(m[2]) }),

@@ -10,7 +10,7 @@ import { useEraseAccount } from "@/features/account/useAccount";
 import { useMe } from "@/features/auth/useMe";
 import { type TranslationKey } from "@/i18n";
 
-const DELETED: TranslationKey[] = ["account.deletedMoney", "account.deletedCommunity", "account.deletedHistory"];
+const DELETED: TranslationKey[] = ["account.deletedLevels", "account.deletedCommunity", "account.deletedHistory"];
 const KEPT: TranslationKey[] = ["account.keptModeration", "account.keptStaff", "account.keptDiscord"];
 
 export function DataTab(): React.JSX.Element {

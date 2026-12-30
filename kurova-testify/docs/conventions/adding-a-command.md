@@ -3,18 +3,18 @@
 Create **one file**. The loader finds it, `/help` lists it, and it works as both `/name` and `t?name`.
 
 ```ts
-// src/commands/fun/coinflip.command.ts
+// src/commands/fun/compliment.command.ts
 import { defineCommand } from "@core/command";
 import { reply, successEmbed } from "@lib/discord";
 
 export default defineCommand({
-	name: "coinflip",
-	description: "Flips a coin.",
+	name: "compliment",
+	description: "Says something nice.",
 	category: "fun",
-	aliases: ["flip", "cf"],
+	aliases: ["nice"],
 	async run(interaction) {
-		const side = Math.random() < 0.5 ? "Heads" : "Tails";
-		await reply(interaction, { embeds: [successEmbed(`🪙 ${side}!`)] });
+		const side = Math.random() < 0.5 ? "You are doing great" : "Keep going";
+		await reply(interaction, { embeds: [successEmbed(`${side}!`)] });
 	},
 });
 ```
@@ -72,7 +72,7 @@ front of a 500-character reason is already past it.
 **A bounded option is held on every surface.** Discord refuses a slash command's value outside its `min`, `max`,
 `choices` or `maxLength`, but the prefix and the dashboard's runner read text, so `OptionReader` refuses it there
 instead, and a choice typed in any case reads as the declared value. Nothing held the prefix to `min: 1` once, so
-`t?lottery enter -1000` cost minus a thousand fees and paid the buyer. `prefix.test.ts` walks every bounded option
+`t?clear -1000` asked to delete minus a thousand messages. `prefix.test.ts` walks every bounded option
 in the registry, just past its bound and on it, so a new command is covered with no edit.
 
 **A link a member may not post is refused in what they type into a command too**, by `checkCommand`, since the bot would
@@ -85,7 +85,7 @@ reply, deferral and follow-up goes out ephemeral. A message cannot be private, s
 reply and the message that ran it after `PRIVATE_TIDY_MS` (20 seconds), with a `<t:…:R>` countdown saying so. The
 prefix side drops only the ephemeral flag: dropping every flag took Components V2 with it, and Discord refused every
 panel run with the prefix. `tests/core/privateCommands.test.ts` pins the list. Anything the bot edits through the
-channel later — the ticket panel, the casino's card tables — stays public, because a private message can only be
+channel later — the ticket panel — stays public, because a private message can only be
 edited through its own interaction.
 
 **Discord caps top-level commands at 100.** When close to it, group: move the file into a `subcommands/` folder

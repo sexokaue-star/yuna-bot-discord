@@ -130,8 +130,12 @@ async function softbanPoster(message: TrapMessage, trapId: string, client: Testi
 
 	const reason = [
 		`${HONEYPOT_BAN}: postou em #${trapName}.`,
-		...(note === null ? ["Não foi possível mandar mensagem para a pessoa, então ela não tem convite para voltar."] : []),
-		...(note !== null && invite === null ? ["Não foi possível criar um convite, então a pessoa foi avisada para pedir um."] : []),
+		...(note === null
+			? ["Não foi possível mandar mensagem para a pessoa, então ela não tem convite para voltar."]
+			: []),
+		...(note !== null && invite === null
+			? ["Não foi possível criar um convite, então a pessoa foi avisada para pedir um."]
+			: []),
 	].join(" ");
 	try {
 		const removal = await banInOrder(guild.id, author.id, () => banAndLift(message, trapId, member, reason, client));

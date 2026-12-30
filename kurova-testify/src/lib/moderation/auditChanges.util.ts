@@ -21,13 +21,7 @@ import { permissionName } from "@core/language";
 import { SECOND_MS } from "@config/constants";
 import { roleColour } from "@lib/discord/colours.util";
 import { personById } from "@lib/discord/people.util";
-import {
-	channelUrl,
-	discordMoment,
-	formatDurationLong,
-	formatNumber,
-	oneLine,
-} from "@lib/format/format.util";
+import { channelUrl, discordMoment, formatDurationLong, formatNumber, oneLine } from "@lib/format/format.util";
 import { changed, line, listed, madeAt, moved, named } from "@lib/moderation/auditParts.util";
 import { type AuditEntry, type AuditLine } from "@lib/moderation/auditPost.util";
 
@@ -231,9 +225,7 @@ function permissionLines(before: NonThreadGuildBasedChannel, after: NonThreadGui
 	});
 
 	const more = lines.length - MOST_OVERWRITES;
-	return more > 0
-		? [...lines.slice(0, MOST_OVERWRITES), ...line("Permissões", `e para mais ${String(more)}`)]
-		: lines;
+	return more > 0 ? [...lines.slice(0, MOST_OVERWRITES), ...line("Permissões", `e para mais ${String(more)}`)] : lines;
 }
 
 type Overwrite = PermissionOverwrites | undefined;
@@ -258,7 +250,10 @@ function reset(before: Overwrite, after: Overwrite): PermissionsString[] {
 
 function inWords(names: PermissionsString[]): string {
 	const more = names.length - MOST_PERMISSIONS;
-	return `${names.slice(0, MOST_PERMISSIONS).map((flag) => permissionName("pt", flag)).join(", ")}${more > 0 ? ` e mais ${String(more)}` : ""}`;
+	return `${names
+		.slice(0, MOST_PERMISSIONS)
+		.map((flag) => permissionName("pt", flag))
+		.join(", ")}${more > 0 ? ` e mais ${String(more)}` : ""}`;
 }
 
 export function threadEntry(thread: ThreadChannel, happened: "created" | "deleted"): AuditEntry {
@@ -443,7 +438,10 @@ export function guildChange(before: Guild, after: Guild): AuditEntry | null {
 			Name: [before.name, after.name],
 			Description: [before.description, after.description],
 			"Nível de verificação": [VERIFICATION[before.verificationLevel], VERIFICATION[after.verificationLevel]],
-			"Imagens verificadas quanto a": [MEDIA_FILTER[before.explicitContentFilter], MEDIA_FILTER[after.explicitContentFilter]],
+			"Imagens verificadas quanto a": [
+				MEDIA_FILTER[before.explicitContentFilter],
+				MEDIA_FILTER[after.explicitContentFilter],
+			],
 			"Moderadores precisam de verificação em duas etapas": [
 				before.mfaLevel === GuildMFALevel.Elevated,
 				after.mfaLevel === GuildMFALevel.Elevated,
@@ -555,7 +553,10 @@ export function inviteEntry(invite: Invite, happened: "created" | "deleted"): Au
 							lines: [
 								...about,
 								...line("Criado por", typeof maker === "string" ? personById(invite.client, maker) : null),
-								...line("Usado", typeof uses === "number" ? `${formatNumber(uses)} ${uses === 1 ? "vez" : "vezes"}` : null),
+								...line(
+									"Usado",
+									typeof uses === "number" ? `${formatNumber(uses)} ${uses === 1 ? "vez" : "vezes"}` : null,
+								),
 							],
 						};
 					},

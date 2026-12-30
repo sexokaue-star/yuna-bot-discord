@@ -8,7 +8,7 @@ No. Every feature is free, with no premium tier.
 
 ### How is Kurova different from MEE6, Dyno or Carl-bot?
 
-Kurova covers moderation, levelling, role menus, tickets, logging and welcome messages, plus an economy and a casino — all in one bot, with a web dashboard. Every feature is free.
+Kurova covers moderation, levelling, role menus, tickets, logging and welcome messages, all in one bot, with a web dashboard. Every feature is free.
 
 [Kurova compared with MEE6, Dyno and Carl-bot](comparison.md) goes further.
 

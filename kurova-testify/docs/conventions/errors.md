@@ -3,7 +3,7 @@
 ```ts
 import { UserFacingError } from "@core/errors";
 
-if (!account) throw new UserFacingError("You do not have an account yet. Use `/economy create`.");
+if (!member) throw new UserFacingError("That member is not in this server any more.");
 ```
 
 - **`UserFacingError`** — the message is shown to the user verbatim. Use it for anything they did wrong or can

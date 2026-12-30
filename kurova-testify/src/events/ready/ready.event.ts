@@ -44,11 +44,14 @@ function rotatePresence(client: TestifyClient, ready: Client<true>): void {
 
 async function updateAppDescription(client: TestifyClient, ready: Client<true>): Promise<void> {
 	const site = siteUrl(client.env);
-	const description = `Seu servidor, do seu jeito. Moderação, tickets, níveis, economia e muito mais.${site === null ? "" : `\nPainel: ${site}`}`;
+	const description = `Seu servidor, do seu jeito. Moderação, tickets, níveis e muito mais.${site === null ? "" : `\nPainel: ${site}`}`;
 	try {
 		const app = await ready.application.fetch();
 		if (app.description !== description) await ready.application.edit({ description });
 	} catch (error) {
-		client.logger.warn({ err: error instanceof Error ? error : new Error(String(error)) }, "[READY] Could not update the Discord app description.");
+		client.logger.warn(
+			{ err: error instanceof Error ? error : new Error(String(error)) },
+			"[READY] Could not update the Discord app description.",
+		);
 	}
 }

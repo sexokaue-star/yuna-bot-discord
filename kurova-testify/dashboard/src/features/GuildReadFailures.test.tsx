@@ -8,12 +8,10 @@ import { BansPage } from "@/features/bans/BansPage";
 import { ChannelPage } from "@/features/channels/ChannelPage";
 import { GiveawaysPage } from "@/features/giveaways/GiveawaysPage";
 import { LevellingPage } from "@/features/levelling/LevellingPage";
-import { LotteryPage } from "@/features/lottery/LotteryPage";
 import { MembersPage } from "@/features/members/MembersPage";
 import { SettingsPage } from "@/features/settings/SettingsPage";
 import { StickyPage } from "@/features/sticky/StickyPage";
 import { TicketsPage } from "@/features/tickets/TicketsPage";
-import { TreasurePage } from "@/features/treasure/TreasurePage";
 import { WelcomePage } from "@/features/welcome/WelcomePage";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/setup";
@@ -24,9 +22,7 @@ const GUILD = "900000000000000001";
 
 const SCREENS: { name: string; path: string; endpoint: string; element: React.JSX.Element }[] = [
 	{ name: "audit log", path: "audit-log", endpoint: "audit-log", element: <AuditLogPage /> },
-	{ name: "treasure", path: "treasure", endpoint: "treasure", element: <TreasurePage /> },
 	{ name: "tickets", path: "tickets", endpoint: "tickets", element: <TicketsPage /> },
-	{ name: "lottery", path: "lottery", endpoint: "lottery", element: <LotteryPage /> },
 	{ name: "giveaways", path: "giveaways", endpoint: "giveaways", element: <GiveawaysPage /> },
 	{ name: "welcome, for its channels", path: "welcome", endpoint: "channels", element: <WelcomePage /> },
 	{

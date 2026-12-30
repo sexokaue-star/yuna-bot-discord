@@ -162,21 +162,21 @@ page, four tabs, three shared components and two testable modules.
 
 ## 6. How a screen is wired, end to end
 
-Take treasure as the shape to copy.
+Take the honeypot as the shape to copy.
 
 ```
-shared/src/treasure.ts          TREASURE_LIMITS, TreasureSettings, treasurePatch, treasureProblem
+shared/src/honeypot.ts          HONEYPOT_LIMITS, HoneypotSettings, honeypotPatch, honeypotState
         ↓ imported by both
-src/lib/economy/treasureActions.util.ts normaliseTreasure, readTreasure, applyTreasure, resetTreasure
-        ↑ also called by src/buttons/treasure.ts (the Discord panel)
-src/api/routes/treasure.ts      GET / PATCH / POST /reset — thin, no rules of its own
-src/api/routes/guilds.ts        guilds.route("/:guildId/treasure", treasure)
+src/lib/honeypot/honeypotActions.util.ts  applyHoneypot, repostHoneypotWarning
+        ↑ also called by the Discord panel
+src/api/routes/honeypot.ts      GET / PATCH — thin, no rules of its own
+src/api/routes/guilds.ts        guilds.route("/:guildId/honeypot", honeypot)
         ↓ HTTP
-dashboard/src/features/treasure/
-    useTreasure.ts              the query and the mutations
-    treasure.utils.ts           draftOf, draftProblem, isDirty, describeRate — pure, tested
-    TreasurePage.tsx            routing, loading, error, and the form
-    components/NumberField.tsx  anything repeated inside this feature
+dashboard/src/features/honeypot/
+    useHoneypot.ts              the query and the mutations
+    honeypot.utils.ts           the page's rules — pure, tested
+    HoneypotPage.tsx            routing, loading, error, and the form
+    components/                 anything repeated inside this feature
 ```
 
 The two things that make this shape work:
@@ -188,7 +188,7 @@ The two things that make this shape work:
 
 ## 7. Adding a screen — the six edits
 
-In this order. Copy treasure, tickets or the lottery rather than starting from a blank page.
+In this order. Copy the honeypot or tickets rather than starting from a blank page.
 
 **1. `shared/src/<name>.ts`** — the limits, the response shape, the zod patch schema and a `*Blocked` /
 `*Problem` function giving the form its refusal wording. Export it from `shared/src/index.ts`.
@@ -241,8 +241,8 @@ The browser reaches it through `src/lib/api.ts`, which:
 ```ts
 import { api, ApiError } from "@/lib/api";
 
-const settings = await api.get<TreasureSettings>(`/guilds/${guildId}/treasure`);
-await api.patch<TreasureSettings>(`/guilds/${guildId}/treasure`, { enabled: false });
+const settings = await api.get<HoneypotSettings>(`/guilds/${guildId}/honeypot`);
+await api.patch<HoneypotSettings>(`/guilds/${guildId}/honeypot`, { enabled: false });
 await api.delete<StickyList>(`/guilds/${guildId}/sticky/${channelId}`);
 ```
 
@@ -276,7 +276,7 @@ TanStack Query v5. Keys live in **`src/lib/queries.ts`** and nowhere else, so a 
 ```ts
 export const keys = {
 	guild: (id: string) => ({
-		treasure: () => ["guild", id, "treasure"] as const,
+		honeypot: () => ["guild", id, "honeypot"] as const,
 		// …
 	}),
 };
@@ -290,7 +290,7 @@ answers with the whole document, and the order those answers arrive says nothing
 them, so an answer is trusted only while it is the only write in flight:
 
 ```ts
-return useDocumentMutation(keys.guild(guildId).treasure(), send, [keys.guild(guildId).overview()]);
+return useDocumentMutation(keys.guild(guildId).honeypot(), send, [keys.guild(guildId).overview()]);
 ```
 
 The third argument is every other key the write makes stale.
@@ -300,7 +300,7 @@ The third argument is every other key the write makes stale.
 | Shape                | When                                                   | Example               |
 | -------------------- | ------------------------------------------------------ | --------------------- |
 | **Write on change**  | Each control is an independent decision                | levelling, settings   |
-| **Draft, then Save** | The settings are _one_ decision, half-applied is wrong | audit log, treasure   |
+| **Draft, then Save** | The settings are _one_ decision, half-applied is wrong | audit log, honeypot   |
 | **Explicit publish** | The write has a side effect in a public channel        | verification, tickets |
 
 The third is the one people get wrong. Choosing a channel must **not** post a panel into it — posting is its own
@@ -322,7 +322,7 @@ Three files with their own segmented control is three places to fix an `aria-pre
 | `Card`                                                       | `padding="none" \| "compact" \| "default"`. `cardClass()` for an `<li>`    |
 | `Button`                                                     | `variant="primary" \| "secondary" \| "ghost" \| "destructive"`             |
 | `Badge`                                                      | `tone="muted" \| "success" \| "warning" \| "danger"`                       |
-| `StatTile`                                                   | Takes an **icon component**, not an element: `icon={Coins}`                |
+| `StatTile`                                                   | Takes an **icon component**, not an element: `icon={Users}`                |
 | `PageHeader`                                                 | `title`, `subtitle`, `action`, `server` — a breadcrumb, `back` — a link up |
 | `EmptyState`                                                 | Takes an **element**: `icon={<History size={28} />}`                       |
 | `Skeleton`                                                   | What `isPending` returns                                                   |
@@ -600,7 +600,7 @@ while the accent stays the one colour for what can be pressed. The groups follow
 | `--color-hue-green`     | `#047857` | `#3ddc97` | Community: welcome, birthdays, levelling, role menus, ideas |
 | `--color-hue-blue`      | `#1d4ed8` | `#60a5fa` | Messages, stats and information: sticky, scheduled, `info`  |
 | `--color-hue-red`       | `#b91c1c` | `#f87171` | Moderation and support: automod, cases, tickets, `owner`    |
-| `--color-hue-amber`     | `#a16207` | `#fbbf24` | Money: the economy, the casino, the lottery, treasure       |
+| `--color-hue-amber`     | `#a16207` | `#fbbf24` | The amber accent                                            |
 | `--color-hue-pink`      | `#be185d` | `#f472b6` | Entertainment: giveaways                                    |
 | `--color-hue-violet`    | `#6d28d9` | `#a78bfa` | Games: `fun` and `games`                                    |
 | `text-muted-foreground` | —         | —         | The bot's own settings: `settings`, `developer`             |
@@ -762,7 +762,7 @@ Three rules:
 | Beside a row or list item | 16   | Beside a label, `aria-hidden`                      |
 | A feature tile, a notice  | 18   | Beside a label, `aria-hidden`                      |
 | An empty state            | 28   | `EmptyState` takes an **element**, not a component |
-| A stat tile               | 14   | `StatTile` takes a **component**: `icon={Coins}`   |
+| A stat tile               | 14   | `StatTile` takes a **component**: `icon={Users}`   |
 
 **An icon is never the only label.** An icon-only button carries an `sr-only` span or an `aria-label`; the
 browser sweep counts controls whose accessible name is empty and fails on any.
@@ -822,7 +822,7 @@ reported a 500 as "No usage yet". Two things to check on any screen with a read:
   Order is the whole bug on a screen that edits a draft: `const [draft, setDraft] = useState(null)` filled from
   a `useEffect`, then `if (q.isPending || draft === null) return <Skeleton/>` above `if (q.isError)`. The draft
   never fills when the read fails, so the skeleton returns and the error branch below it is **unreachable** —
-  audit logging, treasure, tickets and lottery each shipped that way and rendered a blank page for ever.
+  audit logging and tickets each shipped that way and rendered a blank page for ever.
 - **A `??` fallback on a read is where empty and failed become the same screen.** With the error branch above it,
   the fallback is unreachable and `no-unnecessary-condition` will say so — that lint error is the tell.
 
@@ -931,17 +931,16 @@ about at configuration time rather than at the moment it fails to be assigned.
 **Who:** a manager dealing with somebody specific. The first journey that writes to a **person** rather than to
 a setting.
 
-1. `/guilds/:id/members` — everybody in the server, searched and filtered, with the money and levels boards as a tab.
+1. `/guilds/:id/members` — everybody in the server, searched and filtered, with the levels board as a tab.
 2. They open a member, or arrive directly at `…/members/:userId`.
 3. The page shows standing, roles, warnings and any live softban. `moderationProblem` travels in the response,
    so if the caller may not act on this member the controls are not rendered and the reason is shown once.
 4. Warnings are added with a reason; removed one at a time; **cleared only after typing the member's name**,
    because nothing recovers the record.
-5. Money is `$inc`-ed, and the route refuses a subtraction that would leave a negative balance.
-6. A level change hands out the role rewards that level earns, using the same function the message handler does.
-7. A level and an XP change are refused together, because setting a level rewrites the XP and accepting both would
+5. A level change hands out the role rewards that level earns, using the same function the message handler does.
+6. A level and an XP change are refused together, because setting a level rewrites the XP and accepting both would
    silently discard one.
-8. A softban can be lifted even though the member is not in the server — they are banned, so they have no roles
+7. A softban can be lifted even though the member is not in the server — they are banned, so they have no roles
    to compare, and running the hierarchy check there would refuse every lift.
 
 **The greying is a courtesy; `actOn()` is the gate**, asked again before every write.
@@ -998,7 +997,7 @@ typed field is the fourth case, saved when it is left, since a write per keystro
 `savesOnLeave(save)` goes on the element that holds it and its own buttons, never `onBlur` on the input alone.
 
 **Re-read before you write.** Every branch that changes data re-reads rather than trusting what the screen was rendered
-with. A balance shown 30 seconds ago may already be spent.
+with. A level shown 30 seconds ago may already have changed.
 
 ### 20.9 Confirmations — three tiers
 

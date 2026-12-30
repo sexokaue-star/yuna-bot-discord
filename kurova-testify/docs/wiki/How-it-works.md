@@ -5,7 +5,6 @@ docs under **How it works**, and in the repository under
 | Article                                                                            | What it covers                                                                            |
 | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | [One command, two surfaces](/docs/one-command-two-surfaces)                        | How every command runs as both `/ban` and `t?ban` from one file                           |
-| [The negative number that minted money](/docs/a-negative-number-that-minted-money) | A prefix command skipped a limit Discord enforces, and what now holds it on every surface |
 | [Switching off a whole feature](/docs/switching-features-off)                      | `DISABLED_FEATURES`, the declaration behind it, and the tests that keep the two in step   |
 | [Testing on three operating systems](/docs/testing-on-three-operating-systems)     | Skipping instead of passing, fixture dates, and the path separator that broke Windows     |
 

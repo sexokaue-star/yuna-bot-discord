@@ -12,7 +12,7 @@ import { parseCustomId } from "@core/button";
 import { checkCommand, checkContextMenu, missingPermissions } from "@core/checks";
 import { type TestifyClient } from "@core/client";
 import { reportDatabaseTrouble } from "@core/databaseDown";
-import { answerFailure, isEconomyButton, runButton, runCommand, toError } from "@core/errors";
+import { answerFailure, runButton, runCommand, toError } from "@core/errors";
 import { ErrorThrottle } from "@core/errorThrottle";
 import { defineEvent } from "@core/event";
 import { readerLanguage, say } from "@core/language";
@@ -32,14 +32,9 @@ import { commandIsOff, partIsOff } from "@testify/shared";
 
 type Answerable = RepliableInteraction | ContextMenuCommandInteraction;
 
-async function refuse(
-	interaction: Answerable,
-	refusal: Parameters<typeof refusalEmbed>[0],
-	economy = false,
-): Promise<void> {
-	// An economy refusal is a warning embed, like its errors; other categories keep the container.
+async function refuse(interaction: Answerable, refusal: Parameters<typeof refusalEmbed>[0]): Promise<void> {
 	const payload = { embeds: [refusalEmbed(refusal)], flags: MessageFlags.Ephemeral as const };
-	await interaction.reply(economy ? payload : containerPayload(payload));
+	await interaction.reply(containerPayload(payload));
 }
 
 /** A switched-off feature's button, command or action can still arrive from an old message or Discord's cached menu. */
@@ -167,7 +162,7 @@ export default defineEvent({
 					reason: refusal.reason,
 					channelId: interaction.channelId,
 				});
-				await refuse(interaction, refusal.failure, command.category === "economy");
+				await refuse(interaction, refusal.failure);
 				return;
 			}
 
@@ -209,7 +204,7 @@ export default defineEvent({
 		}
 
 		if (button.ownerOnly === true && args.at(-1) !== interaction.user.id) {
-			await refuse(interaction, say(readerLanguage(interaction), "notYours"), isEconomyButton(id));
+			await refuse(interaction, say(readerLanguage(interaction), "notYours"));
 			return;
 		}
 

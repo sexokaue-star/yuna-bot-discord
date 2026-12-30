@@ -39,11 +39,11 @@ describe("the blacklist tab", () => {
 
 		renderTab();
 		await user.type(await screen.findByLabelText("User ID"), "100000000000000123");
-		await user.type(screen.getByLabelText(/Reason/), "Abusing the economy");
+		await user.type(screen.getByLabelText(/Reason/), "Abusing the bot");
 		await user.click(screen.getByRole("button", { name: /Block them/ }));
 
 		await waitFor(() => {
-			expect(sent).toEqual({ userId: "100000000000000123", reason: "Abusing the economy" });
+			expect(sent).toEqual({ userId: "100000000000000123", reason: "Abusing the bot" });
 		});
 		expect(await screen.findByText("Saved")).toHaveAttribute("role", "status");
 		expect(screen.getByLabelText("User ID")).toHaveFocus();

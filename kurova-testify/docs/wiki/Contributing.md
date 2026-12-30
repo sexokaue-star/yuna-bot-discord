@@ -24,7 +24,7 @@ that server only.
 1. **Cut a branch from the latest `develop`,** named `testify/<type>-<nn>`, where the type is `feature`, `bugfix`,
    `chore` or `docs`.
 2. **Run `npm run check` before you commit.** It runs the type check, the linter, the format check and the tests.
-3. **Commit as `type: Capitalized subject`,** such as `fix: Stop the casino paying twice`. A hook checks it, and
+3. **Commit as `type: Capitalized subject`,** such as `fix: Stop a giveaway drawing twice`. A hook checks it, and
    `npm run commit` writes one for you.
 4. **Open the pull request against `develop`,** never `main`. CI runs on every push, with the tests on Windows.
 

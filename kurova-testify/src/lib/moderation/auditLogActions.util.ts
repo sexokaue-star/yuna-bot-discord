@@ -127,11 +127,15 @@ export async function sendAuditLogTest(
 ): Promise<AuditLogTestResult> {
 	const stored = await getAuditLogConfig(guild.id);
 	if (stored === null) {
-		throw new UserFacingError("O registro de auditoria está desligado, então não há para onde enviar um teste. Ligue-o primeiro.");
+		throw new UserFacingError(
+			"O registro de auditoria está desligado, então não há para onde enviar um teste. Ligue-o primeiro.",
+		);
 	}
 	const events = resolveEnabled(stored.enabledLogs);
 	if (events.length === 0) {
-		throw new UserFacingError("Todos os eventos estão desligados, então nada é postado em lugar nenhum. Ligue alguns primeiro.");
+		throw new UserFacingError(
+			"Todos os eventos estão desligados, então nada é postado em lugar nenhum. Ligue alguns primeiro.",
+		);
 	}
 
 	const at = Date.now();

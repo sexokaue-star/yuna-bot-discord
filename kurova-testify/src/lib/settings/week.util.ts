@@ -6,7 +6,6 @@ import { listSchedules, type StoredSchedule } from "@database/repositories/sched
 import { readBirthdaySettings } from "@lib/birthdays/birthdayActions.util";
 import { daysUntil } from "@lib/birthdays/birthdays.util";
 import { canPostIn } from "@lib/discord/channels.util";
-import { readLottery } from "@lib/economy/lotteryActions.util";
 import { listGiveaways } from "@lib/giveaways/giveawayActions.util";
 import { nextAfter } from "@lib/scheduledMessages/scheduledMessages.util";
 import { type BotFeature, type GuildWeek, NONE_OFF, WEEK_LIMITS, type WeekEvent } from "@testify/shared";
@@ -42,9 +41,8 @@ export async function readWeek(
 	const to = new Date(now.getTime() + WEEK_LIMITS.days * DAY_MS);
 	const within = (at: Date): boolean => at >= now && at < to;
 
-	const [schedules, lottery, giveaways, birthdaySettings, birthdays] = await Promise.all([
+	const [schedules, giveaways, birthdaySettings, birthdays] = await Promise.all([
 		listSchedules(guild.id),
-		off.has("lottery") ? null : readLottery(guild.id),
 		off.has("giveaways") ? [] : listGiveaways(client, guild.id),
 		off.has("birthdays") ? null : readBirthdaySettings(guild),
 		off.has("birthdays") ? [] : listBirthdays(guild.id),
@@ -72,15 +70,6 @@ export async function readWeek(
 				prize: row.prize,
 			})),
 	];
-
-	if (
-		lottery?.enabled === true &&
-		!lottery.frozen &&
-		lottery.nextDrawAt !== null &&
-		within(new Date(lottery.nextDrawAt))
-	) {
-		events.push({ kind: "lottery", at: lottery.nextDrawAt, prizePool: lottery.prizePool });
-	}
 
 	// Only while birthday posts can go out: a birthday the server will not mark is not something the bot will do.
 	if (birthdaySettings?.enabled === true && birthdaySettings.canSend) {

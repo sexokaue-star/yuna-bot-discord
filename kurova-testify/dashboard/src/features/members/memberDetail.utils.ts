@@ -56,13 +56,6 @@ export function statsOf(detail: MemberDetail, t: TFunction): { label: string; va
 	const rows: { label: string; value: string }[] = [];
 	const rank = (value: number | null): string => (value === null ? t("members.unranked") : `#${formatNumber(value)}`);
 
-	if (detail.economy !== null) {
-		rows.push(
-			{ label: t("members.wallet"), value: formatNumber(detail.economy.wallet) },
-			{ label: t("members.bank"), value: formatNumber(detail.economy.bank) },
-			{ label: t("members.moneyRank"), value: rank(detail.economy.rank) },
-		);
-	}
 	if (detail.levels !== null) {
 		rows.push(
 			{ label: t("members.level"), value: formatNumber(detail.levels.level) },

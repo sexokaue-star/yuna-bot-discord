@@ -67,7 +67,6 @@ describe("the member detail page", () => {
 		expect(await screen.findByText("You cannot moderate somebody above you.")).toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Add warning" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: /Clear every warning/ })).not.toBeInTheDocument();
-		expect(screen.queryByRole("heading", { name: "Money" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("heading", { name: "Level and XP" })).not.toBeInTheDocument();
 	});
 
@@ -123,7 +122,7 @@ describe("the member detail page", () => {
 				http.post(`/api/guilds/${GUILD}/members/${USER}/kick`, () =>
 					HttpResponse.json({ error: { code: "bad_request", message: "They are above me." } }, { status: 400 }),
 				),
-				http.patch(`/api/guilds/${GUILD}/members/${USER}/money`, () => HttpResponse.json(memberDetail)),
+				http.patch(`/api/guilds/${GUILD}/members/${USER}/level`, () => HttpResponse.json(memberDetail)),
 			);
 			renderPage();
 			await userEvent.click(await screen.findByRole("button", { name: /^Kick$/ }));
@@ -134,8 +133,8 @@ describe("the member detail page", () => {
 			expect(await screen.findByText("They are above me.")).toBeInTheDocument();
 			expect(screen.getByLabelText("Reason")).toHaveValue("Raiding");
 
-			await userEvent.type(screen.getByLabelText("Amount"), "5");
-			await userEvent.click(screen.getByRole("button", { name: "Add to wallet" }));
+			await userEvent.type(screen.getByLabelText(/Set the level to/), "20");
+			await userEvent.click(screen.getByRole("button", { name: "Set level" }));
 
 			await waitFor(() => {
 				expect(screen.queryByText("They are above me.")).not.toBeInTheDocument();
@@ -164,33 +163,19 @@ describe("the member detail page", () => {
 		});
 	});
 
-	describe("the money controls", () => {
-		/** Add stays available on the same amount, so the refusal has to be about Take alone. */
-		it("refuses to take more than they hold, but still offers to add it", async () => {
-			renderPage();
-			await screen.findByRole("heading", { name: "Money" });
-
-			await userEvent.type(screen.getByLabelText("Amount"), "999999");
-
-			expect(screen.getByRole("button", { name: /Take from wallet/ })).toBeDisabled();
-			expect(screen.getByRole("button", { name: /Add to wallet/ })).toBeEnabled();
-			expect(screen.getByText(/only have 5,000 in their wallet/i)).toBeInTheDocument();
-		});
-	});
-
-	/** Every refusal on this page was once at its foot, three phone screens below the money it was about. */
+	/** Every refusal on this page was once at its foot, three phone screens below the change it was about. */
 	it("says why a change was refused beside what was refused", async () => {
 		server.use(
-			http.patch(`/api/guilds/${GUILD}/members/${USER}/money`, () =>
-				HttpResponse.json({ error: { code: "conflict", message: "They spent it meanwhile." } }, { status: 409 }),
+			http.patch(`/api/guilds/${GUILD}/members/${USER}/level`, () =>
+				HttpResponse.json({ error: { code: "conflict", message: "They levelled meanwhile." } }, { status: 409 }),
 			),
 		);
 		renderPage();
-		await userEvent.type(await screen.findByLabelText("Amount"), "5");
-		const take = screen.getByRole("button", { name: "Take from wallet" });
+		await userEvent.type(await screen.findByLabelText(/Set the level to/), "20");
+		const take = screen.getByRole("button", { name: "Set level" });
 		await userEvent.click(take);
 
-		const refusal = await screen.findByText("They spent it meanwhile.");
+		const refusal = await screen.findByText("They levelled meanwhile.");
 		expect(take.closest("section")?.nextElementSibling).toContainElement(refusal);
 	});
 

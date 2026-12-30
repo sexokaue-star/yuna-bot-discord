@@ -21,9 +21,7 @@ import {
 	ShieldCheck,
 	Pin,
 	SlidersHorizontal,
-	Dices,
 	ChartPie,
-	Coins,
 	MessagesSquare,
 	Terminal,
 	TrendingUp,
@@ -39,7 +37,6 @@ import {
 	Mailbox,
 	Magnet,
 	Mails,
-	Ticket,
 	type LucideIcon,
 	Gauge,
 	Hash,
@@ -48,10 +45,8 @@ import {
 	Inbox,
 	KeyRound,
 	Gift,
-	Gem,
 	Star,
 	Volume2,
-	Wallet,
 } from "lucide-react";
 import { type TranslationKey } from "@/i18n";
 
@@ -216,16 +211,6 @@ export function navigationFor({ guild, isOwner, mayGrant = false, featuresOff }:
 							hintKey: "nav.memberCountHint",
 						},
 						{ to: at("/bot-stats"), labelKey: "nav.botStats", icon: Gauge, hintKey: "nav.botStatsHint" },
-					],
-				},
-				{
-					labelKey: "nav.economy",
-					icon: Coins,
-					items: [
-						{ to: at("/economy"), labelKey: "nav.economyRates", icon: Wallet, hintKey: "nav.economyRatesHint" },
-						{ to: at("/treasure"), labelKey: "nav.treasure", icon: Gem, hintKey: "nav.treasureHint" },
-						{ to: at("/lottery"), labelKey: "nav.lottery", icon: Ticket, hintKey: "nav.lotteryHint" },
-						{ to: at("/casino"), labelKey: "nav.casino", icon: Dices, hintKey: "nav.casinoHint" },
 					],
 				},
 			],

@@ -60,7 +60,7 @@ describe("the back up and copy page", () => {
 	/** A backup is the reader's own reads, so a section they may not read never ends up in the file. */
 	it("downloads what the reader can read and says what it left out", async () => {
 		server.use(
-			http.get(`/api/guilds/${GUILD}/treasure`, () =>
+			http.get(`/api/guilds/${GUILD}/starboard`, () =>
 				HttpResponse.json({ error: { code: "forbidden", message: "x" } }, { status: 403 }),
 			),
 		);
@@ -79,12 +79,11 @@ describe("the back up and copy page", () => {
 		});
 		await userEvent.click(download);
 
-		expect(await screen.findByText(/Left out, because you cannot read them here: Treasure/)).toBeInTheDocument();
+		expect(await screen.findByText(/Left out, because you cannot read them here: Starboard/)).toBeInTheDocument();
 		expect(click).toHaveBeenCalledTimes(1);
 		const document = JSON.parse(await saved[0]!.text()) as BackupDocument;
 		expect(document.kind).toBe("testify-backup");
-		expect(Object.keys(document.sections)).toContain("starboard.update");
-		expect(Object.keys(document.sections)).not.toContain("treasure.update");
+		expect(Object.keys(document.sections)).not.toContain("starboard.update");
 		click.mockRestore();
 	});
 

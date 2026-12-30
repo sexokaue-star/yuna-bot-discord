@@ -1,6 +1,6 @@
 # Testing
 
-`tests/` mirrors `src/`. Tests drop the source suffix (`shopScreen.util.ts` → `shopScreen.test.ts`).
+`tests/` mirrors `src/`. Tests drop the source suffix (`ticketScreen.util.ts` → `ticketScreen.test.ts`).
 `tests/setup.ts` runs via `setupFilesAfterEnv` and empties every module-level cache between tests, but only in a suite
 that loaded the module: loading discord.js and Mongoose just to empty a cache cost most of a second per suite, half of
 the whole run. A new cache adds its reset to the list there. Coverage thresholds are **75% statements / lines /
@@ -78,5 +78,5 @@ allowlist in the same pass.
 > [!NOTE]
 > When a test disagrees with the code, **the code is not automatically wrong.** Three times in this repo's
 > history the test was the thing at fault: `humanisePermission` lowercases deliberately,
-> `buildSlashCommand` does not reorder required options, and pets deliberately cost more to feed than they earn.
+> `buildSlashCommand` does not reorder required options, and a level's XP curve is deliberately steep.
 > Read the code and decide which is right before changing either.

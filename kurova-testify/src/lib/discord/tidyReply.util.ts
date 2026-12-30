@@ -29,8 +29,6 @@ export async function replyTemporarily(
 	content: EmbedBuilder,
 	afterMs: number = TIDY_AFTER_MS,
 	quiet = false,
-	/** Economy warnings stay the coloured embed they were built as, rather than becoming a container. */
-	asBuilt = false,
 ): Promise<void> {
 	if (!canReplyWithEmbed(message)) return;
 
@@ -39,7 +37,7 @@ export async function replyTemporarily(
 		failIfNotExists: false,
 		...(quiet ? { allowedMentions: { parse: [], repliedUser: false } } : {}),
 	};
-	const sent = await message.reply(asBuilt ? payload : containerPayload(payload));
+	const sent = await message.reply(containerPayload(payload));
 
 	client.timers.after(`tidy:${sent.id}`, afterMs, async () => {
 		await sent.delete().catch(() => null);

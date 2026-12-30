@@ -28,7 +28,7 @@ export function erasePanel(userId: string, notice?: string): ContainerMessage {
 		text(
 			[
 				"### O que sai",
-				"- Sua carteira, banco, itens e pets, seus registros do cassino, seus níveis e XP, e seus bilhetes de loteria.",
+				"- Seus níveis e XP.",
 				"- Seus aniversários, lembretes, recados de ausência e perfil, as ideias que você postou e as postagens delas, seus votos em outras ideias, e os joinhas que você deu nas notificações do bot.",
 				`- Os comandos que você usou, quantas mensagens enviou por dia, quando entrou ou saiu, as mensagens que mandou direto para ${botName()}, e todos os logins no painel.`,
 			].join("\n"),

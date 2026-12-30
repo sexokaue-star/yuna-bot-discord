@@ -13,7 +13,7 @@ const IDEA: StoredIdea = {
 	messageId: "500000000000000001",
 	authorId: "100000000000000002",
 	authorName: "alice",
-	text: "A pets channel",
+	text: "A movie channel",
 	status: "open",
 	reason: "",
 	decidedBy: null,

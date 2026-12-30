@@ -87,7 +87,9 @@ export async function applyRaidSettings(
 		if (problem !== null) throw new UserFacingError(problem);
 	}
 	if (patch.enabled === true && !raidHasWork(next)) {
-		throw new UserFacingError("Defina uma idade mínima de conta ou um canal de alertas antes de ativar a proteção contra raid.");
+		throw new UserFacingError(
+			"Defina uma idade mínima de conta ou um canal de alertas antes de ativar a proteção contra raid.",
+		);
 	}
 
 	await saveRaidSettings(guild.id, { ...next, enabled: next.enabled && raidHasWork(next) }, updatedBy);

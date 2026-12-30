@@ -2,7 +2,6 @@ import { type ChannelSummary, type GuildWeek, type WeekEvent } from "@testify/sh
 import { type TFunction } from "i18next";
 import { channelLabel } from "@/lib/channels";
 import { weekdayDate } from "@/lib/datetime";
-import { formatNumber } from "@/lib/intl";
 
 interface WeekDay {
 	key: string;
@@ -38,8 +37,6 @@ export function eventTitle(event: WeekEvent, channels: readonly ChannelSummary[]
 	switch (event.kind) {
 		case "scheduled":
 			return t("week.scheduled", { channel: channelLabel(channels, event.channelId, t) });
-		case "lottery":
-			return t("week.lottery");
 		case "giveaway":
 			return t("week.giveaway", { prize: event.prize });
 		case "birthday":
@@ -51,8 +48,6 @@ export function eventDetail(event: WeekEvent, channels: readonly ChannelSummary[
 	switch (event.kind) {
 		case "scheduled":
 			return event.message.split("\n")[0];
-		case "lottery":
-			return t("week.lotteryPot", { pot: formatNumber(event.prizePool) });
 		case "giveaway":
 			return channelLabel(channels, event.channelId, t, "title");
 		case "birthday":
@@ -62,7 +57,6 @@ export function eventDetail(event: WeekEvent, channels: readonly ChannelSummary[
 
 export const EVENT_PATHS: Record<WeekEvent["kind"], string> = {
 	scheduled: "/scheduled-messages",
-	lottery: "/lottery",
 	giveaway: "/giveaways",
 	birthday: "/birthdays",
 };

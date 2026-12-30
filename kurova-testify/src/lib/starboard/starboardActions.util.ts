@@ -88,7 +88,9 @@ export function parseThreshold(input: string): number {
 	const { minThreshold, maxThreshold } = STARBOARD_LIMITS;
 
 	if (!Number.isInteger(value) || value < minThreshold || value > maxThreshold) {
-		throw new UserFacingError(`Escolha um número inteiro de estrelas de ${String(minThreshold)} a ${String(maxThreshold)}.`);
+		throw new UserFacingError(
+			`Escolha um número inteiro de estrelas de ${String(minThreshold)} a ${String(maxThreshold)}.`,
+		);
 	}
 	return value;
 }
@@ -171,7 +173,9 @@ function shownInPost(component: unknown, found: { texts: string[]; thumbnail: st
  * is rebuilt from what it already shows; a repost from before the containers is converted on this edit.
  */
 function recountPost(message: Message, guildId: string, post: StoredStarPost, stars: number): MessageEditOptions {
-	const jump: ContainerPart = row(linkButton("Ir para a mensagem", channelUrl(guildId, post.channelId, post.messageId)));
+	const jump: ContainerPart = row(
+		linkButton("Ir para a mensagem", channelUrl(guildId, post.channelId, post.messageId)),
+	);
 	const line = starLine(stars, post.channelId);
 
 	if (message.embeds.length > 0) {
@@ -248,7 +252,8 @@ export async function handleStarChange(
 	};
 
 	const settings = await getStarboardSettings(guild.id);
-	if (settings?.enabled !== true || settings.channelId === null) return trace("Os destaques estão desligados neste servidor.");
+	if (settings?.enabled !== true || settings.channelId === null)
+		return trace("Os destaques estão desligados neste servidor.");
 	// Stars on the board itself would repost the board to itself.
 	if (partial.message.channelId === settings.channelId) return trace("Um ⭐ no próprio quadro não conta.");
 
@@ -274,7 +279,8 @@ export async function handleStarChange(
 		return trace("Um ⭐ em um canal restrito por idade não chega a um quadro que não é restrito.");
 
 	let existing = await findStarPost(guild.id, message.id);
-	if (existing?.removed === true) return trace("Um moderador tirou a republicação desta mensagem, então ela fica fora.");
+	if (existing?.removed === true)
+		return trace("Um moderador tirou a republicação desta mensagem, então ela fica fora.");
 	if (
 		existing?.boardMessageId === null &&
 		(await releaseStaleClaim(guild.id, message.id, new Date(Date.now() - STALE_CLAIM_MS)))
@@ -374,7 +380,9 @@ export async function addToStarboard(message: Message<true>): Promise<{ channelI
 		throw new UserFacingError("O canal do quadro sumiu. Escolha outro com `/starboard`.");
 	}
 	if (ageRestricted(message.channel) && !ageRestricted(board)) {
-		throw new UserFacingError("Uma mensagem de um canal restrito por idade não pode ir para um quadro que não é restrito.");
+		throw new UserFacingError(
+			"Uma mensagem de um canal restrito por idade não pode ir para um quadro que não é restrito.",
+		);
 	}
 
 	const existing = await findStarPost(guild.id, message.id);

@@ -79,7 +79,9 @@ export async function changeNotice(id: string, patch: NoticePatch, now = new Dat
 	if (valid.startsAt !== undefined || valid.endsAt !== undefined) {
 		const current = await readNotice(id);
 		if (valid.startsAt !== undefined && !isScheduled(current, now)) {
-			throw new UserFacingError("Ela já está no ar, então o horário de publicação não pode ser mudado. Remova e poste de novo.");
+			throw new UserFacingError(
+				"Ela já está no ar, então o horário de publicação não pode ser mudado. Remova e poste de novo.",
+			);
 		}
 		refuseTiming(
 			{

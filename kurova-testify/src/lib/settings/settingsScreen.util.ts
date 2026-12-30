@@ -1,6 +1,6 @@
 import { ButtonStyle, type ChannelType } from "discord.js";
-import { KV_EMOJIS } from "@config/emojis";
 import { type Category } from "@config/categories";
+import { KV_EMOJIS } from "@config/emojis";
 import { customId } from "@core/button";
 import { button, channelSelect, row } from "@lib/discord/components.util";
 import { container, containerMessage, divider, sectionWithButton, text } from "@lib/discord/containers.util";

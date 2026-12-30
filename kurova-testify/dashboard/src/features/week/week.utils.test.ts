@@ -3,7 +3,7 @@ import { eventDetail, groupByDay } from "@/features/week/week.utils";
 import { weekdayDate } from "@/lib/datetime";
 import { t } from "@/test/english";
 
-const lottery = (at: Date): WeekEvent => ({ kind: "lottery", at: at.toISOString(), prizePool: 500 });
+const birthday = (at: Date): WeekEvent => ({ kind: "birthday", at: at.toISOString(), userId: "1", name: "kate" });
 
 describe("groupByDay", () => {
 	/** Days are the reader's own, so a late-evening post stays under today rather than moving to tomorrow by UTC. */
@@ -11,7 +11,7 @@ describe("groupByDay", () => {
 		const now = new Date(2026, 7, 3, 9, 0);
 		const later = new Date(2026, 7, 6, 12, 0);
 		const days = groupByDay(
-			[lottery(new Date(2026, 7, 3, 23, 30)), lottery(new Date(2026, 7, 4, 8, 0)), lottery(later)],
+			[birthday(new Date(2026, 7, 3, 23, 30)), birthday(new Date(2026, 7, 4, 8, 0)), birthday(later)],
 			t,
 			now,
 		);

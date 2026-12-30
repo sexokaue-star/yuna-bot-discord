@@ -148,7 +148,7 @@ describe("runCommand", () => {
 	it("returns no reference for a failure that was not logged as a bug", async () => {
 		const client = createMockClient({ logger: { error: jest.fn() } } as never);
 
-		const refusal = new UserFacingError("You need 500 more coins.");
+		const refusal = new UserFacingError("You need 500 more XP.");
 		const outcome = await runCommand(
 			createMockInteraction(),
 			command(() => Promise.reject(refusal)),
@@ -199,7 +199,7 @@ describe("runCommand", () => {
 
 		expect(deleteReply).not.toHaveBeenCalled();
 		expect(interaction.editReply).not.toHaveBeenCalled();
-		// Board is an economy button, so the failure is a red embed, not a container.
+		// The failure is a red embed, not a container.
 		expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.Ephemeral }));
 		const sent = (
 			(interaction.followUp as jest.Mock).mock.calls as [{ embeds: { data: { color: number } }[] }][]
@@ -255,13 +255,13 @@ describe("the error channel", () => {
 
 	it("names the button and its custom ID when a button failed", async () => {
 		const send = jest.fn((_payload: unknown) => Promise.resolve({}));
-		const interaction = createMockInteraction({ overrides: { customId: "shop:buy:1" } as never });
+		const interaction = createMockInteraction({ overrides: { customId: "ticket:open:1" } as never });
 
-		await runButton(interaction as never, boom, clientWithChannel(send, "123"), "shop");
+		await runButton(interaction as never, boom, clientWithChannel(send, "123"), "ticket");
 
 		const built = JSON.stringify(send.mock.calls[0]?.[0]);
-		expect(built).toContain("❌ Button failed · shop");
-		expect(built).toContain("shop:buy:1");
+		expect(built).toContain("❌ Button failed · ticket");
+		expect(built).toContain("ticket:open:1");
 	});
 
 	/** The post waited for Discord's rate limit in a burst of failures, and the reader's three seconds ran out behind it. */

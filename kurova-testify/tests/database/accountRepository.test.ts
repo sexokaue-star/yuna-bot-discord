@@ -8,15 +8,11 @@ import { AutoResponderEntry } from "@database/models/autoResponder.schema";
 import { BirthdaySettingsConfig, SharedBirthday } from "@database/models/birthday.schema";
 import { BotSettingsConfig } from "@database/models/botSettings.schema";
 import { FixedStats } from "@database/models/botStats.schema";
-import { CasinoHand } from "@database/models/casinoHand.schema";
-import { CasinoSettingsConfig } from "@database/models/casinoSettings.schema";
-import { CasinoStats } from "@database/models/casinoStats.schema";
 import { CommandToggleConfig } from "@database/models/commandToggles.schema";
 import { Counting } from "@database/models/counting.schema";
 import { DashboardAccess } from "@database/models/dashboardAccess.schema";
 import { DashboardAudits } from "@database/models/dashboardAudit.schema";
 import { DashboardSessions } from "@database/models/dashboardSession.schema";
-import { Economy } from "@database/models/economy.schema";
 import { Giveaway } from "@database/models/giveaway.schema";
 import { GoodbyeSettingsConfig } from "@database/models/goodbye.schema";
 import { HoneypotConfig } from "@database/models/honeypot.schema";
@@ -24,7 +20,6 @@ import { Idea, IdeaSettingsConfig } from "@database/models/idea.schema";
 import { MemberDays, MemberMoves } from "@database/models/insights.schema";
 import { InviteJoin, InviteSettingsConfig } from "@database/models/invite.schema";
 import { UserLevel } from "@database/models/levelling.schema";
-import { Lottery } from "@database/models/lottery.schema";
 import { ModCaseEntry, ModCaseSettings } from "@database/models/modCase.schema";
 import { Blacklist, DmLog, Softban, WarnLadderConfig, Warnings } from "@database/models/moderation.schema";
 import { ModmailSettingsConfig, ModmailThread } from "@database/models/modmail.schema";
@@ -33,13 +28,10 @@ import { Profile } from "@database/models/profile.schema";
 import { RaidSettingsConfig } from "@database/models/raid.schema";
 import { Reminder } from "@database/models/reminder.schema";
 import { RoleMenu } from "@database/models/roleMenu.schema";
-import { RouletteRound } from "@database/models/rouletteRound.schema";
 import { ScheduledPost } from "@database/models/scheduledMessage.schema";
-import { ShopRoleEntry } from "@database/models/shopRole.schema";
 import { StarboardSettingsConfig, StarPost } from "@database/models/starboard.schema";
 import { TempChannel, TempVoiceSettingsConfig } from "@database/models/tempVoice.schema";
 import { Ticket } from "@database/models/tickets.schema";
-import { TreasureConfig } from "@database/models/treasure.schema";
 import { TuningConfig } from "@database/models/tuning.schema";
 import { PendingVerify, VerifyConfig } from "@database/models/verification.schema";
 import { ERASURE, eraseUserData } from "@database/repositories/accountRepository";
@@ -61,17 +53,14 @@ const NOT_A_PERSON = new Set([
 	"boardChannelId",
 	"boardMessageId",
 	"botChannelId",
-	"businessId",
 	"categoryId",
 	"channelId",
 	"djRoleIds",
 	"everyoneRoleId",
 	"guildId",
 	"handlerRoleId",
-	"houseId",
 	"ignoredChannelIds",
 	"ignoredRoleIds",
-	"itemId",
 	"lastMessageId",
 	"levelUpChannelId",
 	"lobbyChannelId",
@@ -79,7 +68,6 @@ const NOT_A_PERSON = new Set([
 	"memberChannelId",
 	"messageId",
 	"noticeId",
-	"petId",
 	"pingRoleId",
 	"postId",
 	"roleId",
@@ -144,7 +132,6 @@ const SETTINGS = [
 	AutoResponderEntry,
 	BirthdaySettingsConfig,
 	BotSettingsConfig,
-	CasinoSettingsConfig,
 	CommandToggleConfig,
 	GoodbyeSettingsConfig,
 	HoneypotConfig,
@@ -158,18 +145,14 @@ const SETTINGS = [
 	StarboardSettingsConfig,
 	TempVoiceSettingsConfig,
 	TuningConfig,
-	ShopRoleEntry,
 ] as const;
 
 const THEIRS = [
 	AfkStatus,
 	Appeal,
 	SharedBirthday,
-	CasinoHand,
-	CasinoStats,
 	DashboardAccess,
 	DashboardSessions,
-	Economy,
 	MemberDays,
 	MemberMoves,
 	ModmailThread,
@@ -187,7 +170,6 @@ describeWithMongo("eraseUserData", () => {
 		await Promise.all(THEIRS.map((model) => model.collection.insertOne({ guildId: GUILD, userId: PERSON })));
 		await Promise.all(SETTINGS.map((model) => model.collection.insertOne({ guildId: GUILD, updatedBy: PERSON })));
 		await Promise.all([
-			Economy.collection.insertOne({ guildId: GUILD, userId: OTHER, lastRobbedBy: PERSON }),
 			Counting.collection.insertOne({ guildId: GUILD, lastUserId: PERSON }),
 			Appeal.collection.insertMany([
 				{ guildId: OTHER_GUILD, userId: PERSON, channelId: "400000000000000002", messageId: "500000000000000002" },
@@ -217,25 +199,6 @@ describeWithMongo("eraseUserData", () => {
 					decidedByName: "person",
 				},
 			]),
-			Lottery.collection.insertOne({
-				guildId: GUILD,
-				createdBy: PERSON,
-				lastModifiedBy: PERSON,
-				entries: [
-					{ userId: PERSON, userTag: "person", tickets: 2 },
-					{ userId: OTHER, userTag: "other", tickets: 1 },
-				],
-				history: [
-					{
-						winners: [
-							{ userId: PERSON, userTag: "person", prizeAmount: 5 },
-							{ userId: OTHER, userTag: "other" },
-						],
-					},
-					{ winners: [] },
-				],
-			}),
-			TreasureConfig.collection.insertOne({ guildId: GUILD, createdBy: PERSON, lastModifiedBy: PERSON }),
 			WarnLadderConfig.collection.insertOne({ guildId: GUILD, lastModifiedBy: PERSON }),
 			Warnings.collection.insertMany([
 				{ guildId: GUILD, userId: PERSON, userTag: "person", warnings: [{ executorId: OTHER, executorTag: "other" }] },
@@ -289,13 +252,6 @@ describeWithMongo("eraseUserData", () => {
 				winnerIds: [PERSON, OTHER],
 				hostedBy: `<@${PERSON}>`,
 			}),
-			RouletteRound.collection.insertOne({
-				guildId: GUILD,
-				hostId: PERSON,
-				hostName: "person",
-				status: "settled",
-				players: { [PERSON]: { name: "person", bets: [] }, [OTHER]: { name: "other", bets: [] } },
-			}),
 		]);
 	}
 
@@ -324,7 +280,6 @@ describeWithMongo("eraseUserData", () => {
 		expect(left.every((count) => count === 0)).toBe(true);
 		expect(await DmLog.collection.countDocuments({ authorId: PERSON })).toBe(0);
 		expect(await Idea.collection.countDocuments({ authorId: PERSON })).toBe(0);
-		expect(await Economy.collection.findOne({ userId: OTHER })).toMatchObject({ lastRobbedBy: null });
 
 		const settings = await Promise.all(SETTINGS.map(async (model) => model.collection.findOne({ guildId: GUILD })));
 		expect(settings.map((record): unknown => record?.["updatedBy"])).toEqual(SETTINGS.map(() => null));
@@ -337,25 +292,6 @@ describeWithMongo("eraseUserData", () => {
 			decidedByName: null,
 		});
 
-		const lottery = await Lottery.collection.findOne({ guildId: GUILD });
-		expect(lottery).toMatchObject({
-			createdBy: DELETED_USER_ID,
-			lastModifiedBy: DELETED_USER_ID,
-			entries: [{ userId: OTHER }],
-			history: [
-				{
-					winners: [
-						{ userId: DELETED_USER_ID, userTag: DELETED_USER_NAME },
-						{ userId: OTHER, userTag: "other" },
-					],
-				},
-				{ winners: [] },
-			],
-		});
-		expect(await TreasureConfig.collection.findOne({ guildId: GUILD })).toMatchObject({
-			createdBy: DELETED_USER_ID,
-			lastModifiedBy: DELETED_USER_ID,
-		});
 		expect(await WarnLadderConfig.collection.findOne({ guildId: GUILD })).toMatchObject({
 			lastModifiedBy: DELETED_USER_ID,
 		});
@@ -404,10 +340,6 @@ describeWithMongo("eraseUserData", () => {
 		const giveaway = await Giveaway.collection.findOne({ messageId: "5" });
 		expect(giveaway).toMatchObject({ winnerIds: [DELETED_USER_ID, OTHER] });
 		expect(giveaway).not.toHaveProperty("hostedBy");
-
-		const round = await RouletteRound.collection.findOne({ guildId: GUILD });
-		expect(round).toMatchObject({ hostId: DELETED_USER_ID, hostName: DELETED_USER_NAME });
-		expect(Object.keys((round?.["players"] ?? {}) as object)).toEqual([OTHER]);
 	});
 });
 

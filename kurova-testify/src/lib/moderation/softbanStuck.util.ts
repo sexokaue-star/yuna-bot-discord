@@ -46,7 +46,9 @@ async function tellSomebody(guild: Guild, softban: SoftbanEntry, notice: EmbedBu
 		const member = await memberIn(guild, id);
 		if (member !== null && (await notifyTarget(member.user, notice)) !== null) return;
 	}
-	throw new Error("Não há registro de casos onde eu possa postar, e nem o moderador nem o dono aceitam minhas mensagens.");
+	throw new Error(
+		"Não há registro de casos onde eu possa postar, e nem o moderador nem o dono aceitam minhas mensagens.",
+	);
 }
 
 /** Once for each softban Discord refused to end. Never throws, so the ones after it in the queue are still lifted. */

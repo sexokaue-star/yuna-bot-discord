@@ -16,7 +16,7 @@ const VIEWER_LABEL = 44;
 const FOOTER = 60;
 const RADIUS = 28;
 
-/** Kurova black, white and silver; gold is kept for the money board's figures. */
+/** Kurova black, white and silver. */
 const INK = {
 	backdropTop: "#050505",
 	backdropBottom: "#161616",
@@ -29,7 +29,6 @@ const INK = {
 } as const;
 
 const THEMES: Record<BoardTheme, { accent: string; deep: string; glow: string }> = {
-	money: { accent: "#f5c542", deep: "#b8860b", glow: "rgba(245, 197, 66, 0.26)" },
 	levels: { accent: "#e8e8e8", deep: "#8a8a8a", glow: "rgba(192, 192, 192, 0.24)" },
 };
 
@@ -113,17 +112,7 @@ function header(draw: SKRSContext2D, card: BoardCard): void {
 	draw.fillStyle = fill;
 	roundedRect(draw, PADDING, top, tile, tile, 24);
 	draw.fill();
-	if (card.theme === "money") {
-		drawText(draw, "$", PADDING + tile / 2, top + tile / 2 + 2, {
-			size: 48,
-			weight: 700,
-			family: DISPLAY,
-			colour: INK.onMedal,
-			align: "center",
-		});
-	} else {
-		star(draw, PADDING + tile / 2, top + tile / 2 + 2, 26);
-	}
+	star(draw, PADDING + tile / 2, top + tile / 2 + 2, 26);
 
 	const left = PADDING + tile + 26;
 	const room = WIDTH - left - PADDING - 140;

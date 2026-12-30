@@ -24,9 +24,6 @@ jest.mock("@database/repositories/dashboardAccessRepository", () => ({
 	findAccess: jest.fn(() => Promise.resolve(null)),
 	markAccessSeen: jest.fn(() => Promise.resolve()),
 }));
-jest.mock("@database/repositories/casinoRepository", () => ({
-	getCasinoSettings: jest.fn(() => Promise.resolve(null)),
-}));
 jest.mock("@database/repositories/antiLinkRepository", () => ({
 	getAntiLink: jest.fn(() => Promise.resolve(null)),
 }));
@@ -73,9 +70,6 @@ jest.mock("@database/repositories/welcomeRepository", () => ({
 jest.mock("@database/repositories/stickyRepository", () => ({
 	listSticky: jest.fn(() => Promise.resolve([])),
 }));
-jest.mock("@database/repositories/treasureRepository", () => ({
-	getTreasureConfig: jest.fn(() => Promise.resolve(null)),
-}));
 jest.mock("@database/repositories/insightsRepository", () => ({
 	readInsightRows: jest.fn(() =>
 		Promise.resolve({ days: [], channels: [], members: [], activeMembers: 0, firstDay: null }),
@@ -112,10 +106,6 @@ jest.mock("@database/repositories/verificationRepository", () => ({
 jest.mock("@database/repositories/ticketRepository", () => ({
 	countOpenTickets: jest.fn(() => Promise.resolve(0)),
 	getTicketSetup: jest.fn(() => Promise.resolve(null)),
-}));
-jest.mock("@database/repositories/lotteryRepository", () => ({
-	getLottery: jest.fn(() => Promise.resolve(null)),
-	intervalFor: jest.fn(() => 0),
 }));
 jest.mock("@database/repositories/dashboardAuditRepository", () => ({
 	auditPage: jest.fn(() => Promise.resolve([])),
@@ -387,7 +377,7 @@ describe("the channel map", () => {
 
 /** The helpers were told what is off, and the routes never passed it on, so an off feature still filled these pages. */
 describe("a feature the host switched off", () => {
-	const off = new Set<BotFeature>(["levelling", "tickets", "ideas", "giveaways", "lottery", "birthdays"]);
+	const off = new Set<BotFeature>(["levelling", "tickets", "ideas", "giveaways", "birthdays"]);
 
 	async function read<T>(path: string, featuresOff = new Set<BotFeature>()): Promise<T> {
 		const response = await appFor({ featuresOff }).request(`/guilds/${GUILD}/${path}`);

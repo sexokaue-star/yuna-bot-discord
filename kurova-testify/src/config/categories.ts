@@ -3,8 +3,6 @@ import { KV_EMOJIS } from "@config/emojis";
 /** One colour each, and no two the same: the stripe down an embed is how a reader tells them apart. */
 export const CATEGORIES = {
 	community: { label: "Comunidade", emoji: KV_EMOJIS.clan, colour: "Green" },
-	economy: { label: "Economia", emoji: KV_EMOJIS.moedas, colour: "Gold" },
-	casino: { label: "Cassino", emoji: KV_EMOJIS.dado, colour: "DarkGreen" },
 	fun: { label: "Diversão", emoji: KV_EMOJIS.controle, colour: "Yellow" },
 	games: { label: "Jogos", emoji: KV_EMOJIS.missao, colour: "Orange" },
 	info: { label: "Informações", emoji: KV_EMOJIS.livro, colour: "Blurple" },

@@ -114,7 +114,7 @@ Everything else is optional, and a blank value leaves that part off:
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DISCORD_DEV_GUILD_ID`  | A test server's ID. Commands are registered there only, so unfinished ones stay off other servers                                                   |
 | `LOG_LEVEL`             | How much the terminal shows: `trace`, `debug`, `info` (the default), `warn`, `error` or `fatal`                                                     |
-| `DISABLED_FEATURES`     | Features to run without, such as `casino,lottery`. See [Switching features off](features.md#switching-features-off)                                 |
+| `DISABLED_FEATURES`     | Features to run without, such as `giveaways,games`. See [Switching features off](features.md#switching-features-off)                                 |
 | `CHANNEL_*_LOG`         | Channels where the bot reports errors, servers it joins and leaves, DMs, commands, bug reports, suggestions and attempts to use owner-only commands |
 | `SUPPORT_AI_API_KEY`    | Lets `/ask` use Claude to choose the right help article. Without it, `/ask` searches the articles itself                                            |
 | `SHARDLENS_*`           | Usage analytics. See [Analytics](analytics.md)                                                                                                      |

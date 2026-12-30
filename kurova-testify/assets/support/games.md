@@ -5,7 +5,7 @@ topic: community
 keywords: jogos, jogar, bola 8, bola mágica, digitação rápida, corrida de digitação, adivinhe o número, pokémon, pedra papel tesoura, você prefere
 questions: Quais jogos posso jogar? | Tem algum jogo para jogar com amigos?
 commands: game
-related: fun-commands, casino
+related: fun-commands
 ---
 O `/jogo` guarda os jogos.
 

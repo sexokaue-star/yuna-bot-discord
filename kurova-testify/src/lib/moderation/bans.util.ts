@@ -31,7 +31,8 @@ export async function confirmed(work: Promise<unknown>, isDone: () => Promise<bo
 				"O Discord não respondeu, então não sei se isso foi feito. Confira em Configurações do servidor antes de tentar de novo.",
 			);
 		}
-		if (!done) throw new UserFacingError("O Discord não está respondendo, então nada foi feito. Tente de novo em instantes.");
+		if (!done)
+			throw new UserFacingError("O Discord não está respondendo, então nada foi feito. Tente de novo em instantes.");
 	}
 }
 

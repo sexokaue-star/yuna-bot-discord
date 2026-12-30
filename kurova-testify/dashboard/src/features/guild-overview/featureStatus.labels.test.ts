@@ -12,7 +12,6 @@ describe("describeDetail", () => {
 		const cases: [FeatureDetail, string][] = [
 			[{ kind: "posting", channelId: "400000000000000001" }, "Posting in #general"],
 			[{ kind: "posting", channelId: "499999999999999999" }, "Posting in a deleted channel"],
-			[{ kind: "count", what: "ticketsSold", count: 1 }, "1 ticket sold"],
 			[{ kind: "count", what: "ticketsOpen", count: 3 }, "3 tickets open"],
 		];
 

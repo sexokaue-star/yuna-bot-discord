@@ -8,7 +8,6 @@ export const WEEK_LIMITS = {
 
 export type WeekEvent =
 	| { kind: "scheduled"; at: string; id: string; channelId: string; message: string; repeat: ScheduleRepeat }
-	| { kind: "lottery"; at: string; prizePool: number }
 	| { kind: "giveaway"; at: string; messageId: string; channelId: string; prize: string }
 	/** At midnight UTC on the day, which is when the birthday job first looks. */
 	| { kind: "birthday"; at: string; userId: string; name: string };

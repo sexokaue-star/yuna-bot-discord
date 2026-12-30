@@ -94,7 +94,7 @@ describe("the individual checks", () => {
 		expect(memoryCheck(990 * MB, 1_000 * MB, 0).level).toBe("down");
 	});
 
-	/** Two runs and one failure is a coin toss, not a failure rate. */
+	/** Two runs and one failure is too small a sample, not a failure rate. */
 	it("does not call a failure rate from a handful of runs", () => {
 		expect(commandCheck({ runs: 2, failures: 1, p50Ms: 100, p95Ms: 200 }).level).toBe("operational");
 	});

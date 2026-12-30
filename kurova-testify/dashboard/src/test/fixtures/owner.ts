@@ -153,7 +153,7 @@ export const usageReport: UsageReport = {
 	detailDays: 30,
 	countedBefore: 0,
 	slowest: [
-		{ command: "casino", category: "casino", menu: false, runs: 40, typicalMs: 850, slowMs: 4_200 },
+		{ command: "game", category: "games", menu: false, runs: 40, typicalMs: 850, slowMs: 4_200 },
 		{ command: "rank", category: "levelling", menu: false, runs: 1_300, typicalMs: 90, slowMs: 310 },
 	],
 	screens: [
@@ -184,7 +184,7 @@ export const guildUsage: GuildUsageReport = {
 	],
 	commands: [
 		{ command: "rank", category: "levelling", menu: false, count: 600, failures: 1 },
-		{ command: "casino", category: "casino", menu: false, count: 300, failures: 8 },
+		{ command: "game", category: "games", menu: false, count: 300, failures: 8 },
 	],
 	dashboardViews: 12,
 	people: 2,

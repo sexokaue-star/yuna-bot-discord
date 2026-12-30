@@ -1,5 +1,5 @@
 import { problemText } from "@lib/format/problemText.util";
-import { PROBLEM_CODES, moneyProblem } from "@testify/shared";
+import { PROBLEM_CODES, problem } from "@testify/shared";
 
 describe("problemText", () => {
 	/** A code with no sentence renders as `undefined` to whoever was told why their change was refused. */
@@ -13,6 +13,8 @@ describe("problemText", () => {
 	});
 
 	it("interpolates the numbers the refusal carries", () => {
-		expect(problemText(moneyProblem(-501, "wallet", 500))).toBe("Essa pessoa só tem 500 na carteira.");
+		expect(problemText(problem("giveaway.maxWinners", { max: 500 }))).toBe(
+			"O Discord não deixa um sorteio ter mais de 500 ganhadores.",
+		);
 	});
 });

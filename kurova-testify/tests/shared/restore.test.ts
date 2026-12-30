@@ -32,9 +32,9 @@ describe("restoreOf", () => {
 		expect(offered).toEqual([]);
 	});
 
-	/** The lottery's channel cannot be cleared, so a change that set the first one has nothing valid to go back to. */
+	/** A threshold that cannot be cleared: a change that set the first one has nothing valid to go back to. */
 	it("offers nothing when the old values are a write the route would refuse", () => {
-		expect(restoreOf("lottery.update", { announcementChannelId: null }, { announcementChannelId: CHANNEL })).toBeNull();
+		expect(restoreOf("starboard.update", { threshold: null }, { threshold: 3 })).toBeNull();
 	});
 
 	it("never sends a field that acts rather than stores", () => {

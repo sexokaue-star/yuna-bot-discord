@@ -4,7 +4,7 @@
 
 **Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**
 
-![comandos: 97](https://img.shields.io/badge/comandos-97-8b5cf6?style=for-the-badge) ![subcomandos: 147](https://img.shields.io/badge/subcomandos-147-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 130](https://img.shields.io/badge/apelidos%20de%20prefixo-130-16a34a?style=for-the-badge)
+![comandos: 69](https://img.shields.io/badge/comandos-69-8b5cf6?style=for-the-badge) ![subcomandos: 114](https://img.shields.io/badge/subcomandos-114-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 107](https://img.shields.io/badge/apelidos%20de%20prefixo-107-16a34a?style=for-the-badge)
 
 </div>
 
@@ -15,12 +15,10 @@
 | Categoria                                                                                             | Comandos | Subcomandos |
 | ----------------------------------------------------------------------------------------------------- | :------: | :---------: |
 | [<:kv_clan:1587535589777875004> Comunidade](#kv_clan1587535589777875004-comunidade)                   |    11    |     17      |
-| [<:kv_moedas:1587535772662235256> Economia](#kv_moedas1587535772662235256-economia)                   |    30    |     27      |
-| [<:kv_dado:1587535622288179291> Cassino](#kv_dado1587535622288179291-cassino)                         |    1     |      9      |
 | [<:kv_controle:1587535606299361437> Diversão](#kv_controle1587535606299361437-diversão)               |    2     |     15      |
 | [<:kv_missao:1587535761903980617> Jogos](#kv_missao1587535761903980617-jogos)                         |    1     |      6      |
 | [<:kv_livro:1587535733969658007> Informações](#kv_livro1587535733969658007-informações)               |    15    |     12      |
-| [<:kv_nivel:1587535788122312714> Níveis](#kv_nivel1587535788122312714-níveis)                         |    2     |      6      |
+| [<:kv_nivel:1587535788122312714> Níveis](#kv_nivel1587535788122312714-níveis)                         |    5     |      9      |
 | [<:kv_moderacao:1587535766777757807> Moderação](#kv_moderacao1587535766777757807-moderação)           |    17    |     28      |
 | [<:kv_engrenagem:1587535638104768522> Configurações](#kv_engrenagem1587535638104768522-configurações) |    15    |     18      |
 | [<:kv_ticket:1587535866572837171> Tickets](#kv_ticket1587535866572837171-tickets)                     |    1     |      3      |
@@ -42,47 +40,6 @@
 | `/lembrar`         | Lembra você de alguma coisa mais tarde.                                           | `me`, `listar`                                                     | `k!lembrar`, `k!remindme`, `k!reminders`                                                                  | —                                       |
 | `/quadro-estrelas` | Configura os destaques, onde mensagens com ⭐ suficientes são repostadas.         | —                                                                  | `k!quadro-estrelas`                                                                                       | Gerenciar servidor                      |
 | `/voz-temporaria`  | Configura canais de voz criados ao entrar, apagados quando esvaziam.              | —                                                                  | `k!voz-temporaria`                                                                                        | Gerenciar servidor                      |
-
-## <:kv_moedas:1587535772662235256> Economia
-
-| Comando          | Descrição                                                              | Subcomandos                                                   | Apelidos de prefixo                         | Precisa de                                                                  |
-| ---------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
-| `/assalto`       | Inicia um assalto em grupo do qual outros membros podem participar.    | —                                                             | `k!assalto`                                 | —                                                                           |
-| `/cargopago`     | Define um cargo que paga coins a quem o tem, coletado com /coinscargo. | —                                                             | —                                           | Gerenciar servidor                                                          |
-| `/carreira`      | Mostra sua profissão e nível de carreira, ou escolhe e larga uma.      | —                                                             | —                                           | —                                                                           |
-| `/coinscargo`    | Coleta as coins que seus cargos pagam neste servidor.                  | —                                                             | —                                           | —                                                                           |
-| `/daily`         | Resgata sua recompensa diária.                                         | —                                                             | `k!diario`                                  | —                                                                           |
-| `/dar`           | Concede moeda ou XP a um membro.                                       | `moedas`, `xp`                                                | `k!dar`                                     | Administrador                                                               |
-| `/depositar`     | Leva dinheiro da sua carteira para o banco.                            | —                                                             | `k!depositar`, `k!dep`                      | —                                                                           |
-| `/drops`         | Mostra se os drops de coins estão ligados e como funcionam.            | —                                                             | —                                           | —                                                                           |
-| `/economia`      | Gerencia sua conta de economia.                                        | `criar`, `apagar`, `configuracoes`, `cargo-loja`, `status`    | `k!economia`                                | Gerenciar servidor para `configuracoes`; Gerenciar cargos para `cargo-loja` |
-| `/info-economia` | Informações detalhadas sobre a economia.                               | `conta`, `servidor`                                           | `k!info-economia`                           | —                                                                           |
-| `/inventario`    | Mostra o que você tem e permite usar.                                  | —                                                             | `k!inventario`, `k!inv`, `k!use`, `k!items` | —                                                                           |
-| `/loteria`       | Gerencia e permite entrar na loteria do servidor.                      | `info`, `participar`, `configurar`, `congelar`, `apagar`      | `k!loteria`                                 | Gerenciar servidor para `configurar`, `congelar`, `apagar`                  |
-| `/mendigar`      | Pede um trocado a estranhos.                                           | —                                                             | `k!mendigar`                                | —                                                                           |
-| `/mensal`        | Resgata sua recompensa mensal.                                         | —                                                             | `k!mensal`                                  | —                                                                           |
-| `/pay`           | Envia dinheiro da sua carteira para outra pessoa.                      | —                                                             | `k!pay`, `k!transferir`, `k!pagar`          | —                                                                           |
-| `/pet`           | Cuida do seu pet. Adote um na loja.                                    | `shop`, `renomear`, `novo-lar`, `ver`, `alimentar`, `passear` | `k!rehome`                                  | —                                                                           |
-| `/redefinir`     | Redefine dados de economia ou de nível.                                | `usuario`, `servidor`, `niveis`                               | `k!redefinir`                               | Administrador                                                               |
-| `/resgatar`      | Resgata um código de coins. A staff cria códigos com valor.            | —                                                             | —                                           | —                                                                           |
-| `/roubar`        | Tenta roubar a carteira de outro membro.                               | —                                                             | `k!roubar`                                  | —                                                                           |
-| `/roubos`        | Mostra suas estatísticas de roubo e a próxima tentativa.               | —                                                             | —                                           | —                                                                           |
-| `/sacar`         | Move dinheiro do banco para a sua carteira.                            | —                                                             | `k!sacar`, `k!with`                         | —                                                                           |
-| `/saldo`         | Mostra uma carteira e saldo bancário.                                  | —                                                             | `k!saldo`, `k!bal`, `k!money`               | —                                                                           |
-| `/semanal`       | Resgata sua recompensa semanal.                                        | —                                                             | `k!semanal`                                 | —                                                                           |
-| `/shop`          | Navega e compra na loja.                                               | —                                                             | `k!loja`, `k!store`, `k!buy`                | —                                                                           |
-| `/tempos-espera` | Mostra seus tempos de espera ativos da economia.                       | —                                                             | `k!tempos-espera`                           | —                                                                           |
-| `/tesouro`       | Configura drops aleatórios de dinheiro no chat.                        | `configurar`, `status`                                        | `k!tesouro`                                 | Gerenciar servidor                                                          |
-| `/top`           | Mostra os dez primeiros, por dinheiro ou por nível.                    | `economia`, `niveis`                                          | `k!top`, `k!lb`, `k!ranking`                | —                                                                           |
-| `/transacoes`    | Mostra seu histórico de coins, página por página.                      | —                                                             | —                                           | —                                                                           |
-| `/vote`          | Vote na Kurova no top.gg e colete coins e XP.                          | —                                                             | —                                           | —                                                                           |
-| `/work`          | Trabalha um turno por dinheiro.                                        | —                                                             | `k!trabalhar`                               | —                                                                           |
-
-## <:kv_dado:1587535622288179291> Cassino
-
-| Comando    | Descrição                                                 | Subcomandos                                                                                                             | Apelidos de prefixo                                                                                       | Precisa de                              |
-| ---------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `/cassino` | Roleta, blackjack, caça-níqueis e mais, com sua carteira. | `roleta`, `blackjack`, `caca-niqueis`, `maior-menor`, `cara-ou-coroa`, `dados`, `info`, `estatisticas`, `configuracoes` | `k!cassino`, `k!roulette`, `k!blackjack`, `k!bj`, `k!slots`, `k!hilo`, `k!coinflip`, `k!gamble`, `k!dice` | Gerenciar servidor para `configuracoes` |
 
 ## <:kv_controle:1587535606299361437> Diversão
 
@@ -119,10 +76,13 @@
 
 ## <:kv_nivel:1587535788122312714> Níveis
 
-| Comando   | Descrição                                  | Subcomandos                                                                 | Apelidos de prefixo    | Precisa de         |
-| --------- | ------------------------------------------ | --------------------------------------------------------------------------- | ---------------------- | ------------------ |
-| `/niveis` | Configura o sistema de níveis.             | `configurar`, `editar`, `impulsos`, `recompensas`, `ignorados`, `redefinir` | `k!niveis`, `k!levels` | Gerenciar servidor |
-| `/rank`   | Mostra seu nível e posição neste servidor. | —                                                                           | `k!level`, `k!xp`      | —                  |
+| Comando      | Descrição                                  | Subcomandos                                                                 | Apelidos de prefixo          | Precisa de         |
+| ------------ | ------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------- | ------------------ |
+| `/dar`       | Concede XP a um membro.                    | `xp`                                                                        | `k!dar`                      | Administrador      |
+| `/niveis`    | Configura o sistema de níveis.             | `configurar`, `editar`, `impulsos`, `recompensas`, `ignorados`, `redefinir` | `k!niveis`, `k!levels`       | Gerenciar servidor |
+| `/rank`      | Mostra seu nível e posição neste servidor. | —                                                                           | `k!level`, `k!xp`            | —                  |
+| `/redefinir` | Redefine dados de nível.                   | `niveis`                                                                    | `k!redefinir`                | Administrador      |
+| `/top`       | Mostra os dez primeiros por nível.         | `niveis`                                                                    | `k!top`, `k!lb`, `k!ranking` | —                  |
 
 ## <:kv_moderacao:1587535766777757807> Moderação
 

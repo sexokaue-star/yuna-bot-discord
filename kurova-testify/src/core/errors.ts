@@ -22,14 +22,14 @@ import { triageRow } from "@lib/bot/errorTriage.util";
 import { postToLogChannel } from "@lib/bot/logChannel.util";
 import { codeBlock, logAuthor, loggedOptionsText, loggedUser, whoAndWhere } from "@lib/bot/logFields.util";
 import { measured } from "@lib/bot/shardlens.util";
-import { containerPayload, markAsBuilt } from "@lib/discord/containers.util";
+import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { type ActivityOutcome, STATUS_LIMITS } from "@testify/shared";
 
 /** Anything the bot can answer privately: a command on either surface, a button or form, a right-click action. */
 type Answerable = CommandInput | ComponentInteraction | ContextMenuCommandInteraction;
 
-/** Throw this when the user needs to read the message: a bad argument, not enough money, a missing role. */
+/** Throw this when the user needs to read the message: a bad argument, a missing role. */
 export class UserFacingError extends Error {
 	constructor(message: string) {
 		super(message);
@@ -80,32 +80,6 @@ function failureEmbed(message: string, title?: string): EmbedBuilder {
 	return title === undefined
 		? built.setDescription(`${theme.emoji.error} ${message}`)
 		: built.setTitle(`${theme.emoji.error} ${title}`).setDescription(message);
-}
-
-/**
- * Economy answers in coloured embeds, warnings and errors included, where every other category
- * keeps the black container. A command is economy by its category; a button has no category, so
- * the economy panels' ids are named here, beside the one place failures are answered.
- */
-const ECONOMY_BUTTONS = new Set(["balance", "money", "shop", "inv", "board", "heist", "tuning", "treasure", "tx"]);
-
-export function isEconomyButton(id: string): boolean {
-	return ECONOMY_BUTTONS.has(id);
-}
-
-function economyFailureEmbed(
-	interaction: Answerable,
-	message: string,
-	tone: "warning" | "error",
-	title?: string,
-): EmbedBuilder {
-	return embed({
-		colour: tone === "warning" ? theme.colours.warning : theme.colours.error,
-		author: { name: interaction.user.username, iconURL: interaction.user.displayAvatarURL() },
-		...(title === undefined ? {} : { title: `${theme.emoji.error} ${title}` }),
-		description: `${tone === "warning" ? theme.emoji.warning : theme.emoji.error} ${message}\n-# Kurova • Economia`,
-		footer: "Kurova • Economia",
-	});
 }
 
 /** Six characters somebody can read out in a bug report, and that find the failure in the log. */
@@ -216,15 +190,10 @@ async function reportFailure(
 ): Promise<string | null> {
 	const { label, command } = attempt;
 	const fields = attemptFields(interaction, attempt);
-	const economy = command?.category === "economy" || isEconomyButton(label);
 	if (error instanceof UserFacingError || error instanceof SetupError) {
 		if (error instanceof SetupError)
 			client.logger.warn({ ...fields, err: error }, "[SETUP] A command needs a setting this bot does not have.");
-		await tell(
-			interaction,
-			economy ? economyFailureEmbed(interaction, error.message, "warning") : failureEmbed(error.message),
-			economy,
-		);
+		await tell(interaction, failureEmbed(error.message));
 		return null;
 	}
 
@@ -238,32 +207,20 @@ async function reportFailure(
 		if (error.theirs) client.logger.warn(context, "[SERVICE] An outside service did not answer, so a command failed.");
 		else client.logger.error(context, "[SERVICE_ERROR] An outside service refused a request, or its answer changed.");
 		const message = say(readerLanguage(interaction), "serviceDown", { service: error.service });
-		await tell(
-			interaction,
-			economy ? economyFailureEmbed(interaction, message, "error") : failureEmbed(message),
-			economy,
-		);
+		await tell(interaction, failureEmbed(message));
 		return null;
 	}
 
 	if (databaseDown(error)) {
 		reportDatabaseDown(client.logger, label, error);
 		const message = say(readerLanguage(interaction), "databaseDown");
-		await tell(
-			interaction,
-			economy ? economyFailureEmbed(interaction, message, "error") : failureEmbed(message),
-			economy,
-		);
+		await tell(interaction, failureEmbed(message));
 		return null;
 	}
 
 	if (reportStorageFull(client.logger, label, error)) {
 		const message = say(readerLanguage(interaction), "storageFull");
-		await tell(
-			interaction,
-			economy ? economyFailureEmbed(interaction, message, "error") : failureEmbed(message),
-			economy,
-		);
+		await tell(interaction, failureEmbed(message));
 		return null;
 	}
 
@@ -286,13 +243,7 @@ async function reportFailure(
 			? say(language, "failureDoing")
 			: say(language, "failureRunning", { command: `\`/${label}\`` });
 	const message = say(language, "failure", { what: doing, reference });
-	await tell(
-		interaction,
-		economy
-			? economyFailureEmbed(interaction, message, "error", say(language, "failureTitle"))
-			: failureEmbed(message, say(language, "failureTitle")),
-		economy,
-	);
+	await tell(interaction, failureEmbed(message, say(language, "failureTitle")));
 	// After the answer, since a channel at Discord's rate limit would hold this up past the three seconds a reply has.
 	const channelId = client.env.CHANNEL_ERROR_LOG;
 	if (channelId !== undefined) {
@@ -305,21 +256,16 @@ async function reportFailure(
 }
 
 /** Somewhere only the person who asked can see: never over a public reply, and never over a button's message. */
-async function tell(interaction: Answerable, embed: EmbedBuilder, asBuilt = false): Promise<void> {
-	// An economy failure leaves as the embed it was built as; everything else becomes a container.
-	const privately = asBuilt
-		? markAsBuilt({ embeds: [embed], flags: MessageFlags.Ephemeral as const })
-		: containerPayload({ embeds: [embed], flags: MessageFlags.Ephemeral });
+async function tell(interaction: Answerable, embed: EmbedBuilder): Promise<void> {
+	const privately = containerPayload({ embeds: [embed], flags: MessageFlags.Ephemeral });
 
 	try {
 		if ("replyBriefly" in interaction && typeof interaction.replyBriefly === "function") {
-			await interaction.replyBriefly(embed, asBuilt);
+			await interaction.replyBriefly(embed);
 		} else if (!interaction.deferred && !interaction.replied) {
 			await interaction.reply(privately);
 		} else if (interaction.deferred && interaction.ephemeral === true) {
-			await interaction.editReply(
-				asBuilt ? { embeds: [embed], components: [] } : containerPayload({ embeds: [embed] }),
-			);
+			await interaction.editReply(containerPayload({ embeds: [embed] }));
 		} else {
 			// A public "thinking…" would show the error to the channel, so it goes; a button's update keeps its message.
 			if (interaction.deferred && interaction.ephemeral === false) await interaction.deleteReply?.();

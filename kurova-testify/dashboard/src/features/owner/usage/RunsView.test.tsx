@@ -75,7 +75,7 @@ describe("the run log's rules", () => {
 
 	it("says what ran as somebody would type it", () => {
 		expect(runWhat({ command: "warn", sub: "create", handler: null })).toBe("/warn create");
-		expect(runWhat({ command: null, sub: null, handler: "shop:buy" })).toBe("shop:buy");
+		expect(runWhat({ command: null, sub: null, handler: "ticket:open" })).toBe("ticket:open");
 	});
 });
 

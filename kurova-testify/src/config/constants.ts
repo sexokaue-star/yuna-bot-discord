@@ -1,67 +1,6 @@
-import { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS } from "@testify/shared";
+import { HOUR_MS, MINUTE_MS, SECOND_MS } from "@testify/shared";
 
 export { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS, WEEK_MS } from "@testify/shared";
-
-export const ECONOMY_COOLDOWNS = {
-	daily: DAY_MS,
-	weekly: 7 * DAY_MS,
-	monthly: 30 * DAY_MS,
-	work: 3 * HOUR_MS,
-	rob: HOUR_MS,
-	heist: 3 * HOUR_MS,
-	beg: 5 * MINUTE_MS,
-	vote: 12 * HOUR_MS,
-	fish: 4 * HOUR_MS,
-	hunt: 6 * HOUR_MS,
-} as const;
-
-export type EconomyCooldownKey = keyof typeof ECONOMY_COOLDOWNS;
-
-/** The account field each cooldown is counted from. */
-export const ECONOMY_COOLDOWN_FIELDS = {
-	daily: "lastDaily",
-	weekly: "lastWeekly",
-	monthly: "lastMonthly",
-	work: "lastWorked",
-	rob: "lastRobbed",
-	heist: "lastHeist",
-	beg: "lastBegged",
-	vote: "lastVote",
-	fish: "lastFished",
-	hunt: "lastHunted",
-} as const satisfies Record<EconomyCooldownKey, string>;
-
-export const ECONOMY = {
-	startingWallet: 500,
-	startingBank: 0,
-	dailyBase: 250,
-	dailyStreakBonus: 50,
-	dailyStreakCap: 30,
-	weeklyReward: 2_500,
-	monthlyReward: 10_000,
-	workMinPay: 150,
-	workMaxPay: 600,
-	shiftsPerLevel: 10,
-	jobMaxLevel: 30,
-	jobLevelBonus: 0.1,
-	bankUpgradeMax: 10,
-	bankUpgradeCovers: 50_000,
-	bankInterestPerDay: 0.01,
-	begMin: 0,
-	begMax: 120,
-	robMinTargetWallet: 100,
-	robSuccessChance: 0.4,
-	robFinePercent: 0.15,
-	heistMinPlayers: 2,
-	heistMaxPlayers: 5,
-	heistJoinWindowMs: 60 * SECOND_MS,
-	transferMin: 1,
-	voteReward: 500,
-	dailyXp: 50,
-	weeklyXp: 250,
-	monthlyXp: 1_000,
-	voteXp: 100,
-} as const;
 
 export const LEVELLING = {
 	xpPerMessageMin: 5,
@@ -73,7 +12,6 @@ export const LEVELLING = {
 
 export const INTERVALS = {
 	presenceRotationMs: 30 * SECOND_MS,
-	lotteryCheckMs: MINUTE_MS,
 	insightsFlushMs: MINUTE_MS,
 	commandLogFlushMs: 5 * SECOND_MS,
 	softbanCheckMs: MINUTE_MS,
@@ -83,7 +21,6 @@ export const INTERVALS = {
 	tempVoiceSweepMs: 10 * MINUTE_MS,
 	noticeAckSweepMs: 15 * MINUTE_MS,
 	fixedStatsRefreshMs: 5 * MINUTE_MS,
-	passiveIncomeMs: HOUR_MS,
 	aliveLineMs: HOUR_MS,
 } as const;
 
@@ -111,8 +48,6 @@ export const TICKET = {
 	namePrefix: "ticket-",
 	closeDelayMs: 5 * SECOND_MS,
 } as const;
-
-export { TREASURE_DEFAULTS } from "@testify/shared";
 
 export const COUNTING_DEFAULT_MAX = 1_000_000;
 

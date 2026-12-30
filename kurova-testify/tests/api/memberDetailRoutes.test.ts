@@ -12,22 +12,12 @@ import { members } from "@api/routes/members";
 import { type TestifyClient } from "@core/client";
 import { findAccess } from "@database/repositories/dashboardAccessRepository";
 import { recordAudit } from "@database/repositories/dashboardAuditRepository";
-import { adjustWallet, debitBank, findAccount, getEconomyRank } from "@database/repositories/economyRepository";
 import { addXp, getRank, getUserLevel, setLevel } from "@database/repositories/levelRepository";
 import { deactivateSoftban, getActiveSoftban, getWarnings } from "@database/repositories/moderationRepository";
 import { applyLevelRewards } from "@lib/levelling/levellingActions.util";
 import { type BoardPage, type MemberDetail } from "@testify/shared";
 import { answerLikeTheApp, withSession, unknownMember } from "@tests/helpers/apiHarness";
 
-jest.mock("@database/repositories/economyRepository", () => ({
-	getLeaderboard: jest.fn(() => Promise.resolve([])),
-	countAccounts: jest.fn(() => Promise.resolve(0)),
-	findAccount: jest.fn(() => Promise.resolve(null)),
-	getEconomyRank: jest.fn(() => Promise.resolve(null)),
-	adjustWallet: jest.fn(() => Promise.resolve({ wallet: 0, bank: 0 })),
-	adjustBank: jest.fn(() => Promise.resolve({ wallet: 0, bank: 0 })),
-	debitBank: jest.fn(() => Promise.resolve({ wallet: 0, bank: 500 })),
-}));
 jest.mock("@database/repositories/levelRepository", () => ({
 	getLevelLeaderboard: jest.fn(() => Promise.resolve([])),
 	countRanked: jest.fn(() => Promise.resolve(0)),
@@ -63,8 +53,6 @@ const ACTOR = "100000000000000001";
 const TARGET = "100000000000000002";
 const BOT = "100000000000000009";
 
-const account = jest.mocked(findAccount);
-const moneyRank = jest.mocked(getEconomyRank);
 const level = jest.mocked(getUserLevel);
 const levelRank = jest.mocked(getRank);
 const warnings = jest.mocked(getWarnings);
@@ -73,8 +61,6 @@ const kicked = jest.fn((_reason: string) => Promise.resolve());
 const banned = jest.fn((_id: string, _options: unknown) => Promise.resolve());
 const searched = jest.fn((_options: unknown) => Promise.resolve(new Collection<string, unknown>()));
 const audited = jest.mocked(recordAudit);
-const walletChange = jest.mocked(adjustWallet);
-const bankDebit = jest.mocked(debitBank);
 const levelSet = jest.mocked(setLevel);
 const xpAdded = jest.mocked(addXp);
 const rewarded = jest.mocked(applyLevelRewards);
@@ -251,14 +237,10 @@ function withWarnings(count = 1): void {
 
 beforeEach(() => {
 	jest.clearAllMocks();
-	account.mockResolvedValue(null);
-	moneyRank.mockResolvedValue(null);
 	level.mockResolvedValue(null);
 	levelRank.mockResolvedValue(null);
 	warnings.mockResolvedValue(null);
 	softban.mockResolvedValue(null);
-	walletChange.mockResolvedValue({ wallet: 0, bank: 0 } as never);
-	bankDebit.mockResolvedValue({ wallet: 0, bank: 500 } as never);
 	levelSet.mockResolvedValue({ level: 10, xp: 5_000 } as never);
 	xpAdded.mockResolvedValue({ level: 3, xp: 400 } as never);
 	rewarded.mockResolvedValue({ added: [], removed: [], skipped: [] });
@@ -310,7 +292,7 @@ describe("GET /members/:userId", () => {
 		expect(both.warnings).toHaveLength(2);
 	});
 
-	/** A balance and a warning record outlive the membership, so leaving must not turn the page into a 404. */
+	/** A level and a warning record outlive the membership, so leaving must not turn the page into a 404. */
 	it("still answers for somebody who has left, and says they cannot be acted on", async () => {
 		withWarnings(1);
 
@@ -338,7 +320,7 @@ describe("GET /members/:userId", () => {
 		const response = await app().request(`/guilds/${GUILD}/members/leaderboard`);
 
 		expect(response.status).toBe(200);
-		expect((await response.json()) as BoardPage).toMatchObject({ board: "economy" });
+		expect((await response.json()) as BoardPage).toMatchObject({ board: "levels" });
 	});
 
 	it("refuses a user ID that is not a snowflake", async () => {
@@ -426,41 +408,6 @@ describe("GET /members/search", () => {
 
 	it("refuses an empty search", async () => {
 		expect((await app().request(`/guilds/${GUILD}/members/search?q=`)).status).toBe(400);
-	});
-});
-
-describe("PATCH /members/:userId/money", () => {
-	it("takes from the bank when that purse is named", async () => {
-		account.mockResolvedValue({ wallet: 0, bank: 900 } as never);
-
-		await request("PATCH", "/money", { purse: "bank", delta: -400 });
-
-		expect(bankDebit).toHaveBeenCalledWith(GUILD, TARGET, 400);
-	});
-
-	/** Nothing else in the economy can produce a negative balance, so the API must not either. */
-	it("refuses taking more than they hold", async () => {
-		account.mockResolvedValue({ wallet: 100, bank: 0 } as never);
-
-		const response = await request("PATCH", "/money", { purse: "wallet", delta: -500 });
-
-		expect(response.status).toBe(400);
-		expect(walletChange).not.toHaveBeenCalled();
-	});
-
-	it("refuses a change of nothing", async () => {
-		expect((await request("PATCH", "/money", { purse: "wallet", delta: 0 })).status).toBe(400);
-	});
-
-	it("refuses a purse it does not have", async () => {
-		expect((await request("PATCH", "/money", { purse: "pocket", delta: 10 })).status).toBe(400);
-	});
-
-	it("refuses a moderator who sits below the target", async () => {
-		const response = await request("PATCH", "/money", { purse: "wallet", delta: 10 }, { actorPosition: 1 });
-
-		expect(response.status).toBe(403);
-		expect(walletChange).not.toHaveBeenCalled();
 	});
 });
 

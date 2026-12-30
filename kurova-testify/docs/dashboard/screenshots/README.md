@@ -27,7 +27,6 @@ than hosted, so a fork carries them.
 | `warnings.png`      | `/guilds/:guildId/warnings`        | light | whole page  |
 | `member.png`        | `/guilds/:guildId/members/:userId` | dark  | 1400px tall |
 | `status.png`        | `/status`                          | dark  | whole page  |
-| `casino.png`        | `/guilds/:guildId/casino`          | dark  | whole page  |
 | `settings.png`      | `/guilds/:guildId/settings`        | dark  | 900px tall  |
 | `help.png`          | `/help`                            | light | 860px tall  |
 | `appearance.png`    | `/appearance`                      | light | 900px tall  |

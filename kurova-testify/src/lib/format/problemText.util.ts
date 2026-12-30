@@ -1,4 +1,3 @@
-import { formatNumber } from "@lib/format/format.util";
 import { type Problem, type ProblemCode } from "@testify/shared";
 
 /** The English sentence for a refusal `@testify/shared` names, so the rule lives there and the wording here. */
@@ -14,12 +13,6 @@ const SENTENCES: Record<ProblemCode, (values: Record<string, number>) => string>
 	"giveaway.maxWinners": ({ max = 0 }) => `O Discord não deixa um sorteio ter mais de ${String(max)} ganhadores.`,
 	"giveaway.tooShort": () => "Um sorteio precisa durar pelo menos um minuto.",
 	"giveaway.tooLong": () => "Um sorteio não pode durar mais de 30 dias.",
-	"lottery.channel": () => "Escolha onde os sorteios são anunciados.",
-	"lottery.entryFee": ({ min = 0 }) => `Um bilhete precisa custar pelo menos ${String(min)}.`,
-	"money.amount": () => "Digite um valor para adicionar ou tirar.",
-	"money.tooLarge": ({ max = 0 }) => `Uma alteração não pode passar de ${formatNumber(max)}.`,
-	"money.walletShort": ({ held = 0 }) => `Essa pessoa só tem ${formatNumber(held)} na carteira.`,
-	"money.bankShort": ({ held = 0 }) => `Essa pessoa só tem ${formatNumber(held)} no banco.`,
 	"warning.reason": () => "Diga por que essa pessoa está sendo advertida.",
 	"warning.reasonLength": ({ max = 0 }) => `Um motivo não pode passar de ${String(max)} caracteres.`,
 	"sticky.channel": () => "Escolha um canal para esta mensagem fixa.",
@@ -29,9 +22,6 @@ const SENTENCES: Record<ProblemCode, (values: Record<string, number>) => string>
 	"ticket.category": () => "Escolha a categoria onde os tickets novos são criados.",
 	"ticket.transcriptChannel": () => "Escolha para onde as transcrições são enviadas.",
 	"ticket.staffRole": () => "Escolha o cargo que cuida dos tickets.",
-	"treasure.messageRange": () => "O mínimo de mensagens não pode ser maior que o máximo.",
-	"treasure.amountRange": () => "O menor drop não pode ser maior que o maior.",
-	"casino.betRange": () => "A menor aposta não pode ser maior que a maior.",
 	"roleMenu.channel": () => "Escolha onde o menu é postado.",
 	"roleMenu.title": () => "Dê um título ao menu.",
 	"roleMenu.roles": () => "Escolha pelo menos um cargo para oferecer.",

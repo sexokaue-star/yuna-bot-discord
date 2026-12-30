@@ -1,6 +1,6 @@
-import { KV_EMOJIS } from "@config/emojis";
 import { type ColorResolvable } from "discord.js";
 import { CATEGORIES, type Category } from "@config/categories";
+import { KV_EMOJIS } from "@config/emojis";
 
 export const theme = {
 	/** The only place a colour is written. Everything else names one of these. */
@@ -25,9 +25,6 @@ export const theme = {
 		info: KV_EMOJIS.info,
 		arrow: "➜",
 		auditLog: KV_EMOJIS.log,
-		coin: KV_EMOJIS.moedas,
-		bank: KV_EMOJIS.banco,
-		wallet: KV_EMOJIS.loja,
 		confetti: KV_EMOJIS.presente,
 		counting: KV_EMOJIS.grafico,
 		moderation: KV_EMOJIS.moderacao,

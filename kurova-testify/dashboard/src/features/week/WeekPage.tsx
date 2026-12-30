@@ -1,5 +1,5 @@
 import { type WeekEvent } from "@testify/shared";
-import { CalendarClock, CalendarDays, Cake, Gift, type LucideIcon, Ticket } from "lucide-react";
+import { CalendarClock, CalendarDays, Cake, Gift, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { ErrorState } from "@/app/ErrorState";
@@ -22,7 +22,6 @@ import { timeOfDay } from "@/lib/datetime";
 
 const ICONS: Record<WeekEvent["kind"], LucideIcon> = {
 	scheduled: CalendarClock,
-	lottery: Ticket,
 	giveaway: Gift,
 	birthday: Cake,
 };

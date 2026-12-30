@@ -159,7 +159,7 @@ describe("the owner console", () => {
 
 it("does not search the commands for what was searched in the logs", async () => {
 	useOwnerApi([row()]);
-	const view = renderWithProviders(<OwnerPage />, { path: "/owner", route: "/owner?tab=logs&level=warn&q=economy" });
+	const view = renderWithProviders(<OwnerPage />, { path: "/owner", route: "/owner?tab=logs&level=warn&q=levelling" });
 
 	await userEvent.click(await screen.findByRole("tab", { name: "Commands" }));
 	expect(view.search()).toBe("?tab=commands&level=warn");

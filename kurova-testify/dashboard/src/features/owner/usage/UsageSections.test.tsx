@@ -42,12 +42,12 @@ describe("the usage sections' rules", () => {
 	/** An unknown step is left empty so it never reaches the API, and a second step picked first once moved into the first slot. */
 	it("keeps each step in its slot, a blank or unknown one as empty, and at most five", () => {
 		expect(stepsFrom(null)).toEqual([null, null]);
-		expect(stepsFrom(",work")).toEqual([null, "work"]);
-		expect(stepsFrom("ban,<script>,levelling, work ,a,b,c")).toEqual(["ban", null, "levelling", "work", "a"]);
+		expect(stepsFrom(",rank")).toEqual([null, "rank"]);
+		expect(stepsFrom("ban,<script>,levelling, rank ,a,b,c")).toEqual(["ban", null, "levelling", "rank", "a"]);
 	});
 
 	it("follows the steps chosen so far once there are two of them", () => {
-		expect(chosenSteps([null, "work"])).toBeNull();
+		expect(chosenSteps([null, "rank"])).toBeNull();
 		expect(chosenSteps(["ban", null, "warn"])).toEqual(["ban", "warn"]);
 	});
 
@@ -118,8 +118,8 @@ describe("the usage sections", () => {
 	it("names each handler's buttons and how many of its forms were never sent", async () => {
 		renderView("panels");
 
-		expect(await screen.findByText("shop")).toBeInTheDocument();
-		expect(screen.getByText("buy 80, open 40, 2 failed")).toBeInTheDocument();
+		expect(await screen.findByText("ticket")).toBeInTheDocument();
+		expect(screen.getByText("open 80, close 40, 2 failed")).toBeInTheDocument();
 		expect(screen.getByText("deletemydata")).toBeInTheDocument();
 		expect(screen.getByText("60% unsent")).toBeInTheDocument();
 	});

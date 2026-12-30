@@ -19,7 +19,6 @@ describe("describeValue", () => {
 			["roleIds", ["300000000000000001", "300000000000000009"], "Helpers, A deleted role"],
 			["pingRoleId", "300000000000000001", "Helpers"],
 			["style", "card", "Image card"],
-			["frequency", "weekly", "Every week"],
 			["bypassPermission", "ManageMessages", "Manage Messages"],
 			["exemptPermission", "ModerateMembers", "Timeout Members"],
 			["cooldownMs", 300_000, "5 minutes"],

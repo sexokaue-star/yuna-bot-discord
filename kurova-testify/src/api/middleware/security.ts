@@ -17,7 +17,7 @@ const CSP = [
 	"connect-src 'self'",
 	"object-src 'none'",
 	"frame-src 'none'",
-	// Clickjacking matters here: one framed click can wipe a guild's economy.
+	// Clickjacking matters here: one framed click can wipe a guild's levels.
 	"frame-ancestors 'none'",
 	"base-uri 'none'",
 	"form-action 'self'",

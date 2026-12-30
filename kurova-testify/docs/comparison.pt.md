@@ -37,7 +37,6 @@ A Kurova é um bot só para o que muitos servidores adicionam vários bots:
 - **Níveis:** XP, recompensas de cargos, bônus de XP e cartões de nível desenhados
 - **Comunidade:** cartões de boas-vindas, menus de cargos, sorteios, destaques, quadro de ideias, lembretes,
   aniversários, enquetes, respostas automáticas, mensagens agendadas e canais de voz criados ao entrar
-- **Economia e cassino:** carteiras, trabalhos, loja, pets, rankings, roleta, blackjack, caça-níqueis e mais
 
 [O que a Kurova faz](features.pt.md) lista todos os recursos, e [a lista de comandos](commands.pt.md), todos os
 comandos.

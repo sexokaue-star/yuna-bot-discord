@@ -88,8 +88,7 @@ export type FeatureCount =
 	| "channels"
 	| "responders"
 	| "messages"
-	| "ticketsOpen"
-	| "ticketsSold";
+	| "ticketsOpen";
 
 export type FeatureDetail =
 	| { kind: "posting"; channelId: string }
@@ -100,9 +99,7 @@ export type FeatureDetail =
 	| { kind: "bypass"; permission: string }
 	| { kind: "countingAt"; count: number }
 	| { kind: "starboard"; threshold: number; channelId: string }
-	| { kind: "lobby"; channelId: string }
-	| { kind: "treasure"; min: number; max: number }
-	| { kind: "casino"; open: number; total: number };
+	| { kind: "lobby"; channelId: string };
 
 export interface FeatureStatus {
 	key: string;

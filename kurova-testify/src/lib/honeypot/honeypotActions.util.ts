@@ -177,7 +177,8 @@ export async function applyHoneypot(
 		};
 
 		if (next.channelId === null) {
-			if (patch.enabled === true) throw new UserFacingError("Escolha um canal de armadilha antes de ativar o honeypot.");
+			if (patch.enabled === true)
+				throw new UserFacingError("Escolha um canal de armadilha antes de ativar o honeypot.");
 			next.enabled = false;
 		}
 

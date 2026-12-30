@@ -34,7 +34,7 @@ describe("TimerRegistry", () => {
 		const logger = { error: jest.fn() };
 		const reporting = new TimerRegistry(logger as never);
 
-		reporting.every("lotteryDraw", 1_000, () => {
+		reporting.every("reminders", 1_000, () => {
 			throw new Error("boom");
 		});
 		jest.advanceTimersByTime(1_000);
@@ -42,7 +42,7 @@ describe("TimerRegistry", () => {
 		reporting.stopAll();
 
 		expect(logger.error).toHaveBeenCalledWith(
-			expect.objectContaining({ scope: "JOB_LOTTERYDRAW" }),
+			expect.objectContaining({ scope: "JOB_REMINDERS" }),
 			expect.stringContaining("still running"),
 		);
 	});

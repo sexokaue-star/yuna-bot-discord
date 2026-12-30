@@ -91,7 +91,7 @@ describe("loadModelOwners", () => {
 
 		expect(owners.size).toBe(declared);
 		expect(owners.get("warntutorials")).toEqual({ name: "Warnings", file: "moderation.schema.ts" });
-		expect(owners.get("economies")).toEqual({ name: "Economy", file: "economy.schema.ts" });
+		expect(owners.get("birthdays")).toEqual({ name: "SharedBirthday", file: "birthday.schema.ts" });
 	});
 });
 

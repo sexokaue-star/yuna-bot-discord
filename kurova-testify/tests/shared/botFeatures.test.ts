@@ -1,12 +1,11 @@
 import { BOT_FEATURES, overviewIsOff, pathUnder, routeIsOff, screenIsOff, switchedOff } from "@testify/shared";
 
 describe("switching features off", () => {
-	/** The casino takes its stakes from the economy's wallets, so it cannot run without it. */
 	it("takes every feature that needs one along with it, and says why", () => {
-		const { off, pulled } = switchedOff(["economy"]);
+		const { off, pulled } = switchedOff(["tickets"]);
 
-		expect([...off].sort()).toEqual(["casino", "economy", "lottery", "treasure"]);
-		expect(pulled).toEqual(expect.arrayContaining([{ feature: "casino", because: "economy" }]));
+		expect([...off].sort()).toEqual(["tickets"]);
+		expect(pulled).toEqual([]);
 		expect(switchedOff([]).off.size).toBe(0);
 	});
 
@@ -24,9 +23,9 @@ describe("switching features off", () => {
 	});
 
 	it("names the off feature a route, a screen or an overview row belongs to, and only an off one", () => {
-		const off = switchedOff(["casino", "tickets"]).off;
+		const off = switchedOff(["giveaways", "tickets"]).off;
 
-		expect(routeIsOff(off, "/guilds/1/casino")).toBe("casino");
+		expect(routeIsOff(off, "/guilds/1/giveaways")).toBe("giveaways");
 		expect(routeIsOff(off, "/guilds/1/welcome")).toBeNull();
 		expect(screenIsOff(off, "/guilds/1/tickets")).toBe("tickets");
 		expect(screenIsOff(switchedOff([]).off, "/guilds/1/tickets")).toBeNull();

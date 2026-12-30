@@ -6,10 +6,9 @@ One file per feature or rule, holding what about it is load-bearing. Most points
 | File                                               | What it covers                                                                         |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [layout.md](layout.md)                             | One command object for both surfaces, lowercase folders, no `types/` directory         |
-| [leaderboard.md](leaderboard.md)                   | One `/leaderboard`, no pages, its buttons; no command that only forwards to another    |
+| [leaderboard.md](leaderboard.md)                   | One `/leaderboard`, no pages; no command that only forwards to another                 |
 | [warnings.md](warnings.md)                         | Warning steps, `issueWarning`, expiry, kick and ban from the dashboard                 |
 | [support.md](support.md)                           | `/ask` and the help desk: articles only, the model picks an id, the leak guard         |
-| [casino.md](casino.md)                             | Stakes before pictures, card hands in the database, roulette rounds, odds, stats       |
 | [role-menus.md](role-menus.md)                     | What a menu may offer, the grant rule, roles the bot hands out by itself               |
 | [reminders.md](reminders.md)                       | Lease and delivery, the DM fallback, unlogged text                                     |
 | [ideas.md](ideas.md)                               | The idea board: votes, numbering, staff decisions; not `/suggest`                      |
@@ -28,9 +27,7 @@ One file per feature or rule, holding what about it is load-bearing. Most points
 | [modmail.md](modmail.md)                           | One open conversation per person, nothing written is stored, relays                    |
 | [tickets.md](tickets.md)                           | Transcripts: the words stay in Discord, who may read and delete one, the file's safety |
 | [invites.md](invites.md)                           | Telling which invite was used, counts in memory, the board                             |
-| [tuning.md](tuning.md)                             | Pay and XP rates scale the bot's numbers rather than replacing them                    |
-| [economy-income.md](economy-income.md)             | What an account earns by itself, job levels, and tools that are kept                   |
-| [shop-roles.md](shop-roles.md)                     | Roles for sale: Manage Roles, nothing that moderates, debit then add                   |
+| [tuning.md](tuning.md)                             | XP rates scale the bot's numbers rather than replacing them                            |
 | [notices.md](notices.md)                           | The owners' notifications: one mention each, scheduling, readers                       |
 | [delete-my-data.md](delete-my-data.md)             | `ERASURE`, what is kept, the three-step command                                        |
 | [blacklist.md](blacklist.md)                       | What a blacklisted account may still reach on the dashboard                            |

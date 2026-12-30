@@ -13,7 +13,7 @@ import { defineCommand, type CommandInput } from "@core/command";
 | `@core`                                                                                          | `src/core/index.ts`     | yes     |
 | `@config`                                                                                        | `src/config/index.ts`   | yes     |
 | `@lib`                                                                                           | `src/lib/index.ts`      | yes     |
-| `@lib/<domain>` — `@lib/casino`, `@lib/discord`, …                                               | `src/lib/*/index.ts`    | yes     |
+| `@lib/<domain>` — `@lib/tickets`, `@lib/discord`, …                                               | `src/lib/*/index.ts`    | yes     |
 | `@database`                                                                                      | `src/database/index.ts` | yes     |
 | `@api/*`, `@commands/*`, `@events/*`, `@buttons/*`, `@menus/*`, `@jobs/*`, `@root/*`, `@tests/*` | direct                  | no      |
 
@@ -34,8 +34,8 @@ assumed.
 
 **`src/lib` has one import rule on each side of its barrels, and `no-restricted-imports` enforces both.**
 
-- **Commands, buttons, events, API routes and jobs import a domain's barrel** — `@lib/casino`, never
-  `@lib/casino/casinoActions.util`. That is what lets a module move or split inside its folder without touching a
+- **Commands, buttons, events, API routes and jobs import a domain's barrel** — `@lib/tickets`, never
+  `@lib/tickets/ticketFlow.util`. That is what lets a module move or split inside its folder without touching a
   single command.
 - **`src/lib`, `src/core` and `src/database` import the module itself**, never a barrel. A barrel loads every
   module behind it, so inside the layers the barrels are built from, a barrel import is how a harmless dependency

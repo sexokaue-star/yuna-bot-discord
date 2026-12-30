@@ -15,7 +15,10 @@ function summarise(patch: GoodbyePatch): string {
 	if (patch.enabled !== undefined) parts.push(patch.enabled ? "Turned goodbyes on" : "Turned goodbyes off");
 	if (patch.channelId !== undefined) parts.push("Moved the goodbye");
 	if (patch.message !== undefined) parts.push("Edited the goodbye");
-	if (patch.style !== undefined) parts.push(`Despedida enviada como ${patch.style === "embed" ? "embed" : patch.style === "container" ? "container" : "mensagem simples"}`);
+	if (patch.style !== undefined)
+		parts.push(
+			`Despedida enviada como ${patch.style === "embed" ? "embed" : patch.style === "container" ? "container" : "mensagem simples"}`,
+		);
 	return parts.join(", ");
 }
 

@@ -48,12 +48,12 @@ describe("loadEnv", () => {
 
 	/** A misspelt name would switch nothing off, so every unknown one is refused beside the real names. */
 	it("reads the features to switch off in any case, and refuses a name the bot does not have", () => {
-		setEnv({ ...VALID, DISABLED_FEATURES: " Casino, economy ," });
-		expect(loadEnv().DISABLED_FEATURES).toEqual(["casino", "economy"]);
+		setEnv({ ...VALID, DISABLED_FEATURES: " Giveaways, games ," });
+		expect(loadEnv().DISABLED_FEATURES).toEqual(["giveaways", "games"]);
 
-		setEnv({ ...VALID, DISABLED_FEATURES: "kasino,casino" });
+		setEnv({ ...VALID, DISABLED_FEATURES: "kasino,games" });
 		expect(() => loadEnv()).toThrow(
-			/DISABLED_FEATURES names kasino, which this bot does not have[\s\S]*economy, casino/,
+			/DISABLED_FEATURES names kasino, which this bot does not have[\s\S]*levelling, tickets/,
 		);
 
 		setEnv({ ...VALID, DISABLED_FEATURES: "" });

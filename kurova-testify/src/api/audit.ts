@@ -79,8 +79,7 @@ export function counted(value: number, noun: string): string {
 /** Routes written to from a screen named otherwise, by the first part of their path after the server. */
 const WRITTEN_FROM: Record<string, string> = {
 	goodbye: "welcome",
-	"shop-roles": "economy",
-	tuning: "economy",
+	tuning: "levelling",
 	verification: "settings",
 	setup: "",
 };

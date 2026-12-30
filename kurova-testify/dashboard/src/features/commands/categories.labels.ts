@@ -3,8 +3,6 @@ import { type TranslationKey } from "@/i18n";
 
 const CATEGORY_LABELS: Record<string, TranslationKey> = {
 	community: "commands.categoryCommunity",
-	economy: "commands.categoryEconomy",
-	casino: "commands.categoryCasino",
 	fun: "commands.categoryFun",
 	games: "commands.categoryGames",
 	info: "commands.categoryInfo",

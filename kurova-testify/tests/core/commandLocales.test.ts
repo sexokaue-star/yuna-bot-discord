@@ -132,13 +132,10 @@ describe("the command menus in other languages", () => {
 		expect(create?.options?.find((option) => option.name === "user")?.name_localizations?.["pt-BR"]).toBe("usuario");
 
 		const leaderboard = buildSlashCommand(client.commands.get("leaderboard")!, commandLocalisers()).toJSON();
-		const economy = leaderboard.options?.find((option) => option.name === "economy") as
-			| { options?: { name: string; choices?: { name: string; name_localizations?: Record<string, string> }[] }[] }
+		const levels = leaderboard.options?.find((option) => option.name === "levels") as
+			| { name_localizations?: Record<string, string> }
 			| undefined;
-		const scope = economy?.options?.find((option) => option.name === "scope");
-		expect(scope?.choices?.find((choice) => choice.name === "This server")?.name_localizations?.["pt-BR"]).toBe(
-			"Este servidor",
-		);
+		expect(levels?.name_localizations?.["pt-BR"]).toBe("niveis");
 	});
 
 	it("keeps every Portuguese command name within Discord's naming rules", () => {
@@ -148,7 +145,7 @@ describe("the command menus in other languages", () => {
 		const invalid = Object.entries(names).filter(([, name]) => !pattern.test(name));
 		const longChoices = Object.entries(choices).filter(([, name]) => name.length > 100);
 
-		expect(Object.keys(names).length).toBeGreaterThan(250);
+		expect(Object.keys(names).length).toBeGreaterThan(200);
 		expect(invalid).toEqual([]);
 		expect(longChoices).toEqual([]);
 	});

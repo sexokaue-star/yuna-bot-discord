@@ -2,10 +2,7 @@ import { Events } from "discord.js";
 import { INTERVALS, MINUTE_MS, SECOND_MS } from "@config/constants";
 import { defineEvent } from "@core/event";
 import { announceBirthdays } from "@jobs/birthdays.util";
-import { settleIdleHands } from "@jobs/casinoSweep.util";
-import { runLotteryDraws } from "@jobs/lotteryDraw.util";
 import { sweepNoticeAcks } from "@jobs/noticeAckSweep.util";
-import { payPassiveIncome } from "@jobs/passiveIncome.util";
 import { refreshBotStats } from "@jobs/refreshBotStats.util";
 import { deliverDueReminders } from "@jobs/reminders.util";
 import { postDueSchedules } from "@jobs/scheduledMessages.util";
@@ -13,7 +10,6 @@ import { processExpiredSoftbans } from "@jobs/softbanExpiry.util";
 import { recordHeartbeat } from "@jobs/statusHeartbeat.util";
 import { sweepTempVoice } from "@jobs/tempVoiceSweep.util";
 import { flushCommandLog, logAlive, startEventLoopMonitor, watchDiscordApi } from "@lib/bot";
-import { CASINO_TIMING, spinOverdueRounds } from "@lib/casino";
 import { giveaways } from "@lib/giveaways";
 import { flushActivity } from "@lib/info";
 import { partIsOff, STATUS_LIMITS } from "@testify/shared";
@@ -31,17 +27,13 @@ export default defineEvent({
 			if (on(name)) client.timers.after(name, ms, task);
 		};
 
-		every("lottery", INTERVALS.lotteryCheckMs, () => runLotteryDraws(client));
 		every("softbans", INTERVALS.softbanCheckMs, () => processExpiredSoftbans(client));
 		every("reminders", INTERVALS.reminderCheckMs, () => deliverDueReminders(client));
 		every("scheduled-messages", INTERVALS.scheduledMessageCheckMs, () => postDueSchedules(client));
 		after("birthdays-first", 2 * MINUTE_MS, () => announceBirthdays(client));
 		every("birthdays", INTERVALS.birthdayCheckMs, () => announceBirthdays(client));
-		every("passive-income", INTERVALS.passiveIncomeMs, () => payPassiveIncome(client));
 		every("bot-stats", INTERVALS.fixedStatsRefreshMs, () => refreshBotStats(client));
 		every("insights", INTERVALS.insightsFlushMs, () => flushActivity(client.logger));
-		every("casino-hands", CASINO_TIMING.sweepEveryMs, () => settleIdleHands(client));
-		every("roulette-rounds", CASINO_TIMING.sweepEveryMs, () => spinOverdueRounds(client));
 		every("command-log", INTERVALS.commandLogFlushMs, () => flushCommandLog(client));
 		// Once soon after start-up for what emptied while the bot was away, then as a backstop.
 		after("temp-voice-first", 30 * SECOND_MS, () => sweepTempVoice(client));

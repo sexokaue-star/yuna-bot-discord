@@ -3,24 +3,10 @@ import { Hono } from "hono";
 import { type ApiBindings } from "@api/context";
 import { members } from "@api/routes/members";
 import { type TestifyClient } from "@core/client";
-import {
-	countAccounts,
-	countGlobalAccounts,
-	getGlobalLeaderboard,
-	getLeaderboard,
-} from "@database/repositories/economyRepository";
 import { countRanked, getLevelLeaderboard } from "@database/repositories/levelRepository";
 import { type BoardPage } from "@testify/shared";
 import { answerLikeTheApp, withSession } from "@tests/helpers/apiHarness";
 
-jest.mock("@database/repositories/economyRepository", () => ({
-	getLeaderboard: jest.fn(() => Promise.resolve([])),
-	countAccounts: jest.fn(() => Promise.resolve(0)),
-	getEconomyRank: jest.fn(() => Promise.resolve(null)),
-	getGlobalLeaderboard: jest.fn(() => Promise.resolve([])),
-	countGlobalAccounts: jest.fn(() => Promise.resolve(0)),
-	getGlobalRank: jest.fn(() => Promise.resolve(null)),
-}));
 jest.mock("@database/repositories/levelRepository", () => ({
 	getLevelLeaderboard: jest.fn(() => Promise.resolve([])),
 	countRanked: jest.fn(() => Promise.resolve(0)),
@@ -30,10 +16,6 @@ jest.mock("@database/repositories/levelRepository", () => ({
 const GUILD = "900000000000000001";
 const OWNER = "100000000000000001";
 
-const economyRows = jest.mocked(getLeaderboard);
-const economyTotal = jest.mocked(countAccounts);
-const globalRows = jest.mocked(getGlobalLeaderboard);
-const globalTotal = jest.mocked(countGlobalAccounts);
 const levelRows = jest.mocked(getLevelLeaderboard);
 const levelTotal = jest.mocked(countRanked);
 
@@ -65,10 +47,6 @@ async function board(query = ""): Promise<Response> {
 beforeEach(() => {
 	// `clearAllMocks` forgets the calls but keeps the implementations, so each default is restated here.
 	jest.clearAllMocks();
-	economyRows.mockResolvedValue([]);
-	economyTotal.mockResolvedValue(0);
-	globalRows.mockResolvedValue([]);
-	globalTotal.mockResolvedValue(0);
 	levelRows.mockResolvedValue([]);
 	levelTotal.mockResolvedValue(0);
 });
@@ -83,23 +61,20 @@ describe("GET /members/leaderboard", () => {
 		expect((await board("?board=warnings")).status).toBe(400);
 	});
 
-	/** The bot-wide board adds up the servers the bot is in now, taken from the client rather than the request. */
-	it("reads the bot-wide board over the client's own servers", async () => {
-		globalRows.mockResolvedValue([{ userId: "1", wallet: 10, bank: 990, total: 1_000 }] as never);
-		globalTotal.mockResolvedValue(1);
+	it("reads the levels board for this server", async () => {
+		levelRows.mockResolvedValue([{ userId: "1", level: 7, xp: 990 }] as never);
+		levelTotal.mockResolvedValue(1);
 
-		const body = (await (await board("?scope=global&sort=bank")).json()) as BoardPage;
+		const body = (await (await board()).json()) as BoardPage;
 
-		expect(body).toMatchObject({ sort: "bank", scope: "global", total: 1 });
-		expect(body.rows[0]).toMatchObject({ primary: 990, secondary: 10 });
-		expect(globalRows).toHaveBeenCalledWith([GUILD], 25, "bank", 0);
-		expect(economyRows).not.toHaveBeenCalled();
+		expect(body).toMatchObject({ board: "levels", total: 1 });
+		expect(body.rows[0]).toMatchObject({ primary: 7, secondary: 990 });
+		expect(levelRows).toHaveBeenCalledWith(GUILD, 25, 0);
 		// Somebody Discord no longer knows is still ranked, just not named.
-		expect(body.rows[0]).toMatchObject({ displayName: "Unknown user", inGuild: false });
+		expect(body.rows[0]).toMatchObject({ displayName: "Saiu do servidor", inGuild: false });
 	});
 
-	it("refuses a sort or a scope it does not have", async () => {
-		expect((await board("?sort=pets")).status).toBe(400);
-		expect((await board("?scope=galaxy")).status).toBe(400);
+	it("refuses a page that is not a number", async () => {
+		expect((await board("?page=abc")).status).toBe(400);
 	});
 });

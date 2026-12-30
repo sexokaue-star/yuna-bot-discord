@@ -85,10 +85,10 @@ describe("the guild overview", () => {
 							detail: { kind: "posting", channelId: "499999999999999999" },
 						},
 						{
-							key: "lottery",
-							label: "Lottery",
+							key: "birthdays",
+							label: "Birthdays",
 							enabled: true,
-							detail: { kind: "count", what: "ticketsSold", count: 1 },
+							detail: { kind: "count", what: "birthdays", count: 1 },
 						},
 						{
 							key: "tickets",
@@ -105,7 +105,7 @@ describe("the guild overview", () => {
 
 		expect(await screen.findByText("Posting in #general")).toBeInTheDocument();
 		expect(screen.getByText("Posting in a deleted channel")).toBeInTheDocument();
-		expect(screen.getByText("1 ticket sold")).toBeInTheDocument();
+		expect(screen.getByText("1 birthday shared")).toBeInTheDocument();
 		expect(screen.getByText("3 tickets open")).toBeInTheDocument();
 	});
 

@@ -5,26 +5,12 @@
 
 Rules:
 
-1. **Money is atomic.** `$inc`, `findOneAndUpdate`, and `debitWallet()` returning a boolean you must check.
-   Never read-modify-`save()` a balance — the original could duplicate money that way. A debit below zero would be
-   a credit, so `debitWallet` and `debitBank` throw on a negative or non-finite amount before the query. A deposit
-   or a withdrawal is one update that moves both sides, and the dashboard's take from a member (`changeMoney`) goes
-   through the same conditional debits, so a balance spent since it was read is refused rather than overdrawn.
-   **What belongs together on one account is one update.** `claimCooldown` and `claimDailySlot` pay in the update that
-   moves the cooldown, and `sell`, behind every purchase (`fillSlot`, `addBusiness`, `buyItem`, `buyTool`,
-   `buyBankUpgrade`, a pet's feed through `updatePet`), takes the price in the update that gives the goods, only while
-   they still fit. Nothing is refunded there, because nothing can happen by halves. The lottery's `addEntry` guards its
-   push with `$ne`, and a unique index holds the one idea that carries its author's pause (`createIdea`), so two
-   presses at once can neither pay twice, charge twice nor post twice.
-   **Money between two accounts goes in one message to the database.** A single `mongod` has no transactions, so
-   `transfer` sends the debit and the credit as one ordered `bulkWrite`, whose credit never runs when the debit cannot,
-   and `creditEach` pays a heist's crew or a roulette table the same way. Written one after the other, the database
-   going away between the two took the money and gave it to nobody, and the refund failed with it. A new account gets
-   the starting wallet and no cooldowns, so `/economy delete` closes one only a day after it opened and once every
-   cooldown has run (`closableAt`); closing and opening again while paying an alt once printed money and dailies without
-   end.
-2. **Debit before you deliver** where the goods are not on the account: a shop role, a lottery ticket and a casino hand
-   take the money first, and give it back if the goods are refused.
+1. **Counters are atomic.** `$inc` and `findOneAndUpdate`, never read-modify-`save()` on a figure two writers can
+   move at once — the original could lose an increment that way. **What belongs together on one record is one
+   update.** A one-of slot is claimed in the update that checks it, and a unique index holds the one idea that carries its author's pause (`createIdea`), so two
+   presses at once can neither post twice nor claim twice. `recordWarning` counts from its own write the same way.
+2. **Claim before you deliver** where the goods are not on the record: take the slot first, and give it back if
+   the goods are refused.
 3. **`getOrCreate*` never returns null.** Use it when absence should mean "start them off"; use `find*` when
    absence is meaningful.
 4. **One collection per shape.** Two models sharing a collection with different shapes was the single worst
@@ -33,7 +19,7 @@ Rules:
    repository exports a `purge<Feature>(guildId)`, and `purgeGuild` in `guildRepository.ts` calls every one when
    the bot is removed. A new feature adds its purge there, and a test that writes its settings, calls
    `purgeGuild` and finds nothing left — `guildRepository.test.ts` does it for the smaller settings at once.
-   **The levelling, ticket, verification, lottery and giveaway setup is kept on purpose**, with every member record,
+   **The levelling, ticket, verification and giveaway setup is kept on purpose**, with every member record,
    so a server that adds the bot back finds its standings and the setup they hang on; the privacy notice promises
    exactly that (`legal.retentionL2`). Do not add them to `purgeGuild` without changing the notice with them.
    **A field that names a person is listed in `ERASURE`** in `accountRepository.ts`, saying what Delete my data does
@@ -49,8 +35,8 @@ Rules:
    levelling system's old single `roleId`/`multiplier` pair is folded into the `boosts` array, so no other file
    knows the old shape existed. **Migrate on read, in one place, with a test per field.**
 8. **A setting read on every message or command is cached in a `ReadCache`** (`src/database/readCache.util.ts`):
-   the prefix, the blacklist, the casino, tuning, toggles, raid, the honeypot, invites, mod mail,
-   auto-responders, notices, away notes, levelling, treasure drops, the starboard, voice channels on demand, whether a
+   the prefix, the blacklist, tuning, toggles, raid, the honeypot, invites, mod mail,
+   auto-responders, notices, away notes, levelling, the starboard, voice channels on demand, whether a
    server counts and which channels have a sticky message; so is the status page's month of heartbeats. A repository
    calls `forget` **after** its write, never before, and a read that a write overtook is answered but not kept, so a save
    can never be undone by a slow read putting the old value back. A value that names a person is left out of what is

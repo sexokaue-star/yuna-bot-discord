@@ -5,8 +5,8 @@ import { embed, refusalEmbed, withPageFooter } from "@lib/discord/embeds.util";
 describe("embed", () => {
 	/** Embeds are the one shape that carries colour: explicit colour, then category, then the default. */
 	it("keeps the colour it is given", () => {
-		expect(embed({ category: "economy" }).data.color).toBe(0xf1c40f);
-		expect(embed({ category: "economy", colour: "Red" }).data.color).toBe(0xed4245);
+		expect(embed({ category: "levelling" }).data.color).toBe(0xeb459e);
+		expect(embed({ category: "levelling", colour: "Red" }).data.color).toBe(0xed4245);
 		expect(embed({}).data.color).toBe(0);
 	});
 

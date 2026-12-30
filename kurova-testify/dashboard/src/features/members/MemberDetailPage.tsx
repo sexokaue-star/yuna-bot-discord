@@ -9,7 +9,6 @@ import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
 import { useLacks, useMayOpen } from "@/features/guild-overview/useLacks";
 import { LevelCard } from "@/features/members/components/LevelCard";
 import { MemberIdentity, MemberStanding } from "@/features/members/components/MemberIdentity";
-import { MoneyCard } from "@/features/members/components/MoneyCard";
 import { NicknameCard } from "@/features/members/components/NicknameCard";
 import { RolesCard } from "@/features/members/components/RolesCard";
 import { SanctionCard } from "@/features/members/components/SanctionCard";
@@ -31,7 +30,7 @@ export function MemberDetailPage(): React.JSX.Element {
 	const mayOpen = useMayOpen(guildId);
 	const featuresOff = useFeaturesOff();
 	const actions = useMemberActions(guildId, userId);
-	const { member, warn, edit, remove, clear, money, level, lift, kick, ban, busy, saved, refusalOf } = actions;
+	const { member, warn, edit, remove, clear, level, lift, kick, ban, busy, saved, refusalOf } = actions;
 	const [result, setResult] = useState<string | null>(null);
 
 	usePageTitle(member.data?.displayName ?? t("members.member"), overview.data?.name);
@@ -72,20 +71,6 @@ export function MemberDetailPage(): React.JSX.Element {
 			)}
 			<Refusal error={refusalOf(lift)} />
 
-			{canModerate &&
-				!featuresOff.has("economy") &&
-				(lacks("Administrator") ? (
-					<NeedsPermissionPanel title={t("members.money")} permission="Administrator" />
-				) : (
-					<MoneyCard
-						detail={detail}
-						busy={busy}
-						onChange={(purse, delta, done) => {
-							money.mutate({ purse, delta }, { onSuccess: done });
-						}}
-					/>
-				))}
-			<Refusal error={refusalOf(money)} />
 			{canModerate &&
 				!featuresOff.has("levelling") &&
 				(lacks("Administrator") ? (

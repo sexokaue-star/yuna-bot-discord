@@ -1,4 +1,4 @@
-import { BOARD_SCOPES, type MemberBoard, MONEY_SORTS } from "@testify/shared";
+import { type MemberBoard } from "@testify/shared";
 import { Crosshair } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
@@ -6,17 +6,7 @@ import { ErrorState } from "@/app/ErrorState";
 import { Button, EmptyState, Pager, SegmentedControl, Skeleton, Summary } from "@/components/primitives";
 import { useMe } from "@/features/auth/useMe";
 import { BoardTable } from "@/features/members/components/BoardTable";
-import {
-	BOARD_NAMES,
-	boardFrom,
-	emptyMessage,
-	jumpTarget,
-	SCOPE_NAMES,
-	scopeFrom,
-	SORT_NAMES,
-	sortFrom,
-	summarise,
-} from "@/features/members/members.utils";
+import { BOARD_NAMES, boardFrom, emptyMessage, jumpTarget, summarise } from "@/features/members/members.utils";
 import { useBoard } from "@/features/members/useMembers";
 import { pageFrom } from "@/lib/paging";
 
@@ -26,11 +16,9 @@ export function BoardsTab({ guildId, boards }: { guildId: string; boards: readon
 
 	const board = boardFrom(params.get("board"), boards);
 	const page = pageFrom(params.get("page"));
-	const sort = board === "economy" ? sortFrom(params.get("sort")) : "total";
-	const scope = board === "economy" ? scopeFrom(params.get("scope")) : "server";
 
 	const me = useMe();
-	const ranking = useBoard(guildId, board, page, sort, scope);
+	const ranking = useBoard(guildId, board, page);
 
 	// Merged rather than replaced, or switching board drops the rest of the address.
 	function put(changes: Record<string, string>): void {
@@ -63,27 +51,6 @@ export function BoardsTab({ guildId, boards }: { guildId: string; boards: readon
 							}}
 						/>
 					)}
-
-					{board === "economy" && (
-						<>
-							<SegmentedControl
-								label={t("members.sortBy")}
-								value={sort}
-								segments={MONEY_SORTS.map((kind) => ({ value: kind, label: t(SORT_NAMES[kind]) }))}
-								onChange={(next) => {
-									put({ sort: next, page: "1" });
-								}}
-							/>
-							<SegmentedControl
-								label={t("members.scope")}
-								value={scope}
-								segments={BOARD_SCOPES.map((kind) => ({ value: kind, label: t(SCOPE_NAMES[kind]) }))}
-								onChange={(next) => {
-									put({ scope: next, page: "1" });
-								}}
-							/>
-						</>
-					)}
 				</div>
 
 				{jump !== null && (
@@ -103,11 +70,7 @@ export function BoardsTab({ guildId, boards }: { guildId: string; boards: readon
 			) : ranking.data === undefined ? (
 				<Skeleton className="h-96 w-full" />
 			) : ranking.data.total === 0 ? (
-				<EmptyState
-					icon={<Crosshair size={28} />}
-					title={t("members.noRankings")}
-					body={emptyMessage(board, t, scope)}
-				/>
+				<EmptyState icon={<Crosshair size={28} />} title={t("members.noRankings")} body={emptyMessage(board, t)} />
 			) : (
 				<>
 					<BoardTable page={ranking.data} youId={me.data?.user.id ?? null} guildId={guildId} />

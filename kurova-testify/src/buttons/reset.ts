@@ -1,7 +1,6 @@
 import { PermissionFlagsBits } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
-import { resetGuildEconomy } from "@database/repositories/economyRepository";
 import { resetGuildLevels } from "@database/repositories/levelRepository";
 import { successEmbed } from "@lib/discord";
 import { formatNumber } from "@lib/format";
@@ -27,15 +26,6 @@ export default defineButton({
 		// Asked again on the press, since the confirmation can sit open while somebody's roles change.
 		if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) !== true) {
 			throw new UserFacingError("Você precisa da permissão Administrador para resetar este servidor.");
-		}
-
-		if (context.action === "economy-yes") {
-			const removed = await resetGuildEconomy(guildId);
-			await interaction.update({
-				embeds: [successEmbed(`Total apagado: ${counted(removed, "conta de economia", "contas de economia")}.`)],
-				components: [],
-			});
-			return;
 		}
 
 		if (context.action === "levels-yes") {

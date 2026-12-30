@@ -3,7 +3,7 @@ import { LevelConfig, UserLevel } from "@database/models/levelling.schema";
 import { StarboardSettingsConfig } from "@database/models/starboard.schema";
 import { Sticky } from "@database/models/sticky.schema";
 import { TempVoiceSettingsConfig } from "@database/models/tempVoice.schema";
-import { TreasureConfig } from "@database/models/treasure.schema";
+import { HoneypotConfig } from "@database/models/honeypot.schema";
 import { eraseUserData } from "@database/repositories/accountRepository";
 import { disableCounting, getCounting, setCounting } from "@database/repositories/countingRepository";
 import {
@@ -23,15 +23,14 @@ import {
 	purgeTempVoice,
 	saveTempVoiceSettings,
 } from "@database/repositories/tempVoiceRepository";
-import { getTreasureConfig, purgeTreasure, saveTreasureConfig } from "@database/repositories/treasureRepository";
-import { DELETED_USER_ID } from "@testify/shared";
+import { getHoneypot, purgeHoneypot, saveHoneypot } from "@database/repositories/honeypotRepository";
 import { describeWithMongo } from "@tests/helpers/mongo";
 
 const GUILD = "900000000000000001";
 const CHANNEL = "400000000000000001";
 const MEMBER = "100000000000000001";
 const LEVELS = { isDisabled: true };
-const TREASURE = { isEnabled: true, lastModifiedBy: MEMBER };
+const HONEYPOT = { enabled: true, channelId: CHANNEL };
 
 /** Every message, deletion or voice move in every server reaches these, so one that uses none must not cost a query each. */
 describeWithMongo("what ordinary activity asks of the database", () => {
@@ -61,12 +60,12 @@ describeWithMongo("what ordinary activity asks of the database", () => {
 			found: expect.objectContaining({ message: "Read the rules" }) as unknown,
 		},
 		{
-			name: "treasure drops",
-			asks: () => jest.spyOn(TreasureConfig.collection, "findOne"),
-			read: () => getTreasureConfig(GUILD),
-			save: () => saveTreasureConfig(GUILD, TREASURE),
-			remove: () => purgeTreasure(GUILD),
-			found: expect.objectContaining({ isEnabled: true }) as unknown,
+			name: "the honeypot",
+			asks: () => jest.spyOn(HoneypotConfig.collection, "findOne"),
+			read: () => getHoneypot(GUILD),
+			save: () => saveHoneypot(GUILD, HONEYPOT, MEMBER),
+			remove: () => purgeHoneypot(GUILD),
+			found: expect.objectContaining({ enabled: true }) as unknown,
 		},
 		{
 			name: "the starboard",
@@ -109,11 +108,11 @@ describeWithMongo("what ordinary activity asks of the database", () => {
 		expect(await read()).toBeNull();
 	});
 
-	it("forgets who set treasure drops up with the rest of their data", async () => {
-		await saveTreasureConfig(GUILD, TREASURE);
-		expect(await getTreasureConfig(GUILD)).toMatchObject({ createdBy: MEMBER });
+	it("forgets who set the starboard up with the rest of their data", async () => {
+		await saveStarboardSettings(GUILD, { enabled: true }, MEMBER);
+		expect(await StarboardSettingsConfig.collection.findOne({ guildId: GUILD })).toMatchObject({ updatedBy: MEMBER });
 		await eraseUserData(MEMBER);
-		expect(await getTreasureConfig(GUILD)).toMatchObject({ createdBy: DELETED_USER_ID });
+		expect(await StarboardSettingsConfig.collection.findOne({ guildId: GUILD })).toMatchObject({ updatedBy: null });
 	});
 
 	/** MongoDB logs a warning for every upsert a unique index refuses, and most messages arrive during a cooldown. */

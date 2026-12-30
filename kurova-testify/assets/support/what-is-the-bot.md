@@ -13,7 +13,6 @@ A {bot} é umo bot de Discord completa. Umo bot só cobre o que a maioria dos se
 - **Comunidade:** mensagens de boas-vindas, níveis com recompensas de cargos, rankings e contagem.
 - **Moderação:** advertências, timeouts, banimentos e banimentos temporários, filtros do AutoMod, filtro de links e registro de auditoria.
 - **Ferramentas do servidor:** tickets, verificação, cargos ao entrar, mensagens fixas e canais de contagem de membros.
-- **Economia:** dinheiro, uma loja, empregos, pets, uma loteria, sorteios e drops aleatórios de tesouro.
 - **Diversão:** jogos e muitos comandos divertidos.
 
 ### Dois jeitos de usar

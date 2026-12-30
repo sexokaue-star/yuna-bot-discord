@@ -8,7 +8,6 @@ import {
 	modalForm,
 	navRow,
 	option,
-	quickAmountRow,
 	row,
 	select,
 } from "@lib/discord/components.util";
@@ -54,11 +53,11 @@ describe("row", () => {
 
 describe("navRow", () => {
 	it("carries the page and the owner in every custom ID", () => {
-		for (const component of navRow("inventory", 2, 9, OWNER, "key").components) {
+		for (const component of navRow("board", 2, 9, OWNER, "key").components) {
 			const id = (component.data as { custom_id?: string }).custom_id;
 			if (id === undefined) continue;
 			const parsed = parseCustomId(id);
-			expect(parsed.id).toBe("inventory");
+			expect(parsed.id).toBe("board");
 			expect(parsed.args.at(-1)).toBe(OWNER);
 		}
 	});
@@ -84,42 +83,14 @@ describe("navRow", () => {
 	});
 });
 
-describe("quickAmountRow", () => {
-	/** A wallet of 0 made all three amounts 0, so the panel could not be sent at all. */
-	it("gives every button a distinct custom ID, whatever the balance", () => {
-		const balances = [0, 1, 2, 3, 4, 100, 1_000_000];
-
-		expect(balances.filter((max) => duplicateIds(quickAmountRow("money", "dep", max, OWNER)).length > 0)).toEqual([]);
-	});
-
-	it("disables what cannot be pressed on an empty balance", () => {
-		const components = quickAmountRow("money", "dep", 0, OWNER).components;
-		expect(components.slice(0, 3).every((control) => control.data.disabled === true)).toBe(true);
-	});
-
-	/** The label has to say what pressing it does, not just "25%". */
-	it("resolves each percentage to a real figure, carried with the owner last in its custom ID", () => {
-		const buttons = quickAmountRow("money", "dep", 1_000, OWNER).components.map(
-			(component) => component.toJSON() as unknown as { label: string; custom_id: string },
-		);
-
-		expect(buttons.slice(0, 3).map((built) => built.label)).toEqual(["25% — 250", "50% — 500", "Tudo — 1000"]);
-		expect(parseCustomId(buttons[0]?.custom_id ?? "")).toMatchObject({
-			action: "dep",
-			args: ["250", "quarter", OWNER],
-		});
-		expect(buttons.filter((built) => parseCustomId(built.custom_id).args.at(-1) !== OWNER)).toEqual([]);
-	});
-});
-
 describe("modalForm", () => {
 	/** Pre-filling is what turns a form into an editor, and the custom ID tells the submit what it is editing. */
 	it("carries its own state in the custom ID and pre-fills each field", () => {
 		const modal = modalForm({
-			id: "treasure",
-			action: "save-amount",
+			id: "honeypot",
+			action: "save-hours",
 			args: ["guild-1"],
-			title: "Drop size",
+			title: "Cleanup",
 			fields: [
 				{ id: "min", label: "Smallest", value: "10" },
 				{ id: "max", label: "Largest", value: "500", paragraph: true, required: false },
@@ -127,7 +98,7 @@ describe("modalForm", () => {
 		}).toJSON();
 		const [first] = modal.components as unknown as { component: { value?: string } }[];
 
-		expect(parseCustomId(modal.custom_id)).toEqual({ id: "treasure", action: "save-amount", args: ["guild-1"] });
+		expect(parseCustomId(modal.custom_id)).toEqual({ id: "honeypot", action: "save-hours", args: ["guild-1"] });
 		expect(first?.component.value).toBe("10");
 	});
 
@@ -143,9 +114,9 @@ describe("modalForm", () => {
 
 describe("confirmRow", () => {
 	it("puts the owner ID last so ownerOnly can read it", () => {
-		const [confirm] = confirmRow("reset", "economy", OWNER).components;
+		const [confirm] = confirmRow("reset", "levels", OWNER).components;
 		const id = (confirm?.data as { custom_id: string }).custom_id;
-		expect(parseCustomId(id)).toEqual({ id: "reset", action: "economy-yes", args: [OWNER] });
+		expect(parseCustomId(id)).toEqual({ id: "reset", action: "levels-yes", args: [OWNER] });
 	});
 });
 

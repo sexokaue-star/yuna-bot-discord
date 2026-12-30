@@ -22,8 +22,7 @@ tab is a worse tool than doing it in the channel, where you can see them.
 ## Features worth adding
 
 Added on 27 November 2026. Each one can be built from what the bot already has, works for a self-hoster with no account,
-key or paid service, and fits Discord's limit of 100 top-level commands, of which the bot registers 97: three of them
-are subcommands of commands that exist, and only tags would take the last name.
+key or paid service, and fits Discord's limit of 100 top-level commands, of which the bot registers 69.
 
 Each still needs what every feature here has: a declaration in `shared/src/botFeatures.ts` so a host can switch it off,
 a `purge…` in `purgeGuild`, a line in `ERASURE` for any field that names a person, the privacy notice saying what is
@@ -50,8 +49,7 @@ kept, the eight languages, a help article, `npm run docs:commands`, and tests pr
   stops retyping it. The name is autocompleted from the server's tags, never typed blind (anti-pattern 19), and
   `t?rules` works on the prefix. A tag is an auto-responder that answers when it is asked rather than when it hears a
   word, so it can share the record, the editor and the cap. The difference is a `mode`, and the prefix handler looks up
-  a tag only after no command matched. `/tag` would take the last top-level slot. To keep it, the
-  slash side could instead be a subcommand of `/auto-responder`. Build on `responderMatches`, `triggerKey`,
+  a tag only after no command matched. The slash side could instead be a subcommand of `/auto-responder`. Build on `responderMatches`, `triggerKey`,
   `AUTO_RESPONDER_LIMITS` and the Auto-responders screen.
 - **Temporary roles: give a role for a set time.** For a trial role, an event's role or a week as a contest winner:
   `/role add @member @role duration:7d`, and a **for how long** choice on the member page's roles card. A record holds
@@ -78,14 +76,6 @@ Found in the November 2026 audit. Each says what is awkward today, what would be
 - **Unban by picking, not by ID.** `/unban` asks for a typed user ID, which is anti-pattern 19. Autocomplete it from
   the server's bans, as `/softban remove` now does from active softbans. Build on `readBans` (the Bans screen's read),
   with a short cache, since `guild.bans.fetch` on every keystroke is heavy.
-- **Heists that survive a restart, and say they started.** A forming heist lives in memory, so a restart drops it
-  (no money is lost), and after **Start now** its message still reads "starts in…" with only the buttons gone. Store
-  it like `rouletterounds`, with a sweep job, and redraw the post as under way. Build on `heistActions.util.ts`
-  (`heistForming`, `finishHeist`) and the roulette round's repository.
-- **When the next daily is ready.** On `/balance`, Daily is only greyed out. Show "Daily `<t:…:R>`" and the streak
-  instead. Build on `dailyReady`, `account.lastDaily`, `ECONOMY_COOLDOWNS.daily` and the streak `claimDaily` works out.
-- **Take one roulette chip back.** **Clear mine** refunds every chip at once. A select of the reader's own spots
-  would take back one. Build on `clearBets`/`addBets` in `rouletteRepository` and `betLines` in `roulettePanel.util.ts`.
 - **Search `/help`.** `/help` lists categories in pages of six. A `query` option, autocompleted by the same
   `SupportSearch` `/ask` uses, would open a command's page directly. Build on `supportDesk().suggest`, `commandEntries`
   and `commandPage`.
@@ -95,16 +85,13 @@ Found in the November 2026 audit. Each says what is awkward today, what would be
   from this spike** button on the alert, and on the Raid protection screen, would do it in one. Build on `JoinWatch`,
   which already lists the newest joins and whether each was held, and `removeTimeout`, which records a case for each.
 - **The bot's own posts in the server's language.** The shared refusals speak eight languages, but the settings
-  panels, the notices board, the erase panel, counting, level-ups, treasure, the lottery and the audit log post
+  panels, the notices board, the erase panel, counting, level-ups and the audit log post
   English everywhere. Pass `readerLanguage(interaction)`, or the server's `preferredLocale` for an event, through to
   them and move their copy into `REPLIES`. Build on `say`, `REPLIES` and the `language` parameter `publishVerifyPanel`
   now takes.
 - **Counting that says who got there first.** The slower of two correct counts is told "You cannot count twice in a
   row". Check `lastUserId` before the write and react quietly when somebody else got there first. Build on
   `advanceCount`.
-- **A lottery draw nobody can interrupt.** `recordDraw` already takes away only the tickets and pot it drew, so a
-  ticket bought while a draw runs stays for the next one, but a crash between paying and `recordDraw` would draw the
-  same entries again. Claim the draw with a status, pay, then record it. Build on `claimDueDraw` and `recordDraw`.
 - **Cards that retry a missing avatar.** When Discord's CDN fails, the rank and leaderboard cards draw an initial for
   good. Note the fallback and draw the picture once more on the next view. Build on `loadAvatar` returning null and
   `drawAvatarImage`.
@@ -204,13 +191,10 @@ server, and each should be before it is relied on.
 - **Your account:** a profile and a reminder edited on the web and read back with `/profile view` and `/remind list`, and
   one browser signed out from another.
 - **A blocked account:** signing in to the blocked page, deleting its data there, and the block surviving the delete.
-- **The November 2026 audit's fixes**, each pinned by a test against mocks: `/heist`'s **Start now** playing the heist
-  at once, `/giveaway` offering this server's giveaways by prize, the casino paying before the reply is deferred, and every panel's coloured
-  stripe as Discord's client draws it.
-- **The atomic database changes**, proved only by the MongoDB suites, which run on CI: a deposit or withdrawal as one
-  update, the guarded pushes behind `buyItem` and the lottery's `addEntry`, `recordWarning` counting from its
-  own write, `claimCooldown`, `fillSlot`, `emptySlot`, `updatePet` and `addBusiness`, `claimExpiredSoftban`, and the
-  settings caches on `ReadCache`.
+- **The November 2026 audit's fixes**, each pinned by a test against mocks: `/giveaway` offering this server's
+  giveaways by prize, and every panel's coloured stripe as Discord's client draws it.
+- **The atomic database changes**, proved only by the MongoDB suites, which run on CI: `recordWarning` counting
+  from its own write, `claimExpiredSoftban`, and the settings caches on `ReadCache`.
 
 ## Upkeep
 

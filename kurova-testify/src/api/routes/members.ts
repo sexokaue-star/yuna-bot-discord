@@ -9,8 +9,8 @@ import { requireGuild } from "@api/middleware/session";
 import { directory } from "@api/routes/memberDirectory";
 import { parseBody, parseParams, parseQuery } from "@api/validate";
 import { MINUTE_MS } from "@config/constants";
-import { changeLevel, changeMoney, readBoard, readMemberDetail } from "@lib/economy";
-import { formatNumber, problemText } from "@lib/format";
+import { changeLevel, readMemberDetail } from "@lib/info";
+import { readBoard } from "@lib/levelling";
 import {
 	banUser,
 	blockText,
@@ -35,8 +35,6 @@ import {
 	memberParams,
 	memberRolesBody,
 	memberSearchQuery,
-	moneyBody,
-	moneyProblem,
 	nicknameBody,
 	timeoutBody,
 } from "@testify/shared";
@@ -49,13 +47,10 @@ members.use("*", requireGuild);
 members.route("/", directory);
 
 members.get("/leaderboard", async (context) => {
-	const { board, page, sort, scope } = parseQuery(context, boardQuery);
-	if (context.get("client").featuresOff.has(board === "economy" ? "economy" : "levelling")) throw featureOff();
-	const guildIds = [...context.get("client").guilds.cache.keys()];
+	const { page } = parseQuery(context, boardQuery);
+	if (context.get("client").featuresOff.has("levelling")) throw featureOff();
 
-	return context.json(
-		await readBoard(guildOf(context), board, page, sessionOf(context).userId, { sort, scope, guildIds }),
-	);
+	return context.json(await readBoard(guildOf(context), page, sessionOf(context).userId));
 });
 
 /** `fresh` skips the cache, which a timeout, a nickname or a role change made through the bot leaves out of date. */
@@ -100,7 +95,6 @@ async function detail(context: Context<ApiBindings>, fresh = false): Promise<Mem
 	const off = context.get("client").featuresOff;
 	return {
 		...found,
-		economy: off.has("economy") ? null : found.economy,
 		levels: off.has("levelling") ? null : found.levels,
 		invite: off.has("invites") ? null : found.invite,
 		warnings:
@@ -164,25 +158,6 @@ members.patch("/:userId/level", requirePermission(PermissionFlagsBits.Administra
 				? `Gave ${current.username} ${String(body.xp ?? 0)} XP`
 				: `Set ${current.username} to level ${String(body.level)}`,
 		after: { level: result.level, xp: result.xp, rolesAdded: result.rewards.added.length },
-	});
-
-	return context.json(await detail(context));
-});
-
-// `/give` and `/reset` both ask for Administrator, so writing a balance by hand does too.
-members.patch("/:userId/money", requirePermission(PermissionFlagsBits.Administrator), async (context) => {
-	const { current, member } = await actOn(context);
-	const { purse, delta } = await parseBody(context, moneyBody);
-
-	const held = purse === "wallet" ? (current.economy?.wallet ?? 0) : (current.economy?.bank ?? 0);
-	const problem = moneyProblem(delta, purse, held);
-	if (problem !== null) throw badRequest(problemText(problem));
-
-	await changeMoney(guildOf(context).id, member.id, purse, delta);
-	await auditChange(context, {
-		action: "member.money",
-		summary: `${delta > 0 ? "Added" : "Took"} ${formatNumber(Math.abs(delta))} ${delta > 0 ? "to" : "from"} ${current.username}'s ${purse}`,
-		before: { [purse]: held },
 	});
 
 	return context.json(await detail(context));

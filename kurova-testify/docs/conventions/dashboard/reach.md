@@ -8,7 +8,7 @@ and was doing it for them. `src/api/middleware/reach.ts` holds the rule, and fiv
 - **An action asks what its command asks.** `requirePermission` sits on the route: Kick Members for a kick, Ban
   Members for a ban or a lifted softban, Moderate Members for warnings and the punishments they escalate to, Manage
   Roles for roles on join, level rewards and the verified role, Manage Nicknames for the bot's nickname, and
-  Administrator for setting a balance or a level, which is what `/give` asks — a level hands out its role rewards. A
+  Administrator for setting a level, which is what `/give` asks — a level hands out its role rewards. A
   new write that does more than change the bot's own settings takes the permission its command already declares.
   Where the command declares `botPermissions` and nothing else checks them first, `requireBotPermission` asks the
   bot's own, so a rename or a ban of somebody who left is refused by name rather than failing halfway at Discord.

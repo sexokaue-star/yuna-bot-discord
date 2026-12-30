@@ -13,7 +13,7 @@ const ARTICLE = [
 	"related: sign-in",
 	"featured: true",
 	"---",
-	"Press **Add**. Daily pays {fact:economy.dailyBase}.",
+	"Press **Add**. A message earns {fact:levelling.xpMin} XP.",
 	"",
 ].join("\n");
 
@@ -28,7 +28,7 @@ describe("parseArticle", () => {
 			["markup in the title", "add-the-bot.md", ARTICLE.replace("Adding {bot}", "<b>Adding</b>")],
 			["an empty body", "add-the-bot.md", ARTICLE.replace(/---\nPress[\s\S]*$/, "---\n")],
 			["a body past the limit", "add-the-bot.md", ARTICLE.replace("Press **Add**.", "a".repeat(3_001))],
-			["a fact the code does not have", "add-the-bot.md", ARTICLE.replace("economy.dailyBase", "economy.madeUp")],
+			["a fact the code does not have", "add-the-bot.md", ARTICLE.replace("levelling.xpMin", "levelling.madeUp")],
 		];
 
 		expect(broken.filter(([, file, source]) => parseArticle(file, source).ok).map(([label]) => label)).toEqual([]);
@@ -50,16 +50,16 @@ describe("commandReference", () => {
 	it("lists each subcommand with its own usage, and the permission only it needs", () => {
 		const page = commandReference(
 			command({
-				name: "lottery",
+				name: "giveaway",
 				subcommands: [
-					{ name: "enter", description: "Buy tickets.", options: [], run: jest.fn() },
+					{ name: "start", description: "Start one.", options: [], run: jest.fn() },
 					{ name: "delete", description: "Remove it.", permissions: [PermissionFlagsBits.ManageGuild], run: jest.fn() },
 				],
 			}),
 		);
 
-		expect(page).toContain("- `/lottery enter`: Buy tickets.");
-		expect(page).toContain("- `/lottery delete`: Remove it. Precisa de **Gerenciar servidor**.");
+		expect(page).toContain("- `/giveaway start`: Start one.");
+		expect(page).toContain("- `/giveaway delete`: Remove it. Precisa de **Gerenciar servidor**.");
 	});
 });
 

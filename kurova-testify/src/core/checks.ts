@@ -11,11 +11,9 @@ import { findBlacklistEntry } from "@database/repositories/blacklistRepository";
 import { disabledGlobally, disabledInGuild } from "@database/repositories/commandToggleRepository";
 import { reportOwnerAttempt } from "@lib/bot/ownerAudit.util";
 import { ownerContacts } from "@lib/bot/owners.util";
-import { CASINO_COMMAND, CASINO_SETTINGS_SUBCOMMAND, CASINO_STATS_SUBCOMMAND } from "@lib/casino/casino.constants";
-import { casinoRefusal, readCasinoSettings } from "@lib/casino/casinoSettings.util";
 import { ageRestricted } from "@lib/discord/channels.util";
 import { containsLink, linksBarred } from "@lib/moderation/contentFilter.util";
-import { type CasinoGame, isAlwaysEnabled, isCasinoGame, type RefusalReason } from "@testify/shared";
+import { isAlwaysEnabled, type RefusalReason } from "@testify/shared";
 
 interface TitledRefusal {
 	title: string;
@@ -87,9 +85,6 @@ export async function checkCommand(
 		);
 		return refused("no_subcommand", say(language, "pickSubcommand", { subcommands: eitherOf(language, names) }));
 	}
-
-	const casinoClosed = await checkCasino(interaction, command, subcommand);
-	if (casinoClosed !== null) return refused("casino", casinoClosed);
 
 	if ((command.guildOnly === true || subcommand?.guildOnly === true) && !interaction.guild) {
 		return refused("guild_only", say(language, "guildOnly"));
@@ -232,17 +227,6 @@ export async function checkContextMenu(
 	return botMissing.length > 0 ? lacking(language, "iNeed", botMissing) : null;
 }
 
-export async function checkCasinoPlay(
-	client: TestifyClient,
-	who: { userId: string; guildId: string },
-	game: CasinoGame,
-): Promise<CheckFailure> {
-	const refused = await checkOpenControl(client, who, CASINO_COMMAND);
-	if (refused !== null) return refused;
-
-	return casinoRefusal(await readCasinoSettings(who.guildId), game);
-}
-
 /** Nobody bypasses a switch, the bot owner included. */
 async function checkSwitchedOff(name: string, guildId: string | null, language: BotLanguage): Promise<Refusal | null> {
 	if (isAlwaysEnabled(name)) return null;
@@ -282,23 +266,6 @@ function permissionsOf(member: NonNullable<CommandInput["member"]>): Permissions
 	return typeof member.permissions === "string"
 		? new PermissionsBitField(BigInt(member.permissions))
 		: new PermissionsBitField(member.permissions);
-}
-
-/** The casino's switch and its per-game switches; settings and stats stay reachable while it is closed. */
-async function checkCasino(
-	interaction: CommandInput,
-	command: Command,
-	subcommand: Subcommand | null,
-): Promise<CheckFailure> {
-	if (command.name !== CASINO_COMMAND || interaction.guildId === null) return null;
-
-	const chosen = subcommand?.name ?? null;
-	if (chosen === CASINO_SETTINGS_SUBCOMMAND || chosen === CASINO_STATS_SUBCOMMAND) return null;
-
-	return casinoRefusal(
-		await readCasinoSettings(interaction.guildId),
-		chosen !== null && isCasinoGame(chosen) ? chosen : null,
-	);
 }
 
 function checkCooldown(

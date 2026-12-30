@@ -11,7 +11,7 @@ describe("containsMarkup", () => {
 		["an animated emoji", "<a:party:123456789012345678>"],
 		["a timestamp with a style", "<t:1700000000:R>"],
 		["a bare timestamp", "<t:1700000000>"],
-		["a slash command mention", "</pet rehome:123456789012345678>"],
+		["a slash command mention", "</rank:123456789012345678>"],
 		["a guild navigation link", "<id:customize>"],
 		["a link kept from unfolding", "Read <https://example.com/a?b=1&c=2#d>"],
 		["a bare comparison", "5 < 10"],

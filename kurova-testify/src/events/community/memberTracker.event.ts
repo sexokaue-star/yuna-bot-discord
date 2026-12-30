@@ -4,7 +4,6 @@ import { trackProfile } from "@database/repositories/profileHistoryRepository";
 import { snapshotProfile } from "@lib/info";
 
 export default defineEvent({
-
 	name: Events.GuildMemberUpdate,
 	async run(_client, before, after) {
 		if (after.user.bot) return;

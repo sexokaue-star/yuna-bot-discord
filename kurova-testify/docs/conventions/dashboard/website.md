@@ -181,7 +181,7 @@ server's screen returns there. Three things about it are load-bearing:
   pages and tabs in the address, so mounted everywhere it would throw a reader to the top of the members list on each
   keystroke. The site's pages never write their own address.
 
-**The landing page types real commands.** `Composer` is Discord's message box typing `/balance`, `/remind me` and
+**The landing page types real commands.** `Composer` is Discord's message box typing `/help`, `/remind me` and
 `/warn create`, with the menu filled from the generated `docs/commands.md`. `composer.utils.test.ts` reads each
 command's own file and fails on a command, option or prefix alias it types that the bot no longer declares. It holds
 still on the finished line under reduced motion, stops while the tab is hidden, and says what it typed in words for

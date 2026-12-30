@@ -34,14 +34,13 @@ export interface MemberDetail {
 	displayName: string;
 	username: string;
 	avatarUrl: string | null;
-	/** False once somebody leaves; their warnings, balance and XP all outlive the membership. */
+	/** False once somebody leaves; their warnings and XP outlive the membership. */
 	inGuild: boolean;
 	isBot: boolean;
 	joinedAt: string | null;
 	nickname: string | null;
 	timedOutUntil: string | null;
 	roles: { id: string; name: string; colour: string | null }[];
-	economy: { wallet: number; bank: number; total: number; rank: number | null } | null;
 	levels: { level: number; xp: number; rank: number | null } | null;
 	/** Null when the reader lacks Moderate Members, which `/warn list` asks. */
 	warnings: MemberWarning[] | null;
@@ -67,12 +66,7 @@ export const warningBody = z.object({
 export const MEMBER_LIMITS = {
 	maxLevel: 500,
 	maxXpGrant: 1_000_000,
-	maxMoneyChange: 10_000_000,
 } as const;
-
-export const MONEY_PURSES = ["wallet", "bank"] as const;
-
-export type MoneyPurse = (typeof MONEY_PURSES)[number];
 
 export const levelBody = z
 	.object({
@@ -83,30 +77,6 @@ export const levelBody = z
 	.refine((body) => body.level === undefined || body.xp === undefined, "set a level or grant XP, not both");
 
 export type LevelBody = z.infer<typeof levelBody>;
-
-export const moneyBody = z.object({
-	purse: z.enum(MONEY_PURSES),
-	delta: z.coerce
-		.number()
-		.int()
-		.min(-MEMBER_LIMITS.maxMoneyChange)
-		.max(MEMBER_LIMITS.maxMoneyChange)
-		.refine((value) => value !== 0, "cannot be zero"),
-});
-
-export type MoneyBody = z.infer<typeof moneyBody>;
-
-export function moneyProblem(delta: number, purse: MoneyPurse, held: number): Problem | null {
-	if (!Number.isInteger(delta) || delta === 0) return problem("money.amount");
-	if (Math.abs(delta) > MEMBER_LIMITS.maxMoneyChange) {
-		return problem("money.tooLarge", { max: MEMBER_LIMITS.maxMoneyChange });
-	}
-	if (delta < 0 && held + delta < 0) {
-		return problem(purse === "wallet" ? "money.walletShort" : "money.bankShort", { held });
-	}
-
-	return null;
-}
 
 export function warningProblem(reason: string): Problem | null {
 	const trimmed = reason.trim();

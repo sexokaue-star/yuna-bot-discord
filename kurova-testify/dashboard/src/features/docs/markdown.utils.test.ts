@@ -110,8 +110,8 @@ describe("withoutMarkup", () => {
 	/** The README's FAQ is `<details>` around a `<summary>`; without this every question vanished with the HTML. */
 	it("keeps a collapsed question as a heading", () => {
 		expect(
-			withoutMarkup("<details>\n<summary><strong>Does it cost money?</strong></summary>\n\nNo.\n\n</details>"),
-		).toContain("#### Does it cost money?");
+			withoutMarkup("<details>\n<summary><strong>Does it cost anything?</strong></summary>\n\nNo.\n\n</details>"),
+		).toContain("#### Does it cost anything?");
 	});
 });
 

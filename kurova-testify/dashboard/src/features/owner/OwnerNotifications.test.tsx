@@ -207,7 +207,7 @@ describe("the notifications card", () => {
 			http.get("/api/owner/notices", () =>
 				HttpResponse.json([
 					outageNotice,
-					{ ...outageNotice, id: "b".repeat(24), title: "Casino maintenance", ackCount: 30 },
+					{ ...outageNotice, id: "b".repeat(24), title: "Scheduled maintenance", ackCount: 30 },
 					{ ...outageNotice, id: "c".repeat(24), title: "Nobody yet", ackCount: 0, ackedBy: [] },
 				]),
 			),
@@ -217,7 +217,7 @@ describe("the notifications card", () => {
 		expect(
 			within(await row()).getByText(`3 people gave this a thumbs up: kermit, piggy, ${String(ackedBy[2]?.id)}.`),
 		).toBeInTheDocument();
-		const busy = screen.getByRole("heading", { name: "Casino maintenance" }).closest("li") as HTMLElement;
+		const busy = screen.getByRole("heading", { name: "Scheduled maintenance" }).closest("li") as HTMLElement;
 		expect(within(busy).getByText(/: kermit, piggy, \d+ and 27 more\.$/)).toBeInTheDocument();
 		const quiet = screen.getByRole("heading", { name: "Nobody yet" }).closest("li") as HTMLElement;
 		expect(within(quiet).getByText("Nobody has given this a thumbs up yet.")).toBeInTheDocument();

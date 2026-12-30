@@ -11,7 +11,6 @@ import {
 	type LevelBody,
 	type MemberDetail,
 	type MemberRoles,
-	type MoneyBody,
 	type NicknameBody,
 	type TimeoutBody,
 } from "@testify/shared";
@@ -44,12 +43,6 @@ export function useSetLevel(guildId: string, userId: string): UseMutationResult<
 		keys.guild(guildId).member(userId),
 		(body: LevelBody) => api.patch<MemberDetail>(`/guilds/${guildId}/members/${userId}/level`, body),
 		[keys.guild(guildId).memberRoles(userId)],
-	);
-}
-
-export function useChangeMoney(guildId: string, userId: string): UseMutationResult<MemberDetail, Error, MoneyBody> {
-	return useMemberMutation(guildId, userId, (body: MoneyBody) =>
-		api.patch<MemberDetail>(`/guilds/${guildId}/members/${userId}/money`, body),
 	);
 }
 

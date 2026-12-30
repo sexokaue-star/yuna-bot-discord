@@ -5,8 +5,8 @@ import * as coreBarrel from "@core";
 import * as databaseBarrel from "@database";
 import * as libBarrel from "@lib";
 import { embed } from "@lib/discord/embeds.util";
-import * as casinoBarrel from "@lib/casino";
-import { blackjackMessage } from "@lib/casino/casinoPanel.util";
+import * as ticketsBarrel from "@lib/tickets";
+import { openTicket } from "@lib/tickets/ticketFlow.util";
 
 /** Importing each barrel catches a broken re-export and a cycle that only shows at runtime. */
 describe("the directory barrels", () => {
@@ -25,8 +25,8 @@ describe("the directory barrels", () => {
 
 	/** A domain barrel and the module behind it must hand out one object, or a mock of one misses the other. */
 	it("hands out the module's own binding from a domain barrel", () => {
-		expect(casinoBarrel.blackjackMessage).toBe(blackjackMessage);
-		expect(libBarrel.blackjackMessage).toBe(blackjackMessage);
+		expect(ticketsBarrel.openTicket).toBe(openTicket);
+		expect(libBarrel.openTicket).toBe(openTicket);
 	});
 
 	it("exposes the framework pieces from @core", () => {

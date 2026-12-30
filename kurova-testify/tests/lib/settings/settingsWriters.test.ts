@@ -18,8 +18,6 @@ const WRITERS: Record<RestorableAction, string[]> = {
 	"honeypot.update": ["saveHoneypot", "applyHoneypot"],
 	"cases.settings": ["saveCaseSettings", "applyCaseSettings"],
 	"verification.update": ["saveVerifyConfig", "deleteVerifyConfig"],
-	"treasure.update": ["saveTreasureConfig", "applyTreasure", "resetTreasure"],
-	"lottery.update": ["saveLottery", "applyLottery", "deleteLottery"],
 	"settings.prefix": ["setPrefix", "setPrefixEnabled"],
 	"settings.anti-link": ["setAntiLink", "disableAntiLink"],
 	"settings.auto-roles": ["setAutoRoles"],
@@ -48,7 +46,7 @@ describe("settings changed in Discord", () => {
 
 	it("names a writer for every setting the Changes page can put back", () => {
 		expect(Object.keys(WRITERS).sort()).toEqual(Object.keys(RESTORABLE).sort());
-		expect(handlers.length).toBeGreaterThan(150);
+		expect(handlers.length).toBeGreaterThan(100);
 	});
 
 	it("are recorded by every command and panel that writes one", () => {

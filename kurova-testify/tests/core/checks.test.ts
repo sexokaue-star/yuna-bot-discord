@@ -1,14 +1,7 @@
 import { PermissionFlagsBits, PermissionsBitField } from "discord.js";
-import economy from "@commands/economy/create.command";
-import lottery from "@commands/economy/lottery.command";
-import {
-	checkCasinoPlay,
-	checkCommand,
-	checkContextMenu,
-	clearCooldowns,
-	OWNER_ONLY_REFUSAL,
-	refusalText,
-} from "@core/checks";
+import autoRole from "@commands/settings/autoRole.command";
+import ticket from "@commands/tickets/ticket.command";
+import { checkCommand, checkContextMenu, clearCooldowns, OWNER_ONLY_REFUSAL, refusalText } from "@core/checks";
 import { type Command, type CommandInput, defineCommand, dispatch } from "@core/command";
 import { PrefixInteraction } from "@core/prefix";
 import { refusalEmbed } from "@lib/discord/embeds.util";
@@ -42,21 +35,11 @@ jest.mock("@database/repositories/commandToggleRepository", () => ({
 	clearCommandToggleCache: jest.fn(),
 }));
 
-const casinoSettings = jest.fn<
-	Promise<{ enabled: boolean; disabledGames: string[]; minBet: number; maxBet: number | null } | null>,
-	[]
->(() => Promise.resolve(null));
-
 const antiLink = jest.fn<Promise<{ bypassPermission: string } | null>, []>(() => Promise.resolve(null));
 
 jest.mock("@database/repositories/antiLinkRepository", () => ({
 	getAntiLink: () => antiLink(),
 	purgeAntiLink: jest.fn(),
-}));
-
-jest.mock("@database/repositories/casinoRepository", () => ({
-	getCasinoSettings: () => casinoSettings(),
-	purgeCasino: jest.fn(),
 }));
 
 const plain = defineCommand({ name: "ping", description: "Pings.", category: "info", run: jest.fn() });
@@ -97,7 +80,6 @@ beforeEach(() => {
 	findBlacklistEntry.mockResolvedValue(null);
 	offGlobally.mockResolvedValue([]);
 	offInGuild.mockResolvedValue([]);
-	casinoSettings.mockResolvedValue(null);
 	antiLink.mockResolvedValue(null);
 });
 
@@ -281,7 +263,7 @@ describe("checkCommand", () => {
 		expect(await refusalFor(owner(), command, client)).toBeNull();
 	});
 
-	/** A cooldown keyed without the server let `/beg` in one server block `/beg` in another, whose economy is its own. */
+	/** A cooldown keyed without the server let a command in one server block it in another. */
 	it("keeps cooldowns separate per server and per user", async () => {
 		const command = { ...plain, cooldown: 5_000 };
 		const client = createMockClient();
@@ -318,19 +300,6 @@ describe("checkCommand", () => {
 				() => {
 					offInGuild.mockResolvedValueOnce(["ping"]);
 					return checkCommand(createMockInteraction(), plain, createMockClient());
-				},
-			],
-			[
-				"casino",
-				() => {
-					casinoSettings.mockResolvedValueOnce({ enabled: false, disabledGames: [], minBet: 1, maxBet: null });
-					const casino = defineCommand({
-						name: "casino",
-						description: "Games.",
-						category: "casino",
-						subcommands: [{ name: "roulette", description: "Spins.", run: jest.fn() }],
-					});
-					return checkCommand(createMockInteraction({ subcommand: "roulette" }), casino, createMockClient());
 				},
 			],
 			[
@@ -445,11 +414,11 @@ describe("a prefix run that names no subcommand the command has", () => {
 			{ name: "remove", description: "Removes.", run: jest.fn() },
 		],
 	});
-	const casino = defineCommand({
-		name: "casino",
+	const single = defineCommand({
+		name: "game",
 		description: "Games.",
-		category: "casino",
-		subcommands: [{ name: "roulette", description: "Spins.", run: jest.fn() }],
+		category: "games",
+		subcommands: [{ name: "8ball", description: "Answers.", run: jest.fn() }],
 	});
 	const typed = (command: typeof role, args: string[]) => new PrefixInteraction(createMockMessage(), command, args);
 
@@ -477,15 +446,14 @@ describe("a prefix run that names no subcommand the command has", () => {
 		expect(await refusalFor(typed(welcome, ["nonsense"]), welcome, client)).toContain("`add` or `remove`");
 	});
 
-	/** The casino gate reads the subcommand before the permissions do, and threw there first. */
-	it("is refused by the command the casino gate looks at too", async () => {
+	it("is refused by a command with one subcommand too", async () => {
 		const refusals = await Promise.all(
-			[gated, casino].map((command) => refusalFor(typed(command, ["nonsense"]), command)),
+			[gated, single].map((command) => refusalFor(typed(command, ["nonsense"]), command)),
 		);
 
 		expect(refusals).toEqual([
 			"That command needs one of these after its name: `open` or `system`.",
-			"That command needs one of these after its name: `roulette`.",
+			"That command needs one of these after its name: `8ball`.",
 		]);
 	});
 });
@@ -500,111 +468,21 @@ describe("a subcommand that needs its own permissions", () => {
 		expect(await refusalFor(running("open"), gated)).toBeNull();
 	});
 
-	/** A member could once delete the server's lottery, pot and all, because only the dashboard checked. */
-	it("keeps the lottery's setup to those who can manage the server", async () => {
+	it("keeps the ticket setup to those who can manage the server", async () => {
 		const open: string[] = [];
-		for (const name of ["setup", "freeze", "delete", "info", "enter"]) {
-			if ((await refusalFor(running(name), lottery)) === null) open.push(name);
+		for (const name of ["setup", "status", "disable"]) {
+			if ((await refusalFor(running(name), ticket)) === null) open.push(name);
+			if ((await refusalFor(running(name, PermissionFlagsBits.ManageGuild), ticket)) === null)
+				open.push(`${name} managed`);
 		}
 
-		expect(open).toEqual(["info", "enter"]);
+		expect(open).toEqual(["setup managed", "status managed", "disable managed"]);
 	});
 
-	/** Selling a role hands it out, so Manage Server alone may not choose what the shop sells. */
-	it("asks Manage Roles, not Manage Server, of shop-role", async () => {
-		expect(await refusalFor(running("shop-role", PermissionFlagsBits.ManageGuild), economy)).toContain("manage roles");
-		expect(await refusalFor(running("shop-role", PermissionFlagsBits.ManageRoles), economy)).toBeNull();
-	});
-});
-
-describe("the casino's switches", () => {
-	const casino = defineCommand({
-		name: "casino",
-		description: "Games.",
-		category: "casino",
-		subcommands: [
-			{ name: "roulette", description: "Spins.", run: jest.fn() },
-			{ name: "info", description: "Lists.", run: jest.fn() },
-			{ name: "stats", description: "Counts.", run: jest.fn() },
-			{ name: "settings", description: "Settings.", permissions: [PermissionFlagsBits.ManageGuild], run: jest.fn() },
-		],
-	});
-	const closed = { enabled: false, disabledGames: [], minBet: 1, maxBet: null };
-
-	it("lets a game through in a server that has never configured the casino", async () => {
-		expect(await refusalFor(createMockInteraction({ subcommand: "roulette" }), casino)).toBeNull();
-	});
-
-	it("refuses every game while the casino is closed", async () => {
-		casinoSettings.mockResolvedValue(closed);
-
-		expect(await refusalFor(createMockInteraction({ subcommand: "roulette" }), casino)).toMatch(/closed/);
-		expect(await refusalFor(createMockInteraction({ subcommand: "info" }), casino)).toMatch(/closed/);
-	});
-
-	it("refuses a game switched off on its own, and leaves the rest open", async () => {
-		casinoSettings.mockResolvedValue({ ...closed, enabled: true, disabledGames: ["roulette"] });
-
-		expect(await refusalFor(createMockInteraction({ subcommand: "roulette" }), casino)).toMatch(
-			/Roulette is switched off/,
-		);
-		expect(await refusalFor(createMockInteraction({ subcommand: "info" }), casino)).toBeNull();
-	});
-
-	/** Closing the casino is about the casino, so every other command in the server stays open. */
-	it("leaves every other command open while the casino is closed", async () => {
-		casinoSettings.mockResolvedValue(closed);
-
-		expect(await refusalFor(createMockInteraction(), plain)).toBeNull();
-	});
-
-	/** Stats only look back at games already played, so a closed casino can still show them. */
-	it("lets `/casino stats` through while the casino is closed", async () => {
-		casinoSettings.mockResolvedValue(closed);
-
-		expect(await refusalFor(createMockInteraction({ subcommand: "stats" }), casino)).toBeNull();
-	});
-
-	/** Closing it has to be reversible from inside Discord, or the server has no way back. */
-	it("still lets `/casino settings` through while the casino is closed", async () => {
-		casinoSettings.mockResolvedValue(closed);
-		const interaction = createMockInteraction({
-			subcommand: "settings",
-			overrides: memberWith(PermissionsBitField.All),
-		});
-
-		expect(await refusalFor(interaction, casino)).toBeNull();
-	});
-
-	describe("for a Play again button", () => {
-		const who = { userId: USER_ID, guildId: "900000000000000001" };
-
-		it("lets a game through where the casino is open", async () => {
-			await expect(checkCasinoPlay(createMockClient(), who, "slots")).resolves.toBeNull();
-		});
-
-		it("refuses while the bot is paused, or for a blacklisted account", async () => {
-			const client = createMockClient();
-			client.paused = true;
-			await expect(checkCasinoPlay(client, who, "slots")).resolves.toMatch(/paused/);
-
-			findBlacklistEntry.mockResolvedValueOnce({ reason: "spam" });
-			expect(refusalText((await checkCasinoPlay(createMockClient(), who, "slots"))!)).toMatch(/blocked/);
-		});
-
-		it("refuses when /casino is switched off in the server", async () => {
-			offInGuild.mockResolvedValueOnce(["casino"]);
-
-			await expect(checkCasinoPlay(createMockClient(), who, "slots")).resolves.toMatch(/switched off/);
-		});
-
-		it("refuses when the casino or that game is off", async () => {
-			casinoSettings.mockResolvedValue(closed);
-			await expect(checkCasinoPlay(createMockClient(), who, "slots")).resolves.toMatch(/closed/);
-
-			casinoSettings.mockResolvedValue({ ...closed, enabled: true, disabledGames: ["slots"] });
-			await expect(checkCasinoPlay(createMockClient(), who, "slots")).resolves.toMatch(/Slots is switched off/);
-		});
+	/** Handing out roles on join, so Manage Server alone may not choose which. */
+	it("asks Manage Roles, not Manage Server, of auto-role", async () => {
+		expect(await refusalFor(running("", PermissionFlagsBits.ManageGuild), autoRole)).toContain("manage roles");
+		expect(await refusalFor(running("", PermissionFlagsBits.ManageRoles), autoRole)).toBeNull();
 	});
 });
 
@@ -667,7 +545,6 @@ describe("refusals in the reader's language", () => {
 	/** The permission and the wait are filled into the sentence, so they have to be in its language too. */
 	it("names the missing permission and the wait in the reader's language", async () => {
 		const german = createMockInteraction({
-			subcommand: "shop-role",
 			overrides: { locale: "de", ...memberWith(PermissionFlagsBits.ManageGuild) } as never,
 		});
 		const command = { ...plain, cooldown: 90_000 };
@@ -675,7 +552,7 @@ describe("refusals in the reader's language", () => {
 		offInGuild.mockResolvedValue([]);
 		await refusalFor(french, command);
 
-		expect(await refusalFor(german, economy)).toBe("Dir fehlen diese Berechtigungen: `Rollen verwalten`");
+		expect(await refusalFor(german, autoRole)).toBe("Dir fehlen diese Berechtigungen: `Rollen verwalten`");
 		expect(await refusalFor(french, command)).toMatch(/^Doucement.*1\sminute et 30\ssecondes/);
 	});
 

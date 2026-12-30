@@ -38,10 +38,7 @@ export const FEATURE_PLACES = {
 	sticky: { reach: "many" },
 	"auto-responders": { reach: "everywhere" },
 	"scheduled-messages": { reach: "many" },
-	treasure: { reach: "everywhere" },
 	tickets: { reach: "channel" },
-	lottery: { reach: "everywhere" },
-	casino: { reach: "everywhere" },
 	"bot-stats": { reach: "channel" },
 } as const satisfies Record<string, PlaceRule>;
 

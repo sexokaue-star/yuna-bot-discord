@@ -12,7 +12,6 @@ import { getPrefixConfig, setPrefix } from "@database/repositories/prefixReposit
 import { getRaidSettings, saveRaidSettings } from "@database/repositories/raidRepository";
 import { createSchedule, listSchedules } from "@database/repositories/scheduledMessageRepository";
 import { listSticky, setSticky } from "@database/repositories/stickyRepository";
-import { getTreasureConfig, saveTreasureConfig } from "@database/repositories/treasureRepository";
 import { getVoiceCounter, setVoiceCounter } from "@database/repositories/voiceCounterRepository";
 import { getWelcome, saveWelcome } from "@database/repositories/welcomeRepository";
 import { DEFAULT_PREFIX } from "@testify/shared";
@@ -34,7 +33,6 @@ async function configure(guildId: string): Promise<void> {
 		saveWelcome(guildId, { channelId: CHANNEL, message: "Hello {user}" }),
 		setVoiceCounter(guildId, { memberChannelId: CHANNEL }),
 		setFixedStats(guildId, CHANNEL, "500000000000000001", ADMIN),
-		saveTreasureConfig(guildId, { lastModifiedBy: ADMIN }),
 		saveGoodbyeSettings(guildId, { enabled: true, channelId: CHANNEL }, ADMIN),
 		createAutoResponder(guildId, { trigger: "rules", match: "word", reply: "Read #rules." }, ADMIN),
 		createSchedule(guildId, { channelId: CHANNEL, message: "Hello", repeat: "daily", nextAt: new Date() }, ADMIN),
@@ -55,7 +53,6 @@ async function settingsOf(guildId: string) {
 		welcome: await getWelcome(guildId),
 		voiceCounter: await getVoiceCounter(guildId),
 		botStats: await getFixedStats(guildId),
-		treasure: await getTreasureConfig(guildId),
 		goodbye: await getGoodbyeSettings(guildId),
 		autoResponders: await listAutoResponders(guildId),
 		schedules: await listSchedules(guildId),
@@ -82,7 +79,6 @@ describeWithMongo("guildRepository", () => {
 			welcome: null,
 			voiceCounter: null,
 			botStats: null,
-			treasure: null,
 			goodbye: null,
 			autoResponders: [],
 			schedules: [],

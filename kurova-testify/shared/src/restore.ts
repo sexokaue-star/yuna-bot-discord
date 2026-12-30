@@ -5,12 +5,10 @@ import { goodbyePatch } from "./goodbye";
 import { honeypotPatch } from "./honeypot";
 import { ideaSettingsPatch } from "./ideas";
 import { levellingPatchSchema } from "./levelling";
-import { lotteryPatch } from "./lottery";
 import { raidPatch } from "./raid";
 import { antiLinkPatch, autoRolePut, countingPatch, prefixPatch, voiceStatsPatch } from "./settings";
 import { starboardPatch } from "./starboard";
 import { tempVoicePatch } from "./tempVoice";
-import { treasurePatch } from "./treasure";
 import { verificationPatchSchema } from "./verification";
 import { welcomePatchSchema } from "./welcome";
 
@@ -83,18 +81,6 @@ export const RESTORABLE = {
 		method: "PATCH",
 		fields: ["enabled", "channelId", "roleId", "message"],
 		schema: verificationPatchSchema,
-	},
-	"treasure.update": {
-		path: "/treasure",
-		method: "PATCH",
-		fields: ["enabled", "minMessages", "maxMessages", "minAmount", "maxAmount", "cooldownMs"],
-		schema: treasurePatch,
-	},
-	"lottery.update": {
-		path: "/lottery",
-		method: "PATCH",
-		fields: ["entryFee", "basePrizePool", "maxWinners", "frequency", "announcementChannelId", "frozen"],
-		schema: lotteryPatch,
 	},
 	"settings.prefix": {
 		path: "/settings/prefix",

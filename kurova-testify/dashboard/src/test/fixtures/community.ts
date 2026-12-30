@@ -7,6 +7,7 @@ import {
 	type LevelConfigResponse,
 	type Paged,
 	type RoleMenuList,
+	type ServerTuning,
 	type StarboardSettings,
 	type WelcomeConfigResponse,
 } from "@testify/shared";
@@ -38,10 +39,8 @@ export const goodbyeConfig: GoodbyeSettings = {
 	canSend: true,
 };
 
-export const economyBoard: BoardPage = {
-	board: "economy",
-	sort: "total",
-	scope: "server",
+export const levelsBoard: BoardPage = {
+	board: "levels",
 	page: 1,
 	pages: 2,
 	total: 30,
@@ -51,8 +50,8 @@ export const economyBoard: BoardPage = {
 			rank: 1,
 			displayName: "someone",
 			avatarUrl: null,
-			primary: 9_400,
-			secondary: 6_000,
+			primary: 24,
+			secondary: 9_400,
 			inGuild: true,
 		},
 		{
@@ -60,8 +59,8 @@ export const economyBoard: BoardPage = {
 			rank: 2,
 			displayName: "kate",
 			avatarUrl: null,
-			primary: 5_120,
-			secondary: 120,
+			primary: 12,
+			secondary: 4_800,
 			inGuild: true,
 		},
 		{
@@ -69,13 +68,15 @@ export const economyBoard: BoardPage = {
 			rank: 3,
 			displayName: "Left the server",
 			avatarUrl: null,
-			primary: 800,
-			secondary: 0,
+			primary: 3,
+			secondary: 800,
 			inGuild: false,
 		},
 	],
 	you: { rank: 1, page: 1 },
 };
+
+export const tuning: ServerTuning = { xpRate: 150, xpCooldownSeconds: 60 };
 
 export const roleMenuList: RoleMenuList = {
 	limit: 10,

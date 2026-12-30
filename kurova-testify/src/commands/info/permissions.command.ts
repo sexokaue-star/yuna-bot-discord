@@ -20,7 +20,10 @@ export default defineCommand({
 
 		const all = Object.keys(PermissionFlagsBits) as (keyof typeof PermissionFlagsBits)[];
 		const list = (heading: string, held: boolean): string => {
-			const names = permissionNamesIn("pt", all.filter((flag) => member.permissions.has(PermissionFlagsBits[flag]) === held));
+			const names = permissionNamesIn(
+				"pt",
+				all.filter((flag) => member.permissions.has(PermissionFlagsBits[flag]) === held),
+			);
 			return `### ${heading} (${String(names.length)})\n${names.map((name) => `\`${name}\``).join(", ") || "Nenhuma"}`;
 		};
 

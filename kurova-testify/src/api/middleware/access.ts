@@ -38,10 +38,6 @@ const AREA_ROUTES: Record<AccessArea, readonly { methods?: readonly string[]; pa
 	invites: [{ path: under("invites") }],
 	"member-count": [{ path: under("member-count") }],
 	"bot-stats": [{ path: under("bot-stats") }],
-	economy: [{ path: under("tuning", "shop-roles") }],
-	treasure: [{ path: under("treasure") }],
-	lottery: [{ path: under("lottery") }],
-	casino: [{ path: under("casino") }],
 	giveaways: [{ path: under("giveaways") }],
 };
 

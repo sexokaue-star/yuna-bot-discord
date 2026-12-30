@@ -75,26 +75,6 @@ const WORDS: { [Action in RestorableAction]: { noun: string; fields: Record<Labe
 		noun: "verificação",
 		fields: { channelId: "canal", roleId: "cargo", message: "mensagem" },
 	},
-	"treasure.update": {
-		noun: "drops de tesouro",
-		fields: {
-			minMessages: "mínimo de mensagens",
-			maxMessages: "máximo de mensagens",
-			minAmount: "menor drop",
-			maxAmount: "maior drop",
-			cooldownMs: "tempo de espera",
-		},
-	},
-	"lottery.update": {
-		noun: "loteria",
-		fields: {
-			entryFee: "preço do bilhete",
-			basePrizePool: "bolo inicial",
-			maxWinners: "ganhadores",
-			frequency: "agenda do sorteio",
-			announcementChannelId: "canal de anúncio",
-		},
-	},
 	"settings.prefix": { noun: "comandos de prefixo", fields: { prefix: "prefixo" } },
 	"settings.anti-link": { noun: "filtro de links", fields: { bypassPermission: "permissão de exceção" } },
 	"settings.auto-roles": { noun: "cargos ao entrar", fields: { roleIds: "cargos" } },

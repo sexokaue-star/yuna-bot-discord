@@ -58,7 +58,7 @@ single source, the accessibility floor only rises, and the CSP is untouchable.
 motion is kept for a change somebody caused — a dialog, a tab, a warning — and for a skeleton's sheen. Each feature
 and command category wears one of the six `--color-hue-*` colours **on its icon only**, over the neutral `bg-muted`
 tile, grouped as the sidebar groups the bot: green community, blue messages, stats and information, red moderation and
-support, amber money, pink entertainment, violet games, grey the bot's own settings. `features.test.ts` fails if the
+support, pink entertainment, violet games, grey the bot's own settings. `features.test.ts` fails if the
 categories collapse into fewer hues or reach for one `contrast.test.ts` does not measure. Stat tiles colour their icon
 the same way, and the owner console's usage panels each draw their bars in a hue at a fifth of its strength. A wash
 behind the icon is what made a page of twenty tiles loud, and it stays gone. A figure is the page's face with

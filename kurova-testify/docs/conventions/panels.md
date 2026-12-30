@@ -8,8 +8,8 @@ database calls, no interaction object. This is what makes it unit-testable.
 **2. A handler in `src/buttons/<name>.ts`** — `defineButton({ id, ownerOnly, run })`.
 
 Both call the same renderer, so the first render and every re-render cannot drift. Examples to copy:
-`shopScreen.util.ts` + `buttons/shop.ts`, `auditPanel.util.ts` + `buttons/auditLog.ts`,
-`balancePanel.util.ts` + `buttons/balance.ts`, `inventoryScreen.util.ts` + `buttons/inventory.ts`.
+`auditPanel.util.ts` + `buttons/auditLog.ts`, `levelPanel.util.ts` + `buttons/levelling.ts`,
+`ideaPanel.util.ts` + `buttons/idea.ts`.
 
 A handler shows the next state with `redrawPanel` from `@lib/discord`, which edits the panel in place and answers
 privately instead when its form was opened from somewhere the panel cannot be edited.
@@ -57,10 +57,9 @@ channel's Manage Permissions.
 ## Re-read before you write
 
 Every handler branch that changes data must re-read the record rather than trusting what the message was
-rendered with. A balance shown 30 seconds ago may already be spent.
+rendered with. A level shown 30 seconds ago may already have changed.
 
 ## Never offer someone else's data as actionable
 
-If a panel can display another user (`/balance @someone`, `/inventory @someone`), render it **read-only**. A Use
-or Buy button beside their items that spends _your_ balance is a real bug — it happened, and there are tests
-pinning it now.
+If a panel can display another user, render it **read-only**. A button beside their record that changes _your_
+data is a real bug.

@@ -55,12 +55,12 @@ describeWithMongo("the audit trail's store", () => {
 
 	/** A search is typed by an owner, but a pattern in it would still be run by the database. */
 	it("searches names literally, so a bracket finds a bracket and ban finds softban", async () => {
-		await appendActivity([done("ban"), done("softban"), done("kick"), done("roulette (bet)")]);
+		await appendActivity([done("ban"), done("softban"), done("kick"), done("ticket (open)")]);
 
 		const names = async (q: string) => (await activityPage({ q }, 10)).entries.map((entry) => entry.name).sort();
 
 		expect(await names("ban")).toEqual(["ban", "softban"]);
-		expect(await names("(bet")).toEqual(["roulette (bet)"]);
+		expect(await names("(open")).toEqual(["ticket (open)"]);
 		expect(await names(".*")).toEqual([]);
 	});
 
@@ -83,7 +83,7 @@ describeWithMongo("the audit trail's store", () => {
 			done("ping"),
 			done("ping", { outcome: "failed" }),
 			done("eval", { developer: true, outcome: "refused" }),
-			done("casino · spin", { kind: "component", surface: "button" }),
+			done("ticket · open", { kind: "component", surface: "button" }),
 			done("ping", { at: longAgo }),
 		]);
 		await recordDirectMessage({

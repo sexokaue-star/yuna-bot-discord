@@ -14,7 +14,7 @@ machine without one, those suites have to do something.
 
 They used to find out in `beforeAll` and return early from each test. Jest counted every one of those as a pass. A
 run without MongoDB reported 41 passing tests that asserted nothing, and a deliberate mutation, replacing an
-atomic `$inc` with `$set` in the money code, survived all of them.
+atomic `$inc` with `$set` in the levelling code, survived all of them.
 
 Now the decision is made before the suite is built:
 

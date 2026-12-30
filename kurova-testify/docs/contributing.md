@@ -147,13 +147,13 @@ import { type CommandInput } from "@core/command";
 The map lives in `tsconfig.json` and nowhere else — `jest.config.ts` reads it, and the build rewrites the aliases
 to relative paths with `tsc-alias` so `dist/` runs under plain Node. Adding an alias means editing one file.
 
-`src/lib` is split into domain folders — `discord`, `casino`, `economy` and so on — each behind an `index.ts`
+`src/lib` is split into domain folders — `discord`, `tickets`, `levelling` and so on — each behind an `index.ts`
 barrel:
 
 |                                                      | Imports                                              |
 | ---------------------------------------------------- | ---------------------------------------------------- |
-| Commands, buttons, events, API routes and jobs       | The barrel — `@lib/casino`                           |
-| Code inside `src/lib`, `src/core` and `src/database` | The module itself — `@lib/casino/casinoActions.util` |
+| Commands, buttons, events, API routes and jobs       | The barrel — `@lib/tickets`                           |
+| Code inside `src/lib`, `src/core` and `src/database` | The module itself — `@lib/tickets/ticketFlow.util` |
 | Tests                                                | The module under test, by its own path               |
 
 A barrel inside the layers it is built from is how a cycle starts, so the linter enforces both rules. A new module
@@ -241,7 +241,7 @@ the test passes on Windows too.
 convention holds whether or not you remember it.
 
 ```text
-feat: Added the coinflip command
+feat: Added the compliment command
 fix: Stopped losing XP when two messages arrive together
 ```
 

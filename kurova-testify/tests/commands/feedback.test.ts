@@ -38,7 +38,7 @@ describe("/feedback bug-report and /feedback suggest", () => {
 		const { client, posted } = clientWith(both);
 
 		await bugReport.run?.(
-			createMockInteraction({ options: { summary: "Deposit broke", details: "Pressed it." } }),
+			createMockInteraction({ options: { summary: "Ticket broke", details: "Pressed it." } }),
 			client,
 		);
 		await suggest.run?.(createMockInteraction({ options: { suggestion: "Add a back button" } }), client);

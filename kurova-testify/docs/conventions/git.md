@@ -20,8 +20,8 @@ hook running commitlint — not by asking nicely. Eleven types:
 `add`, `update` and `remove` are house-style extensions beyond Conventional Commits.
 
 ```
-feat: Added Components V2 panels for economy and audit logging
-fix: Refuse a bet the wallet cannot cover
+feat: Added Components V2 panels for tickets and audit logging
+fix: Refuse a clear larger than the channel holds
 remove: Removed the old prefix parser
 refactor: Renamed command files from slash to command
 ```

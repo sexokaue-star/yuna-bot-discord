@@ -22,7 +22,9 @@ describe("containerMessage", () => {
 describe("the component limit", () => {
 	it("counts a section as three, and refuses a message of more than 40", () => {
 		const sections = (count: number) =>
-			Array.from({ length: count }, (_, at) => sectionWithButton("x", button({ id: `a:${String(at)}`, label: "Buy" })));
+			Array.from({ length: count }, (_, at) =>
+				sectionWithButton("x", button({ id: `a:${String(at)}`, label: "Open" })),
+			);
 
 		expect(() => containerMessage(container({ parts: sections(13) }))).not.toThrow();
 		expect(() => containerMessage(container({ parts: [...sections(13), text("one more")] }))).toThrow(/has 41/);
@@ -32,11 +34,11 @@ describe("the component limit", () => {
 describe("sectionWithButton", () => {
 	/** The point of V2: the control sits beside the thing it acts on. */
 	it("puts the button on the section rather than in a row below", () => {
-		const built = json(sectionWithButton("Buy me", button({ id: "a:b", label: "Buy" })));
+		const built = json(sectionWithButton("Buy me", button({ id: "a:b", label: "Open" })));
 		const accessory = built.accessory as { type: number; label: string };
 
 		expect(accessory.type).toBe(ComponentType.Button);
-		expect(accessory.label).toBe("Buy");
+		expect(accessory.label).toBe("Open");
 	});
 });
 
@@ -44,7 +46,7 @@ describe("container", () => {
 	/** Containers never wear a stripe, whatever the panel is about or how it turned out. */
 	it("has no accent colour, by category, accent or neither", () => {
 		expect(json(container({ parts: [text("x")] })).accent_color).toBeUndefined();
-		expect(json(container({ category: "economy", parts: [text("x")] })).accent_color).toBeUndefined();
+		expect(json(container({ category: "levelling", parts: [text("x")] })).accent_color).toBeUndefined();
 		expect(json(container({ accent: "Red", parts: [text("x")] })).accent_color).toBeUndefined();
 	});
 
@@ -58,9 +60,9 @@ describe("container", () => {
 describe("containerPayload", () => {
 	const built = embed({
 		author: { name: "Sam" },
-		title: "Balance",
+		title: "Rank",
 		description: "For <@123>",
-		fields: [{ name: "Wallet", value: "500", inline: true }],
+		fields: [{ name: "Level", value: "5", inline: true }],
 		thumbnail: "https://a.test/avatar.png",
 		image: "https://a.test/card.png",
 		footer: "Page 1",
@@ -70,7 +72,7 @@ describe("containerPayload", () => {
 		const payload = containerPayload({
 			content: "hi <@999>",
 			embeds: [built],
-			components: [row(button({ id: "a:b", label: "Buy" }))],
+			components: [row(button({ id: "a:b", label: "Open" }))],
 			flags: MessageFlags.Ephemeral,
 		}) as unknown as Record<string, unknown>;
 
@@ -83,7 +85,7 @@ describe("containerPayload", () => {
 		expect(components[0]!.toJSON().accent_color).toBeUndefined();
 
 		const rendered = JSON.stringify(components[0]!.toJSON());
-		for (const shown of ["Sam", "## Balance", "**Wallet:** 500", "-# Page 1", "avatar.png", "card.png", "Buy"]) {
+		for (const shown of ["Sam", "## Rank", "**Level:** 5", "-# Page 1", "avatar.png", "card.png", "Open"]) {
 			expect(rendered).toContain(shown);
 		}
 	});

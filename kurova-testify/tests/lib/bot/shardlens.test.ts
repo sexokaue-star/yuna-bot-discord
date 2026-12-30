@@ -81,7 +81,7 @@ function press(client: TestifyClient): ButtonInteraction {
 		id: "333333333333333333",
 		type: InteractionType.MessageComponent,
 		componentType: ComponentType.Button,
-		customId: "shop:open",
+		customId: "ticket:open",
 		guildId: GUILD,
 		user: { id: USER, username: "tester", avatar: null },
 		message: null,
@@ -317,7 +317,7 @@ describe("what the SDK is started with", () => {
 	/** Audit mode names who ran each command once the collector agrees; only a value the bot itself wrote may leave. */
 	it("asks for audit mode, values only of fixed choices, and a spool of its own", async () => {
 		const { client } = clientWith(CONFIGURED);
-		client.commands.set("casino", CHOOSING);
+		client.commands.set("game", CHOOSING);
 		running.push(client);
 		await startShardlens(client);
 
@@ -326,7 +326,7 @@ describe("what the SDK is started with", () => {
 		expect(options?.dryRun).toBeUndefined();
 		expect(options?.mode).toBe("audit");
 		expect(options?.auditIncludeProfile).toBe(true);
-		expect(options?.captureOptionValues).toEqual(["bet", "table"]);
+		expect(options?.captureOptionValues).toEqual(["colour", "table"]);
 		expect(options?.spool).toEqual({ dir: spoolDir(TARGET.url ?? "", KEY) });
 		expect(options?.release).toMatch(/^\d+\.\d+\.\d+/);
 		// Member counts are otherwise read only at start-up and when the bot joins a server.
@@ -341,7 +341,7 @@ describe("what the SDK is started with", () => {
 
 		const expected = jest.mocked(createShardlens).mock.calls.at(-1)?.[1].isExpectedError;
 		const wrong = [
-			[new UserFacingError("You do not have an account yet."), true],
+			[new UserFacingError("You do not have a profile yet."), true],
 			[new TypeError("a bug"), false],
 			["a string", false],
 		].filter(([error, want]) => expected?.(error) !== want);
@@ -415,15 +415,15 @@ describe("recordEvent and recordAction", () => {
 
 /** A command with one fixed list, one typed amount, one name that is typed elsewhere and a private choice. */
 const CHOOSING = {
-	name: "casino",
+	name: "game",
 	description: "Plays.",
-	category: "casino",
+	category: "games",
 	subcommands: [
 		{
-			name: "roulette",
-			description: "Spins.",
+			name: "8ball",
+			description: "Answers.",
 			options: [
-				{ name: "bet", description: "On.", type: "string", choices: [{ name: "Red", value: "red" }] },
+				{ name: "colour", description: "Which.", type: "string", choices: [{ name: "Red", value: "red" }] },
 				{ name: "amount", description: "How much.", type: "integer" },
 				{ name: "table", description: "Which.", type: "string", choices: [{ name: "Public", value: "public" }] },
 				{ name: "month", description: "When.", type: "integer", choices: [{ name: "May", value: 5 }], unlogged: true },
@@ -442,8 +442,8 @@ describe("choiceOptions", () => {
 			options: [{ name: "table", description: "Typed.", type: "string" }],
 		} as unknown as Command;
 
-		expect(choiceOptions([CHOOSING])).toEqual(["bet", "table"]);
-		expect(choiceOptions([CHOOSING, typedTable])).toEqual(["bet"]);
+		expect(choiceOptions([CHOOSING])).toEqual(["colour", "table"]);
+		expect(choiceOptions([CHOOSING, typedTable])).toEqual(["colour"]);
 	});
 });
 
@@ -494,7 +494,7 @@ describe("recordPrefixRun", () => {
 		await salted(client);
 
 		recordPrefixRun(client, prefixMessage(client), {
-			command: "balance",
+			command: "profile",
 			subcommand: "view",
 			options: [{ name: "user", value: `@someone (${USER})` }],
 			durationMs: 12.6,
@@ -508,7 +508,7 @@ describe("recordPrefixRun", () => {
 		const event = JSON.parse(sent?.slice(sent.indexOf("{")) ?? "{}") as Record<string, unknown>;
 		expect(event).toMatchObject({
 			type: "message_command",
-			command: "balance",
+			command: "profile",
 			sub: "view",
 			options: ["user"],
 			outcome: "error",
@@ -532,25 +532,25 @@ describe("recordPrefixRun", () => {
 		await salted(client);
 
 		recordPrefixRun(client, prefixMessage(client), {
-			command: "balance",
+			command: "profile",
 			subcommand: null,
 			options: [],
 			durationMs: 2,
 			ok: false,
-			error: new UserFacingError("You do not have an account yet."),
+			error: new UserFacingError("You do not have a profile yet."),
 		});
 		await sendShardlensNow(client);
 
 		const sent = said.info.find((line) => line.includes('"message_command"')) ?? "";
 		const event = JSON.parse(sent.slice(sent.indexOf("{"))) as Record<string, unknown>;
-		expect(event).toMatchObject({ command: "balance", outcome: "ok" });
+		expect(event).toMatchObject({ command: "profile", outcome: "ok" });
 		expect(event.errorClass).toBeUndefined();
 	});
 
 	/** A prefix run reads typed text, so a value goes only for a name that is a fixed choice wherever it is declared. */
 	it("sends the value of a fixed choice, and never one somebody typed or a private one", async () => {
 		const { client, said } = clientWith(CONFIGURED);
-		client.commands.set("casino", CHOOSING);
+		client.commands.set("game", CHOOSING);
 		running.push(client);
 		await startShardlens(client);
 		await salted(client);
@@ -558,10 +558,10 @@ describe("recordPrefixRun", () => {
 		const handed = jest.spyOn(client.shardlens!, "trackMessageCommand");
 
 		recordPrefixRun(client, prefixMessage(client), {
-			command: "casino",
-			subcommand: "roulette",
+			command: "game",
+			subcommand: "8ball",
 			options: [
-				{ name: "bet", value: "red" },
+				{ name: "colour", value: "red" },
 				{ name: "amount", value: "4096" },
 				{ name: "month", value: null },
 			],
@@ -573,9 +573,9 @@ describe("recordPrefixRun", () => {
 
 		const sent = said.info.find((line) => line.includes('"message_command"')) ?? "";
 		const event = JSON.parse(sent.slice(sent.indexOf("{"))) as Record<string, unknown>;
-		expect(event).toMatchObject({ options: ["bet", "amount", "month"], optionValues: { bet: "red" } });
+		expect(event).toMatchObject({ options: ["colour", "amount", "month"], optionValues: { colour: "red" } });
 		expect(sent).not.toContain("4096");
-		expect(handed.mock.calls[0]?.[1]).toMatchObject({ optionValues: { bet: "red" } });
+		expect(handed.mock.calls[0]?.[1]).toMatchObject({ optionValues: { colour: "red" } });
 		expect(JSON.stringify(handed.mock.calls[0]?.[1])).not.toContain("4096");
 	});
 
@@ -647,7 +647,7 @@ describe("the bot's runners", () => {
 		expect(client.shardlens?.stats().pendingInteractions).toBe(1);
 
 		const second = Object.assign(press(client), { id: "333333333333333334" });
-		await runButton(second, () => Promise.resolve(), client, "shop");
+		await runButton(second, () => Promise.resolve(), client, "ticket");
 		expect(client.shardlens?.stats().pendingInteractions).toBe(2);
 	});
 });

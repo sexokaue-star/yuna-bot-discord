@@ -55,7 +55,7 @@ describe("security headers", () => {
 		expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
 	});
 
-	/** One framed click on this dashboard can wipe a guild's economy. */
+	/** One framed click on this dashboard can change a guild's settings. */
 	it("refuses to be framed, by both mechanisms", async () => {
 		const headers = (await apiFor().request("/api/health")).headers;
 

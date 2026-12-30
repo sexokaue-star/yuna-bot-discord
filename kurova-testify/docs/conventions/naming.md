@@ -10,9 +10,9 @@ A file that misses its suffix is silently never registered.
 | `.event.ts`     | a gateway event handler          | `events/ready/ready.event.ts`        |
 | `.menu.ts`      | a right-click action             | `menus/warn.menu.ts`                 |
 | `.util.ts`      | a shared helper                  | `lib/format/duration.util.ts`        |
-| `.types.ts`     | a domain's shared types          | `lib/casino/casino.types.ts`         |
-| `.constants.ts` | a domain's shared constants      | `lib/casino/casino.constants.ts`     |
-| `.schema.ts`    | a Mongoose model                 | `database/models/economy.schema.ts`  |
+| `.types.ts`     | a domain's shared types          | `lib/canvas/canvas.types.ts`         |
+| `.constants.ts` | a domain's shared constants      | `lib/afk/afk.constants.ts`     |
+| `.schema.ts`    | a Mongoose model                 | `database/models/birthday.schema.ts`  |
 | `.test.ts`      | a test (drops the source suffix) | `tests/core/loader.test.ts`          |
 
 Loader globs: `commands/*/*.command.{js,ts}`, `events/**/*.event.{js,ts}` and `menus/*.menu.{js,ts}`.

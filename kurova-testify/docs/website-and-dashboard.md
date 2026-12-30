@@ -74,11 +74,10 @@ they have changed in each server, and **Delete my data**.
 <td valign="top"><img alt="Warnings: what each warning does, warning a member by name, and the recent warnings" src="dashboard/screenshots/warnings.png"><br><sub><b>Warnings</b>: what each warning does, and warning someone by name</sub></td>
 </tr>
 <tr>
-<td valign="top"><img alt="A member's page: their standing, money and level controls, warnings, and kick or ban" src="dashboard/screenshots/member.png"><br><sub><b>A member</b>: money, level, warnings, kick and ban</sub></td>
+<td valign="top"><img alt="A member's page: their standing and level controls, warnings, and kick or ban" src="dashboard/screenshots/member.png"><br><sub><b>A member</b>: level, warnings, kick and ban</sub></td>
 <td valign="top"><img alt="The status page: uptime, response times, 30 days of heartbeats and the services the bot depends on" src="dashboard/screenshots/status.png"><br><sub><b>Status</b>: open to anybody, with its checks and services for people signed in</sub></td>
 </tr>
 <tr>
-<td valign="top"><img alt="Casino settings: the casino switch, a switch per game and the bet limits" src="dashboard/screenshots/casino.png"><br><sub><b>Casino</b>: open or close it, switch games off, set bet limits</sub></td>
 <td valign="top"><img alt="Server settings as rows, each setting's name beside its control" src="dashboard/screenshots/settings.png"><br><sub><b>Settings</b>: the switches with no screen of their own</sub></td>
 </tr>
 <tr>

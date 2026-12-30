@@ -238,7 +238,7 @@ export function busyWeek(now = Date.now()): GuildWeek {
 				channelId: "400000000000000001",
 				prize: "Nitro",
 			},
-			{ kind: "lottery", at: at(50), prizePool: 1200 },
+			{ kind: "birthday", at: at(50), userId: "100000000000000002", name: "kate" },
 		],
 	};
 }

@@ -41,7 +41,7 @@ function clientFor(settings: Record<string, string> = {}): TestifyClient {
 		lensTarget: settingsTarget(env),
 		commands: new Collection(),
 		buttons: new Collection<string, unknown>([
-			["shop", {}],
+			["ticket", {}],
 			["deletemydata", {}],
 		]),
 		guilds: {
@@ -180,11 +180,11 @@ describe("panelsReport", () => {
 			const failed = (spec.filters as unknown[]).length > 0;
 			if (spec.metric === "components") {
 				return failed
-					? { rows: [{ key: "shop:buy:*:*", value: 1 }] }
+					? { rows: [{ key: "ticket:claim:*:*", value: 1 }] }
 					: {
 							rows: [
-								{ key: "shop:buy:*:*", value: 6 },
-								{ key: "shop:open:*", value: 4 },
+								{ key: "ticket:claim:*:*", value: 6 },
+								{ key: "ticket:open:*", value: 4 },
 								{ key: "someoneelse:typed words", value: 99 },
 							],
 						};
@@ -197,11 +197,11 @@ describe("panelsReport", () => {
 
 		expect(report.buttons).toEqual([
 			{
-				id: "shop",
+				id: "ticket",
 				presses: 10,
 				failures: 1,
 				actions: [
-					{ key: "buy", count: 6 },
+					{ key: "claim", count: 6 },
 					{ key: "open", count: 4 },
 				],
 			},

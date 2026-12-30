@@ -207,7 +207,9 @@ export function auditGroupPanel(
 				),
 			}),
 		),
-		row(channelSelect({ id: id(view, "route", group), placeholder: `Dar um canal próprio para ${GROUP_LABELS[group]}…` })),
+		row(
+			channelSelect({ id: id(view, "route", group), placeholder: `Dar um canal próprio para ${GROUP_LABELS[group]}…` }),
+		),
 		row(
 			select({
 				id: id(view, "event", group),

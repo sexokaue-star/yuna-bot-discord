@@ -340,7 +340,9 @@ class Page {
 	context(message: TranscriptMessage): string {
 		if (message.command !== null) {
 			const command =
-				message.command.name === "" ? "um comando" : `<span class="command">/${escapeHtml(message.command.name)}</span>`;
+				message.command.name === ""
+					? "um comando"
+					: `<span class="command">/${escapeHtml(message.command.name)}</span>`;
 			return `<div class="context">${this.avatar(message.command.userId, "small")}${this.name(message.command.userId)}<span class="muted"> usou </span>${command}</div>`;
 		}
 		if (message.replyTo === null) return "";

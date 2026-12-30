@@ -291,13 +291,13 @@ describe("what the audit trail records", () => {
 		Object.assign(interaction, { isModalSubmit: () => false, isButton: () => true });
 
 		recordComponentActivity(interaction as never, {
-			id: "casino",
-			action: "spin",
+			id: "ticket",
+			action: "open",
 			outcome: "failed",
 			durationMs: 40,
 		});
 
-		expect(latest()).toMatchObject({ kind: "component", surface: "button", name: "casino · spin", outcome: "failed" });
+		expect(latest()).toMatchObject({ kind: "component", surface: "button", name: "ticket · open", outcome: "failed" });
 	});
 
 	it("records an owner-console action whatever the switches say, and a server's change only with its switch on", async () => {

@@ -2,14 +2,14 @@ export interface BoardRow {
 	rank: number;
 	displayName: string;
 	avatarUrl: string;
-	/** The figure the board is ranked by — a balance, or `Level 12`. */
+	/** The figure the board is ranked by, e.g. `Level 12`. */
 	primary: string;
 	/** The supporting figure, in smaller grey text under the name. */
 	secondary: string;
 	you?: boolean;
 }
 
-export type BoardTheme = "money" | "levels";
+export type BoardTheme = "levels";
 
 export interface BoardCard {
 	theme: BoardTheme;

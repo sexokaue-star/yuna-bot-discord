@@ -4,12 +4,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import { type AttachmentBuilder } from "discord.js";
 import { repoRoot } from "@core/paths";
 import { renderBoardImage } from "@lib/canvas/boardCard.util";
-import { blackjackTable, hiloTable } from "@lib/canvas/cardTable.util";
-import { diceStill } from "@lib/canvas/chanceArt.util";
 import { renderRankCard } from "@lib/canvas/rankCard.util";
-import { rouletteBoard } from "@lib/canvas/rouletteTable.util";
-import { rouletteStill } from "@lib/canvas/rouletteWheel.util";
-import { slotsStill } from "@lib/canvas/slotMachine.util";
 import { renderWelcomeCard } from "@lib/canvas/welcomeCard.util";
 
 /** Draws the images the docs show from the bot's own renderers, with invented people, so no real account appears. */
@@ -79,21 +74,21 @@ async function main(): Promise<void> {
 		"leaderboard.png",
 		bytesOf(
 			await renderBoardImage({
-				theme: "money",
-				title: "Richest members",
-				subtitle: "Testify HQ · Ranked by wallet and bank together",
+				theme: "levels",
+				title: "Top members",
+				subtitle: "Kurova Suporte · Ranked by XP",
 				rows: PEOPLE.map((person, index) => ({
 					rank: index + 1,
 					displayName: person.name,
 					avatarUrl: person.avatar,
 					primary: (balances[index] ?? 0).toLocaleString("en-GB"),
-					secondary: `${Math.round((balances[index] ?? 0) * 0.7).toLocaleString("en-GB")} banked`,
+					secondary: `Level ${30-index}`,
 					you: index === 2,
 				})),
 				viewer: null,
 				unranked: null,
-				empty: "Nobody has an account here yet.",
-				footer: "214 accounts ranked",
+				empty: "Nobody has XP here yet.",
+				footer: "214 members ranked",
 			}),
 		),
 	);
@@ -111,56 +106,6 @@ async function main(): Promise<void> {
 		),
 	);
 
-	save("roulette-wheel.png", rouletteStill(17));
-	save(
-		"roulette-table.png",
-		rouletteBoard({
-			chips: [
-				{ bet: { kind: "red" }, amount: 500, seat: 0 },
-				{ bet: { kind: "number", number: 17 }, amount: 100, seat: 0 },
-				{ bet: { kind: "dozen2" }, amount: 250, seat: 1 },
-				{ bet: { kind: "odd" }, amount: 1_000, seat: 2 },
-				{ bet: { kind: "number", number: 17 }, amount: 50, seat: 2 },
-				{ bet: { kind: "column3" }, amount: 200, seat: 3 },
-			],
-			pocket: 17,
-			history: [17, 32, 0, 5, 26, 11, 30],
-		}),
-	);
-
-	save(
-		"blackjack.png",
-		blackjackTable({
-			dealer: [
-				{ rank: "K", suit: "spades" },
-				{ rank: "7", suit: "hearts" },
-			],
-			player: [
-				{ rank: "A", suit: "diamonds" },
-				{ rank: "Q", suit: "clubs" },
-			],
-			hideHole: false,
-			dealerTotal: "17",
-			playerTotal: "21",
-			banner: { text: "BLACKJACK · +750", tone: "win" },
-		}),
-	);
-
-	save(
-		"hilo.png",
-		hiloTable({
-			current: { rank: "9", suit: "hearts" },
-			history: [
-				{ rank: "4", suit: "clubs" },
-				{ rank: "J", suit: "spades" },
-				{ rank: "6", suit: "diamonds" },
-			],
-			multiplier: 2.34,
-		}),
-	);
-
-	save("slots.png", slotsStill(["seven", "seven", "seven"]));
-	save("dice.png", diceStill([6, 4]));
 }
 
 main().catch((error: unknown) => {

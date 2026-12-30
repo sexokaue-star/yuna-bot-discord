@@ -1,11 +1,7 @@
 import { PermissionsBitField } from "discord.js";
-import { AFK, DAY_MS, ECONOMY, ECONOMY_COOLDOWNS, HOUR_MS, LEVELLING, MINUTE_MS, TICKET } from "@config/constants";
+import { AFK, DAY_MS, HOUR_MS, LEVELLING, MINUTE_MS, TICKET } from "@config/constants";
 import { instanceConfig } from "@config/instance";
 import { ANSWER_EVERY_MS } from "@lib/autoResponders/autoResponders.util";
-import { CASINO_TIMING } from "@lib/casino/casino.constants";
-import { COINFLIP_RETURN, DICE_RETURNS } from "@lib/casino/chance.util";
-import { HILO_EDGE, HILO_MAX_MULTIPLIER } from "@lib/casino/hilo.util";
-import { SLOT_PAYTABLE, slotsReturnToPlayer } from "@lib/casino/slots.util";
 import { formatDurationLong, formatNumber, permissionNames } from "@lib/format/format.util";
 import { POLL_LIMITS } from "@lib/polls/polls.constants";
 import { REMINDER_LIMITS } from "@lib/reminders/reminders.constants";
@@ -19,18 +15,14 @@ import {
 	HONEYPOT_LIMITS,
 	INVITE_PERMISSIONS,
 	LEVEL_LIMITS,
-	LOTTERY_LIMITS,
 	RAID_LIMITS,
 	ROLE_MENU_LIMITS,
 	SCHEDULE_LIMITS,
 	SETTINGS_LIMITS,
-	SHOP_ROLE_LIMITS,
 	STARBOARD_LIMITS,
 	STICKY_LIMITS,
 	TEMP_VOICE_LIMITS,
 	TRANSCRIPT_LIMITS,
-	TREASURE_DEFAULTS,
-	TREASURE_LIMITS,
 	WELCOME_LIMITS,
 } from "@testify/shared";
 
@@ -42,48 +34,6 @@ const FACTS: Readonly<Record<string, string>> = {
 	},
 	"prefix.maxLength": formatNumber(SETTINGS_LIMITS.maxPrefix),
 	"invite.permissions": permissionNames(new PermissionsBitField(BigInt(INVITE_PERMISSIONS)).toArray()).join(", "),
-
-	"economy.startingWallet": formatNumber(ECONOMY.startingWallet),
-	"economy.dailyBase": formatNumber(ECONOMY.dailyBase),
-	"economy.dailyStreakBonus": formatNumber(ECONOMY.dailyStreakBonus),
-	"economy.dailyStreakCap": formatNumber(ECONOMY.dailyStreakCap),
-	"economy.dailyMax": formatNumber(ECONOMY.dailyBase + ECONOMY.dailyStreakCap * ECONOMY.dailyStreakBonus),
-	"economy.weeklyReward": formatNumber(ECONOMY.weeklyReward),
-	"economy.monthlyReward": formatNumber(ECONOMY.monthlyReward),
-	"economy.workMin": formatNumber(ECONOMY.workMinPay),
-	"economy.workMax": formatNumber(ECONOMY.workMaxPay),
-	"economy.shiftsPerLevel": formatNumber(ECONOMY.shiftsPerLevel),
-	"economy.jobMaxLevel": formatNumber(ECONOMY.jobMaxLevel),
-	"economy.jobLevelBonus": `${String(Math.round(ECONOMY.jobLevelBonus * 100))}%`,
-	"economy.bankInterest": `${String(Math.round(ECONOMY.bankInterestPerDay * 100))}%`,
-	"economy.bankUpgradeCovers": formatNumber(ECONOMY.bankUpgradeCovers),
-	"economy.bankUpgradeMax": formatNumber(ECONOMY.bankUpgradeMax),
-	"economy.begMax": formatNumber(ECONOMY.begMax),
-	"economy.robChance": `${String(Math.round(ECONOMY.robSuccessChance * 100))}%`,
-	"economy.robFine": `${String(Math.round(ECONOMY.robFinePercent * 100))}%`,
-	"economy.robMinWallet": formatNumber(ECONOMY.robMinTargetWallet),
-	"economy.heistMin": formatNumber(ECONOMY.heistMinPlayers),
-	"economy.heistMax": formatNumber(ECONOMY.heistMaxPlayers),
-	"economy.heistJoin": formatDurationLong(ECONOMY.heistJoinWindowMs),
-	"economy.shopRolesMax": formatNumber(SHOP_ROLE_LIMITS.max),
-
-	"cooldown.daily": formatDurationLong(ECONOMY_COOLDOWNS.daily),
-	"cooldown.weekly": formatDurationLong(ECONOMY_COOLDOWNS.weekly),
-	"cooldown.monthly": formatDurationLong(ECONOMY_COOLDOWNS.monthly),
-	"cooldown.work": formatDurationLong(ECONOMY_COOLDOWNS.work),
-	"cooldown.rob": formatDurationLong(ECONOMY_COOLDOWNS.rob),
-	"cooldown.heist": formatDurationLong(ECONOMY_COOLDOWNS.heist),
-	"cooldown.beg": formatDurationLong(ECONOMY_COOLDOWNS.beg),
-	"cooldown.fish": formatDurationLong(ECONOMY_COOLDOWNS.fish),
-	"cooldown.hunt": formatDurationLong(ECONOMY_COOLDOWNS.hunt),
-
-	"casino.slotsReturn": `${(slotsReturnToPlayer() * 100).toFixed(1).replace(".", ",")}%`,
-	"casino.slotsTop": `${formatNumber(SLOT_PAYTABLE.diamond)}×`,
-	"casino.coinflipReturn": `${String(COINFLIP_RETURN)}×`,
-	"casino.diceSeven": `${String(DICE_RETURNS.seven)}×`,
-	"casino.hiloCut": `${String(Math.round((1 - HILO_EDGE) * 100))}%`,
-	"casino.hiloCap": `${formatNumber(HILO_MAX_MULTIPLIER)}×`,
-	"casino.handIdle": formatDurationLong(CASINO_TIMING.handIdleMs),
 
 	"levelling.xpMin": formatNumber(LEVELLING.xpPerMessageMin),
 	"levelling.xpMax": formatNumber(LEVELLING.xpPerMessageMax),
@@ -109,8 +59,6 @@ const FACTS: Readonly<Record<string, string>> = {
 	"giveaway.minDuration": formatDurationLong(GIVEAWAY_LIMITS.minDurationMs),
 	"giveaway.maxDuration": formatDurationLong(GIVEAWAY_LIMITS.maxDurationMs),
 
-	"lottery.maxWinners": formatNumber(LOTTERY_LIMITS.maxWinners),
-
 	"reminder.min": formatDurationLong(REMINDER_LIMITS.minMs),
 	"reminder.max": formatDurationLong(REMINDER_LIMITS.maxMs),
 	"reminder.maxActive": formatNumber(REMINDER_LIMITS.maxActive),
@@ -124,13 +72,6 @@ const FACTS: Readonly<Record<string, string>> = {
 
 	"tempVoice.maxPeople": formatNumber(TEMP_VOICE_LIMITS.maxUserLimit),
 	"tempVoice.makePause": formatDurationLong(MAKE_PAUSE_MS),
-
-	"treasure.minMessages": formatNumber(TREASURE_DEFAULTS.minMessages),
-	"treasure.maxMessages": formatNumber(TREASURE_DEFAULTS.maxMessages),
-	"treasure.minAmount": formatNumber(TREASURE_DEFAULTS.minAmount),
-	"treasure.maxAmount": formatNumber(TREASURE_DEFAULTS.maxAmount),
-	"treasure.cooldown": formatDurationLong(TREASURE_DEFAULTS.cooldownMs),
-	"treasure.maxAmountLimit": formatNumber(TREASURE_LIMITS.maxAmount),
 
 	"ticket.closeDelay": formatDurationLong(TICKET.closeDelayMs),
 	"ticket.transcriptKeep": formatDurationLong(TRANSCRIPT_LIMITS.keepDays * DAY_MS),

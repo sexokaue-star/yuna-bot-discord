@@ -33,9 +33,6 @@ describe("localiseSummary", () => {
 		expect(localiseSummary("Started a giveaway for Um jogo, edição especial", i18next.t)).toBe(
 			"Iniciou um sorteio de Um jogo, edição especial",
 		);
-		expect(localiseSummary("Changed the lottery entryFee, frequency", i18next.t)).toBe(
-			"Alterou preço do bilhete, agenda do sorteio (loteria)",
-		);
 	});
 
 	it("leaves a summary it does not know as recorded, rather than guessing", () => {

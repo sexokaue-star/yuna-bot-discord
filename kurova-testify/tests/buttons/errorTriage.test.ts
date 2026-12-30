@@ -9,7 +9,7 @@ describe("the error triage buttons", () => {
 		const posted = containerMessage(
 			container({
 				parts: [
-					text("## ❌ Button failed · shop\n\n**Error:** boom"),
+					text("## ❌ Button failed · ticket\n\n**Error:** boom"),
 					text("-# Marked as pending by sam"),
 					triageRow("pending"),
 				],
@@ -25,7 +25,7 @@ describe("the error triage buttons", () => {
 		await errorTriage.run(interaction as never, { client: {} as never, action: "solved", args: [] });
 
 		const [sent] = interaction.update.mock.calls[0] as unknown as [Parameters<typeof textOf>[0]];
-		expect(textOf(sent)).toContain("Button failed · shop");
+		expect(textOf(sent)).toContain("Button failed · ticket");
 		expect(textOf(sent)).toContain("Marcado como resolvido por kate");
 		expect(textOf(sent)).not.toContain("Marked as pending");
 		expect(textOf(sent)).not.toContain("pendente");

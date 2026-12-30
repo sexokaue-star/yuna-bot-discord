@@ -223,7 +223,7 @@ describe("options from a message", () => {
 		const give = defineCommand({
 			name: "give",
 			description: "Gives.",
-			category: "economy",
+			category: "levelling",
 			options: [{ name: "amount", description: "How much.", type: "integer", required: true, min: 1 }],
 			run: jest.fn(),
 		});
@@ -476,13 +476,13 @@ describe("a value outside what the command declares", () => {
 	const client = createMockClient();
 	loadEverything(client);
 
-	/** Nothing held the prefix to `min: 1`, so `t?lottery enter -1000` cost minus a thousand fees and paid the buyer. */
-	it("refuses a negative ticket count before any money moves", () => {
-		const lottery = client.commands.get("lottery")!;
-		const input = new PrefixInteraction(fakeMessage(), lottery, ["enter", "-1000"]);
+	/** Nothing held the prefix to `min: 1`, so `t?clear -1000` asked to delete minus a thousand messages. */
+	it("refuses a negative amount", () => {
+		const clear = client.commands.get("clear")!;
+		const input = new PrefixInteraction(fakeMessage(), clear, ["-1000"]);
 
-		expect(() => input.options.getInteger("tickets")).toThrow(/at least 1/);
-		expect(new PrefixInteraction(fakeMessage(), lottery, ["enter", "3"]).options.getInteger("tickets")).toBe(3);
+		expect(() => input.options.getInteger("amount")).toThrow(/at least 1/);
+		expect(new PrefixInteraction(fakeMessage(), clear, ["3"]).options.getInteger("amount")).toBe(3);
 	});
 
 	it("reads quoted spaces as an option left out", () => {

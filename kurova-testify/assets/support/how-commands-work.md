@@ -17,7 +17,7 @@ Digite `/` em qualquer canal. O Discord lista os comandos e mostra as opções q
 Digite o prefixo e o nome do comando como uma mensagem comum, por exemplo `{prefix}ajuda`. As opções vêm em seguida, na ordem, separadas por espaços, e a última pode conter espaços.
 
 - O prefixo é `{prefix}`, a menos que seu servidor tenha mudado.
-- Muitos comandos têm apelidos curtos, como `{prefix}bal` para o `/saldo`.
+- Muitos comandos têm apelidos curtos, como `{prefix}lb` para o `/top`.
 - Mencione o bot sozinha para ela dizer qual é o prefixo naquele servidor.
 
 ### Encontrar comandos

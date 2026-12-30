@@ -107,15 +107,7 @@ export default defineMessageHandler({
 			});
 			// A message cannot be private, so the refusal clears itself rather than staying in the channel.
 			if (refusal === null) await explainPrivately(client, message);
-			else
-				await replyTemporarily(
-					client,
-					message,
-					refusalEmbed(refusal.failure),
-					undefined,
-					false,
-					command.category === "economy",
-				);
+			else await replyTemporarily(client, message, refusalEmbed(refusal.failure));
 			return true;
 		}
 

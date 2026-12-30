@@ -4,7 +4,7 @@
 
 **Every command works as `/name` and as `k!name` — one implementation, two ways in.**
 
-![commands: 97](https://img.shields.io/badge/commands-97-8b5cf6?style=for-the-badge) ![subcommands: 147](https://img.shields.io/badge/subcommands-147-0ea5e9?style=for-the-badge) ![prefix aliases: 130](https://img.shields.io/badge/prefix%20aliases-130-16a34a?style=for-the-badge)
+![commands: 69](https://img.shields.io/badge/commands-69-8b5cf6?style=for-the-badge) ![subcommands: 114](https://img.shields.io/badge/subcommands-114-0ea5e9?style=for-the-badge) ![prefix aliases: 107](https://img.shields.io/badge/prefix%20aliases-107-16a34a?style=for-the-badge)
 
 </div>
 
@@ -15,12 +15,10 @@
 | Category                                                                                      | Commands | Subcommands |
 | --------------------------------------------------------------------------------------------- | :------: | :---------: |
 | [<:kv_clan:1587535589777875004> Community](#kv_clan1587535589777875004-community)             |    11    |     17      |
-| [<:kv_moedas:1587535772662235256> Economy](#kv_moedas1587535772662235256-economy)             |    30    |     27      |
-| [<:kv_dado:1587535622288179291> Casino](#kv_dado1587535622288179291-casino)                   |    1     |      9      |
 | [<:kv_controle:1587535606299361437> Fun](#kv_controle1587535606299361437-fun)                 |    2     |     15      |
 | [<:kv_missao:1587535761903980617> Games](#kv_missao1587535761903980617-games)                 |    1     |      6      |
 | [<:kv_livro:1587535733969658007> Info](#kv_livro1587535733969658007-info)                     |    15    |     12      |
-| [<:kv_nivel:1587535788122312714> Levelling](#kv_nivel1587535788122312714-levelling)           |    2     |      6      |
+| [<:kv_nivel:1587535788122312714> Levelling](#kv_nivel1587535788122312714-levelling)           |    5     |      9      |
 | [<:kv_moderacao:1587535766777757807> Moderation](#kv_moderacao1587535766777757807-moderation) |    17    |     28      |
 | [<:kv_engrenagem:1587535638104768522> Settings](#kv_engrenagem1587535638104768522-settings)   |    15    |     18      |
 | [<:kv_ticket:1587535866572837171> Tickets](#kv_ticket1587535866572837171-tickets)             |    1     |      3      |
@@ -42,47 +40,6 @@
 | `/remind`      | Reminds you of something later.                                         | `me`, `list`                                                      | `k!remindme`, `k!reminders`                                                                   | —                           |
 | `/starboard`   | Sets up the starboard, where messages with enough ⭐ are reposted.      | —                                                                 | —                                                                                             | Manage guild                |
 | `/temp-voice`  | Sets up join-to-create voice channels, deleted once they empty.         | —                                                                 | —                                                                                             | Manage guild                |
-
-## <:kv_moedas:1587535772662235256> Economy
-
-| Command         | Description                                                           | Subcommands                                           | Prefix aliases               | Needs                                                     |
-| --------------- | --------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------- | --------------------------------------------------------- |
-| `/balance`      | Shows a wallet and bank balance.                                      | —                                                     | `k!bal`, `k!money`           | —                                                         |
-| `/beg`          | Asks strangers for spare change.                                      | —                                                     | —                            | —                                                         |
-| `/cargopago`    | Sets a role that pays coins to its holders, claimed with /coinscargo. | —                                                     | —                            | Manage guild                                              |
-| `/carreira`     | Shows your job and career level, or picks and quits a job.            | —                                                     | —                            | —                                                         |
-| `/coinscargo`   | Claims the coins your roles pay in this server.                       | —                                                     | —                            | —                                                         |
-| `/cooldowns`    | Shows your active economy cooldowns.                                  | —                                                     | —                            | —                                                         |
-| `/daily`        | Claims your daily reward.                                             | —                                                     | `k!diario`                   | —                                                         |
-| `/deposit`      | Moves money from your wallet into the bank.                           | —                                                     | `k!dep`                      | —                                                         |
-| `/drops`        | Shows whether money drops are on in this server, and how they work.   | —                                                     | —                            | —                                                         |
-| `/economy`      | Manages your economy account.                                         | `create`, `delete`, `settings`, `shop-role`, `status` | —                            | Manage guild for `settings`; Manage roles for `shop-role` |
-| `/economy-info` | Detailed economy information.                                         | `account`, `server`                                   | —                            | —                                                         |
-| `/give`         | Grants currency or XP to a member.                                    | `currency`, `xp`                                      | —                            | Administrator                                             |
-| `/heist`        | Starts a group heist that other members can join.                     | —                                                     | —                            | —                                                         |
-| `/inventory`    | Shows what you own, and uses it.                                      | —                                                     | `k!inv`, `k!use`, `k!items`  | —                                                         |
-| `/leaderboard`  | Shows the top ten, by money or by level.                              | `economy`, `levels`                                   | `k!lb`, `k!ranking`          | —                                                         |
-| `/lottery`      | Runs and enters the server lottery.                                   | `info`, `enter`, `setup`, `freeze`, `delete`          | —                            | Manage guild for `setup`, `freeze`, `delete`              |
-| `/monthly`      | Claims your monthly reward.                                           | —                                                     | —                            | —                                                         |
-| `/pet`          | Looks after your pet. Adopt one from the shop.                        | `shop`, `rename`, `rehome`, `view`, `feed`, `walk`    | `k!rehome`                   | —                                                         |
-| `/reset`        | Resets economy or level data.                                         | `user`, `server`, `levels`                            | —                            | Administrator                                             |
-| `/resgatar`     | Redeems a coin code. Staff create codes with a value.                 | —                                                     | —                            | —                                                         |
-| `/rob`          | Tries to rob another member's wallet.                                 | —                                                     | —                            | —                                                         |
-| `/roubos`       | Shows robbery stats: successes, failures and the next try.            | —                                                     | —                            | —                                                         |
-| `/shop`         | Browses and buys from the shop.                                       | —                                                     | `k!loja`, `k!store`, `k!buy` | —                                                         |
-| `/transacoes`   | Shows your coin history, page by page.                                | —                                                     | —                            | —                                                         |
-| `/transfer`     | Sends money from your wallet to someone else.                         | —                                                     | `k!transferir`, `k!pagar`    | —                                                         |
-| `/treasure`     | Configures random money drops in chat.                                | `configure`, `status`                                 | —                            | Manage guild                                              |
-| `/vote`         | Vote for Kurova on top.gg and claim coins and XP.                     | —                                                     | —                            | —                                                         |
-| `/weekly`       | Claims your weekly reward.                                            | —                                                     | —                            | —                                                         |
-| `/withdraw`     | Moves money from the bank into your wallet.                           | —                                                     | `k!with`                     | —                                                         |
-| `/work`         | Works a shift for money.                                              | —                                                     | `k!trabalhar`                | —                                                         |
-
-## <:kv_dado:1587535622288179291> Casino
-
-| Command   | Description                                                   | Subcommands                                                                               | Prefix aliases                                                                               | Needs                       |
-| --------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------- |
-| `/casino` | Roulette, blackjack, slots and more, played with your wallet. | `roulette`, `blackjack`, `slots`, `hilo`, `coinflip`, `dice`, `info`, `stats`, `settings` | `k!roulette`, `k!blackjack`, `k!bj`, `k!slots`, `k!hilo`, `k!coinflip`, `k!gamble`, `k!dice` | Manage guild for `settings` |
 
 ## <:kv_controle:1587535606299361437> Fun
 
@@ -119,10 +76,13 @@
 
 ## <:kv_nivel:1587535788122312714> Levelling
 
-| Command      | Description                               | Subcommands                                              | Prefix aliases    | Needs        |
-| ------------ | ----------------------------------------- | -------------------------------------------------------- | ----------------- | ------------ |
-| `/levelling` | Configures the levelling system.          | `setup`, `edit`, `boosts`, `rewards`, `ignored`, `reset` | `k!levels`        | Manage guild |
-| `/rank`      | Shows your level and rank in this server. | —                                                        | `k!level`, `k!xp` | —            |
+| Command        | Description                               | Subcommands                                              | Prefix aliases      | Needs         |
+| -------------- | ----------------------------------------- | -------------------------------------------------------- | ------------------- | ------------- |
+| `/give`        | Grants XP to a member.                    | `xp`                                                     | —                   | Administrator |
+| `/leaderboard` | Shows the top ten by level.               | `levels`                                                 | `k!lb`, `k!ranking` | —             |
+| `/levelling`   | Configures the levelling system.          | `setup`, `edit`, `boosts`, `rewards`, `ignored`, `reset` | `k!levels`          | Manage guild  |
+| `/rank`        | Shows your level and rank in this server. | —                                                        | `k!level`, `k!xp`   | —             |
+| `/reset`       | Resets level data.                        | `levels`                                                 | —                   | Administrator |
 
 ## <:kv_moderacao:1587535766777757807> Moderation
 

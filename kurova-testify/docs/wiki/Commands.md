@@ -26,13 +26,11 @@ t?ban @someone spamming
 
 | Category      | For example                                                                             |
 | ------------- | --------------------------------------------------------------------------------------- |
-| 💰 Economy    | `/balance`, `/work`, `/daily`, `/rob`, `/heist`, `/shop`, `/pet`, `/lottery`            |
 | 🛡️ Moderation | `/ban`, `/kick`, `/mute`, `/warn`, `/case`, `/softban`, `/lock`, `/clear`               |
 | 📚 Info       | `/userinfo`, `/serverinfo`, `/profile`, `/help`, `/ask`, `/delete-my-data`              |
 | ⚙️ Settings   | `/automod`, `/raid-protection`, `/honeypot`, `/welcome`, `/auto-responder`, `/schedule` |
 | 👥 Community  | `/birthday`, `/poll`, `/remind`, `/idea`, `/starboard`, `/temp-voice`                   |
-| 📈 Levelling  | `/rank`, `/levelling`                                                                   |
-| 🎰 Casino     | `/casino`: roulette, blackjack, slots, hi-lo, coinflip and dice                         |
+| 📈 Levelling  | `/rank`, `/levelling`, `/leaderboard`, `/give`, `/reset`                                                                   |
 | 🎮 Fun, games | `/fun`, `/game`                                                                         |
 | 🎁 Giveaways  | `/giveaway`                                                                             |
 | 🎫 Tickets    | `/ticket`                                                                               |

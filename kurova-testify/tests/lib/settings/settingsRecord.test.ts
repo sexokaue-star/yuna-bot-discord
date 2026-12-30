@@ -26,7 +26,7 @@ beforeEach(() => {
 describe("describeChange", () => {
 	it("words a switch as one, and names every other field that changed", () => {
 		expect(describeChange("starboard.update", { enabled: false }, { enabled: true })).toBe("Ativou quadro de estrelas");
-		expect(describeChange("lottery.update", { frozen: false }, { frozen: true })).toBe("Congelou loteria");
+		expect(describeChange("honeypot.update", { enabled: false }, { enabled: true })).toBe("Ativou honeypot");
 		expect(
 			describeChange(
 				"raid.update",

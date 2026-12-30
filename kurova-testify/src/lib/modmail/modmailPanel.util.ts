@@ -43,7 +43,9 @@ export function writePanel(guildName: string, guildId: string, userId: string): 
 				text(
 					`## 📬 Escreva para a equipe de ${escapeMarkdown(guildName)}\nSó eles leem. As respostas chegam para você em mensagem direta, e tudo que você me enviar lá volta para eles até um de vocês fechar.`,
 				),
-				row(button({ id: customId(MODMAIL_ID, "write", guildId, userId), label: "Escrever para a equipe", emoji: "✏️" })),
+				row(
+					button({ id: customId(MODMAIL_ID, "write", guildId, userId), label: "Escrever para a equipe", emoji: "✏️" }),
+				),
 			],
 		}),
 	);

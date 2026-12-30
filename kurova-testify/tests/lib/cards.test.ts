@@ -99,8 +99,8 @@ describe("renderBoardImage", () => {
 		expect(attachment.name).toBe("leaderboard.png");
 	});
 
-	it("renders an empty money board without failing", async () => {
-		const attachment = await renderBoardImage(board({ theme: "money", rows: [], unranked: "Not yet." }));
+	it("renders an empty levels board without failing", async () => {
+		const attachment = await renderBoardImage(board({ theme: "levels", rows: [], unranked: "Not yet." }));
 		expect(attachment.name).toBe("leaderboard.png");
 	});
 });

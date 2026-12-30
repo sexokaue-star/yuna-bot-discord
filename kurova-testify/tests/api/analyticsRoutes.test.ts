@@ -67,8 +67,8 @@ function appFor(userId = OWNER): Hono<ApiBindings> {
 			]),
 		},
 		commands: new Collection<string, unknown>([
-			["economy", {}],
-			["work", {}],
+			["rank", {}],
+			["levelling", {}],
 		]),
 		isOwner: (id: string) => id === OWNER,
 		eventNames: () => ["ready", "interactionCreate"],
@@ -104,14 +104,14 @@ beforeEach(() => {
 const OWNER_ONLY = [
 	"/analytics/usage",
 	"/analytics/audience",
-	"/analytics/funnel?steps=economy,work",
+	"/analytics/funnel?steps=rank,levelling",
 	`/analytics/guilds/${GUILD}`,
 	"/analytics/logs",
 	"/analytics/runtime",
 	"/analytics/live",
 	"/analytics/runs/top",
 	"/analytics/setup",
-	"/analytics/commands/work",
+	"/analytics/commands/rank",
 ];
 
 describe("who can read the analytics", () => {
@@ -210,7 +210,7 @@ describe("the usage report", () => {
 describe("one command in depth", () => {
 	/** A name goes to the collector as it is, so only the bot's own commands, in their own spelling, are asked about. */
 	it("reads one of the bot's own commands over the window, and refuses anything else", async () => {
-		expect((await appFor().request("/analytics/commands/work?days=7")).status).toBe(200);
+		expect((await appFor().request("/analytics/commands/rank?days=7")).status).toBe(200);
 		expect(jest.mocked(commandReport).mock.calls[0]?.slice(1)).toEqual(["work", 7]);
 
 		const unknown = await appFor().request("/analytics/commands/secret");
@@ -245,17 +245,17 @@ describe("the sections read in the reader's time", () => {
 
 	/** A step is asked about by name, so only the bot's own commands are ever put to the collector. */
 	it("follows only the bot's own commands, two to five of them", async () => {
-		expect((await appFor().request("/analytics/funnel?steps=economy,work&hours=72")).status).toBe(200);
-		expect(jest.mocked(funnelReport).mock.calls[0]?.[1]).toMatchObject({ steps: ["economy", "work"], hours: 72 });
+		expect((await appFor().request("/analytics/funnel?steps=rank,levelling&hours=72")).status).toBe(200);
+		expect(jest.mocked(funnelReport).mock.calls[0]?.[1]).toMatchObject({ steps: ["rank", "levelling"], hours: 72 });
 
-		const refused = await appFor().request("/analytics/funnel?steps=economy,secret");
+		const refused = await appFor().request("/analytics/funnel?steps=rank,secret");
 		expect(refused.status).toBe(400);
 		expect(((await refused.json()) as { error: { code: string } }).error.code).toBe("unknown_command");
-		expect((await appFor().request("/analytics/funnel?steps=economy")).status).toBe(400);
-		expect((await appFor().request("/analytics/funnel?steps=economy,work&hours=5")).status).toBe(400);
-		expect((await appFor().request("/analytics/retention?start=economy&back=secret")).status).toBe(400);
-		expect((await appFor().request("/analytics/retention?start=economy&interval=week")).status).toBe(200);
-		expect(jest.mocked(retentionReport).mock.calls[0]?.[1]).toMatchObject({ start: "economy", interval: "week" });
+		expect((await appFor().request("/analytics/funnel?steps=rank")).status).toBe(400);
+		expect((await appFor().request("/analytics/funnel?steps=rank,levelling&hours=5")).status).toBe(400);
+		expect((await appFor().request("/analytics/retention?start=rank&back=secret")).status).toBe(400);
+		expect((await appFor().request("/analytics/retention?start=rank&interval=week")).status).toBe(200);
+		expect(jest.mocked(retentionReport).mock.calls[0]?.[1]).toMatchObject({ start: "rank", interval: "week" });
 	});
 });
 

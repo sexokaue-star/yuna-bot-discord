@@ -6,8 +6,7 @@ export type RoleUse =
 	| { kind: "roleMenu"; menuId: string; title: string }
 	| { kind: "ticketStaff" }
 	| { kind: "raidPing" }
-	| { kind: "verified" }
-	| { kind: "shop"; price: number };
+	| { kind: "verified" };
 
 export type RoleUseKind = RoleUse["kind"];
 

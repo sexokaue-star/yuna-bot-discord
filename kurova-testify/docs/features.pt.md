@@ -26,23 +26,11 @@ está sempre atualizada. No Discord, `/ajuda` mostra a mesma lista.
   um canal próprio para cada grupo ou evento
 - Tickets de suporte com painéis, assumir, trancar e transcrições guardadas no Discord e legíveis no painel
 
-### Economia e níveis
+### Níveis
 
-- Carteira e banco, com trabalho, recompensa diária, mendigar, roubar, assaltos e transferências
-- Uma loja com casas, negócios, juros do banco, trabalhos que sobem de nível e pets que ganham enquanto são alimentados
-  e passeados; servidores também podem vender os próprios cargos
-- Cada servidor define o pagamento, o dinheiro inicial, a taxa de XP e se roubar é permitido
-- Uma loteria, e dinheiro que cai no chat de forma aleatória
-- Rankings deste servidor ou de todos os servidores
 - Níveis com XP, recompensas de cargos, bônus de XP para cargos escolhidos e cartões de nível desenhados
-
-### Cassino
-
-- Roleta em mesa compartilhada, onde qualquer um no canal pode apostar
-- Blackjack e maior-menor, em mesas de cartas desenhadas
-- Caça-níqueis, cara ou coroa e dados
-- A aposta é cobrada antes do jogo ser sorteado, então um reinício nunca perde o dinheiro de ninguém
-- Cada servidor pode fechar o cassino, desligar jogos separados e definir limites de aposta
+- Um ranking dos maiores níveis do servidor
+- Cada servidor define a própria taxa de XP e o tempo de espera
 
 ### Comunidade
 
@@ -77,16 +65,7 @@ O bot desenha as próprias imagens.
 <td width="50%" align="center"><img alt="Um cartão de boas-vindas: o avatar do novo membro sobre o fundo do servidor, com o número de membro" src="images/bot/welcome-card.png"><br><sub><b>Cartão de boas-vindas</b>, enviado quando alguém entra</sub></td>
 </tr>
 <tr>
-<td align="center" valign="top"><img alt="O ranking de dinheiro: os dez primeiros com medalhas para os três primeiros e a sua linha destacada" src="images/bot/leaderboard.png"><br><sub><b>/ranking</b>: os dez primeiros, com a sua linha destacada</sub></td>
-<td align="center" valign="top"><img alt="Uma roleta com a bola parada no 17" src="images/bot/roulette-wheel.png" width="70%"><br><sub><b>Roleta</b>, depois do giro</sub><br><br><img alt="A mesa da roleta: fichas de quatro jogadores nas suas cores e os últimos sete giros no topo" src="images/bot/roulette-table.png"><br><sub>As fichas de cada jogador na sua cor</sub></td>
-</tr>
-<tr>
-<td align="center"><img alt="Uma mesa de blackjack: o jogador tem um blackjack natural contra o 17 do dealer" src="images/bot/blackjack.png"><br><sub><b>Blackjack</b>: paga 3 para 2, dealer para no 17</sub></td>
-<td align="center"><img alt="Uma mesa de maior-menor: a carta atual, as cartas chamadas antes dela e o multiplicador" src="images/bot/hilo.png"><br><sub><b>Maior-menor</b>: chame cada carta, saque quando quiser</sub></td>
-</tr>
-<tr>
-<td align="center"><img alt="Uma máquina caça-níqueis mostrando três setes na linha de pagamento" src="images/bot/slots.png"><br><sub><b>Caça-níqueis</b></sub></td>
-<td align="center"><img alt="Dois dados mostrando seis e quatro" src="images/bot/dice.png"><br><sub><b>Dados</b>: abaixo, acima ou exatamente sete</sub></td>
+<td align="center" valign="top"><img alt="O ranking de níveis: os dez primeiros com medalhas para os três primeiros e a sua linha destacada" src="images/bot/leaderboard.png"><br><sub><b>/ranking</b>: os dez primeiros, com a sua linha destacada</sub></td>
 </tr>
 </table>
 
@@ -103,7 +82,7 @@ O prefixo é `k!` a menos que o servidor troque, e maiúsculas não importam, en
 mostra o prefixo do servidor, e quem tem **Gerenciar servidor** pode trocar ali, voltar para `k!` ou desligar os
 comandos com prefixo para só funcionarem os de barra.
 
-Muitos comandos também têm nomes curtos para o prefixo, como `k!bal` para `k!saldo`. [`commands.pt.md`](commands.pt.md)
+Muitos comandos também têm nomes curtos para o prefixo, como `k!lb` para `k!top`. [`commands.pt.md`](commands.pt.md)
 lista eles ao lado de cada comando.
 
 Alguns comandos de barra respondem só para você, o que o Discord mostra como "Só você pode ver esta mensagem". Uma
@@ -114,19 +93,17 @@ de 20 segundos, com contagem regressiva.
 
 | Categoria     | O que tem nela                                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Economia      | Saldo, trabalho, diário, roubar, assalto, loja, pets, loteria e rankings                                                 |
 | Moderação     | Banir, expulsar, silenciar, advertir, casos, banimento temporário, trancar, limpar, cargos e modo lento                  |
 | Informações   | Info de usuário, servidor e cargo, perfis, ajuda, `/perguntar` e apagar meus dados                                       |
 | Configurações | AutoMod, proteção contra raid, canal armadilha, registro de auditoria, respostas automáticas, agendamentos e boas-vindas |
 | Comunidade    | Aniversários, enquetes, lembretes, ideias, destaques, voz temporária e mais                                              |
 | Diversão      | Arte ASCII, tweets falsos, QI e outras brincadeiras                                                                      |
-| Níveis        | Cartões de nível e as configurações de níveis                                                                            |
+| Níveis        | Cartões de nível, o ranking de níveis e as configurações de níveis                                                                            |
 | Feedback      | Sugestões e relatos de erro, enviados aos desenvolvedores do bot                                                         |
-| Cassino       | Roleta, blackjack, caça-níqueis, maior-menor, cara ou coroa, dados, estatísticas e limites de aposta                     |
 | Jogos         | Adivinhe o número, adivinhe o Pokémon, digitação rápida, pedra papel tesoura, bola 8                                     |
 | Sorteios      | Começar, encerrar, refazer e apagar                                                                                      |
 | Tickets       | Configurar, conferir e desligar tickets de suporte                                                                       |
 | Dono          | Comandos que só os donos do bot podem usar                                                                               |
 
-O Discord permite no máximo 100 comandos de barra por bot, então alguns, como `/cassino`, `/jogo` e `/diversao`, guardam
+O Discord permite no máximo 100 comandos de barra por bot, então alguns, como `/jogo` e `/diversao`, guardam
 muitos subcomandos sob um nome só.

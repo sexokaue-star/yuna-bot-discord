@@ -96,7 +96,8 @@ export async function applyModmailSettings(
 	}
 	if (patch.channelId !== undefined && patch.channelId !== null) {
 		const channel = guild.channels.cache.get(patch.channelId);
-		if (channel?.type !== ChannelType.GuildText) throw new UserFacingError("Escolha um canal de texto para o mod mail.");
+		if (channel?.type !== ChannelType.GuildText)
+			throw new UserFacingError("Escolha um canal de texto para o mod mail.");
 		if (!usableChannel(guild, channel)) {
 			throw new UserFacingError(
 				"Preciso enviar mensagens, criar tópicos públicos e gerenciar tópicos nesse canal. Escolha outro ou me permita.",
@@ -104,7 +105,8 @@ export async function applyModmailSettings(
 		}
 	}
 	if (patch.pingRoleId !== undefined && patch.pingRoleId !== null) {
-		if (patch.pingRoleId === guild.id) throw new UserFacingError("O mod mail não vai marcar todo mundo. Escolha um cargo.");
+		if (patch.pingRoleId === guild.id)
+			throw new UserFacingError("O mod mail não vai marcar todo mundo. Escolha um cargo.");
 		const role = guild.roles.cache.get(patch.pingRoleId);
 		if (role === undefined) throw new UserFacingError("Esse cargo não está neste servidor.");
 		const problem = patch.pingRoleId === current.pingRoleId ? null : pingProblem(role, mentionsEveryRole);
@@ -255,7 +257,9 @@ export async function relayFromMember(
 
 	// A thread still being made, or one Discord failed to fetch for a moment, is not one staff closed.
 	const notNow = (): Promise<unknown> =>
-		message.reply(containerPayload({ content: "⚠️ Não consegui repassar isso. Tente de novo em instantes.", ...SILENT }));
+		message.reply(
+			containerPayload({ content: "⚠️ Não consegui repassar isso. Tente de novo em instantes.", ...SILENT }),
+		);
 	if (conversation.threadId === null) {
 		await notNow();
 		return;

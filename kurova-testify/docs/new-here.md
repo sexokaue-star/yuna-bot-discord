@@ -37,7 +37,7 @@ pages use, and where to begin.
 | Node.js     | The program that runs the bot. The bot is written in TypeScript, which is JavaScript with types                            |
 | npm         | Comes with Node.js. `npm ci` installs the code the bot depends on, and `npm run <name>` runs one of the project's scripts  |
 | `.env` file | A text file holding your settings and secrets, such as the bot's token. It stays on your computer                          |
-| MongoDB     | The database where the bot keeps balances, warnings, settings and the rest                                                 |
+| MongoDB     | The database where the bot keeps levels, warnings, settings and the rest                                                 |
 | Build       | Turning the TypeScript source into plain JavaScript in the `dist/` folder, which `npm start` runs                          |
 
 ### GitHub and open source

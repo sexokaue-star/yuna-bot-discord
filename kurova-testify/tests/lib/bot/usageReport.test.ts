@@ -79,7 +79,7 @@ function clientFor(): TestifyClient {
 		commands: new Collection<string, unknown>([
 			["ban", { name: "ban", category: "moderation" }],
 			["warn", { name: "warn", category: "moderation" }],
-			["beg", { name: "beg", category: "economy" }],
+			["rank", { name: "rank", category: "levelling" }],
 		]),
 		contextMenus: new Collection<string, unknown>([["Warn", { name: "Warn", switchedBy: "warn" }]]),
 		buttons: new Collection<string, unknown>([["warnform", {}]]),
@@ -107,7 +107,7 @@ describe("usageReport", () => {
 					rows: [
 						{ command: "ban", runs: 15, errorRate: 0.2, p95Ms: 900 },
 						{ command: "Warn", runs: 4, errorRate: 0, p95Ms: 300 },
-						{ command: "beg", runs: 0, errorRate: null, p95Ms: null },
+						{ command: "rank", runs: 0, errorRate: null, p95Ms: null },
 					],
 				};
 			}
@@ -123,7 +123,7 @@ describe("usageReport", () => {
 		]);
 		expect(report.commandsUsed).toBe(2);
 		expect(report.leastUsed.map((row) => [row.command, row.count])).toEqual([
-			["beg", 0],
+			["rank", 0],
 			["warn", 0],
 			["ban", 15],
 		]);
@@ -208,7 +208,7 @@ describe("usageReport", () => {
 			if (spec.kind === "commands") {
 				return {
 					rows: [
-						{ command: "beg", runs: 3, errorRate: 0, p95Ms: 120.4 },
+						{ command: "rank", runs: 3, errorRate: 0, p95Ms: 120.4 },
 						{ command: "ban", runs: 8, errorRate: 0, p95Ms: 2_400.6 },
 						{ command: "warn", runs: 2, errorRate: 0, p95Ms: null },
 					],
@@ -223,7 +223,7 @@ describe("usageReport", () => {
 		expect(report.screens).toEqual([{ route: "/guilds/:guildId/levelling", count: 9 }]);
 		expect(report.slowest).toEqual([
 			{ command: "ban", category: "moderation", menu: false, runs: 8, typicalMs: 310, slowMs: 2_401 },
-			{ command: "beg", category: "economy", menu: false, runs: 3, typicalMs: 120, slowMs: 120 },
+			{ command: "rank", category: "levelling", menu: false, runs: 3, typicalMs: 120, slowMs: 120 },
 		]);
 	});
 
@@ -320,7 +320,7 @@ describe("guildUsageReport", () => {
 				return {
 					rows: [
 						{ key: "ban", value: 6 },
-						{ key: "beg", value: 2 },
+						{ key: "rank", value: 2 },
 					],
 				};
 			}
@@ -336,7 +336,7 @@ describe("guildUsageReport", () => {
 
 		expect(report.commands.map((row) => [row.command, row.count, row.failures])).toEqual([
 			["ban", 6, 1],
-			["beg", 2, 0],
+			["rank", 2, 0],
 		]);
 		expect(report).toMatchObject({
 			runs: 8,
@@ -450,7 +450,7 @@ describe("guildActivity and oneGuildActivity", () => {
 describe("the counts from before Shardlens", () => {
 	const BEFORE: EarlierUses = {
 		byDay: [tally("2026-11-14", 7, 1)],
-		byCommand: [tally("ban", 5, 1), tally("beg", 2)],
+		byCommand: [tally("ban", 5, 1), tally("rank", 2)],
 		byGuild: [tally(HERE, 4, 1), tally("DIRECT_MESSAGE", 3)],
 		bySurface: [tally("slash", 5, 1), tally("prefix", 2)],
 	};
@@ -479,7 +479,7 @@ describe("the counts from before Shardlens", () => {
 		expect(jest.mocked(earlierUses)).toHaveBeenCalledWith("2026-11-09");
 		expect(report.mostUsed.map((row) => [row.command, row.count, row.failures])).toEqual([
 			["ban", 20, 4],
-			["beg", 2, 0],
+			["rank", 2, 0],
 		]);
 		expect(report.daily.find((day) => day.day === "2026-11-14")).toEqual({ day: "2026-11-14", count: 7, failures: 1 });
 		expect(report.surfaces).toEqual({ slash: 20, prefix: 2 });

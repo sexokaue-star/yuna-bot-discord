@@ -35,10 +35,6 @@ export const ACCESS_AREAS = [
 	"invites",
 	"member-count",
 	"bot-stats",
-	"economy",
-	"treasure",
-	"lottery",
-	"casino",
 	"giveaways",
 ] as const;
 

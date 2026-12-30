@@ -92,16 +92,10 @@ type Spec = [name: string, category: string, description: string, weight: number
 
 const COMMAND_SPECS: Spec[] = [
 	["rank", "levelling", "Shows your level and XP.", 90],
-	["daily", "economy", "Collects your daily coins.", 80],
-	["work", "economy", "Works a shift for coins.", 70],
 	["help", "info", "Lists what the bot can do.", 60],
-	["casino", "casino", "Plays a casino game.", 55],
-	["leaderboard", "economy", "Shows the top ten.", 45],
-	["balance", "economy", "Shows a wallet and bank.", 44],
+	["leaderboard", "levelling", "Shows the top levels.", 45],
 	["warn", "moderation", "Warns a member.", 30],
 	["remind", "info", "Sets a reminder.", 28],
-	["economy", "economy", "Sets up and tunes the economy.", 26],
-	["shop", "economy", "Opens the shop.", 25],
 	["ask", "info", "Answers a question from the help articles.", 22],
 	["profile", "info", "Shows or sets a profile.", 20],
 	["levelling", "levelling", "Sets up levelling.", 18],
@@ -164,14 +158,14 @@ const SERVERS: Server[] = (
 	[
 		["Pixel Harbour", 48_210, 410, 0.24, ["levelling", "welcome", "tickets"]],
 		["Night Owls Study Hall", 21_904, 380, 0.16, ["levelling", "reminders", "starboard"]],
-		["Cozy Craft SMP", 12_455, 300, 0.12, ["economy", "casino", "levelling"]],
+		["Cozy Craft SMP", 12_455, 300, 0.12, ["levelling", "welcome"]],
 		["Arcade Lounge", 9_870, 250, 0.1, ["giveaways", "starboard"]],
 		["The Speedrun Archive", 7_301, 220, 0.08, ["levelling", "audit-log"]],
 		["Tabletop Tuesdays", 4_532, 190, 0.07, ["giveaways", "birthdays"]],
 		["Indie Dev Corner", 3_118, 150, 0.06, ["ideas", "tickets"]],
 		["Ramen Appreciation Society", 2_047, 120, 0.05, ["welcome"]],
 		["Sketchbook Club", 1_260, 90, 0.04, ["starboard"]],
-		["Weekend Raid Squad", 860, 60, 0.03, ["casino", "economy"]],
+		["Weekend Raid Squad", 860, 60, 0.03, ["giveaways"]],
 		["Language Exchange Café", 512, 30, 0.02, []],
 		["Quiet Library", 211, 12, 0.02, []],
 		["Brand New Server", 34, 1, 0.01, []],
@@ -259,8 +253,6 @@ const SCREENS = [
 	"/guilds/:guildId/tickets",
 	"/guilds/:guildId/insights",
 	"/guilds/:guildId/changes",
-	"/guilds/:guildId/economy",
-	"/guilds/:guildId/casino",
 	"/guilds",
 	"/account",
 ];
@@ -299,7 +291,7 @@ function usageReport(days: number): UsageReport {
 		slowest: used
 			.slice(0, 18)
 			.map((row) => {
-				const slowMs = row.command === "casino" ? between(random, 2_400, 4_800) : between(random, 180, 1_900);
+				const slowMs = between(random, 180, 1_900);
 				return {
 					command: row.command,
 					category: row.category,
@@ -559,47 +551,7 @@ function cohortsOf(count: number): GrowthReport["cohorts"] {
 }
 
 const BUTTONS: [string, [string, number][]][] = [
-	[
-		"roulette",
-		[
-			["red", 1_100],
-			["black", 1_050],
-			["number", 640],
-			["spin", 300],
-		],
-	],
-	[
-		"shop",
-		[
-			["buy", 820],
-			["page", 610],
-			["sell", 140],
-		],
-	],
-	[
-		"casino",
-		[
-			["again", 1_200],
-			["hit", 730],
-			["stand", 690],
-			["double", 120],
-		],
-	],
-	[
-		"leaderboard",
-		[
-			["scope", 410],
-			["board", 380],
-		],
-	],
-	[
-		"balance",
-		[
-			["refresh", 300],
-			["deposit", 280],
-			["withdraw", 160],
-		],
-	],
+	["leaderboard", [["board", 380]]],
 	[
 		"levelling",
 		[
@@ -646,7 +598,7 @@ function panels(days: number): PanelsReport {
 		}).sort((a, b) => b.presses - a.presses),
 		forms: [
 			{ id: "remind", shown: 410, submitted: 371 },
-			{ id: "roulette", shown: 260, submitted: 141 },
+			{ id: "giveaway", shown: 260, submitted: 141 },
 			{ id: "moderationForm", shown: 120, submitted: 104 },
 			{ id: "ticket", shown: 95, submitted: 61 },
 			{ id: "deletemydata", shown: 22, submitted: 6 },
@@ -680,10 +632,8 @@ function activity(days: number): BotActivityReport {
 				["adding-the-bot", 120],
 				["giveaways", 96],
 				["tickets", 71],
-				["economy-basics", 64],
 				["welcome-messages", 41],
 				["dashboard-sign-in", 33],
-				["casino", 30],
 			]),
 		},
 		refusals: {
@@ -695,20 +645,15 @@ function activity(days: number): BotActivityReport {
 				["no_subcommand", 120],
 				["guild_only", 95],
 				["bot_lacks", 70],
-				["casino", 30],
 				["owner_only", 22],
 				["paused", 12],
 				["blacklisted", 9],
 				["off_everywhere", 4],
 			]),
 			commands: by([
-				["daily", 640],
-				["work", 520],
-				["rob", 210],
 				["warn", 110],
 				["giveaway", 96],
 				["ban", 60],
-				["casino", 44],
 			]),
 		},
 		automatic: AUTOMATIC_ACTIONS.map((action, index) => ({
@@ -722,8 +667,6 @@ function activity(days: number): BotActivityReport {
 				["/guilds/:guildId/welcome", 110],
 				["/guilds/:guildId/settings", 96],
 				["/guilds/:guildId/tickets", 60],
-				["/guilds/:guildId/economy", 51],
-				["/guilds/:guildId/casino", 38],
 				["/guilds/:guildId", 30],
 				["/guilds/:guildId/starboard", 21],
 			]),
@@ -1051,11 +994,11 @@ const PEOPLE = [
 const RUN_SHAPES: { kind: string; command: string | null; sub: string | null; handler: string | null }[] = [
 	{ kind: "chat_input", command: "rank", sub: null, handler: null },
 	{ kind: "chat_input", command: "giveaway", sub: null, handler: null },
-	{ kind: "chat_input", command: "daily", sub: null, handler: null },
-	{ kind: "message_command", command: "work", sub: null, handler: null },
-	{ kind: "chat_input", command: "casino", sub: "roulette", handler: null },
-	{ kind: "button", command: null, sub: null, handler: "shop:buy" },
-	{ kind: "button", command: null, sub: null, handler: "casino:hit" },
+	{ kind: "chat_input", command: "rank", sub: null, handler: null },
+	{ kind: "message_command", command: "profile", sub: null, handler: null },
+	{ kind: "chat_input", command: "game", sub: "trivia", handler: null },
+	{ kind: "button", command: null, sub: null, handler: "ticket:open" },
+	{ kind: "button", command: null, sub: null, handler: "giveaway:enter" },
 	{ kind: "chat_input", command: "warn", sub: "create", handler: null },
 	{ kind: "modal_submit", command: null, sub: null, handler: "moderationForm:warn" },
 	{ kind: "user_context", command: "Time out", sub: null, handler: null },
@@ -1201,8 +1144,8 @@ function showcaseNotices(given: ReadonlySet<string>, now = Date.now()): OwnerNot
 		},
 		{
 			id: "d".repeat(24),
-			title: "Casino maintenance tonight",
-			body: "Blackjack and roulette are off from 22:00 to 23:00 UTC.\nYour chips are safe.",
+			title: "Giveaways maintenance tonight",
+			body: "Giveaways are off from 22:00 to 23:00 UTC.\nEntries already made are safe.",
 			tone: "info",
 			publishedAt: new Date(now - 26 * HOUR_MS).toISOString(),
 			endsAt: null,

@@ -36,7 +36,6 @@ Kurova is one bot for what many servers add several bots for:
 - **Levelling:** XP, role rewards, XP boosts for chosen roles and drawn rank cards
 - **Community:** welcome cards, role menus, giveaways, a starboard, an idea board, reminders, birthdays, polls,
   auto-responders, scheduled messages and voice channels created on join
-- **Economy and casino:** wallets, jobs, a shop, pets, leaderboards, roulette, blackjack, slots and more
 
 [What Kurova does](features.md) lists every feature, and [the command list](commands.md) every command.
 

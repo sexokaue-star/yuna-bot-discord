@@ -161,7 +161,6 @@ describe("an action that needs more than Manage Server", () => {
 		["editing a warning", "PATCH", `/warnings/${TARGET}/abcdef12`, { reason: "spam" }],
 		["removing a warning", "DELETE", `/warnings/${TARGET}/abcdef12`, {}],
 		["clearing warnings", "DELETE", `/warnings/${TARGET}`, {}],
-		["setting a balance", "PATCH", `/members/${TARGET}/money`, { wallet: 10 }],
 		["choosing roles on join", "PUT", "/settings/auto-roles", { roleIds: [BELOW_YOU] }],
 		["choosing level rewards", "PUT", "/levelling/rewards", [{ level: 5, roleId: BELOW_YOU }]],
 		["choosing the verified role", "PATCH", "/verification", { roleId: BELOW_YOU }],

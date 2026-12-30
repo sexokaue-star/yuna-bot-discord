@@ -15,7 +15,7 @@
 | `no-floating-promises`, `no-misused-promises` | An un-awaited registration once raced `client.login()`       |
 | `import-x/order`                              | Node builtins → packages → aliases, alphabetical             |
 | `import-x/no-cycle` (`maxDepth: 6`)           | Barrels plus cross-references make cycles easy               |
-| `switch-exhaustiveness-check`                 | Adding a shop section becomes a compile error, not a bug     |
+| `switch-exhaustiveness-check`                 | Adding a case becomes a compile error, not a bug     |
 | `no-restricted-syntax`                        | Bans bare `new EmbedBuilder()` outside the three embed files |
 | `no-extraneous-dependencies`                  | The original resolved packages through transitive hoisting   |
 
@@ -27,7 +27,7 @@ the husky hooks, whose shebang line then ends in a carriage return.
 
 `scripts/lintRunner.ts` drives the ESLint Node API: colourised per-file report, and **exits non-zero on errors
 only — warnings never fail the build.** `--cache` reuses results by content (`LINT_CACHE`), and is off by default:
-ESLint judges each file on its own while the type-aware rules read others, so adding a shop section can break the
+ESLint judges each file on its own while the type-aware rules read others, so adding a case can break the
 `switch-exhaustiveness-check` in a file nobody touched, and a cached result for that file would hide it.
 
 ## Code

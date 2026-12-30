@@ -1,7 +1,7 @@
 # Components V2
 
 `src/lib/discord/containers.util.ts` is the helper layer. Prefer V2 whenever a control belongs **beside** the thing it
-acts on — a Buy button next to an item, a Use button next to an inventory row — instead of a row of buttons under
+acts on — a Vote button next to an idea, a Remove button next to a role-menu row — instead of a row of buttons under
 a list where the reader has to count to match them up.
 
 ```ts
@@ -15,16 +15,16 @@ import {
 	text,
 } from "@lib/discord/containers.util";
 
-const parts: ContainerPart[] = [text("## 🛒 Shop"), divider()];
-parts.push(sectionWithButton("**🎣 Fishing Rod** — 2,500", button({ id, label: "Buy" })));
+const parts: ContainerPart[] = [text("## Ideas"), divider()];
+parts.push(sectionWithButton("**Movie night** — 12 votes", button({ id, label: "Vote" })));
 
-return containerMessage(container({ category: "economy", parts }));
+return containerMessage(container({ category: "community", parts }));
 ```
 
 Helpers: `text`, `divider({ large?, spacer? })`, `sectionWithButton`, `sectionWithThumbnail`, `gallery`,
 `container({ category?, parts })`, `containerMessage`.
 Also in `components.util.ts`: `button`, `row`, `select`, `option`, `channelSelect`, `roleSelect`, `confirmRow`,
-`navRow`, `quickAmountRow`, `modalForm`.
+`navRow`, `modalForm`.
 
 **Pre-tick a select and it becomes the list, not just an add box.** `roleSelect({ defaultRoleIds })` and
 `channelSelect({ defaultChannelIds })` render the current selection as already chosen, so removing something is
@@ -39,13 +39,12 @@ lists both work this way.
 
 `containerMessage()` handles both, so a caller cannot send a half-converted payload. The practical consequence:
 **you cannot attach a loose action row next to a container.** A confirm step has to be rendered _inside_ the
-container — see `sellConfirmScreen` in `shopScreen.util.ts`.
+container — see the confirm step in `erasePanel.util.ts`.
 
 **A button can only turn a message into the same kind:** once a message is V2 it cannot be edited back into
-embeds, so every screen a V2 panel leads to has to be V2 too. Deposit on `/balance` swapped in an embed chooser and Discord refused the whole update;
-`balanceButtons.test.ts` now presses every button on that panel and fails on an update that is not V2. Where a step
-is opened from a hub, it carries that in its custom ID and offers a way back — the shop's `from: "balance"` and the
-money chooser's `-bal` action both lead to the balance panel's own `refresh`.
+embeds, so every screen a V2 panel leads to has to be V2 too: swapping in an embed chooser makes Discord refuse
+the whole update. Where a step is opened from a hub, it carries that in its custom ID and offers a way back to
+the hub's own `refresh`.
 
 Gotchas found the hard way:
 
@@ -58,7 +57,7 @@ Gotchas found the hard way:
   field is filled in with no more than its `maxLength`, and a menu never lets more be picked than it lists.
 - Discord caps a V2 message at 40 components (a section with a button is three) and at 4,000 characters of text in
   all, and a row at five buttons or one menu. `row()`, `select()` and `containerMessage()` throw past the counts, so
-  give a panel's test its fullest state, or its first full server finds out instead. Page long lists (the shop uses 5 entries per page), or, for a list
+  give a panel's test its fullest state, or its first full server finds out instead. Page long lists, or, for a list
   capped at 25, pick from one select menu (the auto-responder and scheduled message panels).
 - **A panel that shows typed text, or names a member or a role, goes out through `withoutPings`.** A container's
   text pings whoever it mentions, and a prefix run posts the panel where everybody can see it, so a reply reading
@@ -77,7 +76,7 @@ Gotchas found the hard way:
   role members cannot mention needs Mention Everyone (`pingProblem` in `src/lib/roles/`), on Discord and the dashboard
   alike, and a role already chosen is kept whoever saves the other settings. A ticket's staff role is never @everyone.
 
-One-shot results — `/beg`, `/rob`, `/work` — are still written as embeds where buttons would add noise, but they
+One-shot results are still written as embeds where buttons would add noise, but they
 do not leave as embeds: `reply()`, the prefix adapter, the paginated-button update, `replyTemporarily`, the error
 path and `postToLogChannel` run the payload through `containerPayload`, which rewrites `content`/`embeds` into one
 container — author and title as headings, fields as bold-labelled lines, thumbnail beside the text, image as

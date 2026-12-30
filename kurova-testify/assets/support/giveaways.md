@@ -5,7 +5,6 @@ topic: setup
 keywords: sorteio, sorteios, prêmio, sortear, vencedor, resortear, concurso, rifa, encerrar sorteio
 questions: Como começo um sorteio? | Como resorteio um sorteio? | Como encerro um sorteio antes da hora?
 commands: giveaway
-related: lottery
 ---
 Os membros entram num sorteio reagindo com 🎉, e os vencedores são sorteados quando o tempo acaba.
 

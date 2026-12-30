@@ -25,7 +25,7 @@ type CommandSurface = "slash" | "prefix";
 
 export interface CommandLogEntry {
 	surface: CommandSurface;
-	/** With its subcommand, e.g. `casino blackjack`. */
+	/** With its subcommand, e.g. `give xp`. */
 	name: string;
 	/** `/` for slash, the server's own prefix for prefix. */
 	prefix: string;
@@ -90,15 +90,18 @@ export function commandLogEntry(
 
 const RESULTS = {
 	ok: { text: "Funcionou", emoji: theme.emoji.success, colour: theme.colours.success },
-	refused: { text: "Recusado · a pessoa foi avisada do motivo", emoji: theme.emoji.warning, colour: theme.colours.warning },
+	refused: {
+		text: "Recusado · a pessoa foi avisada do motivo",
+		emoji: theme.emoji.warning,
+		colour: theme.colours.warning,
+	},
 	failed: { text: "Falhou · veja o registro de erros", emoji: theme.emoji.error, colour: theme.colours.error },
 } as const satisfies Record<ActivityOutcome, object>;
 
 export function commandLogEmbed(entry: CommandLogEntry): EmbedBuilder {
 	const result = RESULTS[entry.outcome];
 	const fields = personFields(entry.user, entry.guild, entry.channel);
-	if (entry.options.length > 0)
-		fields.push({ name: "Opções", value: loggedOptionsText(entry.options), inline: false });
+	if (entry.options.length > 0) fields.push({ name: "Opções", value: loggedOptionsText(entry.options), inline: false });
 	fields.push(
 		{
 			name: "Resultado",

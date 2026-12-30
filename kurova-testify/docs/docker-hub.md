@@ -1,6 +1,6 @@
 # Kurova
 
-A free, open-source Discord bot with a web dashboard: moderation, an economy and casino, levelling, tickets,
+A free, open-source Discord bot with a web dashboard: moderation, levelling, tickets,
 giveaways, games and community tools. Every command works as a slash command and with a prefix. MIT licensed.
 
 - Website and docs:

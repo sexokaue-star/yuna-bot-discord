@@ -8,7 +8,7 @@ export const SUPPORT_TOPIC_LABELS: Record<SupportTopic, string> = {
 	dashboard: "Usando o painel",
 	setup: "Configurando recursos",
 	moderation: "Moderação",
-	community: "Economia, jogos e diversão",
+	community: "Jogos e diversão",
 	troubleshooting: "Resolvendo problemas",
 	commands: "Referência de comandos",
 };

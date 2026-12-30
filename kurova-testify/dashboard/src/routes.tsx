@@ -47,7 +47,6 @@ const BanAppealsPage = page(async () => import("@/features/appeals/BanAppealsPag
 const AppealBanPage = page(async () => import("@/features/appeals/AppealBanPage"), "AppealBanPage");
 const ModmailPage = page(async () => import("@/features/modmail/ModmailPage"), "ModmailPage");
 const InvitesPage = page(async () => import("@/features/invites/InvitesPage"), "InvitesPage");
-const EconomyPage = page(async () => import("@/features/economy/EconomyPage"), "EconomyPage");
 const BackupPage = page(async () => import("@/features/backup/BackupPage"), "BackupPage");
 const AccessPage = page(async () => import("@/features/access/AccessPage"), "AccessPage");
 const AccessPersonPage = page(async () => import("@/features/access/AccessPersonPage"), "AccessPersonPage");
@@ -59,8 +58,6 @@ const RolesPage = page(async () => import("@/features/roles/RolesPage"), "RolesP
 const RolePage = page(async () => import("@/features/roles/RolePage"), "RolePage");
 const ChannelsPage = page(async () => import("@/features/channels/ChannelsPage"), "ChannelsPage");
 const TempVoicePage = page(async () => import("@/features/temp-voice/TempVoicePage"), "TempVoicePage");
-const TreasurePage = page(async () => import("@/features/treasure/TreasurePage"), "TreasurePage");
-const CasinoPage = page(async () => import("@/features/casino/CasinoPage"), "CasinoPage");
 const TicketsPage = page(async () => import("@/features/tickets/TicketsPage"), "TicketsPage");
 const TranscriptPage = page(async () => import("@/features/tickets/TranscriptPage"), "TranscriptPage");
 const WarningsPage = page(async () => import("@/features/warnings/WarningsPage"), "WarningsPage");
@@ -69,7 +66,6 @@ const InsightsPage = page(async () => import("@/features/insights/InsightsPage")
 const BotStatsPage = page(async () => import("@/features/bot-stats/BotStatsPage"), "BotStatsPage");
 const MemberCountPage = page(async () => import("@/features/member-count/MemberCountPage"), "MemberCountPage");
 const GiveawaysPage = page(async () => import("@/features/giveaways/GiveawaysPage"), "GiveawaysPage");
-const LotteryPage = page(async () => import("@/features/lottery/LotteryPage"), "LotteryPage");
 const MembersPage = page(async () => import("@/features/members/MembersPage"), "MembersPage");
 const MemberDetailPage = page(async () => import("@/features/members/MemberDetailPage"), "MemberDetailPage");
 const CommandsPage = page(async () => import("@/features/commands/CommandsPage"), "CommandsPage");
@@ -189,12 +185,9 @@ export const routes = [
 									{ path: "/guilds/:guildId/roles/:roleId", element: lazily(<RolePage />) },
 									{ path: "/guilds/:guildId/channels", element: lazily(<ChannelsPage />) },
 									{ path: "/guilds/:guildId/temp-voice", element: lazily(<TempVoicePage />) },
-									{ path: "/guilds/:guildId/economy", element: lazily(<EconomyPage />) },
 									{ path: "/guilds/:guildId/backup", element: lazily(<BackupPage />) },
 									{ path: "/guilds/:guildId/access", element: lazily(<AccessPage />) },
 									{ path: "/guilds/:guildId/access/:userId", element: lazily(<AccessPersonPage />) },
-									{ path: "/guilds/:guildId/treasure", element: lazily(<TreasurePage />) },
-									{ path: "/guilds/:guildId/casino", element: lazily(<CasinoPage />) },
 									{ path: "/guilds/:guildId/tickets", element: lazily(<TicketsPage />) },
 									{
 										path: "/guilds/:guildId/tickets/transcripts/:transcriptId",
@@ -204,7 +197,6 @@ export const routes = [
 									{ path: "/guilds/:guildId/changes", element: lazily(<ChangesPage />) },
 									{ path: "/guilds/:guildId/bot-stats", element: lazily(<BotStatsPage />) },
 									{ path: "/guilds/:guildId/member-count", element: lazily(<MemberCountPage />) },
-									{ path: "/guilds/:guildId/lottery", element: lazily(<LotteryPage />) },
 									{ path: "/guilds/:guildId/giveaways", element: lazily(<GiveawaysPage />) },
 									{ path: "/guilds/:guildId/members", element: lazily(<MembersPage />) },
 									{ path: "/guilds/:guildId/members/:userId", element: lazily(<MemberDetailPage />) },

@@ -181,7 +181,9 @@ export async function submitAppeal(
 	const { open, againAt } = await appealBlock(guild, user.id, settings.cooldownDays);
 	if (open !== null) throw new UserFacingError("Sua apelação para esse servidor ainda aguarda uma decisão.");
 	if (againAt !== null) {
-		throw new UserFacingError("Sua última apelação foi recusada. Você poderá apelar de novo quando o prazo de espera do servidor acabar.");
+		throw new UserFacingError(
+			"Sua última apelação foi recusada. Você poderá apelar de novo quando o prazo de espera do servidor acabar.",
+		);
 	}
 
 	const channel = await guild.channels.fetch(settings.channelId).catch(() => null);

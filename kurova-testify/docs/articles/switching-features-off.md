@@ -1,15 +1,15 @@
 # Switching off a whole feature
 
-People who run their own copy of Kurova do not all want everything. Some do not want a casino in a server for
-teenagers; some have no use for giveaways. Until 2.3.4 there was no clean way to take a feature out. The casino was
-spread over 73 files in 25 folders, so removing it meant editing all over the tree, and the next
+People who run their own copy of Kurova do not all want everything. Some have no use for giveaways; some do not
+want games in a server meant for work. Until 2.3.4 there was no clean way to take a feature out. A feature is
+spread over files all over the tree, so removing it meant editing everywhere, and the next
 update put it back. The owner console could switch a command off, but Discord still listed it in the slash menu,
 so members kept finding a command that refused them.
 
 Now it is one line in `.env`:
 
 ```env
-DISABLED_FEATURES=casino,lottery
+DISABLED_FEATURES=giveaways,games
 ```
 
 After a restart those features are gone from Discord's slash menu, `/help`, the prefix commands, the dashboard's
@@ -22,22 +22,19 @@ The trick is that each feature says once, in one place, everything it owns. That
 dashboard both import, so they read the same list:
 
 ```ts
-casino: {
-	label: "Casino",
-	commands: ["casino"],
-	buttons: ["casino", "casinoset", "roulette"],
-	jobs: ["casino-hands", "roulette-rounds"],
-	routes: [guild("casino")],
-	screens: [guild("casino")],
-	articles: ["casino"],
-	overview: ["casino"],
-	requires: ["economy"],
+giveaways: {
+	label: "Giveaways",
+	commands: ["giveaway"],
+	jobs: ["giveaways"],
+	routes: [guild("giveaways")],
+	screens: [guild("giveaways")],
+	articles: ["giveaways"],
 },
 ```
 
 Commands, buttons, right-click actions, message handlers, events, scheduled jobs, API routes, dashboard screens,
 help articles and the rows on the server overview are all listed by name. A command another feature shares is
-named down to its subcommand: `/leaderboard economy` belongs to the economy and `/leaderboard levels` to levelling.
+named down to its subcommand: `/leaderboard levels` belongs to levelling, while the rest of `/leaderboard` stays.
 
 ## Off means gone, not refused
 
@@ -64,16 +61,15 @@ A few things still arrive after a feature is switched off, such as a button on a
 command Discord's client had cached. Those get a short "this feature is switched off" in the reader's own language
 rather than silence.
 
-Two details make it safe to use. **Some features depend on others**: the casino, the lottery and treasure drops
-take their money from the economy, so switching the economy off switches those off too, and the start-up log says
-so. **A misspelt name stops the bot starting**, with the list of real names, because a typo that silently left a
+Two details make it safe to use. **A feature can depend on another**: switching the one it requires off switches
+it off too, and the start-up log says so. **A misspelt name stops the bot starting**, with the list of real names, because a typo that silently left a
 feature running would be worse than no setting at all. And nothing is deleted: a feature's records stay in the
 database, so taking its name out and restarting brings it back as it was.
 
 ## Keeping the declaration honest
 
 A declaration like this is only useful while it is true, and the easy way for it to go wrong is for somebody to add
-a casino button next year without listing it. Then a bot with the casino switched off would quietly keep answering that
+a giveaway button next year without listing it. Then a bot with giveaways switched off would quietly keep answering that
 button. So [`tests/core/botFeatures.test.ts`](../../tests/core/botFeatures.test.ts) checks the declaration against
 the real bot:
 

@@ -34,7 +34,7 @@ const IDEA: StoredIdea = {
 	messageId: null,
 	authorId: AUTHOR.id,
 	authorName: AUTHOR.username,
-	text: "A pets channel",
+	text: "A movies channel",
 	status: "open",
 	reason: "",
 	decidedBy: null,
@@ -77,10 +77,10 @@ describe("posting an idea", () => {
 	it("posts it without pinging anybody, numbered from the counter", async () => {
 		const target = channel();
 
-		const posted = await submitIdea(guildWith(target), AUTHOR, "A pets channel", NOW);
+		const posted = await submitIdea(guildWith(target), AUTHOR, "A movies channel", NOW);
 
 		expect(createIdea).toHaveBeenCalledWith(
-			expect.objectContaining({ number: 7, text: "A pets channel" }),
+			expect.objectContaining({ number: 7, text: "A movies channel" }),
 			expect.anything(),
 		);
 		expect(target.send).toHaveBeenCalledWith(expect.objectContaining({ allowedMentions: { parse: [] } }));
@@ -98,7 +98,7 @@ describe("posting an idea", () => {
 	it("removes the record when the post fails", async () => {
 		const target = channel(jest.fn(() => Promise.reject(new Error("Missing Access"))));
 
-		await expect(submitIdea(guildWith(target), AUTHOR, "A pets channel", NOW)).rejects.toThrow(/Missing Access/);
+		await expect(submitIdea(guildWith(target), AUTHOR, "A movies channel", NOW)).rejects.toThrow(/Missing Access/);
 		expect(deleteIdea).toHaveBeenCalledWith(IDEA.guildId, IDEA.id);
 	});
 
@@ -107,7 +107,7 @@ describe("posting an idea", () => {
 		const target = channel();
 		jest.mocked(createIdea).mockResolvedValue(null);
 
-		await expect(submitIdea(guildWith(target), AUTHOR, "A pets channel", NOW)).rejects.toThrow(/há pouco/);
+		await expect(submitIdea(guildWith(target), AUTHOR, "A movies channel", NOW)).rejects.toThrow(/há pouco/);
 		expect(createIdea).toHaveBeenCalledWith(expect.anything(), { now: NOW, until: new Date(NOW.getTime() + 60_000) });
 		expect(target.send).not.toHaveBeenCalled();
 	});

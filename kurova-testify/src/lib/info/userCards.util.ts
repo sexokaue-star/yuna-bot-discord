@@ -188,21 +188,43 @@ function duration(from: Date, to = new Date()): string {
 	let days = to.getDate() - from.getDate();
 	let hours = to.getHours() - from.getHours();
 	let minutes = to.getMinutes() - from.getMinutes();
-	if (minutes < 0) { minutes += 60; hours -= 1; }
-	if (hours < 0) { hours += 24; days -= 1; }
-	if (days < 0) { days += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); months -= 1; }
-	if (months < 0) { months += 12; years -= 1; }
+	if (minutes < 0) {
+		minutes += 60;
+		hours -= 1;
+	}
+	if (hours < 0) {
+		hours += 24;
+		days -= 1;
+	}
+	if (days < 0) {
+		days += new Date(to.getFullYear(), to.getMonth(), 0).getDate();
+		months -= 1;
+	}
+	if (months < 0) {
+		months += 12;
+		years -= 1;
+	}
 	const units: [number, string, string][] = [
-		[years, "ano", "anos"], [months, "mês", "meses"], [days, "dia", "dias"],
-		[hours, "hora", "horas"], [minutes, "minuto", "minutos"],
+		[years, "ano", "anos"],
+		[months, "mês", "meses"],
+		[days, "dia", "dias"],
+		[hours, "hora", "horas"],
+		[minutes, "minuto", "minutos"],
 	];
-	const parts = units.filter(([n]) => n > 0).slice(0, 3)
+	const parts = units
+		.filter(([n]) => n > 0)
+		.slice(0, 3)
 		.map(([n, one, many]) => `${String(n)} ${n === 1 ? one : many}`);
 	return parts.length === 0 ? "menos de 1 minuto" : parts.join(" ");
 }
 const PT_DATE = new Intl.DateTimeFormat("pt-BR", {
-	day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit",
-	hour12: false, timeZone: "America/Recife",
+	day: "2-digit",
+	month: "long",
+	year: "numeric",
+	hour: "2-digit",
+	minute: "2-digit",
+	hour12: false,
+	timeZone: "America/Recife",
 });
 function dateLine(at: Date): string {
 	const parts = Object.fromEntries(PT_DATE.formatToParts(at).map((part) => [part.type, part.value]));
@@ -254,8 +276,8 @@ function badges(ctx: UserInfoContext): string {
 	for (const flag of flags) if (FLAG_BADGES[flag]) found.push(FLAG_BADGES[flag]);
 	const nitro = rowsOf(ctx, "nitroSeen").at(-1);
 	if (ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null || nitro !== undefined) {
-		const tier = nitro === undefined ? undefined
-			: NITRO_TIERS.find((item) => addMonths(nitro.at, item.months) <= new Date());
+		const tier =
+			nitro === undefined ? undefined : NITRO_TIERS.find((item) => addMonths(nitro.at, item.months) <= new Date());
 		found.push(tier?.emoji ?? BADGES.nitro);
 	}
 	if (ctx.member?.premiumSince != null) {
@@ -298,13 +320,28 @@ function menus(ctx: UserInfoContext, current: UserInfoScreen) {
 	];
 }
 /** Zany-style black embed; the menus stay as action rows under it, outside the embed. */
-interface ShellField { name: string; value: string; inline?: boolean }
-function shell(ctx: UserInfoContext, screen: UserInfoScreen, body: string, media: string[] = [], legacy = false, fields: ShellField[] = []) {
+interface ShellField {
+	name: string;
+	value: string;
+	inline?: boolean;
+}
+function shell(
+	ctx: UserInfoContext,
+	screen: UserInfoScreen,
+	body: string,
+	media: string[] = [],
+	legacy = false,
+	fields: ShellField[] = [],
+) {
 	const views = rowsOf(ctx, "view").length;
 	if (legacy) {
 		// A message already sent as Components V2 cannot be edited back into an embed.
 		const parts = [
-			sectionWithThumbnail([body, ...fields.map((f) => `**${f.name}**\n${f.value}`)].join("\n\n"), ctx.user.displayAvatarURL({ size: 512 }), ctx.user.displayName),
+			sectionWithThumbnail(
+				[body, ...fields.map((f) => `**${f.name}**\n${f.value}`)].join("\n\n"),
+				ctx.user.displayAvatarURL({ size: 512 }),
+				ctx.user.displayName,
+			),
 			...media.slice(0, 4).map((url) => gallery(url)),
 			divider(),
 			text(
@@ -373,20 +410,43 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 		fields.push({ name: `${KV_EMOJIS.boasvindas} Entrou no servidor em`, value: dateLine(ctx.member.joinedAt) });
 	fields.push({
 		name: `${BADGES.nitro} Assinante Nitro desde`,
-		value: nitro === undefined
-			? `Não informado pelo Discord para bots${ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null ? " (há sinais de Nitro no perfil)" : ""}.`
-			: `${dateLine(nitro.at)}\n-# Data observada pela Kurova, não o início real.`,
+		value:
+			nitro === undefined
+				? `Não informado pelo Discord para bots${ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null ? " (há sinais de Nitro no perfil)" : ""}.`
+				: `${dateLine(nitro.at)}\n-# Data observada pela Kurova, não o início real.`,
 	});
 	if (since !== null) {
 		fields.push({ name: `${KV_EMOJIS.diamante} Impulsionando desde`, value: dateLine(since) });
 		fields.push(
-			{ name: `${KV_EMOJIS.diamante} Insígnia de impulso atual`, value: `${tier.current?.emoji ?? BADGES.booster} | ${duration(since)}`, inline: true },
-			{ name: `${KV_EMOJIS.estrela} Próxima insígnia de impulso`, value: tier.next === null ? "Nível máximo" : `${tier.next.emoji} | em ${duration(new Date(), addMonths(since, tier.next.months))}`, inline: true },
+			{
+				name: `${KV_EMOJIS.diamante} Insígnia de impulso atual`,
+				value: `${tier.current?.emoji ?? BADGES.booster} | ${duration(since)}`,
+				inline: true,
+			},
+			{
+				name: `${KV_EMOJIS.estrela} Próxima insígnia de impulso`,
+				value:
+					tier.next === null
+						? "Nível máximo"
+						: `${tier.next.emoji} | em ${duration(new Date(), addMonths(since, tier.next.months))}`,
+				inline: true,
+			},
 		);
 	}
 	fields.push(
-		{ name: `${BADGES.nitro} Insígnia de nitro atual`, value: nitro === undefined ? "Não dá para calcular sem a data real do Nitro." : `${BADGES.nitro} | ${duration(nitro.at)}`, inline: true },
-		{ name: `${KV_EMOJIS.estrela} Próxima insígnia de nitro`, value: "Não informada pelo Discord para bots.", inline: true },
+		{
+			name: `${BADGES.nitro} Insígnia de nitro atual`,
+			value:
+				nitro === undefined
+					? "Não dá para calcular sem a data real do Nitro."
+					: `${BADGES.nitro} | ${duration(nitro.at)}`,
+			inline: true,
+		},
+		{
+			name: `${KV_EMOJIS.estrela} Próxima insígnia de nitro`,
+			value: "Não informada pelo Discord para bots.",
+			inline: true,
+		},
 	);
 	const body = `-# ${escapeMarkdown(ctx.user.displayName)}\n${KV_EMOJIS.perfil} **Menção:** <@${ctx.user.id}>`;
 	return shell(ctx, "info", body, [], legacy, fields);

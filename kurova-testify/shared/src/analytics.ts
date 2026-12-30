@@ -339,7 +339,6 @@ export const REFUSAL_REASONS = [
 	"off_here",
 	"feature_off",
 	"no_subcommand",
-	"casino",
 	"guild_only",
 	"nsfw_only",
 	"you_lack",

@@ -34,7 +34,7 @@ src/
 ├── config/               Constants. Zero runtime logic.
 │   ├── env.ts            EVERYTHING from process.env, zod-validated. Nothing else reads env.
 │   ├── categories.ts     The category union — single source of truth
-│   ├── constants.ts      Fixed operational values (ECONOMY, cooldowns …)
+│   ├── constants.ts      Fixed operational values (cooldowns, limits …)
 │   ├── instance.ts       testify.config.json: links, operator, default prefix, brand colours
 │   ├── settingProblem.ts What a wrong setting says to the person fixing it
 │   ├── theme.ts          Colours and emoji
@@ -53,9 +53,8 @@ src/
 │   ├── bot/              runtime, identity, pause/shut down, usage, status, command catalogue and runner
 │   ├── infra/            outbound HTTP, what it learns about each service, and the secret box
 │   ├── support/          the help desk: articles, search, the leak guard and the optional model picker
-│   ├── casino/           the games' rules, the wallet flow, the card hands and every casino message
 │   ├── roles/            role menus, and who may have the bot hand out which role
-│   └── economy/ levelling/ moderation/ settings/ welcome/ giveaways/ tickets/ info/ games/
+│   └── levelling/ moderation/ settings/ welcome/ giveaways/ tickets/ info/ games/
 │       reminders/ ideas/ starboard/ tempVoice/ afk/ polls/ autoResponders/ scheduledMessages/ birthdays/ raid/
 │       honeypot/ site/ notices/ account/ appeals/ modmail/ invites/
 ├── database/
@@ -63,8 +62,8 @@ src/
 │   ├── models/           Mongoose schemas, one file per feature
 │   ├── repositories/     Query layers, one per feature. Commands never touch a model directly.
 │   └── readCache.util.ts, duplicateKey.util.ts, recordFilter.util.ts, query.util.ts — what every repository shares
-├── jobs/                 Scheduled jobs (lottery, income, bot stats, softbans, heartbeat, casino hands, reminders,
-│                         scheduled messages, join-to-create channels, birthdays, thumbs up)
+├── jobs/                 Scheduled jobs (bot stats, softbans, heartbeat, reminders, scheduled messages,
+│                         join-to-create channels, birthdays, thumbs up)
 ├── api/                  The website's and the dashboard's HTTP API — see docs/conventions/dashboard/.
 └── healthcheck.ts        What the Docker image's HEALTHCHECK runs
 
@@ -80,7 +79,7 @@ docs/                     Every document but AGENTS.md. Start at docs/README.md
 └── dashboard/            The dashboard's guide and the README's screenshots
 ```
 
-**Categories:** `community`, `economy`, `casino`, `fun`, `games`, `info`, `levelling`, `moderation`, `settings`,
+**Categories:** `community`, `fun`, `games`, `info`, `levelling`, `moderation`, `settings`,
 `tickets`, `giveaway`, `developer`, `owner`. Defined `as const` in `src/config/categories.ts` with a derived
 union type, so a mistyped category is a **compile error**. Adding a category there is all that is needed for
 `/help` to pick it up.
@@ -114,10 +113,8 @@ union type, so a mistyped category is a **compile error**. Adding a category the
 | Add a scheduled job                        | `src/jobs/*.util.ts` + `events/ready/scheduleJobs.event.ts`                                                            |
 | Change what the status page checks         | `src/lib/bot/status.util.ts`, thresholds in `shared/src/status.ts`                                                     |
 | Change how the owners' notifications work  | `src/lib/notices/` — `/bot-notifications`, the hint and the web share it                                               |
-| Share logic between a command and a button | `src/lib/<domain>/*Actions.util.ts` (e.g. `economyActions.util.ts`)                                                    |
+| Share logic between a command and a button | `src/lib/<domain>/*Actions.util.ts` (e.g. `ticketFlow.util.ts`)                                                    |
 | Change how a ticket opens or closes        | `src/lib/tickets/ticketFlow.util.ts` — the button handler only answers                                                 |
-| Change a casino game's odds or payouts     | `src/lib/casino/<game>.util.ts` — pure rules, randomness passed in                                                     |
-| Draw a casino animation                    | `src/lib/canvas/*.util.ts`, encoded by `gif.util.ts`                                                                   |
 | Cache a read that many callers share       | `src/lib/infra/timedCache.util.ts`; a setting read per message: `ReadCache`                                            |
 
 ## The panel renderers in `src/lib`
@@ -126,17 +123,9 @@ Each is a pure state→message function paired with a handler in `src/buttons/`.
 
 | Renderer                      | Handler                        | Pattern it demonstrates                                    |
 | ----------------------------- | ------------------------------ | ---------------------------------------------------------- |
-| `shopScreen.util.ts`          | `buttons/shop.ts`              | Paged catalogue, per-item buttons, confirm step            |
 | `auditPanel.util.ts`          | `buttons/auditLog.ts`          | A home screen, one per group and one per event             |
 | `levelPanel.util.ts`          | `buttons/levelling.ts`         | Tabs, per-row cycle buttons, pre-ticked role/channel menus |
-| `balancePanel.util.ts`        | `buttons/balance.ts`           | Hub panel, read-only mode for other users                  |
-| `moneyPanel.util.ts`          | `buttons/money.ts`             | A step that returns to the panel it was opened from        |
-| `inventoryScreen.util.ts`     | `buttons/inventory.ts`         | Per-row action button, paging in the custom ID             |
 | `settingsScreen.util.ts`      | —                              | Generic settings rows, each with the control that edits it |
-| `treasurePanel.util.ts`       | `buttons/treasure.ts`          | Rows whose Change opens a form, and a reset that asks      |
-| `casinoPanel.util.ts`         | `buttons/casino.ts`            | A picture per state, re-read from the database every press |
-| `casinoSettingsPanel.util.ts` | `buttons/casinoSettings.ts`    | A switch, a toggle per game and a pre-filled modal         |
-| `roulettePanel.util.ts`       | `buttons/roulette.ts`          | A shared post anybody presses, redrawn from the round      |
 | `roleMenuPanel.util.ts`       | `buttons/roleMenuAdmin.ts`     | A list of records, each opening its own editor             |
 | `ideaPanel.util.ts`           | `buttons/idea.ts`              | A public post anybody presses, with staff-only buttons     |
 | `tempVoicePanel.util.ts`      | `buttons/tempVoiceSettings.ts` | A setting with a button that makes the thing it points at  |

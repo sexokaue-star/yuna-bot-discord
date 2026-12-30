@@ -9,7 +9,7 @@ Most bots that support both end up writing every command twice. Kurova's first v
 a slash file and a prefix file, kept in step by hand, and they drifted. A fix landed in one and not the other, a
 permission check existed on one surface only, and every new command was two pieces of work.
 
-The TypeScript rewrite was built around not doing that. There are over 90 commands and 150 subcommands, and each is
+The TypeScript rewrite was built around not doing that. There are 69 commands and 114 subcommands, and each is
 written once.
 
 ## A command is written against a contract, not against Discord
@@ -81,7 +81,7 @@ Pretending a message is an interaction only works if the differences are handled
   replies every command shares come in eight languages, and a prefix run falls back to the server's preferred
   locale.
 - **Discord validates slash options, and nothing validates text.** This is the one that mattered most, and
-  [it got its own article](a-negative-number-that-minted-money.md). Discord refuses `/lottery enter tickets:-5`
+  Discord refuses `/clear amount:-5`
   because the option says `min: 1`. Text has no such gate, so the prefix surface now enforces every declared
   `min`, `max`, `choices` and `maxLength` itself:
 

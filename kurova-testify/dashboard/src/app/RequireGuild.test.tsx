@@ -129,16 +129,16 @@ describe("reaching a server's screens", () => {
 	it("says a switched-off feature's screen is off, and asks the API nothing for it", async () => {
 		const asked: string[] = [];
 		server.use(
-			http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["casino"] })),
+			http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["giveaways"] })),
 			http.get(`/api/guilds/${GUILD}/settings`, () => {
 				asked.push("settings");
 				return HttpResponse.json({});
 			}),
 		);
-		visit("casino");
+		visit("giveaways");
 
 		expect(await screen.findByText(/switched this part of the bot off/i)).toBeInTheDocument();
-		expect(screen.getByRole("heading", { level: 1, name: "Casino" })).toBeInTheDocument();
+		expect(screen.getByRole("heading", { level: 1, name: "Giveaways" })).toBeInTheDocument();
 		expect(asked).toEqual([]);
 	});
 

@@ -88,9 +88,9 @@ describe("the landing page", () => {
 		renderWithProviders(<LandingPage />);
 
 		expect(
-			await screen.findByText(/an example of a command typed in discord: \/help query: casino/i),
+			await screen.findByText(/an example of a command typed in discord: \/help query: levelling/i),
 		).toBeInTheDocument();
-		expect(screen.getByText("k!help casino")).toBeInTheDocument();
+		expect(screen.getByText("k!help levelling")).toBeInTheDocument();
 	});
 
 	/** A crawler reaches the other languages' versions only by links it can follow, each named in its own language. */
@@ -160,14 +160,14 @@ describe("what the landing page explains", () => {
 		const first = renderWithProviders(<LandingPage />);
 		const before = (await screen.findByRole("link", { name: /see all \d+ commands/i })).textContent;
 		first.unmount();
-		server.use(http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["casino", "giveaways"] })));
+		server.use(http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["levelling", "giveaways"] })));
 		renderWithProviders(<LandingPage />);
 
 		const games = await card("Giveaways and games");
 		await waitFor(() => {
 			expect(chips(games)).toEqual(["/poll", "/game", "/fun"]);
 		});
-		expect(screen.queryByRole("heading", { level: 3, name: "Economy and casino" })).toBeNull();
+		expect(screen.queryByRole("heading", { level: 3, name: "Levels" })).toBeNull();
 		expect(screen.getByRole("link", { name: /see all \d+ commands/i }).textContent).not.toBe(before);
 	});
 

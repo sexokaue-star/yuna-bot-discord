@@ -35,7 +35,7 @@ describeWithMongo("earlierUsageRepository", () => {
 			{
 				day: "2026-11-02",
 				guildId: THERE,
-				command: "beg",
+				command: "ping",
 				surface: "slash",
 				count: 3,
 				failures: 0,
@@ -71,7 +71,7 @@ describeWithMongo("earlierUsageRepository", () => {
 		]);
 		expect(sorted(uses.byCommand)).toEqual([
 			{ key: "ban", count: 6, failures: 1 },
-			{ key: "beg", count: 3, failures: 0 },
+			{ key: "ping", count: 3, failures: 0 },
 			{ key: "help", count: 1, failures: 0 },
 		]);
 		expect(sorted(uses.byGuild)).toEqual([

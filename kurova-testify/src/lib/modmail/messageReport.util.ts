@@ -85,7 +85,9 @@ export async function reportDestination(
 
 	const settings = await readModmailSettings(guild);
 	if (!settings.enabled || settings.channelId === null || !settings.canUse) {
-		throw new UserFacingError("Este servidor não configurou o mod mail, então uma denúncia não tem para onde ir. Avise um moderador.");
+		throw new UserFacingError(
+			"Este servidor não configurou o mod mail, então uma denúncia não tem para onde ir. Avise um moderador.",
+		);
 	}
 
 	const problem = reportLimitProblem(guild.id, reporterId, message.id);

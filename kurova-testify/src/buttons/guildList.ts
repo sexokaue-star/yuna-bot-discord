@@ -1,4 +1,9 @@
-import { GUILD_PAGE_SIZE, guildSummaries, type GuildSummary, renderGuildPage } from "@commands/owner/subcommands/guildList.command";
+import {
+	GUILD_PAGE_SIZE,
+	guildSummaries,
+	type GuildSummary,
+	renderGuildPage,
+} from "@commands/owner/subcommands/guildList.command";
 import { UserFacingError } from "@core/errors";
 import { paginatedButton } from "@lib/discord";
 

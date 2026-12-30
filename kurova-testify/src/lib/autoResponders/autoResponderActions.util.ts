@@ -42,10 +42,14 @@ function cleaned(input: AutoResponderInput, others: readonly AutoResponder[]): A
 	const blocked = autoResponderBlocked(clean, others);
 	if (blocked !== null) throw new UserFacingError(problemText(blocked));
 	if (clean.trigger.length > AUTO_RESPONDER_LIMITS.maxTrigger) {
-		throw new UserFacingError(`Mantenha as palavras que ativam a resposta com no máximo ${String(AUTO_RESPONDER_LIMITS.maxTrigger)} caracteres.`);
+		throw new UserFacingError(
+			`Mantenha as palavras que ativam a resposta com no máximo ${String(AUTO_RESPONDER_LIMITS.maxTrigger)} caracteres.`,
+		);
 	}
 	if (clean.reply.length > AUTO_RESPONDER_LIMITS.maxReply) {
-		throw new UserFacingError(`Mantenha a resposta com no máximo ${String(AUTO_RESPONDER_LIMITS.maxReply)} caracteres.`);
+		throw new UserFacingError(
+			`Mantenha a resposta com no máximo ${String(AUTO_RESPONDER_LIMITS.maxReply)} caracteres.`,
+		);
 	}
 
 	return clean;

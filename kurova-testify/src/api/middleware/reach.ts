@@ -19,7 +19,10 @@ export function holdsPermission(context: Context<ApiBindings>, ...flags: bigint[
 /** The permission the matching Discord command asks for. */
 export function demandPermission(context: Context<ApiBindings>, ...flags: bigint[]): void {
 	if (!holdsPermission(context, ...flags)) {
-		const names = new PermissionsBitField(flags).toArray().map((flag) => permissionName("pt", flag)).join(" e ");
+		const names = new PermissionsBitField(flags)
+			.toArray()
+			.map((flag) => permissionName("pt", flag))
+			.join(" e ");
 		throw forbidden("missing_permission", `Você precisa da permissão ${names} nesse servidor para fazer isso.`);
 	}
 }
@@ -39,7 +42,10 @@ export function requireBotPermission(...flags: bigint[]): ReturnType<typeof crea
 	return createMiddleware<ApiBindings>(async (context, next) => {
 		const me = context.get("guild")?.members.me ?? null;
 		if (me?.permissions.has(flags) !== true) {
-			const names = new PermissionsBitField(flags).toArray().map((flag) => permissionName("pt", flag)).join(" e ");
+			const names = new PermissionsBitField(flags)
+				.toArray()
+				.map((flag) => permissionName("pt", flag))
+				.join(" e ");
 			throw forbidden(
 				"bot_missing_permission",
 				`A ${botName()} precisa da permissão ${names} neste servidor para fazer isso.`,

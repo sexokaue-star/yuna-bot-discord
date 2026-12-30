@@ -15,7 +15,9 @@ export function reminderDelay(input: string): number {
 
 	if (delay === null) throw new UserFacingError("Diga quando como um intervalo, como `10m`, `2h` ou `3d`.");
 	if (delay < REMINDER_LIMITS.minMs) {
-		throw new UserFacingError(`Um lembrete precisa ser pelo menos daqui a ${formatDurationLong(REMINDER_LIMITS.minMs)}.`);
+		throw new UserFacingError(
+			`Um lembrete precisa ser pelo menos daqui a ${formatDurationLong(REMINDER_LIMITS.minMs)}.`,
+		);
 	}
 	if (delay > REMINDER_LIMITS.maxMs) {
 		throw new UserFacingError(`Um lembrete pode ser no máximo daqui a ${formatDurationLong(REMINDER_LIMITS.maxMs)}.`);

@@ -5,14 +5,12 @@ import {
 	type KickBody,
 	type LevelBody,
 	type MemberDetail,
-	type MoneyBody,
 	type NicknameBody,
 	type TimeoutBody,
 	type WarningAdded,
 } from "@testify/shared";
 import {
 	useBan,
-	useChangeMoney,
 	useKick,
 	useLiftSoftban,
 	useLiftTimeout,
@@ -34,7 +32,6 @@ interface MemberActions {
 	edit: UseMutationResult<GuildWarning, Error, { userId: string; warnId: string; reason: string }>;
 	remove: UseMutationResult<void, Error, { userId: string; warnId: string }>;
 	clear: UseMutationResult<void, Error, { userId: string }>;
-	money: UseMutationResult<MemberDetail, Error, MoneyBody>;
 	level: UseMutationResult<MemberDetail, Error, LevelBody>;
 	lift: UseMutationResult<MemberDetail, Error, void>;
 	kick: UseMutationResult<MemberDetail, Error, KickBody>;
@@ -54,7 +51,6 @@ export function useMemberActions(guildId: string, userId: string): MemberActions
 	const edit = useEditWarning(guildId);
 	const remove = useRemoveWarning(guildId);
 	const clear = useClearWarnings(guildId);
-	const money = useChangeMoney(guildId, userId);
 	const level = useSetLevel(guildId, userId);
 	const lift = useLiftSoftban(guildId, userId);
 	const kick = useKick(guildId, userId);
@@ -63,7 +59,7 @@ export function useMemberActions(guildId: string, userId: string): MemberActions
 	const liftTimeout = useLiftTimeout(guildId, userId);
 	const rename = useRename(guildId, userId);
 
-	const every = [warn, edit, remove, clear, money, level, lift, kick, ban, timeout, liftTimeout, rename];
+	const every = [warn, edit, remove, clear, level, lift, kick, ban, timeout, liftTimeout, rename];
 	const latest = every.reduce((last, write) => (write.submittedAt > last.submittedAt ? write : last));
 
 	return {
@@ -72,7 +68,6 @@ export function useMemberActions(guildId: string, userId: string): MemberActions
 		edit,
 		remove,
 		clear,
-		money,
 		level,
 		lift,
 		kick,

@@ -52,12 +52,12 @@ describeWithMongo("the dashboard audit repository", () => {
 		for (const action of ["member.warn", "member.warn.clear", "member.kick", "member.ban", "member.timeout.lift"]) {
 			await recordAudit(entry({ action }));
 		}
-		await recordAudit(entry({ action: "member.money" }));
+		await recordAudit(entry({ action: "member.level" }));
 		await recordAudit(entry({ action: "member.warnings-export" }));
 		const reader = { moderation: false };
 
 		expect((await recentAudits(GUILD, 20, reader)).map((record) => record.action).sort()).toEqual([
-			"member.money",
+			"member.level",
 			"member.warnings-export",
 		]);
 		expect(await countAudits(GUILD, reader)).toBe(2);

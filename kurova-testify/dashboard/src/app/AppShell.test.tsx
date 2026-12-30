@@ -150,12 +150,12 @@ describe("the app shell", () => {
 	/** A collapsed section that hid the current page would leave no way back to its siblings. */
 	it("starts open when the current page is inside it", async () => {
 		renderWithProviders(<AppShell />, {
-			path: "/guilds/:guildId/treasure",
-			route: `/guilds/${aGuild.id}/treasure`,
+			path: "/guilds/:guildId/levelling",
+			route: `/guilds/${aGuild.id}/levelling`,
 		});
 		await screen.findByRole("link", { name: "Overview" });
 
-		expect(screen.getByRole("button", { name: "Economy" })).toHaveAttribute("aria-expanded", "true");
+		expect(screen.getByRole("button", { name: "Community" })).toHaveAttribute("aria-expanded", "true");
 		expect(screen.getByRole("button", { name: "Moderation" })).toHaveAttribute("aria-expanded", "false");
 	});
 
@@ -187,7 +187,7 @@ describe("the app shell", () => {
 		renderWithProviders(<AppShell />, { path: "/guilds/:guildId", route: `/guilds/${aGuild.id}` });
 		await screen.findByRole("link", { name: "Overview" });
 
-		for (const name of ["Levelling", "Welcome", "AutoMod", "Audit log", "Sticky", "Treasure", "Casino", "Settings"]) {
+		for (const name of ["Levelling", "Welcome", "AutoMod", "Audit log", "Sticky", "Giveaways", "Settings"]) {
 			expect(screen.getByRole("link", { name })).toBeInTheDocument();
 		}
 	});

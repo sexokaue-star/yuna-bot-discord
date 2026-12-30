@@ -87,7 +87,7 @@ it.each([
 	const press = { isButton: () => true, guild: null, user: { id: "100000000000000001" }, update };
 
 	await ask.run?.(interaction, client);
-	await supportButton.run(press as never, { client, action: "open", args: ["casino"] });
+	await supportButton.run(press as never, { client, action: "open", args: ["tickets"] });
 
 	const screens = [interaction.sent[0], (update.mock.calls as unknown[][])[0]?.[0]] as unknown as ContainerMessage[];
 	const links = screens.map((screen) =>
@@ -101,7 +101,7 @@ describe("the support button", () => {
 		const update = jest.fn(() => Promise.resolve());
 		const interaction = { isButton: () => true, guild: null, user: { id: "100000000000000001" }, update };
 
-		await supportButton.run(interaction as never, { client: createMockClient(), action: "open", args: ["casino"] });
+		await supportButton.run(interaction as never, { client: createMockClient(), action: "open", args: ["tickets"] });
 
 		const [[screen]] = update.mock.calls as unknown as [[ContainerMessage]];
 		expect(textOf(screen)).toContain("O cassino");

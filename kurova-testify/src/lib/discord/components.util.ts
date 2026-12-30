@@ -193,33 +193,6 @@ export function navRow(
 	);
 }
 
-/** `[25%] [50%] [All] [Custom…]` for an amount the user would otherwise type. */
-export function quickAmountRow(
-	id: string,
-	action: string,
-	max: number,
-	ownerId: string,
-	format: (amount: number) => string = String,
-): ActionRowBuilder<MessageActionRowComponentBuilder> {
-	const quarter = Math.floor(max * 0.25);
-	const half = Math.floor(max * 0.5);
-
-	// The slot goes after the amount because equal amounts on a small balance would give duplicate custom IDs.
-	const amount = (slot: string, value: number): string => customId(id, action, value, slot, ownerId);
-
-	return row(
-		button({ id: amount("quarter", quarter), label: `25% — ${format(quarter)}`, disabled: quarter <= 0 }),
-		button({ id: amount("half", half), label: `50% — ${format(half)}`, disabled: half <= 0 }),
-		button({
-			id: amount("all", max),
-			label: `Tudo — ${format(max)}`,
-			style: ButtonStyle.Success,
-			disabled: max <= 0,
-		}),
-		button({ id: customId(id, `${action}-custom`, ownerId), label: "Personalizado…", style: ButtonStyle.Secondary }),
-	);
-}
-
 interface ModalField {
 	id: string;
 	label: string;

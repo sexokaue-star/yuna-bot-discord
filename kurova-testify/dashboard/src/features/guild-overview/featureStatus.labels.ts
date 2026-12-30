@@ -2,7 +2,7 @@ import { type FeatureCount, type FeatureDetail, type WatchedPermission } from "@
 import { type TFunction } from "i18next";
 import { permissionLabel } from "@/features/commands/permissions.labels";
 import { type TranslationKey } from "@/i18n";
-import { formatLength, formatNumber } from "@/lib/intl";
+import { formatLength } from "@/lib/intl";
 
 const FEATURE_LABELS: Record<string, TranslationKey> = {
 	levelling: "levelling.title",
@@ -28,10 +28,7 @@ const FEATURE_LABELS: Record<string, TranslationKey> = {
 	sticky: "sticky.title",
 	"auto-responders": "autoResponders.title",
 	"scheduled-messages": "scheduled.title",
-	treasure: "treasure.title",
 	tickets: "tickets.title",
-	lottery: "lottery.title",
-	casino: "casino.title",
 	"bot-stats": "botStats.title",
 };
 
@@ -45,7 +42,6 @@ const COUNT_LABELS: Record<FeatureCount, TranslationKey> = {
 	responders: "overview.countResponders",
 	messages: "overview.countMessages",
 	ticketsOpen: "overview.countTicketsOpen",
-	ticketsSold: "overview.countTicketsSold",
 };
 
 export const MISSING_LABELS: Record<WatchedPermission, TranslationKey> = {
@@ -84,14 +80,5 @@ export function describeDetail(detail: FeatureDetail, t: TFunction, channel: (id
 			return t("overview.detailStarboard", { threshold: detail.threshold, channel: channel(detail.channelId) });
 		case "lobby":
 			return t("overview.detailLobby", { channel: channel(detail.channelId) });
-		case "treasure":
-			return t("overview.detailTreasure", {
-				amount:
-					detail.min === detail.max
-						? formatNumber(detail.min)
-						: `${formatNumber(detail.min)}–${formatNumber(detail.max)}`,
-			});
-		case "casino":
-			return t("overview.detailCasino", { open: detail.open, total: detail.total });
 	}
 }

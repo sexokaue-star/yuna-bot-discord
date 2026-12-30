@@ -21,17 +21,17 @@ import {
 
 const SLASH_CHANNEL = "700000000000000001";
 
-const casino: Command = {
-	name: "casino",
+const warn: Command = {
+	name: "warn",
 	description: "d",
-	category: "casino",
+	category: "moderation",
 	subcommands: [
 		{
-			name: "roulette",
+			name: "create",
 			description: "d",
 			options: [
-				{ name: "bet", description: "d", type: "integer", required: true },
-				{ name: "colour", description: "d", type: "string" },
+				{ name: "days", description: "d", type: "integer", required: true },
+				{ name: "reason", description: "d", type: "string" },
 			],
 			run: () => Promise.resolve(),
 		},
@@ -41,7 +41,7 @@ const casino: Command = {
 const give: Command = {
 	name: "give",
 	description: "d",
-	category: "economy",
+	category: "levelling",
 	options: [
 		{ name: "user", description: "d", type: "user", required: true },
 		{ name: "role", description: "d", type: "role" },
@@ -52,9 +52,9 @@ const give: Command = {
 
 const slashRun: CommandRun = { surface: "slash", outcome: "ok", durationMs: 42.4, channelId: CHANNEL_ID };
 
-function entry(setup: MockInteractionSetup = {}, run: Partial<CommandRun> = {}, command = casino): CommandLogEntry {
+function entry(setup: MockInteractionSetup = {}, run: Partial<CommandRun> = {}, command = warn): CommandLogEntry {
 	return commandLogEntry(
-		createMockInteraction({ subcommand: "roulette", options: { bet: 100 }, ...setup }),
+		createMockInteraction({ subcommand: "create", options: { days: 3 }, ...setup }),
 		command,
 		{ ...slashRun, ...run },
 		1_700_000_000_000,
@@ -124,10 +124,10 @@ describe("a command log embed", () => {
 	});
 
 	it("uses the server's prefix for a prefix run, and says what was typed", () => {
-		const built = commandLogEmbed(entry({}, { surface: "prefix", prefix: "t?", typed: "T?casino roulette" })).toJSON();
+		const built = commandLogEmbed(entry({}, { surface: "prefix", prefix: "t?", typed: "T?warn create" })).toJSON();
 
-		expect(built.title).toBe("<:kv_sucesso:1587535855172587622> t?casino roulette");
-		expect(fields(built)["Digitado como"]).toBe("`T?casino roulette`");
+		expect(built.title).toBe("<:kv_sucesso:1587535855172587622> t?warn create");
+		expect(fields(built)["Digitado como"]).toBe("`T?warn create`");
 		expect(built.footer?.text).toBe("Comando de prefixo · Test Server");
 	});
 });
@@ -167,7 +167,7 @@ describe("the waiting entries", () => {
 });
 
 describe("logging a command", () => {
-	const input = () => createMockInteraction({ subcommand: "roulette", options: { bet: 100 } });
+	const input = () => createMockInteraction({ subcommand: "create", options: { days: 3 } });
 
 	/** Nothing gathers in memory for a log nobody will read. */
 	it("records nothing for a surface with no channel", () => {
@@ -175,7 +175,7 @@ describe("logging a command", () => {
 		logCommandUse(
 			clientWith({ CHANNEL_SLASH_COMMAND_LOG: SLASH_CHANNEL }),
 			input(),
-			casino,
+			warn,
 			{ ...slashRun, surface: "prefix" },
 			logs,
 		);

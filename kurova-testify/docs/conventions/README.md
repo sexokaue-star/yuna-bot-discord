@@ -22,7 +22,7 @@ the same commit, and the skill that walks through it.
 | [panels.md](panels.md)                     | building a panel with buttons: custom IDs, state, `ownerOnly`                 |
 | [components-v2.md](components-v2.md)       | building a Components V2 message, or anything that names a member or a role   |
 | [multi-guild.md](multi-guild.md)           | storing or caching anything that belongs to a server                          |
-| [data.md](data.md)                         | writing a schema or a repository, moving money, or adding a field             |
+| [data.md](data.md)                         | writing a schema or a repository, atomic counters, or adding a field             |
 | [config.md](config.md)                     | adding an environment variable or a `testify.config.json` key                 |
 | [logging.md](logging.md)                   | logging, printing at start-up, or posting to a log channel                    |
 | [errors.md](errors.md)                     | throwing or answering an error, or anything that could end the process        |

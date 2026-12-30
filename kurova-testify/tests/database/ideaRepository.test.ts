@@ -29,7 +29,7 @@ function at(minutes: number): Date {
 async function submit(
 	pause: { now: Date; until: Date },
 	guildId = GUILD,
-	text = "A pets channel",
+	text = "A movie channel",
 ): Promise<{ id: string } | null> {
 	return createIdea(
 		{
@@ -45,7 +45,7 @@ async function submit(
 }
 
 /** Posts with a pause that has already run, so a test can post several in a row. */
-async function post(guildId = GUILD, text = "A pets channel"): Promise<string> {
+async function post(guildId = GUILD, text = "A movie channel"): Promise<string> {
 	const idea = await submit({ now: NOON, until: NOON }, guildId, text);
 	if (idea === null) throw new Error("The idea was held back by the pause.");
 	return idea.id;

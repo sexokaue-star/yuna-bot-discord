@@ -71,14 +71,10 @@ four tabs, three shared components and two testable modules.
 | `/guilds/:id/auto-responders`     | Trigger words and their replies, each edited in its own row                                 |
 | `/guilds/:id/scheduled-messages`  | Posts for later, timed in the reader's own time zone, soonest first                         |
 | `/guilds/:id/announcements`       | A message posted as the bot, previewed, pinging nobody unless chosen                        |
-| `/guilds/:id/economy`             | Pay, the starting wallet, robbing and roles for sale; the XP rate sits on Levelling         |
-| `/guilds/:id/treasure`            | Random money drops; ranges validated as pairs                                               |
 | `/guilds/:id/tickets`             | Destinations, panel wording, explicit publish, and every open ticket                        |
 | `…/transcripts/:transcriptId`     | One closed ticket's conversation, for whoever may read it                                   |
 | `/guilds/:id/bot-stats`           | The self-updating statistics message: post, move, remove                                    |
 | `/guilds/:id/member-count`        | People, bots and recent joins, counted at most once a minute                                |
-| `/guilds/:id/lottery`             | Pot, schedule, freeze, and a confirmed end                                                  |
-| `/guilds/:id/casino`              | Open or close it, switch single games off, and the bet limits                               |
 | `/guilds/:id/giveaways`           | Start, end early, reroll and delete — each keyed to its own row                             |
 | `/guilds/:id/members`             | Everybody, searched and filtered, acted on one at a time or 25 at once; the boards a tab    |
 | `…/members/:userId`               | One member: standing, roles, nickname, warnings, timeout, softban, kick, ban                |

@@ -1,4 +1,4 @@
-import { PROBLEM_CODES, moneyProblem } from "@testify/shared";
+import { PROBLEM_CODES } from "@testify/shared";
 import { problemText } from "@/lib/problemText";
 import { t } from "@/test/english";
 
@@ -14,6 +14,8 @@ describe("problemText", () => {
 	});
 
 	it("interpolates the numbers the refusal carries", () => {
-		expect(problemText(moneyProblem(-501, "wallet", 500), t)).toBe("They only have 500 in their wallet.");
+		expect(problemText({ code: "giveaway.maxWinners", values: { max: 5 } }, t)).toBe(
+			"Discord will not let one giveaway have more than 5 winners.",
+		);
 	});
 });

@@ -53,10 +53,10 @@ describe("shownFeatures", () => {
 	const off = (...features: BotFeature[]): ReadonlySet<BotFeature> => new Set(features);
 
 	it("hides a card whose feature is off, even while some of its commands are on", () => {
-		const shown = shownFeatures(FEATURES, off("casino"));
+		const shown = shownFeatures(FEATURES, off("levelling"));
 
-		expect(commandIsOff(off("casino"), "balance")).toBe(false);
-		expect(shown.map((card) => card.look)).not.toContain("casino");
+		expect(commandIsOff(off("levelling"), "warn")).toBe(false);
+		expect(shown.map((card) => card.look)).not.toContain("levelling");
 	});
 
 	it("hides a card with no feature once every command on it is off", () => {

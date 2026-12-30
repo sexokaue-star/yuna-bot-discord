@@ -20,8 +20,6 @@ describe("tintFor", () => {
 
 const CATEGORIES = [
 	"community",
-	"economy",
-	"casino",
 	"fun",
 	"games",
 	"info",
@@ -63,9 +61,7 @@ describe("the feature grid's links", () => {
 			"audit-logging": "audit-log",
 			automod: "automod",
 			sticky: "sticky",
-			treasure: "treasure",
 			tickets: "tickets",
-			lottery: "lottery",
 		};
 
 		for (const [key, segment] of Object.entries(routed)) {
@@ -84,9 +80,7 @@ describe("the feature grid's links", () => {
 			"settings",
 			"automod",
 			"sticky",
-			"treasure",
 			"tickets",
-			"lottery",
 			"members",
 			"commands",
 		]);
@@ -97,9 +91,7 @@ describe("the feature grid's links", () => {
 			"audit-logging",
 			"automod",
 			"sticky",
-			"treasure",
 			"tickets",
-			"lottery",
 			"anti-link",
 			"auto-roles",
 			"voice-stats",

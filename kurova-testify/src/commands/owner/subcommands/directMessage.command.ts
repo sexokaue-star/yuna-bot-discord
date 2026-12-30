@@ -32,7 +32,9 @@ export default defineCommand({
 				}),
 			);
 		} catch {
-			throw new UserFacingError("Não consegui enviar uma mensagem direta para essa pessoa. As DMs dela provavelmente estão fechadas.");
+			throw new UserFacingError(
+				"Não consegui enviar uma mensagem direta para essa pessoa. As DMs dela provavelmente estão fechadas.",
+			);
 		}
 
 		await reply(interaction, {

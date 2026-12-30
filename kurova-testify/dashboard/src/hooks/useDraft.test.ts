@@ -22,7 +22,7 @@ describe("useDraft", () => {
 		expect(result.current[0]).toEqual({ min: "10", max: "" });
 	});
 
-	/** The casino's game switches answer with the whole settings, which once wiped the bet limits being typed. */
+	/** Some switches answer with the whole settings, which once wiped the values being typed. */
 	it("keeps an edit when the saved value comes back unchanged as a new object", () => {
 		const { result, rerender } = renderHook(({ saved }: { saved: Limits }) => useDraft(saved), {
 			initialProps: { saved: { min: "10", max: "" } },

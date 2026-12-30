@@ -22,7 +22,7 @@ module uses** — `Track`, `QueueState`, `DEFAULT_VOLUME`, every `*_PANEL_ID` a 
 share. That is the domain's vocabulary, and one place to read it. Anything only its own module reads stays in
 that module, which is the measurement above still being respected. The split was made with the type checker
 rather than by eye: every exported type and constant, attributed through the barrels to the file declaring it,
-counted by the other files that import it. Catalogues (`SHOP_ITEMS`, `PETS_BY_RARITY`) and label tables
+counted by the other files that import it. Catalogues and label tables
 (`AUDIT_EVENT_LABELS`, `COLOUR_CHOICES`) are content rather than vocabulary and stay with the functions that
 look them up. A `.types.ts` file emits no JavaScript and a `.constants.ts` file holds no functions; the
 conventions test fails on either, and both halves were proved to go red.

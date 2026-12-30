@@ -2,7 +2,7 @@ import { type FeedNotice } from "@testify/shared";
 import { acknowledgedIn } from "@/features/notices/notices.utils";
 import { outageNotice } from "@/test/fixtures/bot";
 
-const OLDER: FeedNotice = { ...outageNotice, id: "b".repeat(24), title: "Casino maintenance" };
+const OLDER: FeedNotice = { ...outageNotice, id: "b".repeat(24), title: "Scheduled maintenance" };
 
 describe("acknowledgedIn", () => {
 	it("gives only the one pressed, and counts the reader once", () => {

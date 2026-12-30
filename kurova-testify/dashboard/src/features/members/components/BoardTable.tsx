@@ -20,7 +20,7 @@ export function BoardTable({
 
 	return (
 		<DataTable
-			caption={t(page.scope === "global" ? "members.captionGlobal" : "members.captionServer", {
+			caption={t("members.captionServer", {
 				board: t(labels.heading),
 				page: page.page,
 				pages: page.pages,
@@ -53,11 +53,11 @@ export function BoardTable({
 								className="hover:text-accent flex min-w-0 items-center gap-2 transition-colors duration-150"
 							>
 								<Who row={row} you={row.userId === youId} />
-								{!row.inGuild && <Badge tone="warning">{t("members.left")}</Badge>}
 							</Link>
 						) : (
 							<span className="flex min-w-0 items-center gap-2">
 								<Who row={row} you={row.userId === youId} />
+								{!row.inGuild && <Badge tone="warning">{t("members.left")}</Badge>}
 							</span>
 						)}
 					</th>

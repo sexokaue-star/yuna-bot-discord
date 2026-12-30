@@ -1,32 +1,17 @@
-/** Not short at all means the money was spent between reading the balance and taking it. */
-function shortBy(needed: number, purse: "wallet" | "bank"): string {
-	return needed > 0
-		? `Você precisa de mais **${needed.toLocaleString("pt-BR")}** na sua ${purse === "wallet" ? "carteira" : "conta do banco"}.`
-		: `Sua ${purse === "wallet" ? "carteira" : "conta do banco"} mudou enquanto eu fazia isso. Confira \`/saldo\` e tente de novo.`;
-}
-
 export const strings = {
 	generic: {
 		guildOnly: "Este comando só pode ser usado dentro de um servidor.",
 		profanity: "Sua mensagem tem palavrão, e isso não é permitido aqui.",
 	},
 
-	economy: {
-		noAccount: "Você ainda não tem uma conta de economia. Crie uma com `/economia criar`.",
-		targetNoAccount: (tag: string): string => `${tag} ainda não tem uma conta de economia.`,
-		insufficientWallet: (needed: number): string => shortBy(needed, "wallet"),
-		insufficientBank: (needed: number): string => shortBy(needed, "bank"),
-		amountPositive: "O valor precisa ser um número inteiro acima de 0, como 500 ou 2.500.",
-		selfTarget: "Você não pode usar este comando em você mesmo.",
-		botTarget: "Bots não têm conta de economia.",
-	},
-
 	ticket: {
 		created: "Seu ticket foi criado.",
 		alreadyExists: "Você já tem um ticket aberto. Feche o atual antes de abrir outro.",
 		alreadyClosing: "Este ticket já está sendo fechado.",
-		cannotCreate: "Preciso da permissão Gerenciar canais para abrir um ticket. Peça a um administrador para me dar essa permissão.",
-		staffRoleGone: "O cargo que cuida dos tickets foi apagado. Peça a um administrador para escolher outro com `/ticket configurar`.",
+		cannotCreate:
+			"Preciso da permissão Gerenciar canais para abrir um ticket. Peça a um administrador para me dar essa permissão.",
+		staffRoleGone:
+			"O cargo que cuida dos tickets foi apagado. Peça a um administrador para escolher outro com `/ticket configurar`.",
 		noPermissions: "Você não tem permissão para fazer isso.",
 		error: "Algo deu errado, tente de novo depois.",
 		welcomeTitle: "Boas-vindas, e obrigado por abrir um ticket. Descreva seu problema com detalhes.",

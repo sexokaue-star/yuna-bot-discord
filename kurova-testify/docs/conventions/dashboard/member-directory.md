@@ -1,7 +1,7 @@
 # The member directory reads Discord a page at a time, and acts on one member at a time
 
-`…/members` opens on everybody in the server, with the money and levels boards a tab beside it; a `?board=` link
-still opens the boards (`tabFrom`). `readDirectory` in `src/lib/moderation/memberDirectory.util.ts` is the read and
+`…/members` opens on everybody in the server, with the levels board a tab beside it; a `?board=` link
+still opens the board (`tabFrom`). `readDirectory` in `src/lib/moderation/memberDirectory.util.ts` is the read and
 `actOnEach` in `memberBulk.util.ts` the write, and nothing new is stored. Five things about it are load-bearing:
 
 - **Never one big list, and paged like every cursor list.** The page turns through the numbered `Pager` over a

@@ -8,8 +8,6 @@ import { getVerifyConfig } from "@database/repositories/verificationRepository";
 import { getVoiceCounter } from "@database/repositories/voiceCounterRepository";
 import { getWelcome } from "@database/repositories/welcomeRepository";
 import { readBirthdaySettings } from "@lib/birthdays/birthdayActions.util";
-import { readLottery } from "@lib/economy/lotteryActions.util";
-import { readTreasure } from "@lib/economy/treasureActions.util";
 import { readHoneypotOverview } from "@lib/honeypot/honeypotOverview.util";
 import { readIdeaSettings } from "@lib/ideas/ideaActions.util";
 import { normaliseSettings } from "@lib/levelling/levelling.util";
@@ -110,8 +108,6 @@ export const SETTING_READERS: Record<RestorableAction, (guild: Guild) => Promise
 	"honeypot.update": readHoneypotOverview,
 	"cases.settings": readCaseSettings,
 	"verification.update": readVerificationConfig,
-	"treasure.update": async (guild) => readTreasure(guild.id),
-	"lottery.update": async (guild) => readLottery(guild.id),
 	"settings.prefix": async (guild) => readServerSettings(guild.id),
 	"settings.anti-link": async (guild) => readServerSettings(guild.id),
 	"settings.auto-roles": async (guild) => readServerSettings(guild.id),

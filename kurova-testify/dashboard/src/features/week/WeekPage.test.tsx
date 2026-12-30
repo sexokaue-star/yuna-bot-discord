@@ -22,7 +22,7 @@ describe("this week", () => {
 			"href",
 			`/guilds/${GUILD}/giveaways`,
 		);
-		expect(screen.getByRole("link", { name: /The lottery draw/ })).toHaveAttribute("href", `/guilds/${GUILD}/lottery`);
+		expect(screen.getByRole("link", { name: /kate’s birthday/ })).toHaveAttribute("href", `/guilds/${GUILD}/birthdays`);
 		await expectNoViolations(container);
 	});
 

@@ -2,7 +2,6 @@ import { type ChannelSummary, type ChangeRestore, type RoleSummary } from "@test
 import { type TFunction } from "i18next";
 import { RESTORE_FIELD_LABELS } from "@/features/changes/restore.labels";
 import { permissionLabel } from "@/features/commands/permissions.labels";
-import { FREQUENCY_LABELS } from "@/features/lottery/lottery.labels";
 import { STYLE_LABELS } from "@/features/welcome/welcome.utils";
 import { type TranslationKey } from "@/i18n";
 import { channelLabel } from "@/lib/channels";
@@ -30,9 +29,6 @@ export function describeValue(field: string, value: unknown, { channels, roles, 
 	if (typeof value === "string") {
 		if (CHANNEL.test(field)) return channelLabel(channels, value, t);
 		if (field === "style" && value in STYLE_LABELS) return t(STYLE_LABELS[value as keyof typeof STYLE_LABELS].label);
-		if (field === "frequency" && value in FREQUENCY_LABELS) {
-			return t(FREQUENCY_LABELS[value as keyof typeof FREQUENCY_LABELS]);
-		}
 		if (field === "bypassPermission" || field === "exemptPermission") return permissionLabel(value, t);
 		return value;
 	}

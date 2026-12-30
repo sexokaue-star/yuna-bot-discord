@@ -54,7 +54,9 @@ export function starboardPost(message: StarredMessage, stars: number): MessageCr
 				footer: `#${message.channelName}`,
 			}),
 		],
-		components: [row(linkButton("Ir para a mensagem", channelUrl(message.guildId, message.channelId, message.messageId)))],
+		components: [
+			row(linkButton("Ir para a mensagem", channelUrl(message.guildId, message.channelId, message.messageId))),
+		],
 		allowedMentions: { parse: [] },
 	};
 }

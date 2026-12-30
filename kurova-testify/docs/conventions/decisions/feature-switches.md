@@ -1,8 +1,8 @@
 # A host switches a feature off with one setting, and each feature is declared once
 
-`DISABLED_FEATURES=casino,lottery` runs the bot without them. `BOT_FEATURES` in `shared/src/botFeatures.ts` is the one
-place that says what each of the sixteen owns: its commands (or `command subcommand`, for `/leaderboard`, `/give`
-and `/reset`, which two features share), buttons, right-click actions, message handlers, events by file name, jobs by
+`DISABLED_FEATURES=giveaways,games` runs the bot without them. `BOT_FEATURES` in `shared/src/botFeatures.ts` is the one
+place that says what each of the twelve owns: its commands (or `command subcommand`, for the levelling parts of `/leaderboard`, `/give`
+and `/reset`), buttons, right-click actions, message handlers, events by file name, jobs by
 timer name, API routes, dashboard screens, help articles and overview rows. Six things about it are load-bearing:
 
 - **Off is gone, not refused.** `loadEverything(client, off)` never registers what an off feature owns, so
@@ -21,8 +21,8 @@ timer name, API routes, dashboard screens, help articles and overview rows. Six 
   sidebar, quick search, the help page and the access picker — `RequireGuild`, which draws a notice for an off screen
   and asks the API nothing, backups, the boards, the landing page and the docs'
   command list (`withoutSwitchedOff`) all follow it.
-- **A feature that needs another goes with it.** Casino, lottery and treasure take their money from the economy, so
-  `switchedOff` adds them and the start-up log names each. An unknown name fails start-up with the list of real ones.
+- **A feature that needs another goes with it.** `switchedOff` adds every feature that requires one being
+  switched off, and the start-up log names each. An unknown name fails start-up with the list of real ones.
   The setting names what is off rather than what is on, so a feature added in a later release is on for an install
   that never mentioned it.
 - **Nothing is deleted.** Every record an off feature wrote stays, so turning it back on finds the setup where it was,

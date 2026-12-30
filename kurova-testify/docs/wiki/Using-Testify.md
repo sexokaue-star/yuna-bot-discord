@@ -60,6 +60,6 @@ comes in the same eight. See [the bot in your language](/docs/guides/languages).
 
 Anybody with **Kick Members** can remove it: right-click it in the member list and choose **Kick**. Most of its
 settings for that server are forgotten. Member records, such as levels, warnings and cases, are kept, and so is the
-setup for levelling, tickets, verification, the lottery and giveaways, so adding the bot back finds them where they
+setup for levelling, tickets, verification and giveaways, so adding the bot back finds them where they
 were. To lose only part of it, switch that feature or command off instead:
 [removing the bot](/docs/guides/remove-the-bot).

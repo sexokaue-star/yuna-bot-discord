@@ -65,7 +65,7 @@ export interface CommandInput {
 	readonly ephemeral?: boolean | null;
 	deleteReply?(): Promise<unknown>;
 	/** A message cannot be private, so a prefix command's version of one deletes itself instead. */
-	replyBriefly?(embed: EmbedBuilder, asBuilt?: boolean): Promise<unknown>;
+	replyBriefly?(embed: EmbedBuilder): Promise<unknown>;
 	tidyAway?(): void;
 }
 
@@ -331,7 +331,7 @@ export function chosenSubcommand(input: CommandInput, command: Command): string 
 	}
 }
 
-/** The command as it was run, with its subcommand, e.g. `casino blackjack`. */
+/** The command as it was run, with its subcommand, e.g. `give xp`. */
 export function commandWithSubcommand(input: CommandInput, command: Command): string {
 	const subcommand = chosenSubcommand(input, command);
 	return subcommand === null ? command.name : `${command.name} ${subcommand}`;

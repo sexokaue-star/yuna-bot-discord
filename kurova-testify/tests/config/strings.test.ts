@@ -13,9 +13,6 @@ function walk(value: unknown, path: string[] = []): [string, Leaf][] {
 const leaves = walk(strings);
 
 const ARGUMENTS: Record<string, unknown[]> = {
-	"economy.targetNoAccount": ["alice"],
-	"economy.insufficientWallet": [1234],
-	"economy.insufficientBank": [50],
 	"testPost.note": ["the welcome message", "Test Server"],
 };
 
@@ -32,7 +29,4 @@ describe("strings", () => {
 		expect(holed.map(([name]) => name)).toEqual([]);
 	});
 
-	it("groups thousands in economy amounts, so 1234 does not read as 1234", () => {
-		expect(strings.economy.insufficientWallet(1234)).toContain("1,234");
-	});
 });

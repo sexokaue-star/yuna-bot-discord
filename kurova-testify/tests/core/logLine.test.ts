@@ -6,10 +6,10 @@ const at = new Date(2026, 0, 1, 9, 5, 7).getTime();
 
 describe("logLine", () => {
 	it("reads as a time, a level, a tag, a sentence and its fields when colour is off", () => {
-		const context = { command: "casino roulette", userId: "900000000000000001", durationMs: 6_100, note: "" };
+		const context = { command: "warn create", userId: "900000000000000001", durationMs: 6_100, note: "" };
 
-		expect(logLine({ at, level: "warn", message: "[COMMAND] /casino was slow.", context }, painter(false))).toBe(
-			'09:05:07 WARN  [COMMAND] /casino was slow.  command=casino roulette userId=900000000000000001 durationMs=6100 note=""',
+		expect(logLine({ at, level: "warn", message: "[COMMAND] /warn was slow.", context }, painter(false))).toBe(
+			'09:05:07 WARN  [COMMAND] /warn was slow.  command=warn create userId=900000000000000001 durationMs=6100 note=""',
 		);
 	});
 

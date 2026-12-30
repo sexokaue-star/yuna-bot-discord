@@ -13,8 +13,6 @@ export const BACKUP_SECTION_LABELS: Record<RestorableAction, TranslationKey> = {
 	"honeypot.update": "nav.honeypot",
 	"cases.settings": "nav.cases",
 	"verification.update": "settings.verifyTitle",
-	"treasure.update": "nav.treasure",
-	"lottery.update": "nav.lottery",
 	"settings.prefix": "settings.prefixTitle",
 	"settings.anti-link": "settings.linkTitle",
 	"settings.auto-roles": "settings.autoRoleTitle",

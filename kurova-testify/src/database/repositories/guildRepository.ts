@@ -7,12 +7,9 @@ import { purgeAutoRoles } from "@database/repositories/autoRoleRepository";
 import { purgeBirthdays } from "@database/repositories/birthdayRepository";
 import { purgeFixedStats } from "@database/repositories/botStatsRepository";
 import { purgeCaseSettings } from "@database/repositories/caseRepository";
-import { purgeCasino } from "@database/repositories/casinoRepository";
-import { purgeCasinoStats } from "@database/repositories/casinoStatsRepository";
 import { purgeCommandToggles } from "@database/repositories/commandToggleRepository";
 import { purgeCounting } from "@database/repositories/countingRepository";
 import { purgeDashboardAccess } from "@database/repositories/dashboardAccessRepository";
-import { purgeEconomyExtras } from "@database/repositories/economyExtrasRepository";
 import { purgeGoodbye } from "@database/repositories/goodbyeRepository";
 import { purgeHoneypot } from "@database/repositories/honeypotRepository";
 import { purgeIdeas } from "@database/repositories/ideaRepository";
@@ -22,13 +19,10 @@ import { purgeModmail } from "@database/repositories/modmailRepository";
 import { purgePrefix } from "@database/repositories/prefixRepository";
 import { purgeRaidSettings } from "@database/repositories/raidRepository";
 import { purgeRoleMenus } from "@database/repositories/roleMenuRepository";
-import { purgeRounds } from "@database/repositories/rouletteRepository";
 import { purgeSchedules } from "@database/repositories/scheduledMessageRepository";
-import { purgeShopRoles } from "@database/repositories/shopRoleRepository";
 import { purgeStarboard } from "@database/repositories/starboardRepository";
 import { purgeSticky } from "@database/repositories/stickyRepository";
 import { purgeTempVoice } from "@database/repositories/tempVoiceRepository";
-import { purgeTreasure } from "@database/repositories/treasureRepository";
 import { purgeTuning } from "@database/repositories/tuningRepository";
 import { purgeVoiceCounter } from "@database/repositories/voiceCounterRepository";
 import { purgeWelcome } from "@database/repositories/welcomeRepository";
@@ -41,7 +35,6 @@ export async function purgeGuild(guildId: string): Promise<void> {
 		purgeModmail(guildId),
 		purgeInvites(guildId),
 		purgeTuning(guildId),
-		purgeShopRoles(guildId),
 		purgeAutoResponders(guildId),
 		purgeSchedules(guildId),
 		purgeBirthdays(guildId),
@@ -57,18 +50,13 @@ export async function purgeGuild(guildId: string): Promise<void> {
 		purgeGoodbye(guildId),
 		purgeVoiceCounter(guildId),
 		purgeFixedStats(guildId),
-		purgeTreasure(guildId),
 		purgePrefix(guildId),
 		purgeCommandToggles(guildId),
 		purgeRoleMenus(guildId),
 		purgeIdeas(guildId),
 		purgeStarboard(guildId),
 		purgeTempVoice(guildId),
-		purgeCasino(guildId),
-		purgeCasinoStats(guildId),
-		purgeRounds(guildId),
 		purgeWarnLadder(guildId),
 		purgeDashboardAccess(guildId),
-		purgeEconomyExtras(guildId),
 	]);
 }

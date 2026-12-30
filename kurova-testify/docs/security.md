@@ -68,7 +68,7 @@ runs:
 1. **Owner only** — refused first for anybody not in `DISCORD_OWNER_IDS`, and the attempt is recorded
 2. **Paused** — the owner console's pause stops everything
 3. **Blacklist** — a bot-wide block on an account, which may still run `/delete-my-data`
-4. **Switched off** — the command itself or the casino, in this server or everywhere
+4. **Switched off** — the command itself or its feature, in this server or everywhere
 5. **Server only** — commands that make no sense in a DM
 6. **NSFW** — commands kept to age-restricted channels
 7. **Member permissions** — what the command's own Discord permission asks of the person

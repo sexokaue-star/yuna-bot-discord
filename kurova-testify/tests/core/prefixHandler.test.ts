@@ -131,7 +131,7 @@ describe("the prefix handler", () => {
 			defineCommand({
 				name: "give",
 				description: "Gives.",
-				category: "economy",
+				category: "levelling",
 				options: [
 					{ name: "amount", description: "How much.", type: "integer", required: true },
 					{ name: "note", description: "Why.", type: "string" },

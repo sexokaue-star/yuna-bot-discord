@@ -3,6 +3,7 @@ export * from "./botStatsActions.util";
 export * from "./helpPages.util";
 export * from "./info.constants";
 export * from "./insights.util";
+export * from "./memberActions.util";
 export * from "./memberCount.util";
 export * from "./profileActions.util";
 export * from "./statsEmbed.util";

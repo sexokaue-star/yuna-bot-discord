@@ -43,21 +43,21 @@ describe("a private command", () => {
 
 	const answer = async (input: CommandInput): Promise<void> => {
 		await input.deferReply();
-		await input.reply({ content: "Your balance." });
+		await input.reply({ content: "Your rank." });
 		await input.followUp({ components: [], flags: MessageFlags.IsComponentsV2 });
 	};
 
-	/** Daily rewards and balances used to land in the channel, where a busy server drowned in them. */
+	/** Private answers used to land in the channel, where a busy server drowned in them. */
 	it("sends every reply only to whoever ran it", async () => {
 		const input = recording(null);
 		await dispatch(
 			input as unknown as CommandInput,
-			defineCommand({ name: "daily", description: "Daily.", category: "economy", private: true, run: answer }),
+			defineCommand({ name: "rank", description: "Rank.", category: "levelling", private: true, run: answer }),
 			client,
 		);
 
 		expect(input.deferReply).toHaveBeenCalledWith({ flags: MessageFlags.Ephemeral });
-		expect(input.reply).toHaveBeenCalledWith({ content: "Your balance.", flags: MessageFlags.Ephemeral });
+		expect(input.reply).toHaveBeenCalledWith({ content: "Your rank.", flags: MessageFlags.Ephemeral });
 		expect(input.followUp).toHaveBeenCalledWith({
 			components: [],
 			flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
@@ -66,22 +66,22 @@ describe("a private command", () => {
 
 	it("leaves the command's other subcommands public", async () => {
 		const command = defineCommand({
-			name: "pet",
-			description: "Pets.",
-			category: "economy",
+			name: "profile",
+			description: "Profile.",
+			category: "info",
 			subcommands: [
-				{ name: "feed", description: "Feeds.", private: true, run: answer },
+				{ name: "delete", description: "Deletes.", private: true, run: answer },
 				{ name: "view", description: "Shows.", run: answer },
 			],
 		});
 
 		const viewed = recording("view");
 		await dispatch(viewed as unknown as CommandInput, command, client);
-		expect(viewed.reply).toHaveBeenCalledWith({ content: "Your balance." });
+		expect(viewed.reply).toHaveBeenCalledWith({ content: "Your rank." });
 
-		const fed = recording("feed");
+		const fed = recording("delete");
 		await dispatch(fed as unknown as CommandInput, command, client);
-		expect(fed.reply).toHaveBeenCalledWith({ content: "Your balance.", flags: MessageFlags.Ephemeral });
+		expect(fed.reply).toHaveBeenCalledWith({ content: "Your rank.", flags: MessageFlags.Ephemeral });
 	});
 
 	it("asks a prefix command, which cannot whisper, to tidy its replies away instead", async () => {
@@ -89,11 +89,11 @@ describe("a private command", () => {
 		const input = recording(null, tidyAway);
 		await dispatch(
 			input as unknown as CommandInput,
-			defineCommand({ name: "daily", description: "Daily.", category: "economy", private: true, run: answer }),
+			defineCommand({ name: "rank", description: "Rank.", category: "levelling", private: true, run: answer }),
 			client,
 		);
 
 		expect(tidyAway).toHaveBeenCalledTimes(1);
-		expect(input.reply).toHaveBeenCalledWith({ content: "Your balance." });
+		expect(input.reply).toHaveBeenCalledWith({ content: "Your rank." });
 	});
 });

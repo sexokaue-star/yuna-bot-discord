@@ -48,7 +48,8 @@ export function honeypotCaught(message: Message<true>, caught: Caught): AuditEnt
 }
 
 function noteSent({ noted, invited }: Caught): string {
-	if (!noted) return "Não enviado, pois não consigo mandar mensagem para a pessoa, então ela não tem convite para voltar";
+	if (!noted)
+		return "Não enviado, pois não consigo mandar mensagem para a pessoa, então ela não tem convite para voltar";
 	return invited
 		? "Enviado, com um convite de retorno que funciona uma vez"
 		: "Enviado sem convite, pois não consegui criar um, então pede para a pessoa solicitar um";

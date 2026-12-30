@@ -14,7 +14,6 @@ function detail(overrides: Partial<MemberDetail> = {}): MemberDetail {
 		nickname: null,
 		timedOutUntil: null,
 		roles: [],
-		economy: null,
 		levels: null,
 		warnings: [],
 		softban: null,

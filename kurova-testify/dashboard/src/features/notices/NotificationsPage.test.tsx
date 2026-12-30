@@ -13,7 +13,7 @@ import { server } from "@/test/setup";
 const OLDER: FeedNotice = {
 	...outageNotice,
 	id: "b".repeat(24),
-	title: "Casino maintenance",
+	title: "Scheduled maintenance",
 	body: "Blackjack is back.",
 	tone: "fixed",
 	publishedAt: "2026-10-01T10:00:00.000Z",
@@ -39,7 +39,7 @@ describe("the notifications page", () => {
 		const { container } = renderWithProviders(<NotificationsPage />, { path: "/notifications" });
 
 		const newest = (await screen.findByRole("heading", { name: "Levelling is down" })).closest("li");
-		const older = screen.getByRole("heading", { name: "Casino maintenance" }).closest("li");
+		const older = screen.getByRole("heading", { name: "Scheduled maintenance" }).closest("li");
 		await waitFor(() => {
 			expect(seen.count).toBe(1);
 		});
@@ -83,7 +83,7 @@ describe("the notifications page", () => {
 
 		const { client } = renderWithProviders(<NotificationsPage />, { path: "/notifications" });
 
-		expect(await screen.findByRole("heading", { name: "Casino maintenance" })).toBeInTheDocument();
+		expect(await screen.findByRole("heading", { name: "Scheduled maintenance" })).toBeInTheDocument();
 		expect(client.isMutating()).toBe(0);
 		expect(seen.count).toBe(0);
 	});
@@ -204,7 +204,7 @@ describe("the thumbs up on a notification", () => {
 
 		expect(await within(card("Levelling is down")).findByText("Something went wrong on our side.")).toBeInTheDocument();
 		expect(await thumbsUp(/^Give this a thumbs up \(3 so far\)$/)).toBeInTheDocument();
-		expect(within(card("Casino maintenance")).queryByText("Something went wrong on our side.")).toBeNull();
+		expect(within(card("Scheduled maintenance")).queryByText("Something went wrong on our side.")).toBeNull();
 	});
 
 	/** One taken down while the page was open leaves it on the next read, and focus must not go with its card. */
@@ -230,7 +230,7 @@ describe("the thumbs up on a notification", () => {
 		await waitFor(() => {
 			expect(screen.queryByRole("heading", { name: "Levelling is down" })).toBeNull();
 		});
-		expect(within(card("Casino maintenance")).getByRole("button", { name: /thumbs up/ })).toHaveFocus();
+		expect(within(card("Scheduled maintenance")).getByRole("button", { name: /thumbs up/ })).toHaveFocus();
 	});
 });
 

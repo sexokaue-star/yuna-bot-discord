@@ -14,8 +14,7 @@ Rules:
    everywhere), and the audit trail and the direct messages kept with it, which only the bot's owners read. Do not "fix"
    these.
 3. **In-memory state must be guild-keyed.** `gameKey(guildId, userId)`, and command cooldowns are keyed
-   `guildId:command:userId`. A global cooldown key was a real bug: since the economy is per-guild, `/beg` in one
-   server blocked `/beg` in another.
+   `guildId:command:userId`. A global cooldown key was a real bug: a command used in one server blocked it in another.
 4. **Never cache a guild-specific setting in a module-level variable.** Read it per interaction.
-5. **A job that scans across guilds is correct** — `lotteryDraw` finding every due draw is the intended shape. So
+5. **A job that scans across guilds is correct** — the reminders job finding every due reminder is the intended shape. So
    is Delete my data, which is about one person everywhere.

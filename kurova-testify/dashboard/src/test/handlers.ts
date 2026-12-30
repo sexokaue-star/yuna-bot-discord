@@ -26,7 +26,8 @@ import {
 } from "@/test/fixtures/channels";
 import {
 	birthdayOverview,
-	economyBoard,
+	levelsBoard,
+	tuning,
 	goodbyeConfig,
 	ideaPage,
 	ideaSettings,
@@ -35,7 +36,6 @@ import {
 	starboardSettings,
 	welcomeConfig,
 } from "@/test/fixtures/community";
-import { casinoSettings, lotterySettings, shopRoles, treasureSettings, tuning } from "@/test/fixtures/economy";
 import { giveawayList } from "@/test/fixtures/entertainment";
 import {
 	appealPage,
@@ -202,13 +202,8 @@ export const handlers = [
 	http.post("/api/guilds/:guildId/giveaways/:messageId/end", () => HttpResponse.json(giveawayList)),
 	http.post("/api/guilds/:guildId/giveaways/:messageId/reroll", () => HttpResponse.json(giveawayList)),
 	http.delete("/api/guilds/:guildId/giveaways/:messageId", () => HttpResponse.json({ giveaways: [] })),
-	http.get("/api/guilds/:guildId/treasure", () => HttpResponse.json(treasureSettings)),
 	http.get("/api/guilds/:guildId/tuning", () => HttpResponse.json(tuning)),
 	http.patch("/api/guilds/:guildId/tuning", () => HttpResponse.json(tuning)),
-	http.get("/api/guilds/:guildId/shop-roles", () => HttpResponse.json(shopRoles)),
-	http.put("/api/guilds/:guildId/shop-roles/:roleId", () => HttpResponse.json(shopRoles)),
-	http.delete("/api/guilds/:guildId/shop-roles/:roleId", () => HttpResponse.json({ ...shopRoles, roles: [] })),
-	http.get("/api/guilds/:guildId/casino", () => HttpResponse.json(casinoSettings)),
 	http.get("/api/guilds/:guildId/tickets", () => HttpResponse.json(ticketSettings)),
 	http.get("/api/guilds/:guildId/tickets/open", () => HttpResponse.json(openTickets)),
 	http.get("/api/guilds/:guildId/tickets/stats", () =>
@@ -235,10 +230,8 @@ export const handlers = [
 	http.get("/api/guilds/:guildId/members/leaderboard", ({ request }) => {
 		const query = new URL(request.url).searchParams;
 		return HttpResponse.json({
-			...economyBoard,
-			board: query.get("board") ?? "economy",
-			sort: query.get("sort") ?? "total",
-			scope: query.get("scope") ?? "server",
+			...levelsBoard,
+			board: query.get("board") ?? "levels",
 		});
 	}),
 	// Before `:userId`, which MSW would otherwise match first, exactly as the real router would.
@@ -261,21 +254,13 @@ export const handlers = [
 	http.delete("/api/guilds/:guildId/warnings/:userId/:warnId", () => new HttpResponse(null, { status: 204 })),
 	http.delete("/api/guilds/:guildId/warnings/:userId", () => new HttpResponse(null, { status: 204 })),
 	http.patch("/api/guilds/:guildId/members/:userId/level", () => HttpResponse.json(memberDetail)),
-	http.patch("/api/guilds/:guildId/members/:userId/money", () => HttpResponse.json(memberDetail)),
 	http.delete("/api/guilds/:guildId/members/:userId/softban", () =>
 		HttpResponse.json({ ...memberDetail, softban: null }),
 	),
-	http.get("/api/guilds/:guildId/lottery", () => HttpResponse.json(lotterySettings)),
-	http.patch("/api/guilds/:guildId/lottery", () => HttpResponse.json(lotterySettings)),
-	http.delete("/api/guilds/:guildId/lottery", () => HttpResponse.json({ ...lotterySettings, enabled: false })),
 	http.patch("/api/guilds/:guildId/tickets", () => HttpResponse.json(ticketSettings)),
 	http.delete("/api/guilds/:guildId/tickets", () => HttpResponse.json({ ...ticketSettings, enabled: false })),
 	http.delete("/api/guilds/:guildId/tickets/transcripts/:transcriptId", () =>
 		HttpResponse.json({ transcripts: [], hidden: 1 }),
-	),
-	http.patch("/api/guilds/:guildId/treasure", () => HttpResponse.json(treasureSettings)),
-	http.patch("/api/guilds/:guildId/casino", async ({ request }) =>
-		HttpResponse.json({ ...casinoSettings, ...((await request.json()) as object) }),
 	),
 	http.get("/api/guilds/:guildId/bot-stats", () => HttpResponse.json(botStatsSettings)),
 	http.put("/api/guilds/:guildId/bot-stats", async ({ request }) => {
@@ -284,7 +269,6 @@ export const handlers = [
 	}),
 	http.delete("/api/guilds/:guildId/bot-stats", () => HttpResponse.json({ channelId: null })),
 	http.get("/api/guilds/:guildId/member-count", () => HttpResponse.json(memberCounts)),
-	http.post("/api/guilds/:guildId/treasure/reset", () => HttpResponse.json(treasureSettings)),
 	http.put("/api/guilds/:guildId/sticky", () => HttpResponse.json(stickyList)),
 	http.get("/api/guilds/:guildId/role-menus", () => HttpResponse.json(roleMenuList)),
 	http.get("/api/guilds/:guildId/ideas", () => HttpResponse.json(ideaSettings)),

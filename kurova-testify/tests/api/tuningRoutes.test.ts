@@ -31,11 +31,11 @@ jest.mock("@database/repositories/dashboardSessionRepository", () => ({
 const GUILD = "900000000000000001";
 const OWNER = "100000000000000001";
 const LEVELLER = "100000000000000002";
-const BANKER = "100000000000000003";
+const OUTSIDER = "100000000000000003";
 const MANAGER = "100000000000000004";
 
 /** What each person was given on Dashboard access; the manager holds Manage Server and needs nothing. */
-const mockGiven: Record<string, string[]> = { [LEVELLER]: ["levelling"], [BANKER]: ["economy"] };
+const mockGiven: Record<string, string[]> = { [LEVELLER]: ["levelling"], [OUTSIDER]: ["tickets"] };
 
 jest.mock("@database/repositories/dashboardAccessRepository", () => ({
 	findAccess: jest.fn((guildId: string, userId: string) =>
@@ -71,7 +71,7 @@ function appClient(): TestifyClient {
 	});
 	const people: Record<string, unknown> = {
 		[LEVELLER]: member(LEVELLER, []),
-		[BANKER]: member(BANKER, []),
+		[OUTSIDER]: member(OUTSIDER, []),
 		[MANAGER]: member(MANAGER, [PermissionFlagsBits.ManageGuild]),
 	};
 	const guild = {
@@ -95,10 +95,10 @@ beforeEach(() => {
 });
 
 describe("the tuning routes", () => {
-	/** Only the rates the panel offers can be stored, so a hand-written request cannot hand out 1,000% pay. */
-	it("refuses a rate no list offers, and a starting wallet past the cap", async () => {
-		expect((await patch({ payRate: 1_000 })).status).toBe(400);
-		expect((await patch({ startingWallet: 1_000_000 })).status).toBe(400);
+	/** Only the rates the panel offers can be stored, so a hand-written request cannot hand out 1,000% XP. */
+	it("refuses a rate no list offers, and a cooldown no list offers", async () => {
+		expect((await patch({ xpRate: 1_000 })).status).toBe(400);
+		expect((await patch({ xpCooldownSeconds: 7 })).status).toBe(400);
 		expect((await patch({})).status).toBe(400);
 		expect(saveTuning).not.toHaveBeenCalled();
 	});
@@ -111,34 +111,28 @@ describe("the tuning routes", () => {
 	});
 });
 
-/** The Levelling and Economy screens both write this record, and a grant of one opened the other's half too. */
-describe("the tuning record, written by somebody given one of its two screens", () => {
+/** The Levelling screen writes this record; a grant of another screen opens none of it. */
+describe("the tuning record, written by somebody given one screen", () => {
 	const tuning = (who: string, body: unknown) =>
 		ask(createApi(appClient(), API_ENV), who, "PATCH", `/api/guilds/${GUILD}/tuning`, body);
 
-	it("refuses the other screen's fields, alone or beside its own, and changes nothing", async () => {
+	it("refuses somebody given another screen, and changes nothing", async () => {
 		const answers = await Promise.all([
-			tuning(LEVELLER, { payRate: 300 }),
-			tuning(LEVELLER, { xpRate: 200, startingWallet: 100_000 }),
-			tuning(LEVELLER, { robbing: false }),
-			tuning(BANKER, { xpRate: 300 }),
-			tuning(BANKER, { payRate: 200, xpCooldownSeconds: 15 }),
+			tuning(OUTSIDER, { xpRate: 300 }),
+			tuning(OUTSIDER, { xpRate: 200, xpCooldownSeconds: 15 }),
 		]);
 
-		expect(answers.map((answer) => [answer.status, answer.code])).toEqual(Array(5).fill([403, "not_granted"]));
+		expect(answers.map((answer) => [answer.status, answer.code])).toEqual(Array(2).fill([403, "not_granted"]));
 		expect(saveTuning).not.toHaveBeenCalled();
 	});
 
-	it("saves each screen's own fields", async () => {
-		const answers = await Promise.all([
-			tuning(LEVELLER, { xpRate: 200, xpCooldownSeconds: 15 }),
-			tuning(BANKER, { payRate: 200, startingWallet: 100, robbing: false }),
-		]);
+	it("saves the levelling screen's own fields", async () => {
+		const answer = await tuning(LEVELLER, { xpRate: 200, xpCooldownSeconds: 15 });
 
-		expect(answers.map((answer) => answer.status)).toEqual([200, 200]);
+		expect(answer.status).toBe(200);
 	});
 
-	it("leaves a manager, who sees every screen, free to change both at once", async () => {
-		expect(await tuning(MANAGER, { payRate: 200, xpRate: 200 })).toMatchObject({ status: 200 });
+	it("leaves a manager, who sees every screen, free to change it", async () => {
+		expect(await tuning(MANAGER, { xpRate: 200 })).toMatchObject({ status: 200 });
 	});
 });

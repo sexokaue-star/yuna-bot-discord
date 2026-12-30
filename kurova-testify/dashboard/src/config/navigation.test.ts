@@ -90,12 +90,10 @@ describe("navigationFor", () => {
 				"/birthdays",
 				"/bot-stats",
 				"/cases",
-				"/casino",
 				"/changes",
 				"/channel-tools",
 				"/commands",
 				"/channels",
-				"/economy",
 				"/giveaways",
 				"/honeypot",
 				"/ideas",
@@ -103,7 +101,6 @@ describe("navigationFor", () => {
 				"/insights",
 				"/invites",
 				"/levelling",
-				"/lottery",
 				"/member-count",
 				"/members",
 				"/modmail",
@@ -116,7 +113,6 @@ describe("navigationFor", () => {
 				"/sticky",
 				"/temp-voice",
 				"/tickets",
-				"/treasure",
 				"/warnings",
 				"/week",
 				"/welcome",
@@ -153,7 +149,6 @@ describe("navigationFor", () => {
 				"/warnings",
 			],
 			"nav.stats": ["/bot-stats", "/insights", "/invites", "/member-count"],
-			"nav.economy": ["/casino", "/economy", "/lottery", "/treasure"],
 		});
 	});
 
@@ -195,14 +190,14 @@ describe("navigation with features switched off", () => {
 	});
 
 	it("leaves out exactly the screens of what is off, and nothing else", () => {
-		const off = switchedOff(["economy", "giveaways"]).off;
+		const off = switchedOff(["giveaways"]).off;
 		const before = pathsFor({ guild, isOwner: false });
 		const after = pathsFor({ guild, isOwner: false, featuresOff: off });
 
 		expect(before.filter((path) => !after.includes(path))).toEqual(
 			before.filter((path) => screenIsOff(off, path) !== null),
 		);
-		expect(after).not.toContain(`/guilds/${guild.id}/casino`);
+		expect(after).not.toContain(`/guilds/${guild.id}/giveaways`);
 		expect(after).toContain(`/guilds/${guild.id}/levelling`);
 	});
 });

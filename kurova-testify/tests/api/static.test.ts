@@ -606,7 +606,7 @@ describe("the help articles as pages", () => {
 		entry("tickets", "Support tickets", "setup"),
 		entry("add-the-bot", "Adding Helper to your server", "getting-started"),
 		entry("levelling", "Levelling", "setup"),
-		entry("command-casino", "The /casino command", "commands"),
+		entry("command-rank", "The /rank command", "commands"),
 	];
 	const GUIDES: Record<string, Guide> = {
 		"add-the-bot": {
@@ -687,7 +687,7 @@ describe("the help articles as pages", () => {
 				'<section><h2>Setting up features</h2><ul><li><a href="/docs/guides/levelling">Levelling</a></li><li><a href="/docs/guides/tickets">Support tickets</a></li></ul></section>' +
 				`</article>${NAV}`,
 		);
-		expect(page).not.toContain("command-casino");
+		expect(page).not.toContain("command-rank");
 	});
 
 	/** A 200 for a guide that is not there tells a search engine the empty page is worth keeping. */
@@ -708,22 +708,22 @@ describe("the help articles as pages", () => {
 	/** A switched-off feature's guides leave Discord, the dashboard and the docs, so they cannot stay on the website. */
 	it("hides an article this copy switched off, and lists it only while it is on", async () => {
 		const on = appWith(guidesOf(createMockClient()));
-		const casino = await on.request("/docs/guides/casino");
+		const giveaways = await on.request("/docs/guides/giveaways");
 		const onMap = await (await on.request("/sitemap.xml")).text();
 
-		expect(casino.status).toBe(200);
-		expect(await casino.text()).toContain("<h1>O cassino</h1>");
-		expect(onMap).toContain("<loc>https://bot.example/docs/guides/casino</loc>");
+		expect(giveaways.status).toBe(200);
+		expect(await giveaways.text()).toContain("<h1>Fazer um sorteio</h1>");
+		expect(onMap).toContain("<loc>https://bot.example/docs/guides/giveaways</loc>");
 		expect(onMap).toContain("<loc>https://bot.example/docs/guides/add-the-bot</loc>");
 
 		resetSupportDesk();
-		const off = appWith(guidesOf(createMockClient({ featuresOff: new Set(["casino"]) })));
-		const hidden = await off.request("/docs/guides/casino");
+		const off = appWith(guidesOf(createMockClient({ featuresOff: new Set(["giveaways"]) })));
+		const hidden = await off.request("/docs/guides/giveaways");
 
 		expect(hidden.status).toBe(404);
 		expect(hidden.headers.get("x-robots-tag")).toBe("noindex, nofollow, noarchive");
-		expect(await (await off.request("/docs/guides")).text()).not.toContain("/docs/guides/casino");
-		expect(await (await off.request("/sitemap.xml")).text()).not.toContain("/docs/guides/casino");
+		expect(await (await off.request("/docs/guides")).text()).not.toContain("/docs/guides/giveaways");
+		expect(await (await off.request("/sitemap.xml")).text()).not.toContain("/docs/guides/giveaways");
 	});
 
 	/** An article is a file anybody can propose, so nothing in one may become markup or a script on the page. */
