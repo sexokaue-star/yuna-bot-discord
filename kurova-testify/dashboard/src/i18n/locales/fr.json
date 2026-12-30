@@ -3413,8 +3413,8 @@
 		}
 	},
 	"landing": {
-		"pageTitle": "Bot Discord gratuit",
-		"description": "{{bot}} est un bot Discord gratuit : modération, niveaux, tickets, tirages au sort et plus, avec un tableau de bord en neuf langues.",
+		"pageTitle": "Ton serveur, à ta façon",
+		"description": "{{bot}} met ton serveur à ta façon : modération, niveaux, tickets, tirages au sort et plus, avec un tableau de bord en neuf langues.",
 		"eyebrow": "Bot Discord",
 		"title": "Gérez votre serveur depuis la zone de message.",
 		"lede": "{{bot}} apporte la modération, les niveaux et les tickets sur Discord. Tapez une commande, ou réglez la même chose ici dans votre navigateur.",

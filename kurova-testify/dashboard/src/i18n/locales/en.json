@@ -3313,8 +3313,8 @@
 		}
 	},
 	"landing": {
-		"pageTitle": "Free Discord bot",
-		"description": "{{bot}} is a free Discord bot: moderation, levels, tickets, giveaways and more, with a web dashboard in nine languages.",
+		"pageTitle": "Your server, your way",
+		"description": "{{bot}} puts your server your way: moderation, levels, tickets, giveaways and more, with a web dashboard in nine languages.",
 		"eyebrow": "Discord bot",
 		"title": "Run your server from the message box.",
 		"lede": "{{bot}} brings moderation, levels and tickets to Discord. Type a command, or set the same things up here in your browser.",

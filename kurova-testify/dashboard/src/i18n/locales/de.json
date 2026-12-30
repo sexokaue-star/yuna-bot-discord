@@ -3313,8 +3313,8 @@
 		}
 	},
 	"landing": {
-		"pageTitle": "Kostenloser Discord-Bot",
-		"description": "{{bot}} ist ein kostenloser Discord-Bot: Moderation, Level, Tickets, Verlosungen und mehr, mit einem Web-Dashboard in neun Sprachen.",
+		"pageTitle": "Dein Server, auf deine Art",
+		"description": "{{bot}} macht deinen Server zu deinem: Moderation, Level, Tickets, Verlosungen und mehr, mit einem Web-Dashboard in neun Sprachen.",
 		"eyebrow": "Discord-Bot",
 		"title": "Steuere deinen Server aus dem Nachrichtenfeld.",
 		"lede": "{{bot}} bringt Moderation, Level und Tickets zu Discord. Tippe einen Befehl oder richte dasselbe hier im Browser ein.",

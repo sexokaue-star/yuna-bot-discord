@@ -3313,8 +3313,8 @@
 		}
 	},
 	"landing": {
-		"pageTitle": "Gratis Discordbot",
-		"description": "{{bot}} is een gratis Discordbot: moderatie, levels, tickets, giveaways en meer, met een webdashboard in negen talen.",
+		"pageTitle": "Jouw server, jouw manier",
+		"description": "{{bot}} maakt jouw server helemaal van jou: moderatie, levels, tickets, giveaways en meer, met een webdashboard in negen talen.",
 		"eyebrow": "Discordbot",
 		"title": "Beheer je server vanuit het berichtvak.",
 		"lede": "{{bot}} brengt moderatie, levels en tickets naar Discord. Typ een commando, of stel hier in je browser hetzelfde in.",

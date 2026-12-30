@@ -89,7 +89,7 @@ describe("withPreview", () => {
 		const description = strings.site.preview("Kurova");
 
 		expect(description.length).toBeLessThan(160);
-		expect(description).toMatch(/^Kurova é um bot de Discord gratuito: .*painel web\.$/);
+		expect(description).toMatch(/^Kurova deixa seu servidor do seu jeito: .*painel web\.$/);
 	});
 
 	it("leaves a shell with no head alone", () => {
@@ -106,7 +106,7 @@ describe("readLinkPreview", () => {
 
 		expect(read).toEqual({
 			name: "Helper",
-			description: expect.stringContaining("Helper é um bot de Discord gratuito") as unknown,
+			description: expect.stringContaining("Helper deixa seu servidor do seu jeito") as unknown,
 			imageUrl: BANNER,
 			wide: true,
 			url: "https://bot.example/docs",
