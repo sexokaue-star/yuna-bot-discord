@@ -1,7 +1,6 @@
 # Kurova comparada com MEE6, Dyno e Carl-bot
 
-MEE6, Dyno e Carl-bot estão entre os bots de Discord mais conhecidos. Se você procura uma alternativa gratuita para um
-deles, esta página mostra o que a Kurova é, o que ela cobre e onde ela difere, para você decidir se ela serve para o
+MEE6, Dyno e Carl-bot estão entre os bots de Discord mais conhecidos. Esta página mostra o que a Kurova é, o que ela cobre e onde ela difere, para você decidir se ela serve para o
 seu servidor.
 
 > [!NOTE]
@@ -12,13 +11,13 @@ seu servidor.
 
 MEE6, Dyno e Carl-bot são bots hospedados: uma empresa cuida de cada um, você adiciona ao servidor e cada um tem planos
 pagos. Eles servem para quem quer um bot sem nada para cuidar. A Kurova pode ser adicionada do mesmo jeito e cobre boa
-parte do mesmo terreno. A diferença é que todos os recursos são gratuitos, sem plano premium.
+parte do mesmo terreno. A diferença é que ela junta esse terreno em um bot só, com painel em nove idiomas.
 
 ## Perguntas para fazer a qualquer bot
 
 | Pergunta                             | Resposta da Kurova                                                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Quanto custa?                        | Nada. Todos os recursos são gratuitos, sem plano premium                                                                       |
+| Quanto custa? | Os recursos principais já vêm incluídos; extras opcionais são sempre mostrados antes de qualquer cobrança |
 | Onde ficam os dados do meu servidor? | O aviso de privacidade no site do bot lista tudo o que ela guarda                                                              |
 | Tem painel?                          | Sim. Um painel web para administradores, em nove idiomas                                                                       |
 | Comando de barra ou prefixo?         | Os dois. Todo comando funciona como comando de barra e com prefixo, como `/banir` e `k!banir`                                  |

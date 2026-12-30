@@ -4,11 +4,11 @@
 
 ### Custa alguma coisa?
 
-Não. Todos os recursos são gratuitos, sem plano premium.
+Os recursos principais já vêm incluídos. Extras opcionais podem ser oferecidos depois, sempre mostrados antes de qualquer cobrança.
 
 ### Qual é a diferença da Kurova para MEE6, Dyno ou Carl-bot?
 
-A Kurova cobre moderação, níveis, menus de cargos, tickets, registros e boas-vindas, tudo em um bot só, com painel web. Todos os recursos são gratuitos.
+A Kurova cobre moderação, níveis, menus de cargos, tickets, registros e boas-vindas, tudo em um bot só, com painel web.
 
 [A comparação com MEE6, Dyno e Carl-bot](comparison.pt.md) explica melhor.
 

@@ -1,7 +1,6 @@
 # Kurova compared with MEE6, Dyno and Carl-bot
 
-MEE6, Dyno and Carl-bot are some of the best-known Discord bots. If you are looking for a free alternative
-to one of them, this page sets out what Kurova is, what it covers and where it differs, so you can decide whether it
+MEE6, Dyno and Carl-bot are some of the best-known Discord bots. This page sets out what Kurova is, what it covers and where it differs, so you can decide whether it
 suits your server.
 
 > [!NOTE]
@@ -12,13 +11,13 @@ suits your server.
 
 MEE6, Dyno and Carl-bot are hosted bots: a company runs each one, you add it to your server, and each has paid plans.
 They suit you if you want a bot with nothing to look after. Kurova can be added the same way, and covers much of the
-same ground. The difference is that every feature is free, with no premium tier.
+same ground. The difference is that it brings that ground together in one bot, with a dashboard in nine languages.
 
 ## Questions to ask of any bot
 
 | Question                           | Kurova's answer                                                                                                                                                              |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What does it cosk!                 | Nothing. Every feature is free, with no premium tier                                                                                                                         |
+| What does it cost? | The core features are included; optional extras are always shown before any charge |
 | Where is my server's data kepk!    | The privacy notice on the bot's website lists everything it keeps                                                                                                            |
 | Is there a dashboard?              | Yes. A web dashboard for server admins, in nine languages, served by the bot itself                                                                                          |
 | Slash commands or a prefix?        | Both. Every command works as a slash command and with a prefix, such as `/ban` and `k!ban`                                                                                   |
