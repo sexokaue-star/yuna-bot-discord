@@ -61,7 +61,7 @@ export async function writeAuditLog(client: TestifyClient, guild: Guild, entry: 
 
 		client.logger.warn(
 			{ err: toError(error), guildId: guild.id, event: entry.event },
-			"[AUDIT_LOG] Could not write the audit log entry. Check the bot can post in the log channel.",
+			"[AUDIT_LOG] Não deu para gravar a entrada do registro de auditoria. Confira se a Kurova pode publicar no canal de registros.",
 		);
 	}
 }

@@ -47,8 +47,8 @@ export class DatabaseDownNotice {
 
 		logger.error(
 			{ err: reason, scope, failedSince: this.failed },
-			"[DATABASE_ERROR] MongoDB is not answering, so commands, the dashboard and jobs fail until it does. " +
-				"The bot is running and keeps trying. Check that the database is up and still lets this host in.",
+			"[DATABASE_ERROR] O MongoDB não está respondendo, então comandos, painel e tarefas falham até ele voltar. " +
+				"A Kurova continua rodando e tentando. Confira se o banco está no ar e ainda aceita esta hospedagem.",
 		);
 		this.lastAt = now;
 		this.failed = 0;

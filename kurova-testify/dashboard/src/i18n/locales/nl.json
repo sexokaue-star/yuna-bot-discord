@@ -1818,6 +1818,7 @@
 		"couldNotShutDown": "{{bot}} kon niet worden afgesloten.",
 		"levelError": "Alleen fouten",
 		"levelAll": "Alle",
+		"levelTraceName": "Trace",
 		"levelDebugName": "Debug",
 		"levelInfoName": "Info",
 		"levelWarnName": "Waarschuwingen",

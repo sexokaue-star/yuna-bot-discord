@@ -65,7 +65,10 @@ async function connectingIdentity(client: TestifyClient, now: number): Promise<B
 		connecting = { value, at: now };
 		return value;
 	} catch (error) {
-		client.logger.debug({ err: toError(error) }, "[DASHBOARD] Could not read the bot's profile while it connects.");
+		client.logger.debug(
+			{ err: toError(error) },
+			"[DASHBOARD] Não deu para ler o perfil da Kurova enquanto ela conecta.",
+		);
 		return null;
 	}
 }
@@ -78,7 +81,7 @@ export async function botIdentity(client: TestifyClient, now = Date.now()): Prom
 	try {
 		await client.user.fetch();
 	} catch (error) {
-		client.logger.debug({ err: toError(error) }, "[DASHBOARD] Could not fetch the bot's profile for its banner.");
+		client.logger.debug({ err: toError(error) }, "[DASHBOARD] Não deu para buscar o perfil da Kurova para o banner.");
 	}
 
 	const value = identityOf(client.user);

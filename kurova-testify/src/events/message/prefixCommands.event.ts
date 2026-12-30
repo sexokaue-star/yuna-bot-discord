@@ -30,7 +30,7 @@ async function explainPrivately(client: TestifyClient, message: Message): Promis
 	const reason = say(language, "cannotAnswerIn", { channel: channel.toString(), permissions });
 	await told.get(`${channel.id}:${author.id}`, () =>
 		author.send(containerPayload({ embeds: [refusalEmbed(reason)] })).catch((error: unknown) => {
-			client.logger.debug({ err: toError(error) }, "[PREFIX] Could not say why a command did not run.");
+			client.logger.debug({ err: toError(error) }, "[PREFIX] Não deu para dizer por que um comando não rodou.");
 		}),
 	);
 }
@@ -71,7 +71,10 @@ export default defineMessageHandler({
 		const command = client.commands.get(name);
 		if (!command) return;
 
-		client.logger.debug({ command: command.name, userId: message.author.id }, "[PREFIX] Running a prefix command.");
+		client.logger.debug(
+			{ command: command.name, userId: message.author.id },
+			"[PREFIX] Executando um comando de prefixo.",
+		);
 
 		if (databaseLost()) {
 			const refusal = say(readerLanguage({ guild: message.guild }), "databaseDown");

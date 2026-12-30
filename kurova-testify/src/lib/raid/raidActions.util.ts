@@ -210,7 +210,7 @@ async function postAlert(client: TestifyClient, guild: Guild, channelId: string,
 	if (channel?.isSendable() !== true) return;
 
 	await channel.send(containerPayload(message)).catch((error: unknown) => {
-		client.logger.warn({ err: toError(error), guildId: guild.id }, "[RAID] Could not post a raid alert");
+		client.logger.warn({ err: toError(error), guildId: guild.id }, "[RAID] Não deu para publicar um alerta de raid");
 	});
 }
 
@@ -251,6 +251,6 @@ export async function guardJoin(
 
 		if (message !== null) await postAlert(client, member.guild, settings.alertChannelId, message);
 	} catch (error) {
-		client.logger.warn({ err: toError(error), guildId: member.guild.id }, "[RAID] Could not check a join");
+		client.logger.warn({ err: toError(error), guildId: member.guild.id }, "[RAID] Não deu para verificar uma entrada");
 	}
 }

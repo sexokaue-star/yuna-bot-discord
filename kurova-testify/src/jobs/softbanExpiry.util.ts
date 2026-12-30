@@ -40,7 +40,7 @@ export async function processExpiredSoftbans(client: TestifyClient): Promise<voi
 			if (await banInOrder(guild.id, softban.userId, () => lift(client, guild, softban))) {
 				client.logger.info(
 					{ guildId: softban.guildId, userId: softban.userId },
-					"[SOFTBAN] A softban expired and was lifted.",
+					"[SOFTBAN] Um banimento temporário expirou e foi retirado.",
 				);
 			}
 		} catch (error) {
@@ -48,7 +48,7 @@ export async function processExpiredSoftbans(client: TestifyClient): Promise<voi
 			if (!alreadyLifted) {
 				client.logger.warn(
 					{ err: toError(error), guildId: softban.guildId, userId: softban.userId },
-					"[SOFTBAN_ERROR] Could not lift an expired softban. Check the bot has Ban Members there; it is tried again in ten minutes.",
+					"[SOFTBAN_ERROR] Não deu para retirar um banimento temporário expirado. Confira se a Kurova tem Banir Membros lá; nova tentativa em dez minutos.",
 				);
 				await tellSoftbanStuck(guild, softban, error);
 				continue;

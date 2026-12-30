@@ -26,7 +26,7 @@ export class LogArchive {
 		} catch (error) {
 			client.logger.warn(
 				{ err: toError(error) },
-				"[LOGS] This run could not be added to the log history, so its lines are kept in memory only.",
+				"[LOGS] Esta execução não pôde entrar no histórico de logs, então as linhas ficam só na memória.",
 			);
 			return;
 		}
@@ -53,7 +53,7 @@ export class LogArchive {
 					context: JSON.stringify(record.context),
 				})),
 			);
-			if (this.failing) logger.info("[LOGS] The database is taking log lines again.");
+			if (this.failing) logger.info("[LOGS] O banco voltou a aceitar linhas de log.");
 			this.failing = false;
 		} catch (error) {
 			this.ring.putBack(records);
@@ -61,7 +61,7 @@ export class LogArchive {
 			if (!this.failing) {
 				logger.warn(
 					{ err: toError(error) },
-					"[LOGS] Log lines could not be saved. They are held in memory until the database answers.",
+					"[LOGS] Não deu para salvar as linhas de log. Elas ficam na memória até o banco responder.",
 				);
 			}
 			this.failing = true;
@@ -76,7 +76,7 @@ export class LogArchive {
 		try {
 			await endLogRun(this.ring.run.id, new Date());
 		} catch (error) {
-			logger.debug({ err: toError(error) }, "[LOGS] The end of this run could not be recorded.");
+			logger.debug({ err: toError(error) }, "[LOGS] Não deu para registrar o fim desta execução.");
 		}
 	}
 }

@@ -1818,6 +1818,7 @@
 		"couldNotShutDown": "{{bot}} could not be shut down.",
 		"levelError": "Failures only",
 		"levelAll": "All",
+		"levelTraceName": "Trace",
 		"levelDebugName": "Debug",
 		"levelInfoName": "Info",
 		"levelWarnName": "Warnings",

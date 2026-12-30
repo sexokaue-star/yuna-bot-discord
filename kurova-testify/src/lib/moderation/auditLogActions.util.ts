@@ -189,7 +189,7 @@ async function tried(
 	} catch (error) {
 		client.logger.warn(
 			{ err: toError(error), guildId: guild.id, channelId },
-			"[AUDIT_LOG] A test post did not arrive.",
+			"[AUDIT_LOG] Uma publicação de teste não chegou.",
 		);
 		return lost("O Discord não aceitou a mensagem. Tente de novo em instantes.");
 	}

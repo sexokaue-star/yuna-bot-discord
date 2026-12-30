@@ -1873,6 +1873,7 @@
 		"couldNotShutDown": "Non è stato possibile spegnere {{bot}}.",
 		"levelError": "Solo errori",
 		"levelAll": "Tutti",
+		"levelTraceName": "Traccia",
 		"levelDebugName": "Debug",
 		"levelInfoName": "Info",
 		"levelWarnName": "Avvertimenti",

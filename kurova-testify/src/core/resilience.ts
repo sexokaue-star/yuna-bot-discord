@@ -40,9 +40,9 @@ export function reportSurvivable(
 	if (refusal !== null) {
 		logger.warn(
 			{ scope, status: refusal, ...repeated },
-			`[${scope}] Discord's gateway refused the connection (${String(refusal)})` +
-				(verdict.suppressed > 0 ? `, ${String(verdict.suppressed)} more times since the last line` : "") +
-				". The bot is retrying on its own; check https://discordstatus.com if this keeps repeating.",
+			`[${scope}] O gateway do Discord recusou a conexão (${String(refusal)})` +
+				(verdict.suppressed > 0 ? `, mais ${String(verdict.suppressed)} vezes desde a última linha` : "") +
+				". A Kurova está tentando de novo sozinha; confira https://discordstatus.com se continuar repetindo.",
 		);
 		return;
 	}
@@ -50,7 +50,7 @@ export function reportSurvivable(
 	logger.error(
 		{ err: error, scope, ...repeated },
 		verdict.suppressed > 0
-			? `[${scope}] Still failing — ${String(verdict.suppressed)} more since the last line. The bot is still running.`
-			: `[${scope}] Something failed and was contained. The bot is still running.`,
+			? `[${scope}] Ainda falhando — mais ${String(verdict.suppressed)} desde a última linha. A Kurova continua rodando.`
+			: `[${scope}] Algo falhou e foi contido. A Kurova continua rodando.`,
 	);
 }

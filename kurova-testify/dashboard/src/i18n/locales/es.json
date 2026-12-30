@@ -1873,6 +1873,7 @@
 		"couldNotShutDown": "No se ha podido apagar {{bot}}.",
 		"levelError": "Solo fallos",
 		"levelAll": "Todo",
+		"levelTraceName": "Rastreo",
 		"levelDebugName": "Depuración",
 		"levelInfoName": "Información",
 		"levelWarnName": "Advertencias",

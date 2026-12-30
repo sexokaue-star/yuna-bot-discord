@@ -15,7 +15,7 @@ export async function deliverDueReminders(client: TestifyClient, now: Date = new
 			if (where === null) {
 				client.logger.debug(
 					{ userId: reminder.userId },
-					"[REMINDERS] A reminder could not reach its owner by channel or DM, so it was dropped.",
+					"[REMINDERS] Um lembrete não alcançou o dono por canal nem por mensagem direta, então foi descartado.",
 				);
 			} else {
 				recordAction(client, "reminder_sent", reminder.guildId);
@@ -26,8 +26,8 @@ export async function deliverDueReminders(client: TestifyClient, now: Date = new
 			client.logger.warn(
 				{ err: toError(error), userId: reminder.userId },
 				stale
-					? "[REMINDERS] A reminder a day overdue still could not be sent, so it was dropped."
-					: "[REMINDERS] A reminder could not be sent. It will be tried again in a couple of minutes.",
+					? "[REMINDERS] Um lembrete atrasado há um dia ainda não pôde ser enviado, então foi descartado."
+					: "[REMINDERS] Um lembrete não pôde ser enviado. Nova tentativa em alguns minutos.",
 			);
 			if (stale) await finishReminder(reminder.id);
 		}

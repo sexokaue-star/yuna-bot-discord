@@ -9,7 +9,7 @@ describe("logLine", () => {
 		const context = { command: "warn create", userId: "900000000000000001", durationMs: 6_100, note: "" };
 
 		expect(logLine({ at, level: "warn", message: "[COMMAND] /warn was slow.", context }, painter(false))).toBe(
-			'09:05:07 WARN  [COMMAND] /warn was slow.  command=warn create userId=900000000000000001 durationMs=6100 note=""',
+			'09:05:07 AVISO      [COMMAND] /warn was slow.  command=warn create userId=900000000000000001 durationMs=6100 note=""',
 		);
 	});
 
@@ -29,13 +29,13 @@ describe("logLine", () => {
 			painter(false),
 		).split("\n");
 
-		expect(lines[0]).toBe("09:05:07 ERROR [X_ERROR] Failed.");
+		expect(lines[0]).toBe("09:05:07 ERRO       [X_ERROR] Failed.");
 		expect(lines[1]?.trim()).toBe("Error: Missing Access");
 		const [code, caused, cause] = lines
 			.map((line) => line.trim())
 			.filter((line) => !line.startsWith("at "))
 			.slice(2);
-		expect([code, caused, cause]).toEqual(["code: 50001", "caused by", "Error: socket closed"]);
+		expect([code, caused, cause]).toEqual(["code: 50001", "causado por", "Error: socket closed"]);
 	});
 
 	it("writes out the codes in a server's name that would clear or recolour the terminal", () => {
@@ -44,6 +44,6 @@ describe("logLine", () => {
 			painter(false),
 		);
 
-		expect(line).toBe("09:05:07 INFO  [GUILD] Added.  guildName=a\\x1b[2Jb\\x07");
+		expect(line).toBe("09:05:07 INFORMAÇÃO [GUILD] Added.  guildName=a\\x1b[2Jb\\x07");
 	});
 });

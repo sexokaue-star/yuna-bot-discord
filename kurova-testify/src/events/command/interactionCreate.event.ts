@@ -114,7 +114,7 @@ export default defineEvent({
 					const ageMs = Date.now() - interaction.createdTimestamp;
 					client.logger.trace(
 						{ command: name, ageMs },
-						"[AUTOCOMPLETE] Answered an interaction that had already expired.",
+						"[AUTOCOMPLETE] Interação respondida depois de já ter expirado.",
 					);
 				} else if (!reportDatabaseTrouble(client.logger, "AUTOCOMPLETE", error)) {
 					// Every keystroke asks again, so one broken lookup would write a line a letter.
@@ -122,7 +122,7 @@ export default defineEvent({
 					if (repeated !== null) {
 						client.logger.error(
 							{ command: name, guildId: interaction.guildId, ...repeated, err: toError(error) },
-							`[AUTOCOMPLETE_ERROR] The suggestions for /${name} failed.`,
+							`[AUTOCOMPLETE_ERROR] As sugestões de /${name} falharam.`,
 						);
 					}
 				}
@@ -141,7 +141,7 @@ export default defineEvent({
 			if (!command) {
 				client.logger.warn(
 					{ command: interaction.commandName },
-					"[COMMAND] Received a slash command the bot does not have. Reload Discord if it was removed.",
+					"[COMMAND] Comando de barra recebido que a Kurova não tem. Recarregue o Discord se ele foi removido.",
 				);
 				return;
 			}

@@ -50,11 +50,20 @@ describe("bannerLines", () => {
 	it("reports the facts it was given and what the loader found, each with an icon", () => {
 		const text = bannerLines(FACTS, painter(false)).join("\n");
 
-		for (const fact of ["Testify", "48,213", "1,843ms", "t?", "every server", "87 loaded", "16 loaded", "8 loaded"]) {
+		for (const fact of [
+			"Testify",
+			"48,213",
+			"1,843ms",
+			"t?",
+			"every server",
+			"87 carregados",
+			"16 carregados",
+			"8 carregados",
+		]) {
 			expect(text).toContain(fact);
 		}
 		expect(text).toContain("🤖");
-		expect(text).toContain("📦 Loaded from disk");
+		expect(text).toContain("📦 Carregado do disco");
 	});
 
 	it("is coloured only for a terminal", () => {
@@ -164,11 +173,11 @@ describe("printBanner", () => {
 	/** Shown while watching, so a developer knows saving will restart the bot. */
 	it("mentions hot reload only in development", () => {
 		printBanner(clientFor("development"), ready, "t?", "every server", loaded);
-		expect(written).toContain("Hot reload");
+		expect(written).toContain("Recarregamento automático");
 
 		written = "";
 		printBanner(clientFor(), ready, "t?", "every server", loaded);
-		expect(written).not.toContain("Hot reload");
+		expect(written).not.toContain("Recarregamento automático");
 	});
 });
 

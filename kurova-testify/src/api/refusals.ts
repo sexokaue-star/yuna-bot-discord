@@ -26,7 +26,7 @@ export class RefusalTally {
 	#tell(): void {
 		this.#logger.info(
 			{ refused: Object.fromEntries(this.#counts) },
-			"[API_REFUSED] Requests turned away in the last hour, by reason. LOG_LEVEL=debug names each one.",
+			"[API_REFUSED] Requisições recusadas na última hora, por motivo. Com LOG_LEVEL=debug, cada uma é nomeada.",
 		);
 		this.#counts.clear();
 	}

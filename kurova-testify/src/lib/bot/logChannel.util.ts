@@ -27,7 +27,7 @@ export async function postToLogChannel(
 	if (repeated !== null) {
 		client.logger.warn(
 			{ ...problem, channelId, ...repeated },
-			"[LOG_CHANNEL] Could not post to a log channel. Check the ID is a text channel the bot can send messages and embeds in.",
+			"[LOG_CHANNEL] Não deu para publicar em um canal de registros. Confira se o ID é de um canal de texto onde a Kurova pode enviar mensagens e embeds.",
 		);
 	}
 	return null;

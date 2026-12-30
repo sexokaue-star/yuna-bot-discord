@@ -276,7 +276,7 @@ export async function statusReport(client: TestifyClient, sources: StatusSources
 				firstStatusSampleAt().then((first) => first?.getTime() ?? null),
 			]);
 		} catch (error) {
-			client.logger.debug({ err: toError(error) }, "[STATUS] Could not read the heartbeat history.");
+			client.logger.debug({ err: toError(error) }, "[STATUS] Não deu para ler o histórico de batimentos.");
 		}
 	}
 

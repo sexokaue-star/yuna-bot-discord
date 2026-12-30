@@ -94,7 +94,7 @@ export async function sendGoodbye(client: TestifyClient, member: GuildMember | P
 	await channel.send(farewellFor(member, settings)).catch((error: unknown) => {
 		client.logger.warn(
 			{ err: toError(error), guildId: member.guild.id },
-			"[GOODBYE] Could not post the goodbye. Check the bot can still send messages in that channel.",
+			"[GOODBYE] Não deu para publicar a despedida. Confira se a Kurova ainda pode enviar mensagens naquele canal.",
 		);
 	});
 }

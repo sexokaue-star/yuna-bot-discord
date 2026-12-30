@@ -37,7 +37,10 @@ export async function flushActivity(logger: Pick<Logger, "debug" | "warn">): Pro
 	} catch (error) {
 		activity.restore(error instanceof UnsavedActivity ? error.unsaved : batch);
 		if (reportStorageFull(logger, "INSIGHTS", error)) return;
-		logger.warn({ err: toError(error) }, "[INSIGHTS] Could not save activity counts. They will be retried.");
+		logger.warn(
+			{ err: toError(error) },
+			"[INSIGHTS] Não deu para salvar as contagens de atividade. Nova tentativa depois.",
+		);
 	}
 }
 
@@ -49,7 +52,7 @@ export function countMove(
 ): void {
 	recordMove({ guildId: member.guild.id, userId: member.id, username: member.user.username, kind }).catch(
 		(error: unknown) => {
-			client.logger.debug({ err: toError(error) }, "[INSIGHTS] Could not record a member joining or leaving");
+			client.logger.debug({ err: toError(error) }, "[INSIGHTS] Não deu para registrar a entrada ou saída de um membro");
 		},
 	);
 }

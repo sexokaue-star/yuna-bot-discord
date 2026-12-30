@@ -178,7 +178,7 @@ function noteSlow(client: TestifyClient, interaction: CommandInput, command: Com
 	const fields = attemptFields(interaction, { label: command.name, command, durationMs });
 	client.logger.warn(
 		{ ...fields, ...repeated },
-		`[COMMAND] /${fields.command} took ${formatMs(durationMs)} to answer.`,
+		`[COMMAND] /${fields.command} levou ${formatMs(durationMs)} para responder.`,
 	);
 }
 
@@ -192,7 +192,10 @@ async function reportFailure(
 	const fields = attemptFields(interaction, attempt);
 	if (error instanceof UserFacingError || error instanceof SetupError) {
 		if (error instanceof SetupError)
-			client.logger.warn({ ...fields, err: error }, "[SETUP] A command needs a setting this bot does not have.");
+			client.logger.warn(
+				{ ...fields, err: error },
+				"[SETUP] Um comando precisa de uma configuração que a Kurova não tem.",
+			);
 		await tell(interaction, failureEmbed(error.message));
 		return null;
 	}
@@ -204,8 +207,13 @@ async function reportFailure(
 			status: error.status,
 			err: error,
 		};
-		if (error.theirs) client.logger.warn(context, "[SERVICE] An outside service did not answer, so a command failed.");
-		else client.logger.error(context, "[SERVICE_ERROR] An outside service refused a request, or its answer changed.");
+		if (error.theirs)
+			client.logger.warn(context, "[SERVICE] Um serviço externo não respondeu, então um comando falhou.");
+		else
+			client.logger.error(
+				context,
+				"[SERVICE_ERROR] Um serviço externo recusou uma requisição, ou a resposta dele mudou.",
+			);
 		const message = say(readerLanguage(interaction), "serviceDown", { service: error.service });
 		await tell(interaction, failureEmbed(message));
 		return null;
@@ -227,7 +235,7 @@ async function reportFailure(
 	if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownInteraction) {
 		client.logger.warn(
 			fields,
-			"[COMMAND] Discord closed an interaction before it was answered. The bot or the network was slow.",
+			"[COMMAND] O Discord fechou uma interação antes da resposta. A Kurova ou a rede estava lenta.",
 		);
 		return null;
 	}
@@ -235,7 +243,7 @@ async function reportFailure(
 	const reference = errorReference();
 	client.logger.error(
 		{ reference, ...fields, err: toError(error) },
-		`[COMMAND_ERROR] ${command === undefined ? `The ${label} ${fields.surface}` : `/${fields.command}`} failed. Its reference is ${reference}.`,
+		`[COMMAND_ERROR] ${command === undefined ? `O ${label} (${fields.surface})` : `/${fields.command}`} falhou. A referência é ${reference}.`,
 	);
 	const language = readerLanguage(interaction);
 	const doing =

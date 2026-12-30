@@ -232,7 +232,7 @@ async function updateRepost(client: TestifyClient, guild: Guild, post: StoredSta
 			if (!lacksAccess(error)) throw error;
 			client.logger.warn(
 				{ guildId: guild.id, boardId: board.id, messageId: post.messageId },
-				"[STARBOARD] I cannot update a repost's stars. Give me View Channel and Send Messages in the board's channel.",
+				"[STARBOARD] Não consigo atualizar as estrelas de uma republicação. Dê Ver Canal e Enviar Mensagens no canal do quadro.",
 			);
 		});
 }
@@ -261,10 +261,10 @@ export async function handleStarChange(
 		if (lacksAccess(error)) {
 			client.logger.warn(
 				where,
-				"[STARBOARD] I cannot read a starred message. Give me View Channel and Read Message History in its channel.",
+				"[STARBOARD] Não consigo ler uma mensagem destacada. Dê Ver Canal e Ler Histórico de Mensagens no canal dela.",
 			);
 		} else {
-			client.logger.debug({ ...where, err: toError(error) }, "[STARBOARD] A starred message was gone.");
+			client.logger.debug({ ...where, err: toError(error) }, "[STARBOARD] Uma mensagem destacada sumiu.");
 		}
 		return null;
 	};
@@ -321,7 +321,7 @@ export async function handleStarChange(
 	// Every way out short of a repost lets go of the claim, so the message can still make it once the board is fixed.
 	if (board?.isSendable() !== true) {
 		await deleteStarPost(guild.id, message.id);
-		client.logger.warn(where, "[STARBOARD] The board's channel is gone. Pick another with /starboard.");
+		client.logger.warn(where, "[STARBOARD] O canal do quadro sumiu. Escolha outro no painel.");
 		return;
 	}
 	const sent = await board
@@ -331,7 +331,7 @@ export async function handleStarChange(
 			if (!lacksAccess(error)) throw error;
 			client.logger.warn(
 				{ ...where, boardId: board.id },
-				"[STARBOARD] I cannot post on the board. Give me View Channel, Send Messages and Embed Links in its channel.",
+				"[STARBOARD] Não consigo publicar no quadro. Dê Ver Canal, Enviar Mensagens e Incorporar Links no canal dele.",
 			);
 			return null;
 		});

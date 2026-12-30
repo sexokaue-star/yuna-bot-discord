@@ -24,7 +24,7 @@ export async function buildIndexes(logger: Logger, longestWaitMs = LONGEST_WAIT_
 	const built = buildAll(logger).then(() => true);
 	if (await Promise.race([built, sleep(longestWaitMs, false, { ref: false })])) return;
 
-	logger.warn("[DATABASE] The database is still building its indexes. The bot starts without waiting any longer.");
+	logger.warn("[DATABASE] O banco ainda está criando os índices. A Kurova inicia sem esperar mais.");
 }
 
 async function buildAll(logger: Logger): Promise<void> {
@@ -65,7 +65,7 @@ async function buildOne(model: AnyModel, keys: IndexDefinition, options: IndexOp
 	} catch (error) {
 		logger.warn(
 			{ err: toError(error), collection: name, index: Object.keys(keys) },
-			`[DATABASE] Could not build an index on ${name}, so its records may be saved twice or read slowly.`,
+			`[DATABASE] Não deu para criar um índice em ${name}, então os registros podem ser salvos duas vezes ou lidos devagar.`,
 		);
 	}
 }
@@ -75,6 +75,9 @@ async function dropIndex(collection: string, index: string, logger: Logger): Pro
 		await mongoose.connection.collection(collection).dropIndex(index);
 	} catch (error) {
 		if (error instanceof mongo.MongoServerError && NOTHING_TO_DROP.has(error.codeName ?? "")) return;
-		logger.warn({ err: toError(error), collection }, `[DATABASE] Could not drop an old index on ${collection}.`);
+		logger.warn(
+			{ err: toError(error), collection },
+			`[DATABASE] Não deu para remover um índice antigo de ${collection}.`,
+		);
 	}
 }

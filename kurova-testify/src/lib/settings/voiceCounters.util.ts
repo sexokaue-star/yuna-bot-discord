@@ -28,7 +28,7 @@ export function refreshVoiceCounters(client: TestifyClient, guild: Guild): void 
 	void syncVoiceCounters(client, guild).catch((error: unknown) => {
 		client.logger.warn(
 			{ err: toError(error), guildId: guild.id },
-			"[MEMBER_COUNT] Could not bring the counter channels up to date.",
+			"[MEMBER_COUNT] Não deu para atualizar os canais contadores.",
 		);
 	});
 }
@@ -66,7 +66,7 @@ async function rename(client: TestifyClient, guild: Guild, channelId: string | n
 	} catch (error) {
 		client.logger.debug(
 			{ err: toError(error), guildId: guild.id, channelId },
-			"[MEMBER_COUNT] Could not rename a counter channel, most likely because Discord rate-limits renames.",
+			"[MEMBER_COUNT] Não deu para renomear um canal contador, provavelmente pelo limite de renomeações do Discord.",
 		);
 	}
 }

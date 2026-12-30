@@ -39,13 +39,13 @@ async function dateOldDirectMessages(logger: Logger): Promise<void> {
 		if (dated > 0) {
 			logger.info(
 				{ dated },
-				`[DATABASE] Dated ${String(dated)} direct messages an older version kept, so they are deleted 90 days after they were sent.`,
+				`[DATABASE] ${String(dated)} mensagens diretas guardadas por uma versão antiga foram datadas, então são apagadas 90 dias depois do envio.`,
 			);
 		}
 	} catch (error) {
 		logger.warn(
 			{ err: toError(error) },
-			"[DATABASE] Could not date the direct messages an older version kept. They are tried again at the next start.",
+			"[DATABASE] Não deu para datar as mensagens diretas guardadas por uma versão antiga. Nova tentativa na próxima inicialização.",
 		);
 	}
 }
@@ -90,7 +90,7 @@ async function main(): Promise<void> {
 	for (const { feature, because } of pulled) {
 		logger.info(
 			{ feature, because },
-			`[FEATURES] ${BOT_FEATURES[feature].label} is off too, because it needs ${BOT_FEATURES[because].label}.`,
+			`[FEATURES] ${BOT_FEATURES[feature].label} também está desligado, porque precisa de ${BOT_FEATURES[because].label}.`,
 		);
 	}
 

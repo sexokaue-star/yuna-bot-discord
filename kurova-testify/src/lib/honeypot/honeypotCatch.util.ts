@@ -83,7 +83,7 @@ export async function watchHoneypot(message: Message, client: TestifyClient): Pr
 			if (repeats !== null) {
 				client.logger.warn(
 					{ ...about, ...repeats },
-					"[HONEYPOT] Somebody posted in the trap channel and cannot be removed. The bot needs Ban Members and a role above theirs.",
+					"[HONEYPOT] Alguém publicou no canal armadilha e não pode ser removido. A Kurova precisa de Banir Membros e de um cargo acima do dele.",
 				);
 			}
 			return true;
@@ -105,7 +105,7 @@ export async function watchHoneypot(message: Message, client: TestifyClient): Pr
 		if (repeats !== null) {
 			client.logger.error(
 				{ ...about, err: toError(error), ...repeats },
-				"[HONEYPOT] Could not remove somebody who posted in the trap channel.",
+				"[HONEYPOT] Não deu para remover alguém que publicou no canal armadilha.",
 			);
 		}
 	}
@@ -203,7 +203,7 @@ async function softban(
 	} catch (error) {
 		client.logger.warn(
 			{ err: toError(error), guildId: guild.id, userId: author.id },
-			"[HONEYPOT] Could not lift a ban straight away. The softban job tries again within two minutes.",
+			"[HONEYPOT] Não deu para retirar um banimento de imediato. A tarefa de banimento temporário tenta de novo em dois minutos.",
 		);
 		return "banned";
 	}
@@ -229,7 +229,7 @@ async function recordCatch(message: TrapMessage, caught: Caught, client: Testify
 		if (reportDatabaseTrouble(client.logger, "HONEYPOT", error)) return;
 		client.logger.error(
 			{ err: toError(error), guildId: guild.id, userId: author.id },
-			"[HONEYPOT] Removed somebody who posted in the trap channel, but could not add them to the count.",
+			"[HONEYPOT] Alguém que publicou no canal armadilha foi removido, mas não deu para somar na contagem.",
 		);
 	});
 }

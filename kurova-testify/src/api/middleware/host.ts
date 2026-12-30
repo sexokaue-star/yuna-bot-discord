@@ -64,7 +64,7 @@ export function refuseUnknownHost(env: Env): ReturnType<typeof createMiddleware<
 					.get("client")
 					.logger.warn(
 						{ host: hostname, configured: env.DASHBOARD_BASE_URL },
-						"[API] Refused a request addressed to a name this server does not answer to. If people reach the dashboard there, set DASHBOARD_BASE_URL to it and add its sign-in redirect in the Developer Portal, or sign-in fails.",
+						"[API] Requisição recusada para um nome que este servidor não atende. Se o painel é acessado por ele, defina DASHBOARD_BASE_URL com esse endereço e adicione o redirecionamento de login no Portal do Desenvolvedor, ou o login falha.",
 					);
 			}
 			// A person reads a browser's answer, so it gets a page saying what to change; anything else gets the problem.

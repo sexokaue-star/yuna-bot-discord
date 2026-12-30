@@ -28,7 +28,7 @@ export async function applyLevelRewards(
 	if (me?.permissions.has(PermissionFlagsBits.ManageRoles) !== true) {
 		logger?.warn(
 			{ guildId: member.guild.id },
-			"[LEVELLING] Cannot hand out level rewards without the Manage Roles permission. Grant it, or clear the rewards.",
+			"[LEVELLING] Sem a permissão Gerenciar Cargos não dá para entregar recompensas de nível. Conceda a permissão ou limpe as recompensas.",
 		);
 
 		return { ...noChange(), skipped: [...change.add, ...change.remove] };
@@ -55,7 +55,7 @@ export async function applyLevelRewards(
 			await member.roles.add(role, `Alcançou o nível ${level}`);
 			outcome.added.push(roleId);
 		} catch (error) {
-			logger?.warn({ err: toError(error), roleId }, "[LEVELLING] Failed to add a level reward role");
+			logger?.warn({ err: toError(error), roleId }, "[LEVELLING] Falha ao adicionar um cargo de recompensa de nível");
 			outcome.skipped.push(roleId);
 		}
 	}
@@ -68,7 +68,7 @@ export async function applyLevelRewards(
 			await member.roles.remove(role, `Substituído no nível ${level}`);
 			outcome.removed.push(roleId);
 		} catch (error) {
-			logger?.warn({ err: toError(error), roleId }, "[LEVELLING] Failed to remove a superseded reward role");
+			logger?.warn({ err: toError(error), roleId }, "[LEVELLING] Falha ao remover um cargo de recompensa substituído");
 			outcome.skipped.push(roleId);
 		}
 	}

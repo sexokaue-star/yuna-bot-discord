@@ -151,22 +151,22 @@ export async function connectDatabase(options: ConnectOptions): Promise<typeof m
 	mongoose.connection.on("disconnected", () => {
 		// Only worth saying after a connection has been lost, and not when shutting down closed it.
 		if (everConnected && !closing)
-			options.logger.warn("[DATABASE] Lost the connection to MongoDB. Mongoose is reconnecting on its own.");
+			options.logger.warn("[DATABASE] Conexão com o MongoDB perdida. O Mongoose está reconectando sozinho.");
 	});
 	mongoose.connection.on("reconnected", () => {
-		options.logger.info("[DATABASE] Reconnected to MongoDB.");
+		options.logger.info("[DATABASE] Reconectado ao MongoDB.");
 	});
 	mongoose.connection.on("error", (error: unknown) => {
 		// The retry loop below reports a failure to connect, so this would only say the same thing twice.
 		if (everConnected && !closing)
-			options.logger.error({ err: toError(error) }, "[DATABASE_ERROR] The MongoDB connection reported an error.");
+			options.logger.error({ err: toError(error) }, "[DATABASE_ERROR] A conexão com o MongoDB relatou um erro.");
 	});
 
 	for (let attempt = 1; attempt <= retries; attempt += 1) {
 		try {
 			await mongoose.connect(options.uri, { serverSelectionTimeoutMS: 10_000 });
 			everConnected = true;
-			options.logger.debug({ database: mongoose.connection.name }, "[DATABASE] Connected to MongoDB.");
+			options.logger.debug({ database: mongoose.connection.name }, "[DATABASE] Conectado ao MongoDB.");
 			return mongoose;
 		} catch (error) {
 			const hopeless = isMalformed(error) || isRefusedLogin(error);
@@ -174,8 +174,8 @@ export async function connectDatabase(options: ConnectOptions): Promise<typeof m
 
 			const delay = retryDelayMs * attempt;
 			options.logger.warn(
-				`[DATABASE] Cannot reach MongoDB at ${hostOf(options.uri)} yet (try ${String(attempt)} of ${String(retries)}). ` +
-					`Trying again in ${String(delay / 1000)}s — is it running?`,
+				`[DATABASE] Ainda não dá para alcançar o MongoDB em ${hostOf(options.uri)} (tentativa ${String(attempt)} de ${String(retries)}). ` +
+					`Tentando de novo em ${String(delay / 1000)}s — ele está rodando?`,
 			);
 			await new Promise((done) => setTimeout(done, delay));
 		}

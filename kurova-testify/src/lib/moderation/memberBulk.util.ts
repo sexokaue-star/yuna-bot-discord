@@ -47,7 +47,7 @@ async function actOnOne(
 	} catch (error) {
 		(guild.client as TestifyClient).logger.debug(
 			{ err: toError(error), guildId: guild.id, userId },
-			"[MEMBERS] Discord refused one member of a bulk action. The rest carried on.",
+			"[MEMBERS] O Discord recusou um membro de uma ação em massa. O resto continuou.",
 		);
 		return { userId, username, skipped: "failed" };
 	}

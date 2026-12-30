@@ -69,7 +69,10 @@ export default defineButton({
 					);
 				}
 
-				client.logger.info({ userId: author.id, by: interaction.user.id }, "[DM_LOG] Replied to a direct message");
+				client.logger.info(
+					{ userId: author.id, by: interaction.user.id },
+					"[DM_LOG] Resposta enviada a uma mensagem direta",
+				);
 				await interaction.reply(
 					containerPayload({
 						content: truncate(

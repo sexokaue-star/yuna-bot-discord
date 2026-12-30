@@ -36,11 +36,11 @@ export async function eraseAccount(client: TestifyClient, userId: string): Promi
 				const channel = await client.channels.fetch(channelId);
 				if (channel?.isTextBased()) await channel.messages.delete(messageId);
 			} catch (error) {
-				client.logger.debug({ err: toError(error) }, "[ACCOUNT] A post of theirs could not be taken down.");
+				client.logger.debug({ err: toError(error) }, "[ACCOUNT] Uma publicação da pessoa não pôde ser removida.");
 			}
 		}),
 	);
 
-	client.logger.info("[ACCOUNT] Deleted the data one person asked the bot to forget.");
+	client.logger.info("[ACCOUNT] Dados apagados a pedido da pessoa.");
 	return analytics;
 }

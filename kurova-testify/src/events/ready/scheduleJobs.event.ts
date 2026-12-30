@@ -52,6 +52,6 @@ export default defineEvent({
 
 		every("alive", INTERVALS.aliveLineMs, () => logAlive(client));
 
-		client.logger.debug({ jobs: client.timers.names() }, "[JOBS] Scheduled the background jobs.");
+		client.logger.debug({ jobs: client.timers.names() }, "[JOBS] Tarefas em segundo plano agendadas.");
 	},
 });

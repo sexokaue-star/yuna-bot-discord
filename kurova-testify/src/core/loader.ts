@@ -2,6 +2,7 @@ import { basename, resolve, sep } from "node:path";
 import { REST, Routes } from "discord.js";
 import { globSync } from "glob";
 import { isCategory } from "@config/categories";
+import { PANEL_ONLY_COMMANDS, PANEL_ONLY_SUBCOMMANDS } from "@config/panelOnly";
 import { type Button } from "@core/button";
 import { type TestifyClient } from "@core/client";
 import { buildSlashCommand, type Command, subcommandsOf } from "@core/command";
@@ -12,6 +13,7 @@ import { SetupError, toError } from "@core/errors";
 import { ErrorThrottle } from "@core/errorThrottle";
 import { type AnyEvent } from "@core/event";
 import { MESSAGE_HANDLER, type MessageHandler } from "@core/message";
+import { panelRedirect } from "@lib/bot/panelRedirect.util";
 import { type BotFeature, partIsOff } from "@testify/shared";
 
 /** `__dirname` is `src/core` while developing and `dist/core` after a build, and both trees have the same shape. */
@@ -78,6 +80,26 @@ function withoutOffParts(command: Command, off: ReadonlySet<BotFeature>): Comman
 	return { ...command, subcommands: kept };
 }
 
+/** Configuration commands become prefix shortcuts to their panel screen; the rest is untouched. */
+function panelOnly(command: Command): Command {
+	const screen = PANEL_ONLY_COMMANDS[command.name];
+	const subScreens = PANEL_ONLY_SUBCOMMANDS[command.name];
+	if (screen === undefined && subScreens === undefined) return command;
+	if (screen !== undefined) {
+		const { options: _options, subcommands: _subcommands, autocomplete: _autocomplete, ...rest } = command;
+		return { ...rest, panelOnly: true, private: true, run: panelRedirect(screen) };
+	}
+	return {
+		...command,
+		subcommands: subcommandsOf(command).map((sub) => {
+			const subScreen = subScreens?.[sub.name];
+			if (subScreen === undefined) return sub;
+			const { options: _options, ...rest } = sub;
+			return { ...rest, panelOnly: true, private: true, run: panelRedirect(subScreen) };
+		}),
+	};
+}
+
 function loadCommands(client: TestifyClient, off: ReadonlySet<BotFeature>): number {
 	for (const file of find("commands/*/*.command.{js,ts}")) {
 		const command = importFile(file);
@@ -95,8 +117,9 @@ function loadCommands(client: TestifyClient, off: ReadonlySet<BotFeature>): numb
 		// The prefix reads an alias before a name, so an alias that is also a name would hide the command.
 		if (client.aliases.has(command.name)) fail(file, `uses the command name "${command.name}", which is an alias`);
 
-		const loadedCommand = withoutOffParts(command as unknown as Command, off);
-		if (loadedCommand === null) continue;
+		const kept = withoutOffParts(command as unknown as Command, off);
+		if (kept === null) continue;
+		const loadedCommand = panelOnly(kept);
 		client.commands.set(loadedCommand.name, loadedCommand);
 
 		const portuguese = nameLocalizationsFor(loadedCommand.name)?.pt;
@@ -118,7 +141,7 @@ function loadCommands(client: TestifyClient, off: ReadonlySet<BotFeature>): numb
 		}
 	}
 
-	return client.commands.size;
+	return [...client.commands.values()].filter((command) => command.panelOnly !== true).length;
 }
 
 function loadButtons(client: TestifyClient, off: ReadonlySet<BotFeature>): number {
@@ -200,7 +223,7 @@ function loadEvents(client: TestifyClient, off: ReadonlySet<BotFeature>): number
 				const err = toError(error);
 				const repeats = throttle.repeats(`${handler.name}:${err.name}:${err.message}`);
 				if (repeats === null) return;
-				client.logger.error({ err, event: handler.name, ...repeats }, "[EVENT_ERROR] An event handler failed.");
+				client.logger.error({ err, event: handler.name, ...repeats }, "[EVENT_ERROR] Um tratador de evento falhou.");
 			});
 		};
 
@@ -217,10 +240,11 @@ export const MAX_COMMANDS = 100;
 
 export async function publishCommands(client: TestifyClient): Promise<number> {
 	// Right-click actions have their own limit of five of each kind, apart from the hundred slash commands.
-	if (client.commands.size > MAX_COMMANDS) {
+	const slashCommands = [...client.commands.values()].filter((command) => command.panelOnly !== true);
+	if (slashCommands.length > MAX_COMMANDS) {
 		throw new SetupError(
 			[
-				`You have ${client.commands.size} commands and Discord allows ${MAX_COMMANDS}.`,
+				`You have ${slashCommands.length} commands and Discord allows ${MAX_COMMANDS}.`,
 				"",
 				"Group related ones under a shared parent rather than deleting them: move",
 				"the file into a `subcommands/` folder, then expose it with `asSubcommand()`",
@@ -234,7 +258,7 @@ export async function publishCommands(client: TestifyClient): Promise<number> {
 	const localise = localiserFor(readCommandTranslations());
 	const localisers = commandLocalisers();
 	const body = [
-		...[...client.commands.values()].map((command) => buildSlashCommand(command, localisers).toJSON()),
+		...slashCommands.map((command) => buildSlashCommand(command, localisers).toJSON()),
 		...[...client.contextMenus.values()].map((menu) => buildContextMenu(menu, localise).toJSON()),
 	];
 	const rest = new REST({ version: "10" }).setToken(client.env.DISCORD_TOKEN);
@@ -246,7 +270,7 @@ export async function publishCommands(client: TestifyClient): Promise<number> {
 
 	await rest.put(route, { body });
 
-	client.logger.debug({ count: body.length, guildId: guildId ?? null }, "[COMMANDS] Published the commands.");
+	client.logger.debug({ count: body.length, guildId: guildId ?? null }, "[COMMANDS] Comandos publicados.");
 
 	return body.length;
 }

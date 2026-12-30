@@ -13,8 +13,17 @@ const LEVEL: Record<LogLevel, (paint: Paint) => (text: string) => string> = {
 	fatal: (paint) => (text) => paint.bold(paint.onRed(text)),
 };
 
-const LEVEL_WIDTH = 5;
-const INDENT = "         ";
+const LEVEL_WIDTH = 10;
+const INDENT = "                    ";
+
+const LEVEL_NAME: Record<LogLevel, string> = {
+	trace: "DETALHE",
+	debug: "DEPURAR",
+	info: "INFORMAÇÃO",
+	warn: "AVISO",
+	error: "ERRO",
+	fatal: "FATAL",
+};
 
 /** A command as people type it, a time taken, or a Discord id: what the eye looks for in a sentence. */
 const WORTH_FINDING =
@@ -52,7 +61,7 @@ function errorLines(detail: Record<string, unknown> & { stack: string }, paint: 
 		paint.red(first),
 		...frames.map(paint.dim),
 		...rest.map(([key, value]) => `${paint.dim(`${key}:`)} ${JSON.stringify(value)}`),
-		...(cause === undefined ? [] : [paint.dim("caused by")]),
+		...(cause === undefined ? [] : [paint.dim("causado por")]),
 		...(isDetail(cause) ? errorLines(cause, paint) : cause === undefined ? [] : [JSON.stringify(cause)]),
 	];
 }
@@ -73,7 +82,7 @@ export function logLine(record: Pick<LogRecord, "at" | "level" | "message" | "co
 
 	const parts = [
 		paint.dim(new Date(at).toTimeString().slice(0, 8)),
-		colour(level.toUpperCase().padEnd(LEVEL_WIDTH)),
+		colour(LEVEL_NAME[level].padEnd(LEVEL_WIDTH)),
 		...(tag === null ? [] : [paint.bold((quiet || level === "info" ? paint.magenta : colour)(`[${tag[1] ?? ""}]`))]),
 		quiet ? paint.dim(said) : sentence(said, paint),
 		...(fields.length === 0 ? [] : [` ${fields.join(" ")}`]),

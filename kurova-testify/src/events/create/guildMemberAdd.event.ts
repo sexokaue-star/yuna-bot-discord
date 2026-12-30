@@ -34,7 +34,7 @@ export default defineEvent({
 					if (role !== undefined && isPowerful(role)) {
 						client.logger.warn(
 							{ roleId, guildId: member.guild.id },
-							"[AUTO_ROLE] Did not give a role on join, because it now carries moderation or admin permissions. Choose another with /auto-role.",
+							"[AUTO_ROLE] Cargo não dado na entrada, porque agora ele tem permissões de moderação ou administração. Escolha outro com /cargo-automatico.",
 						);
 						return;
 					}
@@ -42,7 +42,7 @@ export default defineEvent({
 					await member.roles.add(roleId, "Cargo automático").catch((error: unknown) => {
 						client.logger.warn(
 							{ err: toError(error), roleId, guildId: member.guild.id },
-							"[AUTO_ROLE] Could not give a role on join. Check the role sits below the bot's highest role.",
+							"[AUTO_ROLE] Não deu para dar um cargo na entrada. Confira se o cargo fica abaixo do maior cargo da Kurova.",
 						);
 					});
 				}),
@@ -59,7 +59,7 @@ export default defineEvent({
 				const greeting = await greetingFor(member, welcome, settings, memberCount).catch((error: unknown) => {
 					client.logger.warn(
 						{ err: toError(error), guildId: member.guild.id },
-						"[WELCOME] Could not build the greeting",
+						"[WELCOME] Não deu para montar a saudação",
 					);
 					return null;
 				});
@@ -68,7 +68,7 @@ export default defineEvent({
 					await channel.send(greeting).catch((error: unknown) => {
 						client.logger.warn(
 							{ err: toError(error), guildId: member.guild.id, channelId: channel.id },
-							"[WELCOME] Could not post the welcome message. Check the bot can post and embed links in that channel.",
+							"[WELCOME] Não deu para publicar a mensagem de boas-vindas. Confira se a Kurova pode publicar e incorporar links naquele canal.",
 						);
 					});
 				}

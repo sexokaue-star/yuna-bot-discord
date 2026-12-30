@@ -87,7 +87,9 @@ describe("applyRaidSettings", () => {
 
 	it("refuses a channel it cannot post in, @everyone, and a role from somewhere else", async () => {
 		jest.mocked(canPostIn).mockReturnValue(false);
-		await expect(applyRaidSettings(guild, { alertChannelId: CHANNEL }, null, true)).rejects.toThrow(/Não consigo postar/);
+		await expect(applyRaidSettings(guild, { alertChannelId: CHANNEL }, null, true)).rejects.toThrow(
+			/Não consigo postar/,
+		);
 
 		await expect(applyRaidSettings(guild, { pingRoleId: GUILD }, null, true)).rejects.toThrow(/@everyone/);
 		await expect(applyRaidSettings(guild, { pingRoleId: "300000000000000999" }, null, true)).rejects.toThrow(
@@ -257,7 +259,11 @@ describe("guardJoin", () => {
 		}
 
 		const titles = guild.send.mock.calls.map((call) => /## ([^\\"]+)/.exec(JSON.stringify(call[0]))?.[1]);
-		expect(titles).toEqual(["<:kv_escudo:1587535661680824592> Conta nova segurada", "<:kv_escudo:1587535661680824592> Conta nova segurada", "<:kv_aviso:1587535513764765747> As entradas dispararam"]);
+		expect(titles).toEqual([
+			"<:kv_escudo:1587535661680824592> Conta nova segurada",
+			"<:kv_escudo:1587535661680824592> Conta nova segurada",
+			"<:kv_aviso:1587535513764765747> As entradas dispararam",
+		]);
 	});
 
 	it("counts each account it held back, by server", async () => {
@@ -284,6 +290,6 @@ describe("guardJoin", () => {
 		await expect(
 			guardJoin(logged, memberOf(guildWith()) as unknown as GuildMember, new JoinWatch(), NOW),
 		).resolves.toBeUndefined();
-		expect(warn).toHaveBeenCalledWith(expect.anything(), "[RAID] Could not check a join");
+		expect(warn).toHaveBeenCalledWith(expect.anything(), "[RAID] Não deu para verificar uma entrada");
 	});
 });

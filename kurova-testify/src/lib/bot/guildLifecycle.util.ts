@@ -87,7 +87,7 @@ export async function announceGuildChange(client: TestifyClient, guild: Guild, k
 
 	client.logger.info(
 		{ guildId: guild.id, guildName: guild.name, members: guild.memberCount, servers: client.guilds.cache.size },
-		kind === "joined" ? "[GUILD] Added to a server." : "[GUILD] Removed from a server.",
+		kind === "joined" ? "[GUILD] Adicionada a um servidor." : "[GUILD] Removida de um servidor.",
 	);
 
 	if (channelId === undefined) return;

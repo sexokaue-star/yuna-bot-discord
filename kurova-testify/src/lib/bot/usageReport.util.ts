@@ -71,7 +71,7 @@ async function earlier<T>(client: TestifyClient, work: Promise<T>, none: T): Pro
 	try {
 		return await work;
 	} catch (error) {
-		client.logger.debug({ err: toError(error) }, "[ANALYTICS] The counts from before Shardlens could not be read.");
+		client.logger.debug({ err: toError(error) }, "[ANALYTICS] Não deu para ler as contagens anteriores às análises.");
 		return none;
 	}
 }

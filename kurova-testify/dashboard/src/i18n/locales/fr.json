@@ -1873,6 +1873,7 @@
 		"couldNotShutDown": "{{bot}} n’a pas pu être arrêté.",
 		"levelError": "Échecs uniquement",
 		"levelAll": "Tout",
+		"levelTraceName": "Trace",
 		"levelDebugName": "Débogage",
 		"levelInfoName": "Info",
 		"levelWarnName": "Avertissements",

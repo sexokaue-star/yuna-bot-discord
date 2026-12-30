@@ -84,7 +84,7 @@ export async function reportOwnerAttempt(
 			guildId: input.guildId,
 			options: givenOptions(input, command),
 		},
-		"[OWNER_COMMAND] Somebody who is not an owner tried an owner-only command. It was refused and nothing ran.",
+		"[OWNER_COMMAND] Alguém que não é dono tentou um comando só do dono. Foi recusado e nada rodou.",
 	);
 
 	const held = throttle.admit(`${input.user.id}:${command.name}`, Date.now());
@@ -130,7 +130,7 @@ export function evalLogMessage(input: CommandInput, record: EvalRecord): Message
 export async function reportEval(client: TestifyClient, input: CommandInput, record: EvalRecord): Promise<void> {
 	client.logger.warn(
 		{ userId: input.user.id, guildId: input.guildId, code: record.code, failed: record.failed },
-		"[EVAL] The owner ran /eval.",
+		"[EVAL] O dono executou /eval.",
 	);
 
 	const channelId = ownerLogChannel(client);

@@ -106,7 +106,7 @@ export function inviterGreeting(facts: GreetingFacts): MessageCreateOptions {
 		"",
 		`**Veja o que ela faz** — \`/ajuda\`, ou ${inlineCode(`${facts.prefix}ajuda`)} em qualquer canal.`,
 		setUp,
-		`**Mude o prefixo** — \`/prefixo\`, se ${inlineCode(facts.prefix)} entrar em conflito com outro bot.`,
+		`**Mude o prefixo** — no painel, com \`/painel\`, se ${inlineCode(facts.prefix)} entrar em conflito com outro bot.`,
 		"",
 		`-# Você recebeu esta mensagem porque adicionou ${facts.bot} a ${server}.`,
 		...(facts.partner === null ? [] : [partnerNote(facts.partner)]),
@@ -149,15 +149,21 @@ export async function greetInviter(client: TestifyClient, guild: Guild, options:
 		});
 
 		await found.user.send(containerPayload(message));
-		client.logger.debug({ guildId: guild.id, source: found.source }, "[GUILD] Sent the getting-started message.");
+		client.logger.debug(
+			{ guildId: guild.id, source: found.source },
+			"[GUILD] Mensagem de boas-vindas inicial enviada.",
+		);
 	} catch (error) {
 		const closed = error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.CannotSendMessagesToThisUser;
 		if (closed) {
-			client.logger.debug({ guildId: guild.id }, "[GUILD] Whoever added the bot has their direct messages closed.");
+			client.logger.debug(
+				{ guildId: guild.id },
+				"[GUILD] Quem adicionou a Kurova está com as mensagens diretas fechadas.",
+			);
 		} else {
 			client.logger.warn(
 				{ err: toError(error), guildId: guild.id },
-				"[GUILD] Could not send the getting-started message. The bot joined normally.",
+				"[GUILD] Não deu para enviar a mensagem de boas-vindas inicial. A Kurova entrou normalmente.",
 			);
 		}
 	}

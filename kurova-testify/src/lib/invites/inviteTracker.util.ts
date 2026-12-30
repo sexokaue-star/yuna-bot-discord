@@ -145,7 +145,10 @@ export async function trackJoin(client: TestifyClient, member: GuildMember): Pro
 		}
 		return code === null ? null : { code, vanity, inviterId: invite?.inviterId ?? null };
 	}).catch((error: unknown) => {
-		client.logger.warn({ err: toError(error), guildId: guild.id }, "[INVITES] Could not record how a member joined.");
+		client.logger.warn(
+			{ err: toError(error), guildId: guild.id },
+			"[INVITES] Não deu para registrar como um membro entrou.",
+		);
 		return null;
 	});
 }
@@ -159,7 +162,7 @@ async function postJoin(
 ): Promise<void> {
 	const channel = await guild.channels.fetch(channelId).catch(() => null);
 	if (channel?.isSendable() !== true) {
-		client.logger.debug({ guildId: guild.id }, "[INVITES] The invite log channel cannot be posted in.");
+		client.logger.debug({ guildId: guild.id }, "[INVITES] Não dá para publicar no canal de registros de convites.");
 		return;
 	}
 

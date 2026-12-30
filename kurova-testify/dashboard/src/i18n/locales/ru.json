@@ -1928,6 +1928,7 @@
 		"couldNotShutDown": "Не удалось выключить {{bot}}.",
 		"levelError": "Только сбои",
 		"levelAll": "Все",
+		"levelTraceName": "Трассировка",
 		"levelDebugName": "Отладка",
 		"levelInfoName": "Информация",
 		"levelWarnName": "Предупреждения",

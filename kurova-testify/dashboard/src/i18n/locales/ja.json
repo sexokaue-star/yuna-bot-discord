@@ -1763,6 +1763,7 @@
 		"couldNotShutDown": "{{bot}} をシャットダウンできませんでした。",
 		"levelError": "失敗のみ",
 		"levelAll": "すべて",
+		"levelTraceName": "トレース",
 		"levelDebugName": "デバッグ",
 		"levelInfoName": "情報",
 		"levelWarnName": "警告",

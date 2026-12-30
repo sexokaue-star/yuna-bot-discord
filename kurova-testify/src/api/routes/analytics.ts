@@ -242,7 +242,7 @@ analytics.get("/logs/runs", async (context) => {
 				warnings: entry.warnings,
 			}));
 	} catch (error) {
-		context.get("client").logger.debug({ err: toError(error) }, "[LOGS] Past runs could not be read.");
+		context.get("client").logger.debug({ err: toError(error) }, "[LOGS] Não deu para ler as execuções anteriores.");
 		pastUnavailable = true;
 	}
 

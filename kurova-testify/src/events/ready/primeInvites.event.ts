@@ -10,7 +10,7 @@ export default defineEvent({
 	once: true,
 	async run(client) {
 		const ids = await inviteGuildIds().catch((error: unknown) => {
-			client.logger.warn({ err: toError(error) }, "[INVITES] Could not read which servers track invites.");
+			client.logger.warn({ err: toError(error) }, "[INVITES] Não deu para ler quais servidores rastreiam convites.");
 			return [];
 		});
 

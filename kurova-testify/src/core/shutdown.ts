@@ -15,9 +15,9 @@ import { flushActivity } from "@lib/info/insights.util";
 let stopping = false;
 
 const WHY: Record<string, string> = {
-	SIGINT: "Ctrl+C was pressed",
-	SIGTERM: "the host asked it to, as a deploy or a restart does",
-	dashboard: "an owner shut it down from the dashboard",
+	SIGINT: "Ctrl+C foi pressionado",
+	SIGTERM: "a hospedagem pediu, como num deploy ou reinício",
+	dashboard: "um dono desligou pelo painel",
 };
 
 /** Docker kills a container ten seconds after asking it to stop, so one step that hangs must not hold back the rest. */
@@ -55,7 +55,7 @@ export async function shutdown(client: TestifyClient, reason: string, code = 0):
 	const started = Date.now();
 	client.logger.info(
 		{ reason, uptimeMs: started - client.startedAt },
-		`[SHUTDOWN] Shutting down because ${WHY[reason] ?? reason}.`,
+		`[SHUTDOWN] Desligando porque ${WHY[reason] ?? reason}.`,
 	);
 
 	// In this order, and each on its own, so one that fails or hangs cannot leave the database open or a log unflushed.
@@ -84,11 +84,11 @@ export async function shutdown(client: TestifyClient, reason: string, code = 0):
 			await withinTime(run, Math.max(LATE_STEP_MS, Math.min(SHUTDOWN_STEP_MS, deadline - Date.now())));
 		} catch (error) {
 			failed = true;
-			client.logger.error({ err: toError(error), step }, "[SHUTDOWN_ERROR] Something went wrong while shutting down.");
+			client.logger.error({ err: toError(error), step }, "[SHUTDOWN_ERROR] Algo deu errado ao desligar.");
 		}
 	}
 
-	client.logger.info({ reason, durationMs: Date.now() - started }, "[SHUTDOWN] Stopped.");
+	client.logger.info({ reason, durationMs: Date.now() - started }, "[SHUTDOWN] Parou.");
 	process.exit(failed && code === 0 ? 1 : code);
 }
 

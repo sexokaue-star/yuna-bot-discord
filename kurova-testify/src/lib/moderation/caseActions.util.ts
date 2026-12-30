@@ -138,14 +138,14 @@ export async function recordCase(guild: Guild, input: CaseInput): Promise<ModCas
 		await postToCaseLog(guild, caseEmbed(modCase)).catch((error: unknown) => {
 			(guild.client as TestifyClient).logger.warn(
 				{ err: toError(error), guildId: guild.id },
-				"[CASES] A case could not be posted to the log channel. Check the bot can still send messages there.",
+				"[CASES] Um caso não pôde ser publicado no canal de registros. Confira se a Kurova ainda pode enviar mensagens lá.",
 			);
 		});
 		return modCase;
 	} catch (error) {
 		(guild.client as TestifyClient).logger.error(
 			{ err: toError(error), guildId: guild.id },
-			"[CASES] A moderation case could not be recorded. The action itself went through.",
+			"[CASES] Um caso de moderação não pôde ser registrado. A ação em si foi feita.",
 		);
 		return null;
 	}

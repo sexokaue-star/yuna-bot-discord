@@ -36,13 +36,13 @@ export function logAlive(client: TestifyClient, now = Date.now()): void {
 	if (!connected) {
 		client.logger.warn(
 			fields,
-			`[ALIVE] Running for ${formatDuration(uptimeMs)}, but not connected to Discord. The bot keeps trying on its own.`,
+			`[ALIVE] Rodando há ${formatDuration(uptimeMs)}, mas sem conexão com o Discord. A Kurova continua tentando sozinha.`,
 		);
 		return;
 	}
 	client.logger.info(
 		fields,
-		`[ALIVE] Running for ${formatDuration(uptimeMs)} in ${counted(servers, "server")}: ` +
-			`${counted(commands, "command")} in the last hour, ${formatNumber(failed)} failed.`,
+		`[ALIVE] Rodando há ${formatDuration(uptimeMs)} em ${counted(servers, "servidor")}: ` +
+			`${counted(commands, "comando")} na última hora, ${formatNumber(failed)} falharam.`,
 	);
 }

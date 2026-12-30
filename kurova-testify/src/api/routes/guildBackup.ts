@@ -37,7 +37,7 @@ guildBackup.post("/program", async (context) => {
 
 	client.logger.warn(
 		{ userId: actor.id, guildId: guild.id },
-		"[BACKUP] Somebody chose a program or a script as a backup. Nothing in it was opened or run.",
+		"[BACKUP] Alguém escolheu um programa ou script como backup. Nada dele foi aberto ou executado.",
 	);
 
 	const channel = ownerLogChannel(client);

@@ -13,7 +13,7 @@ export function storageFull(reason: unknown): string | null {
 
 	for (let depth = 0; depth < CAUSE_DEPTH && error instanceof Error; depth += 1) {
 		const match = /over your space quota(?:, using ([^.]+))?/i.exec(error.message);
-		if (match !== null) return match[1] ?? "over its quota";
+		if (match !== null) return match[1] ?? "acima da cota";
 		error = error.cause;
 	}
 
@@ -37,8 +37,8 @@ export class StorageFullNotice {
 
 		logger.warn(
 			{ scope, refusedSince: this.refused },
-			`[DATABASE] MongoDB is full (${usage}) and refuses every write, so nothing is saved until space is freed. ` +
-				"Reads still work. The Troubleshooting section of docs/hosting.md says what to do.",
+			`[DATABASE] O MongoDB está cheio (${usage}) e recusa toda gravação, então nada é salvo até liberar espaço. ` +
+				"As leituras ainda funcionam. A seção de solução de problemas de docs/hosting.md diz o que fazer.",
 		);
 		this.lastAt = now;
 		this.refused = 0;

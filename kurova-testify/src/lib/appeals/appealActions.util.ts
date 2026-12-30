@@ -259,14 +259,14 @@ export async function decideOnAppeal(
 	await refreshAppealPost(guild, decided).catch((error: unknown) => {
 		client.logger.warn(
 			{ err: toError(error), guildId: guild.id },
-			"[APPEALS] The appeal's post could not be updated with the decision. Check the bot can still edit messages there.",
+			"[APPEALS] Não deu para atualizar a publicação do recurso com a decisão. Confira se a Kurova ainda pode editar mensagens lá.",
 		);
 	});
 	await client.users
 		.fetch(decided.userId)
 		.then((user) => user.send(containerPayload({ content: appealDecisionText(decided, guild.name), ...SILENT })))
 		.catch(() => {
-			client.logger.debug({ guildId: guild.id }, "[APPEALS] Could not tell the person what was decided.");
+			client.logger.debug({ guildId: guild.id }, "[APPEALS] Não deu para avisar a pessoa sobre a decisão.");
 		});
 
 	return decided;

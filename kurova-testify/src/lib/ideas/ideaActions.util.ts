@@ -158,7 +158,7 @@ export async function decideOnIdea(
 				),
 			)
 			.catch(() => {
-				client.logger.debug({ guildId: guild.id }, "[IDEAS] Could not tell an idea's author what was decided.");
+				client.logger.debug({ guildId: guild.id }, "[IDEAS] Não deu para avisar o autor da ideia sobre a decisão.");
 			});
 	}
 

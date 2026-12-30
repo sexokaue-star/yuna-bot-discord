@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "@/components/primitives";
 import { type ErrorBlock, prettyJson, readContext, splitTag } from "@/features/owner/logs.utils";
+import { type TranslationKey } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { numericDateTime } from "@/lib/datetime";
 
@@ -25,6 +26,15 @@ const LEVELS: Record<string, { tone: string; edge?: string; Icon: LucideIcon }> 
 	debug: { tone: "text-muted-foreground", Icon: Bug },
 };
 const PLAIN = { tone: "text-muted-foreground", Icon: Dot };
+
+const LEVEL_NAMES: Record<string, TranslationKey> = {
+	trace: "owner.levelTraceName",
+	debug: "owner.levelDebugName",
+	info: "owner.levelInfoName",
+	warn: "owner.levelWarnName",
+	error: "owner.levelErrorName",
+	fatal: "owner.levelFatalName",
+};
 
 const PRE = "bg-muted rounded-field px-3 py-2 break-words whitespace-pre-wrap";
 const LABEL = "text-muted-foreground font-sans text-xs font-medium";
@@ -72,7 +82,9 @@ export function LogLines({ lines, past }: { lines: LogLine[]; past: boolean }): 
 }
 
 function Row({ line, context, opens = false }: { line: LogLine; context: Context; opens?: boolean }) {
+	const { t } = useTranslation();
 	const { tone, Icon } = LEVELS[line.level] ?? PLAIN;
+	const levelName = LEVEL_NAMES[line.level];
 	const { tag, said } = splitTag(line.message);
 
 	return (
@@ -87,9 +99,9 @@ function Row({ line, context, opens = false }: { line: LogLine; context: Context
 					/>
 					{numericDateTime(line.at)}
 				</span>
-				<span className={cn("flex min-w-16 items-center gap-1 font-bold uppercase", tone)}>
+				<span className={cn("flex min-w-28 items-center gap-1 font-bold uppercase", tone)}>
 					<Icon size={13} aria-hidden="true" />
-					{line.level}
+					{levelName === undefined ? line.level : t(levelName)}
 				</span>
 			</span>
 			<span className="flex min-w-0 flex-1 flex-col gap-1 break-words max-sm:pl-4">

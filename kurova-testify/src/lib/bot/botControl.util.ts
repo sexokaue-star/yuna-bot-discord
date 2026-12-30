@@ -28,7 +28,7 @@ export function pause(client: TestifyClient, now = Date.now()): BotControlState 
 	client.pausedAt = now;
 
 	setPresence(client, "invisible", "paused from the dashboard");
-	client.logger.warn("[CONTROL] The bot was paused from the dashboard. No commands will run until it is resumed.");
+	client.logger.warn("[CONTROL] A Kurova foi pausada pelo painel. Nenhum comando roda até retomar.");
 
 	return controlState(client);
 }
@@ -38,7 +38,7 @@ export function resume(client: TestifyClient): BotControlState {
 	client.pausedAt = null;
 
 	setPresence(client, "online", "/help");
-	client.logger.info("[CONTROL] The bot was resumed from the dashboard.");
+	client.logger.info("[CONTROL] A Kurova foi retomada pelo painel.");
 
 	return controlState(client);
 }
@@ -48,6 +48,6 @@ function setPresence(client: TestifyClient, status: PresenceStatusData, name: st
 	try {
 		client.user?.setPresence({ status, activities: [{ name, type: ActivityType.Custom }] });
 	} catch (error) {
-		client.logger.debug({ err: toError(error) }, "[CONTROL] Could not set the presence");
+		client.logger.debug({ err: toError(error) }, "[CONTROL] Não deu para definir a presença");
 	}
 }

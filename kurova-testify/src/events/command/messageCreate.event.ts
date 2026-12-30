@@ -20,9 +20,9 @@ export default defineEvent({
 		if (!warnedAboutContent && arrivedBlank(message) && !message.author.bot) {
 			warnedAboutContent = true;
 			client.logger.warn(
-				"[INTENTS] Messages are arriving with no text. Turn on the Message Content intent: " +
-					"Discord Developer Portal → your app → Bot → Privileged Gateway Intents. " +
-					"Prefix commands cannot work until you do.",
+				"[INTENTS] As mensagens estão chegando sem texto. Ative a intent de Conteúdo de Mensagem: " +
+					"Portal do Desenvolvedor do Discord → seu app → Bot → Privileged Gateway Intents. " +
+					"Os comandos de prefixo não funcionam até ativar.",
 			);
 		}
 

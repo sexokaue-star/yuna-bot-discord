@@ -37,7 +37,7 @@ export async function forgetInAnalytics(client: TestifyClient, userId: string): 
 	const erased = lens === null ? undefined : await lens.forgetUser(userId);
 	if (erased !== undefined) return "erased";
 	client.logger.warn(
-		"[SHARDLENS] The usage analytics could not be reached to delete what they hold about somebody who asked, so they were told to run /privacy erase later.",
+		"[SHARDLENS] Não deu para alcançar as análises de uso para apagar o que guardam sobre quem pediu, então a pessoa foi orientada a rodar /privacidade apagar depois.",
 	);
 	return "failed";
 }

@@ -59,7 +59,9 @@ async function write(
 			...(entry.after === undefined ? {} : { after: entry.after }),
 		});
 	} catch (error) {
-		context.get("client").logger.error({ err: toError(error) }, "[API] Could not write a dashboard audit record");
+		context
+			.get("client")
+			.logger.error({ err: toError(error) }, "[API] Não deu para gravar um registro de auditoria do painel");
 	}
 	recordDashboardActivity({
 		actorId: session.userId,

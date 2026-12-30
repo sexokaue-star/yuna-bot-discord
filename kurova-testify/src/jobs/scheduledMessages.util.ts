@@ -14,7 +14,10 @@ export async function postDueSchedules(client: TestifyClient, now: Date = new Da
 		const where = { guildId: due.guildId, channelId: due.channelId };
 
 		if (now.getTime() - due.nextAt.getTime() > SCHEDULE_TIMING.lateByMs) {
-			client.logger.info(where, "[SCHEDULED] A scheduled message was over an hour late, so that post was skipped.");
+			client.logger.info(
+				where,
+				"[SCHEDULED] Uma mensagem agendada atrasou mais de uma hora, então a publicação foi pulada.",
+			);
 			await settleSchedule(due, next);
 			continue;
 		}
@@ -25,7 +28,7 @@ export async function postDueSchedules(client: TestifyClient, now: Date = new Da
 			if (outcome === "unreachable") {
 				client.logger.info(
 					where,
-					"[SCHEDULED] A scheduled message could not be posted, because its channel is gone or the bot may not post there.",
+					"[SCHEDULED] Uma mensagem agendada não pôde ser publicada, porque o canal sumiu ou a Kurova não pode publicar lá.",
 				);
 			}
 			await settleSchedule(due, next);
@@ -33,7 +36,7 @@ export async function postDueSchedules(client: TestifyClient, now: Date = new Da
 			// Left claimed, so it is tried again once the lease runs out, and skipped once it is an hour late.
 			client.logger.warn(
 				{ ...where, err: toError(error) },
-				"[SCHEDULED] A scheduled message could not be posted. It will be tried again in a couple of minutes.",
+				"[SCHEDULED] Uma mensagem agendada não pôde ser publicada. Nova tentativa em alguns minutos.",
 			);
 		}
 	}

@@ -51,7 +51,7 @@ describe("the log archive", () => {
 
 		expect(logger.warn).toHaveBeenCalledTimes(1);
 		expect(append.mock.lastCall?.[1].map((line) => line.message)).toEqual(["first"]);
-		expect(logger.info).toHaveBeenCalledWith("[LOGS] The database is taking log lines again.");
+		expect(logger.info).toHaveBeenCalledWith("[LOGS] O banco voltou a aceitar linhas de log.");
 	});
 
 	/** A history that could not be started costs the history, never the bot. */

@@ -94,7 +94,7 @@ function answerFor(
 			status: change.status,
 			code: change.code,
 		},
-		`[AUTOMOD] Discord refused to ${verb} an AutoMod rule. Its code says why; the rule can still be changed in Discord.`,
+		`[AUTOMOD] O Discord recusou ${verb === "remove" ? "remover" : "alterar"} uma regra do AutoMod. O código diz o motivo; a regra ainda pode ser alterada no Discord.`,
 	);
 	throw new ApiProblem(
 		409,

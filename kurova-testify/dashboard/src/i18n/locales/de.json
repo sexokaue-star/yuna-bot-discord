@@ -1818,6 +1818,7 @@
 		"couldNotShutDown": "{{bot}} konnte nicht heruntergefahren werden.",
 		"levelError": "Nur Fehler",
 		"levelAll": "Alle",
+		"levelTraceName": "Trace",
 		"levelDebugName": "Debug",
 		"levelInfoName": "Info",
 		"levelWarnName": "Warnungen",

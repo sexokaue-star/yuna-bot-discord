@@ -237,7 +237,10 @@ export function mentionNoticesAfterCommand(
 	tell: (unread: number) => Promise<unknown>,
 ): void {
 	void mentionNewNotices(userId, tell).catch((error: unknown) => {
-		logger.debug({ err: toError(error), userId }, "[NOTICES] Could not mention new notifications after a command.");
+		logger.debug(
+			{ err: toError(error), userId },
+			"[NOTICES] Não deu para mencionar as notificações novas depois de um comando.",
+		);
 	});
 }
 

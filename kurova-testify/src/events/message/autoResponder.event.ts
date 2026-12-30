@@ -23,7 +23,7 @@ export default defineMessageHandler({
 			.catch((error: unknown) => {
 				client.logger.debug(
 					{ err: toError(error), guildId: message.guildId, channelId: message.channelId },
-					"[AUTO_RESPONDER] Could not reply. The bot may not be allowed to post or read history there.",
+					"[AUTO_RESPONDER] Não deu para responder. Talvez a Kurova não possa publicar ou ler o histórico lá.",
 				);
 			});
 	},

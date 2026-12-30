@@ -33,7 +33,7 @@ describe("StorageFullNotice", () => {
 		expect(logger.warn).toHaveBeenCalledTimes(1);
 		expect(logger.warn).toHaveBeenCalledWith(
 			{ scope: "JOB_REMINDERS", refusedSince: 0 },
-			expect.stringContaining("[DATABASE] MongoDB is full (512 MB of 512 MB)"),
+			expect.stringContaining("[DATABASE] O MongoDB está cheio (512 MB of 512 MB)"),
 		);
 
 		notice.report(logger, "JOB_STATUS", atlasRefusal(), STORAGE_FULL_EVERY_MS);

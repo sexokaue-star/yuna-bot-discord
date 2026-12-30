@@ -169,7 +169,7 @@ export class SupportDesk {
 				// The question itself is never logged: it is somebody's words, and the log is shown in the owner console.
 				this.#logger[this.#modelFailing ? "debug" : "warn"](
 					{ err: toError(error) },
-					"[SUPPORT] The model could not pick an article, so search answered.",
+					"[SUPPORT] O modelo não conseguiu escolher um artigo, então a busca respondeu.",
 				);
 				this.#modelFailing = true;
 			}
@@ -223,7 +223,7 @@ export class SupportDesk {
 
 		this.#logger.warn(
 			{ article: entry.id, rule: leak },
-			"[SUPPORT] A help article was withheld because it looked like it held a secret. Edit it.",
+			"[SUPPORT] Um artigo de ajuda foi retido porque parecia conter um segredo. Edite ele.",
 		);
 		return null;
 	}
@@ -254,7 +254,7 @@ function buildEntries(client: TestifyClient, secrets: readonly string[]): Suppor
 
 		client.logger.warn(
 			{ file: result.file, reason: result.reason },
-			"[SUPPORT] A help article was skipped. Fix its frontmatter.",
+			"[SUPPORT] Um artigo de ajuda foi pulado. Corrija o frontmatter dele.",
 		);
 		return [];
 	});
@@ -266,7 +266,7 @@ function buildEntries(client: TestifyClient, secrets: readonly string[]): Suppor
 	for (const problem of problems.filter((candidate) => !switchedOff(candidate.missing))) {
 		client.logger.warn(
 			problem,
-			"[SUPPORT] A help article links to something that does not exist. Fix its frontmatter.",
+			"[SUPPORT] Um artigo de ajuda aponta para algo que não existe. Corrija o frontmatter dele.",
 		);
 	}
 
@@ -280,7 +280,7 @@ function buildEntries(client: TestifyClient, secrets: readonly string[]): Suppor
 		if (leak !== null) {
 			client.logger.warn(
 				{ article: entry.id, rule: leak },
-				"[SUPPORT] A help article was left out because it looked like it held a secret. Edit it.",
+				"[SUPPORT] Um artigo de ajuda ficou de fora porque parecia conter um segredo. Edite ele.",
 			);
 		}
 		return leak === null;

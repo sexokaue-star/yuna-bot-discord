@@ -31,7 +31,7 @@ export default defineEvent({
 			if (outcome.status === "fulfilled") return;
 			client.logger.error(
 				{ err: toError(outcome.reason), step: names[index], guildId: member.guild.id },
-				"[MEMBER_LEAVE] One step of handling a member leaving failed; the others still ran.",
+				"[MEMBER_LEAVE] Uma etapa da saída de um membro falhou; as outras rodaram.",
 			);
 		});
 	},

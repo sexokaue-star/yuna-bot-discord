@@ -61,12 +61,12 @@ export async function runMessageHandlers(message: Message, client: TestifyClient
 			if (refused) {
 				client.logger.warn(
 					context,
-					"[MESSAGE_HANDLER] Discord refused a message handler. The bot is missing a permission there.",
+					"[MESSAGE_HANDLER] O Discord recusou um tratador de mensagem. Falta uma permissão da Kurova lá.",
 				);
 				continue;
 			}
 
-			client.logger.error(context, "[MESSAGE_HANDLER_ERROR] A message handler failed.");
+			client.logger.error(context, "[MESSAGE_HANDLER_ERROR] Um tratador de mensagem falhou.");
 		}
 	}
 }

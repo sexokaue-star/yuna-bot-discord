@@ -62,7 +62,7 @@ export async function tellSoftbanStuck(guild: Guild, softban: SoftbanEntry, erro
 		.catch((failure: unknown) => {
 			(guild.client as TestifyClient).logger.warn(
 				{ err: toError(failure), guildId: guild.id, userId: softban.userId },
-				"[SOFTBAN] Could not tell a moderator that somebody is still banned after their softban ended.",
+				"[SOFTBAN] Não deu para avisar um moderador que alguém continua banido depois do fim do banimento temporário.",
 			);
 		});
 }

@@ -186,7 +186,7 @@ async function openTempChannel(
 	if (!botCanManage(guild)) {
 		client.logger.debug(
 			{ guildId: guild.id },
-			"[TEMP_VOICE] Somebody joined the lobby, but I lack the permissions to make a channel.",
+			"[TEMP_VOICE] Alguém entrou no saguão, mas faltam permissões para criar um canal.",
 		);
 		return;
 	}

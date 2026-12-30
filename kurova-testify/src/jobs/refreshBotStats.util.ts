@@ -39,7 +39,7 @@ export async function refreshBotStats(client: TestifyClient): Promise<void> {
 			}
 			client.logger.debug(
 				{ err: toError(error), guildId: entry.guildId },
-				"[BOT_STATS] Could not refresh a statistics message; it is tried again on the next run.",
+				"[BOT_STATS] Não deu para atualizar uma mensagem de estatísticas; nova tentativa na próxima execução.",
 			);
 		}
 	}

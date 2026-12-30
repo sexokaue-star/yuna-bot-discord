@@ -33,14 +33,14 @@ export async function announceBirthdays(client: TestifyClient, now: Date = new D
 				await releaseBirthday(birthday.guildId, birthday.userId, year);
 				client.logger.debug(
 					where,
-					"[BIRTHDAYS] A birthday could not be posted, because the bot cannot post in the channel.",
+					"[BIRTHDAYS] Um aniversário não pôde ser publicado, porque a Kurova não pode publicar no canal.",
 				);
 			}
 		} catch (error) {
 			await releaseBirthday(birthday.guildId, birthday.userId, year);
 			client.logger.warn(
 				{ ...where, err: toError(error) },
-				"[BIRTHDAYS] A birthday could not be posted. It will be tried again within the hour.",
+				"[BIRTHDAYS] Um aniversário não pôde ser publicado. Nova tentativa dentro de uma hora.",
 			);
 		}
 	}

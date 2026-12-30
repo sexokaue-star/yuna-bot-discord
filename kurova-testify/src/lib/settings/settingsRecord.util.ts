@@ -201,7 +201,7 @@ async function recordAfter(
 	} catch (error) {
 		(guild.client as TestifyClient).logger.error(
 			{ err: toError(error), guildId: guild.id },
-			"[SETTINGS] A change made in Discord could not be recorded. The change itself went through.",
+			"[SETTINGS] Uma alteração feita no Discord não pôde ser registrada. A alteração em si foi feita.",
 		);
 	}
 }

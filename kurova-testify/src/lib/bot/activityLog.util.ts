@@ -101,7 +101,7 @@ export class ActivityRecorder {
 		try {
 			await appendActivity(batch.map(({ entry }) => entry));
 			if (this.failing || this.dropped > 0) {
-				logger.info({ dropped: this.dropped }, "[ACTIVITY] The audit trail is being written again.");
+				logger.info({ dropped: this.dropped }, "[ACTIVITY] O registro de auditoria voltou a ser gravado.");
 			}
 			this.failing = false;
 			this.dropped = 0;
@@ -111,7 +111,7 @@ export class ActivityRecorder {
 			if (!this.failing && !reportStorageFull(logger, "ACTIVITY", error)) {
 				logger.warn(
 					{ err: toError(error) },
-					"[ACTIVITY] The audit trail could not be written. Entries are held in memory until the database answers.",
+					"[ACTIVITY] Não deu para gravar o registro de auditoria. As entradas ficam na memória até o banco responder.",
 				);
 			}
 			this.failing = true;
@@ -154,7 +154,10 @@ export class ActivityRecorder {
 		try {
 			return await this.readSettings();
 		} catch (error) {
-			logger.debug({ err: toError(error) }, "[ACTIVITY] The recording switches could not be read; using the defaults.");
+			logger.debug(
+				{ err: toError(error) },
+				"[ACTIVITY] Não deu para ler os interruptores de registro; usando os padrões.",
+			);
 			return ACTIVITY_DEFAULTS;
 		}
 	}

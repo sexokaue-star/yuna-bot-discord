@@ -181,7 +181,10 @@ export async function startConversation(
 	} catch (error) {
 		if (threadId !== null) await guild.channels.delete(threadId).catch(() => undefined);
 		await dropConversation(guild.id, claimed.id);
-		client.logger.warn({ err: toError(error), guildId: guild.id }, "[MODMAIL] Could not open a thread for mod mail.");
+		client.logger.warn(
+			{ err: toError(error), guildId: guild.id },
+			"[MODMAIL] Não deu para abrir um tópico do correio de moderação.",
+		);
 		throw new UserFacingError("Não consegui abrir um tópico para isso. Tente mais tarde.");
 	}
 
@@ -273,7 +276,7 @@ export async function relayFromMember(
 					if (error instanceof DiscordAPIError && THREAD_GONE.has(Number(error.code))) return null;
 					client.logger.debug(
 						{ err: toError(error), guildId: guild.id },
-						"[MODMAIL] Could not fetch a conversation's thread.",
+						"[MODMAIL] Não deu para buscar o tópico de uma conversa.",
 					);
 					return undefined;
 				});
@@ -299,7 +302,7 @@ export async function relayFromMember(
 	} catch (error) {
 		client.logger.warn(
 			{ err: toError(error), guildId: conversation.guildId },
-			"[MODMAIL] A message could not be passed to staff. Check the bot can send messages in threads there.",
+			"[MODMAIL] Uma mensagem não pôde ser passada para a equipe. Confira se a Kurova pode enviar mensagens em tópicos lá.",
 		);
 		await notNow();
 		return;
@@ -328,7 +331,7 @@ export async function relayFromStaff(
 	} catch (error) {
 		client.logger.debug(
 			{ err: toError(error), guildId: message.guild.id },
-			"[MODMAIL] A reply could not be delivered.",
+			"[MODMAIL] Uma resposta não pôde ser entregue.",
 		);
 		const why =
 			error instanceof DiscordAPIError

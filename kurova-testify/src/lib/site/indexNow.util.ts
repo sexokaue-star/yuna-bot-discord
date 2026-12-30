@@ -51,11 +51,11 @@ export async function announcePages(
 			// Search engines being told late is nothing the status page should judge the bot by.
 			recorded: false,
 		});
-		logger.debug({ pages: request.urlList.length }, "[WEBSITE] Sent the site's pages to IndexNow.");
+		logger.debug({ pages: request.urlList.length }, "[WEBSITE] Páginas do site enviadas ao IndexNow.");
 	} catch (error) {
 		logger.warn(
 			{ err: toError(error) },
-			"[WEBSITE] IndexNow did not take the site's pages. Search engines still find them through the sitemap.",
+			"[WEBSITE] O IndexNow não aceitou as páginas do site. Os buscadores ainda encontram pelo sitemap.",
 		);
 	}
 }
