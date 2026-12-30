@@ -84,12 +84,30 @@ const arrows = { previous: "◀️", next: "▶️" };
 export function arrowEmoji(direction: "previous" | "next"): string {
 	return arrows[direction];
 }
+
+/** Bola verde de online da Kurova: verde só no status, no mesmo formato do ponto antigo. Criada na inicialização se faltar. */
+const ONLINE_PNG =
+	"iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAA/1BMVEUAAAAjpVolsGAHqVYAf38A/wAjploipVohpFkiploiplo/fz8kplgipVo/vz9VqlUA/38dm1UAfz81uXQepFkAfwAlr2Ahm1cenVcA//8tmmQfn1cZmWYAvz8etFoniU4kqmEirGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACjrSRSAAAAQHRSTlMA/v4GAgHTbi2ykgQUTQQDAg8ECCMC/hkmAQlACgQRDRUlAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9FD2kwAAAvdJREFUeNrtWtmu4jAMdfalSWgpcJfZ//8nx6WA7kjMXJK4RCPlPCAKiOPYx85mgI6Ojo6Ojo6Ojo7/GwrRhlmKNIy3hyEJ+cxhi+HyTiC+v98enuMMIZbXEI13WjOE1s6baMfbd5sOfr/QRI/MnLMblvfax4V+2NQNSH+MHgnZHeCHLk5bmoADDEbfZ19xYtqE8w830T1MRv+D/eoHL0DKTYYfP6dfTTDnYNFigODYo+DOAm1OSgWRcZYBdAJhGCQcPcsDdz/otIjqc5zlWqBfqISA/Dqbf4GFgYb/VbMykFggcfyMFVsg6vVfwc/YoTYX1E46XmGAfpd19SCBr+HHbKyTgcD6UwduYFchgLfAqlEjxB1UCeAiAynaBaAyCFJoRoHwdiycgQ2n4Oe+zAVKBUaEUFSOEpEDzi4oKQaKSAGrC1SjFLi4IKI/m9SAK1y+CBSQSXAth7JhBM7FKGUXAc8JLSiJgaYMAROZeSBpJZA/J9JKoEAEM1kZLCyGxBrMV6EER6sBnV0JaZMgPw0EtQE/swxQIIj5M4txN0DBRG1A7i5xphZh9qKI2oA5z4DmhWigXJCVlOLmk9E3+ul4zpyMDm0XJAAjbRpMuVnYfFGaWi/Lm29Mlq3ZibAM5e/PB8rNqSnYnAKEtttz2gOKkjMawkWJhbHpIZUrPKdTksgFB1V4ZL4jcUHpKd1qAUEi6GksPrEfKebEWHNrUh+EwjPCD8Wgbml20mpXww9q/FonA6EqL40qz2oIrs0E2HL+LxSXp/tyC2LRJHinJNtS/hmAxoLX/MvjE8Y/AREEvORmI3cvlF0UOJuaPAP8kbaVRWEyPB4GriMo6j6W/eKEB5tY/LRFJw/OacGzR9p47FadRPivh09M2JJ+VQIE4/5mA2fa4C827eyTy9z6C234o5dtfXLGwsb0qxcWhmCXbr7bosd5Y8O5Zj2lpVCmyyp7ni0ihOvHT+yqVCKl8WNkkmjRW6qURLRqa+3o6Ojo6Ojo6Oggwm/WqiUkluSEGwAAAABJRU5ErkJggg==";
+let online = "🟢";
+export function onlineEmoji(): string {
+	return online;
+}
 export async function ensureCustomEmojis(
 	application: ClientApplication,
-): Promise<{ arrows: boolean; created: number; total: number }> {
+): Promise<{ arrows: boolean; online: boolean; created: number; total: number }> {
 	let created = 0;
 	try {
 		const existing = new Map([...(await application.emojis.fetch()).values()].map((e) => [e.name, e.id]));
+		try {
+			let id = existing.get("kv_online");
+			if (!id) {
+				id = (await application.emojis.create({ name: "kv_online", attachment: Buffer.from(ONLINE_PNG, "base64") })).id;
+				created++;
+			}
+			online = `<:kv_online:${id}>`;
+		} catch {
+			/* mantém a bola verde unicode até conseguir criar a nossa */
+		}
 		for (const [name, png] of Object.entries(ARROW_PNG)) {
 			let id = existing.get(name) ?? existing.get(name.replace("kv_", "yuna_"));
 			if (!id) {
@@ -117,7 +135,7 @@ export async function ensureCustomEmojis(
 	} catch {
 		/* mantém unicode/fallback */
 	}
-	return { arrows: arrows.previous !== "◀️", created, total: Object.keys(newEmojis).length };
+	return { arrows: arrows.previous !== "◀️", online: online !== "🟢", created, total: Object.keys(newEmojis).length };
 }
 export const ensureArrowEmojis = ensureCustomEmojis;
 
@@ -510,12 +528,14 @@ const UNICODE_EMOJI = new RegExp(
 /** The same text with every mapped unicode emoji swapped for Kurova's grey custom one. */
 export function kvEmojiText(markdown: string): string {
 	return markdown
+		.replace(/🟢/g, () => onlineEmoji())
 		.replace(/◀️|▶️/g, (g) => arrowEmoji(g.startsWith("◀") ? "previous" : "next"))
 		.replace(UNICODE_EMOJI, (glyph) => UNICODE_TO_KV[glyph] ?? glyph);
 }
 
 /** A button/select emoji: a mapped unicode glyph becomes the custom one, anything else passes through. */
 export function kvEmoji(emoji: string): string {
+	if (emoji.startsWith("🟢")) return onlineEmoji();
 	if (emoji.startsWith("◀")) return arrowEmoji("previous");
 	if (emoji.startsWith("▶")) return arrowEmoji("next");
 	return UNICODE_TO_KV[emoji] ?? emoji;

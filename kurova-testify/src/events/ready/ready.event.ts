@@ -26,7 +26,7 @@ export default defineEvent({
 		void updateAppDescription(client, ready);
 		void ensureCustomEmojis(ready.application).then((r) =>
 			client.logger.info(
-				{ emojisNovos: r.total, criados: r.created, setas: r.arrows },
+				{ emojisNovos: r.total, criados: r.created, setas: r.arrows, online: r.online },
 				"[READY] Emojis personalizados prontos.",
 			),
 		);

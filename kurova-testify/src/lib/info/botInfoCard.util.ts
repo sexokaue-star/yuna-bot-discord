@@ -1,4 +1,4 @@
-import { KV_EMOJIS, newEmoji } from "@config/emojis";
+import { KV_EMOJIS, newEmoji, onlineEmoji } from "@config/emojis";
 import { linkButton, row } from "@lib/discord/components.util";
 import { container, containerMessage, divider, sectionWithThumbnail, text } from "@lib/discord/containers.util";
 import { type ContainerMessage } from "@lib/discord/discord.types";
@@ -24,7 +24,7 @@ export function botInfoCard(data: BotInfoData): ContainerMessage {
 	const head = [
 		`-# ${data.name}  •  status`,
 		`## ${data.name}`,
-		"🟢 **Online e respondendo**",
+		`${onlineEmoji()} **Online e respondendo**`,
 		"Seu servidor, do seu jeito — moderação, níveis, tickets, sorteios e muito mais.",
 	].join("\n");
 
