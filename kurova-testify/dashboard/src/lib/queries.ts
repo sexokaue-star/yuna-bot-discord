@@ -63,6 +63,7 @@ export const keys = {
 		treasure: () => ["guild", id, "treasure"] as const,
 		tickets: () => ["guild", id, "tickets"] as const,
 		openTickets: () => ["guild", id, "open-tickets"] as const,
+		ticketStats: () => ["guild", id, "ticket-stats"] as const,
 		transcripts: () => ["guild", id, "transcripts"] as const,
 		transcript: (transcriptId: string) => ["guild", id, "transcripts", transcriptId] as const,
 		lottery: () => ["guild", id, "lottery"] as const,

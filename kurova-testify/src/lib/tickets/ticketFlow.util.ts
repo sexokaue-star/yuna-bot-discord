@@ -24,6 +24,9 @@ import {
 	deleteTicket,
 	findOpenTicket,
 	newTranscriptId,
+	nextTicketNumber,
+	rateTicket,
+	recordTicketHistory,
 	recordTranscript,
 	removeTicketMember,
 	setTicketLocked,
@@ -38,7 +41,7 @@ import { TICKET_ID } from "@lib/tickets/tickets.constants";
 import { captureTranscript, transcriptFileName } from "@lib/tickets/transcript.util";
 import { transcriptHtml } from "@lib/tickets/transcriptHtml.util";
 import { savePictures } from "@lib/tickets/transcriptImages.util";
-import { type TranscriptImages } from "@testify/shared";
+import { type TicketType, type TranscriptImages, ticketTypeSlug } from "@testify/shared";
 
 /** A ticket from opening to closing: its channel, its permissions, its record and its transcript. */
 
@@ -81,13 +84,23 @@ function ticketControls() {
 const opening = new Set<string>();
 
 /** One open ticket per person, in a private channel only they and the handler role can see. */
-export async function openTicket(guild: Guild, setup: TicketSetupRecord, owner: User): Promise<TextChannel> {
+export interface OpenTicketOptions {
+	type?: TicketType | null;
+	answers?: { question: string; answer: string }[];
+}
+
+export async function openTicket(
+	guild: Guild,
+	setup: TicketSetupRecord,
+	owner: User,
+	options: OpenTicketOptions = {},
+): Promise<TextChannel> {
 	const key = `${guild.id}:${owner.id}`;
 	if (opening.has(key)) throw new UserFacingError(strings.ticket.alreadyExists);
 
 	opening.add(key);
 	try {
-		return await openTicketChannel(guild, setup, owner);
+		return await openTicketChannel(guild, setup, owner, options);
 	} finally {
 		opening.delete(key);
 	}
@@ -100,13 +113,20 @@ const TALK_IN_TICKET = [
 	PermissionFlagsBits.AttachFiles,
 ];
 
-async function createTicketChannel(guild: Guild, setup: TicketSetupRecord, owner: User): Promise<TextChannel> {
+async function createTicketChannel(
+	guild: Guild,
+	setup: TicketSetupRecord,
+	owner: User,
+	type: TicketType | null,
+	number: number,
+): Promise<TextChannel> {
+	const staffRoleId = type?.staffRoleId ?? setup.handlerRoleId;
 	const permissionOverwrites: OverwriteResolvable[] = [
 		{ id: setup.everyoneRoleId, deny: [PermissionFlagsBits.ViewChannel] },
 		{ id: guild.client.user.id, allow: TALK_IN_TICKET },
 		{ id: owner.id, allow: TALK_IN_TICKET },
 		{
-			id: setup.handlerRoleId,
+			id: staffRoleId,
 			allow: [
 				PermissionFlagsBits.ViewChannel,
 				PermissionFlagsBits.SendMessages,
@@ -116,8 +136,8 @@ async function createTicketChannel(guild: Guild, setup: TicketSetupRecord, owner
 		},
 	];
 	try {
-		return await createChannelIn(guild, setup.categoryId, {
-			name: `${TICKET.namePrefix}${owner.username}`.slice(0, 100),
+		return await createChannelIn(guild, type?.categoryId ?? setup.categoryId, {
+			name: `${ticketTypeSlug(type?.name ?? "ticket")}-${String(number).padStart(4, "0")}`.slice(0, 100),
 			type: ChannelType.GuildText,
 			permissionOverwrites,
 		});
@@ -129,28 +149,53 @@ async function createTicketChannel(guild: Guild, setup: TicketSetupRecord, owner
 	}
 }
 
-async function openTicketChannel(guild: Guild, setup: TicketSetupRecord, owner: User): Promise<TextChannel> {
+async function openTicketChannel(
+	guild: Guild,
+	setup: TicketSetupRecord,
+	owner: User,
+	options: OpenTicketOptions,
+): Promise<TextChannel> {
+	const type = options.type ?? null;
+	const staffRoleId = type?.staffRoleId ?? setup.handlerRoleId;
 	const open = await findOpenTicket(guild.id, owner.id);
 	if (open !== null) {
 		// One the bot cannot see has no Close button and never will, so it holds nobody back from a new one.
 		if (guild.channels.cache.get(open.channelId)?.viewable) throw new UserFacingError(strings.ticket.alreadyExists);
 		await deleteTicket(open.channelId);
 	}
-	if (!guild.roles.cache.has(setup.handlerRoleId)) throw new UserFacingError(strings.ticket.staffRoleGone);
+	if (!guild.roles.cache.has(staffRoleId)) throw new UserFacingError(strings.ticket.staffRoleGone);
 
-	const channel = await createTicketChannel(guild, setup, owner);
+	const number = await nextTicketNumber(guild.id);
+	const channel = await createTicketChannel(guild, setup, owner, type, number);
 
 	try {
-		await createTicket({ guildId: guild.id, ownerId: owner.id, channelId: channel.id });
+		await createTicket({
+			guildId: guild.id,
+			ownerId: owner.id,
+			channelId: channel.id,
+			typeId: type?.id ?? null,
+			typeName: type?.name ?? null,
+			number,
+			answers: options.answers ?? [],
+		});
+		const answers = (options.answers ?? []).filter((entry) => entry.answer.trim() !== "");
 		await channel.send(
 			containerPayload({
-				content: `${owner.toString()} <@&${setup.handlerRoleId}>`,
-				allowedMentions: { users: [owner.id], roles: [setup.handlerRoleId] },
+				content: `${owner.toString()} <@&${staffRoleId}>`,
+				allowedMentions: { users: [owner.id], roles: [staffRoleId] },
 				embeds: [
 					embed({
 						category: "tickets",
 						title: strings.ticket.welcomeTitle,
 						description: strings.ticket.welcomeDescription,
+						fields: [
+							...(type === null ? [] : [{ name: "Tipo de atendimento", value: type.name, inline: true }]),
+							{ name: "Ticket", value: `nº ${String(number)}`, inline: true },
+							...answers.map((entry) => ({
+								name: entry.question.slice(0, 256),
+								value: entry.answer.slice(0, 1024),
+							})),
+						],
 					}),
 				],
 				components: [ticketControls()],
@@ -288,6 +333,9 @@ async function fileTranscript(
 		channelId: destination.id,
 		messageId: post.id,
 		messageCount: transcript.messages.length,
+		typeId: ticket.typeId ?? null,
+		typeName: ticket.typeName ?? null,
+		number: ticket.number ?? null,
 		closedAt,
 	});
 }
@@ -311,7 +359,33 @@ export async function closeTicket(
 	closing.add(channel.id);
 	try {
 		await fileTranscript(client, setup, ticket, channel, closedBy);
+		const nameOf = async (userId: string | null): Promise<string | null> => {
+			if (userId === null) return null;
+			try {
+				return (await client.users.fetch(userId)).username;
+			} catch {
+				return userId;
+			}
+		};
+		await recordTicketHistory({
+			guildId: channel.guild.id,
+			ticketId: ticket.ticketId,
+			ownerId: ticket.ownerId,
+			ownerName: (await nameOf(ticket.ownerId)) ?? ticket.ownerId,
+			typeId: ticket.typeId ?? null,
+			typeName: ticket.typeName ?? null,
+			number: ticket.number ?? null,
+			claimedById: ticket.claimedById,
+			claimedByName: await nameOf(ticket.claimedById),
+			closedById: closedBy.id,
+			closedByName: closedBy.username,
+			openedAt: ticket.createdAt,
+			closedAt: new Date(),
+		}).catch(() => null);
 		await deleteTicket(channel.id);
+		if (setup.ratingEnabled !== false && ticket.ownerId !== closedBy.id) {
+			await sendRatingRequest(client, channel.guild.id, ticket).catch(() => null);
+		}
 	} finally {
 		closing.delete(channel.id);
 	}
@@ -319,4 +393,44 @@ export async function closeTicket(
 	client.timers.after(`ticket:${channel.id}`, TICKET.closeDelayMs, async () => {
 		await channel.delete(`Ticket fechado por ${closedBy.username}`).catch(() => null);
 	});
+}
+
+/** Asks the owner, in DM, how the attendance was; closed DMs just skip it. */
+async function sendRatingRequest(client: TestifyClient, guildId: string, ticket: TicketRecord): Promise<void> {
+	const owner = await client.users.fetch(ticket.ownerId).catch(() => null);
+	if (owner === null) return;
+	await owner.send(
+		containerPayload({
+			embeds: [
+				embed({
+					category: "tickets",
+					title: "Como foi o atendimento?",
+					description: `Seu ticket${ticket.number ? ` nº ${String(ticket.number)}` : ""}${ticket.typeName ? ` (${ticket.typeName})` : ""} foi fechado. Toque numa nota de 1 a 5.`,
+				}),
+			],
+			components: [
+				row(
+					...[1, 2, 3, 4, 5].map((stars) =>
+						button({
+							id: customId(TICKET_ID, "rate", guildId, ticket.ticketId, stars, ticket.ownerId),
+							label: String(stars),
+							emoji: "⭐",
+							style: ButtonStyle.Secondary,
+						}),
+					),
+				),
+			],
+			allowedMentions: { parse: [] },
+		}),
+	);
+}
+
+export async function applyTicketRating(
+	guildId: string,
+	ticketId: string,
+	ownerId: string,
+	stars: number,
+): Promise<boolean> {
+	if (!Number.isInteger(stars) || stars < 1 || stars > 5) return false;
+	return rateTicket(guildId, ticketId, ownerId, stars);
 }

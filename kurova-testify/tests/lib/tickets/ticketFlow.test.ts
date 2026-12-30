@@ -42,6 +42,9 @@ jest.mock("@database/repositories/ticketRepository", () => ({
 	deleteTicket: jest.fn(() => Promise.resolve()),
 	findOpenTicket: jest.fn(() => Promise.resolve(null)),
 	newTranscriptId: jest.fn(() => "65f0a1b2c3d4e5f6a7b8c9d0"),
+	nextTicketNumber: jest.fn(() => Promise.resolve(1)),
+	rateTicket: jest.fn(() => Promise.resolve(true)),
+	recordTicketHistory: jest.fn(() => Promise.resolve()),
 	recordTranscript: jest.fn(() => Promise.resolve()),
 	removeTicketMember: jest.fn(() => Promise.resolve()),
 	setTicketLocked: jest.fn(() => Promise.resolve()),
@@ -239,12 +242,23 @@ describe("openTicket", () => {
 		expect(deleteTicket).toHaveBeenCalledWith(channel.id);
 	});
 
-	it("keeps a long username inside Discord's 100-character channel name", async () => {
+	it("names the channel by type and sequential number", async () => {
 		const { guild, create } = guildMaking(ticketChannel());
 
-		await openTicket(guild, setup, { ...owner, username: "x".repeat(150), toString: owner.toString } as User);
+		await openTicket(guild, setup, owner, {
+			type: {
+				id: "duvida",
+				name: "Dúvida",
+				emoji: "",
+				description: "",
+				categoryId: null,
+				staffRoleId: null,
+				questions: [],
+			},
+			answers: [{ question: "Qual é a dúvida?", answer: "Como funciona?" }],
+		});
 
-		expect((create.mock.calls[0] as unknown as [{ name: string }])[0].name).toHaveLength(100);
+		expect((create.mock.calls[0] as unknown as [{ name: string }])[0].name).toBe("duvida-0001");
 	});
 });
 

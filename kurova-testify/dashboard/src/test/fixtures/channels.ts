@@ -49,6 +49,8 @@ export const ticketSettings: TicketSettings = {
 	buttonLabel: "Criar ticket",
 	posted: true,
 	openTickets: 3,
+	types: [],
+	ratingEnabled: true,
 };
 
 export const openTickets: OpenTicketList = {
@@ -64,6 +66,8 @@ export const openTickets: OpenTicketList = {
 			claimedByName: "someone",
 			isLocked: false,
 			openedAt: "2026-10-24T09:00:00.000Z",
+			typeName: null,
+			number: null,
 		},
 	],
 };

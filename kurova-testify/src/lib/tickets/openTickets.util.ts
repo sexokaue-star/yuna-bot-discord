@@ -51,6 +51,8 @@ export async function readOpenTickets(
 				claimedByName: ticket.claimedById === null ? null : await displayNameOf(client, guild, ticket.claimedById),
 				isLocked: ticket.isLocked,
 				openedAt: ticket.createdAt.toISOString(),
+				typeName: ticket.typeName ?? null,
+				number: ticket.number ?? null,
 			})),
 		),
 	};

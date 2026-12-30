@@ -6,6 +6,8 @@ import {
 	type TicketRecord,
 	TicketSetup,
 	type TicketSetupRecord,
+	TicketHistory,
+	type TicketHistoryRecord,
 	TicketTranscript,
 	type TicketTranscriptRecord,
 } from "@database/models/tickets.schema";
@@ -48,10 +50,26 @@ export async function getTicketByChannel(channelId: string): Promise<TicketRecor
 	return Ticket.findOne({ channelId }).lean<TicketRecord>().exec();
 }
 
+/** Next sequential ticket number for the server, claimed atomically so two opens never share one. */
+export async function nextTicketNumber(guildId: string): Promise<number> {
+	const setup = await TicketSetup.findOneAndUpdate(
+		{ guildId },
+		{ $inc: { counter: 1 } },
+		{ returnDocument: "after", lean: true },
+	)
+		.lean<TicketSetupRecord>()
+		.exec();
+	return setup?.counter ?? 1;
+}
+
 export async function createTicket(input: {
 	guildId: string;
 	ownerId: string;
 	channelId: string;
+	typeId?: string | null;
+	typeName?: string | null;
+	number?: number | null;
+	answers?: { question: string; answer: string }[];
 }): Promise<TicketRecord> {
 	const doc = await Ticket.create({
 		...input,
@@ -74,7 +92,7 @@ export async function setTicketLocked(channelId: string, isLocked: boolean): Pro
 export async function claimTicket(channelId: string, moderatorId: string): Promise<TicketRecord | null> {
 	return Ticket.findOneAndUpdate(
 		{ channelId, isClaimed: false },
-		{ $set: { isClaimed: true, claimedById: moderatorId } },
+		{ $set: { isClaimed: true, claimedById: moderatorId, claimedAt: new Date() } },
 		{ returnDocument: "after", lean: true },
 	)
 		.lean<TicketRecord>()
@@ -145,4 +163,31 @@ export async function getTranscript(guildId: string, transcriptId: string): Prom
 export async function deleteTranscript(guildId: string, transcriptId: string): Promise<boolean> {
 	if (!isValidObjectId(transcriptId)) return false;
 	return (await TicketTranscript.deleteOne({ _id: transcriptId, guildId }).exec()).deletedCount > 0;
+}
+
+export async function recordTicketHistory(
+	fields: Omit<TicketHistoryRecord, "rating" | "ratedAt" | "createdAt" | "updatedAt">,
+): Promise<void> {
+	await TicketHistory.updateOne(
+		{ guildId: fields.guildId, ticketId: fields.ticketId },
+		{ $setOnInsert: { ...fields, rating: null, ratedAt: null } },
+		{ upsert: true },
+	).exec();
+}
+
+/** One rating per ticket, from its owner only; returns false when already rated or not theirs. */
+export async function rateTicket(guildId: string, ticketId: string, ownerId: string, rating: number): Promise<boolean> {
+	const rated = await TicketHistory.updateOne(
+		{ guildId, ticketId, ownerId, rating: null },
+		{ $set: { rating, ratedAt: new Date() } },
+	).exec();
+	if (rated.modifiedCount > 0) {
+		await TicketTranscript.updateOne({ guildId, ticketId }, { $set: { rating } }).exec();
+		return true;
+	}
+	return false;
+}
+
+export async function listTicketHistory(guildId: string): Promise<TicketHistoryRecord[]> {
+	return TicketHistory.find({ guildId }).sort({ closedAt: -1 }).limit(2000).lean<TicketHistoryRecord[]>().exec();
 }

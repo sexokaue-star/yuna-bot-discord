@@ -9,6 +9,7 @@ import {
 	type OpenTicketList,
 	type TicketPatch,
 	type TicketSettings,
+	type TicketStats,
 	type TranscriptList,
 	type TranscriptView,
 } from "@testify/shared";
@@ -81,5 +82,12 @@ export function useDeleteTranscript(guildId: string): UseMutationResult<Transcri
 			client.setQueryData(keys.guild(guildId).transcripts(), list);
 			client.removeQueries({ queryKey: keys.guild(guildId).transcript(transcriptId) });
 		},
+	});
+}
+
+export function useTicketStats(guildId: string): UseQueryResult<TicketStats> {
+	return useQuery({
+		queryKey: keys.guild(guildId).ticketStats(),
+		queryFn: () => api.get<TicketStats>(`/guilds/${guildId}/tickets/stats`),
 	});
 }

@@ -14,6 +14,7 @@ import {
 	deleteTranscriptFor,
 	lookUpTranscript,
 	readOpenTickets,
+	readTicketStats,
 	readTickets,
 	readTranscriptList,
 } from "@lib/tickets";
@@ -54,6 +55,8 @@ tickets.delete("/", async (context) => {
 
 	return context.json(await readTickets(guild));
 });
+
+tickets.get("/stats", async (context) => context.json(await readTicketStats(guildOf(context).id)));
 
 tickets.get("/open", async (context) =>
 	context.json(await readOpenTickets(context.get("client"), guildOf(context), readerOf(context))),

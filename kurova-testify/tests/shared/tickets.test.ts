@@ -1,5 +1,5 @@
 import { problemText } from "@lib/format/problemText.util";
-import { TICKET_LIMITS, ticketBlocked, ticketPatch } from "@testify/shared";
+import { TICKET_LIMITS, ticketBlocked, ticketPatch, ticketTypeSlug } from "@testify/shared";
 
 const ID = "400000000000000001";
 
@@ -51,5 +51,32 @@ describe("ticketBlocked", () => {
 			([field, expected]) => !expected.test(problemText(ticketBlocked({ ...complete, [field]: null })) ?? ""),
 		);
 		expect(unasked.map(([field]) => field)).toEqual([]);
+	});
+});
+
+describe("ticket types", () => {
+	it("slugs a Portuguese type name for the channel prefix", () => {
+		expect(ticketTypeSlug("Dúvida")).toBe("duvida");
+		expect(ticketTypeSlug("Suporte técnico!")).toBe("suporte-tecnico");
+		expect(ticketTypeSlug("🎫")).toBe("ticket");
+	});
+
+	it("accepts up to five types with up to three questions, and no more", () => {
+		const type = {
+			id: "duvida",
+			name: "Dúvida",
+			emoji: "❓",
+			description: "Perguntas gerais",
+			categoryId: null,
+			staffRoleId: null,
+			questions: [{ label: "Qual é a dúvida?", required: true, paragraph: true }],
+		};
+		expect(ticketPatch.safeParse({ types: [type], ratingEnabled: true }).success).toBe(true);
+		expect(ticketPatch.safeParse({ types: Array.from({ length: 6 }, () => type) }).success).toBe(false);
+		expect(
+			ticketPatch.safeParse({
+				types: [{ ...type, questions: Array.from({ length: 4 }, () => type.questions[0]) }],
+			}).success,
+		).toBe(false);
 	});
 });

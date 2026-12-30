@@ -25,6 +25,7 @@ import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
 import { useChannels, useRoles } from "@/features/levelling/useLevelling";
 import { ClosedTicketsCard } from "@/features/tickets/ClosedTicketsCard";
 import { OpenTicketsCard } from "@/features/tickets/OpenTicketsCard";
+import { TicketStatsCard, TicketTypesEditor } from "@/features/tickets/TicketExtras";
 import {
 	type Draft,
 	draftOf,
@@ -32,6 +33,7 @@ import {
 	isDirty,
 	staffRoleWarning,
 	ticketSummary,
+	withTypeIds,
 } from "@/features/tickets/tickets.utils";
 import { useDisableTickets, useSaveTickets, useTickets } from "@/features/tickets/useTickets";
 import { PostPreview } from "@/features/welcome/components/PostPreview";
@@ -85,6 +87,14 @@ export function TicketsPage(): React.JSX.Element {
 			staffRoleId: draft.staffRoleId ?? undefined,
 			description: sanitiseInput(draft.description),
 			buttonLabel: sanitiseInput(draft.buttonLabel),
+			types: withTypeIds(draft.types).map((type) => ({
+				...type,
+				name: sanitiseInput(type.name),
+				emoji: sanitiseInput(type.emoji),
+				description: sanitiseInput(type.description),
+				questions: type.questions.map((question) => ({ ...question, label: sanitiseInput(question.label) })),
+			})),
+			ratingEnabled: draft.ratingEnabled,
 			...(publish ? { publish: true } : {}),
 		});
 	}
@@ -104,6 +114,7 @@ export function TicketsPage(): React.JSX.Element {
 			</Summary>
 
 			{(settings.enabled || settings.openTickets > 0) && <OpenTicketsCard guildId={guildId} />}
+			{(settings.enabled || settings.openTickets > 0) && <TicketStatsCard guildId={guildId} />}
 			{settings.panelChannelId !== null && <ClosedTicketsCard guildId={guildId} />}
 
 			<SettingRows title={t("tickets.whereTitle")} description={t("tickets.whereBody")}>
@@ -228,6 +239,19 @@ export function TicketsPage(): React.JSX.Element {
 					</Button>
 				</RowActions>
 			</SettingRows>
+
+			<TicketTypesEditor
+				types={draft.types}
+				ratingEnabled={draft.ratingEnabled}
+				channels={channels.data}
+				roles={roles.data}
+				onTypes={(types) => {
+					set("types", types);
+				}}
+				onRating={(enabled) => {
+					set("ratingEnabled", enabled);
+				}}
+			/>
 
 			{settings.enabled && (
 				<SettingRows title={t("tickets.turnOff")} description={t("tickets.turnOffBody")}>

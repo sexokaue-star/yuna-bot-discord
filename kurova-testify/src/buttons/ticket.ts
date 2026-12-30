@@ -5,8 +5,9 @@ import { checkOpenControl, refusalText } from "@core/checks";
 import { UserFacingError } from "@core/errors";
 import { readerLanguage } from "@core/language";
 import { getTicketByChannel, getTicketSetup } from "@database/repositories/ticketRepository";
-import { containerPayload, embed, row, successEmbed, userSelect } from "@lib/discord";
+import { containerPayload, embed, modalForm, option, row, select, successEmbed, userSelect } from "@lib/discord";
 import {
+	applyTicketRating,
 	claimTicketFor,
 	closeTicket,
 	ticketClosing,
@@ -23,17 +24,37 @@ export default defineButton({
 	id: TICKET_ID,
 
 	async run(interaction, context) {
+		// Rating arrives in DM, where there is no guild; the ids ride in the custom ID.
+		if (context.action === "rate") {
+			const [guildId = "", ticketId = "", starsRaw = "", ownerId = ""] = context.args;
+			if (interaction.user.id !== ownerId) throw new UserFacingError(strings.ticket.noPermissions);
+			const stars = Number(starsRaw);
+			const rated = await applyTicketRating(guildId, ticketId, ownerId, stars);
+			if (interaction.isButton()) {
+				await interaction.update(
+					containerPayload({
+						embeds: [
+							successEmbed(
+								rated
+									? `Obrigado! Você avaliou o atendimento com ${String(stars)} de 5.`
+									: "Esse ticket já foi avaliado. Obrigado!",
+							),
+						],
+						components: [],
+					}),
+				);
+			}
+			return;
+		}
+
 		const guild = interaction.guild;
 		if (!guild) throw new UserFacingError(strings.generic.guildOnly);
 
-		const setup = await getTicketSetup(guild.id, { evenIfOff: context.action !== "open" });
+		const opening = ["open", "pick-type", "open-submit"].includes(context.action);
+		const setup = await getTicketSetup(guild.id, { evenIfOff: !opening });
 		if (!setup) throw new UserFacingError("O sistema de tickets não está configurado neste servidor.");
 
-		// The panel button is pressed outside any ticket, so it runs before the checks every other action needs.
-		if (context.action === "open") {
-			if (!interaction.isButton()) return;
-
-			// Anybody may press it, so it passes what every open control does: the pause, the blacklist and `/ticket`'s switch.
+		if (opening) {
 			const refused = await checkOpenControl(
 				context.client,
 				{ userId: interaction.user.id, guildId: guild.id, locale: interaction.locale },
@@ -41,6 +62,85 @@ export default defineButton({
 			);
 			if (refused !== null) throw new UserFacingError(refusalText(refused));
 
+			const types = setup.types ?? [];
+			const typeOf = (id: string) => types.find((type) => type.id === id) ?? null;
+
+			if (context.action === "open" && types.length > 0 && interaction.isButton()) {
+				await interaction.reply(
+					containerPayload({
+						embeds: [embed({ category: "tickets", description: "Escolha o tipo de atendimento:" })],
+						components: [
+							row(
+								select({
+									id: customId(TICKET_ID, "pick-type"),
+									placeholder: "Escolha o tipo de atendimento",
+									options: types.map((type) =>
+										option({
+											label: type.name,
+											value: type.id,
+											...(type.description === "" ? {} : { description: type.description }),
+											...(type.emoji === "" ? {} : { emoji: type.emoji }),
+										}),
+									),
+								}),
+							),
+						],
+						flags: MessageFlags.Ephemeral,
+					}),
+				);
+				return;
+			}
+
+			if (context.action === "pick-type") {
+				if (!interaction.isStringSelectMenu()) return;
+				const type = typeOf(interaction.values[0] ?? "");
+				if (type === null)
+					throw new UserFacingError("Esse tipo de atendimento não existe mais. Abra o painel de novo.");
+				const questions = type.questions.slice(0, 3);
+				if (questions.length > 0) {
+					await interaction.showModal(
+						modalForm({
+							id: TICKET_ID,
+							action: "open-submit",
+							args: [type.id],
+							title: type.name.slice(0, 45),
+							fields: questions.map((question, index) => ({
+								id: `q${String(index)}`,
+								label: question.label,
+								required: question.required !== false,
+								paragraph: question.paragraph === true,
+								maxLength: 1000,
+							})),
+						}),
+					);
+					return;
+				}
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+				const channel = await openTicket(guild, setup, interaction.user, { type });
+				await interaction.editReply(
+					containerPayload({ embeds: [successEmbed(`${strings.ticket.created} ${channel.toString()}`)] }),
+				);
+				return;
+			}
+
+			if (context.action === "open-submit") {
+				if (!interaction.isModalSubmit()) return;
+				const type = typeOf(context.args[0] ?? "");
+				if (type === null)
+					throw new UserFacingError("Esse tipo de atendimento não existe mais. Abra o painel de novo.");
+				const answers = type.questions.slice(0, 3).map((question, index) => ({
+					question: question.label,
+					answer: interaction.fields.getTextInputValue(`q${String(index)}`),
+				}));
+				await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+				const channel = await openTicket(guild, setup, interaction.user, { type, answers });
+				await interaction.editReply(
+					containerPayload({ embeds: [successEmbed(`${strings.ticket.created} ${channel.toString()}`)] }),
+				);
+				return;
+			}
+
+			if (!interaction.isButton()) return;
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 			const channel = await openTicket(guild, setup, interaction.user);
 			await interaction.editReply(
@@ -56,7 +156,10 @@ export default defineButton({
 		if (channel?.type !== ChannelType.GuildText) throw new UserFacingError(strings.ticket.error);
 
 		const member = await guild.members.fetch(interaction.user.id).catch(() => null);
-		const isHandler = member?.roles.cache.has(setup.handlerRoleId) === true;
+		const typeStaffRoleId = (setup.types ?? []).find((type) => type.id === ticket.typeId)?.staffRoleId ?? null;
+		const isHandler =
+			member?.roles.cache.has(setup.handlerRoleId) === true ||
+			(typeStaffRoleId !== null && member?.roles.cache.has(typeStaffRoleId) === true);
 
 		if (!isHandler && ticket.ownerId !== interaction.user.id) {
 			throw new UserFacingError(strings.ticket.noPermissions);

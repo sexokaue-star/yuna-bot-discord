@@ -6,3 +6,4 @@ export * from "./transcriptAccess.util";
 export * from "./transcript.util";
 export * from "./transcriptHtml.util";
 export * from "./transcriptImages.util";
+export * from "./ticketStats.util";

@@ -12,6 +12,8 @@ const SETTINGS: TicketSettings = {
 	buttonLabel: "Criar ticket",
 	posted: true,
 	openTickets: 3,
+	types: [],
+	ratingEnabled: true,
 };
 
 describe("draftProblems", () => {

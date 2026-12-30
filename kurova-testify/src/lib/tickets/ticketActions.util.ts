@@ -5,7 +5,7 @@ import { type TicketSetupRecord } from "@database/models/tickets.schema";
 import { countOpenTickets, getTicketSetup, saveTicketSetup } from "@database/repositories/ticketRepository";
 import { requireSendable } from "@lib/discord/channelPick.util";
 import { requirePostable } from "@lib/discord/channels.util";
-import { button, row } from "@lib/discord/components.util";
+import { button, option, row, select } from "@lib/discord/components.util";
 import { containerPayload } from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { problemText } from "@lib/format/problemText.util";
@@ -43,6 +43,20 @@ export function normaliseTicketSetup(setup: StoredTicketSetup | null, openTicket
 				: setup.buttonLabel,
 		posted: (setup?.messageId ?? null) !== null,
 		openTickets,
+		types: (setup?.types ?? []).map((type) => ({
+			id: type.id,
+			name: type.name,
+			emoji: type.emoji ?? "",
+			description: type.description ?? "",
+			categoryId: chosen(type.categoryId ?? undefined),
+			staffRoleId: chosen(type.staffRoleId ?? undefined),
+			questions: (type.questions ?? []).slice(0, 3).map((q) => ({
+				label: q.label,
+				required: q.required !== false,
+				paragraph: q.paragraph === true,
+			})),
+		})),
+		ratingEnabled: setup?.ratingEnabled !== false,
 	};
 }
 
@@ -65,16 +79,34 @@ export async function publishTicketPanel(
 
 	const payload = containerPayload({
 		embeds: [embed({ category: "tickets", title: "Precisa de ajuda?", description: settings.description })],
-		components: [
-			row(
-				button({
-					id: customId(TICKET_ID, "open"),
-					label: settings.buttonLabel,
-					emoji: "🎫",
-					style: ButtonStyle.Primary,
-				}),
-			),
-		],
+		components:
+			settings.types.length > 0
+				? [
+						row(
+							select({
+								id: customId(TICKET_ID, "pick-type"),
+								placeholder: "Escolha o tipo de atendimento",
+								options: settings.types.map((type) =>
+									option({
+										label: type.name,
+										value: type.id,
+										...(type.description === "" ? {} : { description: type.description }),
+										...(type.emoji === "" ? {} : { emoji: type.emoji }),
+									}),
+								),
+							}),
+						),
+					]
+				: [
+						row(
+							button({
+								id: customId(TICKET_ID, "open"),
+								label: settings.buttonLabel,
+								emoji: "🎫",
+								style: ButtonStyle.Primary,
+							}),
+						),
+					],
 	});
 
 	if (existingMessageId !== null) {
@@ -117,7 +149,22 @@ export async function applyTickets(
 		staffRoleId: patch.staffRoleId ?? current.staffRoleId,
 		description: patch.description ?? current.description,
 		buttonLabel: patch.buttonLabel ?? current.buttonLabel,
+		types: patch.types ?? current.types,
+		ratingEnabled: patch.ratingEnabled ?? current.ratingEnabled,
 	};
+
+	const seen = new Set<string>();
+	for (const type of next.types) {
+		if (seen.has(type.id)) return { problem: "Dois tipos de ticket estão com o mesmo nome. Renomeie um deles." };
+		seen.add(type.id);
+		if (type.staffRoleId !== null && type.staffRoleId !== current.staffRoleId) {
+			const problem = staffRoleProblem(guild, type.staffRoleId, mentionsEveryRole);
+			if (problem !== null) return { problem };
+		}
+		if (type.categoryId !== null && !guild.channels.cache.has(type.categoryId)) {
+			return { problem: "A categoria de um tipo de ticket não está neste servidor." };
+		}
+	}
 
 	const problem = ticketBlocked(next);
 	if (problem !== null) return { problem: problemText(problem) };
@@ -140,6 +187,8 @@ export async function applyTickets(
 		buttonLabel: next.buttonLabel,
 		buttonEmoji: "🎫",
 		messageId,
+		types: next.types,
+		ratingEnabled: next.ratingEnabled,
 		enabled,
 	});
 
