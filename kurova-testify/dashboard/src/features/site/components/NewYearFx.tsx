@@ -7,6 +7,11 @@ export function isNewYearSeason(now: Date): boolean {
 	return (month === 11 && day >= 26) || (month === 0 && day <= 6);
 }
 
+/** The big celebration only starts at local midnight on 1 January, never during the December countdown. */
+export function isNewYearCelebration(now: Date): boolean {
+	return now.getMonth() === 0 && now.getDate() >= 1;
+}
+
 export function nextNewYear(now: Date): Date {
 	return new Date(now.getFullYear() + (now.getMonth() === 0 ? 0 : 1), 0, 1);
 }
@@ -27,18 +32,11 @@ export function countdownLabel(now: Date): string {
 	return `${days}d ${pad(hours)}:${pad(minutes)}:${pad(rest)}`;
 }
 
-/** Recife à meia-noite: skyline on the shore, beach, moving sea and colourful fireworks behind the page. */
+/** Colourful fireworks bursting behind the page; the page background itself stays untouched. */
 const PALETTE = ["#facc15", "#fb7185", "#38bdf8", "#a78bfa", "#4ade80"] as const;
 
 function pickColour(): string {
 	return PALETTE[Math.floor(Math.random() * PALETTE.length)] ?? "#facc15";
-}
-
-interface Building {
-	x: number;
-	w: number;
-	h: number;
-	seed: number;
 }
 
 interface Rocket {
@@ -59,7 +57,7 @@ interface Particle {
 	size: number;
 }
 
-function RecifeMidnight(): React.JSX.Element {
+function Fireworks({ celebration }: { celebration: boolean }): React.JSX.Element {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 
 	useEffect(() => {
@@ -69,7 +67,6 @@ function RecifeMidnight(): React.JSX.Element {
 
 		let width = 0;
 		let height = 0;
-		let buildings: Building[] = [];
 		let rockets: Rocket[] = [];
 		let particles: Particle[] = [];
 		let frame = 0;
@@ -79,22 +76,6 @@ function RecifeMidnight(): React.JSX.Element {
 
 		const reduced = (): boolean => document.documentElement.dataset.motion === "reduced";
 
-		const buildCity = (): void => {
-			buildings = [];
-			let seed = 12345;
-			const rand = (): number => {
-				seed = (seed * 1103515245 + 12345) % 2147483648;
-				return seed / 2147483648;
-			};
-			const scale = Math.min(1.2, Math.max(0.65, width / 1100));
-			let x = -12;
-			while (x < width + 12) {
-				const w = (46 + rand() * 72) * scale;
-				buildings.push({ x, w, h: height * (0.15 + rand() * 0.27), seed: rand() * 1000 });
-				x += w + 4 * scale;
-			}
-		};
-
 		const resize = (): void => {
 			const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 			width = canvas.clientWidth;
@@ -102,14 +83,13 @@ function RecifeMidnight(): React.JSX.Element {
 			canvas.width = Math.round(width * dpr);
 			canvas.height = Math.round(height * dpr);
 			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-			buildCity();
 			if (reduced()) draw(2.4, 0);
 		};
 
 		const launch = (): void => {
 			rockets.push({
 				x: width * (0.08 + Math.random() * 0.84),
-				y: height * 0.68,
+				y: height * 0.98,
 				vy: -(height * (0.42 + Math.random() * 0.16)),
 				target: height * (0.07 + Math.random() * 0.3),
 				colour: pickColour(),
@@ -117,9 +97,9 @@ function RecifeMidnight(): React.JSX.Element {
 		};
 
 		const boom = (rocket: Rocket): void => {
-			for (let i = 0; i < 85; i++) {
+			for (let i = 0; i < (celebration ? 150 : 85); i++) {
 				const angle = Math.random() * Math.PI * 2;
-				const speed = 24 + Math.random() * 128;
+				const speed = 24 + Math.random() * (celebration ? 190 : 128);
 				particles.push({
 					x: rocket.x,
 					y: rocket.y,
@@ -134,32 +114,9 @@ function RecifeMidnight(): React.JSX.Element {
 
 		const draw = (t: number, dt: number): void => {
 			if (width === 0 || height === 0) return;
-			const sky = ctx.createLinearGradient(0, 0, 0, height);
-			sky.addColorStop(0, "#020617");
-			sky.addColorStop(0.55, "#172554");
-			sky.addColorStop(1, "#0f766e");
-			ctx.fillStyle = sky;
-			ctx.fillRect(0, 0, width, height);
+			ctx.clearRect(0, 0, width, height);
 
-			ctx.fillStyle = "#ffffff";
-			for (let i = 0; i < 110; i++) {
-				ctx.globalAlpha = 0.22 + 0.55 * Math.abs(Math.sin(t * 0.7 + i * 1.7));
-				ctx.fillRect((i * 97 + 31) % width, (i * 53) % (height * 0.52), 2, 2);
-			}
-			ctx.globalAlpha = 1;
-
-			const moonX = width - Math.max(56, width * 0.08);
-			const moonY = Math.max(64, height * 0.11);
-			const moonR = Math.min(34, Math.max(20, width * 0.026));
-			ctx.beginPath();
-			ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
-			ctx.fillStyle = "#fef9c3";
-			ctx.shadowColor = "#fde68a";
-			ctx.shadowBlur = 35;
-			ctx.fill();
-			ctx.shadowBlur = 0;
-
-			if (dt > 0 && Math.random() < dt * 1.15) launch();
+			if (dt > 0 && Math.random() < dt * (celebration ? 3.4 : 1.15)) launch();
 			rockets = rockets.filter((rocket) => {
 				rocket.y += rocket.vy * dt;
 				ctx.fillStyle = rocket.colour;
@@ -190,72 +147,29 @@ function RecifeMidnight(): React.JSX.Element {
 			ctx.globalAlpha = 1;
 			ctx.shadowBlur = 0;
 
-			const base = height * 0.68;
-			for (const building of buildings) {
-				ctx.fillStyle = "#020617";
-				ctx.fillRect(building.x, base - building.h, building.w, building.h);
-				ctx.fillRect(building.x + building.w * 0.35, base - building.h - 12, building.w * 0.3, 12);
-				const cols = Math.max(2, Math.floor(building.w / 15));
-				const rows = Math.max(3, Math.floor(building.h / 24));
-				for (let col = 0; col < cols; col++) {
-					for (let row = 0; row < rows; row++) {
-						const hash = Math.sin(building.seed + col * 37.7 + row * 91.3) * 43758.5453;
-						if (hash - Math.floor(hash) < 0.38) continue;
-						ctx.fillStyle = Math.sin(t * 0.4 + hash * 20) > 0.985 ? "#ffffff" : "rgba(253,224,71,0.9)";
-						ctx.fillRect(
-							building.x + 7 + col * ((building.w - 14) / Math.max(cols - 1, 1)),
-							base - building.h + 12 + row * ((building.h - 26) / Math.max(rows - 1, 1)),
-							5,
-							7,
-						);
-					}
-				}
+			if (celebration) {
+				const pulse = 1 + Math.sin(t * 2.4) * 0.018;
+				const size = Math.min(width * 0.135, height * 0.19) * pulse;
+				const gradient = ctx.createLinearGradient(width * 0.12, 0, width * 0.88, 0);
+				gradient.addColorStop(0, "#facc15");
+				gradient.addColorStop(0.35, "#ffffff");
+				gradient.addColorStop(0.65, "#fb7185");
+				gradient.addColorStop(1, "#38bdf8");
+				ctx.save();
+				ctx.textAlign = "center";
+				ctx.textBaseline = "middle";
+				ctx.font = `900 ${size}px Inter, system-ui, sans-serif`;
+				ctx.shadowColor = "rgba(250, 204, 21, 0.95)";
+				ctx.shadowBlur = 42;
+				ctx.lineWidth = Math.max(2, size * 0.035);
+				ctx.strokeStyle = "rgba(2, 6, 23, 0.72)";
+				ctx.fillStyle = gradient;
+				ctx.strokeText("FELIZ", width / 2, height * 0.25);
+				ctx.fillText("FELIZ", width / 2, height * 0.25);
+				ctx.strokeText("ANO NOVO", width / 2, height * 0.25 + size * 1.04);
+				ctx.fillText("ANO NOVO", width / 2, height * 0.25 + size * 1.04);
+				ctx.restore();
 			}
-
-			ctx.fillStyle = "#d6b36a";
-			ctx.beginPath();
-			ctx.moveTo(0, base);
-			ctx.quadraticCurveTo(width * 0.35, base + height * 0.055, width, base + height * 0.014);
-			ctx.lineTo(width, height);
-			ctx.lineTo(0, height);
-			ctx.fill();
-
-			const seaY = height * 0.78;
-			const sea = ctx.createLinearGradient(0, seaY, 0, height);
-			sea.addColorStop(0, "#075985");
-			sea.addColorStop(1, "#020617");
-			ctx.fillStyle = sea;
-			ctx.beginPath();
-			ctx.moveTo(0, seaY);
-			for (let x = 0; x <= width; x += 8) {
-				ctx.lineTo(x, seaY + Math.sin(x * 0.018 + t * 2.2) * 8 + Math.sin(x * 0.045 - t * 3.1) * 4);
-			}
-			ctx.lineTo(width, height);
-			ctx.lineTo(0, height);
-			ctx.closePath();
-			ctx.fill();
-
-			for (let k = 0; k < 5; k++) {
-				const yy = seaY + 12 + k * ((height - seaY) / 5.4) + Math.sin(t * 1.7 + k) * 5;
-				ctx.beginPath();
-				for (let x = 0; x <= width; x += 10) {
-					const y = yy + Math.sin(x * 0.025 + t * 3 + k) * 6;
-					if (x === 0) ctx.moveTo(x, y);
-					else ctx.lineTo(x, y);
-				}
-				ctx.strokeStyle = `rgba(255,255,255,${0.65 - k * 0.1})`;
-				ctx.lineWidth = Math.max(1.2, 3 - k * 0.35);
-				ctx.stroke();
-			}
-
-			for (let i = 0; i < 55; i++) {
-				const rx = (i * 83 + Math.sin(t * 2 + i) * 18) % width;
-				const ry = seaY + 16 + ((i * 29) % Math.max(height - seaY - 28, 1));
-				ctx.fillStyle = PALETTE[i % PALETTE.length] ?? "#facc15";
-				ctx.globalAlpha = 0.16 + 0.18 * Math.abs(Math.sin(t * 3 + i));
-				ctx.fillRect(rx, ry, 18 + ((i * 13) % 35), 2);
-			}
-			ctx.globalAlpha = 1;
 		};
 
 		const tick = (now: number): void => {
@@ -293,7 +207,21 @@ function RecifeMidnight(): React.JSX.Element {
 		};
 
 		resize();
-		const launches = [0, 1, 2, 3].map((i) => window.setTimeout(launch, i * 450));
+		if (celebration && reduced()) {
+			for (let i = 0; i < 12; i++) {
+				boom({
+					x: width * (0.08 + Math.random() * 0.84),
+					y: height * (0.08 + Math.random() * 0.34),
+					vy: 0,
+					target: 0,
+					colour: pickColour(),
+				});
+			}
+			draw(2.4, 0);
+		}
+		const launches = Array.from({ length: celebration ? 18 : 4 }, (_, i) =>
+			window.setTimeout(launch, i * (celebration ? 170 : 450)),
+		);
 		start();
 		window.addEventListener("resize", resize);
 		document.addEventListener("visibilitychange", onVisibility);
@@ -307,11 +235,11 @@ function RecifeMidnight(): React.JSX.Element {
 			document.removeEventListener("visibilitychange", onVisibility);
 			observer.disconnect();
 		};
-	}, []);
+	}, [celebration]);
 
 	return (
-		<div aria-hidden="true" className="new-year-fireworks new-year-recife">
-			<canvas ref={canvasRef} className="new-year-recife-canvas" />
+		<div aria-hidden="true" className={`new-year-fireworks${celebration ? " new-year-celebration" : ""}`}>
+			<canvas ref={canvasRef} className="new-year-fireworks-canvas" />
 		</div>
 	);
 }
@@ -330,7 +258,7 @@ export function NewYearFx(): React.JSX.Element | null {
 
 	return (
 		<>
-			<RecifeMidnight />
+			<Fireworks celebration={isNewYearCelebration(now)} />
 			<div className="new-year-banner mx-auto mt-2 flex w-full max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 text-center sm:px-6">
 				<span className="ny-shine font-display text-lg font-bold tracking-wide">✦ {year} ✦</span>
 				<span className="text-muted-foreground font-mono text-sm tabular-nums">{countdownLabel(now)}</span>
