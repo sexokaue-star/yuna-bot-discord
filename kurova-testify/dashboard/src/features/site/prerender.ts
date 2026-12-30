@@ -1,0 +1,158 @@
+import commandList from "@repo/docs/commands.md?raw";
+import { createInstance, type TFunction } from "i18next";
+import { commandTotal } from "@/features/docs/commandList.utils";
+import { DOC_PAGES } from "@/features/docs/docs.pages";
+import { type PrerenderedPage } from "@/features/docs/prerender";
+import { commandName, FEATURES, QUESTIONS, START_EXAMPLES, START_EXAMPLES_PT } from "@/features/site/landing.content";
+import { DEFAULT_LOCALE, homePath, type Locale, LOCALE_NAMES, LOCALES } from "@/i18n/languages";
+import de from "@/i18n/locales/de.json";
+import en from "@/i18n/locales/en.json";
+import es from "@/i18n/locales/es.json";
+import fr from "@/i18n/locales/fr.json";
+import italian from "@/i18n/locales/it.json";
+import ja from "@/i18n/locales/ja.json";
+import nl from "@/i18n/locales/nl.json";
+import pt from "@/i18n/locales/pt.json";
+import ru from "@/i18n/locales/ru.json";
+import { escapeHtml } from "@/lib/html";
+import { titleOf } from "@/lib/title";
+
+/** What only the running bot knows, which the server writes in: its name, its prefix and its invite. */
+const BOT = "{bot}";
+const PREFIX = "{prefix}";
+const INVITE = "{invite}";
+
+const DICTIONARIES: Record<Locale, object> = { pt, en, de, es, fr, it: italian, ja, nl, ru };
+
+/** The docs pages the README's opening led to, which the landing page itself does not link. */
+const FURTHER_READING = ["features", "compared-with-mee6-dyno-and-carl-bot"];
+
+/** The tags a translation marks for `Trans`, as the HTML each one stands for. */
+const TAGS: Record<string, readonly [string, string]> = {
+	code: ["<code>", "</code>"],
+	privacy: ['<a href="/privacy">', "</a>"],
+};
+
+/** A translation as HTML: escaped, with the tags `Trans` would draw turned back into elements. */
+function rich(text: string): string {
+	return escapeHtml(text).replace(
+		/&lt;(\/?)(code|privacy)&gt;/g,
+		(_tag, close: string, name: string) => TAGS[name]?.[close === "" ? 0 : 1] ?? "",
+	);
+}
+
+/** Left out by the server when Discord has not yet said which application the bot is. */
+function inviteLink(label: string): string {
+	return `<!--invite--><a href="${INVITE}">${escapeHtml(label)}</a><!--/invite-->`;
+}
+
+/** The same i18next the app runs, so plurals and placeholders come out as the page draws them. */
+function translators(): (locale: Locale) => TFunction {
+	const i18n = createInstance();
+	void i18n.init({
+		resources: Object.fromEntries(LOCALES.map((locale) => [locale, { translation: DICTIONARIES[locale] }])),
+		lng: DEFAULT_LOCALE,
+		fallbackLng: DEFAULT_LOCALE,
+		supportedLngs: [...LOCALES],
+		initAsync: false,
+		returnEmptyString: true,
+		interpolation: { escapeValue: false, defaultVariables: { bot: BOT } },
+	});
+	return (locale) => i18n.getFixedT(locale);
+}
+
+function homeHtml(t: TFunction, here: Locale): string {
+	const total = commandTotal(commandList);
+	const cards = FEATURES.map((feature) => {
+		const commands = feature.commands
+			.map((command) => `<li><code>/${escapeHtml(commandName(command, here))}</code></li>`)
+			.join("");
+		return [
+			`<li><h3>${escapeHtml(t(feature.titleKey))}</h3>`,
+			`<p>${escapeHtml(t(feature.bodyKey))}</p>`,
+			`<ul aria-label="${escapeHtml(t("landing.features.commandsLabel"))}">${commands}</ul></li>`,
+		].join("");
+	});
+	const steps = [
+		{
+			title: t("landing.start.addTitle"),
+			body: escapeHtml(t("landing.start.addBody")),
+			after: `<p>${inviteLink(t("landing.invite"))}</p>`,
+		},
+		{
+			title: t("landing.start.setupTitle"),
+			body: rich(t("landing.start.setupBody", { example: (here === "pt" ? START_EXAMPLES_PT : START_EXAMPLES).setup })),
+			after: "",
+		},
+		{
+			title: t("landing.start.useTitle"),
+			body: rich(
+				t("landing.start.useBody", {
+					command: (here === "pt" ? START_EXAMPLES_PT : START_EXAMPLES).member,
+					prefix: PREFIX,
+				}),
+			),
+			after: "",
+		},
+	].map((step) => `<li><h3>${escapeHtml(step.title)}</h3><p>${step.body}</p>${step.after}</li>`);
+	const questions = QUESTIONS.map(
+		(question) => `<h3>${escapeHtml(t(question.questionKey))}</h3><p>${rich(t(question.answerKey))}</p>`,
+	);
+	const further = FURTHER_READING.map((slug) => {
+		const page = DOC_PAGES.find((candidate) => candidate.slug === slug);
+		if (page === undefined) throw new Error(`No docs page is called ${slug}.`);
+		return { href: `/docs/${slug}`, text: t(page.titleKey) };
+	});
+	const more = [
+		{ href: "/docs", text: t("site.docs") },
+		...further,
+		{ href: "/terms", text: t("site.terms") },
+		{ href: "/privacy", text: t("site.privacy") },
+	].map((link) => `<li><a href="${link.href}">${escapeHtml(link.text)}</a></li>`);
+	const languages = LOCALES.map((locale) => {
+		const current = locale === here ? ' aria-current="true"' : "";
+		return `<li><a href="${homePath(locale)}" hreflang="${locale}" lang="${locale}"${current}>${escapeHtml(LOCALE_NAMES[locale])}</a></li>`;
+	});
+
+	return [
+		"<main>",
+		`<section><p>${escapeHtml(t("landing.eyebrow"))}</p>`,
+		`<h1>${escapeHtml(t("landing.title"))}</h1>`,
+		`<p>${escapeHtml(t("landing.lede"))}</p>`,
+		`<p>${inviteLink(t("landing.invite"))} <a href="/docs">${escapeHtml(t("site.docs"))}</a></p></section>`,
+		`<section><h2>${escapeHtml(t("landing.featuresTitle"))}</h2><ul>${cards.join("")}</ul>`,
+		total === null
+			? ""
+			: `<p><a href="/docs/commands">${escapeHtml(t("landing.allCommands", { count: total }))}</a></p>`,
+		"</section>",
+		`<section><h2>${escapeHtml(t("landing.start.title"))}</h2><ol>${steps.join("")}</ol></section>`,
+		`<section><h2>${escapeHtml(t("landing.faq.title"))}</h2>${questions.join("")}`,
+		`<p><a href="/docs/faq">${escapeHtml(t("landing.faq.more"))}</a></p></section>`,
+		`<nav aria-label="${escapeHtml(t("site.nav"))}"><ul>${more.join("")}</ul></nav>`,
+		`<nav aria-label="${escapeHtml(t("appearance.language"))}"><ul>${languages.join("")}</ul></nav>`,
+		"</main>",
+	].join("");
+}
+
+/** The home page in every language, at `/` for Portuguese and `/<code>` for the rest, each naming all as its versions. */
+export function prerenderHomes(): Record<string, PrerenderedPage> {
+	const translate = translators();
+	const alternates = {
+		...Object.fromEntries(LOCALES.map((locale) => [locale, homePath(locale)])),
+		"x-default": homePath(DEFAULT_LOCALE),
+	};
+
+	return Object.fromEntries(
+		LOCALES.map((locale) => {
+			const t = translate(locale);
+			const page: PrerenderedPage = {
+				title: titleOf(t("landing.pageTitle"), BOT),
+				description: t("landing.description"),
+				html: homeHtml(t, locale),
+				lang: locale,
+				alternates,
+			};
+			return [homePath(locale), page];
+		}),
+	);
+}
