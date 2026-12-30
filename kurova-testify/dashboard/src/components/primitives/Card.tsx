@@ -9,7 +9,7 @@ const PADDING = {
 
 type CardPadding = keyof typeof PADDING;
 
-const SURFACE = "bg-card border-border rounded-card border";
+const SURFACE = "bg-card border-border rounded-card hover-lift border";
 
 export function cardClass(padding: CardPadding = "default", ...extra: string[]): string {
 	return cn(SURFACE, PADDING[padding], ...extra);

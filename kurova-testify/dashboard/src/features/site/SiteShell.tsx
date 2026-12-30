@@ -9,6 +9,7 @@ import { Skeleton, Tooltip } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { useBotLook } from "@/features/auth/useBot";
 import { useMe } from "@/features/auth/useMe";
+import { NewYearFx } from "@/features/site/components/NewYearFx";
 import { useGoToLanguageHome } from "@/features/site/useLanguageHome";
 import { useSite } from "@/features/site/useSite";
 import { DEFAULT_LOCALE, homePath, isLocale, languageOfAddress } from "@/i18n";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/cn";
 
 const NAV_LINK = cn(
 	INLINE_TARGET,
-	"rounded-chip px-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 sm:px-2",
+	"rounded-chip hover-slide px-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 sm:px-2",
 	"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
 );
 
@@ -40,7 +41,7 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 					aria-label={t("site.home")}
 					className={cn(INLINE_TARGET, "font-display mr-auto min-w-0 gap-2 text-lg font-bold tracking-tight")}
 				>
-					<BotMark src={look.avatarUrl} name={name} size={28} className="rounded-field shrink-0" />
+					<BotMark src={look.avatarUrl} name={name} size={28} className="rounded-field hover-pop shrink-0" />
 					<span className="truncate">{name}</span>
 				</Link>
 
@@ -68,6 +69,8 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 					)
 				)}
 			</header>
+
+			<NewYearFx />
 
 			<main
 				id="main"

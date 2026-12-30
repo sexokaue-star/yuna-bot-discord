@@ -727,3 +727,131 @@
 		display: revert-layer;
 	}
 }
+
+/** Hover life: things lift, glow silver and settle back, only where a real pointer hovers. */
+@media (hover: hover) and (pointer: fine) {
+	button,
+	a,
+	summary,
+	[role="tab"] {
+		transition:
+			transform 180ms var(--ease-out-soft),
+			box-shadow 180ms var(--ease-out-soft),
+			border-color 180ms var(--ease-out-soft),
+			background-color 150ms ease,
+			color 150ms ease;
+	}
+
+	button:not(:disabled):hover {
+		transform: translateY(-1px);
+		box-shadow: light-dark(0 6px 16px rgb(17 17 17 / 14%), 0 6px 18px rgb(0 0 0 / 45%));
+	}
+
+	button:not(:disabled):active {
+		transform: translateY(0) scale(0.98);
+		box-shadow: none;
+	}
+
+	.hover-lift {
+		transition:
+			transform 220ms var(--ease-out-soft),
+			box-shadow 220ms var(--ease-out-soft),
+			border-color 220ms var(--ease-out-soft);
+	}
+
+	.hover-lift:hover {
+		transform: translateY(-3px);
+		border-color: var(--color-ring);
+		box-shadow: light-dark(0 10px 24px rgb(17 17 17 / 12%), 0 12px 28px rgb(0 0 0 / 50%));
+	}
+
+	.hover-pop {
+		transition: transform 220ms var(--ease-out-soft);
+	}
+
+	.hover-pop:hover {
+		transform: scale(1.07) rotate(-2deg);
+	}
+
+	.hover-slide:hover {
+		transform: translateX(3px);
+	}
+
+	input:hover,
+	select:hover,
+	textarea:hover {
+		border-color: var(--color-ring);
+	}
+
+	tbody tr {
+		transition: background-color 150ms ease;
+	}
+
+	tbody tr:hover {
+		background-color: var(--color-accent-wash);
+	}
+}
+
+/** New Year season: silver and gold sparks over the page, never in the way of a click. */
+.new-year-fireworks {
+	position: fixed;
+	inset: 0;
+	z-index: 55;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.ny-spark {
+	position: absolute;
+	width: 5px;
+	height: 5px;
+	border-radius: 999px;
+	opacity: 0;
+	box-shadow: 0 0 10px 2px currentColor;
+	animation: ny-burst 3.4s var(--ease-out-soft) infinite;
+}
+
+@keyframes ny-burst {
+	0% {
+		opacity: 0;
+		transform: translate(0, 0) scale(1);
+	}
+	12% {
+		opacity: 1;
+	}
+	70% {
+		opacity: 0.9;
+	}
+	100% {
+		opacity: 0;
+		transform: translate(var(--ny-x), calc(var(--ny-y) + 46px)) scale(0.35);
+	}
+}
+
+.new-year-banner {
+	border-block: 1px solid light-dark(rgb(161 98 7 / 35%), rgb(251 191 36 / 35%));
+	background-image: linear-gradient(
+		90deg,
+		transparent,
+		light-dark(rgb(251 191 36 / 14%), rgb(251 191 36 / 10%)),
+		transparent
+	);
+}
+
+.ny-shine {
+	background-image: linear-gradient(100deg, #a3a3a3 20%, #ffffff 40%, #fbbf24 55%, #d4d4d4 75%);
+	background-size: 200% 100%;
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	animation: ny-shine 3.2s linear infinite;
+}
+
+@keyframes ny-shine {
+	from {
+		background-position: 120% 0;
+	}
+	to {
+		background-position: -80% 0;
+	}
+}
