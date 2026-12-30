@@ -603,7 +603,7 @@
 	display: none;
 }
 
-/** The waving flag and the home demo's caret keep moving under the system's setting; only the appearance choice stops them. */
+/** The waving flag, the home demo's caret and the New Year fireworks keep moving under the system's setting; only the appearance choice stops them. */
 @media (prefers-reduced-motion: reduce) {
 	:root:not([data-motion="reduced"]) .flag-wave {
 		animation: flag-wave 2.4s ease-in-out infinite !important;
@@ -612,9 +612,21 @@
 	:root:not([data-motion="reduced"]) .animate-caret {
 		animation: caret 1.1s steps(1) infinite !important;
 	}
+
+	/* Longhands, not the shorthand: each spark's inline animation-delay staggers the bursts and must survive. */
+	:root:not([data-motion="reduced"]) .ny-spark {
+		animation-duration: 3.6s !important;
+		animation-iteration-count: infinite !important;
+	}
+
+	:root:not([data-motion="reduced"]) .ny-shine {
+		animation-duration: 3.2s !important;
+		animation-iteration-count: infinite !important;
+	}
 }
 
-:root[data-motion="reduced"] .flag-wave {
+:root[data-motion="reduced"] .flag-wave,
+:root[data-motion="reduced"] .ny-spark {
 	animation: none;
 }
 
@@ -792,13 +804,22 @@
 	}
 }
 
-/** New Year season: colourful fireworks bursting behind the page, changing colour as they fly. */
+/** New Year season: colourful fireworks bursting behind the page, changing colour as they fly. The layer sits at
+ * z-index 0, not -1: a negative layer paints behind the body's opaque background and never shows. */
 .new-year-fireworks {
 	position: fixed;
 	inset: 0;
-	z-index: -1;
+	z-index: 0;
 	overflow: hidden;
 	pointer-events: none;
+}
+
+.new-year-season > header,
+.new-year-season > main,
+.new-year-season > footer,
+.new-year-season > .new-year-banner {
+	position: relative;
+	z-index: 1;
 }
 
 .ny-spark {
@@ -856,5 +877,51 @@
 	}
 	to {
 		background-position: -80% 0;
+	}
+}
+
+/** Colourful fireworks on the site's main buttons, New Year season only (the shell adds the class). */
+.new-year-season .ny-fireworks-button {
+	position: relative;
+	overflow: hidden;
+	border: 1px solid #5a5f73;
+	background-color: #0d0d14;
+	background-image:
+		radial-gradient(circle at 16px 12px, #ffffff 0 2px, transparent 3px),
+		radial-gradient(circle at 6px 22px, #50dcff 0 2px, transparent 3px),
+		radial-gradient(circle at 27px 24px, #50dcff 0 2px, transparent 3px),
+		radial-gradient(circle at 16px 34px, #50dcff 0 1.5px, transparent 2.5px),
+		radial-gradient(circle at calc(100% - 34px) 10px, #78ffaa 0 2px, transparent 3px),
+		radial-gradient(circle at calc(100% - 22px) 20px, #78ffaa 0 1.5px, transparent 2.5px),
+		radial-gradient(circle at calc(100% - 16px) calc(100% - 10px), #ffffff 0 2px, transparent 3px),
+		radial-gradient(circle at calc(100% - 27px) calc(100% - 20px), #ffbe3c 0 2px, transparent 3px),
+		radial-gradient(circle at calc(100% - 6px) calc(100% - 22px), #ffbe3c 0 2px, transparent 3px),
+		radial-gradient(circle at 16px 14px, rgb(80 220 255 / 45%), transparent 30px),
+		radial-gradient(circle at calc(100% - 30px) 12px, rgb(120 255 170 / 35%), transparent 24px),
+		radial-gradient(circle at calc(100% - 16px) calc(100% - 12px), rgb(255 190 60 / 45%), transparent 30px);
+	color: #ffffff;
+	box-shadow:
+		-6px -4px 18px rgb(80 220 255 / 25%),
+		6px 6px 18px rgb(255 190 60 / 25%);
+	transition:
+		transform 180ms var(--ease-out-soft),
+		box-shadow 180ms var(--ease-out-soft),
+		filter 300ms ease;
+}
+
+.new-year-season .ny-fireworks-button:hover,
+.new-year-season .ny-fireworks-button:focus-visible {
+	background-color: #0d0d14;
+	filter: hue-rotate(45deg) saturate(1.35);
+	box-shadow:
+		-8px -6px 24px rgb(80 220 255 / 45%),
+		8px 8px 24px rgb(255 190 60 / 45%);
+}
+
+@media (forced-colors: active) {
+	.new-year-season .ny-fireworks-button {
+		background-image: none;
+		box-shadow: none;
+		filter: none;
 	}
 }

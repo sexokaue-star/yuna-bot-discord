@@ -2,7 +2,7 @@
 export const INLINE_TARGET = "inline-flex min-h-6 items-center";
 
 export const PRIMARY_LINK = [
-	"bg-primary text-primary-foreground hover:bg-primary-hover rounded-card inline-flex min-h-11 items-center",
+	"ny-fireworks-button bg-primary text-primary-foreground hover:bg-primary-hover rounded-card inline-flex min-h-11 items-center",
 	"justify-center gap-2 px-4 py-2 text-sm font-medium transition-colors duration-150",
 	"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
 ].join(" ");

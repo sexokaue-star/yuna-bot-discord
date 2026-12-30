@@ -9,7 +9,7 @@ import { Skeleton, Tooltip } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { useBotLook } from "@/features/auth/useBot";
 import { useMe } from "@/features/auth/useMe";
-import { NewYearFx } from "@/features/site/components/NewYearFx";
+import { isNewYearSeason, NewYearFx } from "@/features/site/components/NewYearFx";
 import { useGoToLanguageHome } from "@/features/site/useLanguageHome";
 import { useSite } from "@/features/site/useSite";
 import { DEFAULT_LOCALE, homePath, isLocale, languageOfAddress } from "@/i18n";
@@ -33,7 +33,7 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	const atHome = pathname === "/" || languageOfAddress(pathname) !== null;
 
 	return (
-		<div className="flex min-h-dvh flex-col">
+		<div className={cn("flex min-h-dvh flex-col", isNewYearSeason(new Date()) && "new-year-season")}>
 			<SkipLink to="main" />
 			<header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
 				<Link
@@ -133,7 +133,7 @@ function AccountLink({ pending, signedIn }: { pending: boolean; signedIn: boolea
 		<Link
 			to={signedIn ? "/guilds" : "/sign-in"}
 			className={cn(
-				"bg-primary text-primary-foreground hover:bg-primary-hover rounded-card inline-flex min-h-10 items-center px-4 text-sm font-medium",
+				"ny-fireworks-button bg-primary text-primary-foreground hover:bg-primary-hover rounded-card inline-flex min-h-10 items-center px-4 text-sm font-medium",
 				"focus-visible:outline-ring transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
 			)}
 		>

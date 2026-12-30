@@ -280,6 +280,7 @@ function SignedInAware({ invite, name }: { invite: string | null; name: string }
 					</Link>
 				) : (
 					<Button
+						className="ny-fireworks-button"
 						onClick={() => {
 							hardRedirect(`/api/auth/login?returnTo=${encodeURIComponent("/guilds")}`);
 						}}
