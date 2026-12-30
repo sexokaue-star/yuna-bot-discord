@@ -5,10 +5,10 @@ import {
 	categoryControls,
 	categoryMenu,
 	categoryPage,
+	commandPage,
 	HELP_HOME,
-	helpHome,
+	helpHomeMessage,
 	helpMessage,
-	helpLinks,
 	pagesOf,
 	resolveCategory,
 	resolveSurface,
@@ -30,12 +30,7 @@ export default defineButton({
 			const chosen = interaction.values[0] ?? HELP_HOME;
 
 			if (chosen === HELP_HOME) {
-				await interaction.update(
-					helpMessage(helpHome(client, surface, prefix), [
-						categoryMenu(client, surface, null, ownerId),
-						...helpLinks(client),
-					]),
-				);
+				await interaction.update(helpHomeMessage(client, surface, prefix, ownerId));
 				return;
 			}
 
@@ -47,6 +42,31 @@ export default defineButton({
 					categoryMenu(client, surface, category, ownerId),
 					categoryControls(category, 0, pagesOf(client, category).length, surface, ownerId),
 				]),
+			);
+			return;
+		}
+
+		if (action === "cat" && interaction.isButton()) {
+			const surface = resolveSurface(args[0]);
+			const category = resolveCategory(args[1] ?? "");
+			if (!category) return;
+
+			await interaction.update(
+				helpMessage(categoryPage(client, category, 0, surface, prefix), [
+					categoryMenu(client, surface, category, ownerId),
+					categoryControls(category, 0, pagesOf(client, category).length, surface, ownerId),
+				]),
+			);
+			return;
+		}
+
+		if (action === "cmd" && interaction.isButton()) {
+			const surface = resolveSurface(args[0]);
+			const command = client.commands.get(args[1] ?? "");
+			if (!command) return;
+
+			await interaction.update(
+				helpMessage(commandPage(command, surface, prefix), [categoryMenu(client, surface, null, ownerId)]),
 			);
 			return;
 		}

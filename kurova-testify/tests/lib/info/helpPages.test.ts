@@ -8,6 +8,7 @@ import {
 	categoryPage,
 	commandPage,
 	helpHome,
+	helpHomeMessage,
 	helpMessage,
 	helpLinks,
 	resolveCategory,
@@ -59,6 +60,27 @@ describe("helpMessage", () => {
 		const built = payload.components[0]!.toJSON() as unknown as Record<string, unknown>;
 		expect(built.accent_color).toBeUndefined();
 		expect(JSON.stringify(built)).toContain("Central de ajuda");
+	});
+});
+
+describe("the search-first front page", () => {
+	it("asks what you are looking for, with most-used and category buttons and no stripe", () => {
+		const commands = new Collection(
+			["userinfo", "serverinfo", "bans", "ticket", "rank"].map((name) => [
+				name,
+				defineCommand({ name, description: `${name}.`, category: "info" as const, run: jest.fn() }),
+			]),
+		);
+		const payload = helpHomeMessage(createMockClient({ commands }), "slash", "k!", "100000000000000001");
+		const built = JSON.stringify(payload.components[0]!.toJSON());
+
+		expect(payload.flags).toBe(MessageFlags.IsComponentsV2);
+		expect(built).toContain("O que você procura?");
+		expect(built).toContain("Mais usados");
+		expect(built).toContain("/banir");
+		expect(built).toContain("Ou navegue por categoria");
+		expect(built).toContain("Todas as categorias");
+		expect(built).not.toContain("accent_color");
 	});
 });
 

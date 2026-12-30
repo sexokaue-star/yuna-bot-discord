@@ -22,7 +22,14 @@ import { descriptionLocalizationsFor, nameLocalizationsFor } from "@core/command
 import { dashboardUrl } from "@lib/bot/dashboard.util";
 import { partnerButton, partnerLink, partnerNote, projectLinkButtons } from "@lib/bot/projectLinks.util";
 import { button, option, row, select } from "@lib/discord/components.util";
-import { containerPayload } from "@lib/discord/containers.util";
+import {
+	container,
+	containerMessage,
+	containerPayload,
+	divider,
+	sectionWithThumbnail,
+	text,
+} from "@lib/discord/containers.util";
 import { embed } from "@lib/discord/embeds.util";
 import { formatDuration, inlineCode, truncate } from "@lib/format/format.util";
 import { HELP_HOME } from "@lib/info/info.constants";
@@ -230,7 +237,81 @@ export function commandPage(command: Command, surface: Surface, prefix: string):
 	});
 }
 
-export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Category | null, ownerId: string): Row {
+/** The commands people reach for first, as buttons on the front page; `bans` is where `/banir` lives. */
+const MOST_USED: { name: string; label: string }[] = [
+	{ name: "userinfo", label: "/userinfo" },
+	{ name: "serverinfo", label: "/serverinfo" },
+	{ name: "bans", label: "/banir" },
+	{ name: "ticket", label: "/ticket" },
+	{ name: "rank", label: "/rank" },
+];
+
+/**
+ * The front page, search first: what are you looking for, the most used commands as buttons,
+ * the first categories in a grid, and every category in the menu below.
+ */
+export function helpHomeMessage(client: TestifyClient, surface: Surface, prefix: string, ownerId: string) {
+	const categories = populatedCategories(client);
+	const visible = visibleCommands(client);
+	const search = surface === "slash" ? "`/ajuda busca:` palavra" : `${inlineCode(`${prefix}ajuda`)} palavra`;
+	const head = [
+		`-# ${botName()}  •  busca de comandos`,
+		"## O que você procura?",
+		`\`banir, ticket, nível, cargo…\` — busque com ${search}`,
+	].join("\n");
+	const avatar = client.user?.displayAvatarURL();
+
+	const mostUsed = MOST_USED.filter((entry) => {
+		const command = client.commands.get(entry.name);
+		return command !== undefined && isListed(command);
+	}).map((entry) => {
+		const emoji = commandEmoji(entry.name);
+		return button({
+			id: customId("help", "cmd", surface, entry.name, ownerId),
+			label: entry.label,
+			...(emoji === undefined ? {} : { emoji }),
+		});
+	});
+
+	const grid: Row[] = [];
+	const shown = categories.slice(0, 6);
+	for (let start = 0; start < shown.length; start += 2) {
+		grid.push(
+			row(
+				...shown.slice(start, start + 2).map((category) =>
+					button({
+						id: customId("help", "cat", surface, category, ownerId),
+						label: categoryLabel(category),
+						emoji: categoryEmoji(category),
+					}),
+				),
+			),
+		);
+	}
+
+	return containerMessage(
+		container({
+			parts: [
+				avatar === undefined ? text(head) : sectionWithThumbnail(head, avatar, botName()),
+				...(mostUsed.length > 0 ? [text("**Mais usados**"), row(...mostUsed)] : []),
+				divider(),
+				text("**Ou navegue por categoria**"),
+				...grid,
+				categoryMenu(client, surface, null, ownerId, "Todas as categorias"),
+				...helpLinks(client),
+				text(`-# ${String(visible.length)} comandos  •  prefixo ${inlineCode(prefix)}  •  só você controla este menu`),
+			],
+		}),
+	);
+}
+
+export function categoryMenu(
+	client: TestifyClient,
+	surface: Surface,
+	chosen: Category | null,
+	ownerId: string,
+	placeholder = "Escolha uma categoria",
+): Row {
 	const options = [
 		option({
 			label: "Central de ajuda",
@@ -250,7 +331,7 @@ export function categoryMenu(client: TestifyClient, surface: Surface, chosen: Ca
 		),
 	];
 
-	return row(select({ id: customId("help", "pick", surface, ownerId), placeholder: "Escolha uma categoria", options }));
+	return row(select({ id: customId("help", "pick", surface, ownerId), placeholder, options }));
 }
 
 export function categoryControls(

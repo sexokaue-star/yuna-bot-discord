@@ -10,9 +10,8 @@ import {
 	categoryMenu,
 	categoryPage,
 	commandPage,
-	helpHome,
+	helpHomeMessage,
 	helpMessage,
-	helpLinks,
 	isListed,
 	pagesOf,
 	resolveCategory,
@@ -59,13 +58,7 @@ export default defineCommand({
 			);
 		}
 
-		await reply(
-			interaction,
-			helpMessage(helpHome(client, surface, prefix), [
-				categoryMenu(client, surface, null, interaction.user.id),
-				...helpLinks(client),
-			]),
-		);
+		await reply(interaction, helpHomeMessage(client, surface, prefix, interaction.user.id));
 	},
 
 	async autocomplete(interaction, client) {
