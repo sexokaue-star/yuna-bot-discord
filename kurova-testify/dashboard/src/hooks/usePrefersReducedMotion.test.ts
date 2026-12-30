@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { prefersReducedMotion, usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { chosenReducedMotion, prefersReducedMotion, usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 type Listener = () => void;
 
@@ -69,5 +69,15 @@ describe("the choice on the appearance page", () => {
 		});
 
 		expect(result.current).toBe(true);
+	});
+});
+
+describe("chosenReducedMotion", () => {
+	/** The home demo and the flags ignore the system; only the appearance choice stops them. */
+	it("ignores the system and follows only the appearance choice", () => {
+		mockMedia(true);
+		expect(chosenReducedMotion()).toBe(false);
+		document.documentElement.setAttribute("data-motion", "reduced");
+		expect(chosenReducedMotion()).toBe(true);
 	});
 });

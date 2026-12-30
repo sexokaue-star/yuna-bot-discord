@@ -14,6 +14,29 @@ export function prefersReducedMotion(): boolean {
 	return window.matchMedia(QUERY).matches;
 }
 
+/** Only the choice made on the appearance page; the system's setting does not stop the home demo or the flags. */
+export function chosenReducedMotion(): boolean {
+	return typeof document !== "undefined" && document.documentElement.getAttribute("data-motion") === "reduced";
+}
+
+export function useChosenReducedMotion(): boolean {
+	const [reduced, setReduced] = useState(chosenReducedMotion);
+
+	useEffect(() => {
+		const onChange = (): void => {
+			setReduced(chosenReducedMotion());
+		};
+		const observer = new MutationObserver(onChange);
+		observer.observe(document.documentElement, { attributeFilter: ["data-motion"] });
+		onChange();
+		return () => {
+			observer.disconnect();
+		};
+	}, []);
+
+	return reduced;
+}
+
 /** CSS flattens transitions on its own; animation driven from script has to ask. */
 export function usePrefersReducedMotion(): boolean {
 	const [reduced, setReduced] = useState(prefersReducedMotion);

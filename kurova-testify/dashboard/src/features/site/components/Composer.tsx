@@ -13,7 +13,7 @@ import {
 } from "@/features/site/composer.utils";
 import { SCENES } from "@/features/site/landing.content";
 import { useDocumentVisible } from "@/hooks/useDocumentVisible";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useChosenReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/cn";
 
 export function Composer({
@@ -26,7 +26,7 @@ export function Composer({
 	prefix: string;
 }): React.JSX.Element | null {
 	const { t, i18n } = useTranslation();
-	const reduced = usePrefersReducedMotion();
+	const reduced = useChosenReducedMotion();
 	const visible = useDocumentVisible();
 	const [paused, setPaused] = useState(false);
 	const scenes = useMemo<ComposerScene[]>(
@@ -53,7 +53,11 @@ export function Composer({
 	const current = frames[position.frame];
 
 	useEffect(() => {
-		if (reduced || paused || !visible || current === undefined) return;
+		if (reduced || paused || !visible) return;
+		if (current === undefined) {
+			setPosition(({ scene: at }) => ({ scene: (at + 1) % Math.max(scenes.length, 1), frame: 0 }));
+			return;
+		}
 
 		const timer = setTimeout(() => {
 			setPosition(({ scene: at, frame }) =>

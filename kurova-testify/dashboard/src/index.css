@@ -603,9 +603,14 @@
 	display: none;
 }
 
+/** The waving flag and the home demo's caret keep moving under the system's setting; only the appearance choice stops them. */
 @media (prefers-reduced-motion: reduce) {
-	:root:not([data-motion="full"]) .flag-wave {
-		animation: none;
+	:root:not([data-motion="reduced"]) .flag-wave {
+		animation: flag-wave 2.4s ease-in-out infinite !important;
+	}
+
+	:root:not([data-motion="reduced"]) .animate-caret {
+		animation: caret 1.1s steps(1) infinite !important;
 	}
 }
 
