@@ -1,0 +1,57 @@
+import { createMockModel, type MockQuery } from "@tests/helpers/mocks";
+
+/** Every paged read sorts on a total order, checked without a database so it holds on every run. */
+
+const auditModel = createMockModel();
+const levelModel = createMockModel();
+
+jest.mock("@database/models/dashboardAudit.schema", () => ({ DashboardAudits: auditModel }));
+jest.mock("@database/models/levelling.schema", () => ({ UserLevel: levelModel }));
+
+/** The `sort({ … })` a chained query was built with. */
+function sortSpecOf(model: Record<string, unknown>): Record<string, number> {
+	const find = model["find"] as jest.Mock<MockQuery>;
+	const query = find.mock.results.at(-1)?.value as MockQuery;
+
+	return query.sort.mock.calls.at(-1)?.[0] as Record<string, number>;
+}
+
+function endsWithId(spec: Record<string, number>): boolean {
+	return Object.keys(spec).at(-1) === "_id";
+}
+
+beforeEach(() => {
+	jest.clearAllMocks();
+});
+
+describe("a paged read", () => {
+	it("breaks the tie on the audit history with the document id", async () => {
+		const { auditPage } = await import("@database/repositories/dashboardAuditRepository");
+		await auditPage("900000000000000001", 2, 2);
+
+		expect(endsWithId(sortSpecOf(auditModel))).toBe(true);
+	});
+
+	/** The overview card and the audit page read the same collection, so both need the same order. */
+	it("breaks the tie on the recent changes too", async () => {
+		const { recentAudits } = await import("@database/repositories/dashboardAuditRepository");
+		await recentAudits("900000000000000001");
+
+		expect(endsWithId(sortSpecOf(auditModel))).toBe(true);
+	});
+
+	it("breaks the tie on the level leaderboard, where everybody starts level zero", async () => {
+		const { getLevelLeaderboard } = await import("@database/repositories/levelRepository");
+		await getLevelLeaderboard("900000000000000001", 10, 10);
+
+		expect(endsWithId(sortSpecOf(levelModel))).toBe(true);
+	});
+
+	/** Ascending or descending is a product choice; being unique is what makes the window well defined. */
+	it("puts the id last rather than first, so it decides nothing but the tie", async () => {
+		const { getLevelLeaderboard } = await import("@database/repositories/levelRepository");
+		await getLevelLeaderboard("900000000000000001", 10);
+
+		expect(Object.keys(sortSpecOf(levelModel))).toEqual(["level", "xp", "_id"]);
+	});
+});

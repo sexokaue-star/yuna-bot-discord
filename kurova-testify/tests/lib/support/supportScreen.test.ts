@@ -1,0 +1,64 @@
+import { MessageFlags } from "discord.js";
+import { parseCustomId } from "@core/button";
+import { choiceName, discordMarkdown, supportScreen } from "@lib/support/supportScreen.util";
+import { idsOf, textOf } from "@tests/helpers/containers";
+
+const OWNER = "100000000000000001";
+const OPTIONS = { bot: "Testify", ownerId: OWNER, dashboard: null, helpPage: null, supportServer: null };
+
+describe("discordMarkdown", () => {
+	it("turns a dashboard path into a full link when the dashboard is on", () => {
+		expect(discordMarkdown("Open [your servers](/guilds).", "https://dash.example")).toBe(
+			"Open [your servers](https://dash.example/guilds).",
+		);
+	});
+
+	it("leaves the words and drops the link when there is no dashboard to send anybody to", () => {
+		expect(discordMarkdown("Open [your servers](/guilds).", null)).toBe("Open your servers.");
+	});
+
+	it("keeps an allowed outside link and drops one that is not allowed", () => {
+		expect(discordMarkdown("[support](https://discord.gg/example)", null)).toBe(
+			"[support](https://discord.gg/example)",
+		);
+		expect(discordMarkdown("[source](https://github.com/example/bot)", null)).toBe("source");
+		expect(discordMarkdown("[prize](https://evil.example/)", null)).toBe("prize");
+	});
+});
+
+describe("choice names", () => {
+	/** Discord refuses an autocomplete answer with a name over 100 characters, and then shows nothing at all. */
+	it("cuts a name to the 100 characters Discord allows", () => {
+		const name = choiceName("x".repeat(150));
+
+		expect(name).toHaveLength(100);
+		expect(name.endsWith("…")).toBe(true);
+	});
+});
+
+describe("supportScreen", () => {
+	const answer = {
+		id: "add-the-bot",
+		title: "Adding Testify",
+		topic: "getting-started" as const,
+		body: "Open [your servers](/guilds).",
+	};
+	const related = [{ id: "sign-in", title: "Signing in", topic: "dashboard" as const }];
+
+	it("is a Components V2 message holding the article under its topic", () => {
+		const screen = supportScreen({ answer, related: [] }, OPTIONS);
+
+		expect(screen.flags).toBe(MessageFlags.IsComponentsV2);
+		expect(textOf(screen)).toContain("Primeiros passos");
+		expect(textOf(screen)).toContain("## Adding Testify");
+		expect(textOf(screen)).toContain("Open your servers.");
+	});
+
+	/** The router checks the last argument against whoever pressed, so a stranger cannot page through your answer. */
+	it("puts an Open button beside each related article, with the asker's id last", () => {
+		const ids = idsOf(supportScreen({ answer, related }, OPTIONS));
+
+		expect(ids).toHaveLength(1);
+		expect(parseCustomId(ids[0] ?? "")).toEqual({ id: "support", action: "open", args: ["sign-in", OWNER] });
+	});
+});

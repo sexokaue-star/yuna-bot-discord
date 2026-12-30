@@ -1,0 +1,10 @@
+{
+	"$schema": "./testify.config.schema.json",
+	"supportServer": "https://discord.gg/Vvsh3cpQKz",
+	"developer": "Vitor",
+	"operator": null,
+	"defaultPrefix": "t?",
+	"greetInviter": true,
+	"hostingPartner": null,
+	"profiles": []
+}

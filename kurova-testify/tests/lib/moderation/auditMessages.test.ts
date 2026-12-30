@@ -1,0 +1,96 @@
+import { Collection } from "discord.js";
+import { messageDeleted, messageEdited, messagesCleared } from "@lib/moderation/auditMessages.util";
+import { auditPost } from "@lib/moderation/auditPost.util";
+import { textOf } from "@tests/helpers/containers";
+import { createMockMessage, createMockUser } from "@tests/helpers/mocks";
+
+const GUILD = "900000000000000001";
+const SENT = "1585675160541724934";
+
+const files = (...names: string[]) => new Collection(names.map((name) => [name, { id: name, name }]));
+
+function message(more: Record<string, unknown> = {}): never {
+	const base = {
+		id: SENT,
+		partial: false,
+		poll: null,
+		stickers: new Collection(),
+		reference: null,
+		editedTimestamp: null,
+	};
+	return createMockMessage({ content: "hello", overrides: { ...base, ...more } as never }) as never;
+}
+
+const unseen = (more: Record<string, unknown> = {}): never =>
+	message({ content: null, author: null, partial: true, ...more });
+
+const drawn = (entry: ReturnType<typeof messageEdited>): string =>
+	entry === null ? "" : textOf(auditPost(entry, { at: 0, act: null, screenUrl: null }));
+
+describe("a deleted message", () => {
+	it("says who wrote it, where, its files and what it answered", () => {
+		const text = drawn(
+			messageDeleted(
+				message({
+					attachments: files("cat_picture.png"),
+					stickers: files("wave"),
+					reference: { messageId: "1585675160541724000", channelId: "500000000000000005", type: 0 },
+					mentions: { repliedUser: createMockUser({ id: "300000000000000003", username: "bob" }) },
+				}),
+				GUILD,
+			),
+		);
+
+		expect(text).toContain("Escrita por:** [@alice](https://discord.com/users/200000000000000002)");
+		expect(text).toContain("cat\\_picture.png");
+		expect(text).toContain("wave");
+		expect(text).toContain("de [@bob](https://discord.com/users/300000000000000003)");
+		expect(text).toContain("> hello");
+	});
+
+	it("quotes what a forward passed on, and says so when the bot never saw it", () => {
+		const forwarded = message({
+			content: "",
+			messageSnapshots: new Collection([["1", { content: "passed on", attachments: files(), stickers: files() }]]),
+		});
+
+		expect(drawn(messageDeleted(forwarded, GUILD))).toContain("O que ela encaminhou**\n> passed on");
+		expect(drawn(messageDeleted(unseen(), GUILD))).toContain("Desconhecido, pois eu não tinha visto");
+	});
+});
+
+describe("an edited message", () => {
+	it("shows both texts, one of them empty or neither seen included", () => {
+		expect(drawn(messageEdited(message({ content: "" }), message({ content: "now with words" }), GUILD))).toMatch(
+			/Antes\*\*\n> \*Sem texto\*[^]*Depois\*\*\n> now with words/,
+		);
+
+		const now = Date.now();
+		const after = message({ content: "after", editedTimestamp: now });
+		expect(drawn(messageEdited(unseen(), after, GUILD, now))).toContain("Antes:** Desconhecido");
+	});
+
+	it("is not an edit when nothing somebody wrote changed", () => {
+		const now = Date.now();
+		const old = message({ editedTimestamp: now - 86_400_000 });
+
+		expect(messageEdited(message(), message(), GUILD, now)).toBeNull();
+		expect(messageEdited(unseen(), message(), GUILD, now)).toBeNull();
+		expect(messageEdited(unseen(), old, GUILD, now)).toBeNull();
+	});
+});
+
+it("says how many messages were cleared and by whom they were written, most first", () => {
+	const by = (id: string, username: string): never => message({ author: createMockUser({ id, username }) });
+	const cleared = new Collection([
+		["1585675160541724001", by("1", "ann")],
+		["1585675160541724002", by("2", "bob")],
+		["1585675160541724003", by("2", "bob")],
+		["1585675160541724004", unseen()],
+	]);
+
+	const text = drawn(messagesCleared(cleared, { id: "5", guild: { id: GUILD } } as never));
+
+	expect(text).toContain("Quantas:** 4");
+	expect(text).toMatch(/@bob]\S+ × 2, \[@ann]\S+ × 1, 1 que eu não tinha visto/);
+});
