@@ -92,12 +92,10 @@ type Spec = [name: string, category: string, description: string, weight: number
 
 const COMMAND_SPECS: Spec[] = [
 	["rank", "levelling", "Shows your level and XP.", 90],
-	["play", "music", "Plays a song in your voice channel.", 85],
 	["daily", "economy", "Collects your daily coins.", 80],
 	["work", "economy", "Works a shift for coins.", 70],
 	["help", "info", "Lists what the bot can do.", 60],
 	["casino", "casino", "Plays a casino game.", 55],
-	["music", "music", "Controls the music player.", 50],
 	["leaderboard", "economy", "Shows the top ten.", 45],
 	["balance", "economy", "Shows a wallet and bank.", 44],
 	["warn", "moderation", "Warns a member.", 30],
@@ -164,15 +162,15 @@ interface Server {
 
 const SERVERS: Server[] = (
 	[
-		["Pixel Harbour", 48_210, 410, 0.24, ["levelling", "welcome", "tickets", "music"]],
+		["Pixel Harbour", 48_210, 410, 0.24, ["levelling", "welcome", "tickets"]],
 		["Night Owls Study Hall", 21_904, 380, 0.16, ["levelling", "reminders", "starboard"]],
 		["Cozy Craft SMP", 12_455, 300, 0.12, ["economy", "casino", "levelling"]],
-		["Synthwave Lounge", 9_870, 250, 0.1, ["music", "starboard"]],
+		["Arcade Lounge", 9_870, 250, 0.1, ["giveaways", "starboard"]],
 		["The Speedrun Archive", 7_301, 220, 0.08, ["levelling", "audit-log"]],
 		["Tabletop Tuesdays", 4_532, 190, 0.07, ["giveaways", "birthdays"]],
 		["Indie Dev Corner", 3_118, 150, 0.06, ["ideas", "tickets"]],
 		["Ramen Appreciation Society", 2_047, 120, 0.05, ["welcome"]],
-		["Lofi & Sketches", 1_260, 90, 0.04, ["music"]],
+		["Sketchbook Club", 1_260, 90, 0.04, ["starboard"]],
 		["Weekend Raid Squad", 860, 60, 0.03, ["casino", "economy"]],
 		["Language Exchange Café", 512, 30, 0.02, []],
 		["Quiet Library", 211, 12, 0.02, []],
@@ -262,7 +260,7 @@ const SCREENS = [
 	"/guilds/:guildId/insights",
 	"/guilds/:guildId/changes",
 	"/guilds/:guildId/economy",
-	"/guilds/:guildId/music",
+	"/guilds/:guildId/casino",
 	"/guilds",
 	"/account",
 ];
@@ -301,10 +299,7 @@ function usageReport(days: number): UsageReport {
 		slowest: used
 			.slice(0, 18)
 			.map((row) => {
-				const slowMs =
-					row.command === "play" || row.command === "casino"
-						? between(random, 2_400, 4_800)
-						: between(random, 180, 1_900);
+				const slowMs = row.command === "casino" ? between(random, 2_400, 4_800) : between(random, 180, 1_900);
 				return {
 					command: row.command,
 					category: row.category,
@@ -565,16 +560,6 @@ function cohortsOf(count: number): GrowthReport["cohorts"] {
 
 const BUTTONS: [string, [string, number][]][] = [
 	[
-		"music",
-		[
-			["pause", 900],
-			["skip", 1_400],
-			["volume", 520],
-			["queue", 380],
-			["stop", 210],
-		],
-	],
-	[
 		"roulette",
 		[
 			["red", 1_100],
@@ -661,7 +646,6 @@ function panels(days: number): PanelsReport {
 		}).sort((a, b) => b.presses - a.presses),
 		forms: [
 			{ id: "remind", shown: 410, submitted: 371 },
-			{ id: "musicadd", shown: 380, submitted: 290 },
 			{ id: "roulette", shown: 260, submitted: 141 },
 			{ id: "moderationForm", shown: 120, submitted: 104 },
 			{ id: "ticket", shown: 95, submitted: 61 },
@@ -679,32 +663,6 @@ function activity(days: number): BotActivityReport {
 	return {
 		days,
 		detailDays: Math.min(days, DETAIL_DAYS),
-		music: {
-			played: Math.round(6_400 * scale),
-			skipped: Math.round(310 * scale),
-			refused: Math.round(190 * scale),
-			sources: by([
-				["youtube", 4_700],
-				["soundcloud", 1_500],
-				["other", 200],
-			]),
-			causes: (
-				[
-					["youtube", "bot-check", 120],
-					["youtube", "session", 64],
-					["youtube", "forbidden", 41],
-					["youtube", "unavailable", 38],
-					["soundcloud", "drm", 33],
-					["youtube", "unplayable", 21],
-					["soundcloud", "broken", 12],
-					["youtube", "error", 6],
-				] satisfies [string, string, number][]
-			).map(([source, reason, count]) => ({
-				source,
-				reason,
-				count: Math.round((count * Math.min(days, DETAIL_DAYS)) / 30),
-			})),
-		},
 		support: {
 			answered: Math.round(830 * scale),
 			refused: Math.round(140 * scale),
@@ -720,7 +678,7 @@ function activity(days: number): BotActivityReport {
 			articles: by([
 				["levelling-setup", 140],
 				["adding-the-bot", 120],
-				["music-not-playing", 96],
+				["giveaways", 96],
 				["tickets", 71],
 				["economy-basics", 64],
 				["welcome-messages", 41],
@@ -737,7 +695,6 @@ function activity(days: number): BotActivityReport {
 				["no_subcommand", 120],
 				["guild_only", 95],
 				["bot_lacks", 70],
-				["music", 46],
 				["casino", 30],
 				["owner_only", 22],
 				["paused", 12],
@@ -749,7 +706,7 @@ function activity(days: number): BotActivityReport {
 				["work", 520],
 				["rob", 210],
 				["warn", 110],
-				["play", 96],
+				["giveaway", 96],
 				["ban", 60],
 				["casino", 44],
 			]),
@@ -766,7 +723,7 @@ function activity(days: number): BotActivityReport {
 				["/guilds/:guildId/settings", 96],
 				["/guilds/:guildId/tickets", 60],
 				["/guilds/:guildId/economy", 51],
-				["/guilds/:guildId/music", 38],
+				["/guilds/:guildId/casino", 38],
 				["/guilds/:guildId", 30],
 				["/guilds/:guildId/starboard", 21],
 			]),
@@ -791,13 +748,11 @@ function activity(days: number): BotActivityReport {
 		events: (
 			[
 				["level_up", 4_210],
-				["music_played", 3_180],
 				["dashboard_screen", 2_640],
 				["auto_reply", 1_920],
 				["command_refused", 610],
 				["dashboard_change", 560],
 				["support_answered", 340],
-				["music_skipped", 120],
 			] satisfies [string, number][]
 		).map(([name, count], index) => ({
 			name,
@@ -1095,12 +1050,12 @@ const PEOPLE = [
 
 const RUN_SHAPES: { kind: string; command: string | null; sub: string | null; handler: string | null }[] = [
 	{ kind: "chat_input", command: "rank", sub: null, handler: null },
-	{ kind: "chat_input", command: "play", sub: null, handler: null },
+	{ kind: "chat_input", command: "giveaway", sub: null, handler: null },
 	{ kind: "chat_input", command: "daily", sub: null, handler: null },
 	{ kind: "message_command", command: "work", sub: null, handler: null },
 	{ kind: "chat_input", command: "casino", sub: "roulette", handler: null },
 	{ kind: "button", command: null, sub: null, handler: "shop:buy" },
-	{ kind: "button", command: null, sub: null, handler: "music:pause" },
+	{ kind: "button", command: null, sub: null, handler: "casino:hit" },
 	{ kind: "chat_input", command: "warn", sub: "create", handler: null },
 	{ kind: "modal_submit", command: null, sub: null, handler: "moderationForm:warn" },
 	{ kind: "user_context", command: "Time out", sub: null, handler: null },
@@ -1235,8 +1190,8 @@ function showcaseNotices(given: ReadonlySet<string>, now = Date.now()): OwnerNot
 	const notices: (Omit<OwnerNotice, "ackedBy"> & { named: number })[] = [
 		{
 			id: "c".repeat(24),
-			title: "Music is back",
-			body: "YouTube plays again. Thanks for bearing with us while it was down.",
+			title: "Levelling is back",
+			body: "XP is being counted again. Thanks for bearing with us while it was down.",
 			tone: "fixed",
 			publishedAt: new Date(now - 2 * HOUR_MS).toISOString(),
 			endsAt: new Date(now + 46 * HOUR_MS).toISOString(),

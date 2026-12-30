@@ -62,7 +62,7 @@ Gotchas found the hard way:
   capped at 25, pick from one select menu (the auto-responder and scheduled message panels).
 - **A panel that shows typed text, or names a member or a role, goes out through `withoutPings`.** A container's
   text pings whoever it mentions, and a prefix run posts the panel where everybody can see it, so a reply reading
-  `@everyone` would ping them all — and so would the music panel's requester, the levelling panel's reward roles, a
+  `@everyone` would ping them all — and so would the levelling panel's reward roles, a
   role menu, an idea or a reminder.
 - **A name, or text another server or service wrote, is shown through `escapeMarkdown`** from `@lib/format`, in a
   panel and in an embed alike: a server, a nickname, a track or a Minecraft server's message of the day named

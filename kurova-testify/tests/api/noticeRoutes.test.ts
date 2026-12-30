@@ -39,10 +39,10 @@ jest.mock("@database/repositories/noticeRepository", () => ({
 
 const OWNER = "100000000000000001";
 const MEMBER = "100000000000000002";
-const MUSIC: Notice = {
+const NOTICE: Notice = {
 	id: "a".repeat(24),
-	title: "Music is down",
-	body: "YouTube is refusing the bot.",
+	title: "Maintenance tonight",
+	body: "The bot is offline for a few hours.",
 	tone: "problem",
 	publishedAt: "2026-10-31T10:00:00.000Z",
 	endsAt: null,
@@ -82,17 +82,17 @@ async function send(userId: string | null, method: string, path: string, body?: 
 
 beforeEach(() => {
 	jest.mocked(claimNoticeAck).mockResolvedValue("claimed");
-	jest.mocked(ackCounts).mockResolvedValue(new Map([[MUSIC.id, 2]]));
+	jest.mocked(ackCounts).mockResolvedValue(new Map([[NOTICE.id, 2]]));
 	jest.mocked(noticesAckedBy).mockResolvedValue(new Set());
 	jest.mocked(noticeAckers).mockResolvedValue([MEMBER, OTHER]);
-	jest.mocked(listNotices).mockResolvedValue([MUSIC]);
+	jest.mocked(listNotices).mockResolvedValue([NOTICE]);
 	jest.mocked(readerState).mockResolvedValue({ seenAt: null, hintedAt: null });
 	jest.mocked(markNoticesSeen).mockResolvedValue();
-	jest.mocked(findNotice).mockResolvedValue(MUSIC);
+	jest.mocked(findNotice).mockResolvedValue(NOTICE);
 	jest
 		.mocked(createNotice)
-		.mockImplementation((input) => Promise.resolve({ ...MUSIC, ...input, endsAt: input.endsAt ?? null }));
-	jest.mocked(updateNotice).mockResolvedValue(MUSIC);
+		.mockImplementation((input) => Promise.resolve({ ...NOTICE, ...input, endsAt: input.endsAt ?? null }));
+	jest.mocked(updateNotice).mockResolvedValue(NOTICE);
 	jest.mocked(deleteNotice).mockResolvedValue(true);
 	jest.mocked(recordAudit).mockResolvedValue();
 });
@@ -100,7 +100,7 @@ beforeEach(() => {
 describe("a signed-in person's notifications", () => {
 	it("are read for whoever is signed in, and marked read only when the page says so", async () => {
 		const feed = (await (await send(MEMBER, "GET", "/notices")).json()) as NoticeFeed;
-		expect(feed).toEqual({ notices: [{ ...MUSIC, ackCount: 2, acknowledged: false }], unread: 1 });
+		expect(feed).toEqual({ notices: [{ ...NOTICE, ackCount: 2, acknowledged: false }], unread: 1 });
 		expect(markNoticesSeen).not.toHaveBeenCalled();
 
 		const read = (await (await send(MEMBER, "POST", "/notices/seen")).json()) as NoticeFeed;
@@ -110,7 +110,7 @@ describe("a signed-in person's notifications", () => {
 
 	it("refuse somebody signed out", async () => {
 		expect((await send(null, "GET", "/notices")).status).toBe(401);
-		expect((await send(null, "POST", `/notices/${MUSIC.id}/ack`)).status).toBe(401);
+		expect((await send(null, "POST", `/notices/${NOTICE.id}/ack`)).status).toBe(401);
 		expect(claimNoticeAck).not.toHaveBeenCalled();
 	});
 });
@@ -119,18 +119,18 @@ describe("a signed-in person's thumbs up", () => {
 	/** Only the owners see who gave one, so a reader's answers carry counts and their own, never anybody's id or name. */
 	it("answers a second press with the same feed, not an error, naming nobody", async () => {
 		jest.mocked(claimNoticeAck).mockResolvedValueOnce("claimed").mockResolvedValueOnce("already");
-		jest.mocked(noticesAckedBy).mockResolvedValue(new Set([MUSIC.id]));
+		jest.mocked(noticesAckedBy).mockResolvedValue(new Set([NOTICE.id]));
 
-		const first = await send(MEMBER, "POST", `/notices/${MUSIC.id}/ack`);
-		const again = await send(MEMBER, "POST", `/notices/${MUSIC.id}/ack`);
+		const first = await send(MEMBER, "POST", `/notices/${NOTICE.id}/ack`);
+		const again = await send(MEMBER, "POST", `/notices/${NOTICE.id}/ack`);
 
 		expect([first.status, again.status]).toEqual([200, 200]);
 		const body = await again.text();
-		expect(JSON.parse(body)).toEqual({ notices: [{ ...MUSIC, ackCount: 2, acknowledged: true }], unread: 1 });
+		expect(JSON.parse(body)).toEqual({ notices: [{ ...NOTICE, ackCount: 2, acknowledged: true }], unread: 1 });
 		expect(body).not.toMatch(new RegExp(`${OTHER}|${MEMBER}|member`));
 		expect(jest.mocked(claimNoticeAck).mock.calls).toEqual([
-			[MUSIC.id, MEMBER],
-			[MUSIC.id, MEMBER],
+			[NOTICE.id, MEMBER],
+			[NOTICE.id, MEMBER],
 		]);
 		expect(recordAudit).not.toHaveBeenCalled();
 	});
@@ -141,7 +141,7 @@ describe("a signed-in person's thumbs up", () => {
 		expect(claimNoticeAck).not.toHaveBeenCalled();
 
 		jest.mocked(claimNoticeAck).mockResolvedValueOnce("gone");
-		const gone = await send(MEMBER, "POST", `/notices/${MUSIC.id}/ack`);
+		const gone = await send(MEMBER, "POST", `/notices/${NOTICE.id}/ack`);
 		expect(gone.status).toBe(404);
 		expect(((await gone.json()) as { error: { code: string } }).error.code).toBe("notice_not_found");
 	});
@@ -156,13 +156,13 @@ describe("the owner's notification routes", () => {
 
 	it("post through the same schema as Discord, and record who did", async () => {
 		const response = await send(OWNER, "POST", "/owner/notices", {
-			title: "Music is down",
+			title: "Maintenance tonight",
 			body: "Soon.",
 			tone: "problem",
 		});
 
 		expect(response.status).toBe(201);
-		expect(createNotice).toHaveBeenCalledWith({ title: "Music is down", body: "Soon.", tone: "problem" }, OWNER);
+		expect(createNotice).toHaveBeenCalledWith({ title: "Maintenance tonight", body: "Soon.", tone: "problem" }, OWNER);
 		expect(recordAudit).toHaveBeenCalledWith(expect.objectContaining({ action: "notice.post", guildId: null }));
 	});
 
@@ -171,7 +171,7 @@ describe("the owner's notification routes", () => {
 
 		expect((await send(OWNER, "POST", "/owner/notices", tooLong)).status).toBe(400);
 		expect((await send(OWNER, "POST", "/owner/notices", { title: "x", body: "y", tone: "loud" })).status).toBe(400);
-		expect((await send(OWNER, "PATCH", `/owner/notices/${MUSIC.id}`, {})).status).toBe(400);
+		expect((await send(OWNER, "PATCH", `/owner/notices/${NOTICE.id}`, {})).status).toBe(400);
 		expect((await send(OWNER, "PATCH", "/owner/notices/not-an-id", { title: "x" })).status).toBe(400);
 		expect(createNotice).not.toHaveBeenCalled();
 		expect(updateNotice).not.toHaveBeenCalled();
@@ -203,15 +203,15 @@ describe("the owner's notification routes", () => {
 	});
 
 	it("list every one with who gave it a thumbs up, to an owner only", async () => {
-		const quiet: Notice = { ...MUSIC, id: "b".repeat(24), title: "Quiet" };
-		jest.mocked(listNotices).mockResolvedValueOnce([MUSIC, quiet]);
+		const quiet: Notice = { ...NOTICE, id: "b".repeat(24), title: "Quiet" };
+		jest.mocked(listNotices).mockResolvedValueOnce([NOTICE, quiet]);
 		jest.mocked(noticeAckers).mockResolvedValueOnce([MEMBER, OTHER]).mockResolvedValueOnce([]);
 
 		const listed = (await (await send(OWNER, "GET", "/owner/notices")).json()) as OwnerNotice[];
 
 		expect(listed).toEqual([
 			{
-				...MUSIC,
+				...NOTICE,
 				ackCount: 2,
 				ackedBy: [
 					{ id: MEMBER, name: "member" },
@@ -220,15 +220,15 @@ describe("the owner's notification routes", () => {
 			},
 			{ ...quiet, ackCount: 0, ackedBy: [] },
 		]);
-		expect(jest.mocked(ackCounts).mock.calls).toEqual([[[MUSIC.id, quiet.id]]]);
+		expect(jest.mocked(ackCounts).mock.calls).toEqual([[[NOTICE.id, quiet.id]]]);
 		expect((await send(MEMBER, "GET", "/owner/notices")).status).toBe(404);
 	});
 
 	it("tell everybody again, and remove", async () => {
-		expect((await send(OWNER, "PATCH", `/owner/notices/${MUSIC.id}`, { notifyAgain: true })).status).toBe(200);
-		expect(updateNotice).toHaveBeenCalledWith(MUSIC.id, { notifyAgain: true });
+		expect((await send(OWNER, "PATCH", `/owner/notices/${NOTICE.id}`, { notifyAgain: true })).status).toBe(200);
+		expect(updateNotice).toHaveBeenCalledWith(NOTICE.id, { notifyAgain: true });
 
-		expect((await send(OWNER, "DELETE", `/owner/notices/${MUSIC.id}`)).status).toBe(204);
-		expect(deleteNotice).toHaveBeenCalledWith(MUSIC.id);
+		expect((await send(OWNER, "DELETE", `/owner/notices/${NOTICE.id}`)).status).toBe(204);
+		expect(deleteNotice).toHaveBeenCalledWith(NOTICE.id);
 	});
 });

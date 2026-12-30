@@ -339,7 +339,6 @@ export const REFUSAL_REASONS = [
 	"off_here",
 	"feature_off",
 	"no_subcommand",
-	"music",
 	"casino",
 	"guild_only",
 	"nsfw_only",
@@ -349,21 +348,6 @@ export const REFUSAL_REASONS = [
 ] as const;
 
 export type RefusalReason = (typeof REFUSAL_REASONS)[number];
-
-/** Why a track was given up on or a request refused: what the downloader said, or one of the bot's own reasons. */
-export const MUSIC_REASONS = [
-	"forbidden",
-	"bot-check",
-	"session",
-	"unavailable",
-	"drm",
-	"disk",
-	"unplayable",
-	"broken",
-	"error",
-] as const;
-
-export type MusicReason = (typeof MUSIC_REASONS)[number];
 
 /** How the help desk chose an article: the model, search, or the reader picking one from the typeahead. */
 export const SUPPORT_WAYS = ["model", "search", "picked"] as const;
@@ -397,14 +381,6 @@ export interface BotActivityReport {
 	days: number;
 	/** Every breakdown here comes from raw events, which the collector keeps this long; the totals go further. */
 	detailDays: number;
-	music: {
-		played: number;
-		skipped: number;
-		refused: number;
-		sources: Tally[];
-		/** Skipped and refused together, by service and reason, so a host YouTube has flagged stands out. */
-		causes: { source: string; reason: string; count: number }[];
-	};
 	support: { answered: number; refused: number; answeredBy: Tally[]; refusedBy: Tally[]; articles: Tally[] };
 	refusals: { total: number; reasons: Tally[]; commands: Tally[] };
 	automatic: { action: AutomaticAction; count: number }[];

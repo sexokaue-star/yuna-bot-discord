@@ -1,10 +1,4 @@
-import { type GiveawayList, type MusicSettings } from "@testify/shared";
-
-export const musicSettings: MusicSettings = {
-	enabled: true,
-	djRoleIds: [],
-	configured: true,
-};
+import { type GiveawayList } from "@testify/shared";
 
 export const giveawayList: GiveawayList = {
 	giveaways: [

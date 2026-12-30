@@ -4,7 +4,6 @@ export * from "./canvas.util";
 export * from "./cardTable.util";
 export * from "./chanceArt.util";
 export * from "./gif.util";
-export * from "./musicCard.util";
 export * from "./native.util";
 export * from "./playingCards.util";
 export * from "./rankCard.util";

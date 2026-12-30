@@ -49,7 +49,7 @@ Rules:
    levelling system's old single `roleId`/`multiplier` pair is folded into the `boosts` array, so no other file
    knows the old shape existed. **Migrate on read, in one place, with a test per field.**
 8. **A setting read on every message or command is cached in a `ReadCache`** (`src/database/readCache.util.ts`):
-   the prefix, the blacklist, the casino, music, tuning, toggles, raid, the honeypot, invites, mod mail,
+   the prefix, the blacklist, the casino, tuning, toggles, raid, the honeypot, invites, mod mail,
    auto-responders, notices, away notes, levelling, treasure drops, the starboard, voice channels on demand, whether a
    server counts and which channels have a sticky message; so is the status page's month of heartbeats. A repository
    calls `forget` **after** its write, never before, and a read that a write overtook is answered but not kept, so a save

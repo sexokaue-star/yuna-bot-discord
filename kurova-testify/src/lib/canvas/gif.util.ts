@@ -72,7 +72,7 @@ export function frameIndexer(palette: Palette): (pixels: Uint32Array) => Uint8Ar
 
 /**
  * One palette for every frame, sampled from the first and last, which between them hold every colour drawn. Other work
- * gets a turn between frames: all of them at once held up every server's commands, and the music, for the whole spin.
+ * gets a turn between frames: all of them at once held up every server's commands for the whole spin.
  */
 export async function encodeAnimation(
 	width: number,

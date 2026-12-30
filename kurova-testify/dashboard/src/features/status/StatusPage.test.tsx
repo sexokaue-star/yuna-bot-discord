@@ -84,13 +84,12 @@ describe("StatusPage", () => {
 		expect(await screen.findByText(/^128,456 runs .*; 1,211 failed$/)).toBeInTheDocument();
 	});
 
-	/** yt-dlp's age only matters to whoever hosts the bot, and marked the whole page degraded for everyone else. */
-	it("does not list the music binaries", async () => {
+	/** Host-only package details marked the whole page degraded for everyone else. */
+	it("does not list host-only packages", async () => {
 		renderPage();
 
 		await screen.findByRole("heading", { name: "Health checks" });
 		expect(screen.queryByRole("heading", { name: "Packages" })).not.toBeInTheDocument();
-		expect(screen.queryByText("yt-dlp")).not.toBeInTheDocument();
 		expect(screen.queryByText("FFmpeg")).not.toBeInTheDocument();
 	});
 

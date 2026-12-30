@@ -7,7 +7,7 @@ import {
 	botStatusDetails,
 	catalogue,
 	levellingArticle,
-	musicNotice,
+	outageNotice,
 	quietFeed,
 	supportIndex,
 	supportReply,
@@ -36,7 +36,7 @@ import {
 	welcomeConfig,
 } from "@/test/fixtures/community";
 import { casinoSettings, lotterySettings, shopRoles, treasureSettings, tuning } from "@/test/fixtures/economy";
-import { giveawayList, musicSettings } from "@/test/fixtures/entertainment";
+import { giveawayList } from "@/test/fixtures/entertainment";
 import {
 	appealPage,
 	appealSettings,
@@ -208,7 +208,6 @@ export const handlers = [
 	http.get("/api/guilds/:guildId/shop-roles", () => HttpResponse.json(shopRoles)),
 	http.put("/api/guilds/:guildId/shop-roles/:roleId", () => HttpResponse.json(shopRoles)),
 	http.delete("/api/guilds/:guildId/shop-roles/:roleId", () => HttpResponse.json({ ...shopRoles, roles: [] })),
-	http.get("/api/guilds/:guildId/music", () => HttpResponse.json(musicSettings)),
 	http.get("/api/guilds/:guildId/casino", () => HttpResponse.json(casinoSettings)),
 	http.get("/api/guilds/:guildId/tickets", () => HttpResponse.json(ticketSettings)),
 	http.get("/api/guilds/:guildId/tickets/open", () => HttpResponse.json(openTickets)),
@@ -275,7 +274,6 @@ export const handlers = [
 		HttpResponse.json({ transcripts: [], hidden: 1 }),
 	),
 	http.patch("/api/guilds/:guildId/treasure", () => HttpResponse.json(treasureSettings)),
-	http.patch("/api/guilds/:guildId/music", () => HttpResponse.json(musicSettings)),
 	http.patch("/api/guilds/:guildId/casino", async ({ request }) =>
 		HttpResponse.json({ ...casinoSettings, ...((await request.json()) as object) }),
 	),
@@ -332,7 +330,6 @@ export const handlers = [
 	http.delete("/api/control/logs/:runId", () => new HttpResponse(null, { status: 204 })),
 	http.get("/api/analytics/runtime", () => HttpResponse.json(runtimeInfo)),
 	http.get("/api/control", () => HttpResponse.json(botControl)),
-	http.get("/api/control/music", () => HttpResponse.json({ sources: "both", configured: false })),
 	http.get("/api/control/shardlens", () => HttpResponse.json(shardlensStatus)),
 	http.post("/api/control/shardlens/send", () =>
 		HttpResponse.json({ sent: 3, problem: null, status: { ...shardlensStatus, queued: 0 } }),
@@ -361,9 +358,9 @@ export const handlers = [
 	http.patch("/api/owner/audit/settings", async ({ request }) =>
 		HttpResponse.json({ ...activitySettings, ...((await request.json()) as Partial<typeof activitySettings>) }),
 	),
-	http.get("/api/owner/notices", () => HttpResponse.json([musicNotice])),
-	http.post("/api/owner/notices", () => HttpResponse.json(musicNotice, { status: 201 })),
-	http.patch("/api/owner/notices/:noticeId", () => HttpResponse.json(musicNotice)),
+	http.get("/api/owner/notices", () => HttpResponse.json([outageNotice])),
+	http.post("/api/owner/notices", () => HttpResponse.json(outageNotice, { status: 201 })),
+	http.patch("/api/owner/notices/:noticeId", () => HttpResponse.json(outageNotice)),
 	http.delete("/api/owner/notices/:noticeId", () => new HttpResponse(null, { status: 204 })),
 	http.get("/api/owner/runner", () => HttpResponse.json(runnable)),
 	http.post("/api/owner/runner/:name", () => HttpResponse.json(runResult)),

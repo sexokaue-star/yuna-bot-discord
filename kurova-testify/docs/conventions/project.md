@@ -11,6 +11,3 @@ that way — it is the reason the rewrite exists.
 **How big it is** is counted, not written down: `dist-check.cjs` (in the `testify-verify` skill) prints how many commands,
 buttons, actions, events and aliases load from a build, and `docs/commands.md` lists them. The number to watch is
 top-level commands, because Discord refuses the whole set past 100.
-
-**The music system was removed and later rebuilt** on a different architecture — see
-[the decisions already made](decisions/README.md) before changing it.

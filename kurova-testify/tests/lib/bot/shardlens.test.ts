@@ -10,7 +10,6 @@ import {
 	measured,
 	recordAction,
 	recordEvent,
-	recordMusicProblem,
 	choiceOptions,
 	recordPrefixRun,
 	sendShardlensNow,
@@ -383,7 +382,6 @@ describe("recordEvent and recordAction", () => {
 		await salted(client);
 
 		recordEvent(client, "command_refused", { command: "work", reason: "cooldown", surface: "slash" }, GUILD);
-		recordMusicProblem(client, "music_refused", "youtube", "bot-check", GUILD);
 		recordAction(client, "level_up", GUILD);
 		await sendShardlensNow(client);
 
@@ -396,10 +394,6 @@ describe("recordEvent and recordAction", () => {
 					name: "command_refused",
 					props: { command: "work", reason: "cooldown", surface: "slash" },
 					guild: GUILD,
-				}),
-				expect.objectContaining({
-					name: "music_refused",
-					props: { source: "youtube", cause: "youtube/bot-check" },
 				}),
 				expect.objectContaining({ name: "level_up", guild: GUILD }),
 			]),

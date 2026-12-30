@@ -42,13 +42,6 @@ current. In Discord, `/help` shows the same list.
 - The bet is taken before the game is drawn, so a restart never loses anyone's money
 - Each server can close the casino, switch single games off and set bet limits
 
-### Music
-
-- YouTube and SoundCloud, by link or by search, with suggestions as you type
-- One panel with the queue and buttons for pause, skip, previous, loop and shuffle
-- Volume from 0 to 200%
-- DJ roles and an on/off switch for each server
-
 ### Community
 
 - Giveaways that keep running through a restart
@@ -70,7 +63,7 @@ current. In Discord, `/help` shows the same list.
 - `/ask`, a help desk that answers from written help articles
 - Any command can be switched off for one server, or by the bot's owner for every server
 - The slash command menus and the bot's common replies in nine languages, following each person's Discord language
-- Notices from the bot's owners, for example when music is down; anybody can give one a thumbs up, and only the
+- Notices from the bot's owners, for example when a feature is down; anybody can give one a thumbs up, and only the
   owners see who
 
 ## In Discord
@@ -81,9 +74,6 @@ The bot draws its own images. These come from the bot's code (`npm run docs:imag
 <tr>
 <td width="50%" align="center"><img alt="A rank card: avatar, level 24, rank 3rd, a progress bar to the next level and a 1.5× XP boost" src="images/bot/rank-card.png"><br><sub><b>/rank</b>: level, rank and progress</sub></td>
 <td width="50%" align="center"><img alt="A welcome card: the new member's avatar over the server's background, with their member number" src="images/bot/welcome-card.png"><br><sub><b>Welcome card</b>, sent when someone joins</sub></td>
-</tr>
-<tr>
-<td align="center" colspan="2"><img alt="The now-playing card: artwork, title, artist, source and track length" src="images/bot/now-playing.jpg" width="80%"><br><sub><b>Now playing</b>, on the music panel</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top"><img alt="The money leaderboard: the top ten with medals for the first three and the reader's own row outlined" src="images/bot/leaderboard.png"><br><sub><b>/leaderboard</b>: the top ten, with your own row outlined</sub></td>
@@ -130,7 +120,6 @@ so the prefix version replies in the channel and deletes both messages after 20 
 | Fun        | ASCII art, fake tweets, IQ and other jokes                                                    |
 | Levelling  | Rank cards and the levelling settings                                                         |
 | Feedback   | Suggestions and bug reports, sent to the bot's developers                                     |
-| Music      | Play, queue, loop, shuffle, skip, volume and DJ roles                                         |
 | Casino     | Roulette, blackjack, slots, hi-lo, coinflip, dice, stats and bet limits                       |
 | Games      | Guess the number, guess the Pokémon, fast typing, rock paper scissors, 8-ball                 |
 | Giveaways  | Start, end, reroll and delete                                                                 |

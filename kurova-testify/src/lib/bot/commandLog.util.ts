@@ -25,7 +25,7 @@ type CommandSurface = "slash" | "prefix";
 
 export interface CommandLogEntry {
 	surface: CommandSurface;
-	/** With its subcommand, e.g. `music play`. */
+	/** With its subcommand, e.g. `casino blackjack`. */
 	name: string;
 	/** `/` for slash, the server's own prefix for prefix. */
 	prefix: string;

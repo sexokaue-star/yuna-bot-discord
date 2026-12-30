@@ -11,7 +11,6 @@ import { closeLiveFeed } from "@lib/bot/liveFeed.util";
 import { logArchive } from "@lib/bot/logArchive.util";
 import { stopEventLoopMonitor } from "@lib/bot/performance.util";
 import { flushActivity } from "@lib/info/insights.util";
-import { destroyAllSessions } from "@lib/music/musicSession.util";
 
 let stopping = false;
 
@@ -63,7 +62,6 @@ export async function shutdown(client: TestifyClient, reason: string, code = 0):
 	const steps: [step: string, run: () => unknown][] = [
 		["timers", () => client.timers.stopAll()],
 		["eventLoop", stopEventLoopMonitor],
-		["music", destroyAllSessions],
 		["dashboard", () => client.api?.close()],
 		["liveFeed", () => closeLiveFeed(client)],
 		// Counted messages live in memory until a flush, so the last minute's are written before the database goes.

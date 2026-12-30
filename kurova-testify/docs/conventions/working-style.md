@@ -3,9 +3,8 @@
 How changes are expected to be made and reported here.
 
 **Verify, do not assume.** Read the actual source of a dependency before theorising about it. Twice in this repo
-a confident diagnosis was wrong in a way five minutes of reading `node_modules` would have caught: the yt-dlp
-plugin's `update` option already defaulted to `true`, and its `getStreamURL` hardcoded a format that could not be
-overridden.
+a confident diagnosis was wrong in a way five minutes of reading `node_modules` would have caught: a dependency's `update`
+option already defaulted to `true`, and its helper hardcoded a format that could not be overridden.
 
 **Say what you could not verify.** If a fix cannot be tested in the current environment — no network, no live
 Discord, no database — say so plainly and name which part is proven and which is inference. Do not present a
@@ -21,7 +20,7 @@ Scaling the work down is the user's call.
 with minimal installs. "Install this system-wide" is a last resort, and if it is genuinely needed, it should
 degrade automatically rather than fail.
 
-**Read the log the user pasted, all of it.** The line that mattered in a 900-line FFmpeg dump was the last one.
+**Read the log the user pasted, all of it.** The line that mattered in a 900-line log dump was the last one.
 
 **Regenerate, do not hand-edit.** `docs/commands.md` comes from `npm run docs:commands`, the English command
 strings in `assets/locales/commands/en.json` from `npm run i18n:commands`, and the card images in

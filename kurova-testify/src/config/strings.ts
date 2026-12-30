@@ -93,6 +93,6 @@ export const strings = {
 	site: {
 		/** The home page's description in a search result and a pasted link's card, kept under 160 characters. */
 		preview: (bot: string): string =>
-			`${bot} é um bot de Discord gratuito: moderação, níveis, música, tickets, sorteios e mais, com um painel web.`,
+			`${bot} é um bot de Discord gratuito: moderação, níveis, tickets, sorteios e mais, com um painel web.`,
 	},
 } as const;

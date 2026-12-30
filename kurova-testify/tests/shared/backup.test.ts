@@ -11,14 +11,14 @@ import {
 
 const SOURCE_STARS = "100000000000000001";
 const HERE_STARS = "200000000000000001";
-const SOURCE_DJ = "100000000000000002";
-const HERE_DJ = "200000000000000002";
+const SOURCE_STAFF = "100000000000000002";
+const HERE_STAFF = "200000000000000002";
 const SOURCE_GONE = "100000000000000003";
 
 const source = {
 	channels: [{ id: SOURCE_STARS, name: "Hall-of-fame" }],
 	roles: [
-		{ id: SOURCE_DJ, name: "DJ" },
+		{ id: SOURCE_STAFF, name: "Staff" },
 		{ id: SOURCE_GONE, name: "Old role" },
 	],
 };
@@ -28,7 +28,7 @@ const here = {
 		{ id: HERE_STARS, name: "hall-of-fame", kind: "text" },
 		{ id: "200000000000000009", name: null },
 	],
-	roles: [{ id: HERE_DJ, name: "dj" }],
+	roles: [{ id: HERE_STAFF, name: "staff" }],
 } satisfies Parameters<typeof planBackup>[1];
 
 const settingsAnswer = {
@@ -38,7 +38,7 @@ const settingsAnswer = {
 
 const reads = {
 	"starboard.update": { enabled: true, channelId: SOURCE_STARS, threshold: 5, selfStar: false, posts: 12 },
-	"music.update": { enabled: true, djRoleIds: [SOURCE_DJ, SOURCE_GONE], canPlay: true },
+	"settings.auto-roles": { autoRoles: { roleIds: [SOURCE_STAFF, SOURCE_GONE] }, canPlay: true },
 	"settings.prefix": settingsAnswer,
 	"settings.anti-link": settingsAnswer,
 };
@@ -57,7 +57,7 @@ describe("buildBackup", () => {
 		expect(document.sections["settings.prefix"]).toEqual({ prefix: "!", enabled: true });
 		expect(document.sections["settings.anti-link"]).toEqual({ enabled: false, bypassPermission: "ManageMessages" });
 		expect(document.channels).toEqual({ [SOURCE_STARS]: "Hall-of-fame" });
-		expect(document.roles).toEqual({ [SOURCE_DJ]: "DJ", [SOURCE_GONE]: "Old role" });
+		expect(document.roles).toEqual({ [SOURCE_STAFF]: "Staff", [SOURCE_GONE]: "Old role" });
 		expect(backupDocument.safeParse(document).success).toBe(true);
 	});
 });
@@ -69,12 +69,12 @@ describe("planBackup", () => {
 	it("moves ids to what is called the same here, and names what it could not find", () => {
 		const { steps } = planBackup(document, here, {});
 		const starboard = steps.find((step) => step.action === "starboard.update");
-		const music = steps.find((step) => step.action === "music.update");
+		const autoRoles = steps.find((step) => step.action === "settings.auto-roles");
 
 		expect(starboard?.body.channelId).toBe(HERE_STARS);
 		expect(starboard?.path).toBe("/starboard");
-		expect(music?.body.djRoleIds).toEqual([HERE_DJ]);
-		expect(music?.missing).toEqual([{ kind: "role", name: "Old role" }]);
+		expect(autoRoles?.body.roleIds).toEqual([HERE_STAFF]);
+		expect(autoRoles?.missing).toEqual([{ kind: "role", name: "Old role" }]);
 	});
 
 	it("keeps an id this server has, leaves out a field with no match, and never points at a channel nobody can see", () => {
@@ -88,13 +88,15 @@ describe("planBackup", () => {
 		});
 	});
 
-	/** Sending an empty list would take away every DJ role this server already has. */
+	/** Sending an empty list would take away every auto role this server already has. */
 	it("leaves a list alone when nothing in it is found here", () => {
-		const elsewhere = buildBackup("Elsewhere", { "music.update": { enabled: true, djRoleIds: [SOURCE_GONE] } }, source);
-		const music = planBackup(elsewhere, here, {}).steps[0];
+		const elsewhere = buildBackup("Elsewhere", { "settings.auto-roles": { autoRoles: { roleIds: [SOURCE_GONE] } } }, source);
+		const plan = planBackup(elsewhere, here, {});
 
-		expect(music?.body).toEqual({ enabled: true });
-		expect(music?.missing).toEqual([{ kind: "role", name: "Old role" }]);
+		expect(plan.steps).toEqual([]);
+		expect(plan.left).toEqual([
+			{ action: "settings.auto-roles", missing: [{ kind: "role", name: "Old role" }] },
+		]);
 	});
 
 	it("brings nothing for a lottery the source never set up", () => {
@@ -200,14 +202,14 @@ describe("readBackupFile", () => {
 
 	/** Discord allows a role called `<Staff>`, which the read refuses as HTML, so its own download once never read back. */
 	it("reads back a backup from a server whose names look like tags, and still matches them by name", () => {
-		const tagged = { channels: [], roles: [{ id: SOURCE_DJ, name: "<Staff>" }] };
-		const written = buildBackup("<Mods> HQ", { "music.update": { djRoleIds: [SOURCE_DJ] } }, tagged);
+		const tagged = { channels: [], roles: [{ id: SOURCE_STAFF, name: "<Staff>" }] };
+		const written = buildBackup("<Mods> HQ", { "settings.auto-roles": { autoRoles: { roleIds: [SOURCE_STAFF] } } }, tagged);
 		const read = readBackupFile(file(json(written)));
 		if (typeof read === "string") throw new Error(`Refused as ${read}.`);
 
-		const elsewhere = { channels: [], roles: [{ id: HERE_DJ, name: "<staff>" }] };
+		const elsewhere = { channels: [], roles: [{ id: HERE_STAFF, name: "<staff>" }] };
 		expect(read.guildName).toBe("‹Mods> HQ");
-		expect(planBackup(read, elsewhere, {}).steps[0]?.body).toEqual({ djRoleIds: [HERE_DJ] });
+		expect(planBackup(read, elsewhere, {}).steps[0]?.body).toEqual({ roleIds: [HERE_STAFF] });
 	});
 });
 
@@ -240,7 +242,7 @@ describe("placeKind", () => {
 		expect([
 			placeKind("lobbyChannelId"),
 			placeKind("categoryId"),
-			placeKind("djRoleIds"),
+			placeKind("roleIds"),
 			placeKind("threshold"),
 		]).toEqual(["channel", "channel", "role", null]);
 	});

@@ -252,17 +252,14 @@ export async function botActivityReport(
 	const values = async (name: string, prop: string): Promise<Tally[]> => valuesOf(await ask(eventProps(name, prop)));
 
 	const [
-		[played, skipped, refused, answered, unanswered, refusals, changes, partnerClicks],
+		[answered, unanswered, refusals, changes, partnerClicks],
 		automatic,
-		[sources, skipCauses, refuseCauses, answeredBy, refusedBy, articles, reasons, commands, screens, ways, places],
+		[answeredBy, refusedBy, articles, reasons, commands, screens, ways, places],
 		meta,
 		events,
 	] = await Promise.all([
 		Promise.all(
 			[
-				LENS_EVENTS.musicPlayed,
-				LENS_EVENTS.musicSkipped,
-				LENS_EVENTS.musicRefused,
 				LENS_EVENTS.supportAnswered,
 				LENS_EVENTS.supportRefused,
 				LENS_EVENTS.commandRefused,
@@ -272,9 +269,6 @@ export async function botActivityReport(
 		),
 		Promise.all(AUTOMATIC_ACTIONS.map(async (action) => ({ action, count: await total(action) }))),
 		Promise.all([
-			values(LENS_EVENTS.musicPlayed, "source"),
-			values(LENS_EVENTS.musicSkipped, "cause"),
-			values(LENS_EVENTS.musicRefused, "cause"),
 			values(LENS_EVENTS.supportAnswered, "by"),
 			values(LENS_EVENTS.supportRefused, "by"),
 			values(LENS_EVENTS.supportAnswered, "article"),
@@ -288,17 +282,9 @@ export async function botActivityReport(
 		ask({ kind: "events" }),
 	]);
 
-	const causes = topTallies([...skipCauses, ...refuseCauses].map(({ key, count }) => ({ key, value: count }))).flatMap(
-		({ key, count }) => {
-			const [source = "", reason = ""] = key.split("/");
-			return source === "" || reason === "" ? [] : [{ source, reason, count }];
-		},
-	);
-
 	return {
 		days,
 		detailDays: Math.min(days, meta.rawRetentionDays),
-		music: { played: played ?? 0, skipped: skipped ?? 0, refused: refused ?? 0, sources, causes },
 		support: { answered: answered ?? 0, refused: unanswered ?? 0, answeredBy, refusedBy, articles },
 		refusals: { total: refusals ?? 0, reasons, commands },
 		automatic,

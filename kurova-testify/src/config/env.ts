@@ -61,7 +61,7 @@ export const envFields = z.object({
 	CHANNEL_SUGGESTION_LOG: id.optional(),
 	CHANNEL_EVAL_LOG: id.optional(),
 
-	// Features this bot runs without, such as `music,casino`. Blank runs every one.
+	// Features this bot runs without, such as `casino,economy`. Blank runs every one.
 	DISABLED_FEATURES: z
 		.string()
 		.transform((value) =>
@@ -99,10 +99,6 @@ export const envFields = z.object({
 	DASHBOARD_BIND: z.string().min(1).default("127.0.0.1"),
 	DASHBOARD_TRUST_PROXY: flag.default(false),
 	DASHBOARD_SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
-
-	// Music. Both are paths to binaries the bot spawns; blank means "look on PATH".
-	MUSIC_YTDLP_PATH: z.string().min(1).optional(),
-	MUSIC_FFMPEG_PATH: z.string().min(1).optional(),
 
 	// Support assistant. Without a key it answers by search alone and never contacts anybody.
 	SUPPORT_AI_API_KEY: z.string().min(1).optional(),

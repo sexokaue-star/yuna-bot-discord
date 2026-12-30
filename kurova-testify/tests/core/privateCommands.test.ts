@@ -87,8 +87,6 @@ describe("which commands answer privately", () => {
 				"member-count",
 				"modmail open",
 				"modmail settings",
-				"music status",
-				"music system",
 				"nickname",
 				"permissions",
 				"pet feed",

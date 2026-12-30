@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { OwnerPage } from "@/features/owner/OwnerPage";
 import { toLocalInput } from "@/features/scheduled-messages/scheduledMessages.utils";
 import { expectNoViolations } from "@/test/axe";
-import { musicNotice } from "@/test/fixtures/bot";
+import { outageNotice } from "@/test/fixtures/bot";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/setup";
 
@@ -22,7 +22,7 @@ it("has a tab of its own in the owner console, and is not on the control tab", a
 
 it("has no automatically detectable accessibility violations", async () => {
 	const { container } = renderTab();
-	await screen.findByRole("heading", { name: musicNotice.title });
+	await screen.findByRole("heading", { name: outageNotice.title });
 
 	await expectNoViolations(container);
 });
@@ -35,14 +35,14 @@ describe("the notifications card", () => {
 			http[method](path, async ({ request }) => {
 				seen.urls.push(new URL(request.url).pathname);
 				seen.bodies.push(method === "delete" ? null : await request.json());
-				return method === "delete" ? new HttpResponse(null, { status: 204 }) : HttpResponse.json(musicNotice);
+				return method === "delete" ? new HttpResponse(null, { status: 204 }) : HttpResponse.json(outageNotice);
 			}),
 		);
 		return seen;
 	}
 
 	async function row(): Promise<HTMLElement> {
-		return (await screen.findByRole("heading", { name: musicNotice.title })).closest("li") as HTMLElement;
+		return (await screen.findByRole("heading", { name: outageNotice.title })).closest("li") as HTMLElement;
 	}
 
 	it("posts a notification with its kind, and empties the form after", async () => {
@@ -53,13 +53,13 @@ describe("the notifications card", () => {
 		const post = await screen.findByRole("button", { name: "Post a notification" });
 		expect(post).toBeDisabled();
 		const form = post.closest<HTMLElement>("div.flex-col")!;
-		await user.type(within(form).getByLabelText("Title"), "Music is down");
+		await user.type(within(form).getByLabelText("Title"), "Levelling is down");
 		await user.type(within(form).getByLabelText(/What everybody should know/), "Soon.");
 		await user.click(within(form).getByRole("button", { name: "Problem" }));
 		await user.click(post);
 
 		await waitFor(() => {
-			expect(sent.bodies).toEqual([{ title: "Music is down", body: "Soon.", tone: "problem", endsAt: null }]);
+			expect(sent.bodies).toEqual([{ title: "Levelling is down", body: "Soon.", tone: "problem", endsAt: null }]);
 		});
 		await waitFor(() => {
 			expect(within(form).getByLabelText("Title")).toHaveValue("");
@@ -72,7 +72,7 @@ describe("the notifications card", () => {
 
 		const post = await screen.findByRole("button", { name: "Post a notification" });
 		const form = post.closest<HTMLElement>("div.flex-col")!;
-		await user.type(within(form).getByLabelText("Title"), "Music is <b>down</b>");
+		await user.type(within(form).getByLabelText("Title"), "Levelling is <b>down</b>");
 		await user.type(within(form).getByLabelText(/What everybody should know/), "Soon.");
 		expect(screen.getByText(/HTML is not allowed here/)).toBeInTheDocument();
 		expect(post).toBeDisabled();
@@ -82,7 +82,7 @@ describe("the notifications card", () => {
 	it("refuses another once as many are up as Discord can show", async () => {
 		server.use(
 			http.get("/api/owner/notices", () =>
-				HttpResponse.json(Array.from({ length: 5 }, (_, index) => ({ ...musicNotice, id: String(index).repeat(24) }))),
+				HttpResponse.json(Array.from({ length: 5 }, (_, index) => ({ ...outageNotice, id: String(index).repeat(24) }))),
 			),
 		);
 		const user = userEvent.setup();
@@ -106,16 +106,16 @@ describe("the notifications card", () => {
 		const editor = screen.getByRole("button", { name: "Save" }).closest("li") as HTMLElement;
 		const title = within(editor).getByLabelText("Title");
 		await user.clear(title);
-		await user.type(title, "Music is back");
+		await user.type(title, "Levelling is back");
 		await user.click(within(editor).getByRole("button", { name: "Save" }));
 
 		await waitFor(() => {
 			expect(sent.bodies).toEqual([
 				{ notifyAgain: true },
-				{ title: "Music is back", body: musicNotice.body, tone: musicNotice.tone },
+				{ title: "Levelling is back", body: outageNotice.body, tone: outageNotice.tone },
 			]);
 		});
-		expect(sent.urls).toEqual([`/api/owner/notices/${musicNotice.id}`, `/api/owner/notices/${musicNotice.id}`]);
+		expect(sent.urls).toEqual([`/api/owner/notices/${outageNotice.id}`, `/api/owner/notices/${outageNotice.id}`]);
 	});
 
 	it("asks before removing one", async () => {
@@ -128,7 +128,7 @@ describe("the notifications card", () => {
 		await user.click(within(await row()).getByRole("button", { name: "Remove it" }));
 
 		await waitFor(() => {
-			expect(sent.urls).toEqual([`/api/owner/notices/${musicNotice.id}`]);
+			expect(sent.urls).toEqual([`/api/owner/notices/${outageNotice.id}`]);
 		});
 	});
 
@@ -179,7 +179,7 @@ describe("the notifications card", () => {
 		const user = userEvent.setup();
 		const sent = capture("patch");
 		const later = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
-		server.use(http.get("/api/owner/notices", () => HttpResponse.json([{ ...musicNotice, publishedAt: later }])));
+		server.use(http.get("/api/owner/notices", () => HttpResponse.json([{ ...outageNotice, publishedAt: later }])));
 		renderTab();
 
 		const waiting = await row();
@@ -202,13 +202,13 @@ describe("the notifications card", () => {
 	});
 
 	it("says who gave each a thumbs up, and how many more there are", async () => {
-		const ackedBy = musicNotice.ackedBy;
+		const ackedBy = outageNotice.ackedBy;
 		server.use(
 			http.get("/api/owner/notices", () =>
 				HttpResponse.json([
-					musicNotice,
-					{ ...musicNotice, id: "b".repeat(24), title: "Casino maintenance", ackCount: 30 },
-					{ ...musicNotice, id: "c".repeat(24), title: "Nobody yet", ackCount: 0, ackedBy: [] },
+					outageNotice,
+					{ ...outageNotice, id: "b".repeat(24), title: "Casino maintenance", ackCount: 30 },
+					{ ...outageNotice, id: "c".repeat(24), title: "Nobody yet", ackCount: 0, ackedBy: [] },
 				]),
 			),
 		);
@@ -225,7 +225,7 @@ describe("the notifications card", () => {
 
 	it("says nothing about thumbs up on one still waiting to go up", async () => {
 		const later = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString();
-		server.use(http.get("/api/owner/notices", () => HttpResponse.json([{ ...musicNotice, publishedAt: later }])));
+		server.use(http.get("/api/owner/notices", () => HttpResponse.json([{ ...outageNotice, publishedAt: later }])));
 		renderTab();
 
 		expect(within(await row()).queryByText(/thumbs up/)).toBeNull();

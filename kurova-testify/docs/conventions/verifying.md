@@ -16,7 +16,6 @@
 | `npm run docs:commands`  | Regenerate `docs/commands.md`                                                          |
 | `npm run i18n:commands`  | Regenerate `assets/locales/commands/en.json`, what translators read                    |
 | `npm run docs:images`    | Redraw the card images in `docs/images/bot/` from the real renderers                   |
-| `npm run music:setup`    | Fetches yt-dlp into `bin/`, and reports whether FFmpeg is there                        |
 | `npm run secret`         | Generate `DASHBOARD_SESSION_SECRET`. `-- --write` puts it in `.env`                    |
 | `npm run commit`         | Guided commit wizard (enforces the message format)                                     |
 | `npm run release:bump`   | Writes a version into the five files a release bumps                                   |

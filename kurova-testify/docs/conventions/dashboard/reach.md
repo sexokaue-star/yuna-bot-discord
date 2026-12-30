@@ -34,7 +34,7 @@ and was doing it for them. `src/api/middleware/reach.ts` holds the rule, and fiv
   stack, and a deeper one is now a 400.
 - **A role the bot hands out sits below its person's own highest role** (`requireGrantable`), as Discord's own
   Manage Roles rule does, unless they own the server — and never above the bot, never managed, never `@everyone`,
-  even for the bot's owner. Boost roles, ignore lists and DJ roles are never handed out, so they only need to exist.
+  even for the bot's owner. Boost roles and ignore lists are never handed out, so they only need to exist.
 
 - **The page says so before the server has to.** The overview carries `yourPermissions`, which of
   `READER_PERMISSIONS` its reader holds, from the same `holdsPermission` the routes ask, so the two cannot disagree.

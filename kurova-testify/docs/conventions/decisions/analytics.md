@@ -83,8 +83,7 @@ collections beside the bot's. These things about it are load-bearing:
 - **What the bot does is counted under the bot's own names, with the server and never a person.** `recordEvent` and
   `recordAction` pass the server as context and no user, so none of these counts towards people or funnels: a command
   refused before it ran (`command_refused`, with the reason `checkCommand` gives from `REFUSAL_REASONS`, because
-  Discord counts a refused slash command as answered), a track played, given up on or refused (`music_played`,
-  `music_skipped`, `music_refused`, with the service and its `MusicReason`), a help desk answer and how it was chosen
+  Discord counts a refused slash command as answered), a help desk answer and how it was chosen
   (`support_answered` with its article, `support_refused`, never the question), a dashboard change by screen and way
   (`dashboard_change`, written beside the audit record in `api/audit.ts`), a click on the hosting partner link by
   where it was shown (`partner_click`, from `/go/partner`, with no server and no person, and only for `GET`, so a

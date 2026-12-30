@@ -21,8 +21,8 @@ hook running commitlint — not by asking nicely. Eleven types:
 
 ```
 feat: Added Components V2 panels for economy and audit logging
-fix: Try every unencrypted SoundCloud transcoding before failing
-remove: Removed the music system
+fix: Refuse a bet the wallet cannot cover
+remove: Removed the old prefix parser
 refactor: Renamed command files from slash to command
 ```
 

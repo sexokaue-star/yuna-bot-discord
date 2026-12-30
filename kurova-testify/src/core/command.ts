@@ -321,7 +321,7 @@ export function chosenSubcommand(input: CommandInput, command: Command): string 
 	}
 }
 
-/** The command as it was run, with its subcommand, e.g. `music play`. */
+/** The command as it was run, with its subcommand, e.g. `casino blackjack`. */
 export function commandWithSubcommand(input: CommandInput, command: Command): string {
 	const subcommand = chosenSubcommand(input, command);
 	return subcommand === null ? command.name : `${command.name} ${subcommand}`;

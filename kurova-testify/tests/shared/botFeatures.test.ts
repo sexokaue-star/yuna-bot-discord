@@ -12,11 +12,11 @@ describe("switching features off", () => {
 
 	it("matches a path under a pattern by whole segments, with a :name matching any one", () => {
 		const cases = [
-			["/guilds/:guildId/music", "/guilds/123/music", true],
-			["/guilds/:guildId/music", "/guilds/123/music/settings", true],
-			["/guilds/:guildId/music", "/guilds//123/music/", true],
-			["/guilds/:guildId/music", "/guilds/123/musical", false],
-			["/guilds/:guildId/music", "/guilds/123", false],
+			["/guilds/:guildId/tickets", "/guilds/123/tickets", true],
+			["/guilds/:guildId/tickets", "/guilds/123/tickets/settings", true],
+			["/guilds/:guildId/tickets", "/guilds//123/tickets/", true],
+			["/guilds/:guildId/tickets", "/guilds/123/ticketsal", false],
+			["/guilds/:guildId/tickets", "/guilds/123", false],
 			["/appeals", "/appeals/400000000000000004", true],
 		] as const;
 
@@ -24,9 +24,9 @@ describe("switching features off", () => {
 	});
 
 	it("names the off feature a route, a screen or an overview row belongs to, and only an off one", () => {
-		const off = switchedOff(["music", "tickets"]).off;
+		const off = switchedOff(["casino", "tickets"]).off;
 
-		expect(routeIsOff(off, "/control/music")).toBe("music");
+		expect(routeIsOff(off, "/guilds/1/casino")).toBe("casino");
 		expect(routeIsOff(off, "/guilds/1/welcome")).toBeNull();
 		expect(screenIsOff(off, "/guilds/1/tickets")).toBe("tickets");
 		expect(screenIsOff(switchedOff([]).off, "/guilds/1/tickets")).toBeNull();

@@ -1,15 +1,15 @@
 # Switching off a whole feature
 
-People who run their own copy of Kurova do not all want everything. Some have no use for music; some do not want
-a casino in a server for teenagers. Until 2.3.4 there was no clean way to take a feature out. Music was spread over
-80 files in 30 folders, the casino over 73 in 25, so removing one meant editing all over the tree, and the next
+People who run their own copy of Kurova do not all want everything. Some do not want a casino in a server for
+teenagers; some have no use for giveaways. Until 2.3.4 there was no clean way to take a feature out. The casino was
+spread over 73 files in 25 folders, so removing it meant editing all over the tree, and the next
 update put it back. The owner console could switch a command off, but Discord still listed it in the slash menu,
 so members kept finding a command that refused them.
 
 Now it is one line in `.env`:
 
 ```env
-DISABLED_FEATURES=music,casino
+DISABLED_FEATURES=casino,lottery
 ```
 
 After a restart those features are gone from Discord's slash menu, `/help`, the prefix commands, the dashboard's
@@ -22,14 +22,16 @@ The trick is that each feature says once, in one place, everything it owns. That
 dashboard both import, so they read the same list:
 
 ```ts
-music: {
-	label: "Music",
-	commands: ["music", "play"],
-	buttons: ["music", "musicadd"],
-	jobs: ["music-scratch"],
-	routes: [guild("music"), "/control/music"],
-	screens: [guild("music")],
-	articles: ["music", "music-access", "music-not-playing", "music-queue", "music-volume"],
+casino: {
+	label: "Casino",
+	commands: ["casino"],
+	buttons: ["casino", "casinoset", "roulette"],
+	jobs: ["casino-hands", "roulette-rounds"],
+	routes: [guild("casino")],
+	screens: [guild("casino")],
+	articles: ["casino"],
+	overview: ["casino"],
+	requires: ["economy"],
 },
 ```
 
@@ -71,7 +73,7 @@ database, so taking its name out and restarting brings it back as it was.
 ## Keeping the declaration honest
 
 A declaration like this is only useful while it is true, and the easy way for it to go wrong is for somebody to add
-a music button next year without listing it. Then a bot with music switched off would quietly keep answering that
+a casino button next year without listing it. Then a bot with the casino switched off would quietly keep answering that
 button. So [`tests/core/botFeatures.test.ts`](../../tests/core/botFeatures.test.ts) checks the declaration against
 the real bot:
 

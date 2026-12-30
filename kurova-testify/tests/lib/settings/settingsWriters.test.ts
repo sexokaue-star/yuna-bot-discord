@@ -18,7 +18,6 @@ const WRITERS: Record<RestorableAction, string[]> = {
 	"honeypot.update": ["saveHoneypot", "applyHoneypot"],
 	"cases.settings": ["saveCaseSettings", "applyCaseSettings"],
 	"verification.update": ["saveVerifyConfig", "deleteVerifyConfig"],
-	"music.update": ["saveMusicSettings", "applyMusicSettings"],
 	"treasure.update": ["saveTreasureConfig", "applyTreasure", "resetTreasure"],
 	"lottery.update": ["saveLottery", "applyLottery", "deleteLottery"],
 	"settings.prefix": ["setPrefix", "setPrefixEnabled"],

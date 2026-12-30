@@ -187,7 +187,7 @@ describe("the app shell", () => {
 		renderWithProviders(<AppShell />, { path: "/guilds/:guildId", route: `/guilds/${aGuild.id}` });
 		await screen.findByRole("link", { name: "Overview" });
 
-		for (const name of ["Levelling", "Welcome", "AutoMod", "Audit log", "Sticky", "Treasure", "Music", "Settings"]) {
+		for (const name of ["Levelling", "Welcome", "AutoMod", "Audit log", "Sticky", "Treasure", "Casino", "Settings"]) {
 			expect(screen.getByRole("link", { name })).toBeInTheDocument();
 		}
 	});

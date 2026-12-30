@@ -10,7 +10,6 @@ export const CATEGORIES = {
 	info: { label: "Informações", emoji: KV_EMOJIS.livro, colour: "Blurple" },
 	levelling: { label: "Níveis", emoji: KV_EMOJIS.nivel, colour: "Fuchsia" },
 	moderation: { label: "Moderação", emoji: KV_EMOJIS.moderacao, colour: "DarkRed" },
-	music: { label: "Música", emoji: KV_EMOJIS.musica, colour: "LuminousVividPink" },
 	settings: { label: "Configurações", emoji: KV_EMOJIS.engrenagem, colour: "Blue" },
 	tickets: { label: "Tickets", emoji: KV_EMOJIS.ticket, colour: "DarkAqua" },
 	giveaway: { label: "Sorteios", emoji: KV_EMOJIS.sorteio, colour: "Aqua" },

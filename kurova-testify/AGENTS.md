@@ -58,7 +58,7 @@ Generated files are regenerated, never edited: `docs/commands.md`, `assets/local
   without its suffix is never registered; helpers are `.util.ts`, `.types.ts`, `.constants.ts`, models `.schema.ts`.
   There is no `.slash.ts` or `.prefix.ts`. [naming.md](docs/conventions/naming.md)
 - **Import by alias, never `../../`.** Commands, buttons, events, routes and jobs import a domain's barrel
-  (`@lib/music`); `src/lib`, `src/core` and `src/database` import the module itself; a test imports the module under
+  (`@lib/tickets`); `src/lib`, `src/core` and `src/database` import the module itself; a test imports the module under
   test by its own path. `tsconfig.json` is the one alias map, and `@testify/shared` is a package, never an alias.
   [imports.md](docs/conventions/imports.md)
 - **A command is one file**, `export default defineCommand({ … })`, with its `category` from `CATEGORIES`. Gate it with

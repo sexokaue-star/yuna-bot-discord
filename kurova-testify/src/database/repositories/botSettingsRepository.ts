@@ -1,22 +1,18 @@
 import { BotSettingsConfig, type BotSettingsRecord } from "@database/models/botSettings.schema";
-import { UPSERT } from "@database/query.util";
 import { ReadCache } from "@database/readCache.util";
 import { ACTIVITY_DEFAULTS, type ActivitySettings, type ActivitySettingsPatch } from "@testify/shared";
 
-/** The owner's bot-wide settings; read on every `/play`, so cached like a server's prefix and cleared on each write. */
+/** The owner's bot-wide settings, cached like a server's prefix and cleared on each write. */
 
 const SCOPE = "GLOBAL";
 
-export type StoredBotSettings = Pick<BotSettingsRecord, "musicSources" | "activity"> | null;
+export type StoredBotSettings = Pick<BotSettingsRecord, "activity"> | null;
 
 const cache = new ReadCache<StoredBotSettings>();
 
 export async function getBotSettings(): Promise<StoredBotSettings> {
 	return cache.read(SCOPE, () =>
-		BotSettingsConfig.findOne({ scope: SCOPE })
-			.select("musicSources activity")
-			.lean<Pick<BotSettingsRecord, "musicSources" | "activity">>()
-			.exec(),
+		BotSettingsConfig.findOne({ scope: SCOPE }).select("activity").lean<Pick<BotSettingsRecord, "activity">>().exec(),
 	);
 }
 
@@ -33,17 +29,6 @@ export async function saveActivitySettings(changes: ActivitySettingsPatch, updat
 			{ $set: { ...set, updatedBy } },
 			{ upsert: true, setDefaultsOnInsert: true },
 		).exec();
-	} finally {
-		cache.forget(SCOPE);
-	}
-}
-
-export async function saveBotSettings(
-	changes: Partial<Pick<BotSettingsRecord, "musicSources">>,
-	updatedBy: string | null,
-): Promise<void> {
-	try {
-		await BotSettingsConfig.findOneAndUpdate({ scope: SCOPE }, { $set: { ...changes, updatedBy } }, UPSERT).exec();
 	} finally {
 		cache.forget(SCOPE);
 	}

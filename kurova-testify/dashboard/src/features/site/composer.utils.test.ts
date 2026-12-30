@@ -11,7 +11,7 @@ const scene = { command: "remind me", prefixName: "remindme", options: [{ name: 
 describe("the composer's commands", () => {
 	it("reads every command the generated list holds", () => {
 		expect(palette.length).toBeGreaterThan(50);
-		expect(palette.find((command) => command.name === "play")?.description).toMatch(/plays/i);
+		expect(palette.find((command) => command.name === "help")?.description).toMatch(/category/i);
 	});
 
 	/** The hero types real commands, so a renamed command, option or alias fails here rather than lying on the front page. */
@@ -62,10 +62,10 @@ describe("shownFeatures", () => {
 	it("hides a card with no feature once every command on it is off", () => {
 		const [first] = FEATURES;
 		if (first === undefined) throw new Error("no feature cards");
-		const card = { look: first.look, titleKey: first.titleKey, bodyKey: first.bodyKey, commands: ["play", "music"] };
+		const card = { look: first.look, titleKey: first.titleKey, bodyKey: first.bodyKey, commands: ["giveaway"] };
 
 		expect(shownFeatures([card], off())).toHaveLength(1);
-		expect(shownFeatures([card], off("music"))).toEqual([]);
+		expect(shownFeatures([card], off("giveaways"))).toEqual([]);
 	});
 
 	it("names only the commands still on", () => {
@@ -98,7 +98,7 @@ describe("framesFor", () => {
 		const menu = menuFor(palette, "");
 
 		expect(menu).toHaveLength(5);
-		expect(menuFor(palette, "pl").every((command) => command.name.startsWith("pl"))).toBe(true);
+		expect(menuFor(palette, "ca").every((command) => command.name.startsWith("ca"))).toBe(true);
 	});
 });
 

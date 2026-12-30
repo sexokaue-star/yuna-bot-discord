@@ -10,10 +10,10 @@ export const SCENES: readonly {
 	pt: { command: string; prefixName: string; options: readonly SceneOption[] };
 }[] = [
 	{
-		command: "play",
-		prefixName: "play",
+		command: "help",
+		prefixName: "help",
 		options: [{ name: "query", valueKey: "landing.composer.query" }],
-		pt: { command: "tocar", prefixName: "tocar", options: [{ name: "busca", valueKey: "landing.composer.query" }] },
+		pt: { command: "ajuda", prefixName: "ajuda", options: [{ name: "busca", valueKey: "landing.composer.query" }] },
 	},
 	{
 		command: "remind me",
@@ -58,8 +58,7 @@ export const PT_COMMANDS: Record<string, string> = {
 	honeypot: "armadilha",
 	rank: "rank",
 	levelling: "niveis",
-	play: "tocar",
-	music: "musica",
+	help: "ajuda",
 	balance: "saldo",
 	work: "trabalhar",
 	shop: "loja",
@@ -108,13 +107,6 @@ export const FEATURES: readonly LandingFeature[] = [
 		bodyKey: "landing.features.levellingBody",
 		commands: ["rank", "levelling"],
 		feature: "levelling",
-	},
-	{
-		look: "music",
-		titleKey: "landing.features.music",
-		bodyKey: "landing.features.musicBody",
-		commands: ["play", "music"],
-		feature: "music",
 	},
 	{
 		look: "casino",

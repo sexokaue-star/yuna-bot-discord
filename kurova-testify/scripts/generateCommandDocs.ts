@@ -34,7 +34,6 @@ const ENGLISH_CATEGORIES: Record<string, string> = {
 	info: "Info",
 	levelling: "Levelling",
 	moderation: "Moderation",
-	music: "Music",
 	settings: "Settings",
 	tickets: "Tickets",
 	giveaway: "Giveaways",

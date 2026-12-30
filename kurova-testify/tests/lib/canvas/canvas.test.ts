@@ -26,7 +26,7 @@ describe("fetchPicture", () => {
 		fetched.mockReset();
 	});
 
-	/** An artwork address is whatever the site yt-dlp read says it is, so it may point into the host's own network. */
+	/** An artwork address is whatever a member pasted, so it may point into the host's own network. */
 	it("fetches nothing that is not https", async () => {
 		expect(await fetchPicture("http://169.254.169.254/latest/meta-data/")).toBeNull();
 		expect(await fetchPicture("file:///etc/passwd")).toBeNull();
@@ -72,7 +72,7 @@ describe("fetchPicture", () => {
 		expect(sent).toBeLessThan(16 * 1024 * 1024);
 	});
 
-	/** A track's artwork is whatever the page yt-dlp read says, and decoding a picture claiming 50,000 pixels a side ran the bot out of memory. */
+	/** A pasted picture claiming 50,000 pixels a side ran the bot out of memory when it was decoded. */
 	it("refuses a picture claiming more pixels than can be decoded safely", async () => {
 		fetched.mockResolvedValueOnce(new Response(pngClaiming(50_000)));
 

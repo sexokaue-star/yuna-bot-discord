@@ -9,7 +9,6 @@ export const SUPPORT_TOPIC_LABELS: Record<SupportTopic, string> = {
 	setup: "Configurando recursos",
 	moderation: "Moderação",
 	community: "Economia, jogos e diversão",
-	music: "Música",
 	troubleshooting: "Resolvendo problemas",
 	commands: "Referência de comandos",
 };

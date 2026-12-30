@@ -37,7 +37,7 @@ function noticeForm(action: string, args: string[], notice?: Notice): ReturnType
 				id: "title",
 				label: "Título",
 				maxLength: NOTICE_LIMITS.maxTitle,
-				placeholder: "A música está fora do ar por enquanto",
+				placeholder: "Manutenção programada neste fim de semana",
 				value: notice?.title ?? "",
 			},
 			{
@@ -45,7 +45,7 @@ function noticeForm(action: string, args: string[], notice?: Notice): ReturnType
 				label: "O que todo mundo precisa saber",
 				paragraph: true,
 				maxLength: NOTICE_LIMITS.maxBody,
-				placeholder: "O YouTube está recusando o bot. O SoundCloud continua tocando enquanto isso é resolvido.",
+				placeholder: "O bot fica fora do ar por algumas horas enquanto a manutenção acontece.",
 				value: notice?.body ?? "",
 			},
 			...timing,

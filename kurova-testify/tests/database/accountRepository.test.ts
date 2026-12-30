@@ -28,7 +28,6 @@ import { Lottery } from "@database/models/lottery.schema";
 import { ModCaseEntry, ModCaseSettings } from "@database/models/modCase.schema";
 import { Blacklist, DmLog, Softban, WarnLadderConfig, Warnings } from "@database/models/moderation.schema";
 import { ModmailSettingsConfig, ModmailThread } from "@database/models/modmail.schema";
-import { MusicSettingsConfig } from "@database/models/musicSettings.schema";
 import { BotNotice, NoticeAck, NoticeReader } from "@database/models/notice.schema";
 import { Profile } from "@database/models/profile.schema";
 import { RaidSettingsConfig } from "@database/models/raid.schema";
@@ -153,7 +152,6 @@ const SETTINGS = [
 	InviteSettingsConfig,
 	ModCaseSettings,
 	ModmailSettingsConfig,
-	MusicSettingsConfig,
 	RaidSettingsConfig,
 	RoleMenu,
 	ScheduledPost,
@@ -416,7 +414,7 @@ describeWithMongo("eraseUserData", () => {
 describeWithMongo("Delete my data with a thumbs up on its way", () => {
 	/** The claim had checked the notification before the erasure and wrote after it, leaving a row of an erased person. */
 	it("waits for a thumbs up still being claimed, so nothing of theirs lands after the erasure", async () => {
-		const notice = await createNotice({ title: "Music is down", body: "Soon.", tone: "problem" }, OTHER);
+		const notice = await createNotice({ title: "Maintenance tonight", body: "Soon.", tone: "problem" }, OTHER);
 		let release = (): void => undefined;
 		const held = new Promise<void>((resolve) => (release = resolve));
 		const findOne = BotNotice.findOne.bind(BotNotice);

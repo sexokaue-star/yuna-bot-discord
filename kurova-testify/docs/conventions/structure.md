@@ -55,7 +55,7 @@ src/
 │   ├── support/          the help desk: articles, search, the leak guard and the optional model picker
 │   ├── casino/           the games' rules, the wallet flow, the card hands and every casino message
 │   ├── roles/            role menus, and who may have the bot hand out which role
-│   └── economy/ levelling/ moderation/ music/ settings/ welcome/ giveaways/ tickets/ info/ games/
+│   └── economy/ levelling/ moderation/ settings/ welcome/ giveaways/ tickets/ info/ games/
 │       reminders/ ideas/ starboard/ tempVoice/ afk/ polls/ autoResponders/ scheduledMessages/ birthdays/ raid/
 │       honeypot/ site/ notices/ account/ appeals/ modmail/ invites/
 ├── database/
@@ -64,7 +64,7 @@ src/
 │   ├── repositories/     Query layers, one per feature. Commands never touch a model directly.
 │   └── readCache.util.ts, duplicateKey.util.ts, recordFilter.util.ts, query.util.ts — what every repository shares
 ├── jobs/                 Scheduled jobs (lottery, income, bot stats, softbans, heartbeat, casino hands, reminders,
-│                         scheduled messages, join-to-create channels, birthdays, music download folders, thumbs up)
+│                         scheduled messages, join-to-create channels, birthdays, thumbs up)
 ├── api/                  The website's and the dashboard's HTTP API — see docs/conventions/dashboard/.
 └── healthcheck.ts        What the Docker image's HEALTHCHECK runs
 
@@ -81,7 +81,7 @@ docs/                     Every document but AGENTS.md. Start at docs/README.md
 ```
 
 **Categories:** `community`, `economy`, `casino`, `fun`, `games`, `info`, `levelling`, `moderation`, `settings`,
-`music`, `tickets`, `giveaway`, `developer`, `owner`. Defined `as const` in `src/config/categories.ts` with a derived
+`tickets`, `giveaway`, `developer`, `owner`. Defined `as const` in `src/config/categories.ts` with a derived
 union type, so a mistyped category is a **compile error**. Adding a category there is all that is needed for
 `/help` to pick it up.
 
@@ -115,7 +115,6 @@ union type, so a mistyped category is a **compile error**. Adding a category the
 | Change what the status page checks         | `src/lib/bot/status.util.ts`, thresholds in `shared/src/status.ts`                                                     |
 | Change how the owners' notifications work  | `src/lib/notices/` — `/bot-notifications`, the hint and the web share it                                               |
 | Share logic between a command and a button | `src/lib/<domain>/*Actions.util.ts` (e.g. `economyActions.util.ts`)                                                    |
-| Change what a music control does or says   | `src/lib/music/musicControls.util.ts` — `/music` and the buttons share it                                              |
 | Change how a ticket opens or closes        | `src/lib/tickets/ticketFlow.util.ts` — the button handler only answers                                                 |
 | Change a casino game's odds or payouts     | `src/lib/casino/<game>.util.ts` — pure rules, randomness passed in                                                     |
 | Draw a casino animation                    | `src/lib/canvas/*.util.ts`, encoded by `gif.util.ts`                                                                   |
@@ -135,8 +134,6 @@ Each is a pure state→message function paired with a handler in `src/buttons/`.
 | `inventoryScreen.util.ts`     | `buttons/inventory.ts`         | Per-row action button, paging in the custom ID             |
 | `settingsScreen.util.ts`      | —                              | Generic settings rows, each with the control that edits it |
 | `treasurePanel.util.ts`       | `buttons/treasure.ts`          | Rows whose Change opens a form, and a reset that asks      |
-| `musicPanel.util.ts`          | `buttons/music.ts`             | Live state: re-reads the session on every press            |
-| `musicSystemPanel.util.ts`    | `buttons/music.ts`             | A switch and a pre-ticked role select, applied immediately |
 | `casinoPanel.util.ts`         | `buttons/casino.ts`            | A picture per state, re-read from the database every press |
 | `casinoSettingsPanel.util.ts` | `buttons/casinoSettings.ts`    | A switch, a toggle per game and a pre-filled modal         |
 | `roulettePanel.util.ts`       | `buttons/roulette.ts`          | A shared post anybody presses, redrawn from the round      |

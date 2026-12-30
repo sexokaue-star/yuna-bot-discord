@@ -114,12 +114,11 @@ Everything else is optional, and a blank value leaves that part off:
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DISCORD_DEV_GUILD_ID`  | A test server's ID. Commands are registered there only, so unfinished ones stay off other servers                                                   |
 | `LOG_LEVEL`             | How much the terminal shows: `trace`, `debug`, `info` (the default), `warn`, `error` or `fatal`                                                     |
-| `DISABLED_FEATURES`     | Features to run without, such as `music,casino`. See [Switching features off](features.md#switching-features-off)                                   |
+| `DISABLED_FEATURES`     | Features to run without, such as `casino,lottery`. See [Switching features off](features.md#switching-features-off)                                 |
 | `CHANNEL_*_LOG`         | Channels where the bot reports errors, servers it joins and leaves, DMs, commands, bug reports, suggestions and attempts to use owner-only commands |
 | `SUPPORT_AI_API_KEY`    | Lets `/ask` use Claude to choose the right help article. Without it, `/ask` searches the articles itself                                            |
 | `SHARDLENS_*`           | Usage analytics. See [Analytics](analytics.md)                                                                                                      |
 | `SITE_*`, `DASHBOARD_*` | The website and the web dashboard. See [The website and the dashboard](website-and-dashboard.md)                                                    |
-| `MUSIC_*_PATH`          | Where to find yt-dlp and FFmpeg, if not in the usual places. See step 7                                                                             |
 
 [`.env.example`](../.env.example) lists every setting with a comment saying what it does. If you would rather write the
 file by hand, copy `.env.development.example` to `.env.development` and fill it in.
@@ -142,26 +141,6 @@ the bot's name with its server and member counts. The bot is now online. Type `/
 If something is wrong, start-up stops at that step and says what to change: a missing setting, a token Discord
 refused, the intents left off, or a database it can't reach. [Troubleshooting](faq.md#troubleshooting) covers the
 common ones.
-
-### 7. Music
-
-Music needs two programs, yt-dlp and FFmpeg. `npm ci` usually installs both. If music doesn't play, `/music status`
-says which one is missing. Run:
-
-```bash
-npm run music:setup
-```
-
-That downloads yt-dlp into the `bin/` folder and tells you whether FFmpeg was found.
-
-FFmpeg is only needed for the volume control and for the few tracks that aren't in Opus, the audio format Discord uses.
-Without it, music still plays at full volume.
-
-Spotify links can't be played: Spotify's audio is protected. Search for the song by name instead.
-
-If YouTube answers "Sign in to confirm you're not a bot", it is refusing the computer the bot runs on. This happens a
-lot on cloud hosts. Update yt-dlp with `npm run music:setup`, and if it keeps happening, set `/play` to SoundCloud only
-in the owner console's **Control** tab.
 
 ## Running the bot for other people
 
@@ -193,7 +172,6 @@ docker compose logs -f bot
 
 Leave `MONGODB_URI` blank: the bot then uses the database in `docker-compose.yml`, whose data is kept in a Docker
 volume. An address with `localhost` in it would be the bot's own container.
-FFmpeg and yt-dlp are inside the image, so music works with nothing else to install.
 
 Every release is also published as a ready-made image for `amd64` and `arm64` at
 [`ghcr.io/kkkermit/testify`](https://github.com/Kkkermit/Kurova/pkgs/container/testify). To use it instead of
@@ -233,7 +211,6 @@ Then restart the bot. Your `.env` files and your database are not touched. Each
 | `npm run commit`            | Writes a commit message in the project's format, step by step                    |
 | `npm run docs:commands`     | Regenerates `docs/commands.md` from the commands                                 |
 | `npm run docs:images`       | Redraws the card images in `docs/images/bot/`                                    |
-| `npm run music:setup`       | Downloads yt-dlp into `bin/` and checks for FFmpeg                               |
 | `npm run secret`            | Makes a dashboard session secret (`-- --write` puts it in `.env`)                |
 | `npm run commands:clear`    | Removes every slash command the bot has registered with Discord                  |
 | `npm run db:wipe`           | Asks which database, then which collections to empty. This deletes data          |

@@ -1,5 +1,5 @@
 Kurova is an all-in-one Discord bot written in TypeScript, with a web dashboard. You can add the public bot to
-your server or run your own copy. It covers moderation, an economy with a casino, levelling, music, tickets,
+your server or run your own copy. It covers moderation, an economy with a casino, levelling, tickets,
 giveaways, welcome messages and more. Every command works as a slash command (`/ban`) and as a prefix command
 (`t?ban`), and nearly everything can also be set up from the dashboard in a browser.
 

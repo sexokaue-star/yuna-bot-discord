@@ -21,10 +21,10 @@ const elsewhere: BackupDocument = {
 	exportedAt: "2026-11-01T10:00:00.000Z",
 	sections: {
 		"starboard.update": { enabled: true, channelId: "111111111111111111", threshold: 9 },
-		"music.update": { djRoleIds: ["222222222222222222"] },
+		"settings.auto-roles": { roleIds: ["222222222222222222"] },
 	},
 	channels: { "111111111111111111": "General" },
-	roles: { "222222222222222222": "DJs" },
+	roles: { "222222222222222222": "Helpers" },
 };
 
 // jsdom's File, and the Blob its slice() returns, have no text() or arrayBuffer(), which every browser's have.
@@ -60,7 +60,7 @@ describe("the back up and copy page", () => {
 	/** A backup is the reader's own reads, so a section they may not read never ends up in the file. */
 	it("downloads what the reader can read and says what it left out", async () => {
 		server.use(
-			http.get(`/api/guilds/${GUILD}/music`, () =>
+			http.get(`/api/guilds/${GUILD}/treasure`, () =>
 				HttpResponse.json({ error: { code: "forbidden", message: "x" } }, { status: 403 }),
 			),
 		);
@@ -79,12 +79,12 @@ describe("the back up and copy page", () => {
 		});
 		await userEvent.click(download);
 
-		expect(await screen.findByText(/Left out, because you cannot read them here: Music/)).toBeInTheDocument();
+		expect(await screen.findByText(/Left out, because you cannot read them here: Treasure/)).toBeInTheDocument();
 		expect(click).toHaveBeenCalledTimes(1);
 		const document = JSON.parse(await saved[0]!.text()) as BackupDocument;
 		expect(document.kind).toBe("testify-backup");
 		expect(Object.keys(document.sections)).toContain("starboard.update");
-		expect(Object.keys(document.sections)).not.toContain("music.update");
+		expect(Object.keys(document.sections)).not.toContain("treasure.update");
 		click.mockRestore();
 	});
 
@@ -104,7 +104,7 @@ describe("the back up and copy page", () => {
 		await userEvent.upload(await screen.findByLabelText(/From a backup file/), backupFile(JSON.stringify(elsewhere)));
 
 		expect(await screen.findByRole("heading", { name: /From Other Place/ })).toBeInTheDocument();
-		expect(screen.getByText(/No role here is called @DJs/)).toBeInTheDocument();
+		expect(screen.getByText(/No role here is called @Helpers/)).toBeInTheDocument();
 		expect(screen.getByText("After: 9")).toBeInTheDocument();
 		expect(sent).toEqual([]);
 

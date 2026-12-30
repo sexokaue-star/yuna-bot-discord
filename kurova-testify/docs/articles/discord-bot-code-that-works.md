@@ -79,7 +79,7 @@ Before you spend an evening on somebody else's code, look at these:
 ## A complete bot to start from
 
 [Kurova](https://github.com/Kkkermit/Kurova) is the whole of a working Discord bot, free under the MIT licence:
-moderation, tickets, an economy, a casino, levels, music, giveaways and a web dashboard. It is written in TypeScript on
+moderation, tickets, an economy, a casino, levels, giveaways and a web dashboard. It is written in TypeScript on
 discord.js 14, and every command works as a slash command and as a typed one.
 
 You do not have to take its word that it works:

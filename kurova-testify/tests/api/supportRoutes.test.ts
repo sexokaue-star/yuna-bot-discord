@@ -60,7 +60,7 @@ describe("GET /support", () => {
 			articles: { id: string; featured: boolean; body?: string }[];
 		};
 
-		expect(body.articles.map((entry) => entry.id)).toEqual(expect.arrayContaining(["add-the-bot", "music"]));
+		expect(body.articles.map((entry) => entry.id)).toEqual(expect.arrayContaining(["add-the-bot", "casino"]));
 		expect(body.articles.find((entry) => entry.id === "add-the-bot")?.featured).toBe(true);
 		expect(body.articles.some((entry) => entry.body !== undefined)).toBe(false);
 	});

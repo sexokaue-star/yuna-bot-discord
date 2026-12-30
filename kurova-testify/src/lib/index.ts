@@ -22,7 +22,6 @@ export * from "./levelling";
 export * from "./math";
 export * from "./moderation";
 export * from "./modmail";
-export * from "./music";
 export * from "./notices";
 export * from "./polls";
 export * from "./raid";

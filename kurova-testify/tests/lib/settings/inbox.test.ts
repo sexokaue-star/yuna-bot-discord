@@ -70,7 +70,7 @@ describe("readInbox", () => {
 				{
 					id: "i1",
 					number: 4,
-					text: "A music quiz",
+					text: "A quiz night",
 					authorName: "kate",
 					upVoters: ["a", "b"],
 					downVoters: ["c"],

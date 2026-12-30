@@ -208,7 +208,7 @@ export const busyInbox: GuildInbox = {
 			{
 				id: "idea-1",
 				number: 4,
-				text: "A music quiz night",
+				text: "A quiz night",
 				authorName: "kate",
 				up: 5,
 				down: 1,

@@ -4,7 +4,7 @@
 
 **Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**
 
-![comandos: 93](https://img.shields.io/badge/comandos-93-8b5cf6?style=for-the-badge) ![subcomandos: 153](https://img.shields.io/badge/subcomandos-153-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 144](https://img.shields.io/badge/apelidos%20de%20prefixo-144-16a34a?style=for-the-badge)
+![comandos: 91](https://img.shields.io/badge/comandos-91-8b5cf6?style=for-the-badge) ![subcomandos: 139](https://img.shields.io/badge/subcomandos-139-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 109](https://img.shields.io/badge/apelidos%20de%20prefixo-109-16a34a?style=for-the-badge)
 
 </div>
 
@@ -22,7 +22,6 @@
 | [<:kv_livro:1587535733969658007> Informações](#kv_livro1587535733969658007-informações)               |    15    |     12      |
 | [<:kv_nivel:1587535788122312714> Níveis](#kv_nivel1587535788122312714-níveis)                         |    2     |      6      |
 | [<:kv_moderacao:1587535766777757807> Moderação](#kv_moderacao1587535766777757807-moderação)           |    20    |     22      |
-| [<:kv_musica:1587535778395725915> Música](#kv_musica1587535778395725915-música)                       |    2     |     14      |
 | [<:kv_engrenagem:1587535638104768522> Configurações](#kv_engrenagem1587535638104768522-configurações) |    15    |     18      |
 | [<:kv_ticket:1587535866572837171> Tickets](#kv_ticket1587535866572837171-tickets)                     |    1     |      3      |
 | [<:kv_sorteio:1587535848973533347> Sorteios](#kv_sorteio1587535848973533347-sorteios)                 |    1     |      4      |
@@ -57,6 +56,8 @@
 | `/inventario`    | Mostra o que você tem e permite usar.                               | —                                                             | `k!inventario`, `k!inv`, `k!use`, `k!items` | —                                                                           |
 | `/loja`          | Navega e compra na loja.                                            | —                                                             | `k!loja`, `k!store`, `k!buy`                | —                                                                           |
 | `/loteria`       | Gerencia e permite entrar na loteria do servidor.                   | `info`, `participar`, `configurar`, `congelar`, `apagar`      | `k!loteria`                                 | Gerenciar servidor para `configurar`, `congelar`, `apagar`                  |
+| `/mensal`        | Resgata sua recompensa mensal.                                      | —                                                             | `k!mensal`, `k!monthly`                     | —                                                                           |
+| `/semanal`       | Resgata sua recompensa semanal.                                     | —                                                             | `k!semanal`, `k!weekly`                     | —                                                                           |
 | `/mendigar`      | Pede um trocado a estranhos.                                        | —                                                             | `k!mendigar`                                | —                                                                           |
 | `/pet`           | Cuida do seu pet. Adote um na loja.                                 | `loja`, `renomear`, `novo-lar`, `ver`, `alimentar`, `passear` | `k!rehome`                                  | —                                                                           |
 | `/ranking`       | Mostra os dez primeiros, por dinheiro ou por nível.                 | `economia`, `niveis`                                          | `k!ranking`, `k!lb`, `k!top`                | —                                                                           |
@@ -139,13 +140,6 @@
 | `/recursos`             | Permite que membros banidos apelem no painel e escolhe onde a equipe vê. | —                                                                    | `k!recursos`                     | Gerenciar servidor                                                         |
 | `/silenciar`            | Silencia um membro temporariamente.                                      | —                                                                    | `k!silenciar`, `k!timeout`       | Moderar membros                                                            |
 | `/trancar`              | Impede todo mundo de enviar mensagens em um canal.                       | —                                                                    | `k!trancar`                      | Gerenciar canais                                                           |
-
-## <:kv_musica:1587535778395725915> Música
-
-| Comando   | Descrição                           | Subcomandos                                                                                                                                       | Apelidos de prefixo                                                                                                                                                                                                                                                                                                                                                                                                              | Precisa de                        |
-| --------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| `/musica` | Configura o sistema de música.      | `queue`, `nowplaying`, `skip`, `pause`, `resume`, `stop`, `loop`, `shuffle`, `remover`, `clearqueue`, `volume`, `sistema`, `disconnect`, `status` | `k!musica`, `k!q`, `k!queue`, `k!fila`, `k!np`, `k!nowplaying`, `k!tocando-agora`, `k!tocando`, `k!s`, `k!skip`, `k!pular`, `k!pause`, `k!pausar`, `k!resume`, `k!continuar`, `k!retomar`, `k!stop`, `k!parar`, `k!loop`, `k!repetir`, `k!shuffle`, `k!embaralhar`, `k!remove`, `k!remover`, `k!clearqueue`, `k!clear-queue`, `k!limpar-fila`, `k!vol`, `k!volume`, `k!disconnect`, `k!dc`, `k!leave`, `k!sair`, `k!desconectar` | Gerenciar servidor para `sistema` |
-| `/play`   | Toca uma música ou adiciona à fila. | —                                                                                                                                                 | `k!p`, `k!tocar`                                                                                                                                                                                                                                                                                                                                                                                                                 | —                                 |
 
 ## <:kv_engrenagem:1587535638104768522> Configurações
 

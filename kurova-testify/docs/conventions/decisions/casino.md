@@ -14,7 +14,7 @@ it. Five things about it are load-bearing:
   still once the animation has had `durationMs` plus `CASINO_TIMING.revealMarginMs` to run. The wheel is static and
   only the ball and the turret move, and `gif.util.ts` sends each frame's unchanged pixels as the transparent slot:
   that is what keeps a 66-frame spin near 180 KB. `encodeAnimation` gives other work a turn between frames, because a
-  spin takes a quarter of a second and every server's commands and music share the thread it is drawn on.
+  spin takes a quarter of a second and every server's commands share the thread it is drawn on.
 - **A card hand lives in the database, not in memory.** `casinohands` holds one row per player per game, with a
   unique index, so two starts cannot both open a hand and the loser is refunded. Every press moves the hand with
   `advanceHand` from the version it read, and a hand is settled by `claimHand`, which deletes it; whoever gets the
@@ -72,7 +72,7 @@ broke even. `/casino stats` reads it with one `$facet` aggregation (`readCasinoS
 game, with the reader's own record beside the server's; like `/casino settings` it is reachable while the casino is
 closed, since it only looks back.
 
-**The switch works like the music system's.** `casinosettings` stores `enabled`, the games switched off (so a game
+**The switch.** `casinosettings` stores `enabled`, the games switched off (so a game
 added later starts open) and the bet limits. `checks.ts` refuses every `/casino` subcommand while the casino is
 closed except `/casino settings`, the way back in, and a Play again button passes the same gates through
 `checkCasinoPlay`. A hand already dealt may always finish, closed or not, because its stake has already left the

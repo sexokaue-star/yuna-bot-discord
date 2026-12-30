@@ -189,7 +189,7 @@ describe("the animation encoder", () => {
 		expect([...indexed(Uint32Array.of(NEARLY_RED, RED, BLUE))]).toEqual([TRANSPARENT, 0, TRANSPARENT]);
 	});
 
-	/** A whole spin in one go stopped the music in every server, and every other command, until it was done. */
+	/** A whole spin in one go stopped every command in every server until it was done. */
 	it("gives other work a turn between frames", async () => {
 		let turns = 0;
 		const count = async (): Promise<void> => {

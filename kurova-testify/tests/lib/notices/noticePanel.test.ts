@@ -12,7 +12,7 @@ function notice(index: number, overrides: Partial<FeedNotice> = {}): FeedNotice 
 	return {
 		id: String(index).padStart(24, "a"),
 		title: `Notice ${String(index)}`,
-		body: "Music is down for now.",
+		body: "Maintenance tonight.",
 		tone: "problem",
 		publishedAt: "2026-10-31T10:00:00.000Z",
 		endsAt: null,
@@ -32,7 +32,7 @@ describe("noticeBoard", () => {
 		const board = noticeBoard([notice(1), notice(2)], null);
 
 		expect(idsOf(board)).toEqual([`${NOTICE_ACK_ID}:give:${notice(1).id}`, `${NOTICE_ACK_ID}:give:${notice(2).id}`]);
-		expect(textOf(board)).toContain("Music is down for now.");
+		expect(textOf(board)).toContain("Maintenance tonight.");
 	});
 
 	it("gives an owner a picker and a post button per kind, each carrying their id last", () => {

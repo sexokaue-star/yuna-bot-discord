@@ -21,18 +21,17 @@ import {
 
 const SLASH_CHANNEL = "700000000000000001";
 
-const music: Command = {
-	name: "music",
+const casino: Command = {
+	name: "casino",
 	description: "d",
-	category: "music",
+	category: "casino",
 	subcommands: [
 		{
-			name: "play",
+			name: "roulette",
 			description: "d",
 			options: [
-				{ name: "query", description: "d", type: "string", required: true },
-				{ name: "shuffle", description: "d", type: "boolean" },
-				{ name: "volume", description: "d", type: "integer" },
+				{ name: "bet", description: "d", type: "integer", required: true },
+				{ name: "colour", description: "d", type: "string" },
 			],
 			run: () => Promise.resolve(),
 		},
@@ -53,9 +52,9 @@ const give: Command = {
 
 const slashRun: CommandRun = { surface: "slash", outcome: "ok", durationMs: 42.4, channelId: CHANNEL_ID };
 
-function entry(setup: MockInteractionSetup = {}, run: Partial<CommandRun> = {}, command = music): CommandLogEntry {
+function entry(setup: MockInteractionSetup = {}, run: Partial<CommandRun> = {}, command = casino): CommandLogEntry {
 	return commandLogEntry(
-		createMockInteraction({ subcommand: "play", options: { query: "never gonna" }, ...setup }),
+		createMockInteraction({ subcommand: "roulette", options: { bet: 100 }, ...setup }),
 		command,
 		{ ...slashRun, ...run },
 		1_700_000_000_000,
@@ -125,10 +124,10 @@ describe("a command log embed", () => {
 	});
 
 	it("uses the server's prefix for a prefix run, and says what was typed", () => {
-		const built = commandLogEmbed(entry({}, { surface: "prefix", prefix: "t?", typed: "T?mp" })).toJSON();
+		const built = commandLogEmbed(entry({}, { surface: "prefix", prefix: "t?", typed: "T?casino roulette" })).toJSON();
 
-		expect(built.title).toBe("<:kv_sucesso:1587535855172587622> t?music play");
-		expect(fields(built)["Digitado como"]).toBe("`T?mp`");
+		expect(built.title).toBe("<:kv_sucesso:1587535855172587622> t?casino roulette");
+		expect(fields(built)["Digitado como"]).toBe("`T?casino roulette`");
 		expect(built.footer?.text).toBe("Comando de prefixo · Test Server");
 	});
 });
@@ -168,7 +167,7 @@ describe("the waiting entries", () => {
 });
 
 describe("logging a command", () => {
-	const input = () => createMockInteraction({ subcommand: "play", options: { query: "q" } });
+	const input = () => createMockInteraction({ subcommand: "roulette", options: { bet: 100 } });
 
 	/** Nothing gathers in memory for a log nobody will read. */
 	it("records nothing for a surface with no channel", () => {
@@ -176,7 +175,7 @@ describe("logging a command", () => {
 		logCommandUse(
 			clientWith({ CHANNEL_SLASH_COMMAND_LOG: SLASH_CHANNEL }),
 			input(),
-			music,
+			casino,
 			{ ...slashRun, surface: "prefix" },
 			logs,
 		);

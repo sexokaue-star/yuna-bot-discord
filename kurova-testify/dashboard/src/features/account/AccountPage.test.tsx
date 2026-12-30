@@ -24,7 +24,7 @@ describe("the account page", () => {
 		renderWithProviders(<AccountPage />, { path: "*", route: "/account" });
 
 		expect(await screen.findByRole("tab", { name: "Profile", selected: true })).toBeInTheDocument();
-		expect(await screen.findByLabelText("About you")).toHaveValue("I run the music nights.");
+		expect(await screen.findByLabelText("About you")).toHaveValue("I run the game nights.");
 		expect(screen.getByLabelText(/Birthday/)).toHaveValue("1999-04-02");
 		expect(screen.getByRole("button", { name: "Save profile" })).toBeDisabled();
 	});
@@ -50,7 +50,7 @@ describe("the account page", () => {
 		await user.click(screen.getByRole("button", { name: "Save profile" }));
 		expect(await screen.findByText("Profile saved.")).toBeInTheDocument();
 		expect(sent[1]).toEqual({
-			about: "I run the music nights.",
+			about: "I run the game nights.",
 			favouriteSong: "Clair de Lune",
 			favouriteGame: null,
 			hobbies: null,
@@ -83,7 +83,7 @@ describe("the account page", () => {
 		expect(await screen.findByLabelText("About you")).toHaveValue("");
 		expect(deleted).toEqual([]);
 		await user.click(screen.getByRole("button", { name: "Undo" }));
-		expect(await screen.findByLabelText("About you")).toHaveValue("I run the music nights.");
+		expect(await screen.findByLabelText("About you")).toHaveValue("I run the game nights.");
 	});
 
 	it("moves a reminder to a new time and new words, sent as one instant", async () => {

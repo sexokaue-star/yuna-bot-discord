@@ -98,7 +98,7 @@ describe("every explanation", () => {
 			{
 				key: "DISABLED_FEATURES",
 				missing: false,
-				message: `names musik. ${"The features are: music, economy, ".repeat(8)}`,
+				message: `names kasino. ${"The features are: economy, casino, ".repeat(8)}`,
 			},
 		]),
 	];

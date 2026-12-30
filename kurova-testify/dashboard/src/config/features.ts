@@ -20,7 +20,6 @@ import {
 	MessageSquareReply,
 	MessageSquareWarning,
 	MessagesSquare,
-	Music,
 	Ticket,
 	ScrollText,
 	Settings,
@@ -128,11 +127,6 @@ const LOOKS: Record<string, FeatureLook> = {
 		icon: Dices,
 		tint: "text-hue-amber",
 		path: (guildId) => `/guilds/${guildId}/casino`,
-	},
-	music: {
-		icon: Music,
-		tint: "text-hue-pink",
-		path: (guildId) => `/guilds/${guildId}/music`,
 	},
 	"anti-link": {
 		icon: LinkIcon,

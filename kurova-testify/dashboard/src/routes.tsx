@@ -60,7 +60,6 @@ const RolePage = page(async () => import("@/features/roles/RolePage"), "RolePage
 const ChannelsPage = page(async () => import("@/features/channels/ChannelsPage"), "ChannelsPage");
 const TempVoicePage = page(async () => import("@/features/temp-voice/TempVoicePage"), "TempVoicePage");
 const TreasurePage = page(async () => import("@/features/treasure/TreasurePage"), "TreasurePage");
-const MusicPage = page(async () => import("@/features/music/MusicPage"), "MusicPage");
 const CasinoPage = page(async () => import("@/features/casino/CasinoPage"), "CasinoPage");
 const TicketsPage = page(async () => import("@/features/tickets/TicketsPage"), "TicketsPage");
 const TranscriptPage = page(async () => import("@/features/tickets/TranscriptPage"), "TranscriptPage");
@@ -195,7 +194,6 @@ export const routes = [
 									{ path: "/guilds/:guildId/access", element: lazily(<AccessPage />) },
 									{ path: "/guilds/:guildId/access/:userId", element: lazily(<AccessPersonPage />) },
 									{ path: "/guilds/:guildId/treasure", element: lazily(<TreasurePage />) },
-									{ path: "/guilds/:guildId/music", element: lazily(<MusicPage />) },
 									{ path: "/guilds/:guildId/casino", element: lazily(<CasinoPage />) },
 									{ path: "/guilds/:guildId/tickets", element: lazily(<TicketsPage />) },
 									{

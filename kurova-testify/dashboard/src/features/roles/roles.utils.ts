@@ -9,7 +9,6 @@ export const USE_SCREENS: Record<RoleUseKind, { path: string; labelKey: Translat
 	levelIgnored: { path: "/levelling", labelKey: "nav.levelling" },
 	joinRole: { path: "/settings", labelKey: "nav.settings" },
 	roleMenu: { path: "/role-menus", labelKey: "nav.roleMenus" },
-	dj: { path: "/music", labelKey: "nav.music" },
 	ticketStaff: { path: "/tickets", labelKey: "nav.tickets" },
 	raidPing: { path: "/raid-protection", labelKey: "nav.raid" },
 	verified: { path: "/settings", labelKey: "nav.settings" },
@@ -28,8 +27,6 @@ export function roleUseText(use: RoleUse, t: TFunction): string {
 			return t("roles.joinRole");
 		case "roleMenu":
 			return t("roles.roleMenu", { title: use.title });
-		case "dj":
-			return t("roles.dj");
 		case "ticketStaff":
 			return t("roles.ticketStaff");
 		case "raidPing":

@@ -70,7 +70,7 @@ Everything is set in `.env`, and `npm run setup` writes it for you.
 | `DISCORD_CLIENT_ID`    |   Yes    | The application's ID                                                                  |
 | `DISCORD_OWNER_IDS`    |   Yes    | Your user ID, and any other owners', separated by commas                              |
 | `MONGODB_URI`          |   Yes    | The database's connection string                                                      |
-| `DISABLED_FEATURES`    |    No    | Features to run without, such as `music,casino`                                       |
+| `DISABLED_FEATURES`    |    No    | Features to run without, such as `casino,lottery`                                     |
 | `DISCORD_DEV_GUILD_ID` |    No    | Registers commands in one test server only, while you develop                         |
 | `DASHBOARD_*`          |    No    | The web dashboard; see [The dashboard](The-dashboard#turning-it-on-for-your-own-copy) |
 | `SITE_*`               |    No    | The website: the landing page, docs and source browser. On by default                 |
@@ -84,19 +84,13 @@ away: **Developer Portal → your application → Bot → Reset Token**.
 Not every server wants a casino. Name what you want to run without, separated by commas, and restart:
 
 ```ini
-DISABLED_FEATURES=music,casino
+DISABLED_FEATURES=casino,lottery
 ```
 
 Those features vanish from Discord's command menu, `/help`, the dashboard and the docs, and nothing in the database is
 deleted. [Switching features off](https://github.com/Kkkermit/Kurova/blob/main/docs/features.md#switching-features-off) lists
 every feature that can go, and
 [Switching off a whole feature](/docs/switching-features-off) explains how it works.
-
-## Music
-
-Music needs **FFmpeg** and **yt-dlp**. The Docker image includes both. Outside Docker, `npm run music:setup` fetches
-yt-dlp and tells you whether FFmpeg is installed. YouTube changes often, so keep yt-dlp up to date; `/music status`
-says which version the bot is using.
 
 ## Analytics
 

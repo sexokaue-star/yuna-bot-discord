@@ -3,7 +3,7 @@
 Ten tabs — overview, usage, commands, audit, logs, run, blacklist, notifications, runtime, control — all behind `requireOwner`, which answers **404** so the API
 confirms nothing to somebody probing it. Each tab fetches its own data, deliberately: a failing `/owner/stats` used to blank
 the whole console, and the logs tab is precisely the screen you want when something is wrong. Inside the control
-tab the music sources and audit switch cards read on their own too, so a failure there leaves pause and shut down working.
+tab the audit switch card reads on its own too, so a failure there leaves pause and shut down working.
 Notifications have a tab of their own rather than a card there, because a card at the foot of Control was where
 nobody looked for it; the readers' `/notifications` page links an owner to it, and the link is only a pointer.
 

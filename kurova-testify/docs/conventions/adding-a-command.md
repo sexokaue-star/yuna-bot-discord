@@ -76,7 +76,7 @@ instead, and a choice typed in any case reads as the declared value. Nothing hel
 in the registry, just past its bound and on it, so a new command is covered with no edit.
 
 **A link a member may not post is refused in what they type into a command too**, by `checkCommand`, since the bot would
-post it for them. An option meant for a link, such as `/play`'s, says `takesLinks: true`; a command that needs a
+post it for them. An option meant for a link says `takesLinks: true`; a command that needs a
 permission is staff's and is not checked.
 
 **`private: true` is how a command answers only the person who ran it**, set on the command or on one
@@ -85,7 +85,7 @@ reply, deferral and follow-up goes out ephemeral. A message cannot be private, s
 reply and the message that ran it after `PRIVATE_TIDY_MS` (20 seconds), with a `<t:…:R>` countdown saying so. The
 prefix side drops only the ephemeral flag: dropping every flag took Components V2 with it, and Discord refused every
 panel run with the prefix. `tests/core/privateCommands.test.ts` pins the list. Anything the bot edits through the
-channel later — the music panel, the casino's card tables — stays public, because a private message can only be
+channel later — the ticket panel, the casino's card tables — stays public, because a private message can only be
 edited through its own interaction.
 
 **Discord caps top-level commands at 100.** When close to it, group: move the file into a `subcommands/` folder

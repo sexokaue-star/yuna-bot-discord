@@ -28,6 +28,6 @@ Tudo o que você altera vale para o servidor que está aberto, e o nome dele fic
 - **Moderação**: AutoMod, Proteção contra raid, Canal armadilha, Advertências, Casos, Banimentos, Recursos de banimento, Modmail, Ferramentas de canal, Tickets, Registro de auditoria e Alterações.
 - **Estatísticas**: Análises, Convites, Contagem de membros e Estatísticas do bot.
 - **Economia**: Configuração da economia, Tesouro, Loteria e Cassino.
-- **Diversão**: Música e Sorteios.
+- **Diversão**: Sorteios.
 
 > **Dica:** As seções podem ser recolhidas. A que contém a página em que você está sempre se abre sozinha.

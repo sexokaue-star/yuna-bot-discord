@@ -5,7 +5,6 @@ import {
 	FUNNEL_LIMITS,
 	type GuildProfile,
 	type MEMBER_TIERS,
-	type MusicReason,
 	type PartnerPlacement,
 	type RefusalReason,
 	type SupportWay,
@@ -115,7 +114,6 @@ export const REFUSAL_LABELS: Record<RefusalReason, TranslationKey> = {
 	off_here: "owner.usageSections.refusalOffHere",
 	feature_off: "owner.usageSections.refusalFeatureOff",
 	no_subcommand: "owner.usageSections.refusalNoSubcommand",
-	music: "owner.usageSections.refusalMusic",
 	casino: "owner.usageSections.refusalCasino",
 	guild_only: "owner.usageSections.refusalGuildOnly",
 	nsfw_only: "owner.usageSections.refusalNsfwOnly",
@@ -123,24 +121,6 @@ export const REFUSAL_LABELS: Record<RefusalReason, TranslationKey> = {
 	bot_lacks: "owner.usageSections.refusalBotLacks",
 	cooldown: "owner.usageSections.refusalCooldown",
 };
-
-export const MUSIC_REASON_LABELS: Record<MusicReason, TranslationKey> = {
-	forbidden: "owner.usageSections.musicForbidden",
-	"bot-check": "owner.usageSections.musicBotCheck",
-	session: "owner.usageSections.musicSession",
-	unavailable: "owner.usageSections.musicUnavailable",
-	drm: "owner.usageSections.musicDrm",
-	disk: "owner.usageSections.musicDisk",
-	unplayable: "owner.usageSections.musicUnplayable",
-	broken: "owner.usageSections.musicBroken",
-	error: "owner.usageSections.musicError",
-};
-
-/** Services are named as they name themselves, in every language. */
-const SOURCE_NAMES: Record<string, string> = { youtube: "YouTube", soundcloud: "SoundCloud", spotify: "Spotify" };
-
-export const sourceName = (source: string, t: TFunction): string =>
-	SOURCE_NAMES[source] ?? t("owner.usageSections.otherSource");
 
 export const SUPPORT_WAY_LABELS: Record<SupportWay, TranslationKey> = {
 	model: "owner.usageSections.byModel",

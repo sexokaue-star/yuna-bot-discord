@@ -1,6 +1,5 @@
 import { getAutoRoles } from "@database/repositories/autoRoleRepository";
 import { getLevelSettings } from "@database/repositories/levelRepository";
-import { getMusicSettings } from "@database/repositories/musicSettingsRepository";
 import { getRaidSettings } from "@database/repositories/raidRepository";
 import { listRoleMenus } from "@database/repositories/roleMenuRepository";
 import { listShopRoles } from "@database/repositories/shopRoleRepository";
@@ -16,17 +15,15 @@ const USED_BY: Partial<Record<RoleUse["kind"], BotFeature>> = {
 	levelReward: "levelling",
 	levelBoost: "levelling",
 	levelIgnored: "levelling",
-	dj: "music",
 	ticketStaff: "tickets",
 	shop: "economy",
 };
 
 export async function readRoleUses(guildId: string, off: ReadonlySet<BotFeature> = new Set()): Promise<GuildRoleUses> {
-	const [level, autoRoles, menus, music, tickets, raid, verify, shop] = await Promise.all([
+	const [level, autoRoles, menus, tickets, raid, verify, shop] = await Promise.all([
 		getLevelSettings(guildId),
 		getAutoRoles(guildId),
 		listRoleMenus(guildId),
-		getMusicSettings(guildId),
 		getTicketSetup(guildId),
 		getRaidSettings(guildId),
 		getVerifyConfig(guildId),
@@ -51,7 +48,6 @@ export async function readRoleUses(guildId: string, off: ReadonlySet<BotFeature>
 				{ kind: "roleMenu", menuId: menu.id, title: menu.title },
 			]),
 		),
-		...(music?.djRoleIds ?? []).map((roleId): [string, RoleUse] => [roleId, { kind: "dj" }]),
 		...(tickets?.handlerRoleId ? [[tickets.handlerRoleId, { kind: "ticketStaff" }] as [string, RoleUse]] : []),
 		...(raid?.pingRoleId ? [[raid.pingRoleId, { kind: "raidPing" }] as [string, RoleUse]] : []),
 		...(verify?.roleId ? [[verify.roleId, { kind: "verified" }] as [string, RoleUse]] : []),

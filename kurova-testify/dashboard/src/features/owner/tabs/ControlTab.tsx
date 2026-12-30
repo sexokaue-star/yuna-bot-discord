@@ -1,85 +1,20 @@
-import {
-	ACTIVITY_LIMITS,
-	BOT_IDENTITY_LIMITS,
-	DIRECT_MESSAGE_LIMITS,
-	MUSIC_SOURCE_CHOICES,
-	type MusicSourceChoice,
-	SHUTDOWN_PHRASE,
-} from "@testify/shared";
+import { ACTIVITY_LIMITS, BOT_IDENTITY_LIMITS, DIRECT_MESSAGE_LIMITS, SHUTDOWN_PHRASE } from "@testify/shared";
 import { Pause, Play, Power } from "lucide-react";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { ErrorState } from "@/app/ErrorState";
 import { Field, FIELD, Refusal, SavingIndicator, savingStateOf, Toggle, Warning } from "@/components/form";
-import { Badge, Button, Card, CARD_HEADING, SegmentedControl, Skeleton } from "@/components/primitives";
+import { Badge, Button, Card, CARD_HEADING, Skeleton } from "@/components/primitives";
 import { useBot } from "@/features/auth/useBot";
 import { SWITCHES } from "@/features/owner/audit.utils";
 import { useActivitySettings, useSetActivitySettings } from "@/features/owner/useAudit";
-import {
-	useBotControl,
-	useBotIdentity,
-	useGateway,
-	useMusicSources,
-	useSetMusicSources,
-	useShutdown,
-} from "@/features/owner/useControl";
-import { useFeatureOn } from "@/features/site/useFeaturesOff";
-import { type TranslationKey } from "@/i18n";
+import { useBotControl, useBotIdentity, useGateway, useShutdown } from "@/features/owner/useControl";
 import { cn } from "@/lib/cn";
 import { dateAndTime } from "@/lib/datetime";
 import { formatNumber, formatUnit, NO_FIGURE } from "@/lib/intl";
 import { sanitiseInput } from "@/lib/sanitise";
 
-const SOURCE_LABELS: Record<MusicSourceChoice, { label: TranslationKey; hint: TranslationKey }> = {
-	both: { label: "owner.sourceBoth", hint: "owner.sourceBothHint" },
-	youtube: { label: "owner.sourceYoutube", hint: "owner.sourceYoutubeHint" },
-	soundcloud: { label: "owner.sourceSoundcloud", hint: "owner.sourceSoundcloudHint" },
-	spotify: { label: "owner.sourceSpotify", hint: "owner.sourceSpotifyHint" },
-};
-
-function MusicSourcesCard(): React.JSX.Element {
-	const { t } = useTranslation();
-	const setting = useMusicSources();
-	const change = useSetMusicSources();
-
-	return (
-		<Card className="flex flex-col gap-4">
-			<div>
-				<h2 className={CARD_HEADING}>{t("owner.musicSources")}</h2>
-				<p className="text-muted-foreground text-sm">{t("owner.musicSourcesBody")}</p>
-			</div>
-
-			{setting.isPending ? (
-				<Skeleton className="h-9 w-72" />
-			) : setting.data === undefined ? (
-				<ErrorState as="h2" error={setting.error} onRetry={() => void setting.refetch()} />
-			) : (
-				<div className="flex flex-col gap-2">
-					<div className="flex flex-wrap items-center gap-3">
-						<SegmentedControl
-							label={t("owner.musicSources")}
-							segments={MUSIC_SOURCE_CHOICES.map((value) => ({
-								value,
-								label: t(SOURCE_LABELS[value].label),
-								hint: t(SOURCE_LABELS[value].hint),
-							}))}
-							value={change.isPending ? change.variables : setting.data.sources}
-							onChange={(sources) => {
-								if (sources !== setting.data.sources) change.mutate(sources);
-							}}
-						/>
-						<SavingIndicator state={savingStateOf(change.isPending, change.isSuccess)} />
-					</div>
-					<p className="text-muted-foreground text-sm">{t(SOURCE_LABELS[setting.data.sources].hint)}</p>
-				</div>
-			)}
-
-			<Refusal error={change.error} fallback="common.didNotWork" />
-		</Card>
-	);
-}
-
-/** Its own read, like the music sources, so a failure here leaves pause and shut down working. */
+/** Its own read, so a failure here leaves pause and shut down working. */
 function AuditSwitchesCard(): React.JSX.Element {
 	const { t } = useTranslation();
 	const settings = useActivitySettings();
@@ -131,7 +66,6 @@ export function ControlTab(): React.JSX.Element {
 	const shutdown = useShutdown();
 	const bot = useBot();
 	const identity = useBotIdentity();
-	const musicOn = useFeatureOn("music");
 
 	const [name, setName] = useState<string | null>(null);
 	const [confirm, setConfirm] = useState("");
@@ -192,8 +126,6 @@ export function ControlTab(): React.JSX.Element {
 
 				<Refusal error={gateway.error} fallback="common.didNotWork" />
 			</Card>
-
-			{musicOn === true && <MusicSourcesCard />}
 
 			<AuditSwitchesCard />
 

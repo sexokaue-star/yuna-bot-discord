@@ -17,7 +17,6 @@ import { collectorOrigin } from "@lib/bot/shardlensReader.util";
 import {
 	type AutomaticAction,
 	type ChangeWay,
-	type MusicReason,
 	type PartnerPlacement,
 	type RefusalReason,
 	type ShardlensFlush,
@@ -32,9 +31,6 @@ import {
 export const LENS_EVENTS = {
 	screen: "dashboard_screen",
 	server: "dashboard_server",
-	musicPlayed: "music_played",
-	musicSkipped: "music_skipped",
-	musicRefused: "music_refused",
 	supportAnswered: "support_answered",
 	supportRefused: "support_refused",
 	commandRefused: "command_refused",
@@ -46,9 +42,6 @@ type Surface = "discord" | "dashboard";
 
 /** What each event carries: names the bot chose, never an id, a username or anything somebody typed. */
 interface LensEventProps {
-	[LENS_EVENTS.musicPlayed]: { source: string };
-	[LENS_EVENTS.musicSkipped]: { source: string; cause: string };
-	[LENS_EVENTS.musicRefused]: { source: string; cause: string };
 	[LENS_EVENTS.supportAnswered]: { surface: Surface; by: SupportWay; article: string };
 	[LENS_EVENTS.supportRefused]: { surface: Surface; by: SupportWay };
 	[LENS_EVENTS.commandRefused]: { command: string; reason: RefusalReason; surface: "slash" | "prefix" };
@@ -86,20 +79,6 @@ export function recordRefusal(
 	guildId: string | null,
 ): void {
 	recordEvent(client, LENS_EVENTS.commandRefused, { command, reason, surface }, guildId);
-}
-
-/** The service and the reason as one value, since a breakdown reads one property at a time. */
-const musicCause = (source: string, reason: MusicReason): string => `${source}/${reason}`;
-
-/** A track the bot gave up on, or a request a service refused. */
-export function recordMusicProblem(
-	client: TestifyClient,
-	event: typeof LENS_EVENTS.musicSkipped | typeof LENS_EVENTS.musicRefused,
-	source: string,
-	reason: MusicReason,
-	guildId: string,
-): void {
-	recordEvent(client, event, { source, cause: musicCause(source, reason) }, guildId);
 }
 
 /** One of the bot's own handlers, by the first two parts of a custom ID; the rest is whatever the handler packed in. */

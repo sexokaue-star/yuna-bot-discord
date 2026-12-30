@@ -10,8 +10,7 @@ nothing. Four things about it are load-bearing:
 - **A pull request from a branch here runs nothing of its own.** The push already checked that commit, and its checks
   show on the pull request, so every job asks `head.repo.fork` and only a fork's pull request runs. Without it each
   push to a branch with an open pull request ran the whole workflow twice.
-- **Only `test` runs install scripts.** `musicVolume.test.ts` runs the real FFmpeg, and skips itself when
-  `ffmpeg-static` has none, so a script-free install there would quietly drop it. The other four install with
+- **Only `test` runs install scripts.** The other four install with
   `--ignore-scripts`, each proved to pass that way from a clean checkout with no `shared/dist`.
 - **The type check starts from the last run's state** (`--incremental`, kept in `node_modules/.cache/tsc`), restored
   from any earlier commit, because `tsc` re-checks everything a change can reach. An error in an untouched file, and
@@ -61,7 +60,7 @@ needs:
   `latest` and `sha-<commit>`, with layers cached in GitHub's cache. A pull request into `main` builds the `amd64`
   image without publishing it, so a broken `Dockerfile` fails the release pull request rather than the release. The
   `Dockerfile`'s first stage runs on `$BUILDPLATFORM`, since everything it hands on is JavaScript and CSS, so only
-  the second stage is emulated for `arm64`; the second picks yt-dlp's build for `$TARGETARCH`.
+  the second stage is emulated for `arm64`.
   `docker-compose.image.yml` runs the published image in place of a local build (`build: !reset null`).
   **A copy on Docker Hub is optional**, because GHCR has no search and Docker Hub's pages are found by search engines
   and `docker search`. With the repository variables `DOCKERHUB_IMAGE` (such as `kkkermit/testify`) and

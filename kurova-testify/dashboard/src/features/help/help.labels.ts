@@ -7,7 +7,6 @@ export const TOPIC_LABELS: Record<SupportTopic, TranslationKey> = {
 	setup: "help.topicSetup",
 	moderation: "help.topicModeration",
 	community: "help.topicCommunity",
-	music: "help.topicMusic",
 	troubleshooting: "help.topicTroubleshooting",
 	commands: "help.topicCommands",
 };

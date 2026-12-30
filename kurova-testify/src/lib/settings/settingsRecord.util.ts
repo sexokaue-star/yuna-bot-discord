@@ -75,7 +75,6 @@ const WORDS: { [Action in RestorableAction]: { noun: string; fields: Record<Labe
 		noun: "verificação",
 		fields: { channelId: "canal", roleId: "cargo", message: "mensagem" },
 	},
-	"music.update": { noun: "sistema de música", fields: { djRoleIds: "cargos de DJ" } },
 	"treasure.update": {
 		noun: "drops de tesouro",
 		fields: {

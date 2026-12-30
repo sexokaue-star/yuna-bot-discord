@@ -103,7 +103,7 @@ describe("wrapLines", () => {
 		expect(wrapLines(draw, "Deli Girl", style, 400, 2)).toEqual(["Deli Girl"]);
 	});
 
-	/** A music-video title runs to a paragraph; the card holds two lines and says the rest was cut. */
+	/** A pasted title runs to a paragraph; the card holds two lines and says the rest was cut. */
 	it("stops at the line limit and ends with an ellipsis", () => {
 		const lines = wrapLines(draw, "word ".repeat(60).trim(), style, 200, 2);
 

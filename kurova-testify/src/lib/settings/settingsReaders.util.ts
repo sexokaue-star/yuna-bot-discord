@@ -14,7 +14,6 @@ import { readHoneypotOverview } from "@lib/honeypot/honeypotOverview.util";
 import { readIdeaSettings } from "@lib/ideas/ideaActions.util";
 import { normaliseSettings } from "@lib/levelling/levelling.util";
 import { readCaseSettings } from "@lib/moderation/caseActions.util";
-import { readMusicSettings } from "@lib/music/musicSettings.util";
 import { readRaidOverview } from "@lib/raid/raidActions.util";
 import { type VerifyConfig } from "@lib/settings/settings.types";
 import { roleTooHigh } from "@lib/settings/verifyActions.util";
@@ -111,7 +110,6 @@ export const SETTING_READERS: Record<RestorableAction, (guild: Guild) => Promise
 	"honeypot.update": readHoneypotOverview,
 	"cases.settings": readCaseSettings,
 	"verification.update": readVerificationConfig,
-	"music.update": async (guild) => readMusicSettings(guild.id),
 	"treasure.update": async (guild) => readTreasure(guild.id),
 	"lottery.update": async (guild) => readLottery(guild.id),
 	"settings.prefix": async (guild) => readServerSettings(guild.id),

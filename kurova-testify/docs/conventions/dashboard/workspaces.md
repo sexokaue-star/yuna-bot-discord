@@ -73,7 +73,6 @@ four tabs, three shared components and two testable modules.
 | `/guilds/:id/announcements`       | A message posted as the bot, previewed, pinging nobody unless chosen                        |
 | `/guilds/:id/economy`             | Pay, the starting wallet, robbing and roles for sale; the XP rate sits on Levelling         |
 | `/guilds/:id/treasure`            | Random money drops; ranges validated as pairs                                               |
-| `/guilds/:id/music`               | The music kill switch and the DJ roles                                                      |
 | `/guilds/:id/tickets`             | Destinations, panel wording, explicit publish, and every open ticket                        |
 | `…/transcripts/:transcriptId`     | One closed ticket's conversation, for whoever may read it                                   |
 | `/guilds/:id/bot-stats`           | The self-updating statistics message: post, move, remove                                    |

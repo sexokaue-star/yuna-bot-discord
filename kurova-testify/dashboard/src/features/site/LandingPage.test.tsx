@@ -88,9 +88,9 @@ describe("the landing page", () => {
 		renderWithProviders(<LandingPage />);
 
 		expect(
-			await screen.findByText(/an example of a command typed in discord: \/play query: lofi beats/i),
+			await screen.findByText(/an example of a command typed in discord: \/help query: casino/i),
 		).toBeInTheDocument();
-		expect(screen.getByText("k!play lofi beats")).toBeInTheDocument();
+		expect(screen.getByText("k!help casino")).toBeInTheDocument();
 	});
 
 	/** A crawler reaches the other languages' versions only by links it can follow, each named in its own language. */
@@ -155,19 +155,19 @@ describe("what the landing page explains", () => {
 		);
 	});
 
-	/** The page ships in every copy, so a copy without music must not offer it, or count its commands. */
+	/** The page ships in every copy, so a copy without a feature must not offer it, or count its commands. */
 	it("leaves out what this copy switched off, card and commands alike", async () => {
 		const first = renderWithProviders(<LandingPage />);
 		const before = (await screen.findByRole("link", { name: /see all \d+ commands/i })).textContent;
 		first.unmount();
-		server.use(http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["music", "giveaways"] })));
+		server.use(http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["casino", "giveaways"] })));
 		renderWithProviders(<LandingPage />);
 
 		const games = await card("Giveaways and games");
 		await waitFor(() => {
 			expect(chips(games)).toEqual(["/poll", "/game", "/fun"]);
 		});
-		expect(screen.queryByRole("heading", { level: 3, name: "Music" })).toBeNull();
+		expect(screen.queryByRole("heading", { level: 3, name: "Economy and casino" })).toBeNull();
 		expect(screen.getByRole("link", { name: /see all \d+ commands/i }).textContent).not.toBe(before);
 	});
 

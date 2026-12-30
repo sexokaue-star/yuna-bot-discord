@@ -1,7 +1,7 @@
 import { DiscordAPIError, type Guild, PermissionFlagsBits } from "discord.js";
 import { Hono } from "hono";
 import { auditChange } from "@api/audit";
-import { type ApiBindings, sessionOf } from "@api/context";
+import { type ApiBindings } from "@api/context";
 import { badRequest, notFound, notInGuild } from "@api/errors";
 import { requireOwner } from "@api/middleware/session";
 import { configuredIn } from "@api/routes/owner";
@@ -23,14 +23,12 @@ import {
 	sendShardlensNow,
 	shardlensStatus,
 } from "@lib/bot";
-import { applyMusicSources, readMusicSources, readMusicSourceSetting, sourcesName } from "@lib/music";
 import {
 	botIdentityPatch,
 	gatewayAction,
 	guildIdParam,
 	leaveGuildRequest,
 	logRunParams,
-	musicSourcesPatch,
 	type OwnerGuildDetail,
 	shutdownRequest,
 } from "@testify/shared";
@@ -118,23 +116,6 @@ control.delete("/logs/:runId", async (context) => {
 	});
 
 	return context.body(null, 204);
-});
-
-control.get("/music", async (context) => context.json(await readMusicSourceSetting()));
-
-control.put("/music", async (context) => {
-	const { sources } = await parseBody(context, musicSourcesPatch);
-	const before = await readMusicSources();
-	const setting = await applyMusicSources(sources, sessionOf(context).userId);
-
-	await auditChange(context, {
-		action: "bot.musicSources",
-		summary: `Set the music sources to ${sourcesName(sources)}`,
-		before: { sources: before },
-		after: { sources },
-	});
-
-	return context.json(setting);
 });
 
 control.get("/shardlens", (context) => context.json(shardlensStatus(context.get("client"))));

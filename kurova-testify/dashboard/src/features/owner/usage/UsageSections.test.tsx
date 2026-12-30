@@ -124,12 +124,10 @@ describe("the usage sections", () => {
 		expect(screen.getByText("60% unsent")).toBeInTheDocument();
 	});
 
-	/** A host YouTube has flagged shows here first, by the service and what it said. */
-	it("says which service refused music and why", async () => {
+	it("says how the help desk, refusals and changes went", async () => {
 		renderView("activity");
 
-		expect(await screen.findByText("YouTube: asked to confirm it is not a bot")).toBeInTheDocument();
-		expect(screen.getByText("Not answered by the model")).toBeInTheDocument();
+		expect(await screen.findByText("Not answered by the model")).toBeInTheDocument();
 		expect(screen.getByText("Still on cooldown")).toBeInTheDocument();
 		expect(screen.getByText("Put back from Changes")).toBeInTheDocument();
 		expect(screen.getByText("Level-ups")).toBeInTheDocument();

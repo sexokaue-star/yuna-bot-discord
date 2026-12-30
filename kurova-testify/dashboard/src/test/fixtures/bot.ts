@@ -121,10 +121,10 @@ export const supportReply: SupportReply = {
 	related: [{ id: "role-order", title: "The bot cannot give or remove a role", topic: "troubleshooting" }],
 };
 
-export const musicNotice: FeedNotice & OwnerNotice = {
+export const outageNotice: FeedNotice & OwnerNotice = {
 	id: "a".repeat(24),
-	title: "Music is down",
-	body: "YouTube is refusing the bot.\nSoundCloud still plays.",
+	title: "Levelling is down",
+	body: "XP is not being counted.\nLevels still show.",
 	tone: "problem",
 	publishedAt: "2026-10-31T10:00:00.000Z",
 	endsAt: null,

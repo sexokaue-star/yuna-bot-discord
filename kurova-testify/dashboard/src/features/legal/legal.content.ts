@@ -40,7 +40,7 @@ export const TERMS: LegalDocument = {
 		{
 			heading: "legal.about",
 			paragraphs: ["legal.aboutP1"],
-			list: ["legal.aboutL1", "legal.aboutL2", "legal.aboutL3", "legal.aboutL4", "legal.aboutL5", "legal.aboutL6"],
+			list: ["legal.aboutL1", "legal.aboutL2", "legal.aboutL4", "legal.aboutL5", "legal.aboutL6"],
 			after: ["legal.aboutP2"],
 		},
 		{
@@ -186,7 +186,7 @@ export const PRIVACY: LegalDocument = {
 		{
 			heading: "legal.outside",
 			paragraphs: ["legal.outsideP1"],
-			list: ["legal.outsideL1", "legal.outsideL2", "legal.outsideL3", "legal.outsideL4", "legal.outsideL5"],
+			list: ["legal.outsideL2", "legal.outsideL3", "legal.outsideL4", "legal.outsideL5"],
 			after: ["legal.outsideP2"],
 		},
 		{

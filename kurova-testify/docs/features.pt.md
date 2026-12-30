@@ -44,13 +44,6 @@ está sempre atualizada. No Discord, `/ajuda` mostra a mesma lista.
 - A aposta é cobrada antes do jogo ser sorteado, então um reinício nunca perde o dinheiro de ninguém
 - Cada servidor pode fechar o cassino, desligar jogos separados e definir limites de aposta
 
-### Música
-
-- YouTube e SoundCloud, por link ou busca, com sugestões enquanto você digita
-- Um painel com a fila e botões de pausar, pular, voltar, repetir e embaralhar
-- Volume de 0 a 200%
-- Cargos de DJ e um liga/desliga para cada servidor
-
 ### Comunidade
 
 - Sorteios que continuam mesmo com reinício
@@ -72,7 +65,7 @@ está sempre atualizada. No Discord, `/ajuda` mostra a mesma lista.
 - `/perguntar`, uma central de ajuda que responde a partir de artigos escritos
 - Qualquer comando pode ser desligado em um servidor, ou pelo dono do bot em todos
 - Os menus de barra e as respostas comuns do bot em nove idiomas, seguindo o idioma do Discord de cada pessoa
-- Avisos dos donos do bot, por exemplo quando a música cai; qualquer um pode dar um joinha, e só os donos veem quem
+- Avisos dos donos do bot, por exemplo quando um recurso cai; qualquer um pode dar um joinha, e só os donos veem quem
 
 ## No Discord
 
@@ -82,9 +75,6 @@ O bot desenha as próprias imagens.
 <tr>
 <td width="50%" align="center"><img alt="Um cartão de nível: avatar, nível 24, posição 3, barra de progresso até o próximo nível e bônus de XP de 1,5×" src="images/bot/rank-card.png"><br><sub><b>/rank</b>: nível, posição e progresso</sub></td>
 <td width="50%" align="center"><img alt="Um cartão de boas-vindas: o avatar do novo membro sobre o fundo do servidor, com o número de membro" src="images/bot/welcome-card.png"><br><sub><b>Cartão de boas-vindas</b>, enviado quando alguém entra</sub></td>
-</tr>
-<tr>
-<td align="center" colspan="2"><img alt="O cartão de tocando agora: capa, título, artista, fonte e duração da faixa" src="images/bot/now-playing.jpg" width="80%"><br><sub><b>Tocando agora</b>, no painel de música</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top"><img alt="O ranking de dinheiro: os dez primeiros com medalhas para os três primeiros e a sua linha destacada" src="images/bot/leaderboard.png"><br><sub><b>/ranking</b>: os dez primeiros, com a sua linha destacada</sub></td>
@@ -132,7 +122,6 @@ de 20 segundos, com contagem regressiva.
 | Diversão      | Arte ASCII, tweets falsos, QI e outras brincadeiras                                                                      |
 | Níveis        | Cartões de nível e as configurações de níveis                                                                            |
 | Feedback      | Sugestões e relatos de erro, enviados aos desenvolvedores do bot                                                         |
-| Música        | Tocar, fila, repetir, embaralhar, pular, volume e cargos de DJ                                                           |
 | Cassino       | Roleta, blackjack, caça-níqueis, maior-menor, cara ou coroa, dados, estatísticas e limites de aposta                     |
 | Jogos         | Adivinhe o número, adivinhe o Pokémon, digitação rápida, pedra papel tesoura, bola 8                                     |
 | Sorteios      | Começar, encerrar, refazer e apagar                                                                                      |

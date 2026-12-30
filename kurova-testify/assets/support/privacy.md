@@ -16,7 +16,7 @@ A {bot} guarda só o que um recurso precisa. As mensagens nos servidores nunca s
 - Uma mensagem direta que você envia para ela, se quem é dono tiver ativado o registro de DMs, para poder responder.
 
 ### O que sai dela
-- Uma busca de música vai para o YouTube ou o SoundCloud, e uma tradução para o Google Tradutor.
+- Uma tradução vai para o Google Tradutor.
 - Se quem é dono dela tiver configurado estatísticas de uso, quais comandos, botões, menus e formulários você usa vão para um serviço que eles mantêm, nunca o que você digita. O `/privacidade info` diz se o seu ID de usuário vai junto.
 - Nada é vendido ou compartilhado para publicidade.
 

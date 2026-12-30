@@ -1,12 +1,16 @@
 import { BotSettingsConfig } from "@database/models/botSettings.schema";
-import { getBotSettings, saveBotSettings } from "@database/repositories/botSettingsRepository";
+import {
+	getActivitySettings,
+	getBotSettings,
+	saveActivitySettings,
+} from "@database/repositories/botSettingsRepository";
 
 jest.mock("@database/models/botSettings.schema", () => ({
-	BotSettingsConfig: { findOne: jest.fn(), findOneAndUpdate: jest.fn() },
+	BotSettingsConfig: { findOne: jest.fn(), updateOne: jest.fn() },
 }));
 
 const findOne = jest.mocked(BotSettingsConfig.findOne);
-const findOneAndUpdate = jest.mocked(BotSettingsConfig.findOneAndUpdate);
+const updateOne = jest.mocked(BotSettingsConfig.updateOne);
 
 function answers(record: unknown): void {
 	const exec = { exec: () => Promise.resolve(record) };
@@ -15,33 +19,46 @@ function answers(record: unknown): void {
 
 beforeEach(() => {
 	jest.clearAllMocks();
-	findOneAndUpdate.mockReturnValue({ exec: () => Promise.resolve(null) } as never);
+	updateOne.mockReturnValue({ exec: () => Promise.resolve(null) } as never);
 });
 
 describe("botSettingsRepository", () => {
-	/** Read on every `/play`, so it must not become a database round trip per song. */
+	/** Read on every recorded action, so it must not become a database round trip per action. */
 	it("reads the row once and answers from memory after that", async () => {
-		await saveBotSettings({ musicSources: "both" }, null);
-		answers({ musicSources: "youtube" });
+		await saveActivitySettings({ commands: false }, "100000000000000001");
+		answers({ activity: { commands: false } });
 
-		expect(await getBotSettings()).toEqual({ musicSources: "youtube" });
-		expect(await getBotSettings()).toEqual({ musicSources: "youtube" });
+		expect(await getBotSettings()).toEqual({ activity: { commands: false } });
+		expect(await getBotSettings()).toEqual({ activity: { commands: false } });
 		expect(findOne).toHaveBeenCalledTimes(1);
 	});
 
-	/** Otherwise the owner's switch would take five minutes to reach `/play`. */
+	/** Otherwise the owner's switch would take five minutes to reach the audit trail. */
 	it("forgets what it read as soon as the owner changes it", async () => {
-		answers({ musicSources: "youtube" });
+		answers({ activity: { commands: true } });
 		await getBotSettings();
 
-		await saveBotSettings({ musicSources: "soundcloud" }, "100000000000000001");
-		answers({ musicSources: "soundcloud" });
+		await saveActivitySettings({ commands: false }, "100000000000000001");
+		answers({ activity: { commands: false } });
 
-		expect(await getBotSettings()).toEqual({ musicSources: "soundcloud" });
-		expect(findOneAndUpdate).toHaveBeenCalledWith(
+		expect(await getBotSettings()).toEqual({ activity: { commands: false } });
+		expect(updateOne).toHaveBeenCalledWith(
 			{ scope: "GLOBAL" },
-			{ $set: { musicSources: "soundcloud", updatedBy: "100000000000000001" } },
+			{ $set: { "activity.commands": false, updatedBy: "100000000000000001" } },
 			expect.objectContaining({ upsert: true }),
 		);
+	});
+
+	/** A row written before a switch existed leaves it absent, and its default is read in this one place. */
+	it("reads a switch the row never stored as its default", async () => {
+		await saveActivitySettings({ dashboard: false }, "100000000000000001");
+		answers({ activity: { dashboard: false } });
+
+		expect(await getActivitySettings()).toEqual({
+			commands: true,
+			components: true,
+			dashboard: false,
+			directMessages: true,
+		});
 	});
 });

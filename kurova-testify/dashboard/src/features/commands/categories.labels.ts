@@ -10,7 +10,6 @@ const CATEGORY_LABELS: Record<string, TranslationKey> = {
 	info: "commands.categoryInfo",
 	levelling: "commands.categoryLevelling",
 	moderation: "commands.categoryModeration",
-	music: "commands.categoryMusic",
 	settings: "commands.categorySettings",
 	tickets: "commands.categoryTickets",
 	giveaway: "commands.categoryGiveaway",

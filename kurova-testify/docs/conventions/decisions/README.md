@@ -7,7 +7,6 @@ One file per feature or rule, holding what about it is load-bearing. Most points
 | -------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | [layout.md](layout.md)                             | One command object for both surfaces, lowercase folders, no `types/` directory         |
 | [leaderboard.md](leaderboard.md)                   | One `/leaderboard`, no pages, its buttons; no command that only forwards to another    |
-| [music.md](music.md)                               | yt-dlp and FFmpeg, passthrough, buffering, volume, the live panel, sources, refusals   |
 | [warnings.md](warnings.md)                         | Warning steps, `issueWarning`, expiry, kick and ban from the dashboard                 |
 | [support.md](support.md)                           | `/ask` and the help desk: articles only, the model picks an id, the leak guard         |
 | [casino.md](casino.md)                             | Stakes before pictures, card hands in the database, roulette rounds, odds, stats       |

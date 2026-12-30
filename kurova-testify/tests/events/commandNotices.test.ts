@@ -24,10 +24,10 @@ jest.mock("@database/repositories/noticeRepository", () => ({
 	readerState: jest.fn(() => Promise.resolve({ seenAt: null, hintedAt: null })),
 }));
 
-const MUSIC: Notice = {
+const NOTICE: Notice = {
 	id: "a".repeat(24),
-	title: "Music is down",
-	body: "YouTube is refusing the bot.",
+	title: "Maintenance tonight",
+	body: "The bot is offline for a few hours.",
 	tone: "problem",
 	publishedAt: "2026-10-31T10:00:00.000Z",
 	endsAt: null,
@@ -53,7 +53,7 @@ const settled = (): Promise<void> =>
 	});
 
 beforeEach(() => {
-	jest.mocked(listNotices).mockResolvedValue([MUSIC]);
+	jest.mocked(listNotices).mockResolvedValue([NOTICE]);
 });
 
 describe("any command run, after a notification is posted", () => {
@@ -66,7 +66,7 @@ describe("any command run, after a notification is posted", () => {
 		expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.Ephemeral }));
 		expect(JSON.stringify(interaction.sent)).toContain("There is 1 new notification");
 		expect(JSON.stringify(interaction.sent)).toContain("/bot-notifications");
-		expect(markNoticeHinted).toHaveBeenCalledWith(interaction.user.id, new Date(MUSIC.publishedAt));
+		expect(markNoticeHinted).toHaveBeenCalledWith(interaction.user.id, new Date(NOTICE.publishedAt));
 	});
 
 	it("tells somebody who ran a prefix command with their server's prefix, in a reply that tidies away", async () => {

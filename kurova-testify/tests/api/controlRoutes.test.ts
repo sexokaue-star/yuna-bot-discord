@@ -7,7 +7,6 @@ import { settingsTarget, type TestifyClient } from "@core/client";
 import { logRing } from "@core/logRing";
 import { shutdown } from "@core/shutdown";
 import { getAuditLogConfig } from "@database/repositories/auditLogRepository";
-import { getBotSettings, saveBotSettings } from "@database/repositories/botSettingsRepository";
 import { getCounting } from "@database/repositories/countingRepository";
 import { recordAudit } from "@database/repositories/dashboardAuditRepository";
 import { getLevelSettings } from "@database/repositories/levelRepository";
@@ -19,10 +18,6 @@ import { type OwnerGuildDetail } from "@testify/shared";
 import { answerLikeTheApp, withSession } from "@tests/helpers/apiHarness";
 
 jest.mock("@core/shutdown", () => ({ shutdown: jest.fn(() => Promise.resolve()) }));
-jest.mock("@database/repositories/botSettingsRepository", () => ({
-	getBotSettings: jest.fn(() => Promise.resolve(null)),
-	saveBotSettings: jest.fn(() => Promise.resolve()),
-}));
 jest.mock("@database/repositories/dashboardAuditRepository", () => ({ recordAudit: jest.fn(() => Promise.resolve()) }));
 jest.mock("@database/repositories/levelRepository", () => ({ getLevelSettings: jest.fn(() => Promise.resolve(null)) }));
 jest.mock("@database/repositories/auditLogRepository", () => ({
@@ -109,7 +104,6 @@ beforeEach(() => {
 	jest.mocked(getCounting).mockResolvedValue(null);
 	jest.mocked(getWelcome).mockResolvedValue(null);
 	jest.mocked(oneGuildActivity).mockResolvedValue({ commands: 12, dashboard: 3 });
-	jest.mocked(getBotSettings).mockResolvedValue(null);
 });
 
 describe("who can control the bot", () => {
@@ -120,8 +114,6 @@ describe("who can control the bot", () => {
 		["POST", "/shutdown"],
 		["PATCH", "/identity"],
 		["GET", `/guilds/${GUILD}`],
-		["GET", "/music"],
-		["PUT", "/music"],
 		["DELETE", `/logs/${logRing.run.id}`],
 		["GET", "/shardlens"],
 		["POST", "/shardlens/send"],
@@ -320,40 +312,6 @@ describe("leaving a server", () => {
 		expect(response.status).toBe(400);
 		expect(client.logger.error).toHaveBeenCalled();
 		expect(recordAudit).not.toHaveBeenCalled();
-	});
-});
-
-describe("music sources", () => {
-	it("stores the owner's choice and records who made it, with what it was before", async () => {
-		const response = await send("/music", { method: "PUT", body: { sources: "soundcloud" } });
-
-		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ sources: "soundcloud", configured: true });
-		expect(saveBotSettings).toHaveBeenCalledWith({ musicSources: "soundcloud" }, OWNER);
-		expect(recordAudit).toHaveBeenCalledWith(
-			expect.objectContaining({
-				action: "bot.musicSources",
-				before: { sources: "both" },
-				after: { sources: "soundcloud" },
-			}),
-		);
-	});
-
-	it("refuses a body that names no source it offers", async () => {
-		const bodies = [{}, { sources: "deezer" }, { sources: null }];
-		const statuses = await Promise.all(
-			bodies.map(async (body) => (await send("/music", { method: "PUT", body })).status),
-		);
-
-		expect(statuses).toEqual([400, 400, 400]);
-		expect(saveBotSettings).not.toHaveBeenCalled();
-	});
-
-	/** A manager must not be able to switch a service off for every server the bot is in. */
-	it("changes nothing when a manager tries", async () => {
-		await send("/music", { method: "PUT", userId: MANAGER, body: { sources: "youtube" } });
-
-		expect(saveBotSettings).not.toHaveBeenCalled();
 	});
 });
 

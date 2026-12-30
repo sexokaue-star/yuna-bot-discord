@@ -3,7 +3,6 @@ import { type FeatureKey } from "./places";
 /** The parts of the bot a host may switch off with `DISABLED_FEATURES`, each declared once with everything it owns. */
 
 export const BOT_FEATURE_KEYS = [
-	"music",
 	"economy",
 	"casino",
 	"lottery",
@@ -53,16 +52,6 @@ interface BotFeatureParts {
 const guild = (path: string): string => `/guilds/:guildId/${path}`;
 
 export const BOT_FEATURES: Readonly<Record<BotFeature, BotFeatureParts>> = {
-	music: {
-		label: "Music",
-		commands: ["music", "play"],
-		buttons: ["music", "musicadd"],
-		events: ["musicListeners"],
-		jobs: ["music-scratch"],
-		routes: [guild("music"), "/control/music"],
-		screens: [guild("music")],
-		articles: ["music", "music-access", "music-not-playing", "music-queue", "music-volume"],
-	},
 	economy: {
 		label: "Economy",
 		commands: [

@@ -11,33 +11,6 @@ function renderTab(tab: string, extra = "") {
 }
 
 describe("the control tab", () => {
-	/** A refusal that only reverted the control would read as the click not registering. */
-	it("says so when the change is refused, and leaves the old choice pressed", async () => {
-		const user = userEvent.setup();
-		server.use(
-			http.put("/api/control/music", () =>
-				HttpResponse.json({ error: { code: "bad_request", message: "Not today." } }, { status: 400 }),
-			),
-		);
-
-		renderTab("control");
-		await user.click(await screen.findByRole("button", { name: "YouTube" }));
-
-		expect(await screen.findByText("Not today.")).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
-		expect(screen.getByRole("button", { name: "Spotify" })).toBeInTheDocument();
-	});
-
-	/** Its read is its own, so a failure here must not take pause or shut down with it. */
-	it("keeps the rest of the tab working when the sources cannot be read", async () => {
-		server.use(http.get("/api/control/music", () => HttpResponse.json({}, { status: 500 })));
-
-		renderTab("control");
-
-		expect(await screen.findByRole("button", { name: /pause testify/i })).toBeInTheDocument();
-		expect(await screen.findByRole("button", { name: /try again/i })).toBeInTheDocument();
-	});
-
 	/** Shutting down ends the process this page is served by, so it is typed rather than clicked. */
 	it("keeps shut down disabled until it is typed out", async () => {
 		const user = userEvent.setup();

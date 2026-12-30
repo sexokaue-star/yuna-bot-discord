@@ -22,7 +22,7 @@ tab is a worse tool than doing it in the channel, where you can see them.
 ## Features worth adding
 
 Added on 27 November 2026. Each one can be built from what the bot already has, works for a self-hoster with no account,
-key or paid service, and fits Discord's limit of 100 top-level commands, of which the bot registers 99: three of them
+key or paid service, and fits Discord's limit of 100 top-level commands, of which the bot registers 97: three of them
 are subcommands of commands that exist, and only tags would take the last name.
 
 Each still needs what every feature here has: a declaration in `shared/src/botFeatures.ts` so a host can switch it off,
@@ -34,9 +34,9 @@ kept, the eight languages, a help article, `npm run docs:commands`, and tests pr
   blogs, so nothing needs a key. A job reads each feed every 15 minutes, with `If-None-Match` and `If-Modified-Since` so
   an unchanged feed costs one small request, and posts each item it has not seen, pinging nobody unless a manager chose
   a role.
-  - **A feed address is somebody else's URL that the bot fetches.** It needs what `/play` and `fetchPicture` already
-    have: `https` only, no redirects, a size cap, and no host that is an address, a bare name or a local suffix
-    (`isLocalHost` in `musicQuery.util.ts`, moved into `src/lib/infra`). It also needs the resolved address checked,
+  - **A feed address is somebody else's URL that the bot fetches.** It needs what `fetchPicture` already has:
+    `https` only, no redirects, a size cap, and no host that is an address, a bare name or a local suffix. It also
+    needs the resolved address checked,
     since a public name can point at the host's own network.
   - **Feeds would be the bot's first XML.** `fast-xml-parser` is MIT, maintained and runs no install script, at the cost
     of six small dependencies.
@@ -143,10 +143,10 @@ Found in the November 2026 audit. Each says what is awkward today, what would be
   written, on `prompts` 2.4.2, which has had no release since 2021. Group the questions (Discord, database,
   dashboard, analytics), show what will be written and ask before writing it, and check the token with a spinner.
   Build on `scripts/setupQuestions.ts`, which is now pure and tested; `@clack/prompts` is maintained and small.
-- **`npm run doctor`.** A first-time host learns about a bad token, an unreachable MongoDB or a missing yt-dlp only
+- **`npm run doctor`.** A first-time host learns about a bad token or an unreachable MongoDB only
   by starting the bot. One command could check `.env`, ping the database, ask Discord who the token belongs to and
-  report the music binaries, each with its fix. Build on `loadEnv`, `explainStartupFailure`, `describeDatabase`,
-  `findBinaries` and `stepLine`.
+  report each problem with its fix. Build on `loadEnv`, `explainStartupFailure`, `describeDatabase` and
+  `stepLine`.
 
 ### In the code
 
@@ -205,8 +205,7 @@ server, and each should be before it is relied on.
   one browser signed out from another.
 - **A blocked account:** signing in to the blocked page, deleting its data there, and the block surviving the delete.
 - **The November 2026 audit's fixes**, each pinned by a test against mocks: `/heist`'s **Start now** playing the heist
-  at once, `/giveaway` offering this server's giveaways by prize, two `/play`s on an idle player starting one track, a
-  volume change while a track opens, the casino paying before the reply is deferred, and every panel's coloured
+  at once, `/giveaway` offering this server's giveaways by prize, the casino paying before the reply is deferred, and every panel's coloured
   stripe as Discord's client draws it.
 - **The atomic database changes**, proved only by the MongoDB suites, which run on CI: a deposit or withdrawal as one
   update, the guarded pushes behind `buyItem` and the lottery's `addEntry`, `recordWarning` counting from its

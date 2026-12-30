@@ -15,8 +15,7 @@ function loadShutdown(): {
 	jest.isolateModules(() => {
 		jest.doMock("@database/connection", () => ({ disconnectDatabase: jest.fn(() => Promise.resolve()) }));
 		jest.doMock("@lib/bot/banner.util", () => ({ printReloading: jest.fn() }));
-		// The steps' own modules load voice, canvas and Mongoose, which cost most of a second per test to load again.
-		jest.doMock("@lib/music/musicSession.util", () => ({ destroyAllSessions: jest.fn() }));
+		// The steps' own modules load canvas and Mongoose, which cost most of a second per test to load again.
 		jest.doMock("@lib/bot/activityLog.util", () => ({ activityRecorder: { close: jest.fn() } }));
 		jest.doMock("@lib/bot/commandLog.util", () => ({ flushCommandLog: jest.fn() }));
 		jest.doMock("@lib/bot/liveFeed.util", () => ({ closeLiveFeed: jest.fn() }));

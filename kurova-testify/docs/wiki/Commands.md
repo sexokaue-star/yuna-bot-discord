@@ -9,7 +9,7 @@ t?ban @someone spamming
 
 - **The default prefix is `t?`,** and it matches in any case, so a phone's `T?help` works too. A server can change it,
   or switch prefix commands off, with `/prefix`.
-- **Many commands have short aliases** for the prefix, such as `t?bal`, `t?lb` and `t?np`.
+- **Many commands have short aliases** for the prefix, such as `t?bal` and `t?lb`.
 - **Some commands answer only you.** As a slash command the reply is private. A prefix command can't be private, so
   its reply and your message delete themselves after 20 seconds.
 
@@ -28,11 +28,10 @@ t?ban @someone spamming
 | ------------- | --------------------------------------------------------------------------------------- |
 | 💰 Economy    | `/balance`, `/work`, `/daily`, `/rob`, `/heist`, `/shop`, `/pet`, `/lottery`            |
 | 🛡️ Moderation | `/ban`, `/kick`, `/mute`, `/warn`, `/case`, `/softban`, `/lock`, `/clear`               |
-| 📚 Info       | `/userinfo`, `/serverinfo`, `/profile`, `/help`, `/ask`, `/delete-my-data`            |
+| 📚 Info       | `/userinfo`, `/serverinfo`, `/profile`, `/help`, `/ask`, `/delete-my-data`              |
 | ⚙️ Settings   | `/automod`, `/raid-protection`, `/honeypot`, `/welcome`, `/auto-responder`, `/schedule` |
 | 👥 Community  | `/birthday`, `/poll`, `/remind`, `/idea`, `/starboard`, `/temp-voice`                   |
 | 📈 Levelling  | `/rank`, `/levelling`                                                                   |
-| 🎵 Music      | `/play`, `/music`                                                                       |
 | 🎰 Casino     | `/casino`: roulette, blackjack, slots, hi-lo, coinflip and dice                         |
 | 🎮 Fun, games | `/fun`, `/game`                                                                         |
 | 🎁 Giveaways  | `/giveaway`                                                                             |

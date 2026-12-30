@@ -159,7 +159,6 @@
 	"month": "mes",
 	"move": "jogada",
 	"multiple": "multiplo",
-	"music": "musica",
 	"mute": "silenciar",
 	"name": "nome",
 	"next": "proximo",
@@ -274,7 +273,6 @@
 	"verify": "verificar",
 	"view": "ver",
 	"voice-stats": "estatisticas-voz",
-	"volume": "volume",
 	"walk": "passear",
 	"warn": "advertir",
 	"warn-id": "id-advertencia",
@@ -285,5 +283,7 @@
 	"word": "palavra",
 	"work": "trabalhar",
 	"would-you-rather": "voce-prefere",
-	"xp": "xp"
+	"xp": "xp",
+	"weekly": "semanal",
+	"monthly": "mensal"
 }

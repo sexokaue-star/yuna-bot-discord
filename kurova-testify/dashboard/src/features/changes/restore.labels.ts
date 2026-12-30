@@ -59,7 +59,6 @@ export const RESTORE_FIELD_LABELS: {
 		roleId: "settings.verifyRole",
 		message: "settings.verifyPanel",
 	},
-	"music.update": { enabled: "music.enable", djRoleIds: "music.djRoles" },
 	"treasure.update": {
 		enabled: "treasure.enable",
 		minMessages: "treasure.fewest",
@@ -99,7 +98,6 @@ export const RESTORE_SCREENS: Record<RestorableAction, string> = {
 	"honeypot.update": "/honeypot",
 	"cases.settings": "/cases",
 	"verification.update": "/settings",
-	"music.update": "/music",
 	"treasure.update": "/treasure",
 	"lottery.update": "/lottery",
 	"settings.prefix": "/settings",

@@ -33,8 +33,7 @@ What good tests here look like:
   security rule. Add the test that covers the new branch rather than a fifth variant of one already there, and put a
   table of cases in one test that names every failing row, not in an `it.each` that is a test per row.
 - **Every test runs on Windows, macOS and Linux.** Build an expected path with `join` and `delimiter`, never a POSIX
-  literal. A fake binary is a script Node runs, because Windows cannot execute a `#!/bin/sh` file —
-  `musicSource.test.ts` shims `spawn` to run a `.cjs` path with `process.execPath`. Pin `process.platform` around a
+  literal. A fake binary is a script Node runs, because Windows cannot execute a `#!/bin/sh` file. Pin `process.platform` around a
   branch that acts on the machine, or `devAll.test.ts` would run `taskkill` against a real pid.
 - **Every test passes in every time zone and on every day.** A date written out in an expectation is made at 10:00 to
   10:59 UTC, which is the same day from Hawaii to New Zealand, and a record with a fixed date is judged against a fixed

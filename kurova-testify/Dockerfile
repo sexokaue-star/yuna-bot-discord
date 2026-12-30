@@ -31,39 +31,14 @@ COPY docs ./docs
 
 RUN npm run build
 
-# From GitHub rather than apt, whose build is too old to track YouTube, in a stage of its own so curl never reaches the
-# image; the binary has to match the SHA-256 its own release publishes.
-FROM --platform=$BUILDPLATFORM debian:bookworm-slim AS ytdlp
-ARG TARGETARCH
-RUN apt-get update \
-	&& apt-get install --no-install-recommends -y ca-certificates curl \
-	&& rm -rf /var/lib/apt/lists/*
-WORKDIR /ytdlp
-RUN case "${TARGETARCH:-amd64}" in \
-		amd64) ytdlp=yt-dlp_linux ;; \
-		arm64) ytdlp=yt-dlp_linux_aarch64 ;; \
-		*) echo "yt-dlp publishes no build for ${TARGETARCH}" >&2; exit 1 ;; \
-	esac \
-	&& latest=$(curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' https://github.com/yt-dlp/yt-dlp/releases/latest) \
-	&& release="https://github.com/yt-dlp/yt-dlp/releases/download/${latest##*/}" \
-	&& curl -fsSL --retry 3 -o "${ytdlp}" "${release}/${ytdlp}" \
-	&& curl -fsSL --retry 3 -o SHA2-256SUMS "${release}/SHA2-256SUMS" \
-	&& grep -E "^[0-9a-f]{64}  ${ytdlp}\$" SHA2-256SUMS | sha256sum --check --strict - \
-	&& install -m 0755 "${ytdlp}" /ytdlp/yt-dlp
-
 FROM node:${NODE_VERSION} AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 
-# The cards fall back to these fonts for symbols, emoji and Chinese, Japanese and Korean names, and FFmpeg converts any
-# source that is not already Opus. The optional npm packages cannot provide them: the install below skips their scripts.
+# The cards fall back to these fonts for symbols, emoji and Chinese, Japanese and Korean names.
 RUN apt-get update \
-	&& apt-get install --no-install-recommends -y fonts-dejavu-core fonts-noto-color-emoji fonts-wqy-zenhei ffmpeg ca-certificates \
+	&& apt-get install --no-install-recommends -y fonts-dejavu-core fonts-noto-color-emoji fonts-wqy-zenhei ca-certificates \
 	&& rm -rf /var/lib/apt/lists/*
-COPY --from=ytdlp /ytdlp/yt-dlp /usr/local/bin/yt-dlp
-# Run once here, under the image's own architecture, so a binary that cannot start fails the build, not the first /play.
-RUN /usr/local/bin/yt-dlp --version
-
 # The dashboard workspace is build-time only: at runtime the API serves its compiled assets as
 # static files, so its React tree never has to be installed.
 COPY package.json package-lock.json ./

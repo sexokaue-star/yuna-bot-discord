@@ -26,7 +26,7 @@ const logger = { debug: jest.fn(), info: jest.fn(), warn: jest.fn(), error: jest
 
 function clientWith(autocomplete: () => Promise<void>): TestifyClient {
 	const commands = new Collection<string, Command>();
-	commands.set("play", { name: "play", description: "Plays.", category: "music", autocomplete });
+	commands.set("casino", { name: "casino", description: "Games.", category: "casino", autocomplete });
 
 	return { commands, logger } as unknown as TestifyClient;
 }
@@ -34,7 +34,7 @@ function clientWith(autocomplete: () => Promise<void>): TestifyClient {
 function typing(): Interaction {
 	return {
 		isAutocomplete: () => true,
-		commandName: "play",
+		commandName: "casino",
 		createdTimestamp: Date.now() - 2_500,
 		member: null,
 		options: { getSubcommand: () => null },
@@ -71,7 +71,7 @@ it("notes an expired interaction in one line, with its age rather than its stack
 
 	const [context] = logger.trace.mock.calls[0] as [Record<string, unknown>];
 	expect(context).not.toHaveProperty("err");
-	expect(context).toEqual({ command: "play", ageMs: expect.any(Number) });
+	expect(context).toEqual({ command: "casino", ageMs: expect.any(Number) });
 	expect(context.ageMs).toBeGreaterThanOrEqual(2_500);
 });
 
@@ -83,14 +83,14 @@ it("still reports anything else as a failure, with its stack", async () => {
 
 	expect(logger.error).toHaveBeenCalledWith(
 		expect.objectContaining({ err: expect.any(TypeError) }),
-		"[AUTOCOMPLETE_ERROR] The suggestions for /play failed.",
+		"[AUTOCOMPLETE_ERROR] The suggestions for /casino failed.",
 	);
 });
 
 it("suggests nothing to somebody who may not run the command", async () => {
 	const autocomplete = jest.fn(() => Promise.resolve());
 	const client = clientWith(autocomplete);
-	Object.assign(client.commands.get("play")!, { permissions: [PermissionFlagsBits.ModerateMembers] });
+	Object.assign(client.commands.get("casino")!, { permissions: [PermissionFlagsBits.ModerateMembers] });
 	const respond = jest.fn(() => Promise.resolve());
 
 	await interactionCreate.run(client, { ...typing(), member: { permissions: "0" }, respond } as never);
@@ -233,7 +233,7 @@ describe("a switched-off feature", () => {
 			commands: new Collection(),
 			buttons: new Collection(),
 			contextMenus: new Collection(),
-			featuresOff: new Set(["music", "economy"]),
+			featuresOff: new Set(["casino", "economy"]),
 			logger,
 		}) as unknown as TestifyClient;
 
@@ -259,8 +259,8 @@ describe("a switched-off feature", () => {
 
 	it("answers its buttons, commands and subcommands privately instead of saying nothing", async () => {
 		const arrivals = [
-			arriving("button", "music:pause:200000000000000002"),
-			arriving("command", "play"),
+			arriving("button", "casino:roulette:200000000000000002"),
+			arriving("command", "casino"),
 			arriving("command", "leaderboard", "economy"),
 		];
 
@@ -277,7 +277,7 @@ describe("a switched-off feature", () => {
 	/** Discord counts the refused command as answered, so the refusal is counted apart with why. */
 	it("counts a command whose feature is off as refused for that reason", async () => {
 		const track = jest.fn();
-		const interaction = { ...arriving("command", "play"), guildId: "900000000000000001" };
+		const interaction = { ...arriving("command", "casino"), guildId: "900000000000000001" };
 
 		await interactionCreate.run(
 			{ ...client(), shardlens: { track } } as unknown as TestifyClient,
@@ -287,7 +287,7 @@ describe("a switched-off feature", () => {
 		expect(track.mock.calls).toEqual([
 			[
 				"command_refused",
-				{ command: "play", reason: "feature_off", surface: "slash" },
+				{ command: "casino", reason: "feature_off", surface: "slash" },
 				{ guildId: "900000000000000001" },
 			],
 		]);

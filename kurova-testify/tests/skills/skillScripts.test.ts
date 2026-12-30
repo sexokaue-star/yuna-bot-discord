@@ -33,7 +33,7 @@ describe("find.mjs", () => {
 				["reminders", "job"],
 				["/guilds/123456789012345678/levelling", "page"],
 				["/api/guilds/123/levelling/boosts", "api"],
-				["music-volume", "article"],
+				["tickets", "article"],
 				["casino", "feature"],
 			];
 			const wrong = cases.filter(([query, kind]) => {

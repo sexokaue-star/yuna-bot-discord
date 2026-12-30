@@ -115,7 +115,6 @@ describe("the feature declaration", () => {
 
 /** The src/lib folder only one feature uses, so a part importing it is that feature's. */
 const FOLDERS: Readonly<Record<string, BotFeature>> = {
-	music: "music",
 	casino: "casino",
 	tickets: "tickets",
 	giveaways: "giveaways",
@@ -136,7 +135,7 @@ const SHARED = [
 	"events/create/guildMemberRemove.event.ts",
 ];
 
-/** A new music button nobody declared would keep answering on a bot with music switched off. */
+/** A new casino button nobody declared would keep answering on a bot with the casino switched off. */
 it("declares every part that imports a feature's own folder under that feature", () => {
 	const exported = (file: string): { name?: string; id?: string } =>
 		jest.requireActual<{ default: { name?: string; id?: string } }>(resolve(SRC, file)).default;
@@ -265,9 +264,9 @@ describe("the help desk with a feature switched off", () => {
 		return { ids, off, warn };
 	}
 
-	/** Somebody asking about music on a bot without it would be told how to use a command that is not there. */
+	/** Somebody asking about the casino on a bot without it would be told how to use a command that is not there. */
 	it("offers none of its articles or command pages, and warns about no link that pointed at them", () => {
-		const { ids, off, warn } = deskWithout(["music", "economy"]);
+		const { ids, off, warn } = deskWithout(["casino", "economy"]);
 		const gone = [...off].flatMap((feature) => [
 			...(BOT_FEATURES[feature].articles ?? []),
 			...BOT_FEATURES[feature].commands.filter((name) => !name.includes(" ")).map((name) => `command-${name}`),

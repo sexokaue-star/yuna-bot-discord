@@ -6,7 +6,6 @@ import { honeypotPatch } from "./honeypot";
 import { ideaSettingsPatch } from "./ideas";
 import { levellingPatchSchema } from "./levelling";
 import { lotteryPatch } from "./lottery";
-import { musicPatch } from "./music";
 import { raidPatch } from "./raid";
 import { antiLinkPatch, autoRolePut, countingPatch, prefixPatch, voiceStatsPatch } from "./settings";
 import { starboardPatch } from "./starboard";
@@ -85,7 +84,6 @@ export const RESTORABLE = {
 		fields: ["enabled", "channelId", "roleId", "message"],
 		schema: verificationPatchSchema,
 	},
-	"music.update": { path: "/music", method: "PATCH", fields: ["enabled", "djRoleIds"], schema: musicPatch },
 	"treasure.update": {
 		path: "/treasure",
 		method: "PATCH",

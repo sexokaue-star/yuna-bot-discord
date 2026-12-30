@@ -52,10 +52,6 @@ const PARAPHRASES: [string, string[]][] = [
 	["how many stars before a message goes on the starboard", ["starboard"]],
 	["give people their own voice channel when they join", ["temp-voice"]],
 	["voice channels that delete themselves when empty", ["temp-voice"]],
-	["how do I play music", ["music"]],
-	["play a song from youtube", ["music"]],
-	["can I use spotify links", ["music"]],
-	["only let djs control the music", ["music-access"]],
 	["how does the economy work", ["economy"]],
 	["how do I earn money", ["earning-money", "economy"]],
 	["random money drops in chat", ["treasure"]],
@@ -142,10 +138,6 @@ const PARAPHRASES: [string, string[]][] = [
 	["translate something", ["lookup"]],
 	["set my birthday on my profile", ["profile"]],
 	["reset everyone's levels", ["economy-admin"]],
-	["skip this song", ["music-queue"]],
-	["loop the queue", ["music-queue"]],
-	["turn the volume down", ["music-volume"]],
-	["the bot won't join my voice channel", ["music-not-playing"]],
 	["it says the command is switched off", ["command-switched-off"]],
 	["why does it say the bot is paused", ["bot-paused"]],
 	["it keeps telling me to slow down", ["cooldown-message"]],
@@ -241,7 +233,6 @@ describe("the support search, as somebody types", () => {
 			["welc", "welcome"],
 			["how do i set up lev", "levelling"],
 			["giveaw", "giveaways"],
-			["music vol", "music-volume"],
 		];
 
 		expect(typing.filter(([partial, expected]) => !suggestions(partial).includes(expected))).toEqual([]);

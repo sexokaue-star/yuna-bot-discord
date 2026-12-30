@@ -1,8 +1,8 @@
-<a href="/"><img align="center" alt="Kurova, a free Discord bot, shown with its web dashboard, music player and rank card" src="docs/banner.svg"></a>
+<a href="/"><img align="center" alt="Kurova, a free Discord bot" src="docs/banner.svg"></a>
 
 <h1 align="center">Kurova</h1>
 
-<h3 align="center">A free, open-source Discord bot for moderation, an economy, music, levels and more, with a web
+<h3 align="center">A free, open-source Discord bot for moderation, an economy, levels and more, with a web
 dashboard.</h3>
 
 <p align="center">
@@ -36,7 +36,7 @@ dashboard.</h3>
 ## What is Kurova?
 
 Kurova is an all-in-one Discord bot: it does the jobs most servers need several bots for. It covers moderation, an
-economy and casino, levels and XP, music, tickets, giveaways, games and community tools, and server admins set it up
+economy and casino, levels and XP, tickets, giveaways, games and community tools, and server admins set it up
 with commands in Discord or on a web dashboard.
 
 Every command works two ways: as a slash command, such as `/ban`, and as a prefix command, such as `t?ban`.
@@ -61,7 +61,6 @@ MEE6, Dyno or Carl-bot? [See how they compare](docs/comparison.md).
 | 🎫 **Support**          | Tickets with claiming and transcripts, and a help desk that answers from articles      |
 | 💰 **Economy & levels** | Wallets, jobs, a shop, pets, leaderboards, XP, role rewards and rank cards             |
 | 🎰 **Casino**           | Roulette, blackjack, slots, hi-lo, coinflip and dice                                   |
-| 🎵 **Music**            | YouTube and SoundCloud, controlled from one panel                                      |
 | 🎉 **Community**        | Giveaways, role menus, ideas, a starboard, reminders, birthdays and welcome cards      |
 
 [See every feature](docs/features.md), or look up any command in the [command list](docs/commands.md).
@@ -118,8 +117,7 @@ bot's token, and it sets up the database and the dashboard's address.
   <br><sub><b>Affiliate link:</b> the author earns a share of your first payment if you buy through it.</sub>
 </p>
 
-Everything your bot sends to and receives from Discord passes through Blip Host's proxy, which can read it, and music
-is off there by default. The hosting guide's [Blip Host section](docs/hosting.md#blip-host) covers who they are and
+Everything your bot sends to and receives from Discord passes through Blip Host's proxy, which can read it. The hosting guide's [Blip Host section](docs/hosting.md#blip-host) covers who they are and
 what to check first.
 
 ## Documentation

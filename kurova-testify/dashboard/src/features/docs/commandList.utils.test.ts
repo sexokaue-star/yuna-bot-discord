@@ -11,15 +11,14 @@ describe("the command list with features switched off", () => {
 		expect(withoutSwitchedOff(commandList, switchedOff([]).off)).toBe(commandList);
 	});
 
-	/** The page is read on a bot without music, so it must not list `/play` or count it. */
+	/** The page is read on a bot without the casino, so it must not list `/casino` or count it. */
 	it("drops a switched-off category whole, with its summary line, and lowers the counts", () => {
-		const trimmed = withoutSwitchedOff(commandList, switchedOff(["music"]).off);
+		const trimmed = withoutSwitchedOff(commandList, switchedOff(["casino"]).off);
 
-		expect(trimmed).not.toContain("## 🎵 Music");
-		expect(trimmed).not.toContain("[🎵 Music]");
-		expect(trimmed).not.toContain("`/play`");
-		expect(badge(trimmed, "commands")).toBe(badge(commandList, "commands") - 2);
-		expect(trimmed).toContain("## 💰 Economy");
+		expect(trimmed).not.toContain(" Casino");
+		expect(trimmed).not.toContain("`/casino`");
+		expect(badge(trimmed, "commands")).toBe(badge(commandList, "commands") - 1);
+		expect(trimmed).toContain(" Economy");
 	});
 
 	it("keeps a shared command with only the subcommands still on, and drops a right-click action that is off", () => {
@@ -41,16 +40,16 @@ describe("commandTotal", () => {
 		const all = commandTotal(commandList);
 
 		expect(all).toBe(badge(commandList, "commands"));
-		expect(commandTotal(withoutSwitchedOff(commandList, switchedOff(["music"]).off))).toBe((all ?? 0) - 2);
+		expect(commandTotal(withoutSwitchedOff(commandList, switchedOff(["casino"]).off))).toBe((all ?? 0) - 1);
 	});
 
 	it("trims the Portuguese list by its Portuguese names and counts it", () => {
-		const trimmed = withoutSwitchedOff(commandListPt, switchedOff(["music"]).off);
+		const trimmed = withoutSwitchedOff(commandListPt, switchedOff(["casino"]).off);
 
-		expect(trimmed).not.toContain("## 🎵 Música");
-		expect(trimmed).not.toContain("`/tocar`");
+		expect(trimmed).not.toContain(" Cassino");
+		expect(trimmed).not.toContain("`/cassino`");
 		expect(commandTotal(commandListPt)).toBe(commandTotal(commandList));
-		expect(commandTotal(trimmed)).toBe((commandTotal(commandListPt) ?? 0) - 2);
+		expect(commandTotal(trimmed)).toBe((commandTotal(commandListPt) ?? 0) - 1);
 	});
 
 	it("is null for a list with no count to read", () => {

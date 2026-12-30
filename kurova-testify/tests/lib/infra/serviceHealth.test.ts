@@ -35,10 +35,10 @@ describe("serviceChecks", () => {
 });
 
 describe("observe", () => {
-	/** A deleted video is YouTube answering, not YouTube being down. */
+	/** A missing Pokémon is the API answering, not the API being down. */
 	it("does not hold a failure against the service when it was the request's fault", async () => {
 		await expect(
-			observe("YouTube", () => Promise.reject(new Error("Video unavailable")), { blame: () => false }),
+			observe("pokeapi", () => Promise.reject(new Error("Not found")), { blame: () => false }),
 		).rejects.toThrow();
 
 		expect(serviceChecks()[0]).toMatchObject({ lastOk: true, failures: 0 });

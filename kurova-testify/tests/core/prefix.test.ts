@@ -234,7 +234,7 @@ describe("options from a message", () => {
 		expect(read(String(Number.MAX_SAFE_INTEGER))()).toBe(Number.MAX_SAFE_INTEGER);
 	});
 
-	/** `t?play never gonna give you up` searched for "never", and `t?ban @bob being rude` failed on "rude". */
+	/** `t?say hello everyone true` searched for a channel called "hello", and `t?ban @bob being rude` failed on "rude". */
 	it("gives a text option every word the options after it cannot take", () => {
 		const client = createMockClient();
 		loadEverything(client);
@@ -243,16 +243,16 @@ describe("options from a message", () => {
 
 		const cases: [string, () => unknown, unknown][] = [
 			[
-				"play",
-				() => read("play", ["never", "gonna", "give", "you", "up"]).getString("query"),
-				"never gonna give you up",
+				"say",
+				() => read("say", ["hello", "everyone", "out", "there"]).getString("message"),
+				"hello everyone out there",
 			],
 			["lock reason", () => read("lock", ["raid", "in", "progress"]).getString("reason"), "raid in progress"],
 			["lock channel", () => read("lock", ["raid", "in", "progress"]).getChannel("channel"), null],
 			["lock both", () => read("lock", ["general", "raid"]).getChannel("channel")?.id, "555555555555555555"],
 			["lock typo", () => read("lock", ["#genral", "raid"]).getString("reason"), "raid"],
-			["play next", () => read("play", ["never", "gonna", "true"]).getBoolean("next"), true],
-			["play next query", () => read("play", ["never", "gonna", "true"]).getString("query"), "never gonna"],
+			["say as-embed", () => read("say", ["hello", "everyone", "true"]).getBoolean("as-embed"), true],
+			["say as-embed message", () => read("say", ["hello", "everyone", "true"]).getString("message"), "hello everyone"],
 			["ban reason", () => read("ban", [`<@${BOB}>`, "being", "very", "rude"]).getString("reason"), "being very rude"],
 			["ban days", () => read("ban", [`<@${BOB}>`, "being", "rude", "3"]).getInteger("delete-days"), 3],
 			["ban one word", () => read("ban", [`<@${BOB}>`, "3"]).getString("reason"), "3"],

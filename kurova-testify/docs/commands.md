@@ -4,7 +4,7 @@
 
 **Every command works as `/name` and as `k!name` — one implementation, two ways in.**
 
-![commands: 93](https://img.shields.io/badge/commands-93-8b5cf6?style=for-the-badge) ![subcommands: 153](https://img.shields.io/badge/subcommands-153-0ea5e9?style=for-the-badge) ![prefix aliases: 144](https://img.shields.io/badge/prefix%20aliases-144-16a34a?style=for-the-badge)
+![commands: 91](https://img.shields.io/badge/commands-91-8b5cf6?style=for-the-badge) ![subcommands: 139](https://img.shields.io/badge/subcommands-139-0ea5e9?style=for-the-badge) ![prefix aliases: 109](https://img.shields.io/badge/prefix%20aliases-109-16a34a?style=for-the-badge)
 
 </div>
 
@@ -22,7 +22,6 @@
 | [<:kv_livro:1587535733969658007> Info](#kv_livro1587535733969658007-info)                     |    15    |     12      |
 | [<:kv_nivel:1587535788122312714> Levelling](#kv_nivel1587535788122312714-levelling)           |    2     |      6      |
 | [<:kv_moderacao:1587535766777757807> Moderation](#kv_moderacao1587535766777757807-moderation) |    20    |     22      |
-| [<:kv_musica:1587535778395725915> Music](#kv_musica1587535778395725915-music)                 |    2     |     14      |
 | [<:kv_engrenagem:1587535638104768522> Settings](#kv_engrenagem1587535638104768522-settings)   |    15    |     18      |
 | [<:kv_ticket:1587535866572837171> Tickets](#kv_ticket1587535866572837171-tickets)             |    1     |      3      |
 | [<:kv_sorteio:1587535848973533347> Giveaways](#kv_sorteio1587535848973533347-giveaways)       |    1     |      4      |
@@ -62,6 +61,8 @@
 | `/lottery`      | Runs and enters the server lottery.               | `info`, `enter`, `setup`, `freeze`, `delete`          | —                           | Manage guild for `setup`, `freeze`, `delete`              |
 | `/pet`          | Looks after your pet. Adopt one from the shop.    | `shop`, `rename`, `rehome`, `view`, `feed`, `walk`    | `k!rehome`                  | —                                                         |
 | `/reset`        | Resets economy or level data.                     | `user`, `server`, `levels`                            | —                           | Administrator                                             |
+| `/monthly`       | Claims your monthly reward.                       | —                                                     | `k!monthly`, `k!mensal`                     | —                                                         |
+| `/weekly`        | Claims your weekly reward.                        | —                                                     | `k!weekly`, `k!semanal`                     | —                                                         |
 | `/rob`          | Tries to rob another member's wallet.             | —                                                     | —                           | —                                                         |
 | `/shop`         | Browses and buys from the shop.                   | —                                                     | `k!store`, `k!buy`          | —                                                         |
 | `/transfer`     | Sends money from your wallet to someone else.     | —                                                     | —                           | —                                                         |
@@ -139,13 +140,6 @@
 | `/unlock`   | Lets everyone send messages in a channel again.                                     | —                                                                  | —                    | Manage channels                                             |
 | `/unmute`   | Removes a member's timeout.                                                         | —                                                                  | —                    | Moderate members                                            |
 | `/warn`     | Issues and manages warnings.                                                        | `create`, `punishments`, `list`, `info`, `edit`, `remove`, `clear` | —                    | Moderate members; Manage guild for `punishments`            |
-
-## <:kv_musica:1587535778395725915> Music
-
-| Command  | Description                             | Subcommands                                                                                                                                     | Prefix aliases                                                                                                                                                                                                                                                                                                                                                                                                       | Needs                     |
-| -------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `/music` | Controls the player.                    | `queue`, `nowplaying`, `skip`, `pause`, `resume`, `stop`, `loop`, `shuffle`, `remove`, `clearqueue`, `volume`, `system`, `disconnect`, `status` | `k!q`, `k!queue`, `k!fila`, `k!np`, `k!nowplaying`, `k!tocando-agora`, `k!tocando`, `k!s`, `k!skip`, `k!pular`, `k!pause`, `k!pausar`, `k!resume`, `k!continuar`, `k!retomar`, `k!stop`, `k!parar`, `k!loop`, `k!repetir`, `k!shuffle`, `k!embaralhar`, `k!remove`, `k!remover`, `k!clearqueue`, `k!clear-queue`, `k!limpar-fila`, `k!vol`, `k!volume`, `k!disconnect`, `k!dc`, `k!leave`, `k!sair`, `k!desconectar` | Manage guild for `system` |
-| `/play`  | Plays a track, or adds it to the queue. | —                                                                                                                                               | `k!p`, `k!tocar`                                                                                                                                                                                                                                                                                                                                                                                                     | —                         |
 
 ## <:kv_engrenagem:1587535638104768522> Settings
 

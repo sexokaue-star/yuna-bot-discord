@@ -33,10 +33,10 @@ jest.mock("@lib/notices", () => ({
 
 const OWNER = "100000000000000001";
 const READER = "200000000000000002";
-const MUSIC: Notice = {
+const NOTICE: Notice = {
 	id: "a".repeat(24),
-	title: "Music is down",
-	body: "YouTube is refusing the bot.",
+	title: "Maintenance tonight",
+	body: "The bot is offline for a few hours.",
 	tone: "problem",
 	publishedAt: "2026-10-31T10:00:00.000Z",
 	endsAt: null,
@@ -77,14 +77,14 @@ beforeEach(() => {
 	jest
 		.mocked(noticeBoardFor)
 		.mockImplementation((view, note) =>
-			Promise.resolve(noticeBoard([{ ...MUSIC, ackCount: 0, acknowledged: false }], view.ownerId, note)),
+			Promise.resolve(noticeBoard([{ ...NOTICE, ackCount: 0, acknowledged: false }], view.ownerId, note)),
 		);
 	jest.mocked(whoAcknowledged).mockResolvedValue({ ackCount: 0, ackedBy: [] });
-	jest.mocked(readNotice).mockResolvedValue(MUSIC);
-	jest.mocked(changeNotice).mockResolvedValue(MUSIC);
+	jest.mocked(readNotice).mockResolvedValue(NOTICE);
+	jest.mocked(changeNotice).mockResolvedValue(NOTICE);
 	jest
 		.mocked(postNotice)
-		.mockImplementation((input) => Promise.resolve({ ...MUSIC, ...input, endsAt: input.endsAt ?? null }));
+		.mockImplementation((input) => Promise.resolve({ ...NOTICE, ...input, endsAt: input.endsAt ?? null }));
 	jest.mocked(removeNotice).mockResolvedValue();
 });
 
@@ -96,7 +96,7 @@ describe("the notifications panel's controls", () => {
 				title: "x",
 				body: "y",
 			});
-			await expect(notices.run(interaction as never, context(action, false, MUSIC.id))).rejects.toThrow(
+			await expect(notices.run(interaction as never, context(action, false, NOTICE.id))).rejects.toThrow(
 				UserFacingError,
 			);
 		}
@@ -107,12 +107,12 @@ describe("the notifications panel's controls", () => {
 	});
 
 	it("posts what the form says, with the kind the button chose", async () => {
-		const interaction = pressed("modal", { title: "Music is down", body: "SoundCloud still plays." });
+		const interaction = pressed("modal", { title: "Maintenance tonight", body: "It is back now." });
 
 		await notices.run(interaction as never, context("create", true, "problem"));
 
 		expect(postNotice).toHaveBeenCalledWith(
-			{ title: "Music is down", body: "SoundCloud still plays.", tone: "problem", endsAt: null },
+			{ title: "Maintenance tonight", body: "It is back now.", tone: "problem", endsAt: null },
 			OWNER,
 			expect.any(Date),
 		);
@@ -120,16 +120,16 @@ describe("the notifications panel's controls", () => {
 	});
 
 	it("tells everybody again only when asked to", async () => {
-		await notices.run(pressed("button") as never, context("again", true, MUSIC.id));
+		await notices.run(pressed("button") as never, context("again", true, NOTICE.id));
 
-		expect(changeNotice).toHaveBeenCalledWith(MUSIC.id, { notifyAgain: true });
+		expect(changeNotice).toHaveBeenCalledWith(NOTICE.id, { notifyAgain: true });
 	});
 
 	/** A prefix run posts the owner's panel where the whole channel sees it, so who gave one is shown only in private. */
 	it("shows an owner who gave the one they open a thumbs up, only where nobody else can see it", async () => {
 		jest.mocked(whoAcknowledged).mockResolvedValue({ ackCount: 1, ackedBy: [{ id: READER, name: "reader" }] });
-		const inPrivate = pressed("select", {}, [MUSIC.id], MessageFlags.Ephemeral);
-		const inPublic = pressed("select", {}, [MUSIC.id]);
+		const inPrivate = pressed("select", {}, [NOTICE.id], MessageFlags.Ephemeral);
+		const inPublic = pressed("select", {}, [NOTICE.id]);
 
 		await notices.run(inPrivate as never, context("open", true));
 		await notices.run(inPublic as never, context("open", true));
@@ -151,11 +151,11 @@ describe("the notifications panel's controls", () => {
 	});
 
 	it("asks before removing, then removes and goes back to the list", async () => {
-		await notices.run(pressed("button") as never, context("remove", true, MUSIC.id));
+		await notices.run(pressed("button") as never, context("remove", true, NOTICE.id));
 		expect(removeNotice).not.toHaveBeenCalled();
 
-		await notices.run(pressed("button") as never, context("remove-yes", true, MUSIC.id));
-		expect(removeNotice).toHaveBeenCalledWith(MUSIC.id);
+		await notices.run(pressed("button") as never, context("remove-yes", true, NOTICE.id));
+		expect(removeNotice).toHaveBeenCalledWith(NOTICE.id);
 	});
 });
 
@@ -183,17 +183,17 @@ describe("timing on the panel", () => {
 
 	/** Blank is the way back: no end means up until removed, and no start means now. */
 	it("clears the end, or posts a waiting one now, when the field is left blank", async () => {
-		await notices.run(pressed("modal", { time: "" }) as never, context("end-save", true, MUSIC.id));
-		await notices.run(pressed("modal", { time: "" }) as never, context("start-save", true, MUSIC.id));
+		await notices.run(pressed("modal", { time: "" }) as never, context("end-save", true, NOTICE.id));
+		await notices.run(pressed("modal", { time: "" }) as never, context("start-save", true, NOTICE.id));
 
-		expect(changeNotice).toHaveBeenNthCalledWith(1, MUSIC.id, { endsAt: null }, expect.any(Date));
-		expect(changeNotice).toHaveBeenNthCalledWith(2, MUSIC.id, { notifyAgain: true }, expect.any(Date));
+		expect(changeNotice).toHaveBeenNthCalledWith(1, NOTICE.id, { endsAt: null }, expect.any(Date));
+		expect(changeNotice).toHaveBeenNthCalledWith(2, NOTICE.id, { notifyAgain: true }, expect.any(Date));
 	});
 
 	it("takes one already up down after the time given, counted from now", async () => {
 		const before = Date.now();
 
-		await notices.run(pressed("modal", { time: "6h" }) as never, context("end-save", true, MUSIC.id));
+		await notices.run(pressed("modal", { time: "6h" }) as never, context("end-save", true, NOTICE.id));
 
 		const patch = jest.mocked(changeNotice).mock.calls[0]?.[1];
 		expect(Date.parse(patch?.endsAt ?? "") - before).toBeGreaterThanOrEqual(6 * HOUR_MS);
@@ -202,7 +202,7 @@ describe("timing on the panel", () => {
 });
 
 describe("the thumbs up on a notification", () => {
-	const ACK = { action: "give", args: [MUSIC.id] };
+	const ACK = { action: "give", args: [NOTICE.id] };
 
 	function press(userId: string, flags = 0) {
 		return {
@@ -235,7 +235,7 @@ describe("the thumbs up on a notification", () => {
 		];
 		for (const { who, flags } of cases) await noticeAck.run(press(who, flags) as never, as([OWNER]));
 
-		expect(jest.mocked(acknowledgeNotice).mock.calls).toEqual(cases.map(({ who }) => [MUSIC.id, who]));
+		expect(jest.mocked(acknowledgeNotice).mock.calls).toEqual(cases.map(({ who }) => [NOTICE.id, who]));
 		expect(jest.mocked(noticeBoardFor).mock.calls.map(([view]) => view)).toEqual(cases.map(({ view }) => view));
 	});
 

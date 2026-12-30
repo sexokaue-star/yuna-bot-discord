@@ -17,15 +17,12 @@ lives in `STATUS_LIMITS` in `shared/src/status.ts`. Nine things about it are loa
   stretch with none is how an outage shows afterwards. Each heartbeat vouches for `HEARTBEAT_GRACE_MS` after it
   and no longer, so the last one before a crash cannot keep the bot "up" for ever. A status request that fails
   is itself the outage, and the page says so rather than showing an error.
-- **Outside services are recorded, never probed.** `fetchRaw` records every call it makes, `watchDiscordApi`
-  listens to discord.js's own REST responses, and yt-dlp's requests are recorded against YouTube or SoundCloud.
-  Nothing is contacted just to check, which keeps "Kurova never phones home" true. A 4xx, or a video that is
-  private or removed, is the service answering, so it does not count against it.
+- **Outside services are recorded, never probed.** `fetchRaw` records every call it makes and `watchDiscordApi`
+  listens to discord.js's own REST responses. Nothing is contacted just to check, which keeps "Kurova never
+  phones home" true. A 4xx is the service answering, so it does not count against it.
 - **Core and peripheral are different.** The gateway, the database, the event loop, memory and the Discord API
   can make the bot "down". A joke API or slow commands can only make it "degraded", because they cost features,
   not the bot.
-- **The music binaries are not on it.** A yt-dlp past its staleness limit marked every heartbeat degraded, so the
-  whole history went amber for a reason only the host could act on. `/music status` is where the host reads them.
 - **Being on Discord is asked of each shard**, through `connectedShards`. `client.isReady()` stays true for good once
   the bot has started, so a gateway outage read as the bot being online, here and in `/api/health`.
 - **Slow on the gateway starts past 150 ms** (`gatewaySlowMs`). This bot's gateway sits around 100 ms, and

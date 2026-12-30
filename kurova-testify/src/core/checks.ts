@@ -9,15 +9,12 @@ import { UserFacingError } from "@core/errors";
 import { durationIn, eitherOf, permissionList, readerLanguage, say } from "@core/language";
 import { findBlacklistEntry } from "@database/repositories/blacklistRepository";
 import { disabledGlobally, disabledInGuild } from "@database/repositories/commandToggleRepository";
-import { getMusicSettings } from "@database/repositories/musicSettingsRepository";
 import { reportOwnerAttempt } from "@lib/bot/ownerAudit.util";
 import { ownerContacts } from "@lib/bot/owners.util";
 import { CASINO_COMMAND, CASINO_SETTINGS_SUBCOMMAND, CASINO_STATS_SUBCOMMAND } from "@lib/casino/casino.constants";
 import { casinoRefusal, readCasinoSettings } from "@lib/casino/casinoSettings.util";
 import { ageRestricted } from "@lib/discord/channels.util";
 import { containsLink, linksBarred } from "@lib/moderation/contentFilter.util";
-import { MUSIC_SYSTEM_SUBCOMMAND } from "@lib/music/music.constants";
-import { musicRefusal, normaliseMusicSettings } from "@lib/music/musicSettings.util";
 import { type CasinoGame, isAlwaysEnabled, isCasinoGame, type RefusalReason } from "@testify/shared";
 
 interface TitledRefusal {
@@ -90,9 +87,6 @@ export async function checkCommand(
 		);
 		return refused("no_subcommand", say(language, "pickSubcommand", { subcommands: eitherOf(language, names) }));
 	}
-
-	const musicOff = await checkMusicSystem(interaction, command, subcommand);
-	if (musicOff !== null) return refused("music", musicOff);
 
 	const casinoClosed = await checkCasino(interaction, command, subcommand);
 	if (casinoClosed !== null) return refused("casino", casinoClosed);
@@ -238,17 +232,6 @@ export async function checkContextMenu(
 	return botMissing.length > 0 ? lacking(language, "iNeed", botMissing) : null;
 }
 
-/** The gates `/play` passes, for a control anybody may press to queue music. */
-export async function checkMusicControl(
-	client: TestifyClient,
-	who: { userId: string; guildId: string; member: CommandInput["member"] },
-): Promise<CheckFailure> {
-	const refused = await checkOpenControl(client, who, "play");
-	if (refused !== null) return refused;
-
-	return musicGate(who.guildId, who.member);
-}
-
 export async function checkCasinoPlay(
 	client: TestifyClient,
 	who: { userId: string; guildId: string },
@@ -299,36 +282,6 @@ function permissionsOf(member: NonNullable<CommandInput["member"]>): Permissions
 	return typeof member.permissions === "string"
 		? new PermissionsBitField(BigInt(member.permissions))
 		: new PermissionsBitField(member.permissions);
-}
-
-/** A slash interaction hands roles back as a manager; a raw API member hands back the ids themselves. */
-function roleIdsOf(member: CommandInput["member"]): string[] {
-	if (member === null) return [];
-	if (Array.isArray(member.roles)) return member.roles;
-
-	return [...member.roles.cache.keys()];
-}
-
-/** The music system's switch and DJ roles, which Manage Server always passes. */
-export async function musicGate(guildId: string, member: CommandInput["member"]): Promise<CheckFailure> {
-	const settings = normaliseMusicSettings(await getMusicSettings(guildId));
-
-	return musicRefusal(settings, {
-		roleIds: roleIdsOf(member),
-		manager: member !== null && permissionsOf(member).has(PermissionFlagsBits.ManageGuild),
-	});
-}
-
-/** Gated here so no music command can forget it; `/music system` is the way back in. */
-async function checkMusicSystem(
-	interaction: CommandInput,
-	command: Command,
-	subcommand: Subcommand | null,
-): Promise<CheckFailure> {
-	if (command.category !== "music" || interaction.guildId === null) return null;
-	if (subcommand?.name === MUSIC_SYSTEM_SUBCOMMAND) return null;
-
-	return musicGate(interaction.guildId, interaction.member);
 }
 
 /** The casino's switch and its per-game switches; settings and stats stay reachable while it is closed. */

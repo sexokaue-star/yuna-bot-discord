@@ -8,8 +8,7 @@ Não. Todos os recursos são gratuitos, sem plano premium.
 
 ### Qual é a diferença da Kurova para MEE6, Dyno ou Carl-bot?
 
-A Kurova cobre moderação, níveis, menus de cargos, tickets, registros e boas-vindas, além de economia, cassino e
-música — tudo em um bot só, com painel web. Todos os recursos são gratuitos.
+A Kurova cobre moderação, níveis, menus de cargos, tickets, registros e boas-vindas, além de economia e cassino — tudo em um bot só, com painel web. Todos os recursos são gratuitos.
 
 [A comparação com MEE6, Dyno e Carl-bot](comparison.pt.md) explica melhor.
 
@@ -36,6 +35,5 @@ Sim. Na tela **Comandos** do painel dá para desligar qualquer comando em um ser
 | --------------------- | -------------------------------------------------------- |
 | Comandos sumiram      | Recarregue o Discord e confira a tela Comandos do painel |
 | A Kurova não responde | Confira se ela pode ver e enviar mensagens naquele canal |
-| A música não toca     | Tente outra faixa ou troque a fonte de música no painel  |
 
 Ainda travado? Pergunte no [servidor de suporte](https://discord.gg/Vvsh3cpQKz).

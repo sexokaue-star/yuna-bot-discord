@@ -26,7 +26,6 @@ import { Lottery } from "@database/models/lottery.schema";
 import { ModCaseEntry, ModCaseSettings } from "@database/models/modCase.schema";
 import { DmLog, Softban, WarnLadderConfig, Warnings } from "@database/models/moderation.schema";
 import { ModmailSettingsConfig, ModmailThread } from "@database/models/modmail.schema";
-import { MusicSettingsConfig } from "@database/models/musicSettings.schema";
 import { BotNotice, NoticeAck, NoticeReader } from "@database/models/notice.schema";
 import { Profile } from "@database/models/profile.schema";
 import { ProfileHistory } from "@database/models/profileHistory.schema";
@@ -95,7 +94,6 @@ export const ERASURE = {
 	modcasesettings: { updatedBy: "anonymise" },
 	modmailsettings: { updatedBy: "anonymise" },
 	modmailthreads: { userId: "delete", closedBy: "anonymise" },
-	musicsettings: { updatedBy: "anonymise" },
 	noticeacks: { userId: "delete" },
 	noticereaders: { userId: "delete" },
 	Profile: { userId: "delete" },
@@ -239,7 +237,6 @@ export async function eraseUserData(userId: string): Promise<ErasedPost[]> {
 		InviteSettingsConfig.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),
 		ModCaseSettings.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),
 		ModmailSettingsConfig.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),
-		MusicSettingsConfig.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),
 		HoneypotConfig.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),
 		RaidSettingsConfig.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),
 		RoleMenu.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),

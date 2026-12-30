@@ -6,7 +6,6 @@ import { repoRoot } from "@core/paths";
 import { renderBoardImage } from "@lib/canvas/boardCard.util";
 import { blackjackTable, hiloTable } from "@lib/canvas/cardTable.util";
 import { diceStill } from "@lib/canvas/chanceArt.util";
-import { renderMusicCard } from "@lib/canvas/musicCard.util";
 import { renderRankCard } from "@lib/canvas/rankCard.util";
 import { rouletteBoard } from "@lib/canvas/rouletteTable.util";
 import { rouletteStill } from "@lib/canvas/rouletteWheel.util";
@@ -109,22 +108,6 @@ async function main(): Promise<void> {
 				memberCount: 1_284,
 				background: gradient(1024, 450, "#1e1b4b", "#0f766e"),
 			}),
-		),
-	);
-
-	save(
-		"now-playing.jpg",
-		await renderMusicCard(
-			{
-				url: "https://www.youtube.com/watch?v=example",
-				title: "Midnight City Lights",
-				author: "The Example Ensemble",
-				durationMs: 214_000,
-				thumbnail: null,
-				source: "youtube",
-				requestedBy: "Atlas",
-			},
-			gradient(640, 640, "#f97316", "#7c3aed"),
 		),
 	);
 

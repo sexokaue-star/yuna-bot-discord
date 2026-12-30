@@ -15,7 +15,6 @@ const TOPIC_EMOJI: Record<SupportTopic, string> = {
 	setup: "⚙️",
 	moderation: "🛡️",
 	community: "🎉",
-	music: "🎵",
 	troubleshooting: "🧰",
 	commands: "⌨️",
 };

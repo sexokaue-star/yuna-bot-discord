@@ -30,7 +30,6 @@ import {
 	startShardlens,
 	websiteLine,
 } from "@lib/bot";
-import { cachedBinaries } from "@lib/music/musicBinaries.util";
 import { BOT_FEATURE_KEYS, BOT_FEATURES, switchedOff } from "@testify/shared";
 
 /** Direct messages the JavaScript bot kept have no `createdAt`, so until they get one the 90-day expiry never deletes them. */
@@ -111,15 +110,6 @@ async function main(): Promise<void> {
 		(counts) =>
 			`${String(counts.commands)} commands · ${String(counts.menus)} right-click · ${String(counts.buttons)} buttons · ${String(counts.events)} events`,
 	);
-
-	if (!client.featuresOff.has("music")) {
-		await report.step(
-			"Music",
-			() => cachedBinaries(env),
-			(found) =>
-				`yt-dlp ${found.ytDlpVersion ?? "não encontrado"} · FFmpeg ${found.ffmpeg === null ? "não encontrado" : "pronto"}`,
-		);
-	}
 
 	await buildIndexes(logger);
 

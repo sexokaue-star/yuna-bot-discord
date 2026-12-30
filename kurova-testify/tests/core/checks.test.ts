@@ -1,12 +1,10 @@
 import { PermissionFlagsBits, PermissionsBitField } from "discord.js";
 import economy from "@commands/economy/create.command";
 import lottery from "@commands/economy/lottery.command";
-import realMusic from "@commands/music/music.command";
 import {
 	checkCasinoPlay,
 	checkCommand,
 	checkContextMenu,
-	checkMusicControl,
 	clearCooldowns,
 	OWNER_ONLY_REFUSAL,
 	refusalText,
@@ -44,17 +42,6 @@ jest.mock("@database/repositories/commandToggleRepository", () => ({
 	clearCommandToggleCache: jest.fn(),
 }));
 
-const musicSettings = jest.fn<Promise<{ enabled: boolean; djRoleIds: string[] } | null>, []>(() =>
-	Promise.resolve(null),
-);
-
-jest.mock("@database/repositories/musicSettingsRepository", () => ({
-	getMusicSettings: () => musicSettings(),
-	saveMusicSettings: jest.fn(),
-	clearMusicSettingsCache: jest.fn(),
-	purgeMusicSettings: jest.fn(),
-}));
-
 const casinoSettings = jest.fn<
 	Promise<{ enabled: boolean; disabledGames: string[]; minBet: number; maxBet: number | null } | null>,
 	[]
@@ -74,12 +61,12 @@ jest.mock("@database/repositories/casinoRepository", () => ({
 
 const plain = defineCommand({ name: "ping", description: "Pings.", category: "info", run: jest.fn() });
 
-const music = defineCommand({
-	name: "music",
-	description: "Controls the player.",
-	category: "music",
+const gated = defineCommand({
+	name: "gated",
+	description: "A panel with one guarded subcommand.",
+	category: "settings",
 	subcommands: [
-		{ name: "skip", description: "Skips.", run: jest.fn() },
+		{ name: "open", description: "Open to everybody.", run: jest.fn() },
 		{
 			name: "system",
 			description: "Settings.",
@@ -110,7 +97,6 @@ beforeEach(() => {
 	findBlacklistEntry.mockResolvedValue(null);
 	offGlobally.mockResolvedValue([]);
 	offInGuild.mockResolvedValue([]);
-	musicSettings.mockResolvedValue(null);
 	casinoSettings.mockResolvedValue(null);
 	antiLink.mockResolvedValue(null);
 });
@@ -335,11 +321,16 @@ describe("checkCommand", () => {
 				},
 			],
 			[
-				"music",
+				"casino",
 				() => {
-					musicSettings.mockResolvedValueOnce({ enabled: false, djRoleIds: [] });
-					const skip = createMockInteraction({ subcommand: "skip" });
-					return checkCommand(skip, music, createMockClient());
+					casinoSettings.mockResolvedValueOnce({ enabled: false, disabledGames: [], minBet: 1, maxBet: null });
+					const casino = defineCommand({
+						name: "casino",
+						description: "Games.",
+						category: "casino",
+						subcommands: [{ name: "roulette", description: "Spins.", run: jest.fn() }],
+					});
+					return checkCommand(createMockInteraction({ subcommand: "roulette" }), casino, createMockClient());
 				},
 			],
 			[
@@ -443,41 +434,6 @@ describe("commands that have been switched off", () => {
 	});
 });
 
-describe("the music system's own switch", () => {
-	const skipping = { subcommand: "skip" } as const;
-
-	/** Turning it off has to be reversible from inside Discord, or the server has no way back. */
-	it("still lets the real `/music system` through while the system is off", async () => {
-		musicSettings.mockResolvedValue({ enabled: false, djRoleIds: [] });
-		const interaction = createMockInteraction({
-			subcommand: "system",
-			overrides: memberWith(PermissionsBitField.All),
-		});
-
-		expect(await refusalFor(interaction, realMusic)).toBeNull();
-	});
-
-	it("refuses somebody holding none of the DJ roles", async () => {
-		musicSettings.mockResolvedValue({ enabled: true, djRoleIds: ["dj-role"] });
-		const interaction = createMockInteraction({ ...skipping, overrides: memberWith(0n, ["other-role"]) });
-
-		expect(await refusalFor(interaction, music)).toContain("DJ role");
-	});
-
-	it("lets somebody holding one of them through", async () => {
-		musicSettings.mockResolvedValue({ enabled: true, djRoleIds: ["dj-role"] });
-		const interaction = createMockInteraction({ ...skipping, overrides: memberWith(0n, ["dj-role"]) });
-
-		expect(await refusalFor(interaction, music)).toBeNull();
-	});
-
-	it("never applies the gate to a command outside the music category", async () => {
-		musicSettings.mockResolvedValue({ enabled: false, djRoleIds: [] });
-
-		expect(await refusalFor(createMockInteraction(), plain)).toBeNull();
-	});
-});
-
 describe("a prefix run that names no subcommand the command has", () => {
 	const role = defineCommand({
 		name: "role",
@@ -521,14 +477,14 @@ describe("a prefix run that names no subcommand the command has", () => {
 		expect(await refusalFor(typed(welcome, ["nonsense"]), welcome, client)).toContain("`add` or `remove`");
 	});
 
-	/** The music and casino gates read the subcommand before the permissions do, and threw there first. */
-	it("is refused by the commands the music and casino gates look at too", async () => {
+	/** The casino gate reads the subcommand before the permissions do, and threw there first. */
+	it("is refused by the command the casino gate looks at too", async () => {
 		const refusals = await Promise.all(
-			[music, casino].map((command) => refusalFor(typed(command, ["nonsense"]), command)),
+			[gated, casino].map((command) => refusalFor(typed(command, ["nonsense"]), command)),
 		);
 
 		expect(refusals).toEqual([
-			"That command needs one of these after its name: `skip` or `system`.",
+			"That command needs one of these after its name: `open` or `system`.",
 			"That command needs one of these after its name: `roulette`.",
 		]);
 	});
@@ -538,10 +494,10 @@ describe("a subcommand that needs its own permissions", () => {
 	const running = (subcommand: string, permissions = 0n) =>
 		createMockInteraction({ subcommand, overrides: memberWith(permissions) });
 
-	/** `/music` is open to everybody, so the permission belongs to the one subcommand rather than the command. */
+	/** The command is open to everybody, so the permission belongs to the one subcommand rather than the command. */
 	it("refuses that subcommand to somebody without them, and leaves the others open", async () => {
-		expect(await refusalFor(running("system"), music)).toContain("manage guild");
-		expect(await refusalFor(running("skip"), music)).toBeNull();
+		expect(await refusalFor(running("system"), gated)).toContain("manage guild");
+		expect(await refusalFor(running("open"), gated)).toBeNull();
 	});
 
 	/** A member could once delete the server's lottery, pot and all, because only the dashboard checked. */
@@ -558,53 +514,6 @@ describe("a subcommand that needs its own permissions", () => {
 	it("asks Manage Roles, not Manage Server, of shop-role", async () => {
 		expect(await refusalFor(running("shop-role", PermissionFlagsBits.ManageGuild), economy)).toContain("manage roles");
 		expect(await refusalFor(running("shop-role", PermissionFlagsBits.ManageRoles), economy)).toBeNull();
-	});
-});
-
-/** The Add to queue button can be pressed by anybody, so it has to pass what `/play` itself would have to. */
-describe("checkMusicControl", () => {
-	const guildId = "300000000000000001";
-	const plainMember = { roles: ["role-listener"], permissions: "0" };
-	const manager = { roles: [], permissions: String(PermissionFlagsBits.ManageGuild) };
-
-	const ask = (member: object, client = createMockClient()) =>
-		checkMusicControl(client, { userId: USER_ID, guildId, member: member as never });
-
-	it("lets a member through where music is on and open", async () => {
-		await expect(ask(plainMember)).resolves.toBeNull();
-	});
-
-	it("refuses while the bot is paused", async () => {
-		const client = createMockClient();
-		client.paused = true;
-
-		await expect(ask(plainMember, client)).resolves.toMatch(/paused/);
-	});
-
-	it("refuses a blacklisted account", async () => {
-		findBlacklistEntry.mockResolvedValueOnce({ reason: "spam" });
-
-		expect(refusalText((await ask(plainMember))!)).toMatch(/blocked/);
-	});
-
-	it("refuses when /play is switched off in the server", async () => {
-		offInGuild.mockResolvedValueOnce(["play"]);
-
-		await expect(ask(plainMember)).resolves.toMatch(/switched off/);
-	});
-
-	it("refuses when the music system is off, for a manager too", async () => {
-		musicSettings.mockResolvedValue({ enabled: false, djRoleIds: [] });
-
-		await expect(ask(manager)).resolves.toMatch(/music system is switched off/);
-	});
-
-	it("holds a member without a DJ role back, and lets a manager through", async () => {
-		musicSettings.mockResolvedValue({ enabled: true, djRoleIds: ["role-dj"] });
-
-		await expect(ask(plainMember)).resolves.toMatch(/DJ role/);
-		await expect(ask(manager)).resolves.toBeNull();
-		await expect(ask({ roles: ["role-dj"], permissions: "0" })).resolves.toBeNull();
 	});
 });
 

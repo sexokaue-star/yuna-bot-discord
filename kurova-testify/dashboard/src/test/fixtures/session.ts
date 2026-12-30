@@ -125,7 +125,7 @@ export const accountSessions: AccountSession[] = [
 ];
 
 export const accountProfile: AccountProfile = {
-	about: "I run the music nights.",
+	about: "I run the game nights.",
 	favouriteSong: "Clair de Lune",
 	favouriteGame: null,
 	hobbies: "Climbing",

@@ -153,7 +153,7 @@ export const usageReport: UsageReport = {
 	detailDays: 30,
 	countedBefore: 0,
 	slowest: [
-		{ command: "music", category: "music", menu: false, runs: 40, typicalMs: 850, slowMs: 4_200 },
+		{ command: "casino", category: "casino", menu: false, runs: 40, typicalMs: 850, slowMs: 4_200 },
 		{ command: "rank", category: "levelling", menu: false, runs: 1_300, typicalMs: 90, slowMs: 310 },
 	],
 	screens: [
@@ -184,7 +184,7 @@ export const guildUsage: GuildUsageReport = {
 	],
 	commands: [
 		{ command: "rank", category: "levelling", menu: false, count: 600, failures: 1 },
-		{ command: "music", category: "music", menu: false, count: 300, failures: 8 },
+		{ command: "casino", category: "casino", menu: false, count: 300, failures: 8 },
 	],
 	dashboardViews: 12,
 	people: 2,
@@ -387,7 +387,7 @@ export const directMessagePage: DirectMessagePage = {
 			id: "66a1f0c0e4b0a1b2c3d4e6a1",
 			at: "2026-07-31T11:58:00.000Z",
 			author: { id: "100000000000000003", tag: "riley", avatarUrl: null },
-			content: "Hi, the music stopped in my server. Can you look?",
+			content: "Hi, the levelling stopped in my server. Can you look?",
 			attachmentUrls: ["https://cdn.discordapp.com/attachments/1/2/log.txt"],
 		},
 	],

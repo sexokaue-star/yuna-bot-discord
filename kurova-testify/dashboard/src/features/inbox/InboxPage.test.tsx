@@ -22,7 +22,7 @@ describe("the inbox", () => {
 		expect(await screen.findByText("6 things need you.")).toBeInTheDocument();
 		expect(screen.getByRole("link", { name: /Ticket 12/ })).toHaveAttribute("href", `/guilds/${GUILD}/tickets`);
 		expect(screen.getByRole("link", { name: "2 more" })).toHaveAttribute("href", `/guilds/${GUILD}/tickets`);
-		expect(screen.getByRole("link", { name: /Idea 4: A music quiz night/ })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: /Idea 4: A quiz night/ })).toHaveAttribute(
 			"href",
 			`/guilds/${GUILD}/ideas`,
 		);

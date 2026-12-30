@@ -24,7 +24,6 @@ the failure can be found in the logs.
 | The bot doesn't answer at all         | [The bot is not answering](/docs/guides/bot-not-responding)                                 |
 | "You need" or "I need" a permission   | [Missing permissions](/docs/guides/missing-permissions)                                     |
 | The bot can't give or remove a role   | Move its role higher: [role order](/docs/guides/role-order)                                 |
-| Music won't play                      | [Music is not playing](/docs/guides/music-not-playing)                                      |
 | A change on the dashboard didn't save | [A change did not save](/docs/guides/dashboard-changes-not-saving)                          |
 
 ## Running your own copy
@@ -37,7 +36,6 @@ the failure can be found in the logs.
 | `Node could not look up the database's address`   | Your DNS can't resolve the Atlas address. Try another network, or the non-SRV string |
 | `EBADENGINE` during install                       | Your Node is older than 24.11. Run `nvm use`                                         |
 | Commands that no longer exist still show          | Run `npm run commands:clear`, then start the bot again                               |
-| `Sign in to confirm you're not a bot`             | YouTube is refusing your host. Update yt-dlp, or set `/play` to SoundCloud only      |
 
 More in [Questions and troubleshooting](https://github.com/Kkkermit/Kurova/blob/main/docs/faq.md), and in
 [`docs/hosting.md`](https://github.com/Kkkermit/Kurova/blob/main/docs/hosting.md).

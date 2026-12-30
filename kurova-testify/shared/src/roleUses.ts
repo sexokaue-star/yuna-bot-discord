@@ -4,7 +4,6 @@ export type RoleUse =
 	| { kind: "levelIgnored" }
 	| { kind: "joinRole" }
 	| { kind: "roleMenu"; menuId: string; title: string }
-	| { kind: "dj" }
 	| { kind: "ticketStaff" }
 	| { kind: "raidPing" }
 	| { kind: "verified" }

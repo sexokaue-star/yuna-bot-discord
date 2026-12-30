@@ -18,7 +18,6 @@ import { purgeIdeas } from "@database/repositories/ideaRepository";
 import { purgeInvites } from "@database/repositories/inviteRepository";
 import { purgeWarnLadder } from "@database/repositories/moderationRepository";
 import { purgeModmail } from "@database/repositories/modmailRepository";
-import { purgeMusicSettings } from "@database/repositories/musicSettingsRepository";
 import { purgePrefix } from "@database/repositories/prefixRepository";
 import { purgeRaidSettings } from "@database/repositories/raidRepository";
 import { purgeRoleMenus } from "@database/repositories/roleMenuRepository";
@@ -60,7 +59,6 @@ export async function purgeGuild(guildId: string): Promise<void> {
 		purgeTreasure(guildId),
 		purgePrefix(guildId),
 		purgeCommandToggles(guildId),
-		purgeMusicSettings(guildId),
 		purgeRoleMenus(guildId),
 		purgeIdeas(guildId),
 		purgeStarboard(guildId),

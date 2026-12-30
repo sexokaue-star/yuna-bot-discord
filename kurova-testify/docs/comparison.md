@@ -37,8 +37,6 @@ Kurova is one bot for what many servers add several bots for:
 - **Community:** welcome cards, role menus, giveaways, a starboard, an idea board, reminders, birthdays, polls,
   auto-responders, scheduled messages and voice channels created on join
 - **Economy and casino:** wallets, jobs, a shop, pets, leaderboards, roulette, blackjack, slots and more
-- **Music:** YouTube and SoundCloud, controlled from one panel. Spotify links can't be played, because Spotify's audio
-  is protected
 
 [What Kurova does](features.md) lists every feature, and [the command list](commands.md) every command.
 

@@ -10,10 +10,8 @@ import {
 	ACTION_LABELS,
 	CHANGE_WAY_LABELS,
 	labelOf,
-	MUSIC_REASON_LABELS,
 	PARTNER_PLACE_LABELS,
 	REFUSAL_LABELS,
-	sourceName,
 	SUPPORT_WAY_LABELS,
 	tallyBars,
 	type Bars,
@@ -52,36 +50,6 @@ export function ActivityView({ days }: { days: number }): React.JSX.Element {
 					)}
 
 					<div className="grid items-start gap-4 lg:grid-cols-2">
-						<Panel
-							title={t("owner.usageSections.music")}
-							hint={t("owner.usageSections.musicSummary", {
-								played: report.music.played,
-								skipped: report.music.skipped,
-								refused: report.music.refused,
-							})}
-						>
-							<UsageBars
-								tint="bg-destructive/15"
-								empty={t("owner.usageSections.noMusicProblems")}
-								rows={report.music.causes.map((row) => ({
-									id: `${row.source}/${row.reason}`,
-									label: t("owner.usageSections.causeLabel", {
-										source: sourceName(row.source, t),
-										reason: labelOf(MUSIC_REASON_LABELS, row.reason, t),
-									}),
-									count: row.count,
-								}))}
-							/>
-						</Panel>
-
-						<Panel title={t("owner.usageSections.musicSources")} hint={t("owner.usageSections.musicSourcesHint")}>
-							<UsageBars
-								tint="bg-hue-pink/20"
-								empty={t("owner.usageSections.noTracks")}
-								rows={tallyBars(report.music.sources, (key) => sourceName(key, t))}
-							/>
-						</Panel>
-
 						<Panel
 							title={t("owner.usageSections.desk")}
 							hint={t("owner.usageSections.deskSummary", {
@@ -161,7 +129,7 @@ export function ActivityView({ days }: { days: number }): React.JSX.Element {
 							</Panel>
 						)}
 
-						{/* Wide after the eight paired panels, like the partner one, so neither leaves half a row empty. */}
+						{/* Wide after the six paired panels, like the partner one, so neither leaves half a row empty. */}
 						<Panel wide title={t("owner.usageSections.automatic")} hint={t("owner.usageSections.automaticHint")}>
 							<UsageBars
 								tint="bg-hue-violet/20"

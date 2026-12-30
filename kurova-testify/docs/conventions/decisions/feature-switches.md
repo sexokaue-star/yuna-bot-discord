@@ -1,7 +1,7 @@
 # A host switches a feature off with one setting, and each feature is declared once
 
-`DISABLED_FEATURES=music,casino` runs the bot without them. `BOT_FEATURES` in `shared/src/botFeatures.ts` is the one
-place that says what each of the seventeen owns: its commands (or `command subcommand`, for `/leaderboard`, `/give`
+`DISABLED_FEATURES=casino,lottery` runs the bot without them. `BOT_FEATURES` in `shared/src/botFeatures.ts` is the one
+place that says what each of the sixteen owns: its commands (or `command subcommand`, for `/leaderboard`, `/give`
 and `/reset`, which two features share), buttons, right-click actions, message handlers, events by file name, jobs by
 timer name, API routes, dashboard screens, help articles and overview rows. Six things about it are load-bearing:
 
@@ -19,7 +19,7 @@ timer name, API routes, dashboard screens, help articles and overview rows. Six 
   show, and the Changes page offers no Put back that its route would refuse.
 - **The page learns it from `/api/site`.** `useFeaturesOff` reads `featuresOff` there, and `navigationFor` — so the
   sidebar, quick search, the help page and the access picker — `RequireGuild`, which draws a notice for an off screen
-  and asks the API nothing, backups, the boards, the owner console's music card, the landing page and the docs'
+  and asks the API nothing, backups, the boards, the landing page and the docs'
   command list (`withoutSwitchedOff`) all follow it.
 - **A feature that needs another goes with it.** Casino, lottery and treasure take their money from the economy, so
   `switchedOff` adds them and the start-up log names each. An unknown name fails start-up with the list of real ones.

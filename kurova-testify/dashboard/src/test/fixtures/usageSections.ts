@@ -83,13 +83,6 @@ export const panels: PanelsReport = {
 export const activity: BotActivityReport = {
 	days: 30,
 	detailDays: 7,
-	music: {
-		played: 50,
-		skipped: 4,
-		refused: 9,
-		sources: [{ key: "youtube", count: 50 }],
-		causes: [{ source: "youtube", reason: "bot-check", count: 9 }],
-	},
 	support: {
 		answered: 20,
 		refused: 5,

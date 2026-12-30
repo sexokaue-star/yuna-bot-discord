@@ -212,18 +212,10 @@ describe("panelsReport", () => {
 });
 
 describe("botActivityReport", () => {
-	it("totals each event from its own rollup and splits the music causes by service and reason", async () => {
+	it("totals each event from its own rollup", async () => {
 		collector((spec) => {
 			if (spec.kind === "series") {
-				return spec.name === "music_played" ? points([["2026-11-14T00:00:00", null, 3]]) : points([]);
-			}
-			if (spec.name === "music_refused" && spec.prop === "cause") {
-				return {
-					values: [
-						{ value: "youtube/bot-check", count: 4 },
-						{ value: "broken", count: 1 },
-					],
-				};
+				return spec.name === "command_refused" ? points([["2026-11-14T00:00:00", null, 3]]) : points([]);
 			}
 			if (spec.name === "command_refused" && spec.prop === "reason")
 				return { values: [{ value: "cooldown", count: 2 }] };
@@ -236,11 +228,7 @@ describe("botActivityReport", () => {
 		const report = await botActivityReport(clientFor(), 30, NOW);
 
 		expect(report.events).toEqual([{ name: "level_up", count: 9, people: 0, lastAt: "2026-11-15T11:00:00.000Z" }]);
-		expect(report.music).toMatchObject({
-			played: 3,
-			skipped: 0,
-			causes: [{ source: "youtube", reason: "bot-check", count: 4 }],
-		});
+		expect(report.refusals.total).toBe(3);
 		expect(report.refusals.reasons).toEqual([{ key: "cooldown", count: 2 }]);
 		expect(report.automatic.map((row) => row.action)).toContain("raid_hold");
 		expect(report.detailDays).toBe(7);

@@ -3,7 +3,7 @@ import { describeValue, restoreLines } from "@/features/changes/restore.utils";
 import { t } from "@/test/english";
 
 const channels = [{ id: "400000000000000001", name: "welcome" }] as ChannelSummary[];
-const roles = [{ id: "300000000000000001", name: "DJ" }] as RoleSummary[];
+const roles = [{ id: "300000000000000001", name: "Helpers" }] as RoleSummary[];
 const lookups = { channels, roles, t };
 
 describe("describeValue", () => {
@@ -11,13 +11,13 @@ describe("describeValue", () => {
 	it("words every kind of stored value as the setting's page would", () => {
 		const cases: [field: string, value: unknown, expected: string][] = [
 			["channelId", null, "Not set"],
-			["djRoleIds", [], "Not set"],
+			["roleIds", [], "Not set"],
 			["enabled", true, "On"],
 			["selfStar", false, "Off"],
 			["channelId", "400000000000000001", "#welcome"],
 			["logChannelId", "400000000000000009", "a deleted channel"],
-			["djRoleIds", ["300000000000000001", "300000000000000009"], "DJ, A deleted role"],
-			["pingRoleId", "300000000000000001", "DJ"],
+			["roleIds", ["300000000000000001", "300000000000000009"], "Helpers, A deleted role"],
+			["pingRoleId", "300000000000000001", "Helpers"],
 			["style", "card", "Image card"],
 			["frequency", "weekly", "Every week"],
 			["bypassPermission", "ManageMessages", "Manage Messages"],

@@ -5,13 +5,13 @@ import { http, HttpResponse } from "msw";
 import { NoticeBanner } from "@/features/notices/components/NoticeBanner";
 import { NotificationsPage } from "@/features/notices/NotificationsPage";
 import { expectNoViolations } from "@/test/axe";
-import { musicNotice } from "@/test/fixtures/bot";
+import { outageNotice } from "@/test/fixtures/bot";
 import { me } from "@/test/fixtures/session";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/setup";
 
 const OLDER: FeedNotice = {
-	...musicNotice,
+	...outageNotice,
 	id: "b".repeat(24),
 	title: "Casino maintenance",
 	body: "Blackjack is back.",
@@ -34,11 +34,11 @@ describe("the notifications page", () => {
 	/** Reading the page is reading them, and the badges stay put while they are read rather than vanishing. */
 	it("marks what is new, then marks it read once, keeping the badge", async () => {
 		const seen = { count: 0 };
-		feedOf({ notices: [musicNotice, OLDER], unread: 1 }, seen);
+		feedOf({ notices: [outageNotice, OLDER], unread: 1 }, seen);
 
 		const { container } = renderWithProviders(<NotificationsPage />, { path: "/notifications" });
 
-		const newest = (await screen.findByRole("heading", { name: "Music is down" })).closest("li");
+		const newest = (await screen.findByRole("heading", { name: "Levelling is down" })).closest("li");
 		const older = screen.getByRole("heading", { name: "Casino maintenance" }).closest("li");
 		await waitFor(() => {
 			expect(seen.count).toBe(1);
@@ -70,7 +70,7 @@ describe("the notifications page", () => {
 	});
 
 	it("says when one comes down", async () => {
-		feedOf({ notices: [{ ...musicNotice, endsAt: "2026-11-02T09:00:00.000Z" }], unread: 0 });
+		feedOf({ notices: [{ ...outageNotice, endsAt: "2026-11-02T09:00:00.000Z" }], unread: 0 });
 
 		renderWithProviders(<NotificationsPage />, { path: "/notifications" });
 
@@ -130,16 +130,16 @@ describe("the thumbs up on a notification", () => {
 	const card = (title: string): HTMLElement =>
 		screen.getByRole("heading", { name: title }).closest("li") as HTMLElement;
 
-	async function thumbsUp(name: RegExp, title = "Music is down"): Promise<HTMLElement> {
+	async function thumbsUp(name: RegExp, title = "Levelling is down"): Promise<HTMLElement> {
 		await screen.findByRole("heading", { name: title });
 		return within(card(title)).getByRole("button", { name });
 	}
 
-	const given = { notices: [{ ...musicNotice, ackCount: 4, acknowledged: true }], unread: 0 };
+	const given = { notices: [{ ...outageNotice, ackCount: 4, acknowledged: true }], unread: 0 };
 
 	/** The count is the button's whole visible text, so its name has to say what pressing it does and include the count. */
 	it("sits on each notification with its count, named for what pressing it does", async () => {
-		feedOf({ notices: [musicNotice, OLDER], unread: 0 });
+		feedOf({ notices: [outageNotice, OLDER], unread: 0 });
 
 		renderWithProviders(<NotificationsPage />, { path: "/notifications" });
 
@@ -151,7 +151,7 @@ describe("the thumbs up on a notification", () => {
 
 	/** Two clicks before the first one draws once sent two requests. */
 	it("shows the thumbs up as given straight away, and sends it once however fast it is pressed", async () => {
-		feedOf({ notices: [musicNotice], unread: 0 });
+		feedOf({ notices: [outageNotice], unread: 0 });
 		const reply = held(() => HttpResponse.json(given));
 		const sent = acks(() => reply.answer);
 		renderWithProviders(<NotificationsPage />, { path: "/notifications" });
@@ -166,15 +166,15 @@ describe("the thumbs up on a notification", () => {
 		reply.release();
 		expect(await thumbsUp(/^You gave this a thumbs up \(4 so far\)$/)).toBeInTheDocument();
 		await waitFor(() => {
-			expect(sent.noticeIds).toEqual([musicNotice.id]);
+			expect(sent.noticeIds).toEqual([outageNotice.id]);
 		});
 	});
 
 	/** Marking them read answered with the feed from before the press, and took the thumbs up back off the page. */
 	it("keeps a thumbs up given while the page was marking them read", async () => {
-		const seen = held(() => HttpResponse.json({ notices: [musicNotice], unread: 0 }));
+		const seen = held(() => HttpResponse.json({ notices: [outageNotice], unread: 0 }));
 		server.use(
-			http.get("/api/notices", () => HttpResponse.json({ notices: [musicNotice], unread: 1 })),
+			http.get("/api/notices", () => HttpResponse.json({ notices: [outageNotice], unread: 1 })),
 			http.post("/api/notices/seen", () => seen.answer),
 		);
 		acks(() => HttpResponse.json({ ...given, unread: 1 }));
@@ -194,7 +194,7 @@ describe("the thumbs up on a notification", () => {
 
 	it("takes back a thumbs up the server refuses, and says why beside it", async () => {
 		const user = userEvent.setup();
-		feedOf({ notices: [musicNotice, OLDER], unread: 0 });
+		feedOf({ notices: [outageNotice, OLDER], unread: 0 });
 		acks(() =>
 			HttpResponse.json({ error: { code: "internal", message: "Something went wrong on our side." } }, { status: 500 }),
 		);
@@ -202,7 +202,7 @@ describe("the thumbs up on a notification", () => {
 
 		await user.click(await thumbsUp(/^Give this a thumbs up/));
 
-		expect(await within(card("Music is down")).findByText("Something went wrong on our side.")).toBeInTheDocument();
+		expect(await within(card("Levelling is down")).findByText("Something went wrong on our side.")).toBeInTheDocument();
 		expect(await thumbsUp(/^Give this a thumbs up \(3 so far\)$/)).toBeInTheDocument();
 		expect(within(card("Casino maintenance")).queryByText("Something went wrong on our side.")).toBeNull();
 	});
@@ -213,7 +213,7 @@ describe("the thumbs up on a notification", () => {
 		let removed = false;
 		server.use(
 			http.get("/api/notices", () =>
-				HttpResponse.json({ notices: removed ? [OLDER] : [musicNotice, OLDER], unread: 0 }),
+				HttpResponse.json({ notices: removed ? [OLDER] : [outageNotice, OLDER], unread: 0 }),
 			),
 		);
 		acks(() => {
@@ -228,7 +228,7 @@ describe("the thumbs up on a notification", () => {
 		await user.click(await thumbsUp(/^Give this a thumbs up/));
 
 		await waitFor(() => {
-			expect(screen.queryByRole("heading", { name: "Music is down" })).toBeNull();
+			expect(screen.queryByRole("heading", { name: "Levelling is down" })).toBeNull();
 		});
 		expect(within(card("Casino maintenance")).getByRole("button", { name: /thumbs up/ })).toHaveFocus();
 	});
@@ -236,7 +236,7 @@ describe("the thumbs up on a notification", () => {
 
 describe("the notifications banner", () => {
 	it("counts what is new and links to it", async () => {
-		feedOf({ notices: [musicNotice], unread: 1 });
+		feedOf({ notices: [outageNotice], unread: 1 });
 
 		renderWithProviders(<NoticeBanner />, { path: "/guilds" });
 
@@ -251,7 +251,7 @@ describe("the notifications banner", () => {
 			["/guilds", 0],
 			["/notifications", 1],
 		] as const) {
-			feedOf({ notices: [musicNotice], unread });
+			feedOf({ notices: [outageNotice], unread });
 			const { client, unmount } = renderWithProviders(<NoticeBanner />, { path });
 			await waitFor(() => {
 				expect(client.getQueryData(["notices"])).toBeDefined();

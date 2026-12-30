@@ -1,7 +1,7 @@
 # The owners' notifications are mentioned once, and only the owners change them
 
 `/bot-notifications` and the dashboard's **Notifications** page show what the bot's owners want everybody to know —
-music being down, say. The owners post, edit and remove them from the same command's panel and from the owner
+a feature being down, say. The owners post, edit and remove them from the same command's panel and from the owner
 console's Notifications tab (`/owner?tab=notifications`), both through `src/lib/notices/`. Seven things about it are
 load-bearing:
 
@@ -15,7 +15,7 @@ load-bearing:
   of commands from asking the database each time. A hint that cannot be given — a command that answered with a form —
   is not recorded, so the next command tries again.
 - **Editing tells nobody again; Tell everybody again does.** `publishedAt` moves only when a notification is posted
-  and on `notifyAgain`, so fixing a typo does not interrupt everybody who already read it, and music coming back can.
+  and on `notifyAgain`, so fixing a typo does not interrupt everybody who already read it, and a feature coming back can.
 - **At most `NOTICE_LIMITS.maxActive` (5) are up or waiting at once.** The owners' board shows every one whole in one
   Components V2 message, five at their longest stay inside Discord's 4,000 characters (a test pins it), and a sixth is
   refused on both surfaces. Every post goes out through `withoutPings`, so `@everyone` in a notification pings nobody.

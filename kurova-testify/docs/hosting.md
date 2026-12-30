@@ -121,8 +121,8 @@ since sign-in then breaks for everybody else.
 
 ## What is in the image
 
-Three stages. The first installs everything and builds the shared package, the bot and the SPA; the second fetches
-yt-dlp; the last keeps only what runs.
+Two stages. The first installs everything and builds the shared package, the bot and the SPA; the last keeps only
+what runs.
 
 - **The dashboard's React tree is not installed at runtime.** It is a build-time dependency: the API serves the
   compiled assets as static files. The runtime install is
@@ -133,21 +133,9 @@ yt-dlp; the last keeps only what runs.
   of the image.
 - **Install scripts are skipped.** `prepare` runs husky, which needs a `.git` the build context does not carry;
   `build:shared` is invoked explicitly instead.
-- **FFmpeg and yt-dlp are installed by the image, not by npm.** They have to be: the skipped install scripts
-  are exactly what the optional `ffmpeg-static` and `youtube-dl-exec` packages use to fetch their binaries, so
-  in a container they would install and stay empty. FFmpeg comes from apt; yt-dlp is downloaded from its newest
-  release, the build for the image's own architecture, because Debian's build is far too old to track YouTube. The
-  download happens in a stage of its own, so curl never reaches the image, and is checked against the SHA-256 list
-  that same release publishes: a binary that does not match fails the build. The build then runs `yt-dlp --version`,
-  so one that cannot start fails the image rather than the first `/play`. This adds roughly 100 MB.
 - **The first stage runs on the builder's own platform.** Everything it hands on is JavaScript and CSS, so an
   `arm64` image only emulates the last stage, which builds nothing.
 - **It runs as the `node` user**, not root.
-- **Music writes only to the system's temporary folder, and only a little.** No song is ever saved as a file:
-  yt-dlp streams it into memory, up to 16 MB for each server that is playing. A SoundCloud stream arrives in
-  pieces, which yt-dlp writes one at a time into a folder of its own under `/tmp` and deletes as each is passed
-  on, and the folder goes when the track ends. A folder a crash left behind is removed the next time the bot
-  starts. A container run with `read_only: true` needs `tmpfs: /tmp` for that.
 - **No secret is baked in.** `.env` is excluded from the build context and configuration arrives through the
   environment, so the image is safe to push to a registry.
 
@@ -157,22 +145,19 @@ The layout of the final image matters: the API resolves the SPA at `../../dashbo
 ## Hosting it somewhere other than your own machine
 
 **It has to be a host that runs a container or a long-lived process.** A Discord bot holds a gateway WebSocket
-open for its whole life, and a voice connection on top of that — so anything serverless is structurally out:
+open for its whole life — so anything serverless is structurally out:
 
-| Host                                    | Works | Why                                                                                                      |
-| --------------------------------------- | :---: | -------------------------------------------------------------------------------------------------------- |
-| Railway, Fly.io, Render, a VPS, Docker  |  Yes  | Long-running container; the Dockerfile brings both binaries                                              |
-| Blip Host                               |  Yes  | Paid, and sets it up for you. Builds from source, with music off by default; see [Blip Host](#blip-host) |
-| **Vercel, Netlify, Cloudflare Workers** |  No   | Serverless. No persistent socket, and no voice at all                                                    |
+| Host                                    | Works | Why                                                                           |
+| --------------------------------------- | :---: | ----------------------------------------------------------------------------- |
+| Railway, Fly.io, Render, a VPS, Docker  |  Yes  | Long-running container                                                        |
+| Blip Host                               |  Yes  | Paid, and sets it up for you. Builds from source; see [Blip Host](#blip-host) |
+| **Vercel, Netlify, Cloudflare Workers** |  No   | Serverless. No persistent socket                                              |
 
 On **Railway** and anything else that builds from a `Dockerfile`, point it at this repository and there is
-nothing else to do — FFmpeg and yt-dlp are in the image, so `MUSIC_YTDLP_PATH` and `MUSIC_FFMPEG_PATH` stay
-blank. If a host builds with Nixpacks instead of the `Dockerfile`, add `ffmpeg` to its packages and set
-`MUSIC_YTDLP_PATH` to wherever you put yt-dlp, or force the Dockerfile build.
+nothing else to do.
 
 Vercel is worth being explicit about, because people ask: it can host Discord _HTTP interaction_ endpoints —
-webhook-delivered slash commands — but not a gateway client, and a serverless function cannot hold a voice
-connection open. There is no configuration that makes this bot run there.
+webhook-delivered slash commands — but not a gateway client. There is no configuration that makes this bot run there.
 
 ### Your settings on Railway
 
@@ -230,7 +215,6 @@ What to check before you pay:
   proxy, which decrypts it. That includes the bot's token, the messages it sees and the dashboard's sign-in.
   [Its terms](https://bliphost.com/legal/terms) say so, and say the content is not logged or sold, but this is how every
   bot there runs, not an exception.
-- **Music is off there by default.**
 - **It builds from source, not from the `Dockerfile`,** so the host has no emoji or Chinese, Japanese and Korean fonts
   of its own. The bot brings its own for those, so rank and welcome cards draw them rather than boxes.
 - **Memory.** Kurova uses about 240 MB just after it starts, before anyone uses it, so pick a plan with room above
@@ -286,7 +270,6 @@ to reap orphaned processes.
 | `401 Unauthorized` fetching `docker/dockerfile:1`    | A stale Docker Hub login. `docker logout`, or sign in again in Docker Desktop |
 | `npm ci` … `Missing: … from lock file`               | `npm install` rewrote the lockfile. `git checkout -- package-lock.json`       |
 | `Database` fails with `localhost` in the address     | `localhost` is the bot's own container. Remove `MONGODB_URI` to use `mongo`   |
-| `Permission denied: '--Frag1.part'` playing music    | yt-dlp cannot write to `/tmp`. On a read-only container, add `tmpfs: /tmp`    |
 | `[DATABASE] MongoDB is full`                         | Nothing can be saved. See [below](#when-the-database-is-full)                 |
 
 ### When the database is full
@@ -319,8 +302,7 @@ Discord. Separately, in a Linux sandbox:
 - **The health check runs in the image.** Docker reads it from the image, runs it as the `node` user, reports
   `healthy` against a listener that answers like a ready bot, and fails it with nothing listening; with the website
   and the dashboard both off it passes.
-- **The release workflow passes `actionlint`**, and the architecture switch picks `yt-dlp_linux` for `amd64` and
-  `yt-dlp_linux_aarch64` for `arm64`, both of which yt-dlp publishes.
+- **The release workflow passes `actionlint`.**
 
 Still untested: the health check against a bot really connected to Discord, the published `arm64` image on ARM
 hardware, and the base image tag, which is not pinned to a digest.
