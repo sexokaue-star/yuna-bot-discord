@@ -98,7 +98,7 @@ export function inviterGreeting(facts: GreetingFacts): MessageCreateOptions {
 	const server = escapeMarkdown(facts.server);
 	const setUp =
 		facts.setupUrl === null
-			? "**Configure** — cada recurso tem um comando de configuração, e `/ajuda` lista todos por categoria."
+			? "**Configure** — a configuração fica no painel web, aberto com `/painel`."
 			: "**Configure** — a lista de configuração do painel escolhe canais de boas-vindas, registros e muito mais em poucos cliques.";
 
 	const lines = [

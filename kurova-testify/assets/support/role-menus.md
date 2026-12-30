@@ -10,7 +10,7 @@ related: auto-role, role-order
 Um menu de cargos é uma mensagem com um botão **Escolher seus cargos**. Cada membro que aperta recebe uma lista privada com os cargos que já tem marcados, e marca ou desmarca os que quer.
 
 ### No Discord
-1. Rode `/menu-cargos` e aperte **Novo menu**. Dê um título e, se quiser, uma descrição.
+1. Rode `/painel` e aperte **Novo menu**. Dê um título e, se quiser, uma descrição.
 2. Marque os cargos que vão ser oferecidos e escolha o canal onde o menu vai ficar.
 3. Aperte **Publicar**. Toda mudança que você fizer depois atualiza o menu já publicado.
 

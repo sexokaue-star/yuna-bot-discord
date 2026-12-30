@@ -11,7 +11,7 @@ O `/lembrar me` recebe quando e o quê, como `/lembrar me em:2h sobre:ver o forn
 
 - **Por DM:** aperte **Enviar por DM** na resposta. Um lembrete criado em uma DM sempre chega por DM.
 - **Cancelar um:** aperte **Cancelar** na resposta ou use `/lembrar listar`, que mostra todos os seus lembretes com um Cancelar ao lado de cada um.
-- **Com o prefixo:** `{prefix}lembrarme 2h ver o forno` faz o mesmo.
+- **Com o prefixo:** `{prefix}lembrar me 2h ver o forno` faz o mesmo.
 - **No painel:** a aba Lembretes da [sua conta](/account) lista todos os que você tem, em todos os servidores, e muda o texto, o horário ou como eles chegam.
 
 Um lembrete pode ser de {fact:reminder.min} a {fact:reminder.max} no futuro, e você pode ter {fact:reminder.maxActive} de uma vez. Eles ficam guardados no banco de dados, então uma reinicialização não perde nenhum.

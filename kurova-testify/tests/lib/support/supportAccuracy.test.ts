@@ -17,6 +17,16 @@ const articles = results.flatMap((result) => (result.ok ? [result.article] : [])
 const { entries, problems } = linkEntries(articles, commandEntries(client.commands.values()));
 const context = { bot: "Testify", prefix: "t?" };
 
+/** Portuguese command and subcommand names, as Discord shows them in pt-BR. */
+const ptNames = new Set(
+	Object.values(
+		JSON.parse(readFileSync(resolve(__dirname, "../../../assets/locales/command-names/pt.json"), "utf8")) as Record<
+			string,
+			string
+		>,
+	),
+);
+
 const routes = [
 	...readFileSync(resolve(__dirname, "../../../dashboard/src/routes.tsx"), "utf8").matchAll(/path: "([^"]+)"/g),
 ].flatMap((match) => (match[1] === undefined || match[1].includes(":") || match[1] === "*" ? [] : [match[1]]));
@@ -26,9 +36,14 @@ const bodies = articles.map((article) => [article.entry.id, article.entry.body] 
 /** Each `/command word` whose word the command would not take: a subcommand it lacks, or anything after a bare panel. */
 function wrongSubcommands(text: string): string[] {
 	return [...text.matchAll(/`\/([a-z0-9-]+) ([a-z0-9-]+)/g)].flatMap(([, name = "", word = ""]) => {
+		// Portuguese names are aliases; their subcommands are Portuguese too, checked by the locale suite.
+		if (client.aliases.has(name)) return [];
 		const command = client.commands.get(name);
 		if (command === undefined) return [];
-		const known = command.subcommands?.some((sub) => sub.name === word) ?? command.options !== undefined;
+		const known =
+			(command.subcommands?.some((sub) => sub.name === word || (sub.aliases ?? []).includes(word)) ?? false) ||
+			ptNames.has(word) ||
+			command.options !== undefined;
 		return known ? [] : [`/${name} ${word}`];
 	});
 }
@@ -60,11 +75,19 @@ describe("the help articles", () => {
 	it("name only commands and subcommands that exist", () => {
 		const wrong = bodies.flatMap(([id, body]) => {
 			const named = [...body.matchAll(/`\/([a-z0-9-]+)/g)]
-				.filter(([, name = ""]) => !client.commands.has(name))
+				.filter(([, name = ""]) => {
+					const target = (client.aliases.get(name) ?? name).split(" ")[0] ?? name;
+					const command = client.commands.get(target);
+					return command === undefined || command.panelOnly === true;
+				})
 				.map(([, name = ""]) => `/${name}`);
 
 			for (const [, name = ""] of body.matchAll(/`\{prefix\}([a-z0-9-]+)/g)) {
-				if (!client.commands.has(name) && !client.aliases.has(name)) named.push(`{prefix}${name}`);
+				const subAlias = [...client.commands.values()].some((command) =>
+					(command.subcommands ?? []).some((sub) => (sub.aliases ?? []).includes(name)),
+				);
+				if (!client.commands.has(name) && !client.aliases.has(name) && !subAlias && !ptNames.has(name))
+					named.push(`{prefix}${name}`);
 			}
 
 			return [...named, ...wrongSubcommands(body)].map((name) => `${id}: ${name}`);

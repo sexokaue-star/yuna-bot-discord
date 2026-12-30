@@ -9,8 +9,8 @@ related: tickets-for-staff
 ---
 Os tickets dão aos membros um botão que abre um canal privado com a sua equipe.
 
-### No Discord
-Rode `/ticket configurar`, que pede quatro coisas:
+### No painel
+Abra com `/painel`, depois **Tickets**, em Moderação. A configuração pede quatro coisas:
 1. **canal-painel**: onde o botão é postado.
 2. **categoria**: onde os canais de ticket novos são criados.
 3. **transcricoes**: para onde a transcrição de um ticket fechado é enviada.
@@ -18,7 +18,6 @@ Rode `/ticket configurar`, que pede quatro coisas:
 
 Você também pode definir a mensagem do painel e o texto do botão.
 
-### No painel
-Abra seu servidor e depois **Tickets**, em Moderação. Escolha os quatro destinos e depois publique o painel.
+Escolha os quatro destinos e depois publique o painel.
 
-`/ticket status` mostra a configuração, e `/ticket desativar` desliga os tickets. Os canais de ticket abertos ficam como estão, e a mensagem do painel precisa ser apagada na mão.
+Na mesma tela você vê a configuração e desliga os tickets. Os canais de ticket abertos ficam como estão, e a mensagem do painel precisa ser apagada na mão.

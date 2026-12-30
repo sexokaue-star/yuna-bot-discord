@@ -9,7 +9,7 @@ related: bot-stats-channel
 ---
 A {bot} pode renomear canais de voz para mostrar quantos membros e bots seu servidor tem.
 
-- **No Discord:** rode `/estatisticas-voz` e escolha um canal para o contador de membros, o contador de bots, ou os dois.
+- **No Discord:** rode `/painel` e escolha um canal para o contador de membros, o contador de bots, ou os dois.
 - **No painel:** abra as **Configurações** do seu servidor e ache **Canais de contagem de membros**.
 
 > **Dica:** O Discord só deixa renomear um canal duas vezes a cada dez minutos, então as contagens podem ficar um pouco atrasadas.

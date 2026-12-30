@@ -9,6 +9,6 @@ related: welcome, welcome-styles
 ---
 1. **A saudação está ligada,** com um canal escolhido? Confira **Boas-vindas** no painel.
 2. **A Kurova consegue postar lá?** Ela precisa de **Enviar Mensagens**, e de **Anexar Arquivos** para o cartão com imagem.
-3. **Teste:** `/boas-vindas testar` te envia a saudação que um membro novo receberia.
+3. **Teste:** use o teste em **Boas-vindas** no painel, aberto com `/painel`, para receber a saudação que um membro novo receberia.
 
 > **Dica:** As permissões próprias de um canal podem bloquear a Kurova mesmo quando o cargo dela permite postar.

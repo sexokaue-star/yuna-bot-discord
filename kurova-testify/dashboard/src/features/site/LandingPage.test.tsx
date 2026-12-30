@@ -148,7 +148,7 @@ describe("what the landing page explains", () => {
 	it("names the commands behind each feature, and links to every command", async () => {
 		renderWithProviders(<LandingPage />);
 
-		expect(chips(await card("Moderation"))).toEqual(["/warn", "/case", "/automod", "/raid-protection", "/honeypot"]);
+		expect(chips(await card("Moderation"))).toEqual(["/warn", "/case", "/panel"]);
 		expect(await screen.findByRole("link", { name: /see all \d+ commands/i })).toHaveAttribute(
 			"href",
 			"/docs/commands",
@@ -160,7 +160,9 @@ describe("what the landing page explains", () => {
 		const first = renderWithProviders(<LandingPage />);
 		const before = (await screen.findByRole("link", { name: /see all \d+ commands/i })).textContent;
 		first.unmount();
-		server.use(http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["levelling", "giveaways"] })));
+		server.use(
+			http.get("/api/site", () => HttpResponse.json({ ...siteInfo, featuresOff: ["levelling", "giveaways"] })),
+		);
 		renderWithProviders(<LandingPage />);
 
 		const games = await card("Giveaways and games");
@@ -180,7 +182,7 @@ describe("what the landing page explains", () => {
 		const steps = within(region).getAllByRole("listitem");
 		expect(steps).toHaveLength(3);
 		expect(steps[0]).toHaveTextContent(/add to discord/i);
-		expect(steps[1]).toHaveTextContent("/welcome setup");
+		expect(steps[1]).toHaveTextContent("/panel");
 		expect(steps[1]).toHaveTextContent(/dashboard/);
 		expect(steps[2]).toHaveTextContent("/rank");
 		expect(steps[2]).toHaveTextContent("!rank");

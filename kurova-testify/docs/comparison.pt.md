@@ -44,4 +44,4 @@ comandos.
 
 Você pode adicionar a Kurova a um servidor que já tem outro bot e testar antes de decidir. A Kurova não lê as
 configurações de outro bot, então configure cada recurso que quiser pelo comando no Discord ou pelo painel. Se os dois
-bots responderem ao mesmo prefixo, troque o da Kurova com `/prefixo`.
+bots responderem ao mesmo prefixo, troque o da Kurova no painel web (`/painel`).

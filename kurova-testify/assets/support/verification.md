@@ -15,8 +15,7 @@ A verificação faz os membros novos provarem que são pessoas antes de ganharem
 3. Ela ganha o cargo de verificado na hora.
 
 ### Configurando
-- **No Discord:** `/verificar configurar` abre o painel, `/verificar editar` altera e `/verificar desativar` desliga.
-- **No painel web:** abra as **Configurações** do seu servidor e ache **Verificação**.
+Abra com `/painel`, depois as **Configurações** do seu servidor, e ache **Verificação**. Lá você liga, altera e desliga.
 
 Escolha o canal do painel e o cargo de verificado. Para a verificação realmente barrar as pessoas, impeça o @everyone de ver seus outros canais e deixe o cargo de verificado ver eles.
 

@@ -15,7 +15,7 @@ Cada comando de moderação da {bot} exige a permissão correspondente do Discor
 - **Expulsões** removem alguém que pode voltar: `/expulsar`.
 - **Banimentos** mantêm alguém fora: `/banimentos banir`, `/banimentos desbanir` e `/banimento-temporario` para um banimento que se desfaz sozinho.
 
-Cada um desses é um caso numerado que você pode consultar depois com `/caso`, o `/protecao-raid` segura contas recém-criadas antes que causem problemas, e o `/armadilha` configura um canal armadilha que pego bots de spam.
+Cada um desses é um caso numerado que você pode consultar depois com `/caso`, o `/painel` segura contas recém-criadas antes que causem problemas, e o `/painel` configura um canal armadilha que pego bots de spam.
 
 ### Mantendo os canais organizados
 - `/limpar` apaga mensagens recentes em massa.

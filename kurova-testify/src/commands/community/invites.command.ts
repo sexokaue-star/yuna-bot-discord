@@ -9,7 +9,7 @@ import { INVITE_LIMITS } from "@testify/shared";
 /** Nothing counted and nobody counting look the same without this. */
 async function offNote(guildId: string): Promise<string> {
 	if ((await getInviteSettings(guildId))?.enabled === true) return "";
-	return "\n-# O rastreamento de convites está desligado aqui. Quem tem Gerenciar Servidor pode ativar com `/convites configuracoes`.";
+	return "\n-# O rastreamento de convites está desligado aqui. Quem tem Gerenciar Servidor pode ativar no painel com `/painel`.";
 }
 
 export default defineCommand({

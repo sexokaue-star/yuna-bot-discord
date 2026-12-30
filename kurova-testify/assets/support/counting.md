@@ -13,7 +13,7 @@ No canal de contagem, os membros contam para cima, um número por mensagem.
 - Um número errado volta todo mundo para o 1.
 
 ### Como configurar
-- **No Discord:** rode `/contagem`. O painel mostra o próximo número e a meta, com botões para reiniciar ou mudar os dois.
+- **No Discord:** rode `/painel`. O painel mostra o próximo número e a meta, com botões para reiniciar ou mudar os dois.
 - **No painel:** abra as **Configurações** do seu servidor e encontre **Contagem**.
 
 > **Dica:** Mover o jogo para outro canal mantém o número atual. Desligar, não.

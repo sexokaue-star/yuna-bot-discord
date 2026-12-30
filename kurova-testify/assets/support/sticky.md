@@ -9,12 +9,7 @@ related: announcements
 ---
 Uma mensagem fixa fica no fim de um canal: depois de um número definido de mensagens novas, a {bot} posta ela de novo embaixo.
 
-### No Discord
-- `/mensagem-fixa configurar` recebe o canal, a mensagem e o **limite**: quantas mensagens passam antes de ela repostar, de {fact:sticky.minCap} a {fact:sticky.maxCap}.
-- `/mensagem-fixa verificar` lista as que estão ativas.
-- `/mensagem-fixa desativar` remove uma.
-
 ### No painel
-Abra seu servidor e depois **Mensagem fixa**, em Mensagens.
+Abra com `/painel`, depois **Mensagem fixa**, em Mensagens. Lá você escolhe o canal, a mensagem e o **limite**: quantas mensagens passam antes de ela repostar, de {fact:sticky.minCap} a {fact:sticky.maxCap}, e lista ou remove as ativas.
 
 Pode ter uma por canal, e até {fact:sticky.maxPerServer} em um servidor.

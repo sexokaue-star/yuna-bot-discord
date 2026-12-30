@@ -11,7 +11,7 @@ export const strings = {
 		cannotCreate:
 			"Preciso da permissão Gerenciar canais para abrir um ticket. Peça a um administrador para me dar essa permissão.",
 		staffRoleGone:
-			"O cargo que cuida dos tickets foi apagado. Peça a um administrador para escolher outro com `/ticket configurar`.",
+			"O cargo que cuida dos tickets foi apagado. Peça a um administrador para escolher outro no painel com `/painel`.",
 		noPermissions: "Você não tem permissão para fazer isso.",
 		error: "Algo deu errado, tente de novo depois.",
 		welcomeTitle: "Boas-vindas, e obrigado por abrir um ticket. Descreva seu problema com detalhes.",

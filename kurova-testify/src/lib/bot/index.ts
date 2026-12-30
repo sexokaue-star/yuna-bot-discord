@@ -21,6 +21,7 @@ export * from "./liveFeed.util";
 export * from "./logFields.util";
 export * from "./mongoCollector.util";
 export * from "./ownerAudit.util";
+export * from "./panelRedirect.util";
 export * from "./owners.util";
 export * from "./performance.util";
 export * from "./projectLinks.util";

@@ -50,12 +50,12 @@ const guild = (path: string): string => `/guilds/:guildId/${path}`;
 export const BOT_FEATURES: Readonly<Record<BotFeature, BotFeatureParts>> = {
 	levelling: {
 		label: "Levelling",
-		commands: ["give xp", "leaderboard levels", "levelling", "rank", "reset levels"],
+		commands: ["give xp", "leaderboard", "leaderboard levels", "levelling", "rank", "reset levels"],
 		buttons: ["levelling"],
 		messageHandlers: ["levelling"],
 		routes: [guild("levelling"), guild("members/:userId/level"), guild("setup/levelling")],
 		screens: [guild("levelling")],
-		articles: ["level-rewards", "levelling", "levels-not-counting"],
+		articles: ["leaderboards", "level-rewards", "levelling", "levels-not-counting"],
 		overview: ["levelling"],
 	},
 	tickets: {

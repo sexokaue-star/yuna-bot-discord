@@ -13,7 +13,7 @@ O registro de auditoria posta os eventos do servidor em um canal que você escol
 Mensagens apagadas e editadas; canais, cargos e tópicos criados, alterados ou apagados; membros entrando, saindo e mudando; banimentos e desbanimentos; mudanças em emojis, convites e no servidor; atividade em canais de voz; e capturas da armadilha (honeypot).
 
 ### Como configurar
-- **No Discord:** rode `/registro-auditoria` e escolha um canal. Tudo passa a ser registrado a partir daí, e cada mudança que você fizer no painel salva na hora.
+- **No Discord:** rode `/painel` e escolha um canal. Tudo passa a ser registrado a partir daí, e cada mudança que você fizer no painel salva na hora.
 - **No painel:** abra o seu servidor e depois **Registro de auditoria**, em Moderação. Ligue **Registrar os eventos do servidor**, escolha o canal principal, marque os eventos que você quer, ou um grupo inteiro de uma vez, e clique em **Salvar alterações**.
 
 ### Registros diferentes em canais diferentes

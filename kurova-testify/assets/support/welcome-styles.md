@@ -14,6 +14,6 @@ Uma saudação pode ter um de três estilos:
 - **Cartão**: uma imagem desenhada com o avatar do membro, junto com a mensagem.
 
 ### Trocando o fundo do cartão
-Rode `/boas-vindas fundo` e anexe um PNG ou JPG. Por volta de 1024×400 fica melhor, e o arquivo pode ter até {fact:welcome.maxBackgroundMb}. O botão **Remover fundo** do painel volta para o padrão.
+No painel, aberto com `/painel`, envie um PNG ou JPG em **Boas-vindas**. Por volta de 1024×400 fica melhor, e o arquivo pode ter até {fact:welcome.maxBackgroundMb}. O botão **Remover fundo** do painel volta para o padrão.
 
 > **Dica:** A Kurova precisa de **Anexar Arquivos** no canal de boas-vindas para postar o cartão.

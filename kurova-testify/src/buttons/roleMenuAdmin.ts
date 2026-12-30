@@ -106,7 +106,7 @@ export default defineButton({
 				}
 
 				const channelId = interaction.channelId ?? guild.systemChannelId;
-				if (channelId === null) throw new UserFacingError("Abra `/menu-cargos` em um canal de texto.");
+				if (channelId === null) throw new UserFacingError("Configure no painel com `/painel`.");
 
 				const menu = await createRoleMenu(guild.id, { ...wording, channelId, roleIds: [], mode: "many" }, ownerId);
 				await redrawPanel(interaction, editor(menu, { note: "Criado. Escolha os cargos a oferecer e depois poste." }));

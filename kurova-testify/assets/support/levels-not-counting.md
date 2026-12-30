@@ -7,7 +7,7 @@ questions: Por que não estou ganhando XP? | Por que os níveis não estão func
 commands: rank, levelling
 related: levelling, level-rewards
 ---
-1. **Os níveis estão ativados?** Confira **Níveis** no painel ou use `/niveis configurar`.
+1. **Os níveis estão ativados?** Confira **Níveis** no painel ou use `/painel`.
 2. **O canal ou o cargo está ignorado?** Canais e cargos ignorados não rendem nada.
 3. **É o tempo de espera?** Depois de ganhar XP, o membro espera {fact:levelling.xpCooldown} para as mensagens voltarem a contar, por mais rápido que ele digite.
 

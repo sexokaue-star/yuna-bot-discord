@@ -15,11 +15,16 @@ const client = loadRegistry();
 
 const commands = [...client.commands.values()];
 const shown = ALL_CATEGORIES.filter((category) => !HIDDEN_CATEGORIES.includes(category));
-const listed = commands.filter((command) => shown.includes(command.category));
-const subcommandCount = listed.reduce((total, command) => total + subcommandsOf(command).length, 0);
+const listed = commands.filter((command) => command.panelOnly !== true && shown.includes(command.category));
+const subcommandCount = listed.reduce(
+	(total, command) => total + subcommandsOf(command).filter((sub) => sub.panelOnly !== true).length,
+	0,
+);
 const aliasesOf = (command: Command): string[] => [
 	...(command.aliases ?? []),
-	...subcommandsOf(command).flatMap((sub) => sub.aliases ?? []),
+	...subcommandsOf(command)
+		.filter((sub) => sub.panelOnly !== true)
+		.flatMap((sub) => sub.aliases ?? []),
 ];
 const aliasCount = listed.reduce((total, command) => total + aliasesOf(command).length, 0);
 
@@ -134,7 +139,10 @@ function build(language: DocLanguage): string[] {
 		const inCategory = listed.filter((command) => command.category === category);
 		if (inCategory.length === 0) continue;
 		const heading = headingOf(language, category);
-		const subs = inCategory.reduce((total, command) => total + subcommandsOf(command).length, 0);
+		const subs = inCategory.reduce(
+			(total, command) => total + subcommandsOf(command).filter((sub) => sub.panelOnly !== true).length,
+			0,
+		);
 		lines.push(`| [${heading}](#${anchor(heading)}) | ${inCategory.length} | ${subs} |`);
 	}
 
@@ -156,6 +164,7 @@ function build(language: DocLanguage): string[] {
 
 		for (const command of inCategory) {
 			const subcommands = subcommandsOf(command)
+				.filter((sub) => sub.panelOnly !== true)
 				.map((sub) => `\`${nameOf(language, sub.name)}\``)
 				.join(", ");
 			const aliasNames = aliasesOf(command);

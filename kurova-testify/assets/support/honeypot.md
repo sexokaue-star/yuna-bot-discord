@@ -17,9 +17,9 @@ Um canal armadilha é um canal onde ninguém deve postar. Bots de spam e contas 
 Bots, webhooks, o dono do servidor e a equipe com a permissão que você escolher ficam de fora.
 
 ### Configurar
-Crie um canal novo que todo mundo consiga ver e onde todo mundo consiga postar. Depois rode `/armadilha`, que pede Gerenciar Servidor e Banir Membros, ou abra seu servidor no painel e escolha **Canal armadilha**, dentro de Moderação. Escolha o canal, ligue, e a {bot} posta um aviso lá.
+Crie um canal novo que todo mundo consiga ver e onde todo mundo consiga postar. Depois rode `/painel`, que pede Gerenciar Servidor e Banir Membros, ou abra seu servidor no painel e escolha **Canal armadilha**, dentro de Moderação. Escolha o canal, ligue, e a {bot} posta um aviso lá.
 
-Um canal que seus membros já usam é recusado, porque todo mundo que conversa lá seria removido. Se outro recurso, como a contagem, for apontado para a armadilha depois, ninguém é removido até um dos dois ser movido, e o `/armadilha` avisa isso. A {bot} precisa de **Banir Membros**, de **Criar Convite** para mandar um caminho de volta e de um cargo acima dos membros que ela deve remover.
+Um canal que seus membros já usam é recusado, porque todo mundo que conversa lá seria removido. Se outro recurso, como a contagem, for apontado para a armadilha depois, ninguém é removido até um dos dois ser movido, e o `/painel` avisa isso. A {bot} precisa de **Banir Membros**, de **Criar Convite** para mandar um caminho de volta e de um cargo acima dos membros que ela deve remover.
 
 ### Se você foi removido
 Use o convite que a {bot} mandou para você. Se você não postou naquele canal, provavelmente outra pessoa está usando sua conta: troque sua senha do Discord, depois abra **Configurações do usuário → Aplicativos autorizados** e remova tudo o que você não conhecer. Se suas mensagens estiverem fechadas para membros do servidor, peça um convite novo a alguém do servidor.

@@ -42,4 +42,4 @@ Kurova is one bot for what many servers add several bots for:
 
 You can add Kurova to a server that already has another bot, and try it before you decide. Kurova doesn't read
 another bot's settings, so set up each feature you want with its command in Discord, or on the dashboard. If both bots
-answer the same prefix, change Kurova's with `/prefix`.
+answer the same prefix, change Kurova's in the web panel (`/panel`).

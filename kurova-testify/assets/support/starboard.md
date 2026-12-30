@@ -10,7 +10,7 @@ related: ideas
 Os destaques repostam as mensagens que seus membros mais gostam. Reaja a uma mensagem com ⭐ e, quando ela tiver estrelas suficientes, a {bot} posta uma cópia no seu canal de destaques com um link de volta para a original.
 
 ### Configurando
-Rode `/quadro-estrelas`, escolha o canal para onde as repostagens vão e ligue. Você precisa de **Gerenciar Servidor**. No painel, é **Destaques**, em Comunidade.
+Rode `/painel`, escolha o canal para onde as repostagens vão e ligue. Você precisa de **Gerenciar Servidor**. No painel, é **Destaques**, em Comunidade.
 - **Estrelas necessárias:** de {fact:starboard.minStars} a {fact:starboard.maxStars}. Começa em {fact:starboard.defaultStars}.
 - **A estrela do próprio autor:** desligada no começo, para ninguém colocar a própria mensagem nos destaques.
 

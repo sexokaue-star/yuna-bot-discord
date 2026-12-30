@@ -90,7 +90,7 @@ describe("the home page in every language", () => {
 			]),
 			fr.landing.start.title,
 			fr.landing.start.addTitle,
-			"<code>/welcome setup</code>",
+			"<code>/panel</code>",
 			"<code>{prefix}rank</code>",
 			fr.landing.faq.costQuestion,
 			'<a href="/privacy">',

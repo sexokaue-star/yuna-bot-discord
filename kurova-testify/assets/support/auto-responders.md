@@ -10,7 +10,7 @@ related: sticky, scheduled-messages
 Uma resposta automática responde às palavras que você escolher com um texto que você escreve. Quem perguntar "como pego cargos" pode ser direcionado ao seu canal de cargos sem ninguém precisar digitar de novo.
 
 ### Como configurar
-Rode `/resposta-automatica` e clique em **Nova resposta automática**, ou abra **Respostas automáticas**, em Mensagens, no painel. Você precisa de **Gerenciar Servidor**.
+Rode `/painel` e clique em **Nova resposta automática**, ou abra **Respostas automáticas**, em Mensagens, no painel. Você precisa de **Gerenciar Servidor**.
 
 ### Como as palavras são reconhecidas
 - **Em qualquer lugar, como palavras inteiras:** "oi" responde a "oi, tudo bem?", mas não a "oito".

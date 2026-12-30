@@ -20,7 +20,7 @@ should hand out or moderate. A bot can't manage a role above its own:
 - **`/help`** lists every command, by category.
 - **`/ask`** answers questions about the bot from its help articles, such as "how do I set up levelling?".
 - **Prefix commands** work too. The default prefix is `t?`, so `t?help` does the same as `/help`, in any case.
-  Change it with `/prefix` or on the dashboard's **Settings** screen:
+  Change it on the dashboard's **Settings** screen (open it with `/panel`):
   [changing the prefix](/docs/guides/change-prefix).
 
 [Slash commands and prefix commands](/docs/guides/how-commands-work) explains the difference, and

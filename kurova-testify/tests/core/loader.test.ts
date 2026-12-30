@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Collection } from "discord.js";
 import { CATEGORIES } from "@config/categories";
+import { PANEL_ONLY_COMMANDS, PANEL_ONLY_SUBCOMMANDS } from "@config/panelOnly";
 import { type TestifyClient } from "@core/client";
 import { buildSlashCommand, subcommandsOf } from "@core/command";
 import { buildContextMenu } from "@core/contextMenu";
@@ -91,6 +92,23 @@ describe("every command", () => {
 	it("never mixes top-level options with subcommands", () => {
 		const mixed = commands.filter((command) => subcommandsOf(command).length > 0 && (command.options?.length ?? 0) > 0);
 		expect(mixed.map((command) => command.name)).toEqual([]);
+	});
+
+	it("keeps configuration off slash, as prefix shortcuts to the panel", () => {
+		for (const name of Object.keys(PANEL_ONLY_COMMANDS)) {
+			expect(client.commands.get(name)?.panelOnly).toBe(true);
+			expect(client.commands.get(name)?.subcommands).toBeUndefined();
+		}
+		for (const [name, subs] of Object.entries(PANEL_ONLY_SUBCOMMANDS)) {
+			const command = client.commands.get(name)!;
+			for (const sub of Object.keys(subs)) {
+				expect(subcommandsOf(command).find((one) => one.name === sub)?.panelOnly).toBe(true);
+			}
+			const published = buildSlashCommand(command).toJSON() as { options?: { name: string }[] };
+			for (const sub of Object.keys(subs)) expect(published.options?.map((option) => option.name)).not.toContain(sub);
+		}
+		expect(client.commands.get("panel")?.panelOnly).toBeUndefined();
+		expect(counts.commands).toBe(commands.filter((command) => command.panelOnly !== true).length);
 	});
 
 	it("puts every command in the folder its category names", () => {

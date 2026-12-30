@@ -7,9 +7,6 @@ questions: Como posto as estatísticas do bot em um canal?
 commands: bot-stats-channel
 related: voice-stats
 ---
-O `/canal-estatisticas definir` posta uma mensagem sobre o bot, como os servidores dela e o tempo online, que se mantém atualizada sozinha.
-
-- `/canal-estatisticas definir` escolhe o canal.
-- `/canal-estatisticas remover` para com isso.
+A {bot} pode postar uma mensagem sobre ela, como os servidores e o tempo online, que se mantém atualizada sozinha. Escolha o canal — ou desligue — no painel, aberto com `/painel`.
 
 Precisa de **Gerenciar Servidor**.

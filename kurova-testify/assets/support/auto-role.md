@@ -9,7 +9,7 @@ related: role-order, verification
 ---
 A {bot} pode entregar um ou mais cargos a todo mundo no momento em que a pessoa entra.
 
-- **No Discord:** rode `/cargo-automatico` e marque os cargos no painel.
+- **No Discord:** rode `/painel` e marque os cargos no painel.
 - **No painel:** abra as **Configurações** do seu servidor e encontre **Cargos ao entrar**.
 
 O que estiver marcado é o que os novos membros recebem. Desmarque um cargo para parar de entregá-lo.

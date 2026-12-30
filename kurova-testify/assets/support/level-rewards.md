@@ -7,7 +7,7 @@ questions: Como dou um cargo num nível? | Como funcionam as recompensas de nív
 commands: levelling
 related: levelling, role-order
 ---
-Os três ficam no painel de níveis, que você abre com `/niveis configurar` ou por **Níveis** no painel.
+Os três ficam no painel de níveis, que você abre com `/painel` ou por **Níveis** no painel.
 
 ### Recompensas
 Cargos entregues quando um membro alcança um nível, até {fact:levelling.maxRewards} deles, em níveis de até {fact:levelling.maxRewardLevel}. Escolha se os membros ficam com todas as recompensas pelas quais passarem, ou só com a maior.

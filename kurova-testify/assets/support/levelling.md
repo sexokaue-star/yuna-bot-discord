@@ -15,7 +15,7 @@ Os membros ganham XP conversando e sobem de nível conforme ele se acumula.
 - O nível 1 pede {fact:levelling.xpForLevel1} de XP, o nível 5 pede {fact:levelling.xpForLevel5} e o nível 10 pede {fact:levelling.xpForLevel10}, então cada nível demora mais que o anterior.
 
 ### Ativando
-- **No Discord:** use `/niveis configurar`. Isso abre o painel de níveis e já ativa o sistema.
+- **No Discord:** use `/painel`. Isso abre o painel de níveis e já ativa o sistema.
 - **No painel:** abra seu servidor e depois **Níveis**, em Comunidade.
 
 ### Mensagens de subida de nível

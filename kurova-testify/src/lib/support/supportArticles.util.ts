@@ -128,11 +128,13 @@ function optionLine(option: CommandOption): string {
 
 /** A reference page per command, written from the same metadata Discord is given, so it cannot drift from the bot. */
 export function commandReference(command: Command): string {
-	const subcommands = command.subcommands ?? [];
+	const subcommands = (command.subcommands ?? []).filter((sub) => sub.panelOnly !== true);
 	const options = command.options ?? [];
 	const lines = [command.description, "", "### Como usar"];
 
-	if (subcommands.length === 0) {
+	if (command.panelOnly === true) {
+		lines.push("Isso se configura no painel web do servidor. Abra com `/painel`.");
+	} else if (subcommands.length === 0) {
 		lines.push(usage(`/${command.name}`, options));
 		if (options.length > 0) lines.push("", ...options.map(optionLine));
 	} else {
@@ -178,12 +180,12 @@ export function commandEntries(commands: Iterable<Command>): SupportEntry[] {
 		.filter((command) => command.ownerOnly !== true && !HIDDEN_CATEGORIES.includes(command.category))
 		.sort((left, right) => left.name.localeCompare(right.name))
 		.map((command) => {
-			const subcommands = command.subcommands ?? [];
+			const subcommands = (command.subcommands ?? []).filter((sub) => sub.panelOnly !== true);
 			const aliases = [...(command.aliases ?? []), ...subcommands.flatMap((sub) => sub.aliases ?? [])];
 
 			return {
 				id: `command-${command.name}`,
-				title: `O comando /${command.name}`,
+				title: command.panelOnly === true ? `Configurar ${command.name} no painel` : `O comando /${command.name}`,
 				topic: "commands" as const,
 				keywords: [
 					command.name,

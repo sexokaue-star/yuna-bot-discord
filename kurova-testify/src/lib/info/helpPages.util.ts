@@ -41,7 +41,7 @@ type Row = ActionRowBuilder<MessageActionRowComponentBuilder>;
 const HELP_PAGE_SIZE = 6;
 
 export function isListed(command: Command): boolean {
-	return !HIDDEN_CATEGORIES.includes(command.category);
+	return command.panelOnly !== true && !HIDDEN_CATEGORIES.includes(command.category);
 }
 
 function visibleCommands(client: TestifyClient): Command[] {
@@ -86,7 +86,10 @@ function usage(command: Command, surface: Surface, prefix: string): string {
 export function helpHome(client: TestifyClient, surface: Surface, prefix: string): EmbedBuilder {
 	const categories = populatedCategories(client);
 	const visible = visibleCommands(client);
-	const subcommands = visible.reduce((count, command) => count + subcommandsOf(command).length, 0);
+	const subcommands = visible.reduce(
+		(count, command) => count + subcommandsOf(command).filter((sub) => sub.panelOnly !== true).length,
+		0,
+	);
 
 	return embed({
 		category: "info",
@@ -105,7 +108,7 @@ export function helpHome(client: TestifyClient, surface: Surface, prefix: string
 			},
 			{
 				name: `${KV_EMOJIS.canal} Prefixo aqui`,
-				value: `> ${inlineCode(prefix)} — mude com \`/prefixo\`. Mencionar a Kurova também funciona.`,
+				value: `> ${inlineCode(prefix)} — mude no painel com \`/painel\`. Mencionar a Kurova também funciona.`,
 			},
 			{
 				name: `${KV_EMOJIS.ajuda} Categorias`,
@@ -155,7 +158,7 @@ export function categoryPage(
 		title: `${categoryEmoji(category)} ${categoryLabel(category)}`,
 		description: `Aqui está tudo em ${categoryLabel(category).toLowerCase()}.`,
 		fields: (pages[current] ?? []).map((command) => {
-			const subs = subcommandsOf(command);
+			const subs = subcommandsOf(command).filter((sub) => sub.panelOnly !== true);
 			const aliases = [...(command.aliases ?? []), ...subs.flatMap((sub) => sub.aliases ?? [])];
 
 			const lines = [`> ${ptDescription(command.name, command.description)}`];
@@ -185,7 +188,7 @@ export function categoryPage(
 }
 
 export function commandPage(command: Command, surface: Surface, prefix: string): EmbedBuilder {
-	const subs = subcommandsOf(command);
+	const subs = subcommandsOf(command).filter((sub) => sub.panelOnly !== true);
 
 	return embed({
 		category: command.category,
@@ -242,7 +245,7 @@ const MOST_USED: { name: string; label: string }[] = [
 	{ name: "userinfo", label: "/userinfo" },
 	{ name: "serverinfo", label: "/serverinfo" },
 	{ name: "bans", label: "/banir" },
-	{ name: "ticket", label: "/ticket" },
+	{ name: "panel", label: "/painel" },
 	{ name: "rank", label: "/rank" },
 ];
 

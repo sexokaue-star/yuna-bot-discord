@@ -19,11 +19,11 @@ depois confira a tela **Comandos** do painel: comando desligado no servidor não
 
 ### Comandos com prefixo não funcionam
 
-Use `/prefixo`, que mostra o prefixo do servidor e se os comandos com prefixo estão ligados.
+Abra `/painel` — em Configurações aparece o prefixo do servidor e se os comandos com prefixo estão ligados.
 
 ### Posso usar só comandos de barra?
 
-Sim. Use `/prefixo` em cada servidor e desligue os comandos de texto.
+Sim. Abra `/painel` em cada servidor e desligue os comandos de texto em Configurações.
 
 ### Posso desligar comandos que não quero?
 

@@ -8,7 +8,7 @@ t?ban @someone spamming
 ```
 
 - **The default prefix is `t?`,** and it matches in any case, so a phone's `T?help` works too. A server can change it,
-  or switch prefix commands off, with `/prefix`.
+  or switch prefix commands off, in the web panel (`/panel`).
 - **Many commands have short aliases** for the prefix, such as `t?bal` and `t?lb`.
 - **Some commands answer only you.** As a slash command the reply is private. A prefix command can't be private, so
   its reply and your message delete themselves after 20 seconds.
@@ -28,12 +28,12 @@ t?ban @someone spamming
 | ------------- | --------------------------------------------------------------------------------------- |
 | 🛡️ Moderation | `/ban`, `/kick`, `/mute`, `/warn`, `/case`, `/softban`, `/lock`, `/clear`               |
 | 📚 Info       | `/userinfo`, `/serverinfo`, `/profile`, `/help`, `/ask`, `/delete-my-data`              |
-| ⚙️ Settings   | `/automod`, `/raid-protection`, `/honeypot`, `/welcome`, `/auto-responder`, `/schedule` |
-| 👥 Community  | `/birthday`, `/poll`, `/remind`, `/idea`, `/starboard`, `/temp-voice`                   |
-| 📈 Levelling  | `/rank`, `/levelling`, `/leaderboard`, `/give`, `/reset`                                                                   |
+| ⚙️ Settings   | `/panel` — all configuration lives in the web panel |
+| 👥 Community  | `/birthday`, `/poll`, `/remind`, `/idea` |
+| 📈 Levelling  | `/rank`, `/leaderboard`, `/give`, `/reset` |
 | 🎮 Fun, games | `/fun`, `/game`                                                                         |
 | 🎁 Giveaways  | `/giveaway`                                                                             |
-| 🎫 Tickets    | `/ticket`                                                                               |
+| 🎫 Tickets    | Opened from the panel button; configured in `/panel` |
 | 💬 Feedback   | `/suggest`, `/bug-report`                                                               |
 
 Owner commands, such as `/blacklist`, only answer the bot's owners. Everybody else is refused.

@@ -63,6 +63,7 @@ export const PT_COMMANDS: Record<string, string> = {
 	modmail: "correio-moderacao",
 	appeals: "recursos",
 	welcome: "boas-vindas",
+	panel: "painel",
 	"role-menu": "menu-cargos",
 	starboard: "quadro-estrelas",
 	birthday: "aniversario",
@@ -95,27 +96,27 @@ export const FEATURES: readonly LandingFeature[] = [
 		look: "moderation",
 		titleKey: "landing.features.moderation",
 		bodyKey: "landing.features.moderationBody",
-		commands: ["warn", "case", "automod", "raid-protection", "honeypot"],
+		commands: ["warn", "case", "panel"],
 	},
 	{
 		look: "levelling",
 		titleKey: "landing.features.levelling",
 		bodyKey: "landing.features.levellingBody",
-		commands: ["rank", "levelling"],
+		commands: ["rank", "panel"],
 		feature: "levelling",
 	},
 	{
 		look: "tickets",
 		titleKey: "landing.features.tickets",
 		bodyKey: "landing.features.ticketsBody",
-		commands: ["ticket", "modmail", "appeals"],
+		commands: ["panel", "modmail", "appeals"],
 		feature: "tickets",
 	},
 	{
 		look: "community",
 		titleKey: "landing.features.community",
 		bodyKey: "landing.features.communityBody",
-		commands: ["welcome", "role-menu", "starboard", "birthday", "remind"],
+		commands: ["panel", "birthday", "remind"],
 	},
 	{
 		look: "giveaway",
@@ -127,12 +128,12 @@ export const FEATURES: readonly LandingFeature[] = [
 		look: "scheduled-messages",
 		titleKey: "landing.features.tools",
 		bodyKey: "landing.features.toolsBody",
-		commands: ["auto-responder", "sticky-message", "schedule", "temp-voice"],
+		commands: ["panel"],
 	},
 ];
 
 /** What the getting-started steps show typed: a feature's setup, and a command any member runs. */
-export const START_EXAMPLES = { setup: "welcome setup", member: "rank" } as const;
+export const START_EXAMPLES = { setup: "panel", member: "rank" } as const;
 export const START_EXAMPLES_PT = { setup: "boas-vindas configurar", member: "rank" } as const;
 
 /** Exact keys, which `Trans` can type quickly; a question about the dashboard is left out on a copy without one. */

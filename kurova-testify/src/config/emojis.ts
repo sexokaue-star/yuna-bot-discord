@@ -243,6 +243,7 @@ export const COMMAND_EMOJIS: Record<string, string> = {
 	"bot-notifications": KV_EMOJIS.sino,
 	"delete-my-data": KV_EMOJIS.backup,
 	help: KV_EMOJIS.ajuda,
+	panel: KV_EMOJIS.config,
 	ping: KV_EMOJIS.ping,
 	serverinfo: KV_EMOJIS.servidor,
 	give: KV_EMOJIS.presente,

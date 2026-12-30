@@ -194,6 +194,8 @@ export interface Subcommand {
 	cooldown?: number;
 	/** This subcommand alone needs a server, where its parent may also run in direct messages. */
 	guildOnly?: boolean;
+	/** Configured on the website: kept as a prefix shortcut, never published as slash. */
+	panelOnly?: boolean;
 	/** Runs by prefix even where the bot may not write, being what lets it write there again. */
 	opensChannel?: boolean;
 	run(interaction: CommandInput, client: TestifyClient): Promise<void>;
@@ -214,6 +216,8 @@ export interface Command {
 	/** Milliseconds a user must wait between uses. */
 	cooldown?: number;
 	guildOnly?: boolean;
+	/** Configured on the website: kept as a prefix shortcut, never published as slash. */
+	panelOnly?: boolean;
 	ownerOnly?: boolean;
 	nsfw?: boolean;
 	private?: boolean;
@@ -436,6 +440,7 @@ export function buildSlashCommand(
 		addOption(builder, option, localisers, stringKey(command.name, undefined, option.name));
 
 	for (const sub of command.subcommands ?? []) {
+		if (sub.panelOnly === true) continue;
 		const key = stringKey(command.name, sub.name);
 		builder.addSubcommand((subBuilder) => {
 			subBuilder

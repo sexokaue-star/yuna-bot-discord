@@ -50,7 +50,9 @@ export function summariseCommand(command: Command): CommandSummary {
 		descriptionLocalizations: descriptionLocalizationsFor(command.name),
 		category: command.category,
 		aliases: command.aliases ?? [],
-		subcommands: (command.subcommands ?? []).map((sub) => subcommandOf(command.name, sub)),
+		subcommands: (command.subcommands ?? [])
+			.filter((sub) => sub.panelOnly !== true)
+			.map((sub) => subcommandOf(command.name, sub)),
 		options: (command.options ?? []).map((option) => optionOf(command.name, undefined, option)),
 		permissions: permissionNames(command.permissions),
 		botPermissions: permissionNames(command.botPermissions),
@@ -67,7 +69,7 @@ export function buildCatalogue(
 	options: { prefix: string; includeOwnerOnly: boolean },
 ): CommandCatalogue {
 	const summaries = [...commands]
-		.filter((command) => options.includeOwnerOnly || command.ownerOnly !== true)
+		.filter((command) => command.panelOnly !== true && (options.includeOwnerOnly || command.ownerOnly !== true))
 		.map(summariseCommand)
 		.sort((left, right) => left.name.localeCompare(right.name));
 

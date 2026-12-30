@@ -10,7 +10,7 @@ related: automod, warnings
 A filtragem de links apaga os links postados por qualquer pessoa sem a **permissão de exceção**.
 
 ### Configurando
-- **No Discord:** use `/anti-link`, ative o filtro e escolha a permissão de exceção.
+- **No Discord:** use `/painel`, ative o filtro e escolha a permissão de exceção.
 - **No painel:** abra as **Configurações** do seu servidor e encontre **Filtragem de links**.
 
 ### A permissão de exceção

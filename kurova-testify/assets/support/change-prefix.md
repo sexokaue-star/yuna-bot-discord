@@ -9,7 +9,7 @@ related: how-commands-work, prefix-not-working
 ---
 O prefixo vai na frente de um comando de texto, como `{prefix}ajuda`. Cada servidor tem o seu, e ele começa como `{fact:prefix.default}`.
 
-- **No Discord:** rode `/prefixo`. Precisa de **Gerenciar Servidor**.
+- **No Discord:** rode `/painel`. Precisa de **Gerenciar Servidor**.
 - **No painel:** abra as **Configurações** do seu servidor e encontre **Prefixo de comando**.
 
 Um prefixo pode ter até {fact:prefix.maxLength} caracteres, sem espaços. Você também pode desligar os comandos de prefixo, para só os comandos de barra funcionarem naquele servidor.

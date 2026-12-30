@@ -78,7 +78,7 @@ Todo comando funciona dos dois jeitos:
 k!banir @alguem spam
 ```
 
-O prefixo é `k!` a menos que o servidor troque, e maiúsculas não importam, então `K!ajuda` também funciona. `/prefixo`
+O prefixo é `k!` a menos que o servidor troque, e maiúsculas não importam, então `K!ajuda` também funciona. `/painel`
 mostra o prefixo do servidor, e quem tem **Gerenciar servidor** pode trocar ali, voltar para `k!` ou desligar os
 comandos com prefixo para só funcionarem os de barra.
 

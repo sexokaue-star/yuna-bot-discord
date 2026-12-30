@@ -9,11 +9,8 @@ related: announcements, auto-responders
 ---
 A {bot} pode postar uma mensagem depois, uma única vez ou todo dia ou toda semana a partir daí.
 
-### No Discord
-`/agendar adicionar` recebe o canal, daqui a quanto tempo, com que frequência e a mensagem, por exemplo `/agendar adicionar canal:#avisos em:2h repetir:uma vez mensagem:A noite de jogos começou!`. `/agendar listar` mostra todas, da mais próxima para a mais distante, e altera ou apaga qualquer uma delas. Você precisa de **Gerenciar Servidor**.
-
 ### No painel
-**Mensagens agendadas**, em Mensagens, recebe uma data e hora no seu próprio fuso horário.
+Abra com `/painel`, depois **Mensagens agendadas**, em Mensagens. Lá você escolhe canal, data e hora no seu próprio fuso, repetição e mensagem, e altera ou apaga qualquer uma. Você precisa de **Gerenciar Servidor**.
 
 ### Como funciona
 - Uma mensagem diária repete a cada 24 horas a partir da primeira postagem, e uma semanal a cada 7 dias. Ela mantém esse momento, então no seu relógio ela muda uma hora quando o horário muda.

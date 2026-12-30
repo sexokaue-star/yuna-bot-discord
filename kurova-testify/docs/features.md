@@ -77,7 +77,7 @@ Every command works both ways:
 k!ban @someone spamming
 ```
 
-The prefix is `k!` unless a server changes it, and capital letters don't matter, so `K!ajuda` works too. `/prefix` shows
+The prefix is `k!` unless a server changes it, and capital letters don't matter, so `K!ajuda` works too. `/panel` shows
 a server's prefix, and anyone with **Manage Server** can change it there, put it back to `k!`, or switch prefix commands
 off so only slash commands work.
 

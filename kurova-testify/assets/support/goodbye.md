@@ -10,7 +10,7 @@ related: welcome
 A {bot} pode postar uma mensagem quando alguém sai, num canal que você escolhe.
 
 ### No Discord
-Rode `/boas-vindas despedida` para abrir o painel de despedida. Escolha o canal, edite a mensagem, escolha texto simples ou embed e ligue. **Pré-visualizar** mostra a despedida como ela apareceria para você.
+Rode `/painel` para abrir o painel de despedida. Escolha o canal, edite a mensagem, escolha texto simples ou embed e ligue. **Pré-visualizar** mostra a despedida como ela apareceria para você.
 
 ### No painel
 Abra seu servidor e depois **Boas-vindas**, dentro de Comunidade. O cartão de despedida fica embaixo da saudação.

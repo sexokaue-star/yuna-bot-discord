@@ -19,11 +19,11 @@ then check the **Commands** screen on the dashboard: a command switched off in y
 
 ### Prefix commands don't work
 
-Run `/prefix`, which shows the server's prefix and whether prefix commands are switched on.
+Open `/panel` — Settings shows the server's prefix and whether prefix commands are switched on.
 
 ### Can I use only slash commands?
 
-Yes. Run `/prefix` in each server and switch text commands off.
+Yes. Open `/panel` in each server and switch text commands off in Settings.
 
 ### Can I switch off commands I don't want?
 
