@@ -792,39 +792,42 @@
 	}
 }
 
-/** New Year season: silver and gold sparks over the page, never in the way of a click. */
+/** New Year season: colourful fireworks bursting behind the page, changing colour as they fly. */
 .new-year-fireworks {
 	position: fixed;
 	inset: 0;
-	z-index: 55;
+	z-index: -1;
 	overflow: hidden;
 	pointer-events: none;
 }
 
 .ny-spark {
 	position: absolute;
-	width: 5px;
-	height: 5px;
+	width: 6px;
+	height: 6px;
 	border-radius: 999px;
 	opacity: 0;
-	box-shadow: 0 0 10px 2px currentColor;
-	animation: ny-burst 3.4s var(--ease-out-soft) infinite;
+	box-shadow: 0 0 12px 3px currentColor;
+	animation: ny-burst 3.6s var(--ease-out-soft) infinite;
 }
 
 @keyframes ny-burst {
 	0% {
 		opacity: 0;
-		transform: translate(0, 0) scale(1);
+		filter: hue-rotate(0deg);
+		transform: translate(0, 0) scale(1.15);
 	}
 	12% {
 		opacity: 1;
 	}
-	70% {
-		opacity: 0.9;
+	55% {
+		opacity: 0.95;
+		filter: hue-rotate(140deg);
 	}
 	100% {
 		opacity: 0;
-		transform: translate(var(--ny-x), calc(var(--ny-y) + 46px)) scale(0.35);
+		filter: hue-rotate(280deg);
+		transform: translate(var(--ny-x), calc(var(--ny-y) + 52px)) scale(0.3);
 	}
 }
 

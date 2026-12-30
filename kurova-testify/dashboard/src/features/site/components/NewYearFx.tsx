@@ -28,14 +28,18 @@ export function countdownLabel(now: Date): string {
 }
 
 const BURSTS = [
-	{ left: "12%", top: "18%", delay: "0s", hue: "#f5f5f5" },
-	{ left: "82%", top: "14%", delay: "1.4s", hue: "#fbbf24" },
-	{ left: "55%", top: "10%", delay: "2.8s", hue: "#d4d4d4" },
-	{ left: "30%", top: "26%", delay: "4.2s", hue: "#fbbf24" },
-	{ left: "70%", top: "30%", delay: "5.6s", hue: "#ffffff" },
+	{ left: "10%", top: "16%", delay: "0s", hue: "#fbbf24" },
+	{ left: "84%", top: "12%", delay: "0.9s", hue: "#f472b6" },
+	{ left: "52%", top: "8%", delay: "1.8s", hue: "#38bdf8" },
+	{ left: "28%", top: "34%", delay: "2.7s", hue: "#a78bfa" },
+	{ left: "72%", top: "40%", delay: "3.6s", hue: "#34d399" },
+	{ left: "14%", top: "62%", delay: "4.5s", hue: "#fb7185" },
+	{ left: "90%", top: "68%", delay: "5.4s", hue: "#facc15" },
+	{ left: "44%", top: "78%", delay: "6.3s", hue: "#60a5fa" },
+	{ left: "64%", top: "90%", delay: "7.2s", hue: "#f97316" },
 ] as const;
 
-const SPARKS_PER_BURST = 14;
+const SPARKS_PER_BURST = 18;
 
 export function NewYearFx(): React.JSX.Element | null {
 	const [now, setNow] = useState(() => new Date());
