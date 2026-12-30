@@ -4,10 +4,10 @@ title: O volume
 topic: music
 keywords: volume, mais alto, mais baixo, alto, baixo, nível do som, alto demais, ajustar, abaixar, aumentar
 questions: Como mudo o volume? | Por que a música está baixa?
-commands: volume
+commands: music
 related: music, music-not-playing
 ---
-O player começa em 50%. Mude com `/volume` e uma porcentagem, ou com os botões de volume no painel do player.
+O player começa em 50%. Mude com `/music volume` e uma porcentagem, ou com os botões de volume no painel do player.
 
 Uma mudança demora um instante para ser ouvida, porque a faixa é reaberta no novo nível a partir de onde estava.
 

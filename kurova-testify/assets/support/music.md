@@ -16,7 +16,7 @@ featured: true
 Adicione `proximo` ao `/play` para colocar uma faixa logo depois da atual. Um link de playlist adiciona as faixas dela, até as 100 primeiras.
 
 ### O player
-Ela posta um painel do player com a capa da faixa, que se atualiza enquanto a faixa toca e tem botões para os controles mais comuns. Os comandos `/skip`, `/pause`, `/queue` e os outros controles têm o resto.
+Ela posta um painel do player com a capa da faixa, que se atualiza enquanto a faixa toca e tem botões para os controles mais comuns. Os comandos `/music skip`, `/pause`, `/music queue` e os outros controles têm o resto.
 - **Adicionar à fila** abre uma caixa para um link ou uma busca. Qualquer pessoa com permissão para usar o sistema de música pode apertá-lo, não só quem iniciou o player.
 
 ### O que funciona

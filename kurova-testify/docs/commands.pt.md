@@ -4,7 +4,7 @@
 
 **Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**
 
-![comandos: 105](https://img.shields.io/badge/comandos-105-8b5cf6?style=for-the-badge) ![subcomandos: 141](https://img.shields.io/badge/subcomandos-141-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 129](https://img.shields.io/badge/apelidos%20de%20prefixo-129-16a34a?style=for-the-badge)
+![comandos: 93](https://img.shields.io/badge/comandos-93-8b5cf6?style=for-the-badge) ![subcomandos: 153](https://img.shields.io/badge/subcomandos-153-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 144](https://img.shields.io/badge/apelidos%20de%20prefixo-144-16a34a?style=for-the-badge)
 
 </div>
 
@@ -22,7 +22,7 @@
 | [<:kv_livro:1587535733969658007> Informações](#kv_livro1587535733969658007-informações)               |    15    |     12      |
 | [<:kv_nivel:1587535788122312714> Níveis](#kv_nivel1587535788122312714-níveis)                         |    2     |      6      |
 | [<:kv_moderacao:1587535766777757807> Moderação](#kv_moderacao1587535766777757807-moderação)           |    20    |     22      |
-| [<:kv_musica:1587535778395725915> Música](#kv_musica1587535778395725915-música)                       |    14    |      2      |
+| [<:kv_musica:1587535778395725915> Música](#kv_musica1587535778395725915-música)                       |    2     |     14      |
 | [<:kv_engrenagem:1587535638104768522> Configurações](#kv_engrenagem1587535638104768522-configurações) |    15    |     18      |
 | [<:kv_ticket:1587535866572837171> Tickets](#kv_ticket1587535866572837171-tickets)                     |    1     |      3      |
 | [<:kv_sorteio:1587535848973533347> Sorteios](#kv_sorteio1587535848973533347-sorteios)                 |    1     |      4      |
@@ -142,22 +142,10 @@
 
 ## <:kv_musica:1587535778395725915> Música
 
-| Comando        | Descrição                                       | Subcomandos         | Apelidos de prefixo                          | Precisa de                        |
-| -------------- | ----------------------------------------------- | ------------------- | -------------------------------------------- | --------------------------------- |
-| `/desconectar` | Para e sai do canal de voz.                     | —                   | `k!desconectar`, `k!leave`, `k!dc`, `k!sair` | —                                 |
-| `/limpar-fila` | Limpa tudo depois da faixa atual.               | —                   | `k!limpar-fila`, `k!clear-queue`             | —                                 |
-| `/loop`        | Repete a faixa, a fila ou nada.                 | —                   | `k!repetir`                                  | —                                 |
-| `/musica`      | Configura o sistema de música.                  | `sistema`, `status` | `k!musica`                                   | Gerenciar servidor para `sistema` |
-| `/nowplaying`  | Mostra a faixa que está tocando.                | —                   | `k!np`, `k!tocando-agora`, `k!tocando`       | —                                 |
-| `/pause`       | Pausa a reprodução.                             | —                   | `k!pausar`                                   | —                                 |
-| `/play`        | Toca uma música ou adiciona à fila.             | —                   | `k!p`, `k!tocar`                             | —                                 |
-| `/queue`       | Mostra o que está tocando e o que vem a seguir. | —                   | `k!q`, `k!fila`                              | —                                 |
-| `/remover`     | Remove uma faixa da fila.                       | —                   | `k!remover`                                  | —                                 |
-| `/resume`      | Continua a reprodução.                          | —                   | `k!continuar`, `k!retomar`                   | —                                 |
-| `/shuffle`     | Embaralha o que ainda não tocou.                | —                   | `k!embaralhar`                               | —                                 |
-| `/skip`        | Pula a faixa atual.                             | —                   | `k!s`, `k!pular`                             | —                                 |
-| `/stop`        | Para de tocar e limpa a fila.                   | —                   | `k!parar`                                    | —                                 |
-| `/volume`      | Define o volume do player.                      | —                   | `k!vol`                                      | —                                 |
+| Comando   | Descrição                           | Subcomandos                                                                                                                                       | Apelidos de prefixo                                                                                                                                                                                                                                                                                                                                                                                                              | Precisa de                        |
+| --------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `/musica` | Configura o sistema de música.      | `queue`, `nowplaying`, `skip`, `pause`, `resume`, `stop`, `loop`, `shuffle`, `remover`, `clearqueue`, `volume`, `sistema`, `disconnect`, `status` | `k!musica`, `k!q`, `k!queue`, `k!fila`, `k!np`, `k!nowplaying`, `k!tocando-agora`, `k!tocando`, `k!s`, `k!skip`, `k!pular`, `k!pause`, `k!pausar`, `k!resume`, `k!continuar`, `k!retomar`, `k!stop`, `k!parar`, `k!loop`, `k!repetir`, `k!shuffle`, `k!embaralhar`, `k!remove`, `k!remover`, `k!clearqueue`, `k!clear-queue`, `k!limpar-fila`, `k!vol`, `k!volume`, `k!disconnect`, `k!dc`, `k!leave`, `k!sair`, `k!desconectar` | Gerenciar servidor para `sistema` |
+| `/play`   | Toca uma música ou adiciona à fila. | —                                                                                                                                                 | `k!p`, `k!tocar`                                                                                                                                                                                                                                                                                                                                                                                                                 | —                                 |
 
 ## <:kv_engrenagem:1587535638104768522> Configurações
 
