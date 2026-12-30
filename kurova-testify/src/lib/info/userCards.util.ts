@@ -226,7 +226,7 @@ const PT_DATE = new Intl.DateTimeFormat("pt-BR", {
 	hour12: false,
 	timeZone: "America/Recife",
 });
-function dateLine(at: Date): string {
+export function dateLine(at: Date): string {
 	const parts = Object.fromEntries(PT_DATE.formatToParts(at).map((part) => [part.type, part.value]));
 	return `${parts.day} de ${parts.month} de ${parts.year}, às ${parts.hour}:${parts.minute} (${duration(at)})`;
 }

@@ -1,8 +1,9 @@
 import { ChannelType, GuildExplicitContentFilter, GuildNSFWLevel, GuildVerificationLevel } from "discord.js";
 import { defineCommand, inGuild } from "@core/command";
-import { embed, peopleById, reply } from "@lib/discord";
-import { discordTime, escapeMarkdown, formatNumber, titleCase, truncate } from "@lib/format";
-import { listRoles, readMemberCounts } from "@lib/info";
+import { KV_EMOJIS } from "@config/emojis";
+import { embed, peopleById, replyAsBuilt } from "@lib/discord";
+import { escapeMarkdown, formatNumber, titleCase, truncate } from "@lib/format";
+import { dateLine, listRoles, readMemberCounts, userInfoLoading } from "@lib/info";
 
 const TEXT_TYPES = [ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildForum];
 const VOICE_TYPES = [ChannelType.GuildVoice, ChannelType.GuildStageVoice];
@@ -67,14 +68,13 @@ export default defineCommand({
 	name: "serverinfo",
 	description: "Displays information about this server.",
 	category: "info",
-	private: true,
 	aliases: ["server", "guildinfo", "server-info", "info-servidor"],
 	guildOnly: true,
 
 	async run(interaction) {
 		const guild = inGuild(interaction);
 
-		await interaction.deferReply();
+		await replyAsBuilt(interaction, userInfoLoading());
 		const { total, people, bots } = await readMemberCounts(guild);
 
 		const count = (types: ChannelType[]): number =>
@@ -82,80 +82,85 @@ export default defineCommand({
 
 		const nameOf = await peopleById(interaction.client, [guild.ownerId]);
 		const roles = listRoles(guild.roles.cache, guild.id);
+		const icon = guild.iconURL({ size: 1024 }) ?? undefined;
+		const banner = guild.bannerURL({ size: 1024 }) ?? undefined;
 
 		const builder = embed({
-			category: "info",
-			title: escapeMarkdown(guild.name),
-			description: guild.description ?? undefined,
+			colour: "#000000",
+			author: { name: guild.name, ...(icon === undefined ? {} : { iconURL: icon }) },
+			description: `-# ${escapeMarkdown(guild.name)}\n${KV_EMOJIS.coroa} **Dono:** <@${guild.ownerId}>`,
 			fields: [
+				{ name: `${KV_EMOJIS.servidor} Nome`, value: `\`${escapeMarkdown(guild.name)}\``, inline: true },
+				{ name: `${KV_EMOJIS.info} ID`, value: `\`${guild.id}\``, inline: true },
+				{ name: `${KV_EMOJIS.coroa} Dono`, value: nameOf(guild.ownerId), inline: true },
+				{ name: `${KV_EMOJIS.calendario} Criado em`, value: dateLine(guild.createdAt) },
+				...(guild.description === null || guild.description.trim() === ""
+					? []
+					: [{ name: `${KV_EMOJIS.livro} Descrição`, value: escapeMarkdown(guild.description) }]),
 				{
-					name: "Geral",
+					name: `${KV_EMOJIS.clan} Membros (${formatNumber(total)})`,
+					value: `**Pessoas:** ${formatNumber(people)}\n**Bots:** ${formatNumber(bots)}`,
+					inline: true,
+				},
+				{
+					name: `${KV_EMOJIS.canal} Canais (${formatNumber(guild.channels.cache.size)})`,
 					value: [
-						`📜 **Criado em** ${discordTime(guild.createdAt, "D")} (${discordTime(guild.createdAt, "R")})`,
-						`💳 **ID** \`${guild.id}\``,
-						`👑 **Dono** ${nameOf(guild.ownerId)}`,
-						`🌍 **Idioma** ${localeName(guild.preferredLocale)}`,
-						...(guild.vanityURLCode === null ? [] : [`💻 **URL personalizada** discord.gg/${guild.vanityURLCode}`]),
+						`**Texto:** ${formatNumber(count(TEXT_TYPES))}`,
+						`**Voz:** ${formatNumber(count(VOICE_TYPES))}`,
+						`**Tópicos:** ${formatNumber(count(THREAD_TYPES))}`,
+						`**Categorias:** ${formatNumber(count([ChannelType.GuildCategory]))}`,
 					].join("\n"),
+					inline: true,
 				},
+				{ name: `${KV_EMOJIS.cargo} Cargos`, value: formatNumber(roles.count), inline: true },
 				{
-					name: "Segurança",
+					name: `${KV_EMOJIS.estrela} Emojis e adesivos (${formatNumber(guild.emojis.cache.size + guild.stickers.cache.size)})`,
 					value: [
-						`👀 **Filtro de conteúdo explícito** ${EXPLICIT_FILTER[guild.explicitContentFilter]}`,
-						`🔞 **Nível NSFW** ${NSFW_LEVEL[guild.nsfwLevel]}`,
-						`🔒 **Verificação** ${VERIFICATION[guild.verificationLevel]}`,
-					].join("\n"),
-					inline: true,
-				},
-				{
-					name: `Membros (${formatNumber(total)})`,
-					value: [`👥 **Pessoas** ${formatNumber(people)}`, `🤖 **Bots** ${formatNumber(bots)}`].join("\n"),
-					inline: true,
-				},
-				{
-					name: "Impulsos",
-					value: [`📈 **Nível** ${guild.premiumTier}`, `💎 **Impulsos** ${guild.premiumSubscriptionCount ?? 0}`].join(
-						"\n",
-					),
-					inline: true,
-				},
-				{
-					name: `Canais (${guild.channels.cache.size})`,
-					value: [
-						`💬 **Texto** ${count(TEXT_TYPES)}`,
-						`🔊 **Voz** ${count(VOICE_TYPES)}`,
-						`🧵 **Tópicos** ${count(THREAD_TYPES)}`,
-						`📑 **Categorias** ${count([ChannelType.GuildCategory])}`,
+						`**Animados:** ${formatNumber(guild.emojis.cache.filter((emoji) => emoji.animated).size)}`,
+						`**Estáticos:** ${formatNumber(guild.emojis.cache.filter((emoji) => !emoji.animated).size)}`,
+						`**Adesivos:** ${formatNumber(guild.stickers.cache.size)}`,
 					].join("\n"),
 					inline: true,
 				},
 				{
-					name: `Emojis e adesivos (${guild.emojis.cache.size + guild.stickers.cache.size})`,
-					value: [
-						`📺 **Animados** ${guild.emojis.cache.filter((emoji) => emoji.animated).size}`,
-						`🗿 **Estáticos** ${guild.emojis.cache.filter((emoji) => !emoji.animated).size}`,
-						`🏷 **Adesivos** ${guild.stickers.cache.size}`,
-					].join("\n"),
+					name: `${KV_EMOJIS.diamante} Impulsos`,
+					value: `**Nível:** ${String(guild.premiumTier)}\n**Impulsos:** ${formatNumber(guild.premiumSubscriptionCount ?? 0)}`,
 					inline: true,
 				},
 				{
-					name: "Recursos",
+					name: `${KV_EMOJIS.escudo} Segurança`,
+					value: [
+						`**Verificação:** ${VERIFICATION[guild.verificationLevel]}`,
+						`**Filtro de conteúdo explícito:** ${EXPLICIT_FILTER[guild.explicitContentFilter]}`,
+						`**Nível NSFW:** ${NSFW_LEVEL[guild.nsfwLevel]}`,
+					].join("\n"),
+					inline: true,
+				},
+				{ name: `${KV_EMOJIS.traducao} Idioma`, value: localeName(guild.preferredLocale), inline: true },
+				...(guild.vanityURLCode === null
+					? []
+					: [
+							{
+								name: `${KV_EMOJIS.info} URL personalizada`,
+								value: `discord.gg/${guild.vanityURLCode}`,
+								inline: true,
+							},
+						]),
+				{
+					name: `${KV_EMOJIS.config} Recursos`,
 					value: truncate(
 						guild.features.map((feature) => `- ${FEATURE_NAMES[feature] ?? titleCase(feature)}`).join("\n") || "Nenhum",
 						1_000,
 					),
-					inline: true,
 				},
-				{
-					name: `Cargos (${roles.count})`,
-					value: roles.text,
-				},
+				{ name: `${KV_EMOJIS.cargo} Cargos (${formatNumber(roles.count)})`, value: roles.text },
 			],
-			...(guild.iconURL() !== null ? { thumbnail: guild.iconURL({ size: 1024 })! } : {}),
-			...(guild.bannerURL() !== null ? { image: guild.bannerURL({ size: 1024 })! } : {}),
+			...(icon === undefined ? {} : { thumbnail: icon }),
+			...(banner === undefined ? {} : { image: banner }),
+			footer: `Comando executado por: ${interaction.user.username}`,
 		});
 
-		await reply(interaction, { embeds: [builder] });
+		await replyAsBuilt(interaction, { embeds: [builder], components: [], allowedMentions: { parse: [] } });
 	},
 });
 
