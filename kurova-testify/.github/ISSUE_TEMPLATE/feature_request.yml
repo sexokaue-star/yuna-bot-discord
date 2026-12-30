@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest something new.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like it to do
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Moderation
+        - Tickets or giveaways
+        - Levelling
+        - Economy or casino
+        - Music
+        - Fun or games
+        - Community
+        - Server settings
+        - Website or dashboard
+        - Self-hosting
+        - Core framework
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

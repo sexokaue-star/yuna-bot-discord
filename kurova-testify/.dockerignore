@@ -1,0 +1,33 @@
+# Anything the image builds for itself, plus anything that must never reach a layer.
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+**/coverage
+shardlens-data
+
+# No .env at any depth: the image reads none, and Vite would build a dashboard/.env into the page.
+# The one template kept is what the website's configuration page is drawn from, in the build stage only.
+**/.env
+**/.env.*
+!.env.example
+
+.git
+.github
+.husky
+.vscode
+.claude
+# The image installs emoji and Chinese, Japanese and Korean fonts itself, so the fallback for source builds stays out.
+assets/fonts/fallback
+# Only the Markdown the website bundles; the pictures stay out.
+docs/images
+docs/banner.png
+docs/dashboard/screenshots
+tests
+**/*.test.ts
+**/*.test.tsx
+Dockerfile
+.dockerignore
+docker-compose.yml
+*.log

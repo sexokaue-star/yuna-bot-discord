@@ -1,0 +1,53 @@
+import { Bot, CalendarDays, UserRound, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { useParams } from "react-router";
+import { ErrorState } from "@/app/ErrorState";
+import { Card, CARD_HEADING, PageHeader, Skeleton, StatTile, TILE_ROW } from "@/components/primitives";
+import { useGuildOverview } from "@/features/guild-overview/useGuildOverview";
+import { splitOf } from "@/features/member-count/memberCount.utils";
+import { useMemberCount } from "@/features/member-count/useMemberCount";
+import { usePageTitle } from "@/hooks/usePageTitle";
+
+export function MemberCountPage(): React.JSX.Element {
+	const { t } = useTranslation();
+	const { guildId = "" } = useParams();
+
+	const count = useMemberCount(guildId);
+	const overview = useGuildOverview(guildId);
+
+	usePageTitle(t("memberCount.title"), overview.data?.name);
+
+	if (count.isError) return <ErrorState error={count.error} onRetry={() => void count.refetch()} />;
+	if (count.isPending) return <Skeleton className="h-96 w-full" />;
+
+	const counts = count.data;
+	const split = splitOf(counts);
+
+	return (
+		<>
+			<PageHeader server={overview.data} title={t("memberCount.title")} subtitle={t("memberCount.subtitle")} />
+
+			<section aria-label={t("memberCount.breakdown")} className={TILE_ROW}>
+				<StatTile label={t("memberCount.total")} value={counts.total} icon={Users} tint="text-hue-green" />
+				<StatTile label={t("memberCount.people")} value={counts.people} icon={UserRound} tint="text-hue-violet" />
+				<StatTile label={t("memberCount.bots")} value={counts.bots} icon={Bot} tint="text-hue-blue" />
+				<StatTile
+					label={t("memberCount.joinedWeek")}
+					value={counts.joinedWeek}
+					icon={CalendarDays}
+					tint="text-hue-amber"
+				/>
+			</section>
+
+			<Card className="flex flex-col gap-3">
+				<h2 className={CARD_HEADING}>{t("memberCount.splitTitle")}</h2>
+				<div aria-hidden="true" className="bg-muted flex h-2 overflow-hidden rounded-full">
+					<span className="bg-primary block h-full" style={{ width: `${String(split.people)}%` }} />
+				</div>
+				<p className="text-sm tabular-nums">{t("memberCount.split", { people: split.people, bots: split.bots })}</p>
+				<p className="text-sm tabular-nums">{t("memberCount.joinedDay", { count: counts.joinedDay })}</p>
+				<p className="text-muted-foreground text-sm">{t("memberCount.note")}</p>
+			</Card>
+		</>
+	);
+}

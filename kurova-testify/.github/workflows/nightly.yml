@@ -1,0 +1,147 @@
+name: Nightly
+
+# Dependency scanning runs on a schedule, so an advisory published overnight is found without a push.
+on:
+  schedule:
+    # Off the hour: GitHub delays and can drop scheduled runs at the start of an hour, when its queue is busiest.
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only by default; the one job that needs more asks for it itself.
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Tests (${{ matrix.os }})
+    # Every system the bot is run on. CI tests Windows on each push; this is where Linux and macOS are checked.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      # Every system reports, so a failure on one is never hidden by a failure on another.
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+          # A clock either side of UTC's, since a test that names a day passed here and failed for anybody in America.
+          - os: ubuntu-latest
+            timezone: Pacific/Auckland
+          - os: macos-latest
+            timezone: America/St_Johns
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Restore the test MongoDB
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: mongodb-${{ runner.os }}-
+
+      - name: Run tests with coverage
+        # The data layer is not optional here either: a skipped database suite is a failed build.
+        env:
+          REQUIRE_DB_TESTS: "1"
+          TZ: ${{ matrix.timezone || 'UTC' }}
+        run: npm run test:coverage
+
+      # `if: always()` so a failing run still uploads the report that explains it.
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-coverage-${{ matrix.os }}
+          path: |
+            coverage/
+            dashboard/coverage/
+          retention-days: 7
+
+  npm-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --ignore-scripts
+
+      # The same script CI runs, which reads .nsprc.
+      - name: Audit
+        run: npm run audit
+
+  snyk:
+    name: Snyk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A Snyk quota or permission change must not raise a false alarm about this repository.
+    continue-on-error: true
+    # A secret cannot be read in `if:` directly, so it is lifted into the job's environment first.
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      # Without a token Snyk can only answer 401, so a fork or a fresh clone skips it with a note instead.
+      - name: Skip without a Snyk token
+        if: env.SNYK_TOKEN == ''
+        run: echo "::notice title=Snyk skipped::Add a SNYK_TOKEN repository secret to run the Snyk scan."
+
+      - uses: actions/checkout@v7
+        if: env.SNYK_TOKEN != ''
+
+      - uses: actions/setup-node@v7
+        if: env.SNYK_TOKEN != ''
+        with:
+          node-version-file: .nvmrc
+
+      # The npm CLI rather than Snyk's Docker action, so a Docker Hub outage cannot fail the job.
+      - name: Snyk test
+        if: env.SNYK_TOKEN != ''
+        run: npx --yes snyk@1 test --severity-threshold=high --policy-path=.snyk
+
+  notify-on-failure:
+    name: Open an issue if the nightly failed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [unit-tests, npm-audit, snyk]
+    if: failure()
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v9
+        with:
+          script: |
+            const date = new Date().toISOString().slice(0, 10);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🚨 Nightly pipeline failed — ${date}`,
+              labels: ["bug", "ci-failure"],
+              body: [
+                `The nightly run failed: ${run}`,
+                "",
+                "**What to check**",
+                "",
+                "- Tests: did a dependency update change behaviour?",
+                "- Audit: a new advisory may need a fix, or an entry in `.nsprc` with a reason and an expiry.",
+                "- Snyk: this job is `continue-on-error`, so it cannot be the cause on its own.",
+                "",
+                "Close this once the run is green again.",
+              ].join("\n"),
+            });

@@ -1,0 +1,5 @@
+# Snyk policy. Same rule as .nsprc: a suppression states why, what fixes it, and
+# when it expires. tests/config/suppressions.test.ts holds both files to it.
+version: v1.25.0
+ignore: {}
+patch: {}
