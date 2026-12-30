@@ -1,7 +1,7 @@
 // Baixa yt-dlp e FFmpeg quando o host instala com --ignore-scripts (Render),
 // para a música funcionar sem passo manual. Se já existirem, não baixa de novo.
 import { execFileSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,7 +17,16 @@ function assetFor() {
 }
 
 const ytdlp = join(root, "bin", `yt-dlp${exe}`);
-if (!existsSync(ytdlp)) {
+
+function runs(path, flag) {
+	try {
+		return execFileSync(path, [flag], { encoding: "utf8", timeout: 60_000 }).split("\n")[0].trim();
+	} catch {
+		return null;
+	}
+}
+
+if (!existsSync(ytdlp) || runs(ytdlp, "--version") === null) {
 	const asset = assetFor();
 	if (asset === null) throw new Error(`[music] sem yt-dlp pronto para ${process.platform} ${process.arch}`);
 	console.log(`[music] baixando yt-dlp (${asset})...`);
@@ -27,12 +36,19 @@ if (!existsSync(ytdlp)) {
 	});
 	if (!response.ok) throw new Error(`[music] GitHub respondeu ${String(response.status)} ao baixar o yt-dlp`);
 	mkdirSync(join(root, "bin"), { recursive: true });
-	writeFileSync(ytdlp, Buffer.from(await response.arrayBuffer()));
-	if (process.platform !== "win32") chmodSync(ytdlp, 0o755);
+	const temporary = `${ytdlp}.download`;
+	rmSync(temporary, { force: true });
+	writeFileSync(temporary, Buffer.from(await response.arrayBuffer()));
+	if (process.platform !== "win32") chmodSync(temporary, 0o755);
+	if (runs(temporary, "--version") === null) {
+		rmSync(temporary, { force: true });
+		throw new Error("[music] yt-dlp baixado não executou neste host");
+	}
+	renameSync(temporary, ytdlp);
 }
 
 const ffmpeg = join(root, "node_modules", "ffmpeg-static", `ffmpeg${exe}`);
-if (!existsSync(ffmpeg)) {
+if (!existsSync(ffmpeg) || runs(ffmpeg, "-version") === null) {
 	console.log("[music] baixando FFmpeg...");
 	execFileSync(process.execPath, [join(root, "node_modules/ffmpeg-static/install.js")], {
 		cwd: root,
@@ -45,6 +61,7 @@ for (const [label, path, flag] of [
 	["FFmpeg", ffmpeg, "-version"],
 ]) {
 	if (!existsSync(path)) throw new Error(`[music] ${label} não foi baixado para ${path}`);
-	const version = execFileSync(path, [flag], { encoding: "utf8" }).split("\n")[0].trim();
+	const version = runs(path, flag);
+	if (version === null) throw new Error(`[music] ${label} não executou neste host: ${path}`);
 	console.log(`[music] ${label} pronto: ${version}`);
 }

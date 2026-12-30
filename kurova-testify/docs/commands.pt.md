@@ -4,7 +4,7 @@
 
 **Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**
 
-![comandos: 93](https://img.shields.io/badge/comandos-93-8b5cf6?style=for-the-badge) ![subcomandos: 153](https://img.shields.io/badge/subcomandos-153-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 110](https://img.shields.io/badge/apelidos%20de%20prefixo-110-16a34a?style=for-the-badge)
+![comandos: 105](https://img.shields.io/badge/comandos-105-8b5cf6?style=for-the-badge) ![subcomandos: 141](https://img.shields.io/badge/subcomandos-141-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 129](https://img.shields.io/badge/apelidos%20de%20prefixo-129-16a34a?style=for-the-badge)
 
 </div>
 
@@ -12,23 +12,23 @@
 > Este arquivo é gerado por `npm run docs:commands` a partir dos próprios comandos — edite os comandos, não este arquivo.
 > Comandos só do dono ficam de fora. Use `/ajuda` no Discord para a versão navegável.
 
-| Categoria                           | Comandos | Subcomandos |
-| ----------------------------------- | :------: | :---------: |
-| [👥 Comunidade](#-comunidade)       |    11    |     17      |
-| [💰 Economia](#-economia)           |    20    |     27      |
-| [🎰 Cassino](#-cassino)             |    1     |      9      |
-| [🎮 Diversão](#-diversão)           |    2     |     15      |
-| [🎯 Jogos](#-jogos)                 |    1     |      6      |
-| [📚 Informações](#-informações)     |    15    |     12      |
-| [📈 Níveis](#-níveis)               |    2     |      6      |
-| [🛡️ Moderação](#️-moderação)         |    20    |     22      |
-| [🎵 Música](#-música)               |    2     |     14      |
-| [⚙️ Configurações](#️-configurações) |    15    |     18      |
-| [🎫 Tickets](#-tickets)             |    1     |      3      |
-| [🎁 Sorteios](#-sorteios)           |    1     |      4      |
-| [💬 Feedback](#-feedback)           |    2     |      0      |
+| Categoria                                                                                             | Comandos | Subcomandos |
+| ----------------------------------------------------------------------------------------------------- | :------: | :---------: |
+| [<:kv_clan:1587535589777875004> Comunidade](#kv_clan1587535589777875004-comunidade)                   |    11    |     17      |
+| [<:kv_moedas:1587535772662235256> Economia](#kv_moedas1587535772662235256-economia)                   |    20    |     27      |
+| [<:kv_dado:1587535622288179291> Cassino](#kv_dado1587535622288179291-cassino)                         |    1     |      9      |
+| [<:kv_controle:1587535606299361437> Diversão](#kv_controle1587535606299361437-diversão)               |    2     |     15      |
+| [<:kv_missao:1587535761903980617> Jogos](#kv_missao1587535761903980617-jogos)                         |    1     |      6      |
+| [<:kv_livro:1587535733969658007> Informações](#kv_livro1587535733969658007-informações)               |    15    |     12      |
+| [<:kv_nivel:1587535788122312714> Níveis](#kv_nivel1587535788122312714-níveis)                         |    2     |      6      |
+| [<:kv_moderacao:1587535766777757807> Moderação](#kv_moderacao1587535766777757807-moderação)           |    20    |     22      |
+| [<:kv_musica:1587535778395725915> Música](#kv_musica1587535778395725915-música)                       |    14    |      2      |
+| [<:kv_engrenagem:1587535638104768522> Configurações](#kv_engrenagem1587535638104768522-configurações) |    15    |     18      |
+| [<:kv_ticket:1587535866572837171> Tickets](#kv_ticket1587535866572837171-tickets)                     |    1     |      3      |
+| [<:kv_sorteio:1587535848973533347> Sorteios](#kv_sorteio1587535848973533347-sorteios)                 |    1     |      4      |
+| [<:kv_sugestao:1587535861342404789> Feedback](#kv_sugestao1587535861342404789-feedback)               |    2     |      0      |
 
-## 👥 Comunidade
+## <:kv_clan:1587535589777875004> Comunidade
 
 | Comando            | Descrição                                                                         | Subcomandos                                                        | Apelidos de prefixo                                                                                       | Precisa de                              |
 | ------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -44,7 +44,7 @@
 | `/quadro-estrelas` | Configura os destaques, onde mensagens com ⭐ suficientes são repostadas.         | —                                                                  | `k!quadro-estrelas`                                                                                       | Gerenciar servidor                      |
 | `/voz-temporaria`  | Configura canais de voz criados ao entrar, apagados quando esvaziam.              | —                                                                  | `k!voz-temporaria`                                                                                        | Gerenciar servidor                      |
 
-## 💰 Economia
+## <:kv_moedas:1587535772662235256> Economia
 
 | Comando          | Descrição                                                           | Subcomandos                                                   | Apelidos de prefixo                         | Precisa de                                                                  |
 | ---------------- | ------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------- |
@@ -69,53 +69,53 @@
 | `/trabalhar`     | Trabalha um turno por dinheiro.                                     | —                                                             | `k!trabalhar`                               | —                                                                           |
 | `/transferir`    | Envia dinheiro da sua carteira para outra pessoa.                   | —                                                             | `k!transferir`                              | —                                                                           |
 
-## 🎰 Cassino
+## <:kv_dado:1587535622288179291> Cassino
 
 | Comando    | Descrição                                                 | Subcomandos                                                                                                             | Apelidos de prefixo                                                                                       | Precisa de                              |
 | ---------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | `/cassino` | Roleta, blackjack, caça-níqueis e mais, com sua carteira. | `roleta`, `blackjack`, `caca-niqueis`, `maior-menor`, `cara-ou-coroa`, `dados`, `info`, `estatisticas`, `configuracoes` | `k!cassino`, `k!roulette`, `k!blackjack`, `k!bj`, `k!slots`, `k!hilo`, `k!coinflip`, `k!gamble`, `k!dice` | Gerenciar servidor para `configuracoes` |
 
-## 🎮 Diversão
+## <:kv_controle:1587535606299361437> Diversão
 
 | Comando     | Descrição                                                                    | Subcomandos                                                                                                | Apelidos de prefixo                                                                                                                                                                                                         | Precisa de |
 | ----------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | `/diversao` | Piadas, geradores e outras bobagens.                                         | `ascii`, `piada`, `tweet-falso`, `hackear`, `qi`, `nitro`, `mestre-oogway`, `placa-pepe`, `relacionamento` | `k!diversao`, `k!ascii`, `k!dad-joke`, `k!dadjoke`, `k!fake-tweet`, `k!faketweet`, `k!tweet`, `k!hack`, `k!iq`, `k!nitro`, `k!master-oogway`, `k!oogway`, `k!pepe-sign`, `k!sign`, `k!pepesign`, `k!relationship`, `k!ship` | —          |
 | `/quanto`   | Calcula o quanto de algo você é. Os resultados são definitivamente precisos. | `gay`, `suspeito`, `burro`, `simp`, `bebado`, `doido`                                                      | `k!quanto`                                                                                                                                                                                                                  | —          |
 
-## 🎯 Jogos
+## <:kv_missao:1587535761903980617> Jogos
 
 | Comando | Descrição        | Subcomandos                                                                                                | Apelidos de prefixo                                                                                                                                                                   | Precisa de |
 | ------- | ---------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | `/jogo` | Algo para jogar. | `bola-8`, `digitacao-rapida`, `adivinhe-numero`, `adivinhe-pokemon`, `pedra-papel-tesoura`, `voce-prefere` | `k!jogo`, `k!8ball`, `k!fast-type`, `k!fasttype`, `k!guess-the-number`, `k!guessnumber`, `k!guess-the-pokemon`, `k!pokemon`, `k!guesspokemon`, `k!rps`, `k!would-you-rather`, `k!wyr` | —          |
 
-## 📚 Informações
+## <:kv_livro:1587535733969658007> Informações
 
-| Comando               | Descrição                                                        | Subcomandos                              | Apelidos de prefixo                            | Precisa de         |
-| --------------------- | ---------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------- | ------------------ |
-| `/ajuda`              | Tudo o que a Kurova pode fazer, categoria por categoria.         | —                                        | `k!ajuda`, `k!commands`, `k!h`                 | —                  |
-| `/apagar-meus-dados`  | Apaga tudo que a Kurova guarda sobre você. Não dá para desfazer. | —                                        | `k!apagar-meus-dados`, `k!deletemydata`        | —                  |
-| `/avatar`             | Mostra o avatar e banner de um usuário.                          | —                                        | `k!av`, `k!pfp`                                | —                  |
-| `/avisos-bot`         | Mostra avisos dos donos da Kurova, como um recurso fora do ar.   | —                                        | `k!avisos-bot`, `k!notifications`, `k!notices` | —                  |
-| `/bot`                | Informação sobre a própria Kurova.                               | `info`, `tempo-online`, `especificacoes` | —                                              | —                  |
-| `/canal-estatisticas` | Publica estatísticas da Kurova que se atualizam em um canal.     | `definir`, `remover`                     | `k!canal-estatisticas`                         | Gerenciar servidor |
-| `/contagem-membros`   | Mostra gráficos da composição de membros deste servidor.         | —                                        | `k!contagem-membros`                           | —                  |
-| `/roleinfo`         | Mostra informações sobre um cargo.                               | —                                        | `k!roleinfo`                                 | —                  |
-| `/serverinfo`      | Mostra informações sobre este servidor.                          | —                                        | `k!serverinfo`, `k!server`, `k!guildinfo`   | —                  |
-| `/userinfo`       | Mostra informações sobre um usuário.                             | —                                        | `k!userinfo`, `k!whois`, `k!ui`            | —                  |
-| `/perfil`             | Veja e edite seu perfil público.                                 | `ver`, `definir`, `apagar`               | `k!perfil`                                     | —                  |
-| `/perguntar`          | Responde perguntas sobre a Kurova, o painel e a configuração.    | —                                        | `k!perguntar`, `k!support`, `k!faq`            | —                  |
-| `/permissoes`         | Lista as permissões que um membro tem neste servidor.            | —                                        | `k!permissoes`                                 | —                  |
-| `/ping`               | Verifica a latência da Kurova.                                   | —                                        | `k!latency`                                    | —                  |
-| `/privacidade`        | Mostra o que as estatísticas de uso registram e permite sair.    | `info`, `recusar`, `aceitar`, `apagar`   | `k!privacidade`                                | —                  |
+| Comando               | Descrição                                                        | Subcomandos                              | Apelidos de prefixo                                           | Precisa de         |
+| --------------------- | ---------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------- | ------------------ |
+| `/ajuda`              | Tudo o que a Kurova pode fazer, categoria por categoria.         | —                                        | `k!ajuda`, `k!commands`, `k!h`                                | —                  |
+| `/apagar-meus-dados`  | Apaga tudo que a Kurova guarda sobre você. Não dá para desfazer. | —                                        | `k!apagar-meus-dados`, `k!deletemydata`                       | —                  |
+| `/avatar`             | Mostra o avatar e banner de um usuário.                          | —                                        | `k!av`, `k!pfp`                                               | —                  |
+| `/avisos-bot`         | Mostra avisos dos donos da Kurova, como um recurso fora do ar.   | —                                        | `k!avisos-bot`, `k!notifications`, `k!notices`                | —                  |
+| `/bot`                | Informação sobre a própria Kurova.                               | `info`, `tempo-online`, `especificacoes` | —                                                             | —                  |
+| `/canal-estatisticas` | Publica estatísticas da Kurova que se atualizam em um canal.     | `definir`, `remover`                     | `k!canal-estatisticas`                                        | Gerenciar servidor |
+| `/contagem-membros`   | Mostra gráficos da composição de membros deste servidor.         | —                                        | `k!contagem-membros`                                          | —                  |
+| `/perfil`             | Veja e edite seu perfil público.                                 | `ver`, `definir`, `apagar`               | `k!perfil`                                                    | —                  |
+| `/perguntar`          | Responde perguntas sobre a Kurova, o painel e a configuração.    | —                                        | `k!perguntar`, `k!support`, `k!faq`                           | —                  |
+| `/permissoes`         | Lista as permissões que um membro tem neste servidor.            | —                                        | `k!permissoes`                                                | —                  |
+| `/ping`               | Verifica a latência da Kurova.                                   | —                                        | `k!latency`                                                   | —                  |
+| `/privacidade`        | Mostra o que as estatísticas de uso registram e permite sair.    | `info`, `recusar`, `aceitar`, `apagar`   | `k!privacidade`                                               | —                  |
+| `/roleinfo`           | Mostra informações sobre um cargo.                               | —                                        | `k!role-info`, `k!info-cargo`                                 | —                  |
+| `/serverinfo`         | Mostra informações sobre este servidor.                          | —                                        | `k!server`, `k!guildinfo`, `k!server-info`, `k!info-servidor` | —                  |
+| `/userinfo`           | Mostra informações sobre um usuário.                             | —                                        | `k!whois`, `k!ui`, `k!user-info`, `k!info-usuario`            | —                  |
 
-## 📈 Níveis
+## <:kv_nivel:1587535788122312714> Níveis
 
 | Comando   | Descrição                                  | Subcomandos                                                                 | Apelidos de prefixo    | Precisa de         |
 | --------- | ------------------------------------------ | --------------------------------------------------------------------------- | ---------------------- | ------------------ |
 | `/niveis` | Configura o sistema de níveis.             | `configurar`, `editar`, `impulsos`, `recompensas`, `ignorados`, `redefinir` | `k!niveis`, `k!levels` | Gerenciar servidor |
 | `/rank`   | Mostra seu nível e posição neste servidor. | —                                                                           | `k!level`, `k!xp`      | —                  |
 
-## 🛡️ Moderação
+## <:kv_moderacao:1587535766777757807> Moderação
 
 | Comando                 | Descrição                                                                | Subcomandos                                                          | Apelidos de prefixo              | Precisa de                                                                 |
 | ----------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------- |
@@ -140,14 +140,26 @@
 | `/silenciar`            | Silencia um membro temporariamente.                                      | —                                                                    | `k!silenciar`, `k!timeout`       | Moderar membros                                                            |
 | `/trancar`              | Impede todo mundo de enviar mensagens em um canal.                       | —                                                                    | `k!trancar`                      | Gerenciar canais                                                           |
 
-## 🎵 Música
+## <:kv_musica:1587535778395725915> Música
 
-| Comando   | Descrição                           | Subcomandos                                                                                                                                           | Apelidos de prefixo                                               | Precisa de                        |
-| --------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------- |
-| `/musica` | Controla o reprodutor de música.    | `fila`, `tocando-agora`, `pular`, `pausar`, `continuar`, `parar`, `repetir`, `embaralhar`, `remover`, `limpar`, `volume`, `sistema`, `sair`, `status` | `k!musica`, `k!q`, `k!np`, `k!s`, `k!vol`, `k!disconnect`, `k!dc` | Gerenciar servidor para `sistema` |
-| `/tocar`  | Toca uma música ou adiciona à fila. | —                                                                                                                                                     | `k!tocar`, `k!p`                                                  | —                                 |
+| Comando        | Descrição                                       | Subcomandos         | Apelidos de prefixo                          | Precisa de                        |
+| -------------- | ----------------------------------------------- | ------------------- | -------------------------------------------- | --------------------------------- |
+| `/desconectar` | Para e sai do canal de voz.                     | —                   | `k!desconectar`, `k!leave`, `k!dc`, `k!sair` | —                                 |
+| `/limpar-fila` | Limpa tudo depois da faixa atual.               | —                   | `k!limpar-fila`, `k!clear-queue`             | —                                 |
+| `/loop`        | Repete a faixa, a fila ou nada.                 | —                   | `k!repetir`                                  | —                                 |
+| `/musica`      | Configura o sistema de música.                  | `sistema`, `status` | `k!musica`                                   | Gerenciar servidor para `sistema` |
+| `/nowplaying`  | Mostra a faixa que está tocando.                | —                   | `k!np`, `k!tocando-agora`, `k!tocando`       | —                                 |
+| `/pause`       | Pausa a reprodução.                             | —                   | `k!pausar`                                   | —                                 |
+| `/play`        | Toca uma música ou adiciona à fila.             | —                   | `k!p`, `k!tocar`                             | —                                 |
+| `/queue`       | Mostra o que está tocando e o que vem a seguir. | —                   | `k!q`, `k!fila`                              | —                                 |
+| `/remover`     | Remove uma faixa da fila.                       | —                   | `k!remover`                                  | —                                 |
+| `/resume`      | Continua a reprodução.                          | —                   | `k!continuar`, `k!retomar`                   | —                                 |
+| `/shuffle`     | Embaralha o que ainda não tocou.                | —                   | `k!embaralhar`                               | —                                 |
+| `/skip`        | Pula a faixa atual.                             | —                   | `k!s`, `k!pular`                             | —                                 |
+| `/stop`        | Para de tocar e limpa a fila.                   | —                   | `k!parar`                                    | —                                 |
+| `/volume`      | Define o volume do player.                      | —                   | `k!vol`                                      | —                                 |
 
-## ⚙️ Configurações
+## <:kv_engrenagem:1587535638104768522> Configurações
 
 | Comando                | Descrição                                                                | Subcomandos                                                                         | Apelidos de prefixo                                                       | Precisa de                          |
 | ---------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------- |
@@ -167,19 +179,19 @@
 | `/resposta-automatica` | Palavras que a Kurova responde com uma resposta que você escreve.        | —                                                                                   | `k!resposta-automatica`, `k!autoresponder`, `k!auto-reply`, `k!autoreply` | Gerenciar servidor                  |
 | `/verificar`           | Configura o sistema de verificação.                                      | `configurar`, `editar`, `desativar`                                                 | `k!verificar`, `k!verification`                                           | Gerenciar servidor                  |
 
-## 🎫 Tickets
+## <:kv_ticket:1587535866572837171> Tickets
 
 | Comando   | Descrição                                                | Subcomandos                         | Apelidos de prefixo | Precisa de         |
 | --------- | -------------------------------------------------------- | ----------------------------------- | ------------------- | ------------------ |
 | `/ticket` | Configura o painel de tickets para falar com sua equipe. | `configurar`, `status`, `desativar` | —                   | Gerenciar servidor |
 
-## 🎁 Sorteios
+## <:kv_sorteio:1587535848973533347> Sorteios
 
 | Comando    | Descrição          | Subcomandos                                  | Apelidos de prefixo | Precisa de         |
 | ---------- | ------------------ | -------------------------------------------- | ------------------- | ------------------ |
 | `/sorteio` | Gerencia sorteios. | `iniciar`, `encerrar`, `resortear`, `apagar` | `k!sorteio`         | Gerenciar servidor |
 
-## 💬 Feedback
+## <:kv_sugestao:1587535861342404789> Feedback
 
 | Comando         | Descrição                                   | Subcomandos | Apelidos de prefixo | Precisa de |
 | --------------- | ------------------------------------------- | ----------- | ------------------- | ---------- |

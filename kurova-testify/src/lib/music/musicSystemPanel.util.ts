@@ -27,7 +27,7 @@ export function musicSystemPanel(
 	parts.push(
 		text(
 			settings.enabled
-				? "**Ligado.** O `/play` e os controles do `/music` estão disponíveis neste servidor."
+				? "**Ligado.** O `/play` e os controles de música estão disponíveis neste servidor."
 				: "**Desligado.** Todos os comandos de música ficam bloqueados aqui até ligar de novo.",
 		),
 		row(

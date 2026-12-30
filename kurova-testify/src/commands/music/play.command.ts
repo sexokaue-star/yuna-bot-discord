@@ -10,7 +10,7 @@ export default defineCommand({
 	name: "play",
 	description: "Plays a track, or adds it to the queue.",
 	category: "music",
-	aliases: ["p"],
+	aliases: ["p", "tocar"],
 	guildOnly: true,
 	botPermissions: [PermissionFlagsBits.Connect, PermissionFlagsBits.Speak],
 	options: [

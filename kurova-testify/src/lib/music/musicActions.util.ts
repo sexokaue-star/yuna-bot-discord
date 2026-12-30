@@ -1,7 +1,7 @@
 import { type Guild, type GuildMember, PermissionFlagsBits, type VoiceBasedChannel } from "discord.js";
 import { type BotLanguage } from "@config/languages";
 import { type TestifyClient } from "@core/client";
-import { type CommandInput } from "@core/command";
+import { asMember, type CommandInput, inGuild } from "@core/command";
 import { toError, UserFacingError } from "@core/errors";
 import { permissionList, say } from "@core/language";
 import { saveMusicSettings } from "@database/repositories/musicSettingsRepository";
@@ -19,7 +19,7 @@ import { MusicProblemError, PLAYLIST_LIMIT, resolveTracks } from "@lib/music/mus
 import { allowsSource, fallsBackToSoundCloud, readMusicSources, withinSources } from "@lib/music/musicSources.util";
 import { MUSIC_LIMITS, type MusicPatch, type MusicSettings, type MusicSourceChoice } from "@testify/shared";
 
-/** What `/play`, the `/music` subcommands and the panel buttons all need, written once. */
+/** What `/play`, the music controls and the panel buttons all need, written once. */
 
 let cached: Promise<MusicBinaries> | null = null;
 
@@ -254,6 +254,14 @@ export async function applyMusicSettings(
 	if (!next.enabled) findSession(guildId)?.destroy("O sistema de música foi desativado aqui.");
 
 	return next;
+}
+
+/** The session a control command acts on, refusing somebody in another voice channel. */
+export function sessionForCommand(interaction: CommandInput): MusicSession {
+	const session = requireSession(inGuild(interaction));
+	sameChannelAs(session, asMember(interaction));
+
+	return session;
 }
 
 export function requireSession(guild: Guild): MusicSession {
