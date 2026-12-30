@@ -2,7 +2,7 @@ import { type Guild } from "discord.js";
 import { serverInfoCard } from "@lib/info/serverCards.util";
 
 describe("serverinfo Zany layout", () => {
-	it("matches the screenshot: purple embed, ID line, Posse/Membros/Impulsos inline, Criado em, menu", () => {
+	it("matches the screenshot layout in a black embed, ID line, Posse/Membros/Impulsos inline, Criado em, menu", () => {
 		const guild = {
 			id: "1524237066655760435",
 			name: "Kurova Suporte",
@@ -22,7 +22,8 @@ describe("serverinfo Zany layout", () => {
 			viewerAvatar: "https://cdn.discord/avatar.png",
 		});
 		const data = card.embeds[0]!.toJSON();
-		expect(data.color).toBe(0x9c59b6);
+		expect(data.color).toBe(0);
+		expect(card.content).toBe("");
 		expect(data.author?.name).toBe("Kurova Suporte");
 		expect(data.description).toContain("**ID:** `1524237066655760435`");
 		expect(data.fields?.map((field) => field.name.replace(/<:[^>]+> /, ""))).toEqual([

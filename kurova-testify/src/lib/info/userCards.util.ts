@@ -367,31 +367,20 @@ function shell(
 		return picture;
 	});
 	return {
+		content: "",
 		embeds: [main, ...extra],
 		components: menus(ctx, screen),
 		allowedMentions: { parse: [] as never[] },
 	};
 }
 export function userInfoLoading(legacy = false) {
+	const lines = `-# ${KV_EMOJIS.ajuda} **Buscando informações.** Por favor, aguarde um momento.\n-# ${KV_EMOJIS.info} Se isto estiver demorando demais, entre em contato com a nossa equipe no servidor de suporte listado na bio da Kurova.`;
 	if (legacy) {
-		return containerMessage(
-			container({
-				parts: [
-					text(
-						`${KV_EMOJIS.ajuda} **Buscando informações.** Por favor, aguarde um momento.\n${KV_EMOJIS.info} Se isto estiver demorando demais, entre em contato com a nossa equipe no servidor de suporte listado na bio da Kurova.`,
-					),
-				],
-			}),
-		);
+		return containerMessage(container({ parts: [text(lines)] }));
 	}
 	return {
-		embeds: [
-			embed({
-				colour: "#000000",
-				description: `${KV_EMOJIS.ajuda} **Buscando informações.** Por favor, aguarde um momento.\n${KV_EMOJIS.info} Se isto estiver demorando demais, entre em contato com a nossa equipe no servidor de suporte listado na bio da Kurova.`,
-				footer: "Kurova",
-			}),
-		],
+		content: lines,
+		embeds: [],
 		components: [],
 		allowedMentions: { parse: [] as never[] },
 	};

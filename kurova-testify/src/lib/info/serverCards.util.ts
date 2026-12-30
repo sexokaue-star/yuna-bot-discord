@@ -18,7 +18,7 @@ export interface ServerInfoContext {
 	viewerAvatar: string;
 }
 
-const COLOUR = "#9c59b6";
+const COLOUR = "#000000";
 
 const OPTIONS: [ServerInfoScreen, string, string, string][] = [
 	["roles", "Cargos", "Visualize os cargos do servidor.", KV_EMOJIS.cargo],
@@ -52,6 +52,7 @@ function shell(
 	const icon = guild.iconURL({ size: 1024 }) ?? undefined;
 	const banner = guild.bannerURL({ size: 1024 }) ?? undefined;
 	return {
+		content: "",
 		embeds: [
 			embed({
 				colour: COLOUR,

@@ -91,9 +91,11 @@ describe("userInfoEmbed", () => {
 });
 
 describe("userinfo black embed", () => {
-	it("loading and card leave as black embeds with the menus under them, never as a container", () => {
+	it("loading is plain -# text without an embed and the card is a black embed with the menus under it", () => {
 		const loading = userInfoLoading();
-		expect((loading as { embeds: { toJSON(): { color?: number } }[] }).embeds[0]?.toJSON().color).toBe(0);
+		expect(loading).toMatchObject({ embeds: [], components: [] });
+		expect((loading as { content: string }).content).toMatch(/^-# .*Buscando informações\./);
+		expect((loading as { content: string }).content).toContain("\n-# ");
 		expect(loading).not.toHaveProperty("flags");
 
 		const card = userInfoZanyCard({
@@ -104,6 +106,7 @@ describe("userinfo black embed", () => {
 			rows: [],
 		});
 		expect(card).not.toHaveProperty("flags");
+		expect(card).toMatchObject({ content: "" });
 		const data = (card as { embeds: { toJSON(): Record<string, any> }[] }).embeds[0]!.toJSON();
 		expect(data.color).toBe(0);
 		expect(data.description).toContain("-#");
