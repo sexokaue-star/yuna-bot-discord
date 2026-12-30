@@ -4,10 +4,11 @@ import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { defineCommand, type CommandInput } from "@core/command";
-import { partnerButton, partnerLink, partnerNote, projectLinkButtons } from "@lib/bot";
-import { embed, reply, row } from "@lib/discord";
+import { botVersion } from "@lib/bot";
+import { embed, reply } from "@lib/discord";
 import { discordTime, formatBytes, formatUptime } from "@lib/format";
-import { reachFields } from "@lib/info";
+import { botInfoCard, isListed } from "@lib/info";
+import { inviteUrl } from "@testify/shared";
 
 async function showUptime(interaction: CommandInput, client: TestifyClient): Promise<void> {
 	await reply(interaction, {
@@ -55,24 +56,24 @@ async function showSpecs(interaction: CommandInput, client: TestifyClient): Prom
 }
 
 async function showInfo(interaction: CommandInput, client: TestifyClient): Promise<void> {
-	const partner = partnerLink(client.env, "info");
-	const buttons = [...projectLinkButtons(), ...(partner === null ? [] : [partnerButton(partner)])];
-
-	await reply(interaction, {
-		embeds: [
-			embed({
-				category: "info",
-				title: `Sobre ${botName()}`,
-				description: [
-					"Um bot de Discord de código aberto e multifuncional, escrito em TypeScript.",
-					...(partner === null ? [] : ["", partnerNote(partner)]),
-				].join("\n"),
-				fields: [...reachFields(client), { name: "Desenvolvedor", value: instanceConfig().developer, inline: true }],
-				thumbnail: client.user?.displayAvatarURL(),
-			}),
-		],
-		components: buttons.length === 0 ? [] : [row(...buttons)],
-	});
+	const config = instanceConfig();
+	await reply(
+		interaction,
+		botInfoCard({
+			name: botName(),
+			avatarUrl: client.user?.displayAvatarURL(),
+			latencyMs: client.ws.ping,
+			onlineFor: formatUptime(client.startedAt),
+			guilds: client.guilds.cache.size,
+			members: client.guilds.cache.reduce((total, guild) => total + guild.memberCount, 0),
+			commands: client.commands.filter(isListed).size,
+			prefix: config.defaultPrefix,
+			version: botVersion(),
+			developer: config.developer,
+			inviteUrl: client.user === null ? null : inviteUrl(client.user.id),
+			supportUrl: config.supportServer,
+		}),
+	);
 }
 
 export default defineCommand({

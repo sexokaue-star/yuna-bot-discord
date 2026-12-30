@@ -10,3 +10,4 @@ export * from "./statsEmbed.util";
 export * from "./userCards.util";
 export * from "./profileTracker.util";
 export * from "./serverCards.util";
+export * from "./botInfoCard.util";
