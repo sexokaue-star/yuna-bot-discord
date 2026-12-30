@@ -1,5 +1,5 @@
 import { type Guild, type VoiceBasedChannel } from "discord.js";
-import { UserFacingError } from "@core/errors";
+import { ServiceError, UserFacingError } from "@core/errors";
 import { type QueueState, type Track } from "@lib/music/music.types";
 import { hostAdvice, queueRequest, requestedQuery } from "@lib/music/musicActions.util";
 import { finished } from "@lib/music/musicQueue.util";
@@ -226,6 +226,18 @@ describe("queueRequest with the owner's choice of sources", () => {
 		expect(askedFor(0).source).toBe("youtube");
 		expect(askedFor(1).source).toBe("soundcloud");
 		expect(note).toMatch(/Tocando \*\*from soundcloud\*\*.*veio do SoundCloud/);
+	});
+	/** A timeout used to end the request even though SoundCloud was allowed and would have answered. */
+	it("tries SoundCloud when YouTube never answers", async () => {
+		getBotSettings.mockResolvedValue({ musicSources: "both" });
+		resolveTracks
+			.mockRejectedValueOnce(new ServiceError("YouTube", new Error("yt-dlp timed out after 60000ms")))
+			.mockResolvedValueOnce([track("from soundcloud")]);
+
+		const { note } = await queueRequest(request());
+
+		expect(askedFor(1).source).toBe("soundcloud");
+		expect(note).toMatch(/veio do SoundCloud/);
 	});
 	it("tries SoundCloud when YouTube refuses the host's session", async () => {
 		getBotSettings.mockResolvedValue({ musicSources: "both" });

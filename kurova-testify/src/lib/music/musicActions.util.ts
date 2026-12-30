@@ -2,7 +2,7 @@ import { type Guild, type GuildMember, PermissionFlagsBits, type VoiceBasedChann
 import { type BotLanguage } from "@config/languages";
 import { type TestifyClient } from "@core/client";
 import { asMember, type CommandInput, inGuild } from "@core/command";
-import { toError, UserFacingError } from "@core/errors";
+import { ServiceError, toError, UserFacingError } from "@core/errors";
 import { permissionList, say } from "@core/language";
 import { saveMusicSettings } from "@database/repositories/musicSettingsRepository";
 import { LENS_EVENTS, recordEvent, recordMusicProblem } from "@lib/bot/shardlens.util";
@@ -148,13 +148,18 @@ async function findTracks(
 		const found = await ask(query);
 		if (found.length > 0 || !fallsBackToSoundCloud(query, sources)) return { found, fellBack: false };
 	} catch (error) {
-		if (!(error instanceof MusicProblemError) || aboutTheTrack(error.problem)) throw error;
-		warnHost(request, error.problem.kind);
+		// A source that never answered (timeout, network) is worth the same fallback as a refusal.
+		if (error instanceof ServiceError) {
+			if (!fallsBackToSoundCloud(query, sources)) throw error;
+		} else {
+			if (!(error instanceof MusicProblemError) || aboutTheTrack(error.problem)) throw error;
+			warnHost(request, error.problem.kind);
 
-		if (!fallsBackToSoundCloud(query, sources)) {
-			throw query.source === "youtube" && allowsSource(sources, "soundcloud")
-				? new MusicProblemError(error.problem, "Coloque `sc:` antes da busca para usar o SoundCloud.")
-				: error;
+			if (!fallsBackToSoundCloud(query, sources)) {
+				throw query.source === "youtube" && allowsSource(sources, "soundcloud")
+					? new MusicProblemError(error.problem, "Coloque `sc:` antes da busca para usar o SoundCloud.")
+					: error;
+			}
 		}
 	}
 

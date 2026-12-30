@@ -24,7 +24,7 @@ import { sourceOfHost } from "@lib/music/musicQuery.util";
 
 /** Everything that shells out to yt-dlp, with the parsing kept pure beside it. */
 
-const RESOLVE_TIMEOUT_MS = 30_000;
+const RESOLVE_TIMEOUT_MS = 60_000;
 
 export const PLAYLIST_LIMIT = 100;
 
@@ -169,6 +169,12 @@ export class MusicProblemError extends UserFacingError {
 /** yt-dlp's generic extractor fetches whatever address it is handed, so only the site extractors run. */
 const SITE_EXTRACTORS = ["--use-extractors", "default,-generic"];
 
+/** yt-dlp only enables Deno by default for YouTube's JS challenge; Node is the runtime that is always here. */
+const JS_RUNTIME = ["--js-runtimes", `node:${process.execPath}`];
+
+/** A hung connection must not eat the whole resolve timeout on its own. */
+const NETWORK_LIMITS = ["--socket-timeout", "15", "--retries", "3", "--extractor-retries", "2"];
+
 /** What yt-dlp is asked for, given what the person typed. */
 export function argumentsFor(query: Query, results = SEARCH_RESULTS): string[] {
 	if (query.kind === "url") return [query.url];
@@ -181,13 +187,14 @@ export function argumentsFor(query: Query, results = SEARCH_RESULTS): string[] {
 async function runYtDlp(binary: string, args: string[], timeoutMs = RESOLVE_TIMEOUT_MS): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const child = spawn(binary, args, { stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
-		const timer = setTimeout(() => {
-			child.kill();
-			reject(new Error(`yt-dlp timed out after ${String(timeoutMs)}ms`));
-		}, timeoutMs);
-
 		let out = "";
 		let err = "";
+		const timer = setTimeout(() => {
+			child.kill();
+			const tail = err.trim().slice(-500);
+			reject(new Error(`yt-dlp timed out after ${String(timeoutMs)}ms${tail === "" ? "" : `: ${tail}`}`));
+		}, timeoutMs);
+
 		child.stdout.setEncoding("utf8");
 		child.stdout.on("data", (chunk: string) => (out += chunk));
 		child.stderr.setEncoding("utf8");
@@ -277,7 +284,10 @@ export async function resolveTracks(
 	const results = skipping ? Math.max(options.results ?? SEARCH_RESULTS, SOUNDCLOUD_SEARCH_DEPTH) : options.results;
 
 	// A link to a channel or an artist is a list too, and read in full it is one request for everything they ever posted.
-	const listed = flat || query.kind === "url";
+	// A YouTube search is read flat as well: formats are only needed for the one track that plays, and
+	// describeTrack asks for those then. SoundCloud stays full so DRM-locked results can be skipped.
+	const flatSearch = query.kind === "search" && query.source === "youtube";
+	const listed = flat || flatSearch || query.kind === "url";
 
 	const args = [
 		"--dump-json",
@@ -285,8 +295,10 @@ export async function resolveTracks(
 		"--no-progress",
 		"--ignore-config",
 		...SITE_EXTRACTORS,
+		...JS_RUNTIME,
+		...NETWORK_LIMITS,
 		...(listed ? ["--flat-playlist", "--playlist-end", String(PLAYLIST_LIMIT)] : []),
-		...(flat ? [] : ["--no-playlist"]),
+		...(flat || flatSearch ? [] : ["--no-playlist"]),
 		...(skipping ? ["--ignore-no-formats-error"] : []),
 		...argumentsFor(query, results),
 	];
@@ -354,6 +366,8 @@ export async function describeTrack(url: string, binaries: MusicBinaries, now = 
 		"--no-progress",
 		"--ignore-config",
 		...SITE_EXTRACTORS,
+		...JS_RUNTIME,
+		...NETWORK_LIMITS,
 		"--no-playlist",
 		"--playlist-items",
 		"1",
@@ -392,6 +406,7 @@ export function ytDlpStreamArgs(formatId: string, url: string): string[] {
 		"--no-progress",
 		"--ignore-config",
 		...SITE_EXTRACTORS,
+		...JS_RUNTIME,
 		"--no-playlist",
 		"--retries",
 		"10",

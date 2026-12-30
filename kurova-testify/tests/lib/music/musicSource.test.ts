@@ -522,8 +522,14 @@ describe("resolveTracks on a SoundCloud search", () => {
 
 		await resolveTracks({ ...search, source: "youtube" }, USER, { ytDlp: binary, ffmpeg: null }, { results: 1 });
 
-		expect(readFileSync(record, "utf8")).toContain("ytsearch1:lofi");
-		expect(readFileSync(record, "utf8")).not.toContain("--ignore-no-formats-error");
+		const args = readFileSync(record, "utf8").split("\n");
+		expect(args).toContain("ytsearch1:lofi");
+		expect(args).not.toContain("--ignore-no-formats-error");
+		// Flat, with Node named for the JS challenge and bounded network waits: a full extraction
+		// of a search is what used to eat the whole resolve timeout on the host.
+		expect(args).toContain("--flat-playlist");
+		expect(args[args.indexOf("--js-runtimes") + 1]).toBe(`node:${process.execPath}`);
+		expect(args[args.indexOf("--socket-timeout") + 1]).toBe("15");
 	});
 
 	/** The generic extractor fetches whatever it is handed, which made `/play` a way to reach the host's own network. */
