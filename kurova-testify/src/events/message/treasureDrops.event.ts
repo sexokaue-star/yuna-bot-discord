@@ -1,9 +1,11 @@
 import { randomInt } from "node:crypto";
 import { PermissionFlagsBits } from "discord.js";
 import { defineMessageHandler } from "@core/message";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import { adjustWallet } from "@database/repositories/economyRepository";
 import { getTreasureConfig } from "@database/repositories/treasureRepository";
-import { canPostNow, containerPayload, embed } from "@lib/discord";
+import { canPostNow } from "@lib/discord";
+import { economyEmbed } from "@lib/economy";
 import { formatNumber } from "@lib/format";
 
 interface DropState {
@@ -42,19 +44,21 @@ export default defineMessageHandler({
 
 		const amount = randomInt(config.minAmount, config.maxAmount + 1);
 		await adjustWallet(message.guild.id, message.author.id, amount);
+		await recordTransaction(message.guild.id, message.author.id, { kind: "drop", amount });
 
 		if (!message.channel.isSendable() || !canPostNow(message.channel, [PermissionFlagsBits.EmbedLinks])) return;
 
-		await message.channel.send(
-			containerPayload({
-				embeds: [
-					embed({
-						category: "economy",
-						title: "💰 Tesouro encontrado",
-						description: `${message.author} encontrou **${formatNumber(amount)}** e guardou no bolso.`,
-					}),
-				],
-			}),
-		);
+		await message.channel.send({
+			embeds: [
+				economyEmbed({
+					user: message.author,
+					tone: "success",
+					title: "💰 Tesouro encontrado",
+					description: `${message.author} encontrou **${formatNumber(amount)}** coins e guardou no bolso.`,
+					subtext: ["Drops caem no chat de tempos em tempos. Veja `/drops`."],
+				}),
+			],
+			allowedMentions: { parse: [] },
+		});
 	},
 });

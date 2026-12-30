@@ -13,7 +13,7 @@ export const channelTools = new Hono<ApiBindings>();
 
 channelTools.use("*", requireGuild);
 
-// `/lock`, `/unlock` and `/slowmode` each ask for Manage Channels.
+// `/channel lock`, `/channel unlock` and `/slowmode` each ask for Manage Channels.
 const manageChannels = requirePermission(PermissionFlagsBits.ManageChannels);
 
 channelTools.get("/", manageChannels, (context) => context.json(readChannelTools(guildOf(context), readerOf(context))));

@@ -4,7 +4,7 @@ import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { checkCommand } from "@core/checks";
 import { type TestifyClient } from "@core/client";
-import { chosenSubcommand, givenOptions } from "@core/command";
+import { chosenSubcommand, givenOptions, subcommandsOf } from "@core/command";
 import { answerFailure, runCommand, toError } from "@core/errors";
 import { permissionList, readerLanguage, say } from "@core/language";
 import { defineMessageHandler } from "@core/message";
@@ -90,7 +90,11 @@ export default defineMessageHandler({
 			return true;
 		}
 		// Asked last, so an attempt at an owner-only command is still refused and kept as one.
-		const unanswerable = refusal === null && command.opensChannel !== true && !canReplyWithEmbed(message);
+		const chosen = chosenSubcommand(interaction, command);
+		const opensChannel =
+			command.opensChannel === true ||
+			subcommandsOf(command).some((sub) => sub.name === chosen && sub.opensChannel === true);
+		const unanswerable = refusal === null && !opensChannel && !canReplyWithEmbed(message);
 		if (refusal !== null || unanswerable) {
 			const reason = refusal?.reason ?? "bot_lacks";
 			recordRefusal(client, command.name, reason, "prefix", message.guildId);
@@ -103,7 +107,15 @@ export default defineMessageHandler({
 			});
 			// A message cannot be private, so the refusal clears itself rather than staying in the channel.
 			if (refusal === null) await explainPrivately(client, message);
-			else await replyTemporarily(client, message, refusalEmbed(refusal.failure));
+			else
+				await replyTemporarily(
+					client,
+					message,
+					refusalEmbed(refusal.failure),
+					undefined,
+					false,
+					command.category === "economy",
+				);
 			return true;
 		}
 

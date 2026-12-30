@@ -2,7 +2,7 @@ import guildList from "@buttons/guildList";
 import { UserFacingError } from "@core/errors";
 import { createMockClient, mockCollection, OWNER_ID, USER_ID } from "@tests/helpers/mocks";
 
-/** Every server the bot is in is the owners' to read, so paging the list asks who is pressing, as `/guild-list` does. */
+/** Every server the bot is in is the owners' to read, so paging the list asks who is pressing, as `/owner guild-list` does. */
 
 function client() {
 	const guild = { id: "900000000000000001", name: "Secret HQ", memberCount: 3, joinedTimestamp: 0 };

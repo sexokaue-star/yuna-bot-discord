@@ -1,6 +1,7 @@
 export * from "./boardCard.util";
 export * from "./canvas.types";
 export * from "./canvas.util";
+export * from "./economyCard.util";
 export * from "./cardTable.util";
 export * from "./chanceArt.util";
 export * from "./gif.util";

@@ -2,9 +2,10 @@ import { PermissionFlagsBits } from "discord.js";
 import { strings } from "@config/strings";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import { adjustBank, adjustWallet } from "@database/repositories/economyRepository";
 import { addXp } from "@database/repositories/levelRepository";
-import { personText, reply, successEmbed } from "@lib/discord";
+import { personText, replyAsBuilt, successEmbed } from "@lib/discord";
 import { formatNumber } from "@lib/format";
 
 export default defineCommand({
@@ -44,7 +45,8 @@ export default defineCommand({
 						? await adjustBank(guild.id, target.id, amount)
 						: await adjustWallet(guild.id, target.id, amount);
 
-				await reply(interaction, {
+				await recordTransaction(guild.id, target.id, { kind: "give", amount, counterpartyId: interaction.user.id });
+				await replyAsBuilt(interaction, {
 					embeds: [
 						successEmbed(
 							`Você deu **${formatNumber(amount)}** para ${personText(target)} (${destination === "bank" ? "banco" : "carteira"}).\nNovo saldo: **${formatNumber(updated.wallet + updated.bank)}**.`,
@@ -68,7 +70,7 @@ export default defineCommand({
 				if (target.bot) throw new UserFacingError(strings.economy.botTarget);
 
 				const updated = await addXp(guild.id, target.id, amount);
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						successEmbed(
 							`Você deu **${formatNumber(amount)}** de XP para ${personText(target)}. Agora está no nível **${updated.level}**.`,

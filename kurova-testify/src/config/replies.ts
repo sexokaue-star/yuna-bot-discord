@@ -25,7 +25,7 @@ const en = {
 	failureDoing: "doing that",
 	failureRunning: "running {command}",
 	failure:
-		"Something broke on our side while {what} — nothing you did caused it. It has been reported, so try again in a moment.\n-# Still happening? Use `/bug-report` and quote **{reference}**.",
+		"Something broke on our side while {what} — nothing you did caused it. It has been reported, so try again in a moment.\n-# Still happening? Use `/feedback bug-report` and quote **{reference}**.",
 	serviceDown: "{service} is not answering right now, so that could not finish. Try again in a minute or two.",
 	databaseDown: "I cannot reach my database right now, so that could not finish. Try again in a few minutes.",
 	storageFull:
@@ -72,7 +72,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "ao fazer isso",
 		failureRunning: "ao executar {command}",
 		failure:
-			"Algo quebrou do nosso lado {what} — não foi nada que você fez. Já foi reportado, então tente de novo em instantes.\n-# Continua acontecendo? Use `/bug-report` e cite **{reference}**.",
+			"Algo quebrou do nosso lado {what} — não foi nada que você fez. Já foi reportado, então tente de novo em instantes.\n-# Continua acontecendo? Use `/feedback relatar-erro` e cite **{reference}**.",
 		serviceDown:
 			"{service} não está respondendo agora, então não deu para terminar. Tente de novo em um ou dois minutos.",
 		databaseDown:
@@ -118,7 +118,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "dabei",
 		failureRunning: "bei {command}",
 		failure:
-			"Bei uns ist {what} etwas kaputtgegangen — es lag nicht an dir. Es wurde gemeldet, also versuch es gleich noch einmal.\n-# Passiert es weiter? Nutze `/bug-report` und nenne **{reference}**.",
+			"Bei uns ist {what} etwas kaputtgegangen — es lag nicht an dir. Es wurde gemeldet, also versuch es gleich noch einmal.\n-# Passiert es weiter? Nutze `/feedback bug-report` und nenne **{reference}**.",
 		serviceDown:
 			"{service} antwortet gerade nicht, darum ließ sich das nicht abschließen. Versuch es in ein, zwei Minuten noch einmal.",
 		databaseDown:
@@ -163,7 +163,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "al hacerlo",
 		failureRunning: "al ejecutar {command}",
 		failure:
-			"Algo falló por nuestra parte {what}; no fue por nada que hicieras. Ya se ha informado, así que inténtalo de nuevo en un momento.\n-# ¿Sigue pasando? Usa `/bug-report` y cita **{reference}**.",
+			"Algo falló por nuestra parte {what}; no fue por nada que hicieras. Ya se ha informado, así que inténtalo de nuevo en un momento.\n-# ¿Sigue pasando? Usa `/feedback bug-report` y cita **{reference}**.",
 		serviceDown:
 			"{service} no responde ahora mismo, así que no se pudo terminar. Inténtalo de nuevo en un par de minutos.",
 		databaseDown:
@@ -208,7 +208,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "pendant l’opération",
 		failureRunning: "pendant {command}",
 		failure:
-			"Quelque chose a cassé de notre côté {what}, et vous n’y êtes pour rien. C’est signalé, alors réessayez dans un instant.\n-# Ça continue ? Utilisez `/bug-report` en citant **{reference}**.",
+			"Quelque chose a cassé de notre côté {what}, et vous n’y êtes pour rien. C’est signalé, alors réessayez dans un instant.\n-# Ça continue ? Utilisez `/feedback bug-report` en citant **{reference}**.",
 		serviceDown:
 			"{service} ne répond pas pour le moment, donc cela n’a pas pu aboutir. Réessayez dans une minute ou deux.",
 		databaseDown:
@@ -253,7 +253,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "durante l’operazione",
 		failureRunning: "durante {command}",
 		failure:
-			"Qualcosa si è rotto da parte nostra {what}, e non per colpa tua. È stato segnalato, quindi riprova tra un momento.\n-# Succede ancora? Usa `/bug-report` e cita **{reference}**.",
+			"Qualcosa si è rotto da parte nostra {what}, e non per colpa tua. È stato segnalato, quindi riprova tra un momento.\n-# Succede ancora? Usa `/feedback bug-report` e cita **{reference}**.",
 		serviceDown:
 			"{service} non risponde al momento, quindi non è stato possibile finire. Riprova tra un paio di minuti.",
 		databaseDown:
@@ -297,7 +297,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "при этом",
 		failureRunning: "при выполнении {command}",
 		failure:
-			"У нас что-то сломалось {what} — вы здесь ни при чём. Об этом уже сообщено, так что попробуйте ещё раз чуть позже.\n-# Повторяется? Используйте `/bug-report` и укажите **{reference}**.",
+			"У нас что-то сломалось {what} — вы здесь ни при чём. Об этом уже сообщено, так что попробуйте ещё раз чуть позже.\n-# Повторяется? Используйте `/feedback bug-report` и укажите **{reference}**.",
 		serviceDown: "{service} сейчас не отвечает, поэтому это не удалось завершить. Попробуйте через пару минут.",
 		databaseDown:
 			"Сейчас у меня нет связи с базой данных, поэтому это не удалось завершить. Попробуйте через несколько минут.",
@@ -340,7 +340,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "daarbij",
 		failureRunning: "bij {command}",
 		failure:
-			"Er ging bij ons iets mis {what}, en niet door iets wat jij deed. Het is gemeld, dus probeer het zo opnieuw.\n-# Blijft het gebeuren? Gebruik `/bug-report` en noem **{reference}**.",
+			"Er ging bij ons iets mis {what}, en niet door iets wat jij deed. Het is gemeld, dus probeer het zo opnieuw.\n-# Blijft het gebeuren? Gebruik `/feedback bug-report` en noem **{reference}**.",
 		serviceDown:
 			"{service} antwoordt nu niet, dus dat kon niet worden afgerond. Probeer het over een paar minuten opnieuw.",
 		databaseDown:
@@ -384,7 +384,7 @@ export const REPLIES: Record<BotLanguage, Record<ReplyKey, string>> = {
 		failureDoing: "処理中に",
 		failureRunning: "{command} の実行中に",
 		failure:
-			"{what}こちら側で問題が起きました。あなたの操作が原因ではありません。報告済みなので、少し待ってからもう一度お試しください。\n-# まだ起きる場合は `/bug-report` で **{reference}** を伝えてください。",
+			"{what}こちら側で問題が起きました。あなたの操作が原因ではありません。報告済みなので、少し待ってからもう一度お試しください。\n-# まだ起きる場合は `/feedback bug-report` で **{reference}** を伝えてください。",
 		serviceDown: "{service} が現在応答していないため、完了できませんでした。1〜2 分後にもう一度お試しください。",
 		databaseDown: "現在データベースに接続できないため、完了できませんでした。数分後にもう一度お試しください。",
 		storageFull:

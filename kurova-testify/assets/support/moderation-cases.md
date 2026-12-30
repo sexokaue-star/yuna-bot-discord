@@ -4,7 +4,7 @@ title: Casos de moderação
 topic: moderation
 keywords: caso, casos, número do caso, registro de moderação, histórico, registro, infrações, punições
 questions: Como vejo o histórico de moderação de um membro? | O que é um número de caso? | Onde as ações de moderação são registradas? | Como consulto um caso?
-commands: case, warn, mute, kick, ban, softban, unban
+commands: case, warn, silence, kick, bans, softban
 related: warnings, moderation, audit-log
 ---
 Toda advertência, timeout, expulsão, banimento, banimento temporário e desbanimento é um caso numerado, tenha vindo de um comando, do painel ou da etapa automática de uma advertência.

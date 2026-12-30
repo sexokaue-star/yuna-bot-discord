@@ -19,7 +19,7 @@ export const MODERATION_FORM_ID = "modform";
 export const WARN_MENU = { switchedBy: "warn", permissions: [PermissionFlagsBits.ModerateMembers] };
 
 export const TIMEOUT_MENU = {
-	switchedBy: "mute",
+	switchedBy: "silence",
 	permissions: [PermissionFlagsBits.ModerateMembers],
 	botPermissions: [PermissionFlagsBits.ModerateMembers],
 };
@@ -27,7 +27,7 @@ export const TIMEOUT_MENU = {
 export const CASES_MENU = { switchedBy: "case", permissions: [PermissionFlagsBits.ModerateMembers] };
 
 export const UNBAN_MENU = {
-	switchedBy: "unban",
+	switchedBy: "bans",
 	permissions: [PermissionFlagsBits.BanMembers],
 	botPermissions: [PermissionFlagsBits.BanMembers],
 };

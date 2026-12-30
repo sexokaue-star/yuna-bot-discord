@@ -10,6 +10,6 @@ related: earning-money
 Alguns comandos só podem ser usados de tempos em tempos, e a mensagem diz quanto falta.
 
 - A página de um comando, encontrada com `/perguntar`, diz de quanto em quanto tempo ele pode ser usado.
-- Comandos de economia como `/diario`, `/trabalhar` e `/roubar` têm os próprios temporizadores. O `/tempos-espera` lista os seus.
+- Comandos de economia como `/daily`, `/work` e `/roubar` têm os próprios temporizadores. O `/tempos-espera` lista os seus.
 
 Os tempos de espera são por servidor, então esperar em um servidor não afeta outro.

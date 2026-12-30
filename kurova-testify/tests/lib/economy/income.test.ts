@@ -21,12 +21,12 @@ function dragon(overrides: Partial<Pet> = {}): Pet {
 }
 
 describe("jobLevel", () => {
-	it("goes up every ten shifts and stops at ten", () => {
+	it("goes up every ten shifts and stops at thirty", () => {
 		const levels = [undefined, 0, 9, 10, 89, 90, 5_000].map((jobShifts) =>
 			jobLevel({ job: "Delivery Driver", ...(jobShifts === undefined ? {} : { jobShifts }) }),
 		);
 
-		expect(levels).toEqual([1, 1, 1, 2, 9, 10, 10]);
+		expect(levels).toEqual([1, 1, 1, 2, 9, 10, 30]);
 	});
 
 	it("is nothing without a job, however many shifts were worked", () => {

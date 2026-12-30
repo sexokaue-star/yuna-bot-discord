@@ -12,6 +12,7 @@ import { purgeCasinoStats } from "@database/repositories/casinoStatsRepository";
 import { purgeCommandToggles } from "@database/repositories/commandToggleRepository";
 import { purgeCounting } from "@database/repositories/countingRepository";
 import { purgeDashboardAccess } from "@database/repositories/dashboardAccessRepository";
+import { purgeEconomyExtras } from "@database/repositories/economyExtrasRepository";
 import { purgeGoodbye } from "@database/repositories/goodbyeRepository";
 import { purgeHoneypot } from "@database/repositories/honeypotRepository";
 import { purgeIdeas } from "@database/repositories/ideaRepository";
@@ -68,5 +69,6 @@ export async function purgeGuild(guildId: string): Promise<void> {
 		purgeRounds(guildId),
 		purgeWarnLadder(guildId),
 		purgeDashboardAccess(guildId),
+		purgeEconomyExtras(guildId),
 	]);
 }

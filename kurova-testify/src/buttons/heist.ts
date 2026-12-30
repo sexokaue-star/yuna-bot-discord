@@ -3,8 +3,7 @@ import { defineButton } from "@core/button";
 import { checkOpenControl, refusalText } from "@core/checks";
 import { UserFacingError } from "@core/errors";
 import { findAccount } from "@database/repositories/economyRepository";
-import { containerPayload } from "@lib/discord";
-import { activeHeists, finishHeist, HEIST_ID, heistForming, readyAt } from "@lib/economy";
+import { activeHeists, economyEmbed, finishHeist, HEIST_ID, heistForming, readyAt } from "@lib/economy";
 import { discordTime, formatNumber } from "@lib/format";
 
 export default defineButton({
@@ -27,11 +26,12 @@ export default defineButton({
 				throw new UserFacingError("Só quem começou o assalto pode iniciá-lo antes da hora.");
 			}
 
-			await interaction.update(containerPayload({ content: "## 🎭 O assalto começou…" }));
+			await interaction.update({
+				embeds: [economyEmbed({ user: interaction.user, tone: "warning", title: "🎭 O assalto começou…" })],
+				components: [],
+			});
 			context.client.timers.stop(`heist:${guildId}`);
-			await finishHeist(guildId, (message) =>
-				interaction.followUp(containerPayload({ ...message, allowedMentions: { parse: [] } })),
-			);
+			await finishHeist(guildId, (message) => interaction.followUp({ ...message, allowedMentions: { parse: [] } }));
 			return;
 		}
 
@@ -55,6 +55,6 @@ export default defineButton({
 		if (state.participants.size >= ECONOMY.heistMaxPlayers) throw new UserFacingError("Essa equipe já está cheia.");
 
 		state.participants.add(interaction.user.id);
-		await interaction.update(containerPayload({ ...heistForming(state), allowedMentions: { parse: [] } }));
+		await interaction.update({ ...heistForming(state), allowedMentions: { parse: [] } });
 	},
 });

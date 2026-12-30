@@ -1,8 +1,8 @@
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { requireAccount } from "@database/repositories/economyRepository";
-import { reply } from "@lib/discord";
-import { balancePanel, claimWeekly } from "@lib/economy";
+import { replyAsBuilt } from "@lib/discord";
+import { balanceMessage, claimWeekly } from "@lib/economy";
 
 export default defineCommand({
 	name: "weekly",
@@ -17,6 +17,11 @@ export default defineCommand({
 		if (!result.claimed) throw new UserFacingError(result.message);
 
 		const account = await requireAccount(guild.id, interaction.user.id);
-		await reply(interaction, balancePanel(account, interaction.user, interaction.user.id, result.message));
+		// Drawing the saldo card can outlast Discord's three-second window.
+		await interaction.deferReply();
+		await replyAsBuilt(
+			interaction,
+			await balanceMessage(account, interaction.user, interaction.user.id, result.message),
+		);
 	},
 });

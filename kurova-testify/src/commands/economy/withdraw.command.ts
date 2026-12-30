@@ -1,9 +1,10 @@
 import { strings } from "@config/strings";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import { requireAccount, withdraw } from "@database/repositories/economyRepository";
-import { reply, successEmbed } from "@lib/discord";
-import { amountPanel } from "@lib/economy";
+import { replyAsBuilt } from "@lib/discord";
+import { amountPanel, balanceFields, economyEmbed } from "@lib/economy";
 import { formatNumber, resolveAmount } from "@lib/format";
 
 export default defineCommand({
@@ -21,7 +22,7 @@ export default defineCommand({
 		const typed = interaction.options.getString("amount");
 
 		if (typed === null) {
-			await reply(interaction, amountPanel("wit", account, interaction.user.id));
+			await replyAsBuilt(interaction, amountPanel("wit", account, interaction.user.id, "command", interaction.user));
 			return;
 		}
 
@@ -30,11 +31,17 @@ export default defineCommand({
 		const updated = await withdraw(guild.id, interaction.user.id, amount);
 		if (!updated) throw new UserFacingError(strings.economy.insufficientBank(amount - account.bank));
 
-		await reply(interaction, {
+		await recordTransaction(guild.id, interaction.user.id, { kind: "withdraw", amount: -amount });
+		await replyAsBuilt(interaction, {
 			embeds: [
-				successEmbed(
-					`Você sacou **${formatNumber(amount)}**.\nCarteira: **${formatNumber(updated.wallet)}** • Banco: **${formatNumber(updated.bank)}**`,
-				),
+				economyEmbed({
+					user: interaction.user,
+					tone: "success",
+					title: "✅ Sacado",
+					description: `Você sacou **${formatNumber(amount)}** coins.`,
+					fields: balanceFields(updated),
+					subtext: ["Use `/saldo` para ver tudo de novo."],
+				}),
 			],
 		});
 	},

@@ -26,7 +26,7 @@ function summarise(patch: HoneypotPatch): string {
 
 honeypot.get("/", async (context) => context.json(await readHoneypotOverview(guildOf(context))));
 
-// The trap bans whoever posts in it, so arranging one asks what `/ban` asks.
+// The trap bans whoever posts in it, so arranging one asks what `/bans ban` asks.
 honeypot.patch("/", requirePermission(PermissionFlagsBits.BanMembers), async (context) => {
 	const guild = guildOf(context);
 	const patch = await parseBody(context, honeypotPatch);

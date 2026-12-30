@@ -7,7 +7,7 @@ questions: Onde fica o ranking? | Como vejo os membros mais ricos? | Como vejo q
 commands: leaderboard, rank
 related: levelling, dashboard-members
 ---
-O `/ranking economia` mostra as dez pessoas mais ricas, e o `/ranking niveis`, os dez maiores níveis neste servidor.
+O `/top economia` mostra as dez pessoas mais ricas, e o `/top niveis`, os dez maiores níveis neste servidor.
 
 - Se você não estiver entre os dez primeiros, sua própria posição aparece embaixo.
 - Botões no ranking de dinheiro alternam entre **Este servidor** e **Todos os servidores**, que soma o dinheiro de cada pessoa em todos os servidores em que a {bot} está, e entre ordenar por **Total**, **Carteira** ou **Banco**. Só quem pediu pode apertá-los.

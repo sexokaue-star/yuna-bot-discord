@@ -12,9 +12,9 @@ Cada servidor tem a própria economia, então o dinheiro ganho num servidor fica
 
 ### Primeiros passos
 1. Rode `/economia criar` para abrir uma conta. Você começa com {fact:economy.startingWallet} na carteira.
-2. Ganhe dinheiro com `/diario`, `/semanal`, `/mensal`, `/trabalhar`, `/mendigar` e mais. Guarde no banco com `/depositar` e saque com `/sacar`; veja tudo no `/saldo`.
+2. Ganhe dinheiro com `/daily`, `/semanal`, `/mensal`, `/work`, `/mendigar` e mais. Guarde no banco com `/depositar` e saque com `/sacar`; veja tudo no `/saldo`.
 3. Confira com `/saldo`.
-4. Gaste na `/loja` e use o que você tem pelo `/inventario`.
+4. Gaste na `/shop` e use o que você tem pelo `/inventario`.
 
 O `/tempos-espera` mostra quando cada forma de ganhar fica pronta de novo, e o `/info-economia conta` mostra tudo sobre uma conta.
 

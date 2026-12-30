@@ -2,8 +2,8 @@ import { strings } from "@config/strings";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { requireAccountOf } from "@database/repositories/economyRepository";
-import { reply } from "@lib/discord";
-import { balancePanel } from "@lib/economy";
+import { replyAsBuilt } from "@lib/discord";
+import { balanceMessage } from "@lib/economy";
 
 export default defineCommand({
 	name: "balance",
@@ -22,6 +22,8 @@ export default defineCommand({
 
 		const account = await requireAccountOf(guild.id, target, interaction.user.id);
 
-		await reply(interaction, balancePanel(account, target, interaction.user.id));
+		// Drawing the saldo card can outlast Discord's three-second window.
+		await interaction.deferReply();
+		await replyAsBuilt(interaction, await balanceMessage(account, target, interaction.user.id));
 	},
 });

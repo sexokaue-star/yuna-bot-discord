@@ -1,4 +1,4 @@
-import evalCommand from "@commands/owner/eval.command";
+import evalCommand from "@commands/owner/subcommands/eval.command";
 import { OWNER_ONLY_REFUSAL } from "@core/checks";
 import { UserFacingError } from "@core/errors";
 import { NEVER_IN_DASHBOARD } from "@lib/bot/commandRunner.util";
@@ -23,10 +23,10 @@ function clientWith(sent: unknown[]) {
 	} as never);
 }
 
-describe("/eval", () => {
+describe("/owner eval", () => {
 	it("is owner-only and never offered on the dashboard's list", () => {
 		expect(evalCommand.ownerOnly).toBe(true);
-		expect(NEVER_IN_DASHBOARD).toContain("eval");
+		expect(NEVER_IN_DASHBOARD).toContain("owner eval");
 	});
 
 	/** The gate in `checkCommand` is the first line; this is the second, for anything that reaches `run` without it. */

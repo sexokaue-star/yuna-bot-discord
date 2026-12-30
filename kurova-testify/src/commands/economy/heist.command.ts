@@ -2,8 +2,8 @@ import { ECONOMY } from "@config/constants";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { getOrCreateAccount } from "@database/repositories/economyRepository";
-import { containerPayload, reply } from "@lib/discord";
-import { activeHeists, finishHeist, type HeistState, heistForming, readyAt } from "@lib/economy";
+import { markAsBuilt, replyAsBuilt } from "@lib/discord";
+import { activeHeists, economyEmbed, finishHeist, type HeistState, heistForming, readyAt } from "@lib/economy";
 import { discordTime, formatNumber } from "@lib/format";
 
 const MIN_STAKE = 100;
@@ -50,7 +50,7 @@ export default defineCommand({
 		heists.set(guild.id, state);
 
 		try {
-			await reply(interaction, { ...heistForming(state), allowedMentions: { parse: [] } });
+			await replyAsBuilt(interaction, { ...heistForming(state), allowedMentions: { parse: [] } });
 		} catch (error) {
 			heists.delete(guild.id);
 			throw error;
@@ -59,8 +59,15 @@ export default defineCommand({
 		client.timers.after(`heist:${guild.id}`, ECONOMY.heistJoinWindowMs, () =>
 			finishHeist(guild.id, async (message) => {
 				// A message somebody deleted has no buttons left to take away.
-				await interaction.editReply(containerPayload({ content: "## 🎭 O assalto começou…" })).catch(() => undefined);
-				return interaction.followUp(containerPayload({ ...message, allowedMentions: { parse: [] } }));
+				await interaction
+					.editReply(
+						markAsBuilt({
+							embeds: [economyEmbed({ user: interaction.user, tone: "warning", title: "🎭 O assalto começou…" })],
+							components: [],
+						}),
+					)
+					.catch(() => undefined);
+				return interaction.followUp(markAsBuilt({ ...message, allowedMentions: { parse: [] } }));
 			}),
 		);
 	},

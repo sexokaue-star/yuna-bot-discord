@@ -1,6 +1,7 @@
 import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import { deposit, requireAccount, withdraw } from "@database/repositories/economyRepository";
 import { modalForm } from "@lib/discord";
 import {
@@ -63,20 +64,28 @@ export default defineButton({
 
 		const updated = await move(action, guildId, userId, amount);
 
+		await recordTransaction(guildId, userId, {
+			kind: action === "dep" ? "deposit" : "withdraw",
+			amount: action === "dep" ? amount : -amount,
+		});
+
 		if (interaction.isModalSubmit() && !interaction.isFromMessage()) {
 			await interaction.reply({
-				...movedPanel(action, amount, updated),
-				flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
+				...movedPanel(action, amount, updated, interaction.user),
+				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		if (origin === "balance") {
 			const account = await requireAccount(guildId, userId);
-			await interaction.update(balancePanel(account, interaction.user, userId, movedNote(action, amount)));
+			await interaction.update({
+				...balancePanel(account, interaction.user, userId, movedNote(action, amount)),
+				attachments: [],
+			});
 			return;
 		}
 
-		await interaction.update(movedPanel(action, amount, updated));
+		await interaction.update({ ...movedPanel(action, amount, updated, interaction.user), attachments: [] });
 	},
 });

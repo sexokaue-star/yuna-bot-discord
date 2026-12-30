@@ -9,7 +9,7 @@ related: role-order, permissions, bot-permissions
 Um comando confere as permissões antes de rodar, e a resposta diz de quem elas estão faltando.
 
 ### “Você precisa destas permissões”
-Você não tem o que o comando exige, como **Banir Membros** para o `/banir`. Peça a um administrador um cargo que tenha essa permissão.
+Você não tem o que o comando exige, como **Banir Membros** para o `/banimentos banir`. Peça a um administrador um cargo que tenha essa permissão.
 
 ### “Eu preciso destas permissões”
 Está faltando para ela o que ela precisa. Dê essa permissão ao cargo dela em **Configurações do Servidor → Cargos** e confira as permissões específicas do canal, que podem tirá-la em um canal só.

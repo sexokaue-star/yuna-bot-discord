@@ -1,14 +1,14 @@
-import { ButtonStyle } from "discord.js";
+import { ButtonStyle, type User } from "discord.js";
 import { theme } from "@config/theme";
 import { customId } from "@core/button";
 import { button, quickAmountRow, row } from "@lib/discord/components.util";
-import { container, containerMessage, divider, text } from "@lib/discord/containers.util";
-import { type ContainerMessage, type ContainerPart } from "@lib/discord/discord.types";
+import { type EconomyEmbedMessage } from "@lib/economy/balancePanel.util";
 import { BALANCE_PANEL_ID, MONEY_PANEL_ID } from "@lib/economy/economy.constants";
 import { type MoneyAction, type MoneyOrigin } from "@lib/economy/economy.types";
+import { balanceFields, economyEmbed } from "@lib/economy/economyEmbed.util";
 import { formatNumber } from "@lib/format/format.util";
 
-/** Choosing how much to move between wallet and bank, as a V2 panel so it can replace the balance panel in place. */
+/** Choosing how much to move between wallet and bank, as an embed so it can replace the balance panel in place. */
 
 const LABELS: Record<MoneyAction, { title: string; done: string; source: string; emoji: string }> = {
 	dep: { title: "Depositar", done: "Depositado", source: "carteira", emoji: theme.emoji.bank },
@@ -46,12 +46,7 @@ export function moneyTitle(action: MoneyAction): string {
 	return LABELS[action].title;
 }
 
-function balancesLine(balances: { wallet: number; bank: number }): string {
-	return (
-		`${theme.emoji.wallet} **Carteira** ${formatNumber(balances.wallet)}  ·  ` +
-		`${theme.emoji.bank} **Banco** ${formatNumber(balances.bank)}`
-	);
-}
+type Who = Pick<User, "username" | "displayAvatarURL">;
 
 /** The chooser shown when no amount was given. */
 export function amountPanel(
@@ -59,24 +54,14 @@ export function amountPanel(
 	balances: { wallet: number; bank: number },
 	ownerId: string,
 	origin: MoneyOrigin = "command",
-): ContainerMessage {
+	user?: Who,
+): EconomyEmbedMessage {
 	const label = LABELS[action];
 	const available = action === "dep" ? balances.wallet : balances.bank;
 
-	const parts: ContainerPart[] = [
-		text(
-			`## ${label.emoji} ${label.title}\n` +
-				(available > 0
-					? `Quanto você quer tirar da sua ${label.source === "carteira" ? "carteira" : "conta no banco"}?`
-					: `Você não tem nada ${label.source === "carteira" ? "na carteira" : "no banco"} para mover.`),
-		),
-		text(balancesLine(balances)),
-		divider(),
-		quickAmountRow(MONEY_PANEL_ID, moneyAction(action, origin), available, ownerId, formatNumber),
-	];
-
+	const components = [quickAmountRow(MONEY_PANEL_ID, moneyAction(action, origin), available, ownerId, formatNumber)];
 	if (origin === "balance") {
-		parts.push(
+		components.push(
 			row(
 				button({
 					id: customId(BALANCE_PANEL_ID, "refresh", ownerId),
@@ -88,21 +73,43 @@ export function amountPanel(
 		);
 	}
 
-	return containerMessage(container({ category: "economy", parts }));
+	return {
+		embeds: [
+			economyEmbed({
+				...(user === undefined ? {} : { user }),
+				title: `${label.emoji} ${label.title}`,
+				description:
+					available > 0
+						? `Quanto você quer tirar da sua ${label.source === "carteira" ? "carteira" : "conta no banco"}?`
+						: `Você não tem nada ${label.source === "carteira" ? "na carteira" : "no banco"} para mover.`,
+				fields: balanceFields(balances),
+				subtext: ["Escolha um valor rápido ou digite o seu."],
+			}),
+		],
+		components,
+	};
 }
 
-/** What a move from `/deposit` or `/withdraw` ends on; one from the balance panel goes back to it instead. */
+/** What a move from `/depositar` or `/sacar` ends on; one from the balance panel goes back to it instead. */
 export function movedPanel(
 	action: MoneyAction,
 	amount: number,
 	balances: { wallet: number; bank: number },
-): ContainerMessage {
-	return containerMessage(
-		container({
-			category: "economy",
-			parts: [text(`## ✅ ${LABELS[action].done} ${formatNumber(amount)}`), text(balancesLine(balances))],
-		}),
-	);
+	user?: Who,
+): EconomyEmbedMessage {
+	return {
+		embeds: [
+			economyEmbed({
+				...(user === undefined ? {} : { user }),
+				tone: "success",
+				title: `✅ ${LABELS[action].done} ${formatNumber(amount)}`,
+				description: `Você ${action === "dep" ? "depositou" : "sacou"} **${formatNumber(amount)}** coins.`,
+				fields: balanceFields(balances),
+				subtext: ["Use `/saldo` para ver tudo de novo."],
+			}),
+		],
+		components: [],
+	};
 }
 
 export function movedNote(action: MoneyAction, amount: number): string {

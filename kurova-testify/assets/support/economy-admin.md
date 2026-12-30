@@ -18,7 +18,7 @@ O `/info-economia servidor` mostra os totais da economia do servidor.
 
 ### Pagamento e taxas
 O `/economia configuracoes` pede **Gerenciar Servidor** e muda como a economia e o XP deste servidor se diferenciam dos números da própria {bot}:
-- **Pagamento** escala o `/diario`, o `/trabalhar` e o `/mendigar`, de um quarto a três vezes o normal.
+- **Pagamento** escala o `/daily`, o `/work` e o `/mendigar`, de um quarto a três vezes o normal.
 - **Novas contas começam com** define a carteira inicial, para as contas abertas dali em diante.
 - **Roubos** podem ser desligados, e o `/roubar` passa a ser recusado.
 - **XP** escala o que cada mensagem rende antes de qualquer cargo de bônus, e o **tempo entre mensagens com XP** define a espera entre mensagens que rendem XP.

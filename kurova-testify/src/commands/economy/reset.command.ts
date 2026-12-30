@@ -3,7 +3,7 @@ import { customId } from "@core/button";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { deleteAccount } from "@database/repositories/economyRepository";
-import { button, personText, reply, row, successEmbed, warningEmbed } from "@lib/discord";
+import { button, personText, replyAsBuilt, row, successEmbed, warningEmbed } from "@lib/discord";
 import { escapeMarkdown } from "@lib/format";
 
 /** The dangerous button says what it does and is the red one, unlike the shared confirm row's green Confirm. */
@@ -32,14 +32,16 @@ export default defineCommand({
 				const deleted = await deleteAccount(guild.id, target.id);
 				if (!deleted) throw new UserFacingError(`${escapeMarkdown(target.username)} não tem uma conta aqui.`);
 
-				await reply(interaction, { embeds: [successEmbed(`Apaguei a conta de economia de ${personText(target)}.`)] });
+				await replyAsBuilt(interaction, {
+					embeds: [successEmbed(`Apaguei a conta de economia de ${personText(target)}.`)],
+				});
 			},
 		},
 		{
 			name: "server",
 			description: "Wipe every economy account in this server.",
 			async run(interaction) {
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						warningEmbed(
 							"Isso vai apagar **todas** as contas de economia deste servidor. Não tem como desfazer. Confirma aqui embaixo.",
@@ -53,7 +55,7 @@ export default defineCommand({
 			name: "levels",
 			description: "Wipe every level in this server.",
 			async run(interaction) {
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						warningEmbed("Isso vai zerar o nível de **todos** os membros deste servidor. Confirma aqui embaixo."),
 					],

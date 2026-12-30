@@ -17,6 +17,6 @@ Cada **Melhoria do Banco** da loja rende {fact:economy.bankInterest} de juros po
 
 ### Movimentar dinheiro
 - `/depositar` leva o dinheiro para o banco, e `/sacar` traz de volta. Informe um valor ou `all` (tudo), ou deixe em branco e escolha pelos botões.
-- `/transferir` envia dinheiro da sua carteira para outro membro.
+- `/pay` envia dinheiro da sua carteira para outro membro.
 
 O `/saldo` mostra os dois, o seu ou o de outra pessoa.

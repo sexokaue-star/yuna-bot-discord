@@ -91,7 +91,7 @@ export async function checkCommand(
 	const casinoClosed = await checkCasino(interaction, command, subcommand);
 	if (casinoClosed !== null) return refused("casino", casinoClosed);
 
-	if (command.guildOnly && !interaction.guild) {
+	if ((command.guildOnly === true || subcommand?.guildOnly === true) && !interaction.guild) {
 		return refused("guild_only", say(language, "guildOnly"));
 	}
 
@@ -111,7 +111,7 @@ export async function checkCommand(
 
 	if (await barredLink(interaction, command, subcommand)) return refused("you_lack", say(language, "noLinks"));
 
-	return refused("cooldown", checkCooldown(interaction, command, client, language));
+	return refused("cooldown", checkCooldown(interaction, command, subcommand, client, language));
 }
 
 /** A member who may not post links cannot have the bot post one for them. */
@@ -304,19 +304,22 @@ async function checkCasino(
 function checkCooldown(
 	interaction: CommandInput,
 	command: Command,
+	subcommand: Subcommand | null,
 	client: TestifyClient,
 	language: BotLanguage,
 ): CheckFailure {
-	if (!command.cooldown || client.isOwner(interaction.user.id)) return null;
+	// A folded-in command keeps its own cooldown, keyed by subcommand, so `/feedback bug-report` never blocks `suggest`.
+	const cooldown = subcommand?.cooldown ?? command.cooldown;
+	if (!cooldown || client.isOwner(interaction.user.id)) return null;
 
 	// Per guild, because the features a cooldown protects are per guild.
-	const key = `${interaction.guildId ?? "dm"}:${command.name}:${interaction.user.id}`;
+	const key = `${interaction.guildId ?? "dm"}:${command.name}${subcommand === null ? "" : ` ${subcommand.name}`}:${interaction.user.id}`;
 	const now = Date.now();
 	const readyAt = cooldowns.get(key) ?? 0;
 
 	if (readyAt > now) return say(language, "cooldown", { time: durationIn(language, readyAt - now) });
 
-	cooldowns.set(key, now + command.cooldown);
+	cooldowns.set(key, now + cooldown);
 	if (cooldowns.size > 5_000) {
 		for (const [entry, expiry] of cooldowns) if (expiry <= now) cooldowns.delete(entry);
 	}

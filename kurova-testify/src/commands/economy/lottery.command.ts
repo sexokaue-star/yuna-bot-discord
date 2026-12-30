@@ -14,7 +14,7 @@ import {
 	intervalFor,
 	saveLottery,
 } from "@database/repositories/lotteryRepository";
-import { embed, reply, requirePostable, successEmbed } from "@lib/discord";
+import { embed, replyAsBuilt, requirePostable, successEmbed } from "@lib/discord";
 import { discordTime, formatNumber } from "@lib/format";
 import { recordsSettings } from "@lib/settings";
 import { LOTTERY_LIMITS } from "@testify/shared";
@@ -40,7 +40,7 @@ export default recordsSettings(
 					const tickets = lottery.entries.reduce((total, entry) => total + entry.tickets, 0);
 					const mine = lottery.entries.find((entry) => entry.userId === interaction.user.id)?.tickets ?? 0;
 
-					await reply(interaction, {
+					await replyAsBuilt(interaction, {
 						embeds: [
 							embed({
 								category: "economy",
@@ -106,7 +106,7 @@ export default recordsSettings(
 						throw new UserFacingError("A loteria fechou antes da sua entrada cair. Seu dinheiro foi devolvido.");
 					}
 
-					await reply(interaction, {
+					await replyAsBuilt(interaction, {
 						embeds: [
 							successEmbed(
 								`Você comprou **${formatNumber(tickets)}** ${tickets === 1 ? "bilhete" : "bilhetes"} por **${formatNumber(cost)}**. O prêmio acumulado agora é **${formatNumber(updated.prizePool)}**.`,
@@ -175,7 +175,7 @@ export default recordsSettings(
 						lastModifiedBy: interaction.user.id,
 					});
 
-					await reply(interaction, {
+					await replyAsBuilt(interaction, {
 						embeds: [
 							successEmbed(
 								`A loteria está rolando. O sorteio acontece ${frequency === "hourly" ? "de hora em hora" : frequency === "daily" ? "todo dia" : "toda semana"} em ${channel.toString()}, e o primeiro sorteio é ${discordTime(Date.now() + intervalFor(frequency), "R")}. Os membros entram com \`/loteria participar\`.`,
@@ -196,7 +196,7 @@ export default recordsSettings(
 					const changed = await freezeLottery(guild.id, frozen, interaction.user.id);
 					if (!changed) throw new UserFacingError("Não tem nenhuma loteria configurada neste servidor.");
 
-					await reply(interaction, {
+					await replyAsBuilt(interaction, {
 						embeds: [successEmbed(frozen ? "A loteria foi congelada." : "A loteria voltou a rolar.")],
 					});
 				},
@@ -211,7 +211,7 @@ export default recordsSettings(
 					const removed = await deleteLottery(guild.id);
 					if (!removed) throw new UserFacingError("Não tem nenhuma loteria configurada neste servidor.");
 
-					await reply(interaction, { embeds: [successEmbed("A loteria foi apagada.")] });
+					await replyAsBuilt(interaction, { embeds: [successEmbed("A loteria foi apagada.")] });
 				},
 			},
 		],

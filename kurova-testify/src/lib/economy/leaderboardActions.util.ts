@@ -10,8 +10,8 @@ import { customId } from "@core/button";
 import { renderBoardImage } from "@lib/canvas/boardCard.util";
 import { type BoardRow } from "@lib/canvas/canvas.types";
 import { button, row } from "@lib/discord/components.util";
-import { container, containerMessage, gallery, MAX_ALT_TEXT } from "@lib/discord/containers.util";
-import { type ContainerMessageWithFiles } from "@lib/discord/discord.types";
+import { MAX_ALT_TEXT } from "@lib/discord/containers.util";
+import { type EconomyEmbedMessage } from "@lib/economy/balancePanel.util";
 import {
 	type BoardEntry,
 	boardEntries,
@@ -22,6 +22,7 @@ import {
 } from "@lib/economy/boards.util";
 import { LEADERBOARD_ID } from "@lib/economy/economy.constants";
 import { type BoardKind } from "@lib/economy/economy.types";
+import { economyEmbed } from "@lib/economy/economyEmbed.util";
 import { formatNumber, truncate } from "@lib/format/format.util";
 import { BOARD_SCOPES, type BoardScope, MONEY_SORTS, type MoneySort } from "@testify/shared";
 
@@ -117,7 +118,7 @@ export function boardControls(state: BoardState, userId: string): ActionRowBuild
 	];
 }
 
-type BoardMessage = ContainerMessageWithFiles & { files: AttachmentBuilder[]; attachments: [] };
+type BoardMessage = EconomyEmbedMessage & { files: AttachmentBuilder[]; attachments: [] };
 
 /** The picture's alt text, which is also everything a screen reader gets. */
 export function boardDescription(
@@ -187,11 +188,21 @@ export async function boardMessage(
 	const description = boardDescription(state, guild.name, rows, standing?.rank ?? null, total);
 	image.setDescription(description);
 
-	// The picture and its switches live in the container, as every V2 control must.
+	// The picture sits in a gold embed, Zany-style, with its switches in plain rows under it.
 	return {
-		...containerMessage(
-			container({ parts: [gallery("attachment://leaderboard.png", description), ...boardControls(state, viewerId)] }),
-		),
+		embeds: [
+			economyEmbed({
+				title: `🏆 ${boardTitle(state)}`,
+				description: boardSubtitle(state, guild.name),
+				subtext: [
+					standing === null ? "Você ainda não está neste ranking." : `Você está em **${standing.rank}º**.`,
+					footerText(state.kind, scope, total),
+				],
+				image: "attachment://leaderboard.png",
+				footer: "Kurova • Top",
+			}),
+		],
+		components: boardControls(state, viewerId),
 		files: [image],
 		attachments: [],
 	};

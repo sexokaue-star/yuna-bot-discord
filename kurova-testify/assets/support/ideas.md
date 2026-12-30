@@ -20,4 +20,4 @@ Rode `/ideia configuracoes`, escolha o canal para onde as ideias vão e ligue. V
 ### Decidir
 A equipe com **Gerenciar Servidor** aperta **Aceitar** ou **Recusar** na postagem e pode dar um motivo. A votação fecha, a postagem mostra a decisão e o autor é avisado por DM. **Reabrir** desfaz isso. O painel faz o mesmo e também pode apagar uma ideia.
 
-> **Dica:** O `/ideia` é para o seu próprio servidor. O `/sugerir` é diferente: ele manda uma sugestão sobre a própria {bot} para os desenvolvedores dela.
+> **Dica:** O `/ideia` é para o seu próprio servidor. O `/feedback sugerir` é diferente: ele manda uma sugestão sobre a própria {bot} para os desenvolvedores dela.

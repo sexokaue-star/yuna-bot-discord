@@ -2,10 +2,11 @@ import { randomInt } from "node:crypto";
 import { ECONOMY, ECONOMY_COOLDOWNS } from "@config/constants";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import { claimCooldown, getOrCreateAccount } from "@database/repositories/economyRepository";
 import { getTuning } from "@database/repositories/tuningRepository";
-import { embed, reply } from "@lib/discord";
-import { findJobByName, jobLevel, levelBonus, readyAt } from "@lib/economy";
+import { replyAsBuilt } from "@lib/discord";
+import { balanceFields, economyEmbed, findJobByName, jobLevel, levelBonus, readyAt } from "@lib/economy";
 import { discordTime, formatNumber } from "@lib/format";
 import { atRate } from "@testify/shared";
 
@@ -23,6 +24,7 @@ export default defineCommand({
 	category: "economy",
 	private: true,
 	guildOnly: true,
+	aliases: ["trabalhar"],
 
 	async run(interaction) {
 		const guild = inGuild(interaction);
@@ -51,20 +53,27 @@ export default defineCommand({
 		const left = ECONOMY.shiftsPerLevel - (jobShifts % ECONOMY.shiftsPerLevel);
 		const next = `${left === 1 ? "Falta" : "Faltam"} ${String(left)} ${left === 1 ? "turno" : "turnos"} para o nível ${String(reached + 1)}`;
 
-		await reply(interaction, {
+		await recordTransaction(guild.id, interaction.user.id, { kind: "work", amount: pay, note: job?.name });
+		await replyAsBuilt(interaction, {
 			embeds: [
-				embed({
-					category: "economy",
+				economyEmbed({
+					user: interaction.user,
+					tone: "success",
 					title: `${job?.emoji ?? "\u{1f4bc}"} ${job?.name ?? "Bicos"}`,
-					description: `${SCENARIOS[randomInt(SCENARIOS.length)]}\n\nVocê ganhou **${formatNumber(pay)}**.${promoted}`,
+					description: `${SCENARIOS[randomInt(SCENARIOS.length)]}\n\nVocê ganhou **${formatNumber(pay)}** coins.${promoted}`,
 					fields: [
 						{ name: "Pagamento base", value: formatNumber(base), inline: true },
 						...(job === undefined
 							? []
 							: [{ name: `Bônus do nível ${String(level)}`, value: formatNumber(bonus), inline: true }]),
 						{ name: "Próximo turno", value: discordTime(now + ECONOMY_COOLDOWNS.work, "R"), inline: true },
+						...balanceFields({ wallet: account.wallet + pay, bank: account.bank }),
 					],
-					...(reached > 0 && reached < ECONOMY.jobMaxLevel ? { footer: next } : {}),
+					subtext: [
+						reached > 0 && reached < ECONOMY.jobMaxLevel
+							? `${next} de ${account.job} (nível ${String(reached)}/${String(ECONOMY.jobMaxLevel)}).`
+							: "Veja sua profissão com `/carreira`.",
+					],
 				}),
 			],
 		});

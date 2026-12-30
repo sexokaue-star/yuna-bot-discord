@@ -199,9 +199,12 @@ describe("runCommand", () => {
 
 		expect(deleteReply).not.toHaveBeenCalled();
 		expect(interaction.editReply).not.toHaveBeenCalled();
-		expect(interaction.followUp).toHaveBeenCalledWith(
-			expect.objectContaining({ flags: MessageFlags.Ephemeral | MessageFlags.IsComponentsV2 }),
-		);
+		// Board is an economy button, so the failure is a red embed, not a container.
+		expect(interaction.followUp).toHaveBeenCalledWith(expect.objectContaining({ flags: MessageFlags.Ephemeral }));
+		const sent = (
+			(interaction.followUp as jest.Mock).mock.calls as [{ embeds: { data: { color: number } }[] }][]
+		)[0]?.[0];
+		expect(sent?.embeds[0]?.data.color).toBe(0xed4245);
 	});
 
 	it("uses a prefix command's self-clearing reply, since a message cannot be private", async () => {

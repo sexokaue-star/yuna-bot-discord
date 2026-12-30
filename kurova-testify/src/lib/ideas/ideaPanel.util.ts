@@ -112,6 +112,6 @@ export function ideaSettingsPanel(settings: IdeaSettings, ownerId: string, note?
 		],
 		actions: [switchAction(settings.enabled, settings.channelId !== null)],
 		footer:
-			"Os membros postam com `/idea submit`. A equipe com Gerenciar servidor aceita ou recusa. `/suggest` é diferente: vai para os desenvolvedores do bot.",
+			"Os membros postam com `/idea submit`. A equipe com Gerenciar servidor aceita ou recusa. `/feedback suggest` é diferente: vai para os desenvolvedores do bot.",
 	});
 }

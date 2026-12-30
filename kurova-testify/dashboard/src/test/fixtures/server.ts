@@ -62,7 +62,7 @@ export const verificationConfig: VerificationConfigResponse = {
 export const guildNickname: GuildNickname = { nickname: "Testy", canChange: true };
 
 export const commandToggles: CommandToggleState = {
-	disabled: ["ban"],
+	disabled: ["bans"],
 	disabledGlobally: [],
 	locked: ["help"],
 };

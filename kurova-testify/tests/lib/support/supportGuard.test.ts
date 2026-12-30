@@ -79,8 +79,8 @@ describe("the real help corpus", () => {
 	it("offers no owner command, and does offer the feedback ones members use", () => {
 		const ids = entries.map((entry) => entry.id);
 
-		expect(ids).not.toContain("command-eval");
+		expect(ids).not.toContain("command-owner");
 		expect(ids).not.toContain("command-blacklist");
-		expect(ids).toContain("command-bug-report");
+		expect(ids).toContain("command-feedback");
 	});
 });

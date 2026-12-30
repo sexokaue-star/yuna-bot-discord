@@ -12,7 +12,7 @@ export const bans = new Hono<ApiBindings>();
 
 bans.use("*", requireGuild);
 
-// Discord shows a server's bans only to somebody who could lift them, so reading them asks what `/unban` asks.
+// Discord shows a server's bans only to somebody who could lift them, so reading them asks what `/bans unban` asks.
 const banMembers = requirePermission(PermissionFlagsBits.BanMembers);
 
 bans.get("/", banMembers, async (context) => {

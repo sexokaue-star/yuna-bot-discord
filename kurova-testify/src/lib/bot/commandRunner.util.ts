@@ -26,11 +26,14 @@ import { type CommandRunRequest, type MarkdownNames, type RunOutput } from "@tes
 
 /** Running a command from the dashboard, for owner commands on an opt-in allowlist only. */
 
-/** Every command the runner may execute; a command whose real work is a panel belongs on its own screen. */
+/**
+ * Every command the runner may execute, as `command` or `command subcommand` for one subcommand of a
+ * grouped command; a command whose real work is a panel belongs on its own screen.
+ */
 export const ALLOWED_IN_DASHBOARD: readonly string[] = [
 	"bot",
-	"guild-list",
 	"member-count",
+	"owner guild-list",
 	"permissions",
 	"ping",
 	"roleinfo",
@@ -38,11 +41,19 @@ export const ALLOWED_IN_DASHBOARD: readonly string[] = [
 	"userinfo",
 ];
 
-/** `/eval` turns a stolen session cookie into a shell, and no allowlist entry is worth that. */
-export const NEVER_IN_DASHBOARD: readonly string[] = ["eval", "dm", "flush-logs"];
+/** `/owner eval` turns a stolen session cookie into a shell, and no allowlist entry is worth that. */
+export const NEVER_IN_DASHBOARD: readonly string[] = ["owner dm", "owner eval", "owner flush-logs"];
 
-export function runnableInDashboard(name: string): boolean {
-	return ALLOWED_IN_DASHBOARD.includes(name) && !NEVER_IN_DASHBOARD.includes(name);
+/** Whether this command, or this one subcommand of it, may run from the dashboard. */
+export function runnableInDashboard(name: string, subcommand?: string | null): boolean {
+	const full = subcommand === null || subcommand === undefined ? name : `${name} ${subcommand}`;
+	if (NEVER_IN_DASHBOARD.includes(full) || NEVER_IN_DASHBOARD.includes(name)) return false;
+	return ALLOWED_IN_DASHBOARD.includes(full) || (full !== name && ALLOWED_IN_DASHBOARD.includes(name));
+}
+
+/** Whether any part of this command may run from the dashboard, for listing it in the catalogue. */
+export function listedInDashboard(name: string): boolean {
+	return ALLOWED_IN_DASHBOARD.some((entry) => entry === name || entry.startsWith(`${name} `));
 }
 
 /** The options a command declares for the subcommand being run, or its top-level ones. */

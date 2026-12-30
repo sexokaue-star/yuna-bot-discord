@@ -71,6 +71,8 @@ export interface EconomyAccount {
 	heistFailed: number;
 	lastHeist: Date | null;
 	lastBegged: Date | null;
+	lastVote?: Date | null;
+	votes?: number;
 	pet: Pet | null;
 	createdAt: Date;
 	updatedAt: Date;
@@ -159,6 +161,8 @@ const economySchema = new Schema<EconomyAccount>(
 		heistFailed: { type: Number, required: true, default: 0 },
 		lastHeist: { type: Date, default: null },
 		lastBegged: { type: Date, default: null },
+		lastVote: { type: Date, default: null },
+		votes: { type: Number, required: true, default: 0 },
 		pet: { type: petSchema, default: null },
 	},
 	{ timestamps: true },

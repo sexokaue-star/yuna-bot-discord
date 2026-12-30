@@ -107,7 +107,7 @@ export function helpHome(client: TestifyClient, surface: Surface, prefix: string
 			...dashboardField(client),
 			{
 				name: `${KV_EMOJIS.sugestao} Feedback`,
-				value: "> Use `/sugerir` ou `/relatar-erro` para dizer o que corrigir depois.",
+				value: "> Use `/feedback sugerir` ou `/feedback relatar-erro` para dizer o que corrigir depois.",
 			},
 		],
 		footer: `Mostrando comandos ${surface === "slash" ? "slash" : "com prefixo"}`,

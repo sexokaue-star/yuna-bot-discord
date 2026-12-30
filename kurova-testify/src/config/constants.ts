@@ -10,6 +10,7 @@ export const ECONOMY_COOLDOWNS = {
 	rob: HOUR_MS,
 	heist: 3 * HOUR_MS,
 	beg: 5 * MINUTE_MS,
+	vote: 12 * HOUR_MS,
 	fish: 4 * HOUR_MS,
 	hunt: 6 * HOUR_MS,
 } as const;
@@ -25,6 +26,7 @@ export const ECONOMY_COOLDOWN_FIELDS = {
 	rob: "lastRobbed",
 	heist: "lastHeist",
 	beg: "lastBegged",
+	vote: "lastVote",
 	fish: "lastFished",
 	hunt: "lastHunted",
 } as const satisfies Record<EconomyCooldownKey, string>;
@@ -40,7 +42,7 @@ export const ECONOMY = {
 	workMinPay: 150,
 	workMaxPay: 600,
 	shiftsPerLevel: 10,
-	jobMaxLevel: 10,
+	jobMaxLevel: 30,
 	jobLevelBonus: 0.1,
 	bankUpgradeMax: 10,
 	bankUpgradeCovers: 50_000,
@@ -54,6 +56,11 @@ export const ECONOMY = {
 	heistMaxPlayers: 5,
 	heistJoinWindowMs: 60 * SECOND_MS,
 	transferMin: 1,
+	voteReward: 500,
+	dailyXp: 50,
+	weeklyXp: 250,
+	monthlyXp: 1_000,
+	voteXp: 100,
 } as const;
 
 export const LEVELLING = {

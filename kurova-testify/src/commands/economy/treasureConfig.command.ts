@@ -1,7 +1,7 @@
 import { PermissionFlagsBits } from "discord.js";
 import { type CommandInput, defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
-import { reply, successEmbed } from "@lib/discord";
+import { reply, replyAsBuilt, successEmbed } from "@lib/discord";
 import { applyTreasure, readTreasure, treasurePanel } from "@lib/economy";
 import { recordsSettings } from "@lib/settings";
 
@@ -59,7 +59,9 @@ export default recordsSettings(
 					);
 					if ("problem" in result) throw new UserFacingError(result.problem);
 
-					await reply(interaction, { embeds: [successEmbed("Configurações dos drops de tesouro salvas.")] });
+					await replyAsBuilt(interaction, {
+						embeds: [successEmbed("Configurações dos drops de tesouro salvas.\n-# Veja com `/drops`.")],
+					});
 				},
 			},
 			{

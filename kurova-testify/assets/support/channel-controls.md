@@ -4,14 +4,14 @@ title: Trancar canais e modo lento
 topic: moderation
 keywords: trancar, destrancar, trancar canal, modo lento, parar o pessoal de falar, raid, fechar canal
 questions: Como tranco um canal? | Como defino o modo lento? | Como impeço todo mundo de falar em um canal?
-commands: lock, unlock, slowmode
+commands: channel, slowmode
 related: clearing-messages
 ---
 Os dois precisam de **Gerenciar Canais**.
 
 ### Trancar
-- `/trancar` impede todo mundo de enviar mensagens em um canal. Por padrão é o canal em que você está, e aceita um motivo opcional.
-- `/destrancar` deixa o pessoal falar de novo.
+- `/canal trancar` impede todo mundo de enviar mensagens em um canal. Por padrão é o canal em que você está, e aceita um motivo opcional.
+- `/canal destrancar` deixa o pessoal falar de novo.
 
 ### Modo lento
 O `/modo-lento` define quanto tempo cada membro espera entre mensagens, como `10s` ou `5m`. Use `0` para desligar.

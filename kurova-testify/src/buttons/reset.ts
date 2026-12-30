@@ -3,7 +3,7 @@ import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { resetGuildEconomy } from "@database/repositories/economyRepository";
 import { resetGuildLevels } from "@database/repositories/levelRepository";
-import { containerPayload, successEmbed } from "@lib/discord";
+import { successEmbed } from "@lib/discord";
 import { formatNumber } from "@lib/format";
 
 const counted = (count: number, one: string, many: string): string =>
@@ -20,9 +20,7 @@ export default defineButton({
 		if (guildId === null) throw new UserFacingError("Isso só funciona dentro de um servidor.");
 
 		if (context.action.endsWith("-no")) {
-			await interaction.update(
-				containerPayload({ embeds: [successEmbed("Cancelado. Nada foi apagado.")], components: [] }),
-			);
+			await interaction.update({ embeds: [successEmbed("Cancelado. Nada foi apagado.")], components: [] });
 			return;
 		}
 
@@ -33,23 +31,19 @@ export default defineButton({
 
 		if (context.action === "economy-yes") {
 			const removed = await resetGuildEconomy(guildId);
-			await interaction.update(
-				containerPayload({
-					embeds: [successEmbed(`Total apagado: ${counted(removed, "conta de economia", "contas de economia")}.`)],
-					components: [],
-				}),
-			);
+			await interaction.update({
+				embeds: [successEmbed(`Total apagado: ${counted(removed, "conta de economia", "contas de economia")}.`)],
+				components: [],
+			});
 			return;
 		}
 
 		if (context.action === "levels-yes") {
 			const removed = await resetGuildLevels(guildId);
-			await interaction.update(
-				containerPayload({
-					embeds: [successEmbed(`Níveis zerados: ${counted(removed, "nível de membro", "níveis de membros")}.`)],
-					components: [],
-				}),
-			);
+			await interaction.update({
+				embeds: [successEmbed(`Níveis zerados: ${counted(removed, "nível de membro", "níveis de membros")}.`)],
+				components: [],
+			});
 		}
 	},
 });

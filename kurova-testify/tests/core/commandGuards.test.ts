@@ -148,6 +148,24 @@ describe("asSubcommand", () => {
 		expect(() => asSubcommand(nested)).toThrow(/only allows one level/);
 	});
 
+	/** Grouping must not drop the gates the folded command declared, or `/feedback suggest` loses its cooldown. */
+	it("keeps the folded command's gates", () => {
+		const gated: Command = {
+			...base,
+			permissions: [PermissionFlagsBits.ManageChannels],
+			cooldown: 60_000,
+			guildOnly: true,
+			opensChannel: true,
+			private: true,
+		};
+		const sub = asSubcommand(gated);
+		expect(sub.permissions).toEqual([PermissionFlagsBits.ManageChannels]);
+		expect(sub.cooldown).toBe(60_000);
+		expect(sub.guildOnly).toBe(true);
+		expect(sub.opensChannel).toBe(true);
+		expect(sub.private).toBe(true);
+	});
+
 	it("refuses a command with nothing to run", () => {
 		expect(() => asSubcommand({ name: "x", description: "d", category: "info" })).toThrow(/no run function/);
 	});

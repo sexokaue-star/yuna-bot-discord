@@ -402,8 +402,8 @@ export class PrefixInteraction implements CommandInput {
 		this.deadline ??= Date.now() + PRIVATE_TIDY_MS;
 	}
 
-	async replyBriefly(embed: EmbedBuilder): Promise<void> {
-		await replyTemporarily(this.message.client as TestifyClient, this.message, embed);
+	async replyBriefly(embed: EmbedBuilder, asBuilt = false): Promise<void> {
+		await replyTemporarily(this.message.client as TestifyClient, this.message, embed, undefined, false, asBuilt);
 	}
 
 	fetchReply(): Promise<Message> {

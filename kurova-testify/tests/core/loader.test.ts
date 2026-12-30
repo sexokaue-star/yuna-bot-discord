@@ -178,6 +178,52 @@ describe("every command's options", () => {
 	});
 });
 
+describe("grouped commands", () => {
+	/** The old prefix names, English and Portuguese, still reach the subcommand they always ran. */
+	it("keeps every folded name as a prefix alias", () => {
+		const folded: Record<string, string> = {
+			dm: "owner dm",
+			eval: "owner eval",
+			"avaliar-codigo": "owner eval",
+			"flush-logs": "owner flush-logs",
+			"limpar-registros": "owner flush-logs",
+			"guild-list": "owner guild-list",
+			"lista-servidores": "owner guild-list",
+			dono: "owner",
+			"bug-report": "feedback bug-report",
+			"relatar-erro": "feedback bug-report",
+			suggest: "feedback suggest",
+			sugerir: "feedback suggest",
+			lock: "channel lock",
+			trancar: "channel lock",
+			unlock: "channel unlock",
+			destrancar: "channel unlock",
+			canal: "channel",
+			mute: "silence mute",
+			timeout: "silence mute",
+			silenciar: "silence mute",
+			unmute: "silence unmute",
+			dessilenciar: "silence unmute",
+			silencio: "silence",
+			ban: "bans ban",
+			banir: "bans ban",
+			unban: "bans unban",
+			desbanir: "bans unban",
+			banimentos: "bans",
+		};
+		for (const [alias, target] of Object.entries(folded)) {
+			expect(client.aliases.get(alias)).toBe(target);
+		}
+	});
+
+	it("gates the owner parent and keeps the moderation permissions", () => {
+		expect(client.commands.get("owner")).toMatchObject({ ownerOnly: true, private: true });
+		expect(client.commands.get("feedback")).toMatchObject({ private: true });
+		expect(client.commands.get("channel")?.permissions).toEqual(client.commands.get("slowmode")?.permissions);
+		expect(subcommandsOf(client.commands.get("channel")!)).toHaveLength(2);
+	});
+});
+
 describe("the command count", () => {
 	/** Discord refuses the whole batch over this limit. */
 	it(`is within Discord's limit of ${MAX_COMMANDS}`, () => {
@@ -193,13 +239,21 @@ describe("every button", () => {
 });
 
 describe("the dashboard command allowlist", () => {
-	it("names only real commands", () => {
-		expect([...ALLOWED_IN_DASHBOARD].filter((name) => !client.commands.has(name))).toEqual([]);
+	it("names only real commands and subcommands", () => {
+		const missing = ALLOWED_IN_DASHBOARD.filter((entry) => {
+			const [name = entry, subcommand] = entry.split(" ");
+			const command = client.commands.get(name);
+			return (
+				command === undefined ||
+				(subcommand !== undefined && !(command.subcommands ?? []).some((sub) => sub.name === subcommand))
+			);
+		});
+		expect(missing).toEqual([]);
 	});
 
 	it("offers nothing that opens a panel, which cannot render here", () => {
-		for (const name of ALLOWED_IN_DASHBOARD) {
-			expect(client.commands.get(name)?.category).not.toBe("settings");
+		for (const entry of ALLOWED_IN_DASHBOARD) {
+			expect(client.commands.get(entry.split(" ")[0] ?? entry)?.category).not.toBe("settings");
 		}
 	});
 });

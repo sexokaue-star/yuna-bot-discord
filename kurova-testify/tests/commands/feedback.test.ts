@@ -1,5 +1,5 @@
-import bugReport from "@commands/developer/bugReport.command";
-import suggest from "@commands/developer/suggest.command";
+import bugReport from "@commands/developer/subcommands/bugReport.command";
+import suggest from "@commands/developer/subcommands/suggest.command";
 import { SetupError } from "@core/errors";
 import { createMockClient, createMockInteraction } from "@tests/helpers/mocks";
 
@@ -32,7 +32,7 @@ function clientWith(env: Record<string, string>, reachable = true) {
 
 const both = { CHANNEL_BUG_REPORT_LOG: BUG_CHANNEL, CHANNEL_SUGGESTION_LOG: SUGGESTION_CHANNEL };
 
-describe("/bug-report and /suggest", () => {
+describe("/feedback bug-report and /feedback suggest", () => {
 	/** Both passed a channel ID to Discord's webhook client, which refused it, so neither ever delivered. */
 	it("each post to their own channel", async () => {
 		const { client, posted } = clientWith(both);

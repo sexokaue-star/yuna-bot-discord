@@ -57,13 +57,13 @@ export const catalogue: CommandCatalogue = {
 	categories: ["info", "moderation"],
 	commands: [
 		{
-			name: "ban",
-			nameLocalizations: { pt: "banir" },
-			description: "Bans a member.",
-			descriptionLocalizations: { pt: "Bani um membro." },
+			name: "bans",
+			nameLocalizations: { pt: "banimentos" },
+			description: "Ban or unban a member.",
+			descriptionLocalizations: { pt: "Bana ou desbana um membro." },
 			category: "moderation",
-			aliases: ["b"],
-			subcommands: [],
+			aliases: ["b", "ban", "banir"],
+			subcommands: [{ name: "ban", description: "Bans a member.", aliases: ["ban", "banir"], options: [] }],
 			options: [{ name: "user", description: "Who.", type: "user", required: true, choices: [], min: null, max: null }],
 			permissions: ["BanMembers"],
 			botPermissions: [],
@@ -105,7 +105,7 @@ export const supportIndex: SupportIndex = {
 		catalogueEntry("levelling", "Setting up levelling", "setup", true, ["xp", "level"]),
 		catalogueEntry("tickets", "Setting up tickets", "setup", false, ["ticket panel", "support ticket"]),
 		catalogueEntry("role-order", "The bot cannot give or remove a role", "troubleshooting", false, ["role hierarchy"]),
-		{ ...catalogueEntry("command-ban", "The /ban command", "commands"), kind: "command" },
+		{ ...catalogueEntry("command-bans", "The /bans command", "commands"), kind: "command" },
 	],
 };
 

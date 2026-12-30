@@ -1,13 +1,13 @@
 import { PermissionFlagsBits, PermissionsBitField } from "discord.js";
-import ban from "@commands/moderation/ban.command";
+import ban from "@commands/moderation/subcommands/ban.command";
 import clear from "@commands/moderation/clear.command";
 import kick from "@commands/moderation/kick.command";
-import lock from "@commands/moderation/lock.command";
-import mute from "@commands/moderation/mute.command";
+import lock from "@commands/moderation/subcommands/lock.command";
+import mute from "@commands/moderation/subcommands/mute.command";
 import nickname from "@commands/moderation/nickname.command";
 import softban from "@commands/moderation/softban.command";
-import unban from "@commands/moderation/unban.command";
-import unmute from "@commands/moderation/unmute.command";
+import unban from "@commands/moderation/subcommands/unban.command";
+import unmute from "@commands/moderation/subcommands/unmute.command";
 import warn from "@commands/moderation/warn.command";
 import automod from "@commands/settings/automod.command";
 import { type Command } from "@core/command";

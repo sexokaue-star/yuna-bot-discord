@@ -1,4 +1,3 @@
-import { MessageFlags } from "discord.js";
 import { type EconomyAccount } from "@database/models/economy.schema";
 import { balancePanel } from "@lib/economy/balancePanel.util";
 import { heldItems, inventoryScreen } from "@lib/economy/inventoryScreen.util";
@@ -21,13 +20,17 @@ function account(overrides: Partial<EconomyAccount> = {}): EconomyAccount {
 describe("the balance panel", () => {
 	const own = balancePanel(account(), ALICE, OWNER);
 
-	it("is a Components V2 message", () => {
-		expect(own.flags).toBe(MessageFlags.IsComponentsV2);
+	it("is a gold embed with Carteira, Banco and Total, not a container", () => {
+		expect(own.embeds).toHaveLength(1);
+		expect(own.embeds[0]?.data.color).toBe(0xf1c40f);
+		expect(textOf(own)).toContain("Carteira");
+		expect(textOf(own)).toContain("Total");
+		expect(textOf(own)).toContain("-#");
 	});
 
 	it("greys Daily out until it can be claimed again", () => {
 		const daily = (lastDaily: Date | null) =>
-			buttonsOf(balancePanel(account({ lastDaily }), ALICE, OWNER)).find((control) => control.label === "Diário");
+			buttonsOf(balancePanel(account({ lastDaily }), ALICE, OWNER)).find((control) => control.label === "Daily");
 
 		expect(daily(null)?.disabled).not.toBe(true);
 		expect(daily(new Date())?.disabled).toBe(true);

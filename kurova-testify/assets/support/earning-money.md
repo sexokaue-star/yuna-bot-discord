@@ -7,15 +7,15 @@ questions: Como ganho dinheiro? | Como funciona a recompensa diária? | De quant
 commands: daily, weekly, monthly, work, beg
 related: jobs, casino, robbing, heists, shop
 ---
-- `/diario`: {fact:economy.dailyBase}, mais {fact:economy.dailyStreakBonus} por cada dia da sua sequência, até {fact:economy.dailyMax}; depois é esperar {fact:cooldown.daily}.
+- `/daily`: {fact:economy.dailyBase}, mais {fact:economy.dailyStreakBonus} por cada dia da sua sequência, até {fact:economy.dailyMax}; depois é esperar {fact:cooldown.daily}.
 - `/semanal`: {fact:economy.weeklyReward}; depois é esperar {fact:cooldown.weekly}.
 - `/mensal`: {fact:economy.monthlyReward}; depois é esperar {fact:cooldown.monthly}.
-- `/trabalhar`: o pagamento do seu emprego, ou de {fact:economy.workMin} a {fact:economy.workMax} em bicos, se você não tiver um; depois é esperar {fact:cooldown.work}.
+- `/work`: o pagamento do seu emprego, ou de {fact:economy.workMin} a {fact:economy.workMax} em bicos, se você não tiver um; depois é esperar {fact:cooldown.work}.
 - `/mendigar`: até {fact:economy.begMax}; depois é esperar {fact:cooldown.beg}.
-- **Vara de pesca** e **Rifle de caça**: compre uma vez na `/loja` e use pelo `/inventario` a cada {fact:cooldown.fish}, no caso da vara, ou {fact:cooldown.hunt}, no caso do rifle.
+- **Vara de pesca** e **Rifle de caça**: compre uma vez na `/shop` e use pelo `/inventario` a cada {fact:cooldown.fish}, no caso da vara, ou {fact:cooldown.hunt}, no caso do rifle.
 
 ### Manter a sequência
-Resgate o `/diario` de novo em até dois dias depois do último resgate e a sequência cresce, até {fact:economy.dailyStreakCap} dias. Se passar disso, ela recomeça do 1.
+Resgate o `/daily` de novo em até dois dias depois do último resgate e a sequência cresce, até {fact:economy.dailyStreakCap} dias. Se passar disso, ela recomeça do 1.
 
 ### Formas mais arriscadas
 Apostar, roubar e fazer assaltos pode render mais, e também pode fazer você perder dinheiro.

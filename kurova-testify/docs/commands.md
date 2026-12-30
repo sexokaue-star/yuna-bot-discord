@@ -4,7 +4,7 @@
 
 **Every command works as `/name` and as `k!name` — one implementation, two ways in.**
 
-![commands: 91](https://img.shields.io/badge/commands-91-8b5cf6?style=for-the-badge) ![subcommands: 139](https://img.shields.io/badge/subcommands-139-0ea5e9?style=for-the-badge) ![prefix aliases: 109](https://img.shields.io/badge/prefix%20aliases-109-16a34a?style=for-the-badge)
+![commands: 97](https://img.shields.io/badge/commands-97-8b5cf6?style=for-the-badge) ![subcommands: 147](https://img.shields.io/badge/subcommands-147-0ea5e9?style=for-the-badge) ![prefix aliases: 130](https://img.shields.io/badge/prefix%20aliases-130-16a34a?style=for-the-badge)
 
 </div>
 
@@ -15,17 +15,17 @@
 | Category                                                                                      | Commands | Subcommands |
 | --------------------------------------------------------------------------------------------- | :------: | :---------: |
 | [<:kv_clan:1587535589777875004> Community](#kv_clan1587535589777875004-community)             |    11    |     17      |
-| [<:kv_moedas:1587535772662235256> Economy](#kv_moedas1587535772662235256-economy)             |    20    |     27      |
+| [<:kv_moedas:1587535772662235256> Economy](#kv_moedas1587535772662235256-economy)             |    30    |     27      |
 | [<:kv_dado:1587535622288179291> Casino](#kv_dado1587535622288179291-casino)                   |    1     |      9      |
 | [<:kv_controle:1587535606299361437> Fun](#kv_controle1587535606299361437-fun)                 |    2     |     15      |
 | [<:kv_missao:1587535761903980617> Games](#kv_missao1587535761903980617-games)                 |    1     |      6      |
 | [<:kv_livro:1587535733969658007> Info](#kv_livro1587535733969658007-info)                     |    15    |     12      |
 | [<:kv_nivel:1587535788122312714> Levelling](#kv_nivel1587535788122312714-levelling)           |    2     |      6      |
-| [<:kv_moderacao:1587535766777757807> Moderation](#kv_moderacao1587535766777757807-moderation) |    20    |     22      |
+| [<:kv_moderacao:1587535766777757807> Moderation](#kv_moderacao1587535766777757807-moderation) |    17    |     28      |
 | [<:kv_engrenagem:1587535638104768522> Settings](#kv_engrenagem1587535638104768522-settings)   |    15    |     18      |
 | [<:kv_ticket:1587535866572837171> Tickets](#kv_ticket1587535866572837171-tickets)             |    1     |      3      |
 | [<:kv_sorteio:1587535848973533347> Giveaways](#kv_sorteio1587535848973533347-giveaways)       |    1     |      4      |
-| [<:kv_sugestao:1587535861342404789> Feedback](#kv_sugestao1587535861342404789-feedback)       |    2     |      0      |
+| [<:kv_sugestao:1587535861342404789> Feedback](#kv_sugestao1587535861342404789-feedback)       |    1     |      2      |
 
 ## <:kv_clan:1587535589777875004> Community
 
@@ -45,30 +45,38 @@
 
 ## <:kv_moedas:1587535772662235256> Economy
 
-| Command         | Description                                       | Subcommands                                           | Prefix aliases              | Needs                                                     |
-| --------------- | ------------------------------------------------- | ----------------------------------------------------- | --------------------------- | --------------------------------------------------------- |
-| `/balance`      | Shows a wallet and bank balance.                  | —                                                     | `k!bal`, `k!money`          | —                                                         |
-| `/beg`          | Asks strangers for spare change.                  | —                                                     | —                           | —                                                         |
-| `/cooldowns`    | Shows your active economy cooldowns.              | —                                                     | —                           | —                                                         |
-| `/daily`        | Claims your daily reward.                         | —                                                     | —                           | —                                                         |
-| `/deposit`      | Moves money from your wallet into the bank.       | —                                                     | `k!dep`                     | —                                                         |
-| `/economy`      | Manages your economy account.                     | `create`, `delete`, `settings`, `shop-role`, `status` | —                           | Manage guild for `settings`; Manage roles for `shop-role` |
-| `/economy-info` | Detailed economy information.                     | `account`, `server`                                   | —                           | —                                                         |
-| `/give`         | Grants currency or XP to a member.                | `currency`, `xp`                                      | —                           | Administrator                                             |
-| `/heist`        | Starts a group heist that other members can join. | —                                                     | —                           | —                                                         |
-| `/inventory`    | Shows what you own, and uses it.                  | —                                                     | `k!inv`, `k!use`, `k!items` | —                                                         |
-| `/leaderboard`  | Shows the top ten, by money or by level.          | `economy`, `levels`                                   | `k!lb`, `k!top`             | —                                                         |
-| `/lottery`      | Runs and enters the server lottery.               | `info`, `enter`, `setup`, `freeze`, `delete`          | —                           | Manage guild for `setup`, `freeze`, `delete`              |
-| `/pet`          | Looks after your pet. Adopt one from the shop.    | `shop`, `rename`, `rehome`, `view`, `feed`, `walk`    | `k!rehome`                  | —                                                         |
-| `/reset`        | Resets economy or level data.                     | `user`, `server`, `levels`                            | —                           | Administrator                                             |
-| `/monthly`       | Claims your monthly reward.                       | —                                                     | `k!monthly`, `k!mensal`                     | —                                                         |
-| `/weekly`        | Claims your weekly reward.                        | —                                                     | `k!weekly`, `k!semanal`                     | —                                                         |
-| `/rob`          | Tries to rob another member's wallet.             | —                                                     | —                           | —                                                         |
-| `/shop`         | Browses and buys from the shop.                   | —                                                     | `k!store`, `k!buy`          | —                                                         |
-| `/transfer`     | Sends money from your wallet to someone else.     | —                                                     | —                           | —                                                         |
-| `/treasure`     | Configures random money drops in chat.            | `configure`, `status`                                 | —                           | Manage guild                                              |
-| `/withdraw`     | Moves money from the bank into your wallet.       | —                                                     | `k!with`                    | —                                                         |
-| `/work`         | Works a shift for money.                          | —                                                     | —                           | —                                                         |
+| Command         | Description                                                           | Subcommands                                           | Prefix aliases               | Needs                                                     |
+| --------------- | --------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------- | --------------------------------------------------------- |
+| `/balance`      | Shows a wallet and bank balance.                                      | —                                                     | `k!bal`, `k!money`           | —                                                         |
+| `/beg`          | Asks strangers for spare change.                                      | —                                                     | —                            | —                                                         |
+| `/cargopago`    | Sets a role that pays coins to its holders, claimed with /coinscargo. | —                                                     | —                            | Manage guild                                              |
+| `/carreira`     | Shows your job and career level, or picks and quits a job.            | —                                                     | —                            | —                                                         |
+| `/coinscargo`   | Claims the coins your roles pay in this server.                       | —                                                     | —                            | —                                                         |
+| `/cooldowns`    | Shows your active economy cooldowns.                                  | —                                                     | —                            | —                                                         |
+| `/daily`        | Claims your daily reward.                                             | —                                                     | `k!diario`                   | —                                                         |
+| `/deposit`      | Moves money from your wallet into the bank.                           | —                                                     | `k!dep`                      | —                                                         |
+| `/drops`        | Shows whether money drops are on in this server, and how they work.   | —                                                     | —                            | —                                                         |
+| `/economy`      | Manages your economy account.                                         | `create`, `delete`, `settings`, `shop-role`, `status` | —                            | Manage guild for `settings`; Manage roles for `shop-role` |
+| `/economy-info` | Detailed economy information.                                         | `account`, `server`                                   | —                            | —                                                         |
+| `/give`         | Grants currency or XP to a member.                                    | `currency`, `xp`                                      | —                            | Administrator                                             |
+| `/heist`        | Starts a group heist that other members can join.                     | —                                                     | —                            | —                                                         |
+| `/inventory`    | Shows what you own, and uses it.                                      | —                                                     | `k!inv`, `k!use`, `k!items`  | —                                                         |
+| `/leaderboard`  | Shows the top ten, by money or by level.                              | `economy`, `levels`                                   | `k!lb`, `k!ranking`          | —                                                         |
+| `/lottery`      | Runs and enters the server lottery.                                   | `info`, `enter`, `setup`, `freeze`, `delete`          | —                            | Manage guild for `setup`, `freeze`, `delete`              |
+| `/monthly`      | Claims your monthly reward.                                           | —                                                     | —                            | —                                                         |
+| `/pet`          | Looks after your pet. Adopt one from the shop.                        | `shop`, `rename`, `rehome`, `view`, `feed`, `walk`    | `k!rehome`                   | —                                                         |
+| `/reset`        | Resets economy or level data.                                         | `user`, `server`, `levels`                            | —                            | Administrator                                             |
+| `/resgatar`     | Redeems a coin code. Staff create codes with a value.                 | —                                                     | —                            | —                                                         |
+| `/rob`          | Tries to rob another member's wallet.                                 | —                                                     | —                            | —                                                         |
+| `/roubos`       | Shows robbery stats: successes, failures and the next try.            | —                                                     | —                            | —                                                         |
+| `/shop`         | Browses and buys from the shop.                                       | —                                                     | `k!loja`, `k!store`, `k!buy` | —                                                         |
+| `/transacoes`   | Shows your coin history, page by page.                                | —                                                     | —                            | —                                                         |
+| `/transfer`     | Sends money from your wallet to someone else.                         | —                                                     | `k!transferir`, `k!pagar`    | —                                                         |
+| `/treasure`     | Configures random money drops in chat.                                | `configure`, `status`                                 | —                            | Manage guild                                              |
+| `/vote`         | Vote for Kurova on top.gg and claim coins and XP.                     | —                                                     | —                            | —                                                         |
+| `/weekly`       | Claims your weekly reward.                                            | —                                                     | —                            | —                                                         |
+| `/withdraw`     | Moves money from the bank into your wallet.                           | —                                                     | `k!with`                     | —                                                         |
+| `/work`         | Works a shift for money.                                              | —                                                     | `k!trabalhar`                | —                                                         |
 
 ## <:kv_dado:1587535622288179291> Casino
 
@@ -118,28 +126,25 @@
 
 ## <:kv_moderacao:1587535766777757807> Moderation
 
-| Command     | Description                                                                         | Subcommands                                                        | Prefix aliases       | Needs                                                       |
-| ----------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------- | ----------------------------------------------------------- |
-| `/add`      | Adds an emoji or sticker to the server.                                             | `emoji`, `sticker`                                                 | —                    | Create guild expressions                                    |
-| `/announce` | Posts an announcement embed in a channel.                                           | —                                                                  | —                    | Manage guild                                                |
-| `/appeals`  | Lets banned members appeal on the dashboard, and picks where staff see the appeals. | —                                                                  | —                    | Manage guild                                                |
-| `/ban`      | Bans a user from the server.                                                        | —                                                                  | —                    | Ban members                                                 |
-| `/case`     | Looks up moderation cases, and chooses where they are logged.                       | `view`, `list`, `log`                                              | `k!cases`            | Moderate members for `view`, `list`; Manage guild for `log` |
-| `/clear`    | Bulk deletes recent messages in this channel.                                       | —                                                                  | `k!purge`, `k!prune` | Manage messages                                             |
-| `/create`   | Creates embeds and threads.                                                         | `embed`, `thread`                                                  | —                    | Manage messages                                             |
-| `/kick`     | Kicks a member from the server.                                                     | —                                                                  | —                    | Kick members                                                |
-| `/lock`     | Stops everyone from sending messages in a channel.                                  | —                                                                  | —                    | Manage channels                                             |
-| `/modmail`  | Lets members write privately to the server's staff, in threads only staff can see.  | `open`, `close`, `settings`                                        | —                    | Manage messages for `close`; Manage guild for `settings`    |
-| `/mute`     | Times a member out.                                                                 | —                                                                  | `k!timeout`          | Moderate members                                            |
-| `/nickname` | Changes or clears a member's nickname.                                              | —                                                                  | —                    | Manage nicknames                                            |
-| `/role`     | Adds or removes a role from a member.                                               | `add`, `remove`                                                    | —                    | Manage roles                                                |
-| `/say`      | Sends a message through the bot.                                                    | —                                                                  | —                    | Manage guild                                                |
-| `/slowmode` | Sets the slowmode for a channel.                                                    | —                                                                  | —                    | Manage channels                                             |
-| `/softban`  | Temporarily bans a user, lifting the ban automatically.                             | `add`, `remove`, `list`                                            | —                    | Ban members                                                 |
-| `/unban`    | Unbans a user by ID.                                                                | —                                                                  | —                    | Ban members                                                 |
-| `/unlock`   | Lets everyone send messages in a channel again.                                     | —                                                                  | —                    | Manage channels                                             |
-| `/unmute`   | Removes a member's timeout.                                                         | —                                                                  | —                    | Moderate members                                            |
-| `/warn`     | Issues and manages warnings.                                                        | `create`, `punishments`, `list`, `info`, `edit`, `remove`, `clear` | —                    | Moderate members; Manage guild for `punishments`            |
+| Command     | Description                                                                         | Subcommands                                                        | Prefix aliases                                                     | Needs                                                       |
+| ----------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `/add`      | Adds an emoji or sticker to the server.                                             | `emoji`, `sticker`                                                 | —                                                                  | Create guild expressions                                    |
+| `/announce` | Posts an announcement embed in a channel.                                           | —                                                                  | —                                                                  | Manage guild                                                |
+| `/appeals`  | Lets banned members appeal on the dashboard, and picks where staff see the appeals. | —                                                                  | —                                                                  | Manage guild                                                |
+| `/bans`     | Ban or unban a member.                                                              | `ban`, `unban`                                                     | `k!ban`, `k!banir`, `k!unban`, `k!desbanir`                        | Ban members                                                 |
+| `/case`     | Looks up moderation cases, and chooses where they are logged.                       | `view`, `list`, `log`                                              | `k!cases`                                                          | Moderate members for `view`, `list`; Manage guild for `log` |
+| `/channel`  | Lock or unlock a channel.                                                           | `lock`, `unlock`                                                   | `k!lock`, `k!trancar`, `k!unlock`, `k!destrancar`                  | Manage channels                                             |
+| `/clear`    | Bulk deletes recent messages in this channel.                                       | —                                                                  | `k!purge`, `k!prune`                                               | Manage messages                                             |
+| `/create`   | Creates embeds and threads.                                                         | `embed`, `thread`                                                  | —                                                                  | Manage messages                                             |
+| `/kick`     | Kicks a member from the server.                                                     | —                                                                  | —                                                                  | Kick members                                                |
+| `/modmail`  | Lets members write privately to the server's staff, in threads only staff can see.  | `open`, `close`, `settings`                                        | —                                                                  | Manage messages for `close`; Manage guild for `settings`    |
+| `/nickname` | Changes or clears a member's nickname.                                              | —                                                                  | —                                                                  | Manage nicknames                                            |
+| `/role`     | Adds or removes a role from a member.                                               | `add`, `remove`                                                    | —                                                                  | Manage roles                                                |
+| `/say`      | Sends a message through the bot.                                                    | —                                                                  | —                                                                  | Manage guild                                                |
+| `/silence`  | Time a member out, or lift their timeout.                                           | `mute`, `unmute`                                                   | `k!mute`, `k!timeout`, `k!silenciar`, `k!unmute`, `k!dessilenciar` | Moderate members                                            |
+| `/slowmode` | Sets the slowmode for a channel.                                                    | —                                                                  | —                                                                  | Manage channels                                             |
+| `/softban`  | Temporarily bans a user, lifting the ban automatically.                             | `add`, `remove`, `list`                                            | —                                                                  | Ban members                                                 |
+| `/warn`     | Issues and manages warnings.                                                        | `create`, `punishments`, `list`, `info`, `edit`, `remove`, `clear` | —                                                                  | Moderate members; Manage guild for `punishments`            |
 
 ## <:kv_engrenagem:1587535638104768522> Settings
 
@@ -175,10 +180,9 @@
 
 ## <:kv_sugestao:1587535861342404789> Feedback
 
-| Command       | Description                           | Subcommands | Prefix aliases | Needs |
-| ------------- | ------------------------------------- | ----------- | -------------- | ----- |
-| `/bug-report` | Reports a bug to the developers.      | —           | —              | —     |
-| `/suggest`    | Sends a suggestion to the developers. | —           | —              | —     |
+| Command     | Description                                          | Subcommands             | Prefix aliases                                             | Needs |
+| ----------- | ---------------------------------------------------- | ----------------------- | ---------------------------------------------------------- | ----- |
+| `/feedback` | Report a bug or send a suggestion to the developers. | `bug-report`, `suggest` | `k!bug-report`, `k!relatar-erro`, `k!suggest`, `k!sugerir` | —     |
 
 ## 🖱️ Right-click actions
 
@@ -188,5 +192,5 @@ In a server, right-click a member or a message (or long-press it on a phone) and
 | -------------------- | --------- | --------------------------------------------------------------------------------------------------- | ---------------- |
 | **Add to starboard** | A message | Coloca uma mensagem no quadro de estrelas, não importa quantas estrelas ela tenha.                  | Manage messages  |
 | **Report message**   | A message | Envia uma mensagem, e o que há de errado com ela, para o canal de correio da moderação do servidor. | —                |
-| **Time out**         | A member  | Silencia um membro pelo tempo digitado em um formulário, igual ao `/silenciar`.                     | Moderate members |
+| **Time out**         | A member  | Silencia um membro pelo tempo digitado em um formulário, igual ao `/silencio silenciar`.            | Moderate members |
 | **Warn**             | A member  | Adverte um membro, com o motivo digitado em um formulário, igual ao `/advertir criar`.              | Moderate members |

@@ -4,6 +4,7 @@ import { strings } from "@config/strings";
 import { theme } from "@config/theme";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import {
 	claimCooldown,
 	debitWallet,
@@ -14,8 +15,8 @@ import {
 	transfer,
 } from "@database/repositories/economyRepository";
 import { getTuning } from "@database/repositories/tuningRepository";
-import { embed, personText, reply } from "@lib/discord";
-import { planRobbery, readyAt } from "@lib/economy";
+import { personText, replyAsBuilt } from "@lib/discord";
+import { economyEmbed, planRobbery, readyAt } from "@lib/economy";
 import { discordTime, escapeMarkdown, formatNumber } from "@lib/format";
 
 interface RobberyOutcome {
@@ -27,11 +28,17 @@ interface RobberyOutcome {
 }
 
 function robberyEmbed(robber: User, target: User, outcome: RobberyOutcome, nextTry: number) {
-	return embed({
-		colour: outcome.colour,
-		author: { name: robber.username, iconURL: robber.displayAvatarURL() },
+	return economyEmbed({
+		user: robber,
+		tone:
+			outcome.colour === theme.colours.success
+				? "success"
+				: outcome.colour === theme.colours.error
+					? "error"
+					: "warning",
 		title: outcome.title,
 		description: outcome.line,
+		subtext: ["Veja seu histórico com `/roubos` e `/transacoes`."],
 		thumbnail: target.displayAvatarURL(),
 		fields: [
 			{ name: "Alvo", value: personText(target), inline: true },
@@ -80,7 +87,7 @@ export default defineCommand({
 		const nextTry = now + ECONOMY_COOLDOWNS.rob;
 		const name = `**${escapeMarkdown(target.displayName)}**`;
 		const send = async (outcome: RobberyOutcome): Promise<void> => {
-			await reply(interaction, {
+			await replyAsBuilt(interaction, {
 				embeds: [robberyEmbed(interaction.user, target, outcome, nextTry)],
 				allowedMentions: { parse: [] },
 			});
@@ -108,6 +115,16 @@ export default defineCommand({
 				throw new UserFacingError(`${escapeMarkdown(target.username)} esvaziou a carteira antes de você chegar.`);
 			}
 			await incrementCounters(guild.id, interaction.user.id, { robberySuccess: 1 });
+			await recordTransaction(guild.id, interaction.user.id, {
+				kind: "rob",
+				amount: plan.amount,
+				counterpartyId: target.id,
+			});
+			await recordTransaction(guild.id, target.id, {
+				kind: "rob",
+				amount: -plan.amount,
+				counterpartyId: interaction.user.id,
+			});
 			const after = await findAccount(guild.id, interaction.user.id);
 			await send({
 				title: `💰 Você roubou ${escapeMarkdown(target.displayName)}`,
@@ -126,6 +143,22 @@ export default defineCommand({
 				: (await debitWallet(guild.id, interaction.user.id, plan.amount)) !== null;
 		const lost = plan.amount > 0 && (await fine()) ? plan.amount : 0;
 		await incrementCounters(guild.id, interaction.user.id, { robberyFailed: 1 });
+		if (lost > 0) {
+			await recordTransaction(guild.id, interaction.user.id, {
+				kind: "rob",
+				amount: -lost,
+				counterpartyId: target.id,
+				note: "multa",
+			});
+			if (plan.rule.toTarget === true) {
+				await recordTransaction(guild.id, target.id, {
+					kind: "rob",
+					amount: lost,
+					counterpartyId: interaction.user.id,
+					note: "multa",
+				});
+			}
+		}
 		const after = lost > 0 ? await findAccount(guild.id, interaction.user.id) : null;
 
 		await send({

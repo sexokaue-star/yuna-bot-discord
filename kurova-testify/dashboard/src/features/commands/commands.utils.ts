@@ -49,16 +49,13 @@ const CONFIGURABLE: Record<string, Screen> = {
 	"raid-protection": inServer("raid-protection", "raid.title"),
 	honeypot: inServer("honeypot", "honeypot.title"),
 	kick: inServer("members", "members.title"),
-	ban: inServer("members", "members.title"),
+	bans: inServer("members", "members.title"),
 	softban: inServer("members", "members.title"),
-	mute: inServer("members", "members.title"),
-	unmute: inServer("members", "members.title"),
+	silence: inServer("members", "members.title"),
 	nickname: inServer("members", "members.title"),
 	role: inServer("members", "members.title"),
 	give: inServer("members", "members.title"),
-	unban: inServer("bans", "bans.title"),
-	lock: inServer("channel-tools", "channelTools.title"),
-	unlock: inServer("channel-tools", "channelTools.title"),
+	channel: inServer("channel-tools", "channelTools.title"),
 	slowmode: inServer("channel-tools", "channelTools.title"),
 	announce: inServer("announcements", "announcements.title"),
 	say: inServer("announcements", "announcements.title"),
@@ -68,7 +65,7 @@ const CONFIGURABLE: Record<string, Screen> = {
 	profile: anywhere("/account?tab=profile", "account.title"),
 	remind: anywhere("/account?tab=reminders", "account.title"),
 	blacklist: anywhere("/owner?tab=blacklist", "owner.title"),
-	"guild-list": anywhere("/owner?tab=overview", "owner.title"),
+	owner: anywhere("/owner?tab=overview", "owner.title"),
 };
 
 interface CommandPlace {

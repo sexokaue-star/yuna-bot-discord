@@ -40,14 +40,29 @@ function optionsFrom(args: Record<string, string | number | boolean>, guild: unk
 describe("the allowlist", () => {
 	/** Opt-in, so a command added later does not become web-reachable by accident. */
 	it("runs only what is on it", () => {
-		expect(ALLOWED_IN_DASHBOARD.filter((name) => !runnableInDashboard(name))).toEqual([]);
-		expect(runnableInDashboard("ban")).toBe(false);
+		for (const entry of ALLOWED_IN_DASHBOARD) {
+			const [name = entry, subcommand] = entry.split(" ");
+			expect(runnableInDashboard(name, subcommand ?? null)).toBe(true);
+		}
+		expect(runnableInDashboard("bans", "ban")).toBe(false);
 		expect(runnableInDashboard("levelling")).toBe(false);
 	});
 
-	/** The never-list still refuses `/eval` if something adds it to the allowlist. */
+	/** Grouping the owner commands must not make the dangerous siblings of `guild-list` web-reachable. */
+	it("runs only the one owner subcommand it names", () => {
+		expect(runnableInDashboard("owner", "guild-list")).toBe(true);
+		expect(runnableInDashboard("owner")).toBe(false);
+		expect(runnableInDashboard("owner", "eval")).toBe(false);
+		expect(runnableInDashboard("owner", "dm")).toBe(false);
+		expect(runnableInDashboard("owner", "flush-logs")).toBe(false);
+	});
+
+	/** The never-list still refuses `/owner eval` if something adds it to the allowlist. */
 	it("refuses the never-list even if something puts it on the allowlist", () => {
-		for (const name of NEVER_IN_DASHBOARD) expect(runnableInDashboard(name)).toBe(false);
+		for (const entry of NEVER_IN_DASHBOARD) {
+			const [name = entry, subcommand] = entry.split(" ");
+			expect(runnableInDashboard(name, subcommand ?? null)).toBe(false);
+		}
 	});
 
 	it("keeps the two lists disjoint", () => {

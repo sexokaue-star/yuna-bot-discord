@@ -2,7 +2,7 @@ import { strings } from "@config/strings";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { emptySlot, requireAccount, updatePet } from "@database/repositories/economyRepository";
-import { embed, reply, successEmbed } from "@lib/discord";
+import { embed, reply, replyAsBuilt, successEmbed } from "@lib/discord";
 import { balancesOf, findPet, isPetRarity, PET_RARITIES, petCondition, petIncome, shopScreen } from "@lib/economy";
 import { discordTime, escapeMarkdown, formatNumber, progressBar } from "@lib/format";
 
@@ -23,7 +23,7 @@ const RARITIES: Record<string, string> = {
 };
 
 const GONE = "Seu pet acabou de ganhar um novo lar, então nada mudou.";
-const NO_PET = "Você ainda não tem um pet. Adota um com `/pet loja`.";
+const NO_PET = "Você ainda não tem um pet. Adota um com `/pet shop`.";
 
 export default defineCommand({
 	name: "pet",
@@ -73,7 +73,7 @@ export default defineCommand({
 				if (name.length === 0) throw new UserFacingError("Dá um nome de verdade para ele.");
 
 				if (!(await updatePet(guild.id, interaction.user.id, pet.petId, { name }))) throw new UserFacingError(GONE);
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [successEmbed(`${pet.emoji ?? ""} agora se chama **${escapeMarkdown(name)}**.`)],
 				});
 			},
@@ -95,7 +95,7 @@ export default defineCommand({
 				if (!(await emptySlot(guild.id, interaction.user.id, "pet", pet.petId, refund)))
 					throw new UserFacingError(GONE);
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						successEmbed(
 							`${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "Seu pet")}** achou um novo lar. Você recebeu **${formatNumber(refund)}**.`,
@@ -118,7 +118,7 @@ export default defineCommand({
 				const bonus = species?.incomeBonus ?? 0;
 				const paused = `Pausado até você ${status.needsFood ? "alimentar" : "passear com"} ele`;
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						embed({
 							category: "economy",
@@ -176,7 +176,7 @@ export default defineCommand({
 					throw new UserFacingError("Seu pet ou sua carteira mudou enquanto eu fazia isso, então nada foi cobrado.");
 				}
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						successEmbed(
 							`Você alimentou ${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "seu pet")}** por **${formatNumber(cost)}**.`,
@@ -202,7 +202,7 @@ export default defineCommand({
 					throw new UserFacingError(GONE);
 				}
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						successEmbed(
 							`Você passeou com ${pet.emoji ?? ""} **${escapeMarkdown(pet.name ?? "seu pet")}**. A felicidade agora está em **${happiness}%**.`,

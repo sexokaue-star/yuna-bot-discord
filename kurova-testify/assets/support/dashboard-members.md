@@ -9,7 +9,7 @@ related: member-directory, leaderboards, warnings, bans
 Abra seu servidor, depois **Membros** e a aba **Rankings** dela.
 
 ### Os rankings
-Dinheiro e níveis têm uma tabela cada, os mesmos rankings que o `/ranking` mostra no Discord. O ranking de dinheiro pode ser ordenado por total, carteira ou banco, neste servidor ou em todos os servidores em que a {bot} está. **Me encontrar** pula para a página em que você está.
+Dinheiro e níveis têm uma tabela cada, os mesmos rankings que o `/top` mostra no Discord. O ranking de dinheiro pode ser ordenado por total, carteira ou banco, neste servidor ou em todos os servidores em que a {bot} está. **Me encontrar** pula para a página em que você está.
 
 ### A página de um membro
 Escolha um membro para ver a posição dele, os cargos e a data em que entrou, e para gerenciá-lo:

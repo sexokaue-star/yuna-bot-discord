@@ -1,4 +1,5 @@
 import { ECONOMY, ECONOMY_COOLDOWN_FIELDS, ECONOMY_COOLDOWNS } from "@config/constants";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import {
 	claimCooldown,
 	claimDailySlot,
@@ -7,6 +8,7 @@ import {
 	fitBankUpgrade,
 	getOrCreateAccount,
 } from "@database/repositories/economyRepository";
+import { addXp } from "@database/repositories/levelRepository";
 import { getTuning } from "@database/repositories/tuningRepository";
 import { readyAt } from "@lib/economy/cooldowns.util";
 import { BANK_UPGRADE_FITTED, findShopItem } from "@lib/economy/shop.util";
@@ -20,6 +22,7 @@ interface DailyResult {
 	/** Ready-to-show sentence, whether it succeeded or not. */
 	message: string;
 	reward?: number;
+	xp?: number;
 	streak?: number;
 }
 
@@ -27,6 +30,16 @@ const alreadyClaimed = (ready: number): DailyResult => ({
 	claimed: false,
 	message: `Você já coletou hoje. Volte ${discordTime(ready, "R")}.`,
 });
+
+/** XP rides along with a claim, Zany-style; the coins are already paid, so a failed XP write never unpays them. */
+async function grantClaimXp(guildId: string, userId: string, xp: number): Promise<number> {
+	try {
+		await addXp(guildId, userId, xp);
+		return xp;
+	} catch {
+		return 0;
+	}
+}
 
 export async function claimDaily(guildId: string, userId: string, now = Date.now()): Promise<DailyResult> {
 	const account = await getOrCreateAccount(guildId, userId);
@@ -43,11 +56,16 @@ export async function claimDaily(guildId: string, userId: string, now = Date.now
 		return alreadyClaimed(now + ECONOMY_COOLDOWNS.daily);
 	}
 
+	const xp = await grantClaimXp(guildId, userId, ECONOMY.dailyXp);
+	await recordTransaction(guildId, userId, { kind: "daily", amount: reward });
 	return {
 		claimed: true,
 		reward,
+		xp,
 		streak,
-		message: `Você coletou **${formatNumber(reward)}** — dia **${streak}** da sua sequência.`,
+		message:
+			`Você coletou **${formatNumber(reward)}** coins` +
+			`${xp > 0 ? ` e **+${formatNumber(xp)} XP**` : ""} — dia **${streak}** da sua sequência.`,
 	};
 }
 
@@ -57,12 +75,14 @@ const PERIODIC = {
 	weekly: {
 		field: "lastWeekly",
 		reward: ECONOMY.weeklyReward,
+		xp: ECONOMY.weeklyXp,
 		label: "semanal",
 		already: "Você já coletou o semanal.",
 	},
 	monthly: {
 		field: "lastMonthly",
 		reward: ECONOMY.monthlyReward,
+		xp: ECONOMY.monthlyXp,
 		label: "mensal",
 		already: "Você já coletou o mensal.",
 	},
@@ -84,7 +104,16 @@ async function claimPeriodic(
 	if (!(await claimPeriodicSlot(guildId, userId, field, readAt, new Date(now), reward))) {
 		return { claimed: false, message: `${already} Volte ${discordTime(now + ECONOMY_COOLDOWNS[kind], "R")}.` };
 	}
-	return { claimed: true, reward, message: `Você coletou **${formatNumber(reward)}** da recompensa ${label}.` };
+	const xp = await grantClaimXp(guildId, userId, PERIODIC[kind].xp);
+	await recordTransaction(guildId, userId, { kind, amount: reward });
+	return {
+		claimed: true,
+		reward,
+		xp,
+		message:
+			`Você coletou **${formatNumber(reward)}** coins da recompensa ${label}` +
+			`${xp > 0 ? ` e **+${formatNumber(xp)} XP**` : ""}.`,
+	};
 }
 
 export const claimWeekly = (guildId: string, userId: string, now = Date.now()): Promise<DailyResult> =>
@@ -134,5 +163,6 @@ export async function useItem(
 		return { used: false, message: `Você acabou de usar ${name}.` };
 	}
 
+	await recordTransaction(guildId, userId, { kind: "trip", amount: reward, note: name });
 	return { used: true, reward, message: `${emoji} ${trip.verb} — **${formatNumber(reward)}**.` };
 }

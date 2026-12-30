@@ -7,12 +7,12 @@ questions: O que posso comprar na loja? | Como compro alguma coisa? | Como uso u
 commands: shop, inventory
 related: jobs, pets, economy
 ---
-`/loja` abre a loja. Cada seção tem um botão **Comprar** do lado de cada item, e o dinheiro sai da sua carteira.
+`/shop` abre a loja. Cada seção tem um botão **Comprar** do lado de cada item, e o dinheiro sai da sua carteira.
 
 ### Seções
 - **Itens**: uma vara de pesca e um rifle de caça, que você guarda e usa várias vezes para ganhar dinheiro, um notebook que alguns empregos exigem, um cadeado que protege sua carteira de um roubo e melhorias de banco que rendem juros.
 - **Casas** e **Empresas**: pagam uma renda passiva no seu banco a cada hora.
-- **Empregos**: escolha o emprego pelo qual o `/trabalhar` te paga.
+- **Empregos**: escolha o emprego pelo qual o `/work` te paga.
 - **Pets**: adote um pet para cuidar. A maioria ganha dinheiro enquanto está feliz.
 - **Cargos**: cargos que este servidor vende. Um cargo comprado é seu para sempre.
 

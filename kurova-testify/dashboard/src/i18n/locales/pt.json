@@ -1177,7 +1177,7 @@
 		"summaryOff": "O quadro de ideias está desligado. Ligado, os membros postam ideias para {{channel}} com /idea submit.",
 		"summaryNoChannel": "O conselho de ideias ainda não tem canal, então os membros não podem postar ideias.",
 		"title": "Quadro de ideias",
-		"subtitle": "Membros postar ideias com /idea enviar e votar sobre eles. Este é o próprio quadro do servidor; /sugerir vai para desenvolvedores do {{bot}} em vez disso.",
+		"subtitle": "Membros postar ideias com /idea enviar e votar sobre eles. Este é o próprio quadro do servidor; /feedback sugerir vai para desenvolvedores do {{bot}} em vez disso.",
 		"enabled": "Os membros podem publicar ideias",
 		"enabledHint": "Com /idea submit, de qualquer canal.",
 		"enabledHintNoChannel": "Escolhe um canal primeiro.",

@@ -1,4 +1,4 @@
-import { ButtonStyle, ComponentType, type Guild } from "discord.js";
+import { ButtonStyle, type Guild } from "discord.js";
 import { parseCustomId } from "@core/button";
 import { renderBoardImage } from "@lib/canvas/boardCard.util";
 import { type BoardCard } from "@lib/canvas/canvas.types";
@@ -155,14 +155,11 @@ describe("boardMessage", () => {
 
 		const money = await boardMessage(GUILD, board(), OWNER, [GUILD.id]);
 		const levels = await boardMessage(GUILD, board({ kind: "levels" }), OWNER, [GUILD.id]);
-		// One colourless container each; the money board's switches are rows inside it, the levels board has none.
-		expect(money.components).toHaveLength(1);
-		expect(money.components[0]?.toJSON().accent_color).toBeUndefined();
-		expect(
-			money.components[0]?.toJSON().components.filter((part) => part.type === ComponentType.ActionRow),
-		).toHaveLength(2);
-		expect(
-			levels.components[0]?.toJSON().components.filter((part) => part.type === ComponentType.ActionRow),
-		).toHaveLength(0);
+		// A gold embed with the board picture in it; the money board's switches are rows under it.
+		expect(money.embeds).toHaveLength(1);
+		expect(money.embeds[0]?.data.color).toBe(0xf1c40f);
+		expect(money.embeds[0]?.data.image?.url).toBe("attachment://leaderboard.png");
+		expect(money.components).toHaveLength(2);
+		expect(levels.components).toHaveLength(0);
 	});
 });

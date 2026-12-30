@@ -39,13 +39,13 @@ describe("switching commands off in a server", () => {
 		await waitFor(() => {
 			expect(captured.body).toBeDefined();
 		});
-		expect((captured.body as CommandTogglePut).disabled).toEqual(["ban", "levelling"]);
+		expect((captured.body as CommandTogglePut).disabled).toEqual(["bans", "levelling"]);
 	});
 
 	/** Two clicks in a row, the first answered last: the burst has to end in a read, or the slow answer undoes the click after it. */
 	it("does not let a slow answer undo a later click", async () => {
 		const user = userEvent.setup();
-		let stored = ["ban"];
+		let stored = ["bans"];
 		let release = (): void => undefined;
 		const held = new Promise<void>((resolve) => {
 			release = resolve;
@@ -71,7 +71,7 @@ describe("switching commands off in a server", () => {
 
 		const { client } = inGuild();
 		await user.click(await screen.findByRole("switch", { name: "/levelling" }));
-		await user.click(screen.getByRole("switch", { name: "/ban" }));
+		await user.click(screen.getByRole("switch", { name: "/bans" }));
 		release();
 
 		// Asserting before the burst drains would pass on the optimistic state alone, whatever landed after it.
@@ -82,7 +82,7 @@ describe("switching commands off in a server", () => {
 			expect(client.isFetching()).toBe(0);
 		});
 
-		expect(screen.getByRole("switch", { name: "/ban" })).toBeChecked();
+		expect(screen.getByRole("switch", { name: "/bans" })).toBeChecked();
 		expect(screen.getByRole("switch", { name: "/levelling" })).not.toBeChecked();
 	});
 
@@ -142,19 +142,19 @@ describe("switching commands off in a server", () => {
 	it("locks a command the owner switched off everywhere", async () => {
 		server.use(
 			http.get("/api/guilds/:guildId/commands", () =>
-				HttpResponse.json({ disabled: [], disabledGlobally: ["ban"], locked: ["help"] }),
+				HttpResponse.json({ disabled: [], disabledGlobally: ["bans"], locked: ["help"] }),
 			),
 		);
 
 		inGuild();
 
-		expect(await screen.findByRole("switch", { name: "/ban" })).toBeDisabled();
+		expect(await screen.findByRole("switch", { name: "/bans" })).toBeDisabled();
 	});
 
 	/** Outside a server there is no list to edit, so no switch may appear at all. */
 	it("shows no switches on the bot-wide command list for a manager", async () => {
 		renderWithProviders(<CommandsPage />, { path: "/commands" });
-		await screen.findByText("Bans a member.");
+		await screen.findByText("Ban or unban a member.");
 
 		expect(screen.queryByRole("switch")).toBeNull();
 	});

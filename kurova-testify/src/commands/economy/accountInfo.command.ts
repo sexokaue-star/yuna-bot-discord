@@ -1,7 +1,7 @@
 import { ECONOMY } from "@config/constants";
 import { defineCommand, inGuild } from "@core/command";
 import { getGuildTotals, requireAccountOf } from "@database/repositories/economyRepository";
-import { embed, peopleById, reply } from "@lib/discord";
+import { embed, peopleById, replyAsBuilt } from "@lib/discord";
 import { hourlyIncome, jobLevel, petCondition } from "@lib/economy";
 import { discordTime, escapeMarkdown, formatNumber } from "@lib/format";
 
@@ -39,15 +39,17 @@ export default defineCommand({
 							})()
 						: "Nenhum pet";
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						embed({
 							category: "economy",
+							author: { name: target.username, iconURL: target.displayAvatarURL() },
 							title: `👛 Conta de ${escapeMarkdown(target.username)}`,
+							description: "-# Carteira, banco e total em coins.",
 							fields: [
 								{ name: "Carteira", value: `**${formatNumber(account.wallet)}**`, inline: true },
 								{ name: "Banco", value: `**${formatNumber(account.bank)}**`, inline: true },
-								{ name: "Patrimônio", value: `**${formatNumber(account.wallet + account.bank)}**`, inline: true },
+								{ name: "Total", value: `**${formatNumber(account.wallet + account.bank)}**`, inline: true },
 								{
 									name: "Emprego",
 									value: level === 0 ? account.job : `${account.job} · nível ${String(level)}`,
@@ -112,7 +114,7 @@ export default defineCommand({
 				const totals = await getGuildTotals(guild.id);
 				const icon = guild.iconURL();
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						embed({
 							category: "economy",

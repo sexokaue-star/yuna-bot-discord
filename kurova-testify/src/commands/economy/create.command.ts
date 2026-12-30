@@ -3,7 +3,7 @@ import { asMember, defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { createAccount, deleteAccount, findAccount } from "@database/repositories/economyRepository";
 import { getTuning } from "@database/repositories/tuningRepository";
-import { embed, reply, successEmbed } from "@lib/discord";
+import { embed, reply, replyAsBuilt, successEmbed } from "@lib/discord";
 import { closableAt, sellShopRole, tuningPanel, withdrawShopRole } from "@lib/economy";
 import { discordTime, escapeMarkdown, formatNumber } from "@lib/format";
 import { SHOP_ROLE_LIMITS } from "@testify/shared";
@@ -23,10 +23,10 @@ export default defineCommand({
 				const account = await createAccount(guild.id, interaction.user.id);
 				if (!account) throw new UserFacingError("Você já tem uma conta aqui.");
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						successEmbed(
-							`Sua conta foi aberta com **${formatNumber(account.wallet)}** na carteira. Agora tenta o \`/diario\`.`,
+							`Sua conta foi aberta com **${formatNumber(account.wallet)}** na carteira. Agora tenta o \`/daily\`.`,
 						),
 					],
 				});
@@ -50,7 +50,7 @@ export default defineCommand({
 				const deleted = await deleteAccount(guild.id, interaction.user.id);
 				if (!deleted) throw new UserFacingError("Você não tem uma conta aqui.");
 
-				await reply(interaction, { embeds: [successEmbed("Sua conta de economia foi apagada.")] });
+				await replyAsBuilt(interaction, { embeds: [successEmbed("Sua conta de economia foi apagada.")] });
 			},
 		},
 		{
@@ -85,14 +85,14 @@ export default defineCommand({
 
 				if (price === 0) {
 					await withdrawShopRole(guild, actor, role.id);
-					await reply(interaction, {
+					await replyAsBuilt(interaction, {
 						embeds: [successEmbed(`**${escapeMarkdown(role.name)}** não está mais à venda.`)],
 					});
 					return;
 				}
 
 				await sellShopRole(guild, actor, role.id, price, interaction.user.id);
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						successEmbed(`**${escapeMarkdown(role.name)}** está à venda na loja por **${formatNumber(price)}**.`),
 					],
@@ -106,7 +106,7 @@ export default defineCommand({
 				const guild = inGuild(interaction);
 				const account = await findAccount(guild.id, interaction.user.id);
 
-				await reply(interaction, {
+				await replyAsBuilt(interaction, {
 					embeds: [
 						embed({
 							category: "economy",

@@ -22,16 +22,16 @@ function entriesIn(guild: typeof aGuild | undefined) {
 describe("searchEntries", () => {
 	/** A command with a screen goes to that screen, named as the sidebar names it. */
 	it("sends a command to the screen that configures it", () => {
-		const ban = entriesIn(aGuild).find((entry) => entry.label === "/ban");
+		const ban = entriesIn(aGuild).find((entry) => entry.label === "/banimentos");
 
 		expect(ban?.to).toBe(`/guilds/${aGuild.id}/members`);
 		expect(ban?.detail).toBe("Set up on Members");
 	});
 
 	it("sends a command with no screen to the command list, filtered to it", () => {
-		const ban = entriesIn(undefined).find((entry) => entry.label === "/ban");
+		const ban = entriesIn(undefined).find((entry) => entry.label === "/banimentos");
 
-		expect(ban?.to).toBe("/commands?q=ban");
+		expect(ban?.to).toBe("/commands?q=bans");
 	});
 
 	/** Somebody given Members alone searching for `/levelling` was sent to a screen that only refused them. */
@@ -39,7 +39,7 @@ describe("searchEntries", () => {
 		const entries = entriesIn({ ...aGuild, areas: ["members"] });
 		const at = (label: string) => entries.find((entry) => entry.label === label)?.to;
 
-		expect([at("/ban"), at("/levelling"), at("Welcome")]).toEqual([
+		expect([at("/banimentos"), at("/levelling"), at("Welcome")]).toEqual([
 			`/guilds/${aGuild.id}/members`,
 			"/commands?q=levelling",
 			undefined,

@@ -7,7 +7,7 @@ questions: Como consigo um pet? | Como cuido do meu pet? | Como me livro do meu 
 commands: pet
 related: shop
 ---
-Adote um pet na seção **Pets** do `/loja`, ou navegue por eles com `/pet loja`. Os pets vêm em cinco raridades, de comum a lendário.
+Adote um pet na seção **Pets** do `/shop`, ou navegue por eles com `/pet shop`. Os pets vêm em cinco raridades, de comum a lendário.
 
 ### Cuidando dele
 - `/pet ver` mostra o humor, a fome e a felicidade dele.

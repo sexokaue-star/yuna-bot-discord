@@ -4,7 +4,7 @@ title: Recursos de banimento
 topic: moderation
 keywords: recurso, recursos, recorrer de banimento, pedir desbanimento, banido, me deixa voltar, ser desbanido, canal de recursos
 questions: Como recorro de um banimento? | Fui banido, como peço para voltar? | Como configuro os recursos de banimento? | Como aceito ou recuso um recurso?
-commands: appeals, ban
+commands: appeals, bans
 related: bans, moderation
 ---
 Um recurso de banimento deixa quem você baniu pedir para voltar, sem precisar de um jeito de falar com a sua equipe antes.

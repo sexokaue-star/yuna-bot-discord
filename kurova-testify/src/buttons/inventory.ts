@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { MessageFlags } from "discord.js";
 import { defineButton } from "@core/button";
 import { UserFacingError } from "@core/errors";
 import { requireAccount } from "@database/repositories/economyRepository";
@@ -44,8 +45,12 @@ export default defineButton({
 			}
 
 			case "bal": {
+				// The saldo panel is an embed and this screen is a V2 container, so it answers afresh.
 				const account = await requireAccount(guildId, userId);
-				await interaction.update(balancePanel(account, interaction.user, userId));
+				await interaction.reply({
+					...balancePanel(account, interaction.user, userId),
+					flags: MessageFlags.Ephemeral,
+				});
 				return;
 			}
 

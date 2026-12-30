@@ -10,7 +10,14 @@ import { type TestifyClient } from "@core/client";
 import { type Command, type CommandInput } from "@core/command";
 import { UserFacingError } from "@core/errors";
 import { disabledGlobally, disabledInGuild } from "@database/repositories/commandToggleRepository";
-import { buildCatalogue, DashboardInteraction, namesIn, runnableInDashboard, serialiseReply } from "@lib/bot";
+import {
+	buildCatalogue,
+	DashboardInteraction,
+	listedInDashboard,
+	namesIn,
+	runnableInDashboard,
+	serialiseReply,
+} from "@lib/bot";
 import { type CommandRunResult, commandNameParam, commandRunRequest, type CommandCatalogue } from "@testify/shared";
 
 export const commandRunner = new Hono<ApiBindings>();
@@ -19,7 +26,17 @@ commandRunner.use("*", requireOwner);
 
 commandRunner.get("/", (context) => {
 	const client = context.get("client");
-	const runnable = [...client.commands.values()].filter((command) => runnableInDashboard(command.name));
+	// A grouped command is listed with only the subcommands the runner may execute, never its siblings.
+	const runnable = [...client.commands.values()]
+		.filter((command) => listedInDashboard(command.name))
+		.map((command) =>
+			command.subcommands === undefined
+				? command
+				: {
+						...command,
+						subcommands: command.subcommands.filter((sub) => runnableInDashboard(command.name, sub.name)),
+					},
+		);
 
 	const body: CommandCatalogue = buildCatalogue(runnable, {
 		prefix: instanceConfig().defaultPrefix,
@@ -35,7 +52,7 @@ commandRunner.post("/:name", async (context) => {
 
 	const command = client.commands.get(name);
 	// Not on the list and not a command at all answer the same way: neither is something to go looking for.
-	if (command === undefined || !runnableInDashboard(name)) {
+	if (command === undefined || !runnableInDashboard(name, request.subcommand ?? null)) {
 		throw notFound("command_not_runnable", "That command cannot be run from here.");
 	}
 

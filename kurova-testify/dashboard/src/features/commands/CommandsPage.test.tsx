@@ -21,18 +21,18 @@ function renderPage(inGuild = true) {
 
 const commands = catalogue.commands;
 
-/** A command with no screen; the fixture's own `/ban` has one on the member page. */
+/** A command with no screen; the fixture's own `/bans` has one on the bans page. */
 const discordOnly = { ...commands[0]!, name: "clear", aliases: [] };
 
 describe("filterCommands", () => {
 	/** Somebody who knows the prefix form should not have to know the slash name to find it. */
 	it("finds a command by its prefix alias", () => {
-		expect(filterCommands(commands, { search: "b", category: null }).some((c) => c.name === "ban")).toBe(true);
+		expect(filterCommands(commands, { search: "b", category: null }).some((c) => c.name === "bans")).toBe(true);
 	});
 
 	it("finds a command by its Portuguese name and description", () => {
-		expect(filterCommands(commands, { search: "banir", category: null }).map((c) => c.name)).toEqual(["ban"]);
-		expect(filterCommands(commands, { search: "membro", category: null }).map((c) => c.name)).toEqual(["ban"]);
+		expect(filterCommands(commands, { search: "banir", category: null }).map((c) => c.name)).toEqual(["bans"]);
+		expect(filterCommands(commands, { search: "membro", category: null }).map((c) => c.name)).toEqual(["bans"]);
 	});
 });
 
@@ -70,7 +70,7 @@ describe("the commands page", () => {
 	it("starts filtered to the search in the address, and keeps the address in step", async () => {
 		const user = userEvent.setup();
 		const { search } = renderWithProviders(<CommandsPage />, { path: "/commands", route: "/commands?q=ban" });
-		await screen.findByText("/ban");
+		await screen.findByText("/bans");
 
 		expect(screen.getByRole("searchbox")).toHaveValue("ban");
 		expect(screen.queryByText("/levelling")).toBeNull();
@@ -93,7 +93,7 @@ describe("the commands page", () => {
 describe("CommandsPage accessibility", () => {
 	it("has no automatically detectable violations", async () => {
 		const { container } = renderPage();
-		await screen.findByText("/ban");
+		await screen.findByText("/bans");
 
 		await expectNoViolations(container);
 	});

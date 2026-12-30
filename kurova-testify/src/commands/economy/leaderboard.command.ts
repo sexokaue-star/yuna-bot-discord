@@ -1,6 +1,6 @@
 import { type TestifyClient } from "@core/client";
 import { type CommandInput, defineCommand, inGuild } from "@core/command";
-import { reply } from "@lib/discord";
+import { replyAsBuilt } from "@lib/discord";
 import { type BoardKind, boardMessage } from "@lib/economy";
 import { type BoardScope, type MoneySort } from "@testify/shared";
 
@@ -13,7 +13,7 @@ async function show(interaction: CommandInput, client: TestifyClient, kind: Boar
 
 	// Drawing the board and fetching avatars outlasts Discord's three-second window.
 	await interaction.deferReply();
-	await reply(
+	await replyAsBuilt(
 		interaction,
 		await boardMessage(guild, { kind, sort, scope }, interaction.user.id, [...client.guilds.cache.keys()]),
 	);
@@ -23,7 +23,7 @@ export default defineCommand({
 	name: "leaderboard",
 	description: "Shows the top ten, by money or by level.",
 	category: "economy",
-	aliases: ["lb", "top"],
+	aliases: ["lb", "ranking"],
 	guildOnly: true,
 	subcommands: [
 		{

@@ -64,7 +64,7 @@ describe("/rob", () => {
 		const built = await robbed();
 
 		expect(built.title).toBe("💰 Você roubou Bob");
-		expect(built.description).toBe("**Bob** lost **1,000**.");
+		expect(built.description).toBe("**Bob** lost **1,000**.\n-# Veja seu histórico com `/roubos` e `/transacoes`.");
 		expect(fields(built).Alvo).toContain("[@bob](https://discord.com/users/300000000000000003)");
 		expect(fields(built).Resultado).toBe("+1,000");
 		expect(fields(built)["Sua carteira"]).toBe("2,000");

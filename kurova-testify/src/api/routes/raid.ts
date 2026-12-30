@@ -25,7 +25,7 @@ function summarise(patch: RaidPatch): string {
 
 raid.get("/", async (context) => context.json(await readRaidOverview(guildOf(context))));
 
-// A hold is a timeout, so changing what holds people back asks what `/mute` asks.
+// A hold is a timeout, so changing what holds people back asks what `/silence mute` asks.
 raid.patch("/", requirePermission(PermissionFlagsBits.ModerateMembers), async (context) => {
 	const guild = guildOf(context);
 	const patch = await parseBody(context, raidPatch);

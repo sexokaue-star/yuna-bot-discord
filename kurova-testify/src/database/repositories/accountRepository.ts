@@ -15,6 +15,7 @@ import { DashboardAccess } from "@database/models/dashboardAccess.schema";
 import { DashboardAudits } from "@database/models/dashboardAudit.schema";
 import { DashboardSessions } from "@database/models/dashboardSession.schema";
 import { Economy } from "@database/models/economy.schema";
+import { EconomyTransaction, RedeemCode, RolePay, RolePayClaim } from "@database/models/economyExtras.schema";
 import { Giveaway } from "@database/models/giveaway.schema";
 import { GoodbyeSettingsConfig } from "@database/models/goodbye.schema";
 import { HoneypotConfig } from "@database/models/honeypot.schema";
@@ -74,6 +75,10 @@ export const ERASURE = {
 	DmLogger: { authorId: "delete" },
 	activitylog: { actorId: "delete" },
 	Economy: { userId: "delete", lastRobbedBy: "anonymise" },
+	EconomyTransaction: { userId: "delete", counterpartyId: "anonymise" },
+	RolePay: { updatedBy: "anonymise" },
+	RolePayClaim: { userId: "delete" },
+	RedeemCode: { createdBy: "anonymise", redeemedBy: "remove" },
 	giveaways_x: { hostedBy: "anonymise", winnerIds: "anonymise" },
 	goodbyesettings: { updatedBy: "anonymise" },
 	guildChannelSchema: { userId: "anonymise" },
@@ -153,6 +158,8 @@ export async function eraseUserData(userId: string): Promise<ErasedPost[]> {
 		DmLog.deleteMany({ authorId: userId }).exec(),
 		ActivityLog.deleteMany({ actorId: userId }).exec(),
 		Economy.deleteMany({ userId }).exec(),
+		EconomyTransaction.deleteMany({ userId }).exec(),
+		RolePayClaim.deleteMany({ userId }).exec(),
 		Idea.deleteMany({ authorId: userId }).exec(),
 		InviteJoin.deleteMany({ memberId: userId }).exec(),
 		MemberDays.deleteMany({ userId }).exec(),
@@ -168,6 +175,10 @@ export async function eraseUserData(userId: string): Promise<ErasedPost[]> {
 		UserLevel.deleteMany({ userId }).exec(),
 
 		Economy.updateMany({ lastRobbedBy: userId }, { $set: { lastRobbedBy: null } }).exec(),
+		EconomyTransaction.updateMany({ counterpartyId: userId }, { $set: { counterpartyId: null } }).exec(),
+		RolePay.updateMany({ updatedBy: userId }, { $set: { updatedBy: null } }).exec(),
+		RedeemCode.updateMany({ createdBy: userId }, { $set: { createdBy: null } }).exec(),
+		RedeemCode.updateMany({ redeemedBy: userId }, { $pull: { redeemedBy: userId } }).exec(),
 		Counting.updateMany({ lastUserId: userId }, { $set: { lastUserId: null } }).exec(),
 		Idea.updateMany(
 			{ $or: [{ upVoters: userId }, { downVoters: userId }] },

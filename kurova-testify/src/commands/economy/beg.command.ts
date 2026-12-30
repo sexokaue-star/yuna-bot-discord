@@ -2,10 +2,11 @@ import { randomInt } from "node:crypto";
 import { ECONOMY, ECONOMY_COOLDOWNS } from "@config/constants";
 import { defineCommand, inGuild } from "@core/command";
 import { UserFacingError } from "@core/errors";
+import { recordTransaction } from "@database/repositories/economyExtrasRepository";
 import { claimCooldown, getOrCreateAccount } from "@database/repositories/economyRepository";
 import { getTuning } from "@database/repositories/tuningRepository";
-import { embed, reply } from "@lib/discord";
-import { readyAt } from "@lib/economy";
+import { replyAsBuilt } from "@lib/discord";
+import { economyEmbed, readyAt } from "@lib/economy";
 import { discordTime, formatNumber } from "@lib/format";
 import { atRate } from "@testify/shared";
 
@@ -30,16 +31,19 @@ export default defineCommand({
 			throw new UserFacingError("Você acabou de pedir. Espera uns minutinhos.");
 		}
 
-		await reply(interaction, {
+		if (amount > 0) await recordTransaction(guild.id, interaction.user.id, { kind: "beg", amount });
+		await replyAsBuilt(interaction, {
 			embeds: [
-				embed({
-					category: "economy",
+				economyEmbed({
+					user: interaction.user,
+					tone: amount > 0 ? "success" : "warning",
 					title: "🙏 Mendigando",
 					description:
 						amount > 0
-							? `Alguém ficou com dó de você e te deu **${formatNumber(amount)}**.`
+							? `Alguém ficou com dó de você e te deu **${formatNumber(amount)}** coins.`
 							: "Ninguém te deu nada. Mais sorte da próxima vez.",
 					fields: [{ name: "Próxima tentativa", value: discordTime(now + ECONOMY_COOLDOWNS.beg, "R"), inline: true }],
+					subtext: ["Trabalhar com `/work` paga bem mais."],
 				}),
 			],
 		});

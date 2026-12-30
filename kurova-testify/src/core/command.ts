@@ -65,7 +65,7 @@ export interface CommandInput {
 	readonly ephemeral?: boolean | null;
 	deleteReply?(): Promise<unknown>;
 	/** A message cannot be private, so a prefix command's version of one deletes itself instead. */
-	replyBriefly?(embed: EmbedBuilder): Promise<unknown>;
+	replyBriefly?(embed: EmbedBuilder, asBuilt?: boolean): Promise<unknown>;
 	tidyAway?(): void;
 }
 
@@ -190,6 +190,12 @@ export interface Subcommand {
 	aliases?: string[];
 	/** Only the person who ran it sees the answer. */
 	private?: boolean;
+	/** Milliseconds a user must wait between uses of this subcommand; its own, not the parent's. */
+	cooldown?: number;
+	/** This subcommand alone needs a server, where its parent may also run in direct messages. */
+	guildOnly?: boolean;
+	/** Runs by prefix even where the bot may not write, being what lets it write there again. */
+	opensChannel?: boolean;
 	run(interaction: CommandInput, client: TestifyClient): Promise<void>;
 }
 
@@ -238,7 +244,11 @@ export function asSubcommand(command: Command, aliases: string[] = []): Subcomma
 		description: command.description,
 		...(command.options ? { options: command.options } : {}),
 		aliases: [command.name, ...(command.aliases ?? []), ...aliases],
+		...(command.permissions ? { permissions: command.permissions } : {}),
 		...(command.private === true ? { private: true } : {}),
+		...(command.cooldown !== undefined ? { cooldown: command.cooldown } : {}),
+		...(command.guildOnly === true ? { guildOnly: true } : {}),
+		...(command.opensChannel === true ? { opensChannel: true } : {}),
 		run: async (interaction, client) => command.run?.(interaction, client),
 	};
 }
@@ -608,7 +618,8 @@ export function textChannelOption(
 	if (!picked) return null;
 
 	const channel = interaction.guild?.channels.cache.get(picked.id);
-	if (!channel?.isTextBased()) throw new UserFacingError(`${picked.name} não é um canal onde eu consiga enviar mensagens.`);
+	if (!channel?.isTextBased())
+		throw new UserFacingError(`${picked.name} não é um canal onde eu consiga enviar mensagens.`);
 
 	// Null only for the owner's runner on the website, which reaches every server the bot is in anyway.
 	const member = interaction.member;

@@ -16,20 +16,21 @@ const VIEWER_LABEL = 44;
 const FOOTER = 60;
 const RADIUS = 28;
 
+/** Kurova black, white and silver; gold is kept for the money board's figures. */
 const INK = {
-	backdropTop: "#0c0e17",
-	backdropBottom: "#161a2c",
-	row: "rgba(255, 255, 255, 0.045)",
-	rowEdge: "rgba(255, 255, 255, 0.06)",
-	text: "#f8fafc",
-	muted: "#94a3b8",
-	faint: "#64748b",
+	backdropTop: "#050505",
+	backdropBottom: "#161616",
+	row: "rgba(255, 255, 255, 0.05)",
+	rowEdge: "rgba(192, 192, 192, 0.16)",
+	text: "#ffffff",
+	muted: "#c0c0c0",
+	faint: "#8a8a8a",
 	onMedal: "#1c1305",
 } as const;
 
 const THEMES: Record<BoardTheme, { accent: string; deep: string; glow: string }> = {
-	money: { accent: "#fbbf24", deep: "#b45309", glow: "rgba(245, 158, 11, 0.30)" },
-	levels: { accent: "#a78bfa", deep: "#6d28d9", glow: "rgba(139, 92, 246, 0.32)" },
+	money: { accent: "#f5c542", deep: "#b8860b", glow: "rgba(245, 197, 66, 0.26)" },
+	levels: { accent: "#e8e8e8", deep: "#8a8a8a", glow: "rgba(192, 192, 192, 0.24)" },
 };
 
 /** Gold, silver and bronze, each light at the top and deep at the bottom. */
@@ -40,7 +41,7 @@ const MEDALS = [
 ] as const;
 
 /** Deep enough to carry a white letter, so a row without an avatar still reads as a person. */
-const PLACEHOLDERS = ["#4f46e5", "#0f766e", "#b45309", "#be185d", "#1d4ed8", "#7c3aed", "#15803d", "#c2410c"] as const;
+const PLACEHOLDERS = ["#2a2a2a", "#3d3d3d", "#b8860b", "#4a4a4a", "#1f1f1f", "#5c5c5c", "#8a6d1f", "#333333"] as const;
 
 /** The same name always gets the same colour, so a person is recognisable from one board to the next. */
 export function placeholderColour(name: string): string {
