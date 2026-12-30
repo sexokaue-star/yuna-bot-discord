@@ -1,0 +1,44 @@
+## Asking for help
+
+1. **Ask the bot.** `/ask` in Discord, or the [Help page](/help) on the dashboard, answers from the
+   bot's own help articles. Every article is also on the website, under
+   [Guides](/docs/guides).
+2. **Check the status page.** [the Kurova site](/status) says whether the public bot is up, and
+   shows 30 days of history.
+3. **Ask a person** in the [support server](https://discord.gg/Vvsh3cpQKz).
+4. **Report a bug or ask for a feature** with `/bug-report` or `/suggest` in Discord, or
+   [open an issue](https://github.com/Kkkermit/Kurova/issues/new/choose) on GitHub.
+5. **Found a security problem?** Report it privately, as
+   [`docs/security.md`](https://github.com/Kkkermit/Kurova/blob/main/docs/security.md) describes, never in a public
+   issue.
+
+When something goes wrong unexpectedly, the bot's reply includes a short reference code. Put it in your report, so
+the failure can be found in the logs.
+
+## Using the bot
+
+| Problem                               | Where to look                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Slash commands don't show up          | Reload Discord with Ctrl+R (⌘R on a Mac): [commands missing](/docs/guides/commands-missing) |
+| Prefix commands do nothing            | [Prefix commands are not working](/docs/guides/prefix-not-working)                          |
+| The bot doesn't answer at all         | [The bot is not answering](/docs/guides/bot-not-responding)                                 |
+| "You need" or "I need" a permission   | [Missing permissions](/docs/guides/missing-permissions)                                     |
+| The bot can't give or remove a role   | Move its role higher: [role order](/docs/guides/role-order)                                 |
+| A change on the dashboard didn't save | [A change did not save](/docs/guides/dashboard-changes-not-saving)                          |
+
+## Running your own copy
+
+| Symptom                                           | Fix                                                                                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `The bot is not configured yet`                   | The message lists exactly which values are wrong. Optional ones can be left blank    |
+| `Two privileged intents are switched off`         | Turn on **Message Content** and **Server Members** in the Developer Portal           |
+| `The database rejected your username or password` | The password in `MONGODB_URI` is wrong                                               |
+| `Node could not look up the database's address`   | Your DNS can't resolve the Atlas address. Try another network, or the non-SRV string |
+| `EBADENGINE` during install                       | Your Node is older than 24.11. Run `nvm use`                                         |
+| Commands that no longer exist still show          | Run `npm run commands:clear`, then start the bot again                               |
+
+More in [Questions and troubleshooting](https://github.com/Kkkermit/Kurova/blob/main/docs/faq.md), and in
+[`docs/hosting.md`](https://github.com/Kkkermit/Kurova/blob/main/docs/hosting.md).
+
+**Leaked a token?** Reset it straight away under **Developer Portal → your application → Bot → Reset Token**, then
+update your `.env`. Deleting a commit isn't enough: treat anything pushed to GitHub as public for good.

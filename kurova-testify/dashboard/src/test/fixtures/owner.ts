@@ -1,0 +1,397 @@
+import {
+	type ActivityPage,
+	type ActivitySettings,
+	type ActivitySummary,
+	type BlacklistRow,
+	type BotControlState,
+	type CommandCatalogue,
+	type CommandRunResult,
+	type DirectMessagePage,
+	type GuildUsageReport,
+	type LogFeed,
+	type LogRuns,
+	type OwnerGuildDetail,
+	type RuntimeInfo,
+	type ShardlensStatus,
+	type UsageReport,
+} from "@testify/shared";
+import { aGuild } from "@/test/fixtures/session";
+
+export const botControl: BotControlState = { gateway: "online", since: null, guilds: 3, pingMs: 42 };
+
+export const guildDetail: OwnerGuildDetail = {
+	id: aGuild.id,
+	name: aGuild.name,
+	iconUrl: null,
+	memberCount: 1_234,
+	channelCount: 20,
+	roleCount: 8,
+	joinedAt: "2026-01-01T00:00:00.000Z",
+	createdAt: "2025-01-01T00:00:00.000Z",
+	ownerId: "700000000000000001",
+	nickname: "Testy",
+	highestRole: "Bots",
+	missingPermissions: ["ManageRoles"],
+	configured: ["levelling"],
+	usage: 900,
+	dashboardViews: 12,
+	analytics: null,
+};
+
+export const runnable: CommandCatalogue = {
+	prefix: "t?",
+	categories: ["info"],
+	commands: [
+		{
+			name: "ping",
+			description: "Checks the bot is awake.",
+			category: "info",
+			aliases: [],
+			subcommands: [],
+			options: [],
+			permissions: [],
+			botPermissions: [],
+			cooldownMs: null,
+			guildOnly: false,
+			ownerOnly: false,
+			nsfw: false,
+		},
+		{
+			name: "bot",
+			description: "Information about the bot itself.",
+			category: "info",
+			aliases: [],
+			subcommands: [
+				{ name: "info", description: "General information.", aliases: [], options: [] },
+				{ name: "uptime", description: "How long it has been running.", aliases: [], options: [] },
+			],
+			options: [],
+			permissions: [],
+			botPermissions: [],
+			cooldownMs: null,
+			guildOnly: false,
+			ownerOnly: false,
+			nsfw: false,
+		},
+		{
+			name: "roleinfo",
+			description: "Details about a role.",
+			category: "info",
+			aliases: [],
+			subcommands: [],
+			options: [
+				{ name: "role", description: "Which role.", type: "role", required: true, choices: [], min: null, max: null },
+				{
+					name: "detail",
+					description: "How much.",
+					type: "string",
+					required: false,
+					choices: [
+						{ name: "Full", value: "full" },
+						{ name: "Short", value: "short" },
+					],
+					min: null,
+					max: null,
+				},
+			],
+			permissions: [],
+			botPermissions: [],
+			cooldownMs: null,
+			guildOnly: true,
+			ownerOnly: false,
+			nsfw: false,
+		},
+	],
+};
+
+export const runResult: CommandRunResult = {
+	command: "ping",
+	subcommand: null,
+	ranAt: "2026-08-09T12:00:00.000Z",
+	outputs: [{ kind: "text", content: "Pong! 42ms" }],
+	names: { people: {}, roles: {}, channels: {} },
+	degraded: false,
+};
+
+export const blacklistRows: BlacklistRow[] = [
+	{
+		userId: "100000000000000007",
+		tag: "spammer",
+		avatarUrl: null,
+		reason: "Spamming commands in three servers",
+		createdAt: "2026-06-01T00:00:00.000Z",
+	},
+	{
+		userId: "100000000000000008",
+		tag: null,
+		avatarUrl: null,
+		reason: "No reason provided",
+		createdAt: "2026-06-02T00:00:00.000Z",
+	},
+];
+
+export const usageReport: UsageReport = {
+	days: 30,
+	runs: 1_240,
+	failures: 12,
+	activeGuilds: 3,
+	commandsUsed: 2,
+	commandsTotal: 76,
+	surfaces: { slash: 1_100, prefix: 140 },
+	daily: [
+		{ day: "2026-07-31", count: 500, failures: 4 },
+		{ day: "2026-08-01", count: 740, failures: 8 },
+	],
+	mostUsed: [
+		{ command: "rank", category: "levelling", menu: false, count: 800, failures: 2 },
+		{ command: "ban", category: "moderation", menu: false, count: 440, failures: 10 },
+		{ command: "Time out", category: "moderation", menu: true, count: 120, failures: 0 },
+	],
+	leastUsed: [{ command: "flush", category: "developer", menu: false, count: 0, failures: 0 }],
+	busiestGuilds: [{ guildId: aGuild.id, name: aGuild.name, iconUrl: null, memberCount: 1_234, count: 900 }],
+	dashboardGuilds: [{ guildId: aGuild.id, name: aGuild.name, iconUrl: null, memberCount: 1_234, count: 12 }],
+	detailDays: 30,
+	countedBefore: 0,
+	slowest: [
+		{ command: "game", category: "games", menu: false, runs: 40, typicalMs: 850, slowMs: 4_200 },
+		{ command: "rank", category: "levelling", menu: false, runs: 1_300, typicalMs: 90, slowMs: 310 },
+	],
+	screens: [
+		{ route: "/guilds/:guildId/levelling", count: 42 },
+		{ route: "/guilds/:guildId/settings", count: 18 },
+	],
+	collector: "https://stats.example.com",
+};
+
+export const guildUsage: GuildUsageReport = {
+	guild: {
+		guildId: aGuild.id,
+		name: aGuild.name,
+		iconUrl: null,
+		memberCount: 1_234,
+		count: 900,
+		joinedAt: "2026-01-01T00:00:00.000Z",
+	},
+	days: 30,
+	detailDays: 30,
+	countedBefore: 0,
+	runs: 900,
+	failures: 9,
+	surfaces: { slash: 800, prefix: 100 },
+	daily: [
+		{ day: "2026-07-31", count: 400, failures: 4 },
+		{ day: "2026-08-01", count: 500, failures: 5 },
+	],
+	commands: [
+		{ command: "rank", category: "levelling", menu: false, count: 600, failures: 1 },
+		{ command: "game", category: "games", menu: false, count: 300, failures: 8 },
+	],
+	dashboardViews: 12,
+	people: 2,
+	profile: {
+		sizeAtJoin: 900,
+		firstCommandAt: "2026-01-01T00:05:00.000Z",
+		lastCommandAt: "2026-08-01T11:00:00.000Z",
+		missingPermissions: ["ManageRoles"],
+		history: [{ at: "2026-01-01T00:00:00.000Z", kind: "join", atStartup: false }],
+	},
+	collector: "https://stats.example.com",
+};
+
+const CURRENT_RUN = "6f0d7c1e-2a4b-4c8d-9e1f-0a2b3c4d5e6f";
+export const PAST_RUN = "1b2c3d4e-5f60-4718-8a9b-0c1d2e3f4a5b";
+
+export const logFeed: LogFeed = {
+	run: CURRENT_RUN,
+	current: true,
+	lines: [
+		{
+			at: "2026-08-01T12:00:00.000Z",
+			level: "error",
+			message: "[BAN] Failed to ban member",
+			context: { guildId: aGuild.id },
+		},
+		{ at: "2026-08-01T11:59:00.000Z", level: "info", message: "[READY] Logged in", context: {} },
+	],
+	buffered: 2,
+	capacity: 2_000,
+	loggerLevel: "info",
+	matched: 2,
+};
+
+/** What a crash leaves: a past run with no shutdown, holding the error that ended it with its whole stack. */
+export const pastLogFeed: LogFeed = {
+	run: PAST_RUN,
+	current: false,
+	lines: [
+		{
+			at: "2026-07-30T09:15:00.000Z",
+			level: "error",
+			message: "[COMMAND_ERROR] A command failed.",
+			context: {
+				err: {
+					name: "DiscordAPIError[50035]",
+					message: "Invalid Form Body",
+					stack: "DiscordAPIError[50035]: Invalid Form Body\n    at handleErrors (rest.js:762:13)",
+					code: 50035,
+					cause: { name: "Error", message: "Unknown message", stack: "Error: Unknown message\n    at clear.js:61:5" },
+				},
+				command: "clear",
+			},
+		},
+	],
+	buffered: 140,
+	capacity: 2_000,
+	loggerLevel: "info",
+	matched: 1,
+};
+
+export const logRuns: LogRuns = {
+	runs: [
+		{
+			id: CURRENT_RUN,
+			startedAt: "2026-08-01T11:58:00.000Z",
+			endedAt: null,
+			lastAt: "2026-08-01T12:00:00.000Z",
+			version: "2.4.1",
+			current: true,
+			matched: null,
+			lines: 2,
+			errors: 1,
+			warnings: 0,
+		},
+		{
+			id: PAST_RUN,
+			startedAt: "2026-07-30T08:00:00.000Z",
+			endedAt: null,
+			lastAt: "2026-07-30T09:15:00.000Z",
+			version: "2.4.0",
+			current: false,
+			matched: null,
+			lines: 140,
+			errors: 1,
+			warnings: 3,
+		},
+	],
+	kept: 6,
+	pastUnavailable: false,
+};
+
+export const runtimeInfo: RuntimeInfo = {
+	version: "2.0.0",
+	nodeVersion: "v24.19.0",
+	discordVersion: "14.27.0",
+	platform: "linux x64",
+	environment: "production",
+	startedAt: "2026-07-31T12:00:00.000Z",
+	uptimeMs: 90_000_000,
+	memoryMb: { heapUsed: 128, heapTotal: 256, rss: 320 },
+	commands: 76,
+	events: 16,
+	guilds: 3,
+	gatewayPingMs: 48,
+	shards: 1,
+	cachedUsers: 4200,
+	cachedChannels: 120,
+	cardFonts: { emoji: "system", cjk: "bundled" },
+	dashboardAddress: { configured: "https://dash.example.com", problems: [], elsewhere: [] },
+};
+
+export const shardlensStatus: ShardlensStatus = {
+	state: "sending",
+	collector: "https://stats.example.com",
+	inBot: false,
+	mode: "privacy",
+	queued: 3,
+	waitingForResponse: 1,
+	dropped: 0,
+	failedSends: 2,
+	lastProblem: { name: "network", at: "2026-07-31T12:05:00.000Z" },
+};
+
+export const activityPage: ActivityPage = {
+	entries: [
+		{
+			id: "66a1f0c0e4b0a1b2c3d4e5f1",
+			at: "2026-07-31T12:04:00.000Z",
+			kind: "command",
+			developer: true,
+			outcome: "ok",
+			reason: null,
+			actor: { id: "100000000000000001", tag: "jordan" },
+			guild: { id: aGuild.id, name: aGuild.name },
+			channelId: "300000000000000001",
+			surface: "slash",
+			name: "eval",
+			options: [{ name: "code", value: "client.guilds.cache.size" }],
+			summary: null,
+			durationMs: 84,
+		},
+		{
+			id: "66a1f0c0e4b0a1b2c3d4e5f2",
+			at: "2026-07-31T12:03:00.000Z",
+			kind: "command",
+			developer: true,
+			outcome: "refused",
+			reason: "owner_only",
+			actor: { id: "100000000000000007", tag: "mallory" },
+			guild: null,
+			channelId: null,
+			surface: "prefix",
+			name: "eval",
+			options: [],
+			summary: null,
+			durationMs: null,
+		},
+		{
+			id: "66a1f0c0e4b0a1b2c3d4e5f3",
+			at: "2026-07-31T12:02:00.000Z",
+			kind: "dashboard",
+			developer: false,
+			outcome: "ok",
+			reason: null,
+			actor: { id: "100000000000000002", tag: "sam" },
+			guild: { id: aGuild.id, name: aGuild.name },
+			channelId: null,
+			surface: "dashboard",
+			name: "welcome.update",
+			options: [],
+			summary: "Changed the welcome message",
+			durationMs: null,
+		},
+	],
+	next: null,
+	keepDays: 30,
+};
+
+export const activitySummary: ActivitySummary = {
+	since: "2026-07-30T12:05:00.000Z",
+	total: 128,
+	byKind: { command: 90, component: 30, dashboard: 6, console: 2 },
+	failed: 3,
+	refused: 4,
+	developer: 5,
+	directMessages: 7,
+};
+
+export const activitySettings: ActivitySettings = {
+	commands: true,
+	components: true,
+	dashboard: true,
+	directMessages: true,
+};
+
+export const directMessagePage: DirectMessagePage = {
+	messages: [
+		{
+			id: "66a1f0c0e4b0a1b2c3d4e6a1",
+			at: "2026-07-31T11:58:00.000Z",
+			author: { id: "100000000000000003", tag: "riley", avatarUrl: null },
+			content: "Hi, the levelling stopped in my server. Can you look?",
+			attachmentUrls: ["https://cdn.discordapp.com/attachments/1/2/log.txt"],
+		},
+	],
+	next: null,
+	keepDays: 90,
+	recording: true,
+};
