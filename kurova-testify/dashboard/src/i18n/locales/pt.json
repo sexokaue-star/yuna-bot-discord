@@ -3398,7 +3398,7 @@
 		"home": "{{bot}}, página inicial",
 		"docs": "Documentação",
 		"signIn": "Iniciar sessão",
-		"openDashboard": "Abrir os seus servidores",
+		"openDashboard": "Abrir servidores",
 		"terms": "Termos",
 		"privacy": "Privacidade",
 		"version": "v{{version}}",

@@ -877,10 +877,11 @@
 	background-color: #0d0d14;
 	background-image: radial-gradient(ellipse at 50% 120%, rgb(255 190 60 / 14%), transparent 65%);
 	color: #ffffff;
-	padding-inline: 2.9rem;
+	font-size: 0.8125rem;
+	padding-inline: 2.1rem;
 	box-shadow:
-		-6px -4px 18px rgb(80 220 255 / 22%),
-		6px 6px 18px rgb(255 190 60 / 22%);
+		-4px -3px 12px rgb(80 220 255 / 22%),
+		4px 4px 12px rgb(255 190 60 / 22%);
 	transition:
 		transform 180ms var(--ease-out-soft),
 		box-shadow 180ms var(--ease-out-soft);
@@ -893,31 +894,31 @@
 	position: absolute;
 	top: 50%;
 	z-index: -1;
-	width: 34px;
-	height: 34px;
+	width: 20px;
+	height: 20px;
 	border-radius: 50%;
 	pointer-events: none;
 	transition: transform 350ms var(--ease-out-soft);
-	-webkit-mask-image: radial-gradient(circle, transparent 0 3px, #000 4px, #000 62%, transparent 72%);
-	mask-image: radial-gradient(circle, transparent 0 3px, #000 4px, #000 62%, transparent 72%);
+	-webkit-mask-image: radial-gradient(circle, transparent 0 2px, #000 3px, #000 62%, transparent 72%);
+	mask-image: radial-gradient(circle, transparent 0 2px, #000 3px, #000 62%, transparent 72%);
 }
 
 .new-year-season .ny-fireworks-button::before {
-	left: 7px;
+	left: 9px;
 	transform: translateY(-50%);
 	background:
-		radial-gradient(circle, #ffffff 0 2px, transparent 3px),
+		radial-gradient(circle, #ffffff 0 1px, transparent 2px),
 		repeating-conic-gradient(from 0deg, #50dcff 0deg 5deg, transparent 5deg 30deg);
-	filter: drop-shadow(0 0 4px rgb(80 220 255 / 80%));
+	filter: drop-shadow(0 0 3px rgb(80 220 255 / 80%));
 }
 
 .new-year-season .ny-fireworks-button::after {
-	right: 7px;
+	right: 9px;
 	transform: translateY(-50%) scale(0.82);
 	background:
-		radial-gradient(circle, #ffffff 0 2px, transparent 3px),
+		radial-gradient(circle, #ffffff 0 1px, transparent 2px),
 		repeating-conic-gradient(from 15deg, #ffbe3c 0deg 5deg, transparent 5deg 30deg);
-	filter: drop-shadow(0 0 4px rgb(255 190 60 / 80%));
+	filter: drop-shadow(0 0 3px rgb(255 190 60 / 80%));
 }
 
 .new-year-season .ny-fireworks-button:hover,
