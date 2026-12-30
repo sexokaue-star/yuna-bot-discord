@@ -39,6 +39,31 @@ describe("the insights page", () => {
 		expect(screen.getByText("Medium: on Discord for 5 minutes")).toBeInTheDocument();
 	});
 
+	it("words one boost as one, never shows a raw ID as a name, and lists each recent move once", async () => {
+		server.use(
+			http.get(`/api/guilds/${GUILD}/insights`, () =>
+				HttpResponse.json({
+					...insightsReport,
+					server: { ...insightsReport.server, ownerName: null, boosts: 1, boostTier: 1 },
+					topMembers: [{ userId: "100000000000000099", name: null, avatarUrl: null, messages: 9 }],
+					recentJoins: [
+						{ userId: "100000000000000002", name: "kate", at: "2026-09-27T11:00:00.000Z" },
+						{ userId: "100000000000000002", name: "kate", at: "2026-09-27T10:00:00.000Z" },
+						{ userId: "100000000000000098", name: "100000000000000098", at: "2026-09-27T09:00:00.000Z" },
+					],
+				}),
+			),
+		);
+		renderPage();
+
+		expect(await screen.findByText("1 boost, level 1")).toBeInTheDocument();
+		expect(screen.getByText("Unknown owner")).toBeInTheDocument();
+		expect(screen.getAllByText("Former member")).toHaveLength(2);
+		expect(screen.getAllByText("kate")).toHaveLength(1);
+		expect(screen.queryByText("100000000000000099")).not.toBeInTheDocument();
+		expect(screen.queryByText("100000000000000098")).not.toBeInTheDocument();
+	});
+
 	/** A fresh install has counted nothing, and a page of zeros should say why rather than look broken. */
 	it("says counting has not started rather than showing unexplained zeros", async () => {
 		server.use(

@@ -31,10 +31,9 @@ import { cn } from "@/lib/cn";
 /** Asks no permission itself: the API answers 404 or 403 to a reader it refuses. */
 export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.Element {
 	const { t } = useTranslation();
-	usePageTitle(t("commands.title"));
 	const { guildId = null } = useParams();
-
 	const global = scope === "global";
+	usePageTitle(global ? "" : t("commands.title"));
 	const toggleScope = global ? null : guildId;
 	const toggles = useCommandToggles(toggleScope, global || guildId !== null);
 	const saveToggles = useSaveCommandToggles(toggleScope);
@@ -56,9 +55,10 @@ export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.El
 	};
 	const [category, setCategory] = useState<string | null>(null);
 
-	const commands = catalogue.data?.commands ?? [];
+	const commands = (catalogue.data?.commands ?? []).filter((command) => global || !command.ownerOnly);
 	const shown = useMemo(() => filterCommands(commands, { search, category }), [commands, search, category]);
-	const groups = useMemo(() => groupByCategory(shown, catalogue.data?.categories ?? []), [shown, catalogue.data]);
+	const categories = (catalogue.data?.categories ?? []).filter((name) => commands.some((c) => c.category === name));
+	const groups = useMemo(() => groupByCategory(shown, categories), [shown, categories]);
 
 	const state = toggles.data;
 	const { mutate } = saveToggles;
@@ -95,7 +95,7 @@ export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.El
 			<section aria-label={t("commands.surface")} className={TILE_ROW}>
 				<StatTile label={t("commands.commands")} value={total} />
 				<StatTile label={t("commands.subcommands")} value={countSubcommands(commands)} />
-				<StatTile label={t("commands.categories")} value={catalogue.data.categories.length} />
+				<StatTile label={t("commands.categories")} value={categories.length} />
 				<StatTile
 					label={t("commands.onDashboard")}
 					value={t("common.partOf", { part: covered, whole: total })}
@@ -115,7 +115,7 @@ export function CommandsPage({ scope }: { scope?: "global" } = {}): React.JSX.El
 
 				<div className="flex flex-wrap gap-2 py-1" role="group" aria-label={t("commands.filterByCategory")}>
 					<CategoryChip label={t("commands.all")} active={category === null} onSelect={() => setCategory(null)} />
-					{catalogue.data.categories.map((name) => (
+					{categories.map((name) => (
 						<CategoryChip
 							key={name}
 							label={categoryLabel(name, t)}

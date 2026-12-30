@@ -4,7 +4,7 @@ describe("tempChannelName", () => {
 	/** Discord refuses a channel name over 100 characters, and the whole channel with it. */
 	it("stays within Discord's 100 characters, and is never empty", () => {
 		expect(tempChannelName("{user}", "x".repeat(150))).toHaveLength(100);
-		expect(tempChannelName("   ", "Carol")).toBe("Carol's channel");
+		expect(tempChannelName("   ", "Carol")).toBe("Canal de Carol");
 	});
 
 	it("keeps a name with dollar signs in it as it is", () => {

@@ -22,7 +22,7 @@ export function CommandSwitch({
 	onChange: (on: boolean) => void;
 }): React.JSX.Element {
 	const { t } = useTranslation();
-	const on = availability === "on";
+	const on = availability === "on" || availability === "locked";
 	const fixed = availability === "locked" || availability === "off-everywhere";
 
 	return (

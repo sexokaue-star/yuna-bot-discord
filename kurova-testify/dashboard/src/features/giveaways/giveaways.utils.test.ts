@@ -1,5 +1,6 @@
 import { type GiveawayRow } from "@testify/shared";
 import { canReroll, durationMsOf, giveawayPost, nextDraw, ordered } from "@/features/giveaways/giveaways.utils";
+import { i18next } from "@/i18n";
 
 function row(overrides: Partial<GiveawayRow> = {}): GiveawayRow {
 	return {
@@ -60,12 +61,27 @@ describe("nextDraw", () => {
 describe("giveawayPost", () => {
 	/** Discord writes the timestamp as "in 3 hours", so a draw line saying "in" itself read "Drawing in in 3 hours". */
 	it("fills every placeholder and never doubles the word before the time", () => {
-		const post = giveawayPost({ winnerCount: 2, durationMs: 3 * 3_600_000 }, "someone");
+		const post = giveawayPost({ winnerCount: 2, durationMs: 3 * 3_600_000 }, "someone", i18next.t);
 		const text = [post.content, ...post.lines, post.footer].join("\n");
 
 		expect(text).not.toContain("{");
 		expect(text).not.toMatch(/\bin in\b/);
 		expect(post.lines).toContain("Hosted by @someone");
-		expect(post.footer).toBe("2 winner(s)");
+		expect(post.footer).toBe("2 winners");
+	});
+
+	it("words the footer for one winner as one winner", async () => {
+		expect(giveawayPost({ winnerCount: 1, durationMs: 3_600_000 }, null, i18next.t).footer).toBe("1 winner");
+		await i18next.changeLanguage("pt");
+		expect(giveawayPost({ winnerCount: 1, durationMs: 3_600_000 }, null, i18next.t).footer).toBe("1 vencedor");
+	});
+
+	it("shows the stock post in the site's language", async () => {
+		await i18next.changeLanguage("pt");
+		const post = giveawayPost({ winnerCount: 2, durationMs: 3 * 3_600_000 }, "someone", i18next.t);
+
+		expect(post.content).toContain("Sorteio");
+		expect(post.lines).toContain("Organizado por @someone");
+		expect(post.footer).toBe("2 vencedores");
 	});
 });

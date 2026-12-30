@@ -3,7 +3,7 @@ import { ArrowRight, ChevronDown, Languages } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useParams } from "react-router";
-import { Card, CARD_HEADING, SectionHeading, PAGE_TITLE, Skeleton } from "@/components/primitives";
+import { CARD_HEADING, SectionHeading, PAGE_TITLE, Skeleton } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { isCommandList, withoutSwitchedOff } from "@/features/docs/commandList.utils";
 import { Guides } from "@/features/docs/components/Guides";
@@ -236,20 +236,10 @@ function MarkdownDoc({ page }: { page: MarkdownPage }): React.JSX.Element {
 		);
 	}
 
-	const files = [...new Set(page.sources.map((source) => source.file))];
-
 	return (
 		<div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_12rem]">
 			<div className="flex min-w-0 flex-col gap-6">
 				<Markdown doc={doc} context={{ pagesByFile: PAGES_BY_FILE, pagesBySection: PAGES_BY_SECTION }} />
-				<Card padding="compact" className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-					{t("docs.from")}
-					{files.map((file) => (
-						<span key={file} className="font-mono text-xs">
-							{file}
-						</span>
-					))}
-				</Card>
 			</div>
 
 			{doc.headings.length > 2 && (

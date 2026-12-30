@@ -9,7 +9,12 @@ import { server } from "@/test/setup";
 
 const GUILD = "900000000000000001";
 
-function renderPage(): ReturnType<typeof renderWithProviders> {
+function renderPage(stored: Partial<typeof tempVoiceSettings> = {}): ReturnType<typeof renderWithProviders> {
+	if (Object.keys(stored).length > 0) {
+		server.use(
+			http.get(`/api/guilds/${GUILD}/temp-voice`, () => HttpResponse.json({ ...tempVoiceSettings, ...stored })),
+		);
+	}
 	return renderWithProviders(<TempVoicePage />, {
 		route: `/guilds/${GUILD}/temp-voice`,
 		path: "/guilds/:guildId/temp-voice",
@@ -43,6 +48,24 @@ describe("the join to create page", () => {
 
 		expect(screen.getByText(/give new channels a name/i)).toBeInTheDocument();
 		expect(request.sent()).toBe(0);
+	});
+
+	it("shows the stock name in the site's language, and leaving it untouched saves nothing", async () => {
+		const user = userEvent.setup();
+		const request = capture();
+		renderPage({ nameTemplate: "Canal de {user}" });
+
+		const box = await screen.findByRole("textbox", { name: /^name/i });
+		expect(box).toHaveValue("{user}’s channel");
+		await user.click(box);
+		await user.tab();
+		expect(request.sent()).toBe(0);
+	});
+
+	it("shows a server's own name template exactly as saved", async () => {
+		renderPage({ nameTemplate: "🎮 {user}" });
+
+		expect(await screen.findByRole("textbox", { name: /^name/i })).toHaveValue("🎮 {user}");
 	});
 
 	it("saves a limit, and refuses one Discord would not take", async () => {

@@ -2,6 +2,7 @@ import { AuditLogEvent } from "discord.js";
 import {
 	type AuditEntryLike,
 	dashboardChange,
+	dedupeChanges,
 	discordChange,
 	pageChanges,
 	readAuditWindow,
@@ -142,6 +143,54 @@ describe("dashboardChange", () => {
 				at: new Date(NOW),
 			}).source,
 		).toBe("command");
+	});
+});
+
+describe("dedupeChanges", () => {
+	const BOT = "100000000000000099";
+	const recorded: ServerChange = {
+		id: "d1",
+		source: "dashboard",
+		at: new Date(NOW).toISOString(),
+		actorId: MOD,
+		actorTag: "kate",
+		kind: "member",
+		verb: "banned",
+		summary: "Banned marcus",
+		target: "marcus",
+		reason: null,
+		restore: null,
+	};
+	const discord: ServerChange = {
+		...recorded,
+		id: "a1",
+		source: "discord",
+		at: new Date(NOW - 5_000).toISOString(),
+		actorId: BOT,
+		actorTag: "kurova",
+		summary: null,
+		reason: "Spamming invites",
+	};
+
+	/** The bot bans for kate and Discord records the bot doing it: one ban, named for kate, with Discord's reason. */
+	it("keeps the bot's record of an action Discord also recorded, with Discord's reason", () => {
+		expect(dedupeChanges([recorded, discord], BOT)).toEqual([{ ...recorded, reason: "Spamming invites" }]);
+	});
+
+	it("keeps both when the actor, target or moment does not line up", () => {
+		expect(dedupeChanges([recorded, { ...discord, actorId: "100000000000000002" }], BOT)).toHaveLength(2);
+		expect(dedupeChanges([recorded, { ...discord, target: "somebody" }], BOT)).toHaveLength(2);
+		expect(dedupeChanges([recorded, { ...discord, at: new Date(NOW - 10 * 60_000).toISOString() }], BOT)).toHaveLength(
+			2,
+		);
+		expect(dedupeChanges([recorded, { ...discord, verb: "kicked" }], BOT)).toHaveLength(2);
+	});
+
+	it("matches the same person acting in Discord, and consumes each Discord entry once", () => {
+		const again = { ...recorded, id: "d2", at: new Date(NOW + 60_000).toISOString() };
+		const mine = { ...discord, actorId: MOD };
+
+		expect(dedupeChanges([recorded, again, mine], BOT).map((change) => change.id)).toEqual(["d1", "d2"]);
 	});
 });
 

@@ -24,6 +24,8 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	const { t, i18n } = useTranslation();
 	const look = useBotLook();
 	const site = useSite();
+	// Started beside the site read, not after it, so the account button waits on the slower of the two, not both.
+	const me = useMe();
 	const name = look.name;
 	const { pathname } = useLocation();
 	const goToLanguageHome = useGoToLanguageHome();
@@ -58,7 +60,13 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 					</div>
 				</div>
 
-				{site.isPending ? <Skeleton className="h-10 w-32" /> : site.data?.dashboard === true && <AccountLink />}
+				{site.isPending ? (
+					<Skeleton className="h-10 w-32" label={t("common.loading")} />
+				) : (
+					site.data?.dashboard === true && (
+						<AccountLink pending={me.isPending} signedIn={me.data !== null && me.data !== undefined} />
+					)
+				)}
 			</header>
 
 			<main
@@ -113,12 +121,10 @@ function AppearanceLink(): React.JSX.Element {
 	);
 }
 
-function AccountLink(): React.JSX.Element {
+function AccountLink({ pending, signedIn }: { pending: boolean; signedIn: boolean }): React.JSX.Element {
 	const { t } = useTranslation();
-	const me = useMe();
-	const signedIn = me.data !== null && me.data !== undefined;
 
-	if (me.isPending) return <Skeleton className="h-10 w-32" />;
+	if (pending) return <Skeleton className="h-10 w-32" label={t("common.loading")} />;
 
 	return (
 		<Link

@@ -6,7 +6,7 @@ export const TEMP_VOICE_LIMITS = {
 	maxTemplate: 60,
 	/** Discord's own cap on a voice channel's user limit. */
 	maxUserLimit: 99,
-	defaultTemplate: "{user}'s channel",
+	defaultTemplate: "Canal de {user}",
 } as const;
 
 export const TEMP_VOICE_LOBBY_NAME = "➕ New channel";
@@ -42,5 +42,5 @@ export function tempChannelName(template: string, displayName: string): string {
 		.replaceAll("{user}", () => displayName)
 		.trim()
 		.slice(0, 100);
-	return name === "" ? `${displayName.slice(0, 90)}'s channel` : name;
+	return name === "" ? `Canal de ${displayName.slice(0, 90)}` : name;
 }

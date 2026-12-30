@@ -32,6 +32,8 @@ import {
 
 const NEEDED = [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.MoveMembers];
 
+const LEGACY_NAME_TEMPLATE = "{user}'s channel";
+
 function botCanManage(guild: Guild): boolean {
 	return guild.members.me?.permissions.has(NEEDED) === true;
 }
@@ -48,7 +50,10 @@ export async function readTempVoiceSettings(guild: Guild): Promise<TempVoiceSett
 		enabled: stored?.enabled === true && lobbyChannelId !== null,
 		lobbyChannelId,
 		categoryId: stillThere(guild, stored?.categoryId ?? null),
-		nameTemplate: stored?.nameTemplate ?? TEMP_VOICE_LIMITS.defaultTemplate,
+		nameTemplate:
+			stored?.nameTemplate === undefined || stored.nameTemplate.trim() === LEGACY_NAME_TEMPLATE
+				? TEMP_VOICE_LIMITS.defaultTemplate
+				: stored.nameTemplate,
 		userLimit: stored?.userLimit ?? 0,
 		canManage: botCanManage(guild),
 		active,
@@ -118,7 +123,8 @@ export function parseUserLimit(input: string): number {
 
 /** Makes a voice channel in the category new channels go to, and sets it as the lobby. */
 export async function makeLobby(guild: Guild, updatedBy: string | null): Promise<TempVoiceSettings> {
-	if (!botCanManage(guild)) throw new UserFacingError("Preciso de Gerenciar canais e Mover membros para criar um lobby.");
+	if (!botCanManage(guild))
+		throw new UserFacingError("Preciso de Gerenciar canais e Mover membros para criar um lobby.");
 	const current = await readTempVoiceSettings(guild);
 
 	const lobby = await createChannelIn(guild, current.categoryId, {

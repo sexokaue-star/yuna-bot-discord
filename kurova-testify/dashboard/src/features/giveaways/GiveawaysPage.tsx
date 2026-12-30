@@ -82,7 +82,7 @@ export function GiveawaysPage(): React.JSX.Element {
 	const wrong = prize === "" ? undefined : problem?.code;
 	const busy = start.isPending || end.isPending || reroll.isPending || remove.isPending;
 	const next = nextDraw(rows);
-	const post = giveawayPost({ winnerCount: winners, durationMs }, me.data?.user.username ?? null);
+	const post = giveawayPost({ winnerCount: winners, durationMs }, me.data?.user.username ?? null, t);
 
 	function create(): void {
 		if (blocked !== null || channelId === null) return;
@@ -129,7 +129,7 @@ export function GiveawaysPage(): React.JSX.Element {
 					/>
 				</Field>
 
-				<Field htmlFor="giveaway-winners" label={t("giveaways.winners")}>
+				<Field htmlFor="giveaway-winners" label={t("giveaways.winners", { count: winners })}>
 					<NumberInput
 						id="giveaway-winners"
 						min={GIVEAWAY_LIMITS.minWinners}

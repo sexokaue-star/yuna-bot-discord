@@ -89,7 +89,7 @@ export function Pager({
 
 				<div className="flex gap-2">
 					{step(page + 1, t("common.next"), <ChevronRight size={16} aria-hidden="true" />, atEnd, true)}
-					{step(pages, t("common.last"), <ChevronsRight size={16} aria-hidden="true" />, atEnd || more, true)}
+					{!more && step(pages, t("common.last"), <ChevronsRight size={16} aria-hidden="true" />, atEnd, true)}
 				</div>
 			</div>
 

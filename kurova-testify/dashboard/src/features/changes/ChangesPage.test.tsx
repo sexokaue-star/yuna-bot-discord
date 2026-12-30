@@ -25,6 +25,30 @@ describe("the changes page", () => {
 		expect(screen.getByText(/By kate on the dashboard/)).toBeInTheDocument();
 	});
 
+	it("names an unknown target and words a Portuguese summary in the page's language", async () => {
+		server.use(
+			http.get(`/api/guilds/${GUILD}/changes`, () =>
+				HttpResponse.json({
+					...serverChanges,
+					items: [
+						{ ...serverChanges.items[0], target: null },
+						{
+							...serverChanges.items[1],
+							id: "c1",
+							source: "command",
+							summary: "Ativou quadro de estrelas",
+							restore: null,
+						},
+					],
+				}),
+			),
+		);
+		renderPage();
+
+		expect(await screen.findByText("Unknown target (Member)")).toBeInTheDocument();
+		expect(screen.getByText("Turned the starboard on")).toBeInTheDocument();
+	});
+
 	/** Without the permission the list would silently look like nothing happened in Discord. */
 	it("says why Discord's changes are missing when the bot cannot read them", async () => {
 		server.use(

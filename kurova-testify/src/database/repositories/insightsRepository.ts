@@ -168,10 +168,14 @@ export async function readInsightRows(guildId: string, sinceDay: string): Promis
 	};
 }
 
+/** The most recent move of each person, newest first, so one person rejoining cannot fill the list. */
 export async function recentMoves(guildId: string, kind: MemberMoveRecord["kind"]): Promise<MemberMoveRecord[]> {
-	return MemberMoves.find({ guildId, kind })
-		.sort({ at: -1 })
-		.limit(INSIGHTS_LIMITS.recentMoves)
-		.lean<MemberMoveRecord[]>()
-		.exec();
+	return MemberMoves.aggregate<MemberMoveRecord>([
+		{ $match: { guildId, kind } },
+		{ $sort: { at: -1 } },
+		{ $group: { _id: "$userId", doc: { $first: "$$ROOT" } } },
+		{ $replaceRoot: { newRoot: "$doc" } },
+		{ $sort: { at: -1 } },
+		{ $limit: INSIGHTS_LIMITS.recentMoves },
+	]).exec();
 }

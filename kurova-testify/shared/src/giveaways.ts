@@ -14,20 +14,40 @@ export const GIVEAWAY_LIMITS = {
 	maxDurationMs: 30 * DAY_MS,
 } as const;
 
-/** The copy every giveaway is posted with, here so the dashboard's preview shows the very words the bot sends. */
+/** The same post worded for how many winners it draws, so one winner is never "1 winner(s)". */
+export function giveawayPostMessages(winnerCount: number): { [Key in keyof typeof GIVEAWAY_POST]: string } {
+	return winnerCount === 1
+		? { ...GIVEAWAY_POST, embedFooter: "{this.winnerCount} vencedor", winners: "Vencedor" }
+		: GIVEAWAY_POST;
+}
+
+/** A reroll draws the same number again, and its announcement says so in the same number. */
+export function giveawayRerollMessages(winnerCount: number): { congrat: string; error: string } {
+	return winnerCount === 1
+		? {
+				congrat: ":tada: Novo vencedor: {winners}! Parabéns, você ganhou **{this.prize}**!\n{this.messageURL}",
+				error: "Nenhuma participação válida, nenhum novo vencedor pode ser escolhido!",
+			}
+		: {
+				congrat: ":tada: Novos vencedores: {winners}! Parabéns, você ganhou **{this.prize}**!\n{this.messageURL}",
+				error: "Nenhuma participação válida, nenhum novo vencedor pode ser escolhido!",
+			};
+}
+
+/** The copy every giveaway is posted with; the dashboard's preview shows the same stock words in the site's language. */
 export const GIVEAWAY_POST = {
-	giveaway: "\u{1f389} **Giveaway** \u{1f389}",
-	giveawayEnded: "\u{1f389} **Giveaway ended** \u{1f389}",
-	inviteToParticipate: "React with \u{1f389} to enter",
-	winMessage: "Congratulations {winners}, you won **{this.prize}**!",
+	giveaway: "\u{1f389} **Sorteio** \u{1f389}",
+	giveawayEnded: "\u{1f389} **Sorteio encerrado** \u{1f389}",
+	inviteToParticipate: "Reaja com \u{1f389} para participar",
+	winMessage: "Parabéns {winners}, você ganhou **{this.prize}**!",
 	// Discord draws the relative timestamp as "in 3 hours", so the line must not say "in" itself.
-	drawing: "Draws {timestamp}",
-	dropMessage: "Be the first to react to win!",
-	embedFooter: "{this.winnerCount} winner(s)",
-	noWinner: "Nobody entered, so there is no winner.",
-	hostedBy: "Hosted by {this.hostedBy}",
-	winners: "Winner(s)",
-	endedAt: "Ended at",
+	drawing: "Sorteio {timestamp}",
+	dropMessage: "Seja a primeira pessoa a reagir para ganhar!",
+	embedFooter: "{this.winnerCount} vencedores",
+	noWinner: "Ninguém participou, então não há vencedor.",
+	hostedBy: "Organizado por {this.hostedBy}",
+	winners: "Vencedores",
+	endedAt: "Encerrado em",
 } as const;
 
 /** The tag is null when Discord no longer knows the account; the id still identifies the entry. */

@@ -57,14 +57,16 @@ interface ChannelActivity {
 
 interface MemberActivity {
 	userId: string;
-	name: string;
+	/** Null when Discord no longer knows the account; a raw ID is never a name. */
+	name: string | null;
 	avatarUrl: string | null;
 	messages: number;
 }
 
 export interface MemberMove {
 	userId: string;
-	name: string;
+	/** Null when no name was kept and Discord no longer knows the account. */
+	name: string | null;
 	at: string;
 }
 

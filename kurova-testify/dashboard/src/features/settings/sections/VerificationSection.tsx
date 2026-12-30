@@ -19,6 +19,7 @@ import { NeedsPermission } from "@/features/guild-overview/components/NeedsPermi
 import { useLacks } from "@/features/guild-overview/useLacks";
 import { Section } from "@/features/settings/components/Section";
 import { useSaveVerification, useVerification } from "@/features/settings/useVerification";
+import { localisedDefault } from "@/features/welcome/defaultMessages";
 import { useDraft } from "@/hooks/useDraft";
 import { cn } from "@/lib/cn";
 import { markupWarning, sanitiseInput } from "@/lib/sanitise";
@@ -36,12 +37,13 @@ export function VerificationSection({
 	const config = useVerification(guildId);
 	const save = useSaveVerification(guildId);
 	const mayGiveRoles = !useLacks(guildId)("ManageRoles");
-	const [draft = "", setDraft] = useDraft(config.data?.message);
+	const savedMessage = config.data === undefined ? undefined : localisedDefault("verify", config.data.message, t);
+	const [draft = "", setDraft] = useDraft(savedMessage);
 
 	const value = config.data;
 	const blocked = value === undefined ? null : verificationBlocked(value);
 	const markup = markupWarning(draft);
-	const dirty = value !== undefined && draft.trim() !== value.message;
+	const dirty = value !== undefined && draft.trim() !== (savedMessage ?? value.message);
 	const unsaved = dirty && markup === null && draft.trim() !== "" ? { message: sanitiseInput(draft) } : {};
 
 	return (

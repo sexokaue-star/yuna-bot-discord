@@ -64,13 +64,15 @@ const VERIFICATION: Record<GuildVerificationLevel, VerificationLevel> = {
 
 async function serverFacts(guild: Guild): Promise<ServerFacts> {
 	const counts = await readMemberCounts(guild);
+	const owner =
+		guild.members.cache.get(guild.ownerId)?.user ?? (await guild.client.users.fetch(guild.ownerId).catch(() => null));
 	const channels = [...guild.channels.cache.values()];
 	const count = (...types: ChannelType[]) => channels.filter((channel) => types.includes(channel.type)).length;
 
 	return {
 		createdAt: guild.createdAt.toISOString(),
 		ownerId: guild.ownerId,
-		ownerName: guild.members.cache.get(guild.ownerId)?.user.username ?? null,
+		ownerName: owner?.username ?? null,
 		members: counts.total,
 		people: counts.people,
 		bots: counts.bots,
@@ -110,6 +112,45 @@ function hoursOf(rows: readonly ServerDay[]): number[] {
 	return hours;
 }
 
+const SNOWFLAKE = /^\d{17,20}$/;
+
+/** A stored name that is really an ID, or nothing, is no name at all. */
+function keptName(username: string, userId: string): string | null {
+	return username === "" || username === userId || SNOWFLAKE.test(username) ? null : username;
+}
+
+/** One row per person, their most recent move; somebody who rejoins three times is still one recent join. */
+export function dedupeMoves<T extends { userId: string; at: Date }>(moves: readonly T[]): T[] {
+	const seen = new Set<string>();
+	return [...moves]
+		.sort((a, b) => b.at.getTime() - a.at.getTime())
+		.filter((move) => {
+			if (seen.has(move.userId)) return false;
+			seen.add(move.userId);
+			return true;
+		});
+}
+
+/** Names for people the cache has lost, asked of Discord once each; null where Discord no longer knows them. */
+async function fetchedNames(
+	guild: Guild,
+	userIds: readonly string[],
+): Promise<Map<string, { name: string; avatarUrl: string }>> {
+	const missing = [...new Set(userIds)].filter((userId) => !guild.members.cache.has(userId));
+	if (missing.length === 0) return new Map();
+	// A member the cache merely has not loaded yet comes back with their display name and avatar.
+	await guild.members.fetch({ user: missing }).catch(() => null);
+	const stillMissing = missing.filter((userId) => !guild.members.cache.has(userId));
+	const users = await Promise.all(
+		stillMissing.map(async (userId) => [userId, await guild.client.users.fetch(userId).catch(() => null)] as const),
+	);
+	return new Map(
+		users.flatMap(([userId, user]) =>
+			user === null ? [] : [[userId, { name: user.username, avatarUrl: user.displayAvatarURL({ size: 64 }) }]],
+		),
+	);
+}
+
 /** A channel the reader cannot see is left off the top channels, as Discord leaves it off their channel list. */
 export async function readInsights(
 	guild: Guild,
@@ -126,9 +167,21 @@ export async function readInsights(
 
 	const daily = fillDays(rows.days, days, now);
 	const sum = (pick: (day: InsightDay) => number) => daily.reduce((total, day) => total + pick(day), 0);
+	const recentJoins = dedupeMoves(joins);
+	const recentLeaves = dedupeMoves(leaves);
+	const fetched = await fetchedNames(guild, [
+		...rows.members.map((row) => row.userId),
+		...[...recentJoins, ...recentLeaves]
+			.filter((record) => keptName(record.username, record.userId) === null)
+			.map((record) => record.userId),
+	]);
 	const move = (record: { userId: string; username: string; at: Date }): MemberMove => ({
 		userId: record.userId,
-		name: guild.members.cache.get(record.userId)?.displayName ?? record.username,
+		name:
+			guild.members.cache.get(record.userId)?.displayName ??
+			keptName(record.username, record.userId) ??
+			fetched.get(record.userId)?.name ??
+			null,
 		at: record.at.toISOString(),
 	});
 
@@ -151,14 +204,15 @@ export async function readInsights(
 		}),
 		topMembers: rows.members.map((row) => {
 			const member = guild.members.cache.get(row.userId);
+			const fetchedUser = fetched.get(row.userId);
 			return {
 				userId: row.userId,
-				name: member?.displayName ?? row.userId,
-				avatarUrl: member?.displayAvatarURL({ size: 64 }) ?? null,
+				name: member?.displayName ?? fetchedUser?.name ?? null,
+				avatarUrl: member?.displayAvatarURL({ size: 64 }) ?? fetchedUser?.avatarUrl ?? null,
 				messages: row.messages,
 			};
 		}),
-		recentJoins: joins.map(move),
-		recentLeaves: leaves.map(move),
+		recentJoins: recentJoins.map(move),
+		recentLeaves: recentLeaves.map(move),
 	};
 }

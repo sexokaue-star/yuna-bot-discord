@@ -136,6 +136,17 @@ describe("a lobby deleted in Discord", () => {
 	});
 });
 
+describe("the stock channel name", () => {
+	it("reads the legacy English template back as the current stock, and keeps a server's own", async () => {
+		const { guild } = world({ channels: [channel(LOBBY)] });
+
+		expect((await readTempVoiceSettings(guild as unknown as Guild)).nameTemplate).toBe("Canal de {user}");
+
+		jest.mocked(getTempVoiceSettings).mockResolvedValue(settings({ nameTemplate: "🎮 {user}" }));
+		expect((await readTempVoiceSettings(guild as unknown as Guild)).nameTemplate).toBe("🎮 {user}");
+	});
+});
+
 describe("a voice change that has nothing to do with it", () => {
 	it("asks for nothing but the settings in a server that never set this up, and for nothing at all on a mute", async () => {
 		const { guild } = world({ channels: [channel(LOBBY), channel(MADE)] });

@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { Badge, Button } from "@/components/primitives";
-import { KIND_LABELS, VERB_LABELS, verbTone, WHERE_LABELS } from "@/features/changes/changes.utils";
+import { KIND_LABELS, localiseSummary, VERB_LABELS, verbTone, WHERE_LABELS } from "@/features/changes/changes.utils";
 import { RestorePanel } from "@/features/changes/components/RestorePanel";
 import { useChannels } from "@/features/levelling/useLevelling";
 import { useFocusAcross } from "@/hooks/useFocusAcross";
@@ -30,12 +30,16 @@ export function ChangeRow({ change }: { change: ServerChange }): React.JSX.Eleme
 						<Badge>{t(KIND_LABELS[change.kind])}</Badge>
 						{change.summary === null ? (
 							<>
-								{change.target !== null && <span className="font-medium break-all">{change.target}</span>}
+								<span className="font-medium break-all">
+									{change.target === null || change.target === ""
+										? t("changes.unknownTarget", { kind: t(KIND_LABELS[change.kind]) })
+										: change.target}
+								</span>
 								<Badge tone={verbTone(change.verb)}>{t(VERB_LABELS[change.verb])}</Badge>
 							</>
 						) : (
 							<span id={summaryId} className="min-w-0 flex-1">
-								{nameChannels(change.summary, channels.data, t)}
+								{nameChannels(localiseSummary(change.summary, t), channels.data, t)}
 							</span>
 						)}
 					</div>

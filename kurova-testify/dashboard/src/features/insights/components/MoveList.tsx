@@ -1,7 +1,9 @@
 import { type MemberMove } from "@testify/shared";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { DividedList } from "@/components/primitives";
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
+import { dedupeMoves, memberName } from "@/features/insights/insights.utils";
 import { cn } from "@/lib/cn";
 import { dateAndTime, since } from "@/lib/datetime";
 
@@ -14,17 +16,19 @@ export function MoveList({
 	moves: MemberMove[];
 	empty: string;
 }): React.JSX.Element {
-	if (moves.length === 0) return <p className="text-muted-foreground text-sm">{empty}</p>;
+	const { t } = useTranslation();
+	const recent = dedupeMoves(moves);
+	if (recent.length === 0) return <p className="text-muted-foreground text-sm">{empty}</p>;
 
 	return (
 		<DividedList>
-			{moves.map((move) => (
+			{recent.map((move) => (
 				<li key={`${move.userId}:${move.at}`} className="flex items-baseline justify-between gap-3 px-4 py-2 text-sm">
 					<Link
 						to={`/guilds/${guildId}/members/${move.userId}`}
 						className={cn(INLINE_TARGET, "hover:text-accent min-w-0 font-medium wrap-anywhere")}
 					>
-						{move.name}
+						{memberName(move.name, move.userId, t)}
 					</Link>
 					<time dateTime={move.at} title={dateAndTime(move.at)} className="text-muted-foreground shrink-0 text-xs">
 						{since(move.at)}

@@ -21,7 +21,7 @@ import { ActivityChart } from "@/features/insights/components/ActivityChart";
 import { HoursChart } from "@/features/insights/components/HoursChart";
 import { MoveList } from "@/features/insights/components/MoveList";
 import { ServerFactsCard } from "@/features/insights/components/ServerFactsCard";
-import { INSIGHT_WINDOW_LABELS } from "@/features/insights/insights.utils";
+import { INSIGHT_WINDOW_LABELS, memberName } from "@/features/insights/insights.utils";
 import { useInsights } from "@/features/insights/useInsights";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { calendarDate } from "@/lib/datetime";
@@ -136,8 +136,13 @@ export function InsightsPage(): React.JSX.Element {
 												to={`/guilds/${guildId}/members/${member.userId}`}
 												className="hover:text-accent flex items-center gap-2"
 											>
-												<Avatar name={member.name} url={member.avatarUrl} size={20} seed={member.userId} />
-												<span className="min-w-0 truncate">{member.name}</span>
+												<Avatar
+													name={memberName(member.name, member.userId, t)}
+													url={member.avatarUrl}
+													size={20}
+													seed={member.userId}
+												/>
+												<span className="min-w-0 truncate">{memberName(member.name, member.userId, t)}</span>
 											</Link>
 										),
 										count: member.messages,

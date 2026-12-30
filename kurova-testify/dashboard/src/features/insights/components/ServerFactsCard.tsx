@@ -13,7 +13,7 @@ export function ServerFactsCard({ server }: { server: ServerFacts }): React.JSX.
 			<DataList
 				rows={[
 					{ label: t("insights.created"), value: shortDate(server.createdAt) },
-					{ label: t("insights.owner"), value: server.ownerName ?? server.ownerId },
+					{ label: t("insights.owner"), value: server.ownerName ?? t("insights.unknownOwner") },
 					{
 						label: t("insights.members"),
 						value: t("insights.membersValue", { count: server.members, people: server.people, bots: server.bots }),

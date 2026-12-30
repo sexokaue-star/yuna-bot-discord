@@ -15,7 +15,7 @@ import { describeWithMongo } from "@tests/helpers/mongo";
 
 const manager = {
 	ready: true,
-	giveaways: [] as { messageId: string; guildId: string }[],
+	giveaways: [] as { messageId: string; guildId: string; winnerCount?: number }[],
 	start: jest.fn(() => Promise.resolve()),
 	end: jest.fn((_messageId: string) => Promise.resolve()),
 	reroll: jest.fn((_messageId: string) => Promise.resolve()),
@@ -89,6 +89,19 @@ describe("startGiveaway", () => {
 		await refused;
 	});
 
+	it("words the post for one winner and for several", async () => {
+		await startGiveaway(client, guild, { ...draft, winnerCount: 1 });
+		await startGiveaway(client, guild, { ...draft, winnerCount: 3 });
+
+		const messages = manager.start.mock.calls.map(
+			(call) => (call as unknown as [unknown, { messages: { embedFooter: string; winners: string } }])[1].messages,
+		);
+		expect(messages).toEqual([
+			expect.objectContaining({ embedFooter: "{this.winnerCount} vencedor", winners: "Vencedor" }),
+			expect.objectContaining({ embedFooter: "{this.winnerCount} vencedores", winners: "Vencedores" }),
+		]);
+	});
+
 	/** The prize is typed by whoever started it, and its win message pinged `@everyone` when the prize said so. */
 	it("lets the win message ping people and never a role or everyone", async () => {
 		await startGiveaway(client, guild, { ...draft, prize: "@everyone Nitro" });
@@ -109,6 +122,19 @@ describe("ending, rerolling and deleting", () => {
 
 	beforeEach(() => {
 		manager.giveaways = [{ messageId: MESSAGE, guildId: GUILD }];
+	});
+
+	it("words a reroll for how many winners it draws again", async () => {
+		manager.giveaways = [{ messageId: MESSAGE, guildId: GUILD, winnerCount: 1 }];
+		await rerollGiveaway(client, GUILD, MESSAGE);
+		manager.giveaways = [{ messageId: MESSAGE, guildId: GUILD, winnerCount: 2 }];
+		await rerollGiveaway(client, GUILD, MESSAGE);
+
+		const congrat = manager.reroll.mock.calls.map(
+			(call) => (call as unknown as [unknown, { messages: { congrat: string } }])[1].messages.congrat,
+		);
+		expect(congrat[0]).toContain("Novo vencedor:");
+		expect(congrat[1]).toContain("Novos vencedores:");
 	});
 
 	it("acts on this server's giveaway by its message id", async () => {

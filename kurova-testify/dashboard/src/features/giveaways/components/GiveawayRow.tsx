@@ -50,7 +50,7 @@ export function GiveawayRow({
 				</div>
 				{row.ended && (
 					<div className="flex min-w-0 gap-2">
-						<dt>{t("giveaways.winners")}</dt>
+						<dt>{t("giveaways.winners", { count: row.winners.length })}</dt>
 						<dd className="text-foreground min-w-0 wrap-anywhere">
 							{row.winners.length === 0
 								? t("giveaways.nobodyEntered")

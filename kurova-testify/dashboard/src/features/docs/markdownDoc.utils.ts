@@ -38,7 +38,9 @@ export function prepareDoc(sources: readonly MarkdownSource[]): PreparedDoc {
 	const headings: DocHeading[] = [];
 
 	const blocks = sources.map((source) => {
-		const tokens = Lexer.lex(withoutMarkup(source.markdown), { gfm: true });
+		const tokens = Lexer.lex(withoutMarkup(source.markdown), { gfm: true }).filter(
+			(token) => !(token.type === "blockquote" && token.raw.includes("npm run docs:commands")),
+		);
 		const title = tokens.findIndex((token) => token.type === "heading");
 		const first = tokens[title];
 		if (source.dropTitle === true && first !== undefined) {

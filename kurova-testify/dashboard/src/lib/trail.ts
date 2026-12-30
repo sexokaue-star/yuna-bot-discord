@@ -39,6 +39,11 @@ export function followTrails(router: Pick<DataRouter, "state" | "subscribe">): (
 		last = state.location;
 
 		if (state.historyAction !== NavigationType.Push || from.pathname === state.location.pathname) return;
+		if (
+			leadsOn(from.pathname) &&
+			/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:status|appearance|terms|privacy)?$/.test(state.location.pathname)
+		)
+			return;
 		if (!leadsOn(from.pathname) && !(inDashboard(from.pathname) && !inDashboard(state.location.pathname))) return;
 		rememberTrail(state.location.key, { pathname: from.pathname, search: from.search, hash: from.hash });
 	});

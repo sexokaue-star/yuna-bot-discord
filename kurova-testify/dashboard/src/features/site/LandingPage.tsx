@@ -273,7 +273,7 @@ function SignedInAware({ invite, name }: { invite: string | null; name: string }
 			<div className="flex flex-wrap gap-3">
 				{/* Until the session answers neither button is right, so the place is held rather than guessed. */}
 				{me.isPending ? (
-					<Skeleton className="h-11 w-48" />
+					<Skeleton className="h-11 w-48" label={t("common.loading")} />
 				) : signedIn ? (
 					<Link to="/guilds" className={PRIMARY_LINK}>
 						{t("site.openDashboard")}

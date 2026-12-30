@@ -7,7 +7,7 @@ import { Giveaway, type GiveawayRecord } from "@database/models/giveaway.schema"
 import { requireSendable } from "@lib/discord/channelPick.util";
 import { requirePostable } from "@lib/discord/channels.util";
 import { giveaways } from "@lib/giveaways/giveaways.util";
-import { GIVEAWAY_POST, type GiveawayRow } from "@testify/shared";
+import { giveawayPostMessages, giveawayRerollMessages, type GiveawayRow } from "@testify/shared";
 
 /** The post carries an embed and the reaction people enter with, which Discord refuses without the message history. */
 export const GIVEAWAY_PERMISSIONS = [
@@ -59,7 +59,7 @@ export async function startGiveaway(client: TestifyClient, guild: Guild, draft: 
 			winnerCount: draft.winnerCount,
 			duration: draft.durationMs,
 			hostedBy: draft.hostedBy,
-			messages: GIVEAWAY_POST,
+			messages: giveawayPostMessages(draft.winnerCount),
 			// The prize is typed by whoever started it, so its win message pings people and never a role or everyone.
 			allowedMentions: { parse: ["users"] },
 		}),
@@ -88,12 +88,12 @@ export async function endGiveaway(client: TestifyClient, guildId: string, messag
 
 export async function rerollGiveaway(client: TestifyClient, guildId: string, messageId: string): Promise<void> {
 	const missing = "Não consegui refazer esse sorteio. Confira o id da mensagem.";
+	const manager = managerFor(client, guildId, messageId, missing);
+	const winnerCount = manager.giveaways.find((giveaway) => giveaway.messageId === messageId)?.winnerCount ?? 1;
 	await answered(
-		managerFor(client, guildId, messageId, missing)
-			.reroll(messageId)
-			.catch(() => {
-				throw new UserFacingError(missing);
-			}),
+		manager.reroll(messageId, { messages: giveawayRerollMessages(winnerCount) }).catch(() => {
+			throw new UserFacingError(missing);
+		}),
 	);
 }
 

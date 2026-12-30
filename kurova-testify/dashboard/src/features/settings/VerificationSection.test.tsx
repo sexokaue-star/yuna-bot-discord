@@ -63,6 +63,29 @@ describe("the verification section", () => {
 	});
 
 	/** A role Discord would refuse is named on the form rather than at the moment somebody tries to verify. */
+	it("shows the stock panel in the site's language, and publishing it untouched rewrites nothing", async () => {
+		const user = userEvent.setup();
+		const captured = capture();
+		server.use(
+			http.get("/api/guilds/:guildId/verification", () =>
+				HttpResponse.json({
+					...verificationConfig,
+					message: "Aperte o botão abaixo para se verificar e liberar o resto do servidor.",
+				}),
+			),
+		);
+
+		renderPage();
+		expect(await screen.findByLabelText("What the panel says")).toHaveValue(
+			"Press the button below to verify yourself and unlock the rest of the server.",
+		);
+		await user.click(screen.getByRole("button", { name: /update the posted panel/i }));
+
+		await waitFor(() => {
+			expect(captured.body).toEqual({ publish: true });
+		});
+	});
+
 	it("warns when the chosen role sits above the bot", async () => {
 		server.use(
 			http.get("/api/guilds/:guildId/verification", () =>

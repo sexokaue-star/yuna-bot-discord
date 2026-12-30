@@ -22,6 +22,8 @@ import { useLacks } from "@/features/guild-overview/useLacks";
 import { useChannels } from "@/features/levelling/useLevelling";
 import { nameTemplateFrom, tempVoiceSummary } from "@/features/temp-voice/tempVoice.utils";
 import { useMakeLobby, useSaveTempVoice, useTempVoice } from "@/features/temp-voice/useTempVoice";
+import { localisedDefault } from "@/features/welcome/defaultMessages";
+import { useDraft } from "@/hooks/useDraft";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { refusalText } from "@/lib/api";
 import { channelLabel } from "@/lib/channels";
@@ -160,7 +162,8 @@ export function TempVoicePage(): React.JSX.Element {
 /** Keyed by the stored pattern, so a save that lands resets the box. */
 function NameField({ stored, onSave }: { stored: string; onSave: (name: string) => void }): React.JSX.Element {
 	const { t } = useTranslation();
-	const [text, setText] = useState(stored);
+	const shown = localisedDefault("tempVoice", stored, t);
+	const [text, setText] = useDraft(shown);
 	const name = nameTemplateFrom(text);
 
 	return (
@@ -174,7 +177,7 @@ function NameField({ stored, onSave }: { stored: string; onSave: (name: string) 
 					setText(event.target.value);
 				}}
 				onBlur={() => {
-					if (name !== null && name !== stored) onSave(name);
+					if (name !== null && name !== shown) onSave(name);
 				}}
 				className={FIELD}
 			/>

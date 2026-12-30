@@ -65,6 +65,7 @@ const SCREEN_LABELS: ReadonlyMap<string, TranslationKey> = new Map([
 
 /** A screen by its name in the sidebar, or its parent's for a page inside one; its route if neither has a name. */
 export function screenLabel(route: string, t: TFunction): string {
+	if (route === "/commands") return `${t("nav.commands")} (${t("owner.allServers")})`;
 	for (let path = route; path !== ""; path = path.slice(0, path.lastIndexOf("/"))) {
 		const key = SCREEN_LABELS.get(path);
 		if (key !== undefined) return t(key);

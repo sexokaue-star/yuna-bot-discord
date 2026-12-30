@@ -104,6 +104,7 @@ describe("readInsights", () => {
 
 	const guild = {
 		id: "g",
+		client: { users: { fetch: jest.fn(() => Promise.resolve(null)) } },
 		memberCount: 3,
 		ownerId: "owner",
 		createdAt: new Date("2020-01-01T00:00:00.000Z"),
@@ -159,11 +160,35 @@ describe("readInsights", () => {
 	});
 
 	/** Somebody who has left can no longer be looked up, so the name stored when they left is what is shown. */
-	it("names somebody who left by the username kept when they went", async () => {
+	it("names somebody who left by the username kept when they went, and never by their raw ID", async () => {
 		const report = await readInsights(guild, 7, undefined, NOW);
 
 		expect(report.recentLeaves).toEqual([{ userId: "left", name: "marcus", at: NOW.toISOString() }]);
-		expect(report.topMembers[1]).toMatchObject({ name: "left", avatarUrl: null });
+		expect(report.topMembers[1]).toMatchObject({ name: null, avatarUrl: null });
+	});
+
+	it("lists each person's most recent move once, however often they rejoined", async () => {
+		jest.mocked(recentMoves).mockImplementation((_guild, kind) =>
+			Promise.resolve(
+				kind === "join"
+					? [
+							{ guildId: "g", userId: "u1", username: "kate", kind, at: NOW, expiresAt: NOW },
+							{
+								guildId: "g",
+								userId: "u1",
+								username: "kate",
+								kind,
+								at: new Date(NOW.getTime() - 60_000),
+								expiresAt: NOW,
+							},
+						]
+					: [],
+			),
+		);
+
+		const report = await readInsights(guild, 7, undefined, NOW);
+
+		expect(report.recentJoins).toEqual([{ userId: "u1", name: "Kate", at: NOW.toISOString() }]);
 	});
 
 	/** Discord hides a channel from whoever cannot view it, so its name and its count stay off their report. */

@@ -1,11 +1,4 @@
-import {
-	type ChannelSummary,
-	DEFAULT_HONEYPOT_MESSAGE,
-	HONEYPOT_HEADING,
-	HONEYPOT_LIMITS,
-	type HoneypotOverview,
-	type MarkdownNames,
-} from "@testify/shared";
+import { type ChannelSummary, HONEYPOT_LIMITS, type HoneypotOverview, type MarkdownNames } from "@testify/shared";
 import { useTranslation } from "react-i18next";
 import { LeaveGuard } from "@/app/LeaveGuard";
 import {
@@ -22,6 +15,7 @@ import {
 import { Button, DiscordPreview } from "@/components/primitives";
 import { useBotLook } from "@/features/auth/useBot";
 import { DiscordMarkdown } from "@/features/tickets/components/DiscordMarkdown";
+import { isDefaultMessage, localisedDefault } from "@/features/welcome/defaultMessages";
 import { useAsksBeforeClosing } from "@/hooks/useAsksBeforeClosing";
 import { useDraft } from "@/hooks/useDraft";
 import { useFocusAcross } from "@/hooks/useFocusAcross";
@@ -51,10 +45,11 @@ export function WarningPanel({
 	onPost: () => void;
 }): React.JSX.Element {
 	const { t } = useTranslation();
-	const [draft, setDraft] = useDraft(settings.message);
-	const usual = settings.message === DEFAULT_HONEYPOT_MESSAGE;
+	const saved = localisedDefault("honeypot", settings.message, t);
+	const [draft, setDraft] = useDraft(saved);
+	const usual = isDefaultMessage("honeypot", settings.message);
 	const gone = watching && settings.canPost && !settings.warningPosted;
-	const dirty = textChanged(draft, settings.message);
+	const dirty = textChanged(draft, saved);
 	const markup = markupWarning(draft);
 	const box = useFocusAcross([dirty, usual, gone].join(), { quietly: true });
 	const channel = channelLabel(channels, settings.channelId, t);
@@ -69,7 +64,7 @@ export function WarningPanel({
 	function save(): void {
 		if (!dirty || markup !== null) return;
 		const message = sanitiseInput(draft).trim();
-		if (message === "" && usual) setDraft(settings.message);
+		if (message === "" && usual) setDraft(saved);
 		else write(message);
 	}
 
@@ -105,7 +100,7 @@ export function WarningPanel({
 								<Button
 									variant="ghost"
 									onClick={() => {
-										setDraft(settings.message);
+										setDraft(saved);
 									}}
 								>
 									{t("common.discard")}
@@ -133,13 +128,14 @@ export function WarningPanel({
 			</Field>
 
 			<FieldGroup label={t("common.preview")}>
-				<Preview text={draft.trim() === "" ? DEFAULT_HONEYPOT_MESSAGE : draft} channels={channels} />
+				<Preview text={draft.trim() === "" ? t("honeypot.defaultMessage") : draft} channels={channels} />
 			</FieldGroup>
 		</SettingRows>
 	);
 }
 
 function Preview({ text, channels }: { text: string; channels: ChannelSummary[] }): React.JSX.Element {
+	const { t } = useTranslation();
 	const bot = useBotLook();
 	const names: MarkdownNames = {
 		people: {},
@@ -150,7 +146,7 @@ function Preview({ text, channels }: { text: string; channels: ChannelSummary[] 
 	return (
 		<DiscordPreview name={bot.name ?? BUILT_IN_BOT_NAME} avatarUrl={bot.avatarUrl}>
 			<div className="border-destructive bg-card rounded-r-field mt-1 border-l-4 p-3 text-sm wrap-anywhere">
-				<DiscordMarkdown text={`${HONEYPOT_HEADING}\n${text}`} names={names} />
+				<DiscordMarkdown text={`${t("honeypot.defaultHeading")}\n${text}`} names={names} />
 			</div>
 		</DiscordPreview>
 	);

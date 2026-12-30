@@ -19,9 +19,10 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 export function OwnerPage(): React.JSX.Element {
 	const { t } = useTranslation();
-	usePageTitle(t("owner.title"));
 	const [params, setParams] = useSearchParams();
 	const tab = ownerTabFrom(params.get("tab"));
+	const tabLabel = OWNER_TABS.find((entry) => entry.key === tab)?.label;
+	usePageTitle(tabLabel === undefined ? t("owner.title") : `${t(tabLabel)} · ${t("owner.title")}`);
 
 	/** `replace` is for a value that changes as it is typed, where a history entry per keystroke makes Back useless. */
 	function put(key: string, value: string | null, replace = false): void {

@@ -4,6 +4,7 @@ import { BackLink, Card, CARD_HEADING, DataList, PageHeader, PublicPage } from "
 import { INLINE_TARGET } from "@/components/primitives/targetStyles";
 import { type LegalDocument, type LegalSection, sectionId } from "@/features/legal/legal.content";
 import { TrailBack } from "@/features/site/components/TrailBack";
+import { useReader } from "@/features/auth/useReader";
 import { useSite } from "@/features/site/useSite";
 import { useLateHashTarget } from "@/hooks/useHashTarget";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -15,12 +16,21 @@ const LINK = "text-accent underline decoration-1 underline-offset-2 hover:decora
 
 export function LegalPage({ document }: { document: LegalDocument }): React.JSX.Element {
 	const { t, i18n } = useTranslation();
+	const reader = useReader();
 	usePageTitle(t(document.title));
 	useLateHashTarget();
 
 	return (
 		<PublicPage>
-			<TrailBack fallback={<BackLink to="/guilds">{t("legal.backToDashboard")}</BackLink>} />
+			<TrailBack
+				fallback={
+					reader.isPending ? null : reader.signedIn ? (
+						<BackLink to="/guilds">{t("legal.backToDashboard")}</BackLink>
+					) : (
+						<BackLink to="/">{t("site.backHome")}</BackLink>
+					)
+				}
+			/>
 
 			<div className="flex flex-col gap-2">
 				<PageHeader title={t(document.title)} subtitle={t(document.summary)} />

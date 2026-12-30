@@ -92,7 +92,7 @@ function targetName(entry: AuditEntryLike): string | null {
 
 	const renamed = entry.changes.find((change) => change.key === "name");
 	const name = renamed?.new ?? renamed?.old;
-	return typeof name === "string" ? name : null;
+	return typeof name === "string" && name !== "" ? name : null;
 }
 
 export function discordChange(entry: AuditEntryLike): ServerChange {
@@ -111,20 +111,123 @@ export function discordChange(entry: AuditEntryLike): ServerChange {
 	};
 }
 
+interface RecordedAction {
+	kind: ChangeKind;
+	verb: ChangeVerb;
+	target: string | null;
+}
+
+/** The actions Discord also writes to its own audit log, worded as the bot records them in English or Portuguese. */
+const RECORDED: readonly (readonly [RegExp, ChangeKind, ChangeVerb])[] = [
+	[/^(?:Kicked|Expulsou) (.+)$/, "member", "kicked"],
+	[/^(?:Banned|Baniu) (.+)$/, "member", "banned"],
+	[/^(?:Unbanned|Desbaniu) (.+)$/, "member", "unbanned"],
+	[/^(?:Timed out|Silenciou) (.+)$/, "member", "timedOut"],
+	[/^Changed (.+)[’']s roles$/, "member", "rolesChanged"],
+	[/^Lifted (.+)[’']s timeout$/, "member", "updated"],
+	[/^Cleared (.+)[’']s nickname$/, "member", "updated"],
+	[/^Renamed (?!the bot to )(.+)$/, "member", "updated"],
+	[/^Added the AutoMod rule (.+)$/, "automod", "created"],
+	[/^(?:Enabled|Disabled) the AutoMod rule (.+)$/, "automod", "updated"],
+	[/^Removed the AutoMod rule (.+)$/, "automod", "deleted"],
+	[/^(?:Locked|Unlocked) #(.+)$/, "channel", "updated"],
+	[/^Set slowmode in #(.+)$/, "channel", "updated"],
+];
+
+function recordedOf(summary: string | null): RecordedAction | null {
+	if (summary === null) return null;
+	// Channel tools record a lock and a slowmode as one line of parts; either part names the channel.
+	for (const part of [summary, ...summary.split(", ")]) {
+		for (const [pattern, kind, verb] of RECORDED) {
+			const target = pattern.exec(part)?.[1]?.trim();
+			// A bulk action names how many, not who, so it cannot be matched to one Discord entry.
+			if (target !== undefined && target !== "" && !/^\d+ members?$/.test(target)) return { kind, verb, target };
+		}
+	}
+	return null;
+}
+
+const ACTION_KINDS: Record<string, Pick<RecordedAction, "kind" | "verb">> = {
+	"member.kick": { kind: "member", verb: "kicked" },
+	"member.ban": { kind: "member", verb: "banned" },
+	"member.unban": { kind: "member", verb: "unbanned" },
+	"member.timeout": { kind: "member", verb: "timedOut" },
+	"member.timeout.lift": { kind: "member", verb: "updated" },
+	"member.nickname": { kind: "member", verb: "updated" },
+	"member.roles": { kind: "member", verb: "rolesChanged" },
+	"automod.create": { kind: "automod", verb: "created" },
+	"automod.update": { kind: "automod", verb: "updated" },
+	"automod.delete": { kind: "automod", verb: "deleted" },
+	"channel.tools": { kind: "channel", verb: "updated" },
+};
+
 export function dashboardChange(record: DashboardAudit & { _id?: { toString(): string } }): ServerChange {
+	const recorded = recordedOf(record.summary);
+	const action = ACTION_KINDS[record.action];
 	return {
 		id: record._id?.toString() ?? `${record.at.toISOString()}-${record.action}`,
 		source: record.source === "command" ? "command" : "dashboard",
 		at: record.at.toISOString(),
 		actorId: record.actorId,
 		actorTag: record.actorTag,
-		kind: "settings",
-		verb: "updated",
+		kind: action?.kind ?? recorded?.kind ?? "settings",
+		verb: action?.verb ?? recorded?.verb ?? "updated",
 		summary: record.summary,
-		target: null,
+		target: recorded?.target ?? null,
 		reason: null,
 		restore: restoreOf(record.action, record.before, record.after),
 	};
+}
+
+/** How far apart the bot's record and Discord's entry for one action can land and still be that one action. */
+const DUPLICATE_WINDOW_MS = 2 * MINUTE_MS;
+
+/**
+ * One action the bot took for somebody is written twice: by the bot, naming the person who asked, and by Discord,
+ * naming the bot as executor. The bot's record is the one kept, with Discord's reason when it has one.
+ */
+export function dedupeChanges(all: ServerChange[], botId: string | null = null): ServerChange[] {
+	const discord = all.filter((change) => change.source === "discord");
+	if (discord.length === 0) return all;
+	const used = new Set<string>();
+	const enriched = new Map<ServerChange, ServerChange>();
+
+	for (const change of all) {
+		if (change.source === "discord" || change.actorId === null) continue;
+		const recorded =
+			change.target !== null && change.target !== ""
+				? { kind: change.kind, verb: change.verb, target: change.target }
+				: recordedOf(change.summary);
+		const recordedTarget = recorded?.target;
+		if (recorded === null || recordedTarget === null || recordedTarget === undefined) continue;
+		const target = recordedTarget.replace(/^#/, "").toLowerCase();
+		const at = Date.parse(change.at);
+		let nearest: ServerChange | null = null;
+		let nearestGap = Number.POSITIVE_INFINITY;
+		for (const entry of discord) {
+			if (used.has(entry.id) || entry.target === null || entry.target === "") continue;
+			if (entry.kind !== recorded.kind || entry.verb !== recorded.verb) continue;
+			if (entry.target.replace(/^#/, "").toLowerCase() !== target) continue;
+			// The same person acting in Discord, or the bot acting for the person the bot's record names.
+			if (entry.actorId !== change.actorId && (botId === null || entry.actorId !== botId)) continue;
+			const gap = Math.abs(Date.parse(entry.at) - at);
+			if (gap <= DUPLICATE_WINDOW_MS && gap < nearestGap) {
+				nearest = entry;
+				nearestGap = gap;
+			}
+		}
+		if (nearest !== null) {
+			used.add(nearest.id);
+			if (change.reason === null && nearest.reason !== null) {
+				enriched.set(change, { ...change, reason: nearest.reason });
+			}
+		}
+	}
+
+	if (used.size === 0) return all;
+	return all
+		.filter((change) => change.source !== "discord" || !used.has(change.id))
+		.map((change) => enriched.get(change) ?? change);
 }
 
 interface DiscordRead {
@@ -174,10 +277,12 @@ export function pageChanges(
 	all: ServerChange[],
 	query: ChangesQuery,
 	now: number,
+	botId: string | null = null,
 ): Pick<ServerChangesPage, "items" | "total" | "page" | "perPage"> {
 	const since = now - query.days * DAY_MS;
-	const matching = all
-		.filter((change) => Date.parse(change.at) >= since)
+	const inWindow = all.filter((change) => Date.parse(change.at) >= since);
+	// Only a list holding both records can hold the same action twice; a Discord-only list keeps Discord's entry.
+	const matching = (query.source === "all" ? dedupeChanges(inWindow, botId) : inWindow)
 		.filter((change) => query.source === "all" || change.source === query.source)
 		.filter((change) => query.q === undefined || changeMatches(change, query.q))
 		.sort((a, b) => b.at.localeCompare(a.at));
@@ -212,7 +317,7 @@ export async function readServerChanges(
 	]);
 
 	return {
-		...pageChanges([...records.map(dashboardChange), ...discord.changes], query, now),
+		...pageChanges([...records.map(dashboardChange), ...discord.changes], query, now, guild.client.user.id),
 		discordReadable: discord.readable,
 		discordWithheld: !botOnly && !reader.auditLog,
 		moderationWithheld: query.source !== "discord" && !reader.moderation,

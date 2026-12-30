@@ -139,7 +139,22 @@ function categoryOf(client: TestifyClient, name: string): string {
 
 const isMenu = (client: TestifyClient, name: string): boolean => client.contextMenus.has(name);
 
-function commandRows(client: TestifyClient, tallies: Map<string, Tally>): CommandUsageRow[] {
+/** Historical tallies may be keyed by an alias typed before recording was canonicalised. */
+function canonicalTallies(client: TestifyClient, tallies: Map<string, Tally>): Map<string, Tally> {
+	const merged = new Map<string, Tally>();
+	for (const [name, tally] of tallies) {
+		const target = client.commands.has(name) ? name : (client.aliases.get(name)?.split(" ")[0] ?? name);
+		const before = merged.get(target);
+		merged.set(target, {
+			count: (before?.count ?? 0) + tally.count,
+			failures: (before?.failures ?? 0) + tally.failures,
+		});
+	}
+	return merged;
+}
+
+function commandRows(client: TestifyClient, rawTallies: Map<string, Tally>): CommandUsageRow[] {
+	const tallies = canonicalTallies(client, rawTallies);
 	return [...tallies]
 		.filter(([, tally]) => tally.count > 0)
 		.map(([command, tally]) => ({
@@ -152,7 +167,8 @@ function commandRows(client: TestifyClient, tallies: Map<string, Tally>): Comman
 }
 
 /** Ranked over every command the bot has, because a command nobody has run is exactly what this list is for. */
-function leastUsed(client: TestifyClient, tallies: Map<string, Tally>): CommandUsageRow[] {
+function leastUsed(client: TestifyClient, rawTallies: Map<string, Tally>): CommandUsageRow[] {
+	const tallies = canonicalTallies(client, rawTallies);
 	return [...client.commands.values()]
 		.map((command) => ({
 			command: command.name,

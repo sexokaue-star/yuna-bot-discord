@@ -1,4 +1,4 @@
-import { DEFAULT_HONEYPOT_MESSAGE, type HoneypotOverview, type HoneypotPatch } from "@testify/shared";
+import { type HoneypotOverview, type HoneypotPatch } from "@testify/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -160,7 +160,28 @@ describe("the honeypot page", () => {
 		await waitFor(() => {
 			expect(sent).toEqual([{ message: "" }]);
 		});
-		expect(screen.getByLabelText(/warning in the channel/i)).toHaveValue(DEFAULT_HONEYPOT_MESSAGE);
+		expect(screen.getByLabelText(/warning in the channel/i)).toHaveValue(
+			"This channel is a trap for spam bots and hacked accounts. **Anybody who posts here is removed from the server straight away**, and their recent messages are deleted.\n\nThere is nothing to see or do here, so please talk in another channel.",
+		);
+	});
+
+	it("shows the stock warning in the site's language, and leaving it untouched saves nothing", async () => {
+		const user = userEvent.setup();
+		const sent = capturePatches();
+		renderPage();
+
+		const warning = await screen.findByLabelText(/warning in the channel/i);
+		expect((warning as HTMLTextAreaElement).value).toContain("This channel is a trap");
+		expect(screen.queryByRole("button", { name: "Use the usual warning" })).not.toBeInTheDocument();
+		await user.click(warning);
+		await user.click(document.body);
+		expect(sent).toEqual([]);
+	});
+
+	it("shows a server's own warning exactly as saved", async () => {
+		renderPage({ message: "Keep out." });
+
+		expect(await screen.findByLabelText(/warning in the channel/i)).toHaveValue("Keep out.");
 	});
 
 	it("keeps the settings from somebody who could not ban, and still says what the trap does", async () => {

@@ -1,4 +1,5 @@
-import { GIVEAWAY_POST, type GiveawayRow } from "@testify/shared";
+import { type GiveawayRow } from "@testify/shared";
+import { type TFunction } from "i18next";
 import { type TranslationKey } from "@/i18n";
 import { ahead } from "@/lib/datetime";
 
@@ -44,14 +45,19 @@ interface GiveawayPost {
 	footer: string;
 }
 
-export function giveawayPost(draft: { winnerCount: number; durationMs: number }, host: string | null): GiveawayPost {
+/** The stock post copy in the site's language; the bot posts the same words in its own. */
+export function giveawayPost(
+	draft: { winnerCount: number; durationMs: number },
+	host: string | null,
+	t: TFunction,
+): GiveawayPost {
 	return {
-		content: GIVEAWAY_POST.giveaway,
+		content: t("giveaways.postTitle"),
 		lines: [
-			GIVEAWAY_POST.inviteToParticipate,
-			GIVEAWAY_POST.drawing.replace("{timestamp}", ahead(draft.durationMs)),
-			...(host === null ? [] : [GIVEAWAY_POST.hostedBy.replace("{this.hostedBy}", () => `@${host}`)]),
+			t("giveaways.postInvite"),
+			t("giveaways.postDrawing", { when: ahead(draft.durationMs) }),
+			...(host === null ? [] : [t("giveaways.postHostedBy", { host })]),
 		],
-		footer: GIVEAWAY_POST.embedFooter.replace("{this.winnerCount}", String(draft.winnerCount)),
+		footer: t("giveaways.postFooter", { count: draft.winnerCount }),
 	};
 }
