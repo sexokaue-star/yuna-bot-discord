@@ -1,0 +1,73 @@
+import { inspect } from "node:util";
+import { runInNewContext } from "node:vm";
+import { secretValues } from "@config/env";
+import { theme } from "@config/theme";
+import { OWNER_ONLY_REFUSAL } from "@core/checks";
+import { defineCommand } from "@core/command";
+import { toError, UserFacingError } from "@core/errors";
+import { scrubSecrets } from "@core/logRing";
+import { codeBlock, reportEval, reportOwnerAttempt } from "@lib/bot";
+import { embed, reply } from "@lib/discord";
+
+const evalCommand = defineCommand({
+	name: "eval",
+	description: "Evaluates JavaScript. Owner only.",
+	category: "owner",
+	private: true,
+	ownerOnly: true,
+	options: [
+		{ name: "code", description: "The code to evaluate.", type: "string", required: true },
+		{ name: "depth", description: "Inspection depth.", type: "integer", min: 0, max: 5 },
+	],
+
+	async run(interaction, client) {
+		// `checkCommand` already refuses everybody else; this holds even if something reaches `run` without it.
+		if (!client.isOwner(interaction.user.id)) {
+			await reportOwnerAttempt(client, interaction, evalCommand);
+			throw new UserFacingError(OWNER_ONLY_REFUSAL);
+		}
+
+		const code = interaction.options.getString("code", true);
+		const depth = interaction.options.getInteger("depth") ?? 1;
+
+		await interaction.deferReply();
+
+		const startedAt = process.hrtime.bigint();
+		let output: string;
+		let failed = false;
+
+		try {
+			const result: unknown = await runInNewContext(
+				`(async () => { ${code.includes("return") ? code : `return ${code}`} })()`,
+				{ client, interaction, console: undefined },
+				{ timeout: 5_000 },
+			);
+			output = typeof result === "string" ? result : inspect(result, { depth });
+		} catch (error) {
+			failed = true;
+			output = toError(error).message;
+		}
+
+		const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1_000_000;
+
+		const shown = scrubSecrets(output, secretValues(client.env));
+
+		await reportEval(client, interaction, { code, output: shown, failed, elapsedMs });
+
+		await reply(interaction, {
+			embeds: [
+				embed({
+					colour: failed ? theme.colours.error : theme.colours.success,
+					title: failed ? "A avaliação falhou" : "Resultado da avaliação",
+					fields: [
+						{ name: "Entrada", value: codeBlock(code, 900) },
+						{ name: "Saída", value: codeBlock(shown, 900) },
+						{ name: "Tempo", value: `${elapsedMs.toFixed(2)}ms`, inline: true },
+					],
+				}),
+			],
+		});
+	},
+});
+
+export default evalCommand;

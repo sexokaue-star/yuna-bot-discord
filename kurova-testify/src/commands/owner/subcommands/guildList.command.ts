@@ -1,0 +1,61 @@
+import { type TestifyClient } from "@core/client";
+import { defineCommand } from "@core/command";
+import { buildPage, embed, reply } from "@lib/discord";
+import { discordTime, escapeMarkdown, formatNumber } from "@lib/format";
+
+export const GUILD_PAGE_SIZE = 10;
+
+export interface GuildSummary {
+	id: string;
+	name: string;
+	memberCount: number;
+	joinedAt: number;
+}
+
+export function guildSummaries(client: TestifyClient): GuildSummary[] {
+	return [...client.guilds.cache.values()]
+		.map((guild) => ({
+			id: guild.id,
+			name: guild.name,
+			memberCount: guild.memberCount,
+			joinedAt: guild.joinedTimestamp,
+		}))
+		.sort((a, b) => b.memberCount - a.memberCount);
+}
+
+export function renderGuildPage(items: GuildSummary[]) {
+	return embed({
+		category: "owner",
+		title: "Servidores",
+		description:
+			items
+				.map(
+					(guild) =>
+						`**${escapeMarkdown(guild.name)}** (\`${guild.id}\`)\n> ${formatNumber(guild.memberCount)} membros \u00b7 entrou ${discordTime(guild.joinedAt, "R")}`,
+				)
+				.join("\n\n") || "O bot não está em nenhum servidor.",
+	});
+}
+
+export default defineCommand({
+	name: "guild-list",
+	description: "Lists every server the bot is in.",
+	category: "owner",
+	private: true,
+	ownerOnly: true,
+
+	async run(interaction, client) {
+		const page = buildPage(
+			{
+				items: guildSummaries(client),
+				pageSize: GUILD_PAGE_SIZE,
+				id: "guilds",
+				ownerId: interaction.user.id,
+				render: renderGuildPage,
+			},
+			0,
+		);
+
+		await reply(interaction, page);
+	},
+});
