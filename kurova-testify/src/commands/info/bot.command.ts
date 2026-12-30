@@ -5,25 +5,26 @@ import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { defineCommand, type CommandInput } from "@core/command";
 import { botVersion, siteUrl } from "@lib/bot";
-import { embed, reply } from "@lib/discord";
-import { discordTime, formatBytes, formatUptime } from "@lib/format";
-import { botInfoCard, isListed, specsCard } from "@lib/info";
+import { reply } from "@lib/discord";
+import { formatBytes, formatUptime } from "@lib/format";
+import { botInfoCard, isListed, specsCard, uptimeCard } from "@lib/info";
 import { inviteUrl } from "@testify/shared";
 
 async function showUptime(interaction: CommandInput, client: TestifyClient): Promise<void> {
-	await reply(interaction, {
-		embeds: [
-			embed({
-				category: "info",
-				title: "Tempo online",
-				description: [
-					`**Processo** ${formatUptime(client.startedAt)}`,
-					`**Gateway** ${client.uptime === null ? "não conectado" : formatUptime(Date.now() - client.uptime)}`,
-					`**Iniciado** ${discordTime(client.startedAt, "R")}`,
-				].join("\n"),
-			}),
-		],
-	});
+	const site = siteUrl(client.env);
+	await reply(
+		interaction,
+		uptimeCard({
+			name: botName(),
+			avatarUrl: client.user?.displayAvatarURL(),
+			processMs: Date.now() - client.startedAt,
+			gatewayMs: client.uptime,
+			latencyMs: client.ws.ping,
+			version: botVersion(),
+			statusUrl: site === null ? null : `${site}/status`,
+			supportUrl: instanceConfig().supportServer,
+		}),
+	);
 }
 
 function bytesPt(bytes: number): string {
