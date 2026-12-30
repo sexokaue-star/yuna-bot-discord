@@ -22,6 +22,7 @@ import { auth } from "@api/routes/auth";
 import { bot } from "@api/routes/bot";
 import { commands } from "@api/routes/commands";
 import { control } from "@api/routes/control";
+import { discordEvents } from "@api/routes/discordEvents";
 import { guilds } from "@api/routes/guilds";
 import { health } from "@api/routes/health";
 import { notices } from "@api/routes/notices";
@@ -125,6 +126,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 	for (const path of FIXED_ANSWERS) app.use(path, compress({ encoding: "gzip" }));
 	// Public, so before the session: somebody signed in can still open them while the database is away.
 	app.route("/api/health", health);
+	app.route("/api/discord/events", discordEvents);
 	app.route("/api/bot", bot);
 	app.route("/api/site", siteRoutes);
 	app.route("/api/support", supportArticles);
@@ -148,7 +150,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 						path: context.req.path,
 						method: context.req.method,
 					},
-					`[API] ${problem.service} did not answer a request. The page offers a retry; nothing in the bot failed.`,
+					`[API] ${problem.service} não respondeu a uma requisição. A página oferece tentar de novo; nada na Kurova falhou.`,
 				);
 			}
 		} else if (
@@ -158,7 +160,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 		) {
 			client.logger.error(
 				{ err: toError(error), path: context.req.path, method: context.req.method },
-				"[API_ERROR] A dashboard request failed",
+				"[API_ERROR] Uma requisição do painel falhou",
 			);
 		} else {
 			// The website asks who is signed in of every visitor, so nobody being is not worth a count.
@@ -171,7 +173,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 					// The field and the rule it broke, never the value, since `code: "invalid"` alone says nothing.
 					...(problem.issues.length > 0 ? { issues: problem.issues.map((i) => `${i.path} ${i.message}`) } : {}),
 				},
-				"[API] A dashboard request was refused",
+				"[API] Uma requisição do painel foi recusada",
 			);
 		}
 
@@ -220,13 +222,13 @@ function raise(problem: ApiProblem): never {
 
 export function listenAdvice(error: NodeJS.ErrnoException, port: number): string {
 	if (error.code === "EADDRINUSE") {
-		return `[WEBSITE_ERROR] Port ${String(port)} is already in use. Stop whatever is on it, set DASHBOARD_PORT to a free port, or set SITE_ENABLED=false if you want no website. The bot is running without it.`;
+		return `[WEBSITE_ERROR] A porta ${String(port)} já está em uso. Pare o que estiver nela, defina DASHBOARD_PORT com uma porta livre ou SITE_ENABLED=false se não quiser site. A Kurova está rodando sem ele.`;
 	}
 	if (error.code === "EACCES") {
-		return `[WEBSITE_ERROR] Port ${String(port)} needs elevated privileges. Use a port above 1024. The bot is running without the website.`;
+		return `[WEBSITE_ERROR] A porta ${String(port)} precisa de privilégios elevados. Use uma porta acima de 1024. A Kurova está rodando sem o site.`;
 	}
 
-	return "[WEBSITE_ERROR] The website could not start listening. The bot is running without it.";
+	return "[WEBSITE_ERROR] O site não conseguiu começar a escutar. A Kurova está rodando sem ele.";
 }
 
 const LISTEN_RETRIES = 5;
@@ -245,7 +247,7 @@ const HEADERS_TIMEOUT_MS = 20 * SECOND_MS;
 function warnIfProxyUntrusted(client: TestifyClient, env: Env): void {
 	if (!env.DASHBOARD_TRUST_PROXY && env.NODE_ENV === "production" && env.DASHBOARD_BASE_URL?.startsWith("https://")) {
 		client.logger.warn(
-			"[WEBSITE] DASHBOARD_TRUST_PROXY is off while the dashboard is served over HTTPS, so it sits behind a proxy whose address the per-address rate limit will see instead of each visitor's. Set DASHBOARD_TRUST_PROXY=true.",
+			"[WEBSITE] DASHBOARD_TRUST_PROXY está desligado com o painel servido por HTTPS, então ele fica atrás de um proxy cujo endereço o limite por endereço vai ver no lugar do de cada visitante. Defina DASHBOARD_TRUST_PROXY=true.",
 		);
 	}
 }
@@ -295,8 +297,8 @@ export function startApi(client: TestifyClient, env: Env, options: ListenOptions
 		server = serve({ fetch: app.fetch, port: env.DASHBOARD_PORT, hostname: env.DASHBOARD_BIND }, (info) => {
 			const api = `http://${env.DASHBOARD_BIND}:${String(info.port)}`;
 			client.logger.info(
-				{ api, open: siteUrl(env) ?? api },
-				"[WEBSITE] The website is listening. Open it at the `open` address.",
+				{ api, abrir: siteUrl(env) ?? api },
+				"[WEBSITE] O site está no ar. Abra pelo endereço em `abrir`.",
 			);
 			listening(info.port);
 		}) as Server;
@@ -309,8 +311,8 @@ export function startApi(client: TestifyClient, env: Env, options: ListenOptions
 		server.on("error", (error: NodeJS.ErrnoException) => {
 			if (remaining > 0 && worthRetrying(error)) {
 				client.logger.warn(
-					{ port: env.DASHBOARD_PORT, attemptsLeft: remaining },
-					"[WEBSITE] The port is still busy. Trying again shortly.",
+					{ porta: env.DASHBOARD_PORT, tentativasRestantes: remaining },
+					"[WEBSITE] A porta ainda está ocupada. Tentando de novo em breve.",
 				);
 				retry = setTimeout(() => attempt(remaining - 1), retryDelayMs);
 				retry.unref();

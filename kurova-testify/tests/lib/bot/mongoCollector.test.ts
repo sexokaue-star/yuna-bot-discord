@@ -1,16 +1,34 @@
+import { ApplicationWebhookEventStatus, ApplicationWebhookEventType } from "discord.js";
 import { type Env } from "@config/env";
 import { type TestifyClient } from "@core/client";
 import {
 	COLLECTOR_PORT,
 	collectorPort,
+	discordPublicKey,
+	ensureDiscordWebhookEvents,
 	isCollectorKey,
 	rawRetentionDays,
 	startAdvice,
 	startInBotCollector,
+	WEBHOOK_EVENT_TYPES,
 } from "@lib/bot/mongoCollector.util";
+import { INVITE_PERMISSIONS } from "@testify/shared";
 
 const URI = "mongodb+srv://bot:hunter2@cluster0.example.mongodb.net/testify";
-const send = jest.fn(() => Promise.resolve(new Response(null)));
+const sent: { url: string; init: RequestInit | undefined }[] = [];
+const send = jest.fn((input: string | URL | Request, init?: RequestInit) => {
+	const url = input instanceof Request ? input.url : String(input);
+	sent.push({ url, init });
+	if (url.includes("/auth/link/")) {
+		return Promise.resolve(
+			new Response(null, { status: 302, headers: { "set-cookie": "shardlens_session=abc; Path=/; HttpOnly" } }),
+		);
+	}
+	if (url.endsWith("/v1/settings") && (init?.method ?? "GET") === "GET") {
+		return Promise.resolve(Response.json({ requiredPermissions: null }));
+	}
+	return Promise.resolve(Response.json({ ok: true }));
+});
 const collector = {
 	appId: "123456789012345678",
 	fetch: send,
@@ -48,6 +66,8 @@ async function startedWith(settings: Partial<Env>): Promise<{ options: unknown; 
 afterEach(() => {
 	mockStart = () => Promise.resolve(collector);
 	collector.dashboardUrl = "http://localhost:8080";
+	sent.length = 0;
+	jest.restoreAllMocks();
 });
 
 describe("startInBotCollector", () => {
@@ -86,8 +106,8 @@ describe("startInBotCollector", () => {
 		const wrong = await startedWith({ SHARDLENS_AUDIT_KEY: "short", SHARDLENS_PORT: "80800" });
 		expect(wrong.options).toEqual(base);
 		expect(wrong.warned.map(([message]) => message)).toEqual([
-			"[SHARDLENS] SHARDLENS_PORT is not a port from 1024 to 65535, so the collector uses 8080.",
-			"[SHARDLENS] SHARDLENS_AUDIT_KEY is not 32 random bytes in base64 (openssl rand -base64 32), so who ran what stays off.",
+			"[SHARDLENS] SHARDLENS_PORT não é uma porta de 1024 a 65535, então o coletor usa 8080.",
+			"[SHARDLENS] SHARDLENS_AUDIT_KEY não são 32 bytes aleatórios em base64 (openssl rand -base64 32), então quem executou o quê continua desligado.",
 		]);
 		expect(JSON.stringify(wrong.warned)).not.toContain("short");
 	});
@@ -105,7 +125,7 @@ describe("startInBotCollector", () => {
 		expect(wrong.options).toMatchObject({ uri: URI });
 		expect(wrong.options).not.toHaveProperty("settingsKey");
 		expect(wrong.warned.map(([message]) => message)).toEqual([
-			"[SHARDLENS] SHARDLENS_SETTINGS_KEY is not 32 random bytes in base64 (openssl rand -base64 32), so the collector keeps the key it stored in the database.",
+			"[SHARDLENS] SHARDLENS_SETTINGS_KEY não são 32 bytes aleatórios em base64 (openssl rand -base64 32), então o coletor mantém a chave guardada no banco.",
 		]);
 		expect(JSON.stringify(wrong.warned)).not.toContain("not-a-key");
 	});
@@ -122,7 +142,7 @@ describe("startInBotCollector", () => {
 		expect(wrong.options).toMatchObject({ uri: URI });
 		expect(wrong.options).not.toHaveProperty("rawRetentionDays");
 		expect(wrong.warned.map(([message]) => message)).toEqual([
-			"[SHARDLENS] SHARDLENS_RAW_RETENTION_DAYS is not a whole number from 7 to 90, so Shardlens's own Settings decide how long single events are kept.",
+			"[SHARDLENS] SHARDLENS_RAW_RETENTION_DAYS não é um número inteiro de 7 a 90, então as configurações das análises decidem por quanto tempo os eventos individuais ficam guardados.",
 		]);
 	});
 
@@ -131,7 +151,7 @@ describe("startInBotCollector", () => {
 		const shared = await startedWith({ SITE_ENABLED: true, DASHBOARD_PORT: COLLECTOR_PORT });
 		expect(shared.options).toMatchObject({ dashboard: { port: COLLECTOR_PORT + 1 } });
 		expect(shared.warned.map(([message]) => message)).toEqual([
-			"[SHARDLENS] Port 8080 is the website's, so the collector uses 8081. Set SHARDLENS_PORT to choose another.",
+			"[SHARDLENS] A porta 8080 é a do site, então o coletor usa 8081. Defina SHARDLENS_PORT para escolher outra.",
 		]);
 
 		const quiet = await startedWith({ SITE_ENABLED: false, DASHBOARD_ENABLED: false, DASHBOARD_PORT: COLLECTOR_PORT });
@@ -147,7 +167,7 @@ describe("startInBotCollector", () => {
 		const target = await startInBotCollector(client);
 		expect(target).toMatchObject({ url: undefined, inBot: { send } });
 		expect(warned.map(([message]) => message)).toEqual([
-			"[SHARDLENS] Port 9090 is in use, so analytics are kept but the owner console cannot read them until the next start. Set SHARDLENS_PORT to a free one.",
+			"[SHARDLENS] A porta 9090 está em uso, então as análises são guardadas, mas o console do dono não consegue lê-las até a próxima inicialização. Defina SHARDLENS_PORT com uma porta livre.",
 		]);
 	});
 
@@ -158,10 +178,69 @@ describe("startInBotCollector", () => {
 
 		expect(await startInBotCollector(client)).toBeNull();
 		expect(warned[0]?.[1]).toBe(
-			"[SHARDLENS] The collector inside the bot could not start, so analytics are off until the next start. The database user in MONGODB_URI may not create collections: give it readWrite on the bot's database.",
+			"[SHARDLENS] O coletor dentro da Kurova não conseguiu iniciar, então as análises ficam desligadas até a próxima inicialização. O usuário do banco em MONGODB_URI talvez não possa criar coleções: dê readWrite a ele no banco da Kurova.",
 		);
 		expect(JSON.stringify(warned)).not.toContain("hunter2");
 	});
+});
+
+/** The checklist's permissions step: the invite bitfield is listed in the collector's own settings. */
+it("lists the invite permissions in the collector settings through its one-time sign-in link", async () => {
+	const { client, warned } = clientWith({});
+	await startInBotCollector(client);
+
+	const write = sent.find(({ url, init }) => url.endsWith("/v1/settings") && init?.method === "PUT");
+	expect(write).toBeDefined();
+	expect(JSON.parse(write?.init?.body as string)).toEqual({ requiredPermissions: INVITE_PERMISSIONS });
+	expect(write?.init?.headers).toMatchObject({ cookie: "shardlens_session=abc", "x-shardlens-csrf": "1" });
+	expect(warned).toEqual([]);
+});
+
+/** Webhook signatures are checked with the application's public key, read with the bot's own token. */
+it("hands the collector Discord's public key for webhook events", async () => {
+	const verifyKey = "a".repeat(64);
+	const fetchMock = jest.fn(() => Promise.resolve(Response.json({ verify_key: verifyKey })));
+	jest.spyOn(globalThis, "fetch").mockImplementation(fetchMock as typeof fetch);
+
+	const { options, warned } = await startedWith({ DISCORD_TOKEN: "bot-token" });
+	expect(options).toMatchObject({ discordPublicKey: verifyKey });
+	expect(fetchMock).toHaveBeenCalledWith(
+		"https://discord.com/api/v10/applications/@me",
+		expect.objectContaining({ headers: { authorization: "Bot bot-token" } }),
+	);
+	expect(warned).toEqual([]);
+	expect(await discordPublicKey(undefined)).toBeUndefined();
+});
+
+/** Discord pings the address while it is saved; once it matches, nothing is edited again. */
+it("switches Discord webhook events on once, and leaves a settled application alone", async () => {
+	const url = "https://example.com/api/discord/events";
+	const logger = { info: jest.fn(), warn: jest.fn() } as unknown as TestifyClient["logger"];
+	const edit = jest.fn(() => Promise.resolve({}));
+	const off = {
+		fetch: () => Promise.resolve({ eventWebhooksURL: null, eventWebhooksStatus: null, eventWebhooksTypes: null }),
+		edit,
+	};
+	expect(await ensureDiscordWebhookEvents(off, url, logger)).toBe(true);
+	expect(edit).toHaveBeenCalledWith({
+		eventWebhooksURL: url,
+		eventWebhooksStatus: ApplicationWebhookEventStatus.Enabled,
+		eventWebhooksTypes: WEBHOOK_EVENT_TYPES,
+	});
+	expect(WEBHOOK_EVENT_TYPES).toContain(ApplicationWebhookEventType.ApplicationAuthorized);
+
+	edit.mockClear();
+	const on = {
+		fetch: () =>
+			Promise.resolve({
+				eventWebhooksURL: url,
+				eventWebhooksStatus: ApplicationWebhookEventStatus.Enabled,
+				eventWebhooksTypes: [...WEBHOOK_EVENT_TYPES].reverse(),
+			}),
+		edit,
+	};
+	expect(await ensureDiscordWebhookEvents(on, url, logger)).toBe(true);
+	expect(edit).not.toHaveBeenCalled();
 });
 
 describe("the collector's settings", () => {
