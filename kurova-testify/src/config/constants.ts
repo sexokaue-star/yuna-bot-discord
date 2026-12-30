@@ -4,6 +4,8 @@ export { DAY_MS, HOUR_MS, MINUTE_MS, SECOND_MS, WEEK_MS } from "@testify/shared"
 
 export const ECONOMY_COOLDOWNS = {
 	daily: DAY_MS,
+	weekly: 7 * DAY_MS,
+	monthly: 30 * DAY_MS,
 	work: 3 * HOUR_MS,
 	rob: HOUR_MS,
 	heist: 3 * HOUR_MS,
@@ -17,6 +19,8 @@ export type EconomyCooldownKey = keyof typeof ECONOMY_COOLDOWNS;
 /** The account field each cooldown is counted from. */
 export const ECONOMY_COOLDOWN_FIELDS = {
 	daily: "lastDaily",
+	weekly: "lastWeekly",
+	monthly: "lastMonthly",
 	work: "lastWorked",
 	rob: "lastRobbed",
 	heist: "lastHeist",
@@ -31,6 +35,8 @@ export const ECONOMY = {
 	dailyBase: 250,
 	dailyStreakBonus: 50,
 	dailyStreakCap: 30,
+	weeklyReward: 2_500,
+	monthlyReward: 10_000,
 	workMinPay: 150,
 	workMaxPay: 600,
 	shiftsPerLevel: 10,

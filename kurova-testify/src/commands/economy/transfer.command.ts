@@ -10,6 +10,7 @@ export default defineCommand({
 	name: "transfer",
 	description: "Sends money from your wallet to someone else.",
 	category: "economy",
+	aliases: ["pay", "pagar"],
 	guildOnly: true,
 	cooldown: 5_000,
 	options: [

@@ -1,6 +1,6 @@
 import { ECONOMY, ECONOMY_COOLDOWNS } from "@config/constants";
 import { buyBankUpgrade, buyItem, findAccount, getOrCreateAccount } from "@database/repositories/economyRepository";
-import { claimDaily, useItem } from "@lib/economy/economyActions.util";
+import { claimDaily, claimMonthly, claimWeekly, useItem } from "@lib/economy/economyActions.util";
 import { describeWithMongo } from "@tests/helpers/mongo";
 
 const GUILD = "900000000000000001";
@@ -113,5 +113,25 @@ describeWithMongo("useItem", () => {
 		expect(results.filter((result) => result.used)).toHaveLength(2);
 		expect((await findAccount(GUILD, ALICE))?.bankUpgrades).toBe(ECONOMY.bankUpgradeMax);
 		expect(await quantity()).toBe(2);
+	});
+});
+
+describeWithMongo("claimWeekly and claimMonthly", () => {
+	it("pays weekly once, refuses inside 7 days, pays again after", async () => {
+		const before = (await getOrCreateAccount(GUILD, ALICE)).wallet;
+		expect(await claimWeekly(GUILD, ALICE, START)).toMatchObject({ claimed: true, reward: ECONOMY.weeklyReward });
+		expect((await claimWeekly(GUILD, ALICE, START + ECONOMY_COOLDOWNS.weekly - 1)).claimed).toBe(false);
+		expect(await claimWeekly(GUILD, ALICE, START + ECONOMY_COOLDOWNS.weekly)).toMatchObject({ claimed: true });
+		expect(await wallet()).toBe(before + ECONOMY.weeklyReward * 2);
+	});
+
+	it("pays monthly once and refuses inside 30 days", async () => {
+		expect(await claimMonthly(GUILD, ALICE, START)).toMatchObject({ claimed: true, reward: ECONOMY.monthlyReward });
+		expect((await claimMonthly(GUILD, ALICE, START + ECONOMY_COOLDOWNS.monthly - 1)).claimed).toBe(false);
+	});
+
+	it("pays exactly one of several weekly claims racing each other", async () => {
+		const results = await Promise.all(Array.from({ length: 5 }, () => claimWeekly(GUILD, ALICE, START)));
+		expect(results.filter((result) => result.claimed)).toHaveLength(1);
 	});
 });

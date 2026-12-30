@@ -60,7 +60,21 @@ export function balancePanel(
 					}),
 				),
 				row(
+					button({
+						id: customId(BALANCE_PANEL_ID, "weekly", ownerId),
+						label: "Semanal",
+						style: ButtonStyle.Success,
+						disabled: Date.now() < readyAt(account, "weekly"),
+					}),
+					button({
+						id: customId(BALANCE_PANEL_ID, "monthly", ownerId),
+						label: "Mensal",
+						style: ButtonStyle.Success,
+						disabled: Date.now() < readyAt(account, "monthly"),
+					}),
 					button({ id: customId(BALANCE_PANEL_ID, "shop", ownerId), label: "Loja", emoji: "🛒" }),
+				),
+				row(
 					button({ id: customId(BALANCE_PANEL_ID, "inv", ownerId), label: "Inventário", emoji: "🎒" }),
 					button({ id: customId(BALANCE_PANEL_ID, "refresh", ownerId), label: "Atualizar", emoji: "🔄" }),
 				),

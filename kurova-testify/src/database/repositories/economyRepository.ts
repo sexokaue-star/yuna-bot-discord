@@ -565,6 +565,24 @@ export async function claimDailySlot(
 	return result.modifiedCount === 1;
 }
 
+/** Moves a periodic reward field on only from the value it was read at, so racing claims cannot both be paid. */
+export async function claimPeriodicSlot(
+	guildId: string,
+	userId: string,
+	field: "lastWeekly" | "lastMonthly",
+	readAt: Date | null,
+	at: Date,
+	reward: number,
+): Promise<boolean> {
+	// Older accounts may not have the field at all; both missing and null mean never claimed.
+	const filter =
+		readAt === null
+			? { guildId, userId, $or: [{ [field]: null }, { [field]: { $exists: false } }] }
+			: { guildId, userId, [field]: readAt };
+	const result = await Economy.updateOne(filter, { $set: { [field]: at }, $inc: { wallet: reward } }).exec();
+	return result.modifiedCount === 1;
+}
+
 export async function resetGuildEconomy(guildId: string): Promise<number> {
 	const result = await Economy.deleteMany({ guildId }).exec();
 	return result.deletedCount;

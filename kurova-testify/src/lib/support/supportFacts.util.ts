@@ -48,6 +48,8 @@ const FACTS: Readonly<Record<string, string>> = {
 	"economy.dailyStreakBonus": formatNumber(ECONOMY.dailyStreakBonus),
 	"economy.dailyStreakCap": formatNumber(ECONOMY.dailyStreakCap),
 	"economy.dailyMax": formatNumber(ECONOMY.dailyBase + ECONOMY.dailyStreakCap * ECONOMY.dailyStreakBonus),
+	"economy.weeklyReward": formatNumber(ECONOMY.weeklyReward),
+	"economy.monthlyReward": formatNumber(ECONOMY.monthlyReward),
 	"economy.workMin": formatNumber(ECONOMY.workMinPay),
 	"economy.workMax": formatNumber(ECONOMY.workMaxPay),
 	"economy.shiftsPerLevel": formatNumber(ECONOMY.shiftsPerLevel),
@@ -66,6 +68,8 @@ const FACTS: Readonly<Record<string, string>> = {
 	"economy.shopRolesMax": formatNumber(SHOP_ROLE_LIMITS.max),
 
 	"cooldown.daily": formatDurationLong(ECONOMY_COOLDOWNS.daily),
+	"cooldown.weekly": formatDurationLong(ECONOMY_COOLDOWNS.weekly),
+	"cooldown.monthly": formatDurationLong(ECONOMY_COOLDOWNS.monthly),
 	"cooldown.work": formatDurationLong(ECONOMY_COOLDOWNS.work),
 	"cooldown.rob": formatDurationLong(ECONOMY_COOLDOWNS.rob),
 	"cooldown.heist": formatDurationLong(ECONOMY_COOLDOWNS.heist),

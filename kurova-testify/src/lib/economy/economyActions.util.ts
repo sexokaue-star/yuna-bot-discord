@@ -2,6 +2,7 @@ import { ECONOMY, ECONOMY_COOLDOWN_FIELDS, ECONOMY_COOLDOWNS } from "@config/con
 import {
 	claimCooldown,
 	claimDailySlot,
+	claimPeriodicSlot,
 	findAccount,
 	fitBankUpgrade,
 	getOrCreateAccount,
@@ -49,6 +50,48 @@ export async function claimDaily(guildId: string, userId: string, now = Date.now
 		message: `Você coletou **${formatNumber(reward)}** — dia **${streak}** da sua sequência.`,
 	};
 }
+
+type PeriodicKind = "weekly" | "monthly";
+
+const PERIODIC = {
+	weekly: {
+		field: "lastWeekly",
+		reward: ECONOMY.weeklyReward,
+		label: "semanal",
+		already: "Você já coletou o semanal.",
+	},
+	monthly: {
+		field: "lastMonthly",
+		reward: ECONOMY.monthlyReward,
+		label: "mensal",
+		already: "Você já coletou o mensal.",
+	},
+} as const;
+
+async function claimPeriodic(
+	kind: PeriodicKind,
+	guildId: string,
+	userId: string,
+	now = Date.now(),
+): Promise<DailyResult> {
+	const account = await getOrCreateAccount(guildId, userId);
+	const ready = readyAt(account, kind);
+	const { field, label, already } = PERIODIC[kind];
+	if (now < ready) return { claimed: false, message: `${already} Volte ${discordTime(ready, "R")}.` };
+
+	const reward = atRate(PERIODIC[kind].reward, (await getTuning(guildId)).payRate);
+	const readAt = account[field] ?? null;
+	if (!(await claimPeriodicSlot(guildId, userId, field, readAt, new Date(now), reward))) {
+		return { claimed: false, message: `${already} Volte ${discordTime(now + ECONOMY_COOLDOWNS[kind], "R")}.` };
+	}
+	return { claimed: true, reward, message: `Você coletou **${formatNumber(reward)}** da recompensa ${label}.` };
+}
+
+export const claimWeekly = (guildId: string, userId: string, now = Date.now()): Promise<DailyResult> =>
+	claimPeriodic("weekly", guildId, userId, now);
+
+export const claimMonthly = (guildId: string, userId: string, now = Date.now()): Promise<DailyResult> =>
+	claimPeriodic("monthly", guildId, userId, now);
 
 interface UseResult {
 	used: boolean;

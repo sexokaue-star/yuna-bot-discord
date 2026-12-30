@@ -14,6 +14,8 @@ const TRACKED: {
 	itemId?: string;
 }[] = [
 	{ key: "daily", label: "Recompensa diária", emoji: "\u{1f4c5}", command: "/diario" },
+	{ key: "weekly", label: "Recompensa semanal", emoji: "\u{1f4c5}", command: "/semanal" },
+	{ key: "monthly", label: "Recompensa mensal", emoji: "\u{1f4c5}", command: "/mensal" },
 	{ key: "work", label: "Trabalho", emoji: "\u{1f4bc}", command: "/trabalhar" },
 	{ key: "rob", label: "Roubo", emoji: "\u{1f978}", command: "/roubar" },
 	{ key: "heist", label: "Assalto", emoji: "\u{1f3ad}", command: "/assalto" },

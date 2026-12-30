@@ -7,6 +7,8 @@ import {
 	balancePanel,
 	balancesOf,
 	claimDaily,
+	claimMonthly,
+	claimWeekly,
 	inventoryScreen,
 	shopScreen,
 } from "@lib/economy";
@@ -29,6 +31,16 @@ export default defineButton({
 				if (!result.claimed) throw new UserFacingError(result.message);
 				const updated = await requireAccount(guildId, userId);
 
+				await interaction.update(balancePanel(updated, interaction.user, userId, result.message));
+				return;
+			}
+
+			case "weekly":
+			case "monthly": {
+				const result =
+					context.action === "weekly" ? await claimWeekly(guildId, userId) : await claimMonthly(guildId, userId);
+				if (!result.claimed) throw new UserFacingError(result.message);
+				const updated = await requireAccount(guildId, userId);
 				await interaction.update(balancePanel(updated, interaction.user, userId, result.message));
 				return;
 			}

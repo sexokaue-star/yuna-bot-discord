@@ -48,6 +48,8 @@ export interface EconomyAccount {
 	begged: number;
 	dailyStreak: number;
 	lastDaily: Date | null;
+	lastWeekly?: Date | null;
+	lastMonthly?: Date | null;
 	hoursWorked: number;
 	lastWorked: Date | null;
 	commandsRan: number;
@@ -135,6 +137,8 @@ const economySchema = new Schema<EconomyAccount>(
 		begged: { type: Number, required: true, default: 0 },
 		dailyStreak: { type: Number, required: true, default: 0 },
 		lastDaily: { type: Date, default: null },
+		lastWeekly: { type: Date, default: null },
+		lastMonthly: { type: Date, default: null },
 		hoursWorked: { type: Number, required: true, default: 0 },
 		lastWorked: { type: Date, default: null },
 		commandsRan: { type: Number, required: true, default: 0 },
