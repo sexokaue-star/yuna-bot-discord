@@ -1,3 +1,5 @@
+import type { ClientApplication } from "discord.js";
+
 /** Emojis personalizados cinza da Kurova (application emojis kv_*), recortados da folha aprovada. */
 export const KV_EMOJIS = {
 	ajuda: "<:kv_ajuda:1587535496882421833>",
@@ -70,6 +72,25 @@ export const KV_EMOJIS = {
 } as const;
 
 export type KvEmoji = keyof typeof KV_EMOJIS;
+
+
+/** Setas personalizadas de paginação (chevrons cinza da Kurova). Criadas na inicialização se faltarem. */
+const ARROW_PNG = {
+	kv_seta_esq: "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAANASURBVHic7d27alRRFIfx/0piY6ERPWMyE0RLQQRJZSF4eQzxAlaCtSj2PoKFjSLa+A5eQERBNLV2FnNGZiTRaKOYWRbxEnOb2eOcTPbe369McmCR9c0hJxzYEgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAALY1G/UAMWm1vhTSt0NLE/5ppijejXqeYSCAPpTl/AHX0n2ZTqz48qK5rk5P77ttZj7C8f4LAfTQbLeP+ZI9MWn3et839xv1eu3m1k82HASwibLszLrpsaRdm/2c+cTBen3P+62bbHjGRj3AdtVst491TY96LV+SfOzH8a2ZavgIYB1l2ZnVkj3d6La/mskOVj9VNQhglZBP/h9dRftEQAArlGVn1n/Y434/+cv8686dE0+qnKtKBPDL70++mSbDrhy7Njk5uVDVXFXjKaCPR70NuR7Up/ed4/8AEct5+co9gNyXr5wDYPnLsgyA5f+VXQAs/19ZBcDy18omAJa/viwCYPkbSz4Alr+5pANg+b0lGwDL70+SAbD8/iUXAMsPk1QALD9cMgGw/MEkEQDLH1z0AbD8/xN1AGX58bCbvwx6gVOSy+/NTNcuVDdZPKJ9J9Ddd3St+zB0+XI9aEwVFysbLDLRBtBqzZ8x2ZGgi7jtrxFtAG5dlj8E0QZg5t/DLvAFlr9WtAF0bfxV2BV2pdlq36lqnlhFG8DM/r0v5P487Cq72Cw799096qefYYo2AEnSDrskaTHoGtPZ5ofO3cpmikzUATSK4q3G/aRLn0OuM9l57gTLkvgF8N/AwSURgIhgYMkEICIYSFIBiAiCJReAiCBIkgGICPqWbAAigr4kHYCIoKfkAxARbCqLAEQEG8omABHBurIKQESwRnYBiAj+kWUAIoI/sg1ARCDlHoCIgACUeQRRvxE0LI1abc7G/VTom0UynW21OtcrG2wLcAdYod8jYlbjyJhE1OvF60HeMeTImIQ0arW5MdeZkLeNOTImMcF3Ao6MSU+jVpuzCZ3ufSfgyJhkNYriTe87QdxHxhBAD8t/E4wflevZqm8tuutyfWrvrRGNNhQ8BgZI8fBoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbHM/AYPU+qPLd56OAAAAAElFTkSuQmCC",
+	kv_seta_dir: "iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABHNCSVQICAgIfAhkiAAAAAFzUkdCAK7OHOkAAANKSURBVHic7d0/T1NRGMfx39MSdQGMgUbawcXExZDoYuKi+DYMwclE34LGxcXRl0A0Dr4JcHRRV40mGmNBW4gBnRR4HCiVlj+9t+VQzrnfz1juTU7yfO8t96bJkQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCi2bAXcFTqzeal0oaNS6c/T02NNoe9nlhEHYC729L31XuSP5E02v5cWix5+U61eu7rcFd48kUdwLelxkMze7zf31xas7LP1CqVd8e/snhEG0Cj0bj4d9M+9jhsXSOaqU1Ovj2mZUWnNOwF9OvPZul6hsPGfEML9UbjyjEsKUrRBiD5hSxHmTSuTXtVbzavhl9TfGIO4EOOg7kTHCDaAEp+ZkHy31mPN2ncN2yBO0GnaAOoVsdW3O1RnnPMdJY7QadonwK08x5geeW5TLdznccjYlvUAYgIBhZ9ACKCgSQRgIigb8kEICLoS1IBiAhySy4AEUEuSQYgIsgs2QBEBJkkHYCIoKfkAxARHKoQAYgIDlSYAEQE+ypUACKCPQoXgIigQyEDEBG0FTYAEYFU9ABEBASw49ty85lJszlPWze3a9XqxPtAywou2t8EHrXa+Yk5uV7kPG1sy7Zeuns50LKCI4AWM/Pq1MRs3ghMNl3/sXoj3MrCIoBd+o2gpK3L4VYVFgF0MTOX+c8857iXNsOtKKyRYS/gpFlabsy7bC7POeb+OtyKwiKAlp3HQVfux8HFWnXyTbiVhcVXQEv9e3M+77sASeunyn430JKOReHvAO0XQfmv/DUr+0ylUvkUbnXhFfpFUNHfAqrIATD8bYUMgOH/V7gAGH6nQgXA8PcqTAAMf3+FCIDhHyz5ABj+4ZIOgOH3lmwADD+bJANg+NklFwDDzyepABh+fskEwPD7k0QADL9/0QfA8AcTdQAMf3BR/ySsvtx8wPAHE+0dIOOWMd3YQqZLtHeAjFvGtLm0prLfZPidIv5RaLYtY1rWbUS3apPc9rtFewfIumUMV/7hog0g45Yx21c+//AdKNoAem0Zw5WfTbQBSFJtauKpy+5L+rX789bWsdNc+b1F+xjYrbV59Jh0+gubRwMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAZ/wDIAEmUzF61QAAAAABJRU5ErkJggg==",
+} as const;
+const arrows = { previous: "◀️", next: "▶️" };
+export function arrowEmoji(direction: "previous" | "next"): string { return arrows[direction]; }
+export async function ensureArrowEmojis(application: ClientApplication): Promise<void> {
+	try {
+		const existing = new Map([...(await application.emojis.fetch()).values()].map((e) => [e.name, e.id]));
+		for (const [name, png] of Object.entries(ARROW_PNG)) {
+			let id = existing.get(name) ?? existing.get(name.replace("kv_", "yuna_"));
+			if (!id) id = (await application.emojis.create({ name, attachment: Buffer.from(png, "base64") })).id;
+			arrows[name.endsWith("esq") ? "previous" : "next"] = `<:${name}:${id}>`;
+		}
+	} catch { /* mantém unicode */ }
+}
 
 /** Emoji personalizado de cada comando, mostrado na ajuda ao lado do nome. */
 export const COMMAND_EMOJIS: Record<string, string> = {
@@ -312,10 +333,12 @@ const UNICODE_EMOJI = new RegExp(
 
 /** The same text with every mapped unicode emoji swapped for Kurova's grey custom one. */
 export function kvEmojiText(markdown: string): string {
-	return markdown.replace(UNICODE_EMOJI, (glyph) => UNICODE_TO_KV[glyph] ?? glyph);
+	return markdown.replace(/◀️|▶️/g, (g) => arrowEmoji(g.startsWith("◀") ? "previous" : "next")).replace(UNICODE_EMOJI, (glyph) => UNICODE_TO_KV[glyph] ?? glyph);
 }
 
 /** A button/select emoji: a mapped unicode glyph becomes the custom one, anything else passes through. */
 export function kvEmoji(emoji: string): string {
+	if (emoji.startsWith("◀")) return arrowEmoji("previous");
+	if (emoji.startsWith("▶")) return arrowEmoji("next");
 	return UNICODE_TO_KV[emoji] ?? emoji;
 }

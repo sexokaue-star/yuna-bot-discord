@@ -1,5 +1,6 @@
 import { ActivityType, type Client, Events } from "discord.js";
 import { INTERVALS } from "@config/constants";
+import { ensureArrowEmojis } from "@config/emojis";
 import { instanceConfig } from "@config/instance";
 import { type TestifyClient } from "@core/client";
 import { defineEvent } from "@core/event";
@@ -23,6 +24,7 @@ export default defineEvent({
 
 		ready.user.setStatus("online");
 		void updateAppDescription(client, ready);
+		void ensureArrowEmojis(ready.application);
 		rotatePresence(client, ready);
 		client.timers.every("presence", INTERVALS.presenceRotationMs, () => rotatePresence(client, ready));
 	},

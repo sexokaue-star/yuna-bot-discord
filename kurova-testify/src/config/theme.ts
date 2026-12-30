@@ -1,6 +1,6 @@
 import { type ColorResolvable } from "discord.js";
 import { CATEGORIES, type Category } from "@config/categories";
-import { KV_EMOJIS } from "@config/emojis";
+import { arrowEmoji, KV_EMOJIS } from "@config/emojis";
 
 export const theme = {
 	/** The only place a colour is written. Everything else names one of these. */
@@ -17,7 +17,7 @@ export const theme = {
 		notice: "#c0c0c0",
 	} satisfies Record<string, ColorResolvable>,
 
-	/** Emojis personalizados cinza da Kurova; setas seguem unicode. */
+	/** Emojis personalizados cinza da Kurova; setas personalizadas. */
 	emoji: {
 		error: KV_EMOJIS.erro,
 		success: KV_EMOJIS.sucesso,
@@ -30,8 +30,8 @@ export const theme = {
 		moderation: KV_EMOJIS.moderacao,
 		verify: KV_EMOJIS.chave,
 		first: "⏮️",
-		previous: "◀️",
-		next: "▶️",
+		get previous() { return arrowEmoji("previous"); },
+		get next() { return arrowEmoji("next"); },
 		last: "⏭️",
 		tick: KV_EMOJIS.sucesso,
 		maintenance: KV_EMOJIS.engrenagem,
