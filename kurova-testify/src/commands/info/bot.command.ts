@@ -1,13 +1,13 @@
-import { arch, type as osType, cpus, freemem, platform, totalmem } from "node:os";
+import { arch, type as osType, cpus, freemem, totalmem } from "node:os";
 import { version as djsVersion } from "discord.js";
 import { instanceConfig } from "@config/instance";
 import { botName } from "@core/brand";
 import { type TestifyClient } from "@core/client";
 import { defineCommand, type CommandInput } from "@core/command";
-import { botVersion } from "@lib/bot";
+import { botVersion, siteUrl } from "@lib/bot";
 import { embed, reply } from "@lib/discord";
 import { discordTime, formatBytes, formatUptime } from "@lib/format";
-import { botInfoCard, isListed } from "@lib/info";
+import { botInfoCard, isListed, specsCard } from "@lib/info";
 import { inviteUrl } from "@testify/shared";
 
 async function showUptime(interaction: CommandInput, client: TestifyClient): Promise<void> {
@@ -26,33 +26,34 @@ async function showUptime(interaction: CommandInput, client: TestifyClient): Pro
 	});
 }
 
+function bytesPt(bytes: number): string {
+	return formatBytes(bytes).replace(".", ",");
+}
+
 async function showSpecs(interaction: CommandInput, client: TestifyClient): Promise<void> {
 	const usage = process.memoryUsage();
 	const cpu = cpus()[0];
+	const site = siteUrl(client.env);
 
-	await reply(interaction, {
-		embeds: [
-			embed({
-				category: "info",
-				title: "Hardware e ambiente de execução",
-				fields: [
-					{ name: "Plataforma", value: `${osType()} (${platform()} ${arch()})`, inline: true },
-					{ name: "CPU", value: cpu?.model.trim() ?? "Desconhecido", inline: true },
-					{ name: "Núcleos", value: String(cpus().length), inline: true },
-					{ name: "Heap usado", value: formatBytes(usage.heapUsed), inline: true },
-					{ name: "RSS", value: formatBytes(usage.rss), inline: true },
-					{
-						name: "Memória do sistema",
-						value: `${formatBytes(totalmem() - freemem())} / ${formatBytes(totalmem())}`,
-						inline: true,
-					},
-					{ name: "Node", value: process.version, inline: true },
-					{ name: "discord.js", value: `v${djsVersion}`, inline: true },
-					{ name: "Latência", value: `${Math.max(0, Math.round(client.ws.ping))}ms`, inline: true },
-				],
-			}),
-		],
-	});
+	await reply(
+		interaction,
+		specsCard({
+			name: botName(),
+			avatarUrl: client.user?.displayAvatarURL(),
+			platform: `${osType()} ${arch()}`,
+			cores: cpus().length,
+			latencyMs: client.ws.ping,
+			botMemory: bytesPt(usage.rss),
+			serverMemory: `${bytesPt(totalmem() - freemem()).replace(/ [A-Z]+$/, "")} / ${bytesPt(totalmem())}`,
+			nodeMajor: process.version.replace(/^v(\d+).*/, "$1"),
+			cpuModel: (cpu?.model.trim() ?? "Desconhecido").replace(/ Processor$/, ""),
+			discordJsVersion: djsVersion,
+			heapUsed: bytesPt(usage.heapUsed),
+			version: botVersion(),
+			statusUrl: site === null ? null : `${site}/status`,
+			supportUrl: instanceConfig().supportServer,
+		}),
+	);
 }
 
 async function showInfo(interaction: CommandInput, client: TestifyClient): Promise<void> {

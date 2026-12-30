@@ -11,3 +11,4 @@ export * from "./userCards.util";
 export * from "./profileTracker.util";
 export * from "./serverCards.util";
 export * from "./botInfoCard.util";
+export * from "./specsCard.util";
