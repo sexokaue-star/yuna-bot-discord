@@ -43,25 +43,13 @@ export default defineEvent({
 	},
 });
 
-let presenceIndex = 0;
-
 function rotatePresence(client: TestifyClient, ready: Client<true>): void {
-	const members = ready.guilds.cache.reduce((total, guild) => total + guild.memberCount, 0);
 	const shards = client.ws.shards.size;
 	const shardId = client.ws.shards.firstKey() ?? 0;
 	const ping = Math.max(0, Math.round(client.ws.ping));
-
-	const activities = [
-		{ type: ActivityType.Watching, name: `${client.commands.size} comandos` },
-		{ type: ActivityType.Watching, name: `${ready.guilds.cache.size} servidores` },
-		{ type: ActivityType.Watching, name: `${members} membros` },
-		{ type: ActivityType.Listening, name: "/ajuda" },
-		{ type: ActivityType.Watching, name: `shard ${shardId}/${shards} · ${ping}ms` },
-	] as const;
-
-	const activity = activities[presenceIndex % activities.length];
-	presenceIndex += 1;
-	if (activity) ready.user.setPresence({ activities: [{ name: activity.name, type: activity.type }] });
+	ready.user.setPresence({
+		activities: [{ name: `shard ${shardId}/${shards} · ${ping}ms`, type: ActivityType.Watching }],
+	});
 }
 
 async function syncBotAvatar(client: TestifyClient, ready: Client<true>): Promise<void> {
