@@ -35,7 +35,7 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	return (
 		<div className={cn("flex min-h-dvh flex-col", isNewYearSeason(new Date()) && "new-year-season")}>
 			<SkipLink to="main" />
-			<header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
+			<header className="relative z-[60] mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
 				<Link
 					to={homePath(isLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LOCALE)}
 					aria-label={t("site.home")}

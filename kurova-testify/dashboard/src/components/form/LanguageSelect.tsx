@@ -51,7 +51,7 @@ export function LanguageSelect({
 				<ul
 					role="listbox"
 					aria-label={t("appearance.language")}
-					className="bg-card border-border rounded-card absolute top-full right-0 z-50 mt-2 grid min-w-52 gap-1 border p-1.5 shadow-xl"
+					className="bg-card border-border rounded-card absolute top-full right-0 z-50 mt-2 grid max-h-[calc(100dvh-6rem)] min-w-52 gap-1 overflow-y-auto border p-1.5 shadow-xl"
 				>
 					{LOCALES.map((locale) => (
 						<li key={locale}>
