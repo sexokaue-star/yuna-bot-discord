@@ -1,5 +1,16 @@
 import { type Collection, type EmbedBuilder, type GuildMember, type Role, type User } from "discord.js";
-import { addMonths, badgeCatalogue, badgeEmojis, boostTier, BOOST_TIERS, nitroSigns } from "./badges.util";
+import {
+	addMonths,
+	badgeCatalogue,
+	badgeEmojis,
+	boostTier,
+	BOOST_TIERS,
+	declaredNitroBadge,
+	nitroSigns,
+	nitroTierBadge,
+	NITRO_TIERS,
+	type DiscordBadge,
+} from "./badges.util";
 import { KV_EMOJIS, kvEmojiText } from "@config/emojis";
 import { customId } from "@core/button";
 import { type ProfileHistoryRecord } from "@database/models/profileHistory.schema";
@@ -181,7 +192,17 @@ function badges(ctx: UserInfoContext): string {
 		user: ctx.user,
 		member: ctx.boostMember ?? ctx.member,
 		nitroSeenAt: rowsOf(ctx, "nitroSeen").at(-1)?.at ?? null,
+		nitroTierId: rowsOf(ctx, "nitroTier")[0]?.value ?? null,
 	});
+}
+
+/** The Nitro badge as the profile carries it: declared tier first, then observed tenure, else generic. */
+function nitroBadge(ctx: UserInfoContext): DiscordBadge | null {
+	const declared = declaredNitroBadge(rowsOf(ctx, "nitroTier")[0]?.value);
+	if (declared !== null) return declared;
+	const seen = rowsOf(ctx, "nitroSeen").at(-1)?.at ?? null;
+	if (seen === null && nitroSigns(ctx.user).length === 0) return null;
+	return nitroTierBadge(seen);
 }
 
 function duration(from: Date, to = new Date()): string {
@@ -241,7 +262,7 @@ function menus(ctx: UserInfoContext, current: UserInfoScreen) {
 	const options: [UserInfoScreen, string, string, string][] = [
 		["avatar", "Avatar", `Visualize o avatar de ${name}.`, KV_EMOJIS.camera],
 		["boost", "Evolução do Impulso", `Visualize o progresso do impulso de ${name}.`, KV_EMOJIS.diamante],
-		["nitro", "Evolução do Nitro", `Visualize o progresso do nitro de ${name}.`, NITRO_EMOJI],
+		["nitro", "Evolução do Nitro", `Visualize o progresso do nitro de ${name}.`, nitroBadge(ctx)?.emoji ?? NITRO_EMOJI],
 		["servertag", "Tag de servidor", `Visualize a tag de servidor de ${name}.`, KV_EMOJIS.cargo],
 		["colors", "Cores do perfil", `Visualize os códigos HEX das cores do perfil de ${name}.`, KV_EMOJIS.lapis],
 		["names", "Nomes anteriores", `Visualize os nomes anteriores de ${name}.`, KV_EMOJIS.log],
@@ -283,6 +304,7 @@ function shell(
 	media: string[] = [],
 	legacy = false,
 	fields: ShellField[] = [],
+	extraRows: RenderedScreen["components"] = [],
 ) {
 	const views = rowsOf(ctx, "view").length;
 	if (legacy) {
@@ -299,6 +321,7 @@ function shell(
 				`-# Comando executado por: ${escapeMarkdown(ctx.viewerName)} | Visualizações: ${String(views)} • ${discordTime(new Date(), "t")}`,
 			),
 			...menus(ctx, screen),
+			...extraRows,
 		];
 		return { ...containerMessage(container({ parts })), allowedMentions: { parse: [] as never[] } };
 	}
@@ -320,7 +343,7 @@ function shell(
 	return {
 		content: "",
 		embeds: [main, ...extra],
-		components: menus(ctx, screen),
+		components: [...menus(ctx, screen), ...extraRows],
 		allowedMentions: { parse: [] as never[] },
 	};
 }
@@ -348,11 +371,15 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 	];
 	if (ctx.member?.joinedAt)
 		fields.push({ name: `${KV_EMOJIS.boasvindas} Entrou no servidor em`, value: dateLine(ctx.member.joinedAt) });
+	const nitroNow = nitroBadge(ctx);
+	const nitroEmoji = nitroNow?.emoji ?? NITRO_EMOJI;
 	fields.push({
-		name: `${NITRO_EMOJI} Assinante Nitro desde`,
+		name: `${nitroEmoji} Assinante Nitro desde`,
 		value:
 			nitro === undefined
-				? `Não informado pelo Discord para bots${nitroSigns(ctx.user).length > 0 ? " (há sinais de Nitro no perfil)" : ""}.`
+				? nitroNow?.source === "declared"
+					? `Tier ${nitroNow.name.replace("Nitro ", "")} declarado pela própria pessoa. A data real não é informada pelo Discord para bots.`
+					: `Não informado pelo Discord para bots${nitroSigns(ctx.user).length > 0 ? " (há sinais de Nitro no perfil)" : ""}.`
 				: `${dateLine(nitro.at)}\n-# Data observada pela Kurova, não o início real.`,
 	});
 	if (since !== null) {
@@ -373,18 +400,31 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 			},
 		);
 	}
+	const nextNitro =
+		nitroNow?.months === undefined
+			? undefined
+			: [...NITRO_TIERS].reverse().find((tier) => (tier.months ?? 0) > (nitroNow.months ?? 0));
 	fields.push(
 		{
-			name: `${NITRO_EMOJI} Insígnia de nitro atual`,
+			name: `${nitroEmoji} Insígnia de nitro atual`,
 			value:
-				nitro === undefined
-					? "Não dá para calcular sem a data real do Nitro."
-					: `${NITRO_EMOJI} | ${duration(nitro.at)}`,
+				nitroNow === null
+					? "Sem sinais de Nitro no perfil."
+					: nitroNow.source === "declared"
+						? `${nitroNow.emoji} ${nitroNow.name} | declarado pela própria pessoa`
+						: nitro === undefined
+							? `${nitroNow.emoji} ${nitroNow.name} | tier não informado pelo Discord`
+							: `${nitroNow.emoji} ${nitroNow.name} | observado há ${duration(nitro.at)}`,
 			inline: true,
 		},
 		{
 			name: `${KV_EMOJIS.estrela} Próxima insígnia de nitro`,
-			value: "Não informada pelo Discord para bots.",
+			value:
+				nextNitro === undefined
+					? nitroNow?.months === undefined
+						? "Não informada pelo Discord para bots."
+						: "Nível máximo"
+					: `<:${nextNitro.emojiName}:${nextNitro.emojiId}> ${nextNitro.name} | ${String(nextNitro.months)} meses, sem data informada`,
 			inline: true,
 		},
 	);
@@ -403,6 +443,7 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen,
 	let title: string;
 	let body: string;
 	let media: string[] = [];
+	let extra: RenderedScreen["components"] = [];
 	if (screen === "avatar") {
 		title = "Avatar";
 		media = [ctx.user.displayAvatarURL({ size: 1024 })];
@@ -419,10 +460,50 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen,
 	} else if (screen === "nitro") {
 		title = "Evolução do Nitro";
 		const nitro = rowsOf(ctx, "nitroSeen").at(-1);
-		body =
+		const current = nitroBadge(ctx);
+		const tiers = [...NITRO_TIERS]
+			.reverse()
+			.map(
+				(tier) =>
+					`<:${tier.emojiName}:${tier.emojiId}> ${tier.name} (${String(tier.months)} ${tier.months === 1 ? "mês" : "meses"})`,
+			)
+			.join("\n");
+		body = [
+			current === null
+				? "Sem sinais de Nitro no perfil."
+				: `**Insígnia atual:** ${current.emoji} ${current.name}${current.source === "declared" ? " (declarado pela própria pessoa)" : ""}`,
 			nitro === undefined
-				? "O Discord não informa para bots quando o Nitro começou, então não vou inventar uma data nem uma evolução."
-				: `**Observado pela Kurova desde**\n${dateLine(nitro.at)}\n\n-# Isto é só a primeira observação com avatar animado ou banner. A data real e a próxima insígnia não são informadas pelo Discord para bots.`;
+				? "O Discord não informa para bots quando o Nitro começou nem o tier do perfil, então a data real não é inventada."
+				: `**Observado pela Kurova desde**\n${dateLine(nitro.at)}\n-# Primeira observação com sinais de Nitro, não o início real.`,
+			tiers,
+			own
+				? ctx.optedOut === true
+					? "O registro do seu perfil está desligado, então não dá para guardar o tier declarado. Ligue de novo em Histórico de visualizações."
+					: "Seu perfil mostra o tier (bronze, prata, ouro...). Escolha o seu abaixo e a Kurova passa a usar esse emoji no seu `/userinfo` e na API."
+				: "-# Só a própria pessoa pode declarar o tier dela.",
+		].join("\n\n");
+		if (own && ctx.optedOut !== true) {
+			extra = [
+				row(
+					select({
+						id: customId("userinfo", "nitro-tier", ctx.user.id, ctx.viewerId),
+						placeholder: "Qual é o tier do seu Nitro?",
+						options: [
+							...[...NITRO_TIERS].reverse().map((tier) =>
+								option({
+									label: tier.name,
+									value: tier.id,
+									description: `${String(tier.months)} ${tier.months === 1 ? "mês" : "meses"} de Nitro`,
+									emoji: `<:${tier.emojiName}:${tier.emojiId}>`,
+									selected: current?.id === tier.id,
+								}),
+							),
+							option({ label: "Limpar declaração", value: "none", description: "Voltar ao emoji observado/genérico" }),
+						],
+					}),
+				),
+			];
+		}
 	} else if (screen === "servertag") {
 		title = "Tag de servidor";
 		const tag = ctx.user.primaryGuild?.tag;
@@ -474,5 +555,5 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen,
 		title = "Histórico";
 		body = "Use os menus abaixo para nomes, ícones, banners, servidores e visualizações.";
 	}
-	return shell(ctx, screen, `-# ${KV_EMOJIS.perfil} ${name}\n## ${title}\n\n${body}`, media, legacy);
+	return shell(ctx, screen, `-# ${KV_EMOJIS.perfil} ${name}\n## ${title}\n\n${body}`, media, legacy, [], extra);
 }

@@ -6,6 +6,14 @@ import { forgetBadgeCache } from "@lib/info/badges.util";
 import { createMockClient, createMockUser } from "@tests/helpers/mocks";
 
 jest.mock("@database/connection", () => ({ databaseConnected: jest.fn(() => true) }));
+jest.mock("@database/repositories/profileHistoryRepository", () => ({
+	readProfileHistory: jest.fn(() =>
+		Promise.resolve([
+			{ kind: "nitroTier", value: "nitro_gold", at: new Date() },
+			{ kind: "nitroSeen", value: "sim", at: new Date("2026-12-01T00:00:00Z") },
+		]),
+	),
+}));
 
 const USER_ID = "200000000000000002";
 
@@ -52,7 +60,7 @@ describe("the public badges API", () => {
 			nitro: { confirmedByDiscord: boolean };
 		};
 		expect(body.user.id).toBe(USER_ID);
-		expect(body.badges.map((badge) => badge.id)).toEqual(["active_developer", "nitro"]);
+		expect(body.badges.map((badge) => badge.id)).toEqual(["active_developer", "nitro_gold"]);
 		expect(body.badges[1]!.observed).toBe(true);
 		expect(body.count).toBe(2);
 		expect(body.nitro.confirmedByDiscord).toBe(false);

@@ -2,6 +2,8 @@ import { DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
 import { Hono } from "hono";
 import { type ApiBindings } from "@api/context";
 import { ApiProblem, badRequest, notFound } from "@api/errors";
+import { databaseConnected } from "@database/connection";
+import { readProfileHistory } from "@database/repositories/profileHistoryRepository";
 import { badgeCatalogue, fetchUserBadges } from "@lib/info";
 
 /**
@@ -9,11 +11,21 @@ import { badgeCatalogue, fetchUserBadges } from "@lib/info";
  *
  * `GET /api/badges` is the catalogue and the manual; `GET /api/badges/:userId` is one person's badges,
  * by id, with no shared server needed. `?guildId=` adds that server's boost badge when Kurova is in it.
- * Everything returned is public profile information or Kurova's own labelled observation; Nitro tenure
- * is never invented, because Discord does not give it to bots.
+ * Everything returned is public profile information, Kurova's own labelled observation, or the Nitro
+ * tier the person declared for themselves in `/userinfo`; Nitro tenure is never invented, because
+ * Discord does not give the tier or the start date to bots.
  */
 
 const SNOWFLAKE = /^\d{17,20}$/;
+
+/** Declared tier and first observed Nitro sign from the tracker, so the API matches `/userinfo`. */
+async function nitroRecord(userId: string): Promise<{ nitroTierId: string | null; nitroSeenAt: Date | null }> {
+	const rows = databaseConnected() ? await readProfileHistory(userId).catch(() => []) : [];
+	return {
+		nitroTierId: rows.find((row) => row.kind === "nitroTier")?.value ?? null,
+		nitroSeenAt: rows.filter((row) => row.kind === "nitroSeen").at(-1)?.at ?? null,
+	};
+}
 
 function snowflake(value: string, what: string): string {
 	if (!SNOWFLAKE.test(value)) throw badRequest(`That is not a Discord ${what} id.`);
@@ -37,7 +49,7 @@ export const badges = new Hono<ApiBindings>()
 			notes: [
 				"No shared server is needed for public-flag badges; the person only has to exist on Discord.",
 				"A boost badge needs a server Kurova is in, because only a member record carries premiumSince.",
-				"Discord does not tell bots when another user's Nitro started, so Nitro is marked observed, never confirmed.",
+				"Discord does not tell bots when another user's Nitro started or its tier, so Nitro is marked observed, or declared when the person set their own tier in /userinfo; never confirmed.",
 			],
 			badges: badgeCatalogue(),
 		});
@@ -52,7 +64,7 @@ export const badges = new Hono<ApiBindings>()
 		}
 
 		try {
-			const result = await fetchUserBadges(client, userId, { guildId });
+			const result = await fetchUserBadges(client, userId, { guildId, ...(await nitroRecord(userId)) });
 			context.header("Access-Control-Allow-Origin", "*");
 			context.header("Cache-Control", "public, max-age=300");
 			if (context.req.query("format") === "text") {
@@ -84,7 +96,7 @@ export const badges = new Hono<ApiBindings>()
 		const results = await Promise.all(
 			userIds.map(async (userId) => {
 				try {
-					return await fetchUserBadges(client, userId, { guildId });
+					return await fetchUserBadges(client, userId, { guildId, ...(await nitroRecord(userId)) });
 				} catch (error) {
 					if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownUser) {
 						return { user: { id: userId }, badges: [], count: 0, error: "user_not_found" };

@@ -1,5 +1,11 @@
 import { type GuildMember, type User } from "discord.js";
-import { bannerEmbed, userInfoEmbed, userInfoLoading, userInfoZanyCard } from "@lib/info/userCards.util";
+import {
+	bannerEmbed,
+	userInfoEmbed,
+	userInfoLoading,
+	userInfoScreenCard,
+	userInfoZanyCard,
+} from "@lib/info/userCards.util";
 import { createMockMember, createMockRole, createMockUser, mockCollection } from "@tests/helpers/mocks";
 
 const user = (overrides: Record<string, unknown> = {}): User =>
@@ -117,6 +123,37 @@ describe("userinfo black embed", () => {
 		expect(data.fields[3].inline).toBeFalsy();
 		expect(data.fields.at(-1).inline).toBe(true);
 		expect(data.fields[3].value).toMatch(/de .* de \d{4}, às \d{2}:\d{2} \(/);
+	});
+
+	it("shows the declared gold tier emoji in Insígnias and the current-tier field, not the generic purple", () => {
+		const ctx = {
+			user: user({ id: "200000000000000002", avatar: null, banner: null, flags: null, primaryGuild: { tag: "GOAT" } }),
+			member: null,
+			viewerId: "200000000000000002",
+			viewerName: "alice",
+			rows: [
+				{
+					userId: "200000000000000002",
+					guildId: null,
+					kind: "nitroTier" as const,
+					value: "nitro_gold",
+					viewerId: null,
+					at: new Date(),
+				},
+			],
+		};
+		const card = userInfoZanyCard(ctx);
+		const data = card.embeds![0]!.toJSON();
+		const insignias = data.fields!.find((field) => field.name.includes("Insígnias"))!;
+		expect(insignias.value).toContain("badge_nitro_ouro");
+		expect(insignias.value).not.toContain("badge_nitro_diamante");
+		const atual = data.fields!.find((field) => field.name.includes("Insígnia de nitro atual"))!;
+		expect(atual.name).toContain("badge_nitro_ouro");
+		expect(atual.value).toContain("Nitro Ouro");
+
+		// The owner gets the tier picker on the Nitro screen; someone else does not.
+		expect(userInfoScreenCard(ctx, "nitro").components).toHaveLength(3);
+		expect(userInfoScreenCard({ ...ctx, viewerId: "300000000000000003" }, "nitro").components).toHaveLength(2);
 	});
 
 	it("a legacy Components V2 message stays V2, because Discord cannot edit it back into an embed", () => {

@@ -10,6 +10,7 @@ export const TRACKER_KINDS = [
 	"boostStart",
 	"boostEnd",
 	"nitroSeen",
+	"nitroTier",
 	"view",
 	"lastMessage",
 	"lastVoice",

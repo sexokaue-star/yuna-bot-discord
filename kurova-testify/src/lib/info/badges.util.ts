@@ -4,12 +4,15 @@ import { type Client, type GuildMember, type User } from "discord.js";
  * Discord badges, resolved in one place for `/userinfo` and the public badges API.
  *
  * The official bot API exposes a user's public flags by id, with no shared server needed. It does not
- * expose another user's Nitro start date or tenure, so Nitro here is only ever "observed" (animated
- * avatar, banner, server tag, or the first time Kurova saw those signs) and is labelled as such.
+ * expose another user's Nitro start date or tenure tier, so the tier emoji follows the profile only
+ * as far as honest data reaches: the tier the person declared for themselves in `/userinfo` (their
+ * profile shows it, Discord just does not hand it to bots), else the tenure Kurova observed from the
+ * first Nitro sign, else the generic purple swirl. All of it is labelled observed/declared, never
+ * confirmed by Discord.
  * A boost badge needs a member, so it only appears for a server Kurova is in.
  */
 
-export type BadgeSource = "public_flags" | "observed" | "guild_boost";
+export type BadgeSource = "public_flags" | "observed" | "guild_boost" | "declared";
 
 export interface DiscordBadge {
 	/** Stable machine id, e.g. `active_developer`, `nitro`, `server_booster_6m`. */
@@ -360,6 +363,18 @@ export function boostTier(
 	};
 }
 
+/** The Nitro tier badge for a tenure start, or the generic swirl when no tier is reached yet. */
+export function nitroTierBadge(since: Date | null, now = new Date()): DiscordBadge {
+	const tier = since === null ? undefined : NITRO_TIERS.find((entry) => addMonths(since, entry.months ?? 0) <= now);
+	return toBadge(tier ?? NITRO_BADGE, "observed", true);
+}
+
+/** A tier the person declared for themselves, by catalogue id; anything else is not a tier. */
+export function declaredNitroBadge(tierId: string | null | undefined): DiscordBadge | null {
+	const tier = NITRO_TIERS.find((entry) => entry.id === tierId);
+	return tier === undefined ? null : toBadge(tier, "declared", true);
+}
+
 /** Signs of Nitro a bot can actually see; none of them is Discord confirming a subscription. */
 export function nitroSigns(user: User): string[] {
 	const signs: string[] = [];
@@ -375,6 +390,8 @@ export interface BadgeInput {
 	member?: GuildMember | null;
 	/** When Kurova first saw Nitro signs on this person, from the profile tracker. */
 	nitroSeenAt?: Date | null;
+	/** Tier id the person declared for themselves, e.g. `nitro_gold`; wins over the observed tenure. */
+	nitroTierId?: string | null;
 	now?: Date;
 }
 
@@ -383,6 +400,7 @@ export function resolveBadges({
 	user,
 	member = null,
 	nitroSeenAt = null,
+	nitroTierId = null,
 	now = new Date(),
 }: BadgeInput): DiscordBadge[] {
 	const flags = new Set<string>(user.flags?.toArray() ?? []);
@@ -390,10 +408,11 @@ export function resolveBadges({
 		toBadge(entry, "public_flags"),
 	);
 
-	if (nitroSigns(user).length > 0 || nitroSeenAt !== null) {
-		const tier =
-			nitroSeenAt === null ? undefined : NITRO_TIERS.find((entry) => addMonths(nitroSeenAt, entry.months ?? 0) <= now);
-		found.push(toBadge(tier ?? NITRO_BADGE, "observed", true));
+	const declared = declaredNitroBadge(nitroTierId);
+	if (declared !== null) {
+		found.push(declared);
+	} else if (nitroSigns(user).length > 0 || nitroSeenAt !== null) {
+		found.push(nitroTierBadge(nitroSeenAt, now));
 	}
 
 	if (member?.premiumSince !== null && member?.premiumSince !== undefined) {
@@ -427,7 +446,15 @@ export interface UserBadges {
 	count: number;
 	/** Emoji markup joined, ready for a Discord message. */
 	emojiText: string;
-	nitro: { signs: string[]; observedSince: string | null; confirmedByDiscord: false };
+	nitro: {
+		signs: string[];
+		observedSince: string | null;
+		/** The tier badge shown, e.g. `nitro_gold`, or plain `nitro` when the tier is unknown. */
+		tier: string | null;
+		/** True when the tier is the one the person declared for themselves in `/userinfo`. */
+		declared: boolean;
+		confirmedByDiscord: false;
+	};
 	boost: { guildId: string; since: string; current: DiscordBadge | null; next: DiscordBadge | null } | null;
 	/** Whether the person is in a server Kurova is in, which is what makes a boost badge possible. */
 	seenInGuild: boolean;
@@ -485,11 +512,17 @@ export async function findBoostMember(
 export async function fetchUserBadges(
 	client: Client,
 	userId: string,
-	options: { guildId?: string | undefined; nitroSeenAt?: Date | null } = {},
+	options: { guildId?: string | undefined; nitroSeenAt?: Date | null; nitroTierId?: string | null } = {},
 ): Promise<UserBadges> {
 	const key = `${userId}:${options.guildId ?? ""}`;
 	const hit = cache.get(key);
-	if (hit !== undefined && Date.now() - hit.at < CACHE_MS && options.nitroSeenAt === undefined) return hit.value;
+	if (
+		hit !== undefined &&
+		Date.now() - hit.at < CACHE_MS &&
+		options.nitroSeenAt === undefined &&
+		options.nitroTierId === undefined
+	)
+		return hit.value;
 
 	const fetched = await client.users.fetch(userId, { force: true });
 	const user = await fetched.fetch(true).catch(() => fetched);
@@ -501,7 +534,12 @@ export async function fetchUserBadges(
 	}
 	const member = await findBoostMember(client, userId, preferred);
 
-	const badges = resolveBadges({ user, member, nitroSeenAt: options.nitroSeenAt ?? null });
+	const badges = resolveBadges({
+		user,
+		member,
+		nitroSeenAt: options.nitroSeenAt ?? null,
+		nitroTierId: options.nitroTierId ?? null,
+	});
 	const value: UserBadges = {
 		user: {
 			id: user.id,
@@ -517,6 +555,8 @@ export async function fetchUserBadges(
 		nitro: {
 			signs: nitroSigns(user),
 			observedSince: options.nitroSeenAt?.toISOString() ?? null,
+			tier: badges.find((badge) => badge.id.startsWith("nitro"))?.id ?? null,
+			declared: declaredNitroBadge(options.nitroTierId) !== null,
 			confirmedByDiscord: false,
 		},
 		boost:
@@ -536,7 +576,7 @@ export async function fetchUserBadges(
 		},
 	};
 
-	if (options.nitroSeenAt === undefined) {
+	if (options.nitroSeenAt === undefined && options.nitroTierId === undefined) {
 		if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
 		cache.set(key, { at: Date.now(), value });
 	}

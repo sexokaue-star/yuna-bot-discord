@@ -40,6 +40,17 @@ describe("resolveBadges", () => {
 		expect(badgeEmojis({ user: user() })).toBe("Nenhuma");
 	});
 
+	it("uses the tier the person declared, gold over the generic purple, and ignores a made-up tier", () => {
+		const gold = resolveBadges({ user: user({ primaryGuild: { tag: "GOAT" } }), nitroTierId: "nitro_gold" });
+		expect(gold.map((badge) => badge.id)).toEqual(["nitro_gold"]);
+		expect(gold[0]).toMatchObject({ source: "declared", observed: true, months: 6 });
+		expect(gold[0]!.emoji).toContain("badge_nitro_ouro");
+
+		const fake = resolveBadges({ user: user({ avatar: "a_abc" }), nitroTierId: "nitro_inventado" });
+		expect(fake.map((badge) => badge.id)).toEqual(["nitro"]);
+		expect(resolveBadges({ user: user({ avatar: "a_abc" }), nitroTierId: "none" }).map((b) => b.id)).toEqual(["nitro"]);
+	});
+
 	it("adds the boost tier only from a member record", () => {
 		const member = { premiumSince: new Date("2026-01-15T00:00:00Z") } as GuildMember;
 		const badges = resolveBadges({ user: user(), member, now: new Date("2026-08-01T00:00:00Z") });

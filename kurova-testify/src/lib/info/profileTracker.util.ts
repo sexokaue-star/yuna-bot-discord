@@ -11,7 +11,8 @@ import { userScreensRow } from "./userCards.util";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function hasNitroSign(user: User): boolean {
-	return user.avatar?.startsWith("a_") === true || user.banner != null;
+	// A server tag needs Nitro too; without it a tag-only profile never starts the observed tenure.
+	return user.avatar?.startsWith("a_") === true || user.banner != null || Boolean(user.primaryGuild?.tag);
 }
 
 export async function snapshotProfile(user: User, member: GuildMember | null): Promise<void> {

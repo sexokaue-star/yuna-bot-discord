@@ -5,9 +5,17 @@ import {
 	eraseProfileHistory,
 	readProfileHistory,
 	setTrackerOptOut,
+	trackProfile,
 	trackerOptedOut,
 } from "@database/repositories/profileHistoryRepository";
-import { findBoostMember, snapshotProfile, userInfoLoading, userInfoScreenCard, type UserInfoScreen } from "@lib/info";
+import {
+	declaredNitroBadge,
+	findBoostMember,
+	snapshotProfile,
+	userInfoLoading,
+	userInfoScreenCard,
+	type UserInfoScreen,
+} from "@lib/info";
 
 const SCREENS = new Set([
 	"info",
@@ -34,7 +42,15 @@ export default defineButton({
 		let [targetId] = args;
 		const viewerId = args[1] ?? interaction.user.id;
 		let picked = action;
-		if (interaction.isStringSelectMenu()) picked = interaction.values[0] ?? "info";
+		let declaredTier: string | null = null;
+		if (action === "nitro-tier" && interaction.isStringSelectMenu()) {
+			// The tier shown on a profile is the person's own to declare; nobody sets it for someone else.
+			if (interaction.user.id !== targetId) throw new UserFacingError("Só a própria pessoa pode declarar o tier dela.");
+			declaredTier = interaction.values[0] ?? "none";
+			if (declaredTier !== "none" && declaredNitroBadge(declaredTier) === null)
+				throw new UserFacingError("Esse tier não existe.");
+			picked = "nitro";
+		} else if (interaction.isStringSelectMenu()) picked = interaction.values[0] ?? "info";
 		if (interaction.isUserSelectMenu()) {
 			targetId = interaction.values[0];
 			picked = "info";
@@ -54,6 +70,7 @@ export default defineButton({
 			if (picked === "tracker-erase") await eraseProfileHistory(targetId);
 			picked = "views";
 		}
+		if (declaredTier !== null) await trackProfile({ userId: targetId, kind: "nitroTier", value: declaredTier });
 		await snapshotProfile(target, member).catch(() => undefined);
 		const [rows, optedOut] = await Promise.all([
 			readProfileHistory(targetId).catch(() => []),
