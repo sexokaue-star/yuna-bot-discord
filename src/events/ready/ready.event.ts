@@ -48,6 +48,7 @@ function rotatePresence(client: TestifyClient, ready: Client<true>): void {
 	const shardId = client.ws.shards.firstKey() ?? 0;
 	const ping = Math.max(0, Math.round(client.ws.ping));
 	ready.user.setPresence({
+		status: "online",
 		activities: [{ name: `shard ${shardId}/${shards} · ${ping}ms`, type: ActivityType.Watching }],
 	});
 }
