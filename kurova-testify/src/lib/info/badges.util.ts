@@ -151,19 +151,23 @@ const FLAG_BADGES: readonly BadgeDef[] = [
 	}),
 ];
 
+/**
+ * Generic Nitro/boost, when the tenure tier is unknown: the purple swirl and pink gem Discord itself
+ * shows on a profile, never a tier colour (gold would claim six months nobody confirmed).
+ */
 export const NITRO_BADGE = def({
 	id: "nitro",
 	name: "Nitro",
 	nameEn: "Nitro",
-	emojiName: "badge_nitro",
-	emojiId: "1587321078902947870",
+	emojiName: "badge_nitro_diamante",
+	emojiId: "1587320965858070559",
 });
 export const BOOSTER_BADGE = def({
 	id: "server_booster",
 	name: "Impulsionador de servidor",
 	nameEn: "Server Booster",
-	emojiName: "badge_booster",
-	emojiId: "1587321089032454165",
+	emojiName: "badge_booster_24meses",
+	emojiId: "1587320920941531198",
 });
 
 /** Longest first, so the first tier a tenure reaches is the one shown. */
@@ -445,9 +449,38 @@ export function forgetBadgeCache(): void {
 }
 
 /**
+ * The earliest boost Kurova can see anywhere: every server she is in is asked for the member record,
+ * not just the cache and not just the server the command ran in, because a booster of another of her
+ * servers (or someone who is not in the current server at all) still carries `premiumSince` there.
+ * A boost in a server she is not in stays invisible; Discord gives bots no other way to see it.
+ */
+export async function findBoostMember(
+	client: Client,
+	userId: string,
+	preferred?: GuildMember | null,
+): Promise<GuildMember | null> {
+	if (preferred?.premiumSince !== null && preferred?.premiumSince !== undefined) return preferred;
+	let best: GuildMember | null = preferred ?? null;
+	for (const guild of client.guilds.cache.values()) {
+		if (preferred !== null && preferred !== undefined && guild.id === preferred.guild.id) continue;
+		const member = guild.members.cache.get(userId) ?? (await guild.members.fetch(userId).catch(() => null));
+		if (member === null) continue;
+		if (
+			member.premiumSince !== null &&
+			(best?.premiumSince === null || best?.premiumSince === undefined || member.premiumSince < best.premiumSince)
+		) {
+			best = member;
+		} else if (best === null) {
+			best = member;
+		}
+	}
+	return best;
+}
+
+/**
  * Fetches a user by id through the bot and resolves their badges. No shared server is needed for the
- * public flags; `guildId` only adds that server's boost, and only when Kurova is in it. Without a
- * guild, the earliest boost Kurova can already see in its cached members is used, with no extra fetch.
+ * public flags. `guildId` prefers that server's boost; either way every server Kurova is in is
+ * checked for a boost, so the badge does not vanish just because the person boosts elsewhere.
  */
 export async function fetchUserBadges(
 	client: Client,
@@ -461,26 +494,12 @@ export async function fetchUserBadges(
 	const fetched = await client.users.fetch(userId, { force: true });
 	const user = await fetched.fetch(true).catch(() => fetched);
 
-	let member: GuildMember | null = null;
+	let preferred: GuildMember | null = null;
 	if (options.guildId !== undefined) {
 		const guild = client.guilds.cache.get(options.guildId);
-		member = guild === undefined ? null : await guild.members.fetch(userId).catch(() => null);
-	} else {
-		for (const guild of client.guilds.cache.values()) {
-			const cached = guild.members.cache.get(userId);
-			if (
-				cached?.premiumSince !== null &&
-				cached?.premiumSince !== undefined &&
-				(member?.premiumSince === null ||
-					member?.premiumSince === undefined ||
-					cached.premiumSince < member.premiumSince)
-			) {
-				member = cached;
-			} else if (member === null && cached !== undefined) {
-				member = cached;
-			}
-		}
+		preferred = guild === undefined ? null : await guild.members.fetch(userId).catch(() => null);
 	}
+	const member = await findBoostMember(client, userId, preferred);
 
 	const badges = resolveBadges({ user, member, nitroSeenAt: options.nitroSeenAt ?? null });
 	const value: UserBadges = {

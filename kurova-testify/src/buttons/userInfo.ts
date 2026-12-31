@@ -7,7 +7,7 @@ import {
 	setTrackerOptOut,
 	trackerOptedOut,
 } from "@database/repositories/profileHistoryRepository";
-import { snapshotProfile, userInfoLoading, userInfoScreenCard, type UserInfoScreen } from "@lib/info";
+import { findBoostMember, snapshotProfile, userInfoLoading, userInfoScreenCard, type UserInfoScreen } from "@lib/info";
 
 const SCREENS = new Set([
 	"info",
@@ -46,6 +46,7 @@ export default defineButton({
 		if (!fetched) throw new UserFacingError("Não consegui encontrar esse usuário.");
 		const target = await fetched.fetch(true).catch(() => fetched);
 		const member = (await interaction.guild?.members.fetch(targetId).catch(() => null)) ?? null;
+		const boostMember = await findBoostMember(client, targetId, member).catch(() => member);
 		if (picked.startsWith("tracker-")) {
 			if (interaction.user.id !== targetId) throw new UserFacingError("Só a própria pessoa pode mexer nisso.");
 			if (picked === "tracker-off") await setTrackerOptOut(targetId, true);
@@ -64,6 +65,7 @@ export default defineButton({
 				{
 					user: target,
 					member,
+					boostMember,
 					viewerId,
 					viewerName: interaction.user.username,
 					rows,

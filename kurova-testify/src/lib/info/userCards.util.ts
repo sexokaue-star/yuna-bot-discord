@@ -160,6 +160,8 @@ export type UserInfoScreen =
 export interface UserInfoContext {
 	user: User;
 	member: GuildMember | null;
+	/** Member record carrying the boost, possibly from another server Kurova is in. */
+	boostMember?: GuildMember | null;
 	viewerId: string;
 	viewerName: string;
 	rows: ProfileHistoryRecord[];
@@ -170,10 +172,14 @@ const CATALOGUE = badgeCatalogue();
 const NITRO_EMOJI = CATALOGUE.find((badge) => badge.id === "nitro")!.emoji;
 const BOOSTER_EMOJI = CATALOGUE.find((badge) => badge.id === "server_booster")!.emoji;
 
+function boostSince(ctx: UserInfoContext): Date | null {
+	return ctx.boostMember?.premiumSince ?? ctx.member?.premiumSince ?? null;
+}
+
 function badges(ctx: UserInfoContext): string {
 	return badgeEmojis({
 		user: ctx.user,
-		member: ctx.member,
+		member: ctx.boostMember ?? ctx.member,
 		nitroSeenAt: rowsOf(ctx, "nitroSeen").at(-1)?.at ?? null,
 	});
 }
@@ -332,7 +338,7 @@ export function userInfoLoading(legacy = false) {
 }
 export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 	const nitro = rowsOf(ctx, "nitroSeen").at(-1);
-	const since = ctx.member?.premiumSince ?? null;
+	const since = boostSince(ctx);
 	const tier = boostTier(since);
 	const fields: ShellField[] = [
 		{ name: `${KV_EMOJIS.cargo} Tag`, value: `\`${escapeMarkdown(ctx.user.username)}\``, inline: true },
@@ -404,11 +410,11 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen,
 		body = media.length > 1 ? "Avatar e banner em tamanho grande." : "Avatar em tamanho grande.";
 	} else if (screen === "boost") {
 		title = "Evolução do Impulso";
-		const since = ctx.member?.premiumSince ?? null;
+		const since = boostSince(ctx);
 		const tier = boostTier(since);
 		body =
 			since === null
-				? "Sem impulso neste servidor agora."
+				? "Sem impulso em nenhum servidor que a Kurova vê agora."
 				: `**Impulsionando desde**\n${dateLine(since)}\n\n**Atual:** ${tier.current?.emoji ?? BOOSTER_EMOJI} ${duration(since)}\n**Próxima:** ${tier.next === null ? "nível máximo" : `${tier.next.emoji} em ${duration(new Date(), addMonths(since, tier.next.months ?? 0))} (${discordTime(addMonths(since, tier.next.months ?? 0), "D")})`}\n\n${BOOST_TIERS.map((item) => `<:${item.emojiName}:${item.emojiId}> ${String(item.months)} ${item.months === 1 ? "mês" : "meses"}`).join("  •  ")}`;
 	} else if (screen === "nitro") {
 		title = "Evolução do Nitro";

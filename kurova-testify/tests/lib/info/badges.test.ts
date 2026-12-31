@@ -81,4 +81,34 @@ describe("fetchUserBadges", () => {
 		expect(result.nitro.confirmedByDiscord).toBe(false);
 		expect(result.emojiText).toContain("badge_earlysupporter");
 	});
+
+	it("finds the boost in another of Kurova's servers when the asked server has no such member", async () => {
+		const target = user({ banner: "abc", fetch: jest.fn(() => Promise.resolve(target)) });
+		const booster = {
+			premiumSince: new Date("2024-12-31T00:00:00Z"),
+			guild: { id: "500000000000000005" },
+		} as GuildMember;
+		const guildOf = (member: GuildMember | null) => ({
+			members: {
+				cache: new Collection(),
+				fetch: jest.fn(() => (member === null ? Promise.reject(new Error("unknown")) : Promise.resolve(member))),
+			},
+		});
+		const client = {
+			users: { fetch: jest.fn(() => Promise.resolve(target)) },
+			guilds: {
+				cache: new Collection([
+					["400000000000000004", guildOf(null)],
+					["500000000000000005", guildOf(booster)],
+				]),
+			},
+		};
+
+		const result = await fetchUserBadges(client as never, target.id, { guildId: "400000000000000004" });
+		expect(result.boost?.guildId).toBe("500000000000000005");
+		expect(result.badges.map((badge) => badge.id)).toContain("server_booster_24m");
+		expect(result.seenInGuild).toBe(true);
+		// Generic Nitro is the purple swirl, never the gold tier colour.
+		expect(result.badges.find((badge) => badge.id === "nitro")?.emoji).toContain("badge_nitro_diamante");
+	});
 });
