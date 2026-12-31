@@ -95,7 +95,7 @@ export default defineCommand({
 				const setup = await getTicketSetup(guild.id);
 
 				if (!setup)
-					throw new UserFacingError("Os tickets ainda não estão configurados. Use `/ticket configurar` primeiro.");
+					throw new UserFacingError("Os tickets ainda não estão configurados. Configure no painel primeiro, com `/painel`.");
 
 				await reply(interaction, {
 					embeds: [

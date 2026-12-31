@@ -28,7 +28,7 @@ export function scheduleHub(messages: readonly ScheduledMessage[], ownerId: stri
 		text(
 			`## ⏰ Mensagens agendadas\n${
 				messages.length === 0
-					? "Nenhuma ainda. Use `/schedule add` para postar uma mensagem depois, uma vez só, todo dia ou toda semana."
+					? "Nenhuma ainda. Use **Mensagens agendadas** no painel (`/painel`) para postar uma mensagem depois, uma vez só, todo dia ou toda semana."
 					: `${String(messages.length)} de ${String(SCHEDULE_LIMITS.maxPerGuild)}.`
 			}`,
 		),

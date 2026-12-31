@@ -196,7 +196,7 @@ export function spikePost(spike: Spike, settings: Pick<RaidSettings, "pingRoleId
 					{
 						name: "Se isto for um raid",
 						value:
-							"Pause os convites ou aumente o nível de verificação em **Configurações do servidor → Configuração de segurança**, ou defina uma idade mínima de conta com `/raid-protection`. Ninguém foi expulso ou banido.",
+							"Pause os convites ou aumente o nível de verificação em **Configurações do servidor → Configuração de segurança**, ou defina uma idade mínima de conta no painel, em **Proteção contra raid** (`/painel`). Ninguém foi expulso ou banido.",
 					},
 				],
 			}),

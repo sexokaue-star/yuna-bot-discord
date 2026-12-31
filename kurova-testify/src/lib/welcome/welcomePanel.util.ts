@@ -79,8 +79,8 @@ export function welcomePanel(
 							{
 								label: "Fundo",
 								value: config.hasBackground
-									? "Sua própria imagem. Envie outra com `/welcome background`."
-									: "O degradê padrão. Envie o seu com `/welcome background`: um PNG ou JPG, de preferência 1024×400.",
+									? "Sua própria imagem. Envie outra no painel, em **Boas-vindas** (`/painel`)."
+									: "O degradê padrão. Envie o seu no painel, em **Boas-vindas** (`/painel`): um PNG ou JPG, de preferência 1024×400.",
 								action: { action: "clear-bg", label: "Remover o fundo", disabled: !config.hasBackground },
 							},
 						]

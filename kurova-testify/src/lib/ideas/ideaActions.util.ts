@@ -31,7 +31,7 @@ import {
 /** Posting, voting on and deciding ideas, shared by `/idea`, the buttons on each post and the dashboard. */
 
 const NOT_SET_UP =
-	"Este servidor ainda não tem quadro de ideias. Um administrador pode configurar um com `/idea settings`.";
+	"Este servidor ainda não tem quadro de ideias. Um administrador pode configurar um no painel, em **Ideias** (`/painel`).";
 
 export async function readIdeaSettings(guild: Guild): Promise<IdeaSettings> {
 	const [stored, counts] = await Promise.all([getIdeaSettings(guild.id), countIdeas(guild.id)]);
@@ -89,7 +89,7 @@ export async function submitIdea(
 	const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
 	if (channel?.isSendable() !== true || !canPostIn(guild, channel.id)) {
 		throw new UserFacingError(
-			"Não consigo mais postar no canal de ideias. Peça a um administrador para conferir `/idea settings`.",
+			"Não consigo mais postar no canal de ideias. Peça a um administrador para conferir **Ideias** no painel (`/painel`).",
 		);
 	}
 

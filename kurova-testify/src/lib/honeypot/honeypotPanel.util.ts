@@ -74,7 +74,7 @@ function problems(trap: HoneypotOverview, channelGone: boolean): ScreenRow[] {
 		rows.push({
 			label: "⚠️ O registro de auditoria não tem postagem para uma captura",
 			value:
-				"Ative **Captura do honeypot** em `/audit-logging` para ter uma postagem dizendo quem foi e o que foi feito.",
+				"Ative **Captura do honeypot** no painel, em **Registro de auditoria** (`/painel`) para ter uma postagem dizendo quem foi e o que foi feito.",
 		});
 	}
 	return rows;

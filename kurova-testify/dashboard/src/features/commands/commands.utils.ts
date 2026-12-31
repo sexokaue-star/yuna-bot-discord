@@ -14,6 +14,7 @@ const inServer = (screen: string, labelKey: TranslationKey): Screen => ({
 const anywhere = (path: string, labelKey: TranslationKey): Screen => ({ path: () => path, labelKey });
 
 const CONFIGURABLE: Record<string, Screen> = {
+	panel: inServer("settings", "settings.title"),
 	levelling: inServer("levelling", "levelling.title"),
 	rank: inServer("levelling", "levelling.title"),
 	leaderboard: inServer("members", "directory.tabBoards"),
