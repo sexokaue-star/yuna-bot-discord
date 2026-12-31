@@ -19,6 +19,7 @@ import { account } from "@api/routes/account";
 import { analytics } from "@api/routes/analytics";
 import { appeals } from "@api/routes/appeals";
 import { auth } from "@api/routes/auth";
+import { badges } from "@api/routes/badges";
 import { bot } from "@api/routes/bot";
 import { commands } from "@api/routes/commands";
 import { control } from "@api/routes/control";
@@ -62,6 +63,9 @@ const TURNED_AWAY: ReadonlySet<number> = new Set([401, 403, 429]);
 /** A question may cost the owner a model call, so it is counted apart and far tighter than reading a page. */
 const SUPPORT_LIMIT = { limit: 10, windowMs: MINUTE_MS };
 
+/** Each badge lookup is a Discord round trip, so it is counted apart and tighter than reading a page. */
+const BADGES_LIMIT = { limit: 60, windowMs: MINUTE_MS };
+
 /** Deleting somebody's data touches every collection, so it is counted apart from everything else. */
 const ERASE_LIMIT = { limit: 3, windowMs: MINUTE_MS };
 
@@ -90,6 +94,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 	const general = limiterPair(GENERAL_LIMIT);
 	const signIn = limiterPair(SIGN_IN_LIMIT);
 	const asking = limiterPair(SUPPORT_LIMIT);
+	const badgeLookups = limiterPair(BADGES_LIMIT);
 	const erasing = limiterPair(ERASE_LIMIT);
 	const appealing = limiterPair(APPEAL_LIMIT);
 	const refusals = new RefusalTally(client.logger);
@@ -118,6 +123,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 	app.use("/api/auth/login", rateLimit(signIn, { name: "sign-in", trustProxy: env.DASHBOARD_TRUST_PROXY }));
 	app.use("/api/auth/callback", rateLimit(signIn, { name: "sign-in", trustProxy: env.DASHBOARD_TRUST_PROXY }));
 	app.use("/api/support/ask", rateLimit(asking, { name: "support", trustProxy: env.DASHBOARD_TRUST_PROXY }));
+	app.use("/api/badges/*", rateLimit(badgeLookups, { name: "badges", trustProxy: env.DASHBOARD_TRUST_PROXY }));
 	app.use("/api/auth/erase", rateLimit(erasing, { name: "erase", trustProxy: env.DASHBOARD_TRUST_PROXY }));
 	// Sending an appeal posts to a staff channel; reading the list does not, so only the send takes this limit.
 	if (env.DASHBOARD_ENABLED) {
@@ -128,6 +134,7 @@ export function createApi(client: TestifyClient, env: Env): Hono<ApiBindings> {
 	app.route("/api/health", health);
 	app.route("/api/discord/events", discordEvents);
 	app.route("/api/bot", bot);
+	app.route("/api/badges", badges);
 	app.route("/api/site", siteRoutes);
 	app.route("/api/support", supportArticles);
 	app.route("/api/status", status);

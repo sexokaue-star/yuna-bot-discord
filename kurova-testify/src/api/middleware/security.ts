@@ -59,7 +59,9 @@ export function securityHeaders(env: Env): ReturnType<typeof createMiddleware<Ap
 		// Sending HSTS over plain HTTP would pin a self-hoster's localhost to a scheme it cannot serve.
 		if (overTls) context.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
 
-		// An authenticated response must never sit in a shared cache.
-		if (context.req.path.startsWith("/api/")) context.header("Cache-Control", "no-store");
+		// An authenticated response must never sit in a shared cache; a public route may set its own.
+		if (context.req.path.startsWith("/api/") && context.res.headers.get("Cache-Control") === null) {
+			context.header("Cache-Control", "no-store");
+		}
 	});
 }

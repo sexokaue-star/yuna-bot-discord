@@ -1,4 +1,5 @@
 import { type Collection, type EmbedBuilder, type GuildMember, type Role, type User } from "discord.js";
+import { addMonths, badgeCatalogue, badgeEmojis, boostTier, BOOST_TIERS, nitroSigns } from "./badges.util";
 import { KV_EMOJIS, kvEmojiText } from "@config/emojis";
 import { customId } from "@core/button";
 import { type ProfileHistoryRecord } from "@database/models/profileHistory.schema";
@@ -165,21 +166,17 @@ export interface UserInfoContext {
 	optedOut?: boolean;
 }
 
-const BADGES = {
-	nitro: "<:badge_nitro:1587321078902947870>",
-	booster: "<:badge_booster:1587321089032454165>",
-} as const;
-const BOOST_TIERS = [
-	{ months: 1, emoji: "<:badge_booster_1mes:1587320915492999298>" },
-	{ months: 2, emoji: "<:badge_booster_2meses:1587320926574477362>" },
-	{ months: 3, emoji: "<:badge_booster_3meses:1587320932350034052>" },
-	{ months: 6, emoji: "<:badge_booster_6meses:1587320937651376138>" },
-	{ months: 9, emoji: "<:badge_booster_9meses:1587320942944583741>" },
-	{ months: 12, emoji: "<:badge_booster_12meses:1587320897155629096>" },
-	{ months: 15, emoji: "<:badge_booster_15meses:1587320904525021214>" },
-	{ months: 18, emoji: "<:badge_booster_18meses:1587320910141194270>" },
-	{ months: 24, emoji: "<:badge_booster_24meses:1587320920941531198>" },
-] as const;
+const CATALOGUE = badgeCatalogue();
+const NITRO_EMOJI = CATALOGUE.find((badge) => badge.id === "nitro")!.emoji;
+const BOOSTER_EMOJI = CATALOGUE.find((badge) => badge.id === "server_booster")!.emoji;
+
+function badges(ctx: UserInfoContext): string {
+	return badgeEmojis({
+		user: ctx.user,
+		member: ctx.member,
+		nitroSeenAt: rowsOf(ctx, "nitroSeen").at(-1)?.at ?? null,
+	});
+}
 
 function duration(from: Date, to = new Date()): string {
 	if (to <= from) return "menos de 1 minuto";
@@ -230,67 +227,15 @@ export function dateLine(at: Date): string {
 	const parts = Object.fromEntries(PT_DATE.formatToParts(at).map((part) => [part.type, part.value]));
 	return `${parts.day} de ${parts.month} de ${parts.year}, às ${parts.hour}:${parts.minute} (${duration(at)})`;
 }
-function addMonths(at: Date, months: number): Date {
-	const next = new Date(at);
-	next.setMonth(next.getMonth() + months);
-	return next;
-}
-function boostTier(since: Date | null) {
-	if (since === null) return { current: null, next: BOOST_TIERS[0] };
-	const now = new Date();
-	const current = [...BOOST_TIERS].reverse().find((tier) => addMonths(since, tier.months) <= now) ?? null;
-	const next = BOOST_TIERS.find((tier) => addMonths(since, tier.months) > now) ?? null;
-	return { current, next };
-}
 function rowsOf(ctx: UserInfoContext, ...kinds: ProfileHistoryRecord["kind"][]): ProfileHistoryRecord[] {
 	return ctx.rows.filter((row) => kinds.includes(row.kind));
-}
-const FLAG_BADGES: Record<string, string> = {
-	Staff: "<:badge_staff:1587318630738034918>",
-	Partner: "<:badge_partner:1587318626912968734>",
-	Hypesquad: "<:badge_hypesquad:1587318597875793950>",
-	HypeSquadOnlineHouse1: "<:badge_bravery:1587318593572573376>",
-	HypeSquadOnlineHouse2: "<:badge_brilliance:1587318597875793950>",
-	HypeSquadOnlineHouse3: "<:badge_balance:1587318585049612489>",
-	BugHunterLevel1: "<:badge_bughunter:1587318608235724922>",
-	BugHunterLevel2: "<:badge_bughunter:1587318608235724922>",
-	PremiumEarlySupporter: "<:badge_earlysupporter:1587318617320718346>",
-	VerifiedBot: "<:badge_verifiedbot:1587318633607077919>",
-	VerifiedDeveloper: "<:badge_verifieddev:1587318633607077919>",
-	CertifiedModerator: "<:badge_certifiedmod:1587318613818220584>",
-	ActiveDeveloper: "<:badge_activedev:1587318580658049166>",
-};
-const NITRO_TIERS = [
-	{ months: 72, emoji: "<:badge_nitro_opala:1587320981897216063>" },
-	{ months: 60, emoji: "<:badge_nitro_rubi:1587321004344999977>" },
-	{ months: 36, emoji: "<:badge_nitro_esmeralda:1587320971767840908>" },
-	{ months: 24, emoji: "<:badge_nitro_diamante:1587320965858070559>" },
-	{ months: 12, emoji: "<:badge_nitro_platina:1587320993666568385>" },
-	{ months: 6, emoji: "<:badge_nitro_ouro:1587320988528418876>" },
-	{ months: 3, emoji: "<:badge_nitro_prata:1587320998699466752>" },
-	{ months: 1, emoji: "<:badge_nitro_bronze:1587320959998754878>" },
-] as const;
-function badges(ctx: UserInfoContext): string {
-	const found: string[] = [];
-	const flags = ctx.user.flags?.toArray() ?? [];
-	for (const flag of flags) if (FLAG_BADGES[flag]) found.push(FLAG_BADGES[flag]);
-	const nitro = rowsOf(ctx, "nitroSeen").at(-1);
-	if (ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null || nitro !== undefined) {
-		const tier =
-			nitro === undefined ? undefined : NITRO_TIERS.find((item) => addMonths(nitro.at, item.months) <= new Date());
-		found.push(tier?.emoji ?? BADGES.nitro);
-	}
-	if (ctx.member?.premiumSince != null) {
-		found.push(boostTier(ctx.member.premiumSince).current?.emoji ?? BADGES.booster);
-	}
-	return found.length === 0 ? "Nenhuma" : [...new Set(found)].join(" ");
 }
 function menus(ctx: UserInfoContext, current: UserInfoScreen) {
 	const name = escapeMarkdown(ctx.user.username);
 	const options: [UserInfoScreen, string, string, string][] = [
 		["avatar", "Avatar", `Visualize o avatar de ${name}.`, KV_EMOJIS.camera],
 		["boost", "Evolução do Impulso", `Visualize o progresso do impulso de ${name}.`, KV_EMOJIS.diamante],
-		["nitro", "Evolução do Nitro", `Visualize o progresso do nitro de ${name}.`, BADGES.nitro],
+		["nitro", "Evolução do Nitro", `Visualize o progresso do nitro de ${name}.`, NITRO_EMOJI],
 		["servertag", "Tag de servidor", `Visualize a tag de servidor de ${name}.`, KV_EMOJIS.cargo],
 		["colors", "Cores do perfil", `Visualize os códigos HEX das cores do perfil de ${name}.`, KV_EMOJIS.lapis],
 		["names", "Nomes anteriores", `Visualize os nomes anteriores de ${name}.`, KV_EMOJIS.log],
@@ -398,10 +343,10 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 	if (ctx.member?.joinedAt)
 		fields.push({ name: `${KV_EMOJIS.boasvindas} Entrou no servidor em`, value: dateLine(ctx.member.joinedAt) });
 	fields.push({
-		name: `${BADGES.nitro} Assinante Nitro desde`,
+		name: `${NITRO_EMOJI} Assinante Nitro desde`,
 		value:
 			nitro === undefined
-				? `Não informado pelo Discord para bots${ctx.user.avatar?.startsWith("a_") === true || ctx.user.banner !== null ? " (há sinais de Nitro no perfil)" : ""}.`
+				? `Não informado pelo Discord para bots${nitroSigns(ctx.user).length > 0 ? " (há sinais de Nitro no perfil)" : ""}.`
 				: `${dateLine(nitro.at)}\n-# Data observada pela Kurova, não o início real.`,
 	});
 	if (since !== null) {
@@ -409,7 +354,7 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 		fields.push(
 			{
 				name: `${KV_EMOJIS.diamante} Insígnia de impulso atual`,
-				value: `${tier.current?.emoji ?? BADGES.booster} | ${duration(since)}`,
+				value: `${tier.current?.emoji ?? BOOSTER_EMOJI} | ${duration(since)}`,
 				inline: true,
 			},
 			{
@@ -417,18 +362,18 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 				value:
 					tier.next === null
 						? "Nível máximo"
-						: `${tier.next.emoji} | em ${duration(new Date(), addMonths(since, tier.next.months))}`,
+						: `${tier.next.emoji} | em ${duration(new Date(), addMonths(since, tier.next.months ?? 0))}`,
 				inline: true,
 			},
 		);
 	}
 	fields.push(
 		{
-			name: `${BADGES.nitro} Insígnia de nitro atual`,
+			name: `${NITRO_EMOJI} Insígnia de nitro atual`,
 			value:
 				nitro === undefined
 					? "Não dá para calcular sem a data real do Nitro."
-					: `${BADGES.nitro} | ${duration(nitro.at)}`,
+					: `${NITRO_EMOJI} | ${duration(nitro.at)}`,
 			inline: true,
 		},
 		{
@@ -464,7 +409,7 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen,
 		body =
 			since === null
 				? "Sem impulso neste servidor agora."
-				: `**Impulsionando desde**\n${dateLine(since)}\n\n**Atual:** ${tier.current?.emoji ?? BADGES.booster} ${duration(since)}\n**Próxima:** ${tier.next === null ? "nível máximo" : `${tier.next.emoji} em ${duration(new Date(), addMonths(since, tier.next.months))} (${discordTime(addMonths(since, tier.next.months), "D")})`}\n\n${BOOST_TIERS.map((item) => `${item.emoji} ${String(item.months)} ${item.months === 1 ? "mês" : "meses"}`).join("  •  ")}`;
+				: `**Impulsionando desde**\n${dateLine(since)}\n\n**Atual:** ${tier.current?.emoji ?? BOOSTER_EMOJI} ${duration(since)}\n**Próxima:** ${tier.next === null ? "nível máximo" : `${tier.next.emoji} em ${duration(new Date(), addMonths(since, tier.next.months ?? 0))} (${discordTime(addMonths(since, tier.next.months ?? 0), "D")})`}\n\n${BOOST_TIERS.map((item) => `<:${item.emojiName}:${item.emojiId}> ${String(item.months)} ${item.months === 1 ? "mês" : "meses"}`).join("  •  ")}`;
 	} else if (screen === "nitro") {
 		title = "Evolução do Nitro";
 		const nitro = rowsOf(ctx, "nitroSeen").at(-1);

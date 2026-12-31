@@ -44,6 +44,10 @@ const BANS_ONLY = "100000000000000008";
 const PUBLIC = new Set([
 	"GET /api/health",
 	"GET /api/bot",
+	"GET /api/badges",
+	"GET /api/badges/:userId",
+	"POST /api/badges/batch",
+	"POST /api/discord/events",
 	"GET /api/auth/login",
 	"GET /api/auth/callback",
 	"GET /api/support",

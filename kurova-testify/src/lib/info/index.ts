@@ -1,3 +1,4 @@
+export * from "./badges.util";
 export * from "./activity.util";
 export * from "./botStatsActions.util";
 export * from "./helpPages.util";
