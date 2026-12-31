@@ -807,12 +807,17 @@
 	pointer-events: none;
 }
 
-.new-year-season > header,
 .new-year-season > main,
 .new-year-season > footer,
 .new-year-season > .new-year-banner {
 	position: relative;
 	z-index: 1;
+}
+
+/* The header holds the language menu, so it paints above the banner and the page below it. */
+.new-year-season > header {
+	position: relative;
+	z-index: 60;
 }
 
 .new-year-fireworks-canvas {
