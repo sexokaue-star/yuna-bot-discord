@@ -603,7 +603,7 @@
 	display: none;
 }
 
-/** The waving flag, the home demo's caret and the New Year scene keep moving under the system's setting; only the appearance choice stops them. */
+/** The waving flag, the home demo's caret keeps moving under the system's setting; only the appearance choice stops them. */
 @media (prefers-reduced-motion: reduce) {
 	:root:not([data-motion="reduced"]) .flag-wave {
 		animation: flag-wave 2.4s ease-in-out infinite !important;
@@ -613,10 +613,6 @@
 		animation: caret 1.1s steps(1) infinite !important;
 	}
 
-	:root:not([data-motion="reduced"]) .ny-shine {
-		animation-duration: 3.2s !important;
-		animation-iteration-count: infinite !important;
-	}
 }
 
 :root[data-motion="reduced"] .flag-wave {
@@ -794,150 +790,5 @@
 
 	tbody tr:hover {
 		background-color: var(--color-accent-wash);
-	}
-}
-
-/** New Year season: colourful fireworks behind the page, background untouched. The layer sits at z-index 0,
- * not -1: a negative layer paints behind the body's opaque background and never shows. */
-.new-year-fireworks {
-	position: fixed;
-	inset: 0;
-	z-index: 0;
-	overflow: hidden;
-	pointer-events: none;
-}
-
-.new-year-season > main,
-.new-year-season > footer,
-.new-year-season > .new-year-banner {
-	position: relative;
-	z-index: 1;
-}
-
-/* The header holds the language menu, so it paints above the banner and the page below it. */
-.new-year-season > header {
-	position: relative;
-	z-index: 60;
-}
-
-.new-year-fireworks-canvas {
-	display: block;
-	width: 100%;
-	height: 100%;
-}
-
-@media (forced-colors: active), print {
-	.new-year-fireworks {
-		display: none;
-	}
-}
-
-.new-year-banner {
-	border-block: 1px solid light-dark(rgb(161 98 7 / 35%), rgb(251 191 36 / 35%));
-	background-image: linear-gradient(
-		90deg,
-		transparent,
-		light-dark(rgb(251 191 36 / 14%), rgb(251 191 36 / 10%)),
-		transparent
-	);
-}
-
-.ny-shine {
-	background-image: linear-gradient(100deg, #a3a3a3 20%, #ffffff 40%, #fbbf24 55%, #d4d4d4 75%);
-	background-size: 200% 100%;
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-	animation: ny-shine 3.2s linear infinite;
-}
-
-@keyframes ny-shine {
-	from {
-		background-position: 120% 0;
-	}
-	to {
-		background-position: -80% 0;
-	}
-}
-
-/** Colourful fireworks on the site's main buttons, New Year season only (the shell adds the class). */
-.new-year-season .ny-fireworks-button {
-	position: relative;
-	isolation: isolate;
-	overflow: hidden;
-	border: 1px solid #5a5f73;
-	background-color: #0d0d14;
-	background-image: radial-gradient(ellipse at 50% 120%, rgb(255 190 60 / 14%), transparent 65%);
-	color: #ffffff;
-	font-size: 0.8125rem;
-	padding-inline: 2.1rem;
-	box-shadow:
-		-4px -3px 12px rgb(80 220 255 / 22%),
-		4px 4px 12px rgb(255 190 60 / 22%);
-	transition:
-		transform 180ms var(--ease-out-soft),
-		box-shadow 180ms var(--ease-out-soft);
-}
-
-/* One real burst per corner: rays from a centre, fading out — not scattered dots. */
-.new-year-season .ny-fireworks-button::before,
-.new-year-season .ny-fireworks-button::after {
-	content: "";
-	position: absolute;
-	top: 50%;
-	z-index: -1;
-	width: 20px;
-	height: 20px;
-	border-radius: 50%;
-	pointer-events: none;
-	transition: transform 350ms var(--ease-out-soft);
-	-webkit-mask-image: radial-gradient(circle, transparent 0 2px, #000 3px, #000 62%, transparent 72%);
-	mask-image: radial-gradient(circle, transparent 0 2px, #000 3px, #000 62%, transparent 72%);
-}
-
-.new-year-season .ny-fireworks-button::before {
-	left: 9px;
-	transform: translateY(-50%);
-	background:
-		radial-gradient(circle, #ffffff 0 1px, transparent 2px),
-		repeating-conic-gradient(from 0deg, #50dcff 0deg 5deg, transparent 5deg 30deg);
-	filter: drop-shadow(0 0 3px rgb(80 220 255 / 80%));
-}
-
-.new-year-season .ny-fireworks-button::after {
-	right: 9px;
-	transform: translateY(-50%) scale(0.82);
-	background:
-		radial-gradient(circle, #ffffff 0 1px, transparent 2px),
-		repeating-conic-gradient(from 15deg, #ffbe3c 0deg 5deg, transparent 5deg 30deg);
-	filter: drop-shadow(0 0 3px rgb(255 190 60 / 80%));
-}
-
-.new-year-season .ny-fireworks-button:hover,
-.new-year-season .ny-fireworks-button:focus-visible {
-	background-color: #12121e;
-	box-shadow:
-		-8px -6px 24px rgb(80 220 255 / 40%),
-		8px 8px 24px rgb(255 190 60 / 40%);
-}
-
-.new-year-season .ny-fireworks-button:hover::before,
-.new-year-season .ny-fireworks-button:focus-visible::before {
-	transform: translateY(-50%) rotate(30deg) scale(1.12);
-}
-
-.new-year-season .ny-fireworks-button:hover::after,
-.new-year-season .ny-fireworks-button:focus-visible::after {
-	transform: translateY(-50%) rotate(-30deg) scale(0.95);
-}
-
-@media (forced-colors: active) {
-	.new-year-season .ny-fireworks-button {
-		background-image: none;
-		box-shadow: none;
-	}
-	.new-year-season .ny-fireworks-button::before,
-	.new-year-season .ny-fireworks-button::after {
-		display: none;
 	}
 }
