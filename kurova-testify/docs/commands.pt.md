@@ -4,7 +4,7 @@
 
 **Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**
 
-![comandos: 50](https://img.shields.io/badge/comandos-50-8b5cf6?style=for-the-badge) ![subcomandos: 80](https://img.shields.io/badge/subcomandos-80-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 84](https://img.shields.io/badge/apelidos%20de%20prefixo-84-16a34a?style=for-the-badge)
+![comandos: 68](https://img.shields.io/badge/comandos-68-8b5cf6?style=for-the-badge) ![subcomandos: 80](https://img.shields.io/badge/subcomandos-80-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 84](https://img.shields.io/badge/apelidos%20de%20prefixo-84-16a34a?style=for-the-badge)
 
 </div>
 
@@ -22,6 +22,7 @@
 | [<:kv_moderacao:1587535766777757807> Moderação](#kv_moderacao1587535766777757807-moderação)           |    17    |     26      |
 | [<:kv_engrenagem:1587535638104768522> Configurações](#kv_engrenagem1587535638104768522-configurações) |    1     |      0      |
 | [<:kv_sorteio:1587535848973533347> Sorteios](#kv_sorteio1587535848973533347-sorteios)                 |    1     |      4      |
+| [<:kv_diamante:1587535632593584258> Economia](#kv_diamante1587535632593584258-economia)               |    18    |      0      |
 | [<:kv_sugestao:1587535861342404789> Feedback](#kv_sugestao1587535861342404789-feedback)               |    1     |      2      |
 
 ## <:kv_clan:1587535589777875004> Comunidade
@@ -32,7 +33,7 @@
 | `/ausente`     | Avisa quem te mencionar que você está ausente, até você falar de novo.            | —                                                                  | `k!ausente`                                                                                               | —                                       |
 | `/buscar`      | Busca alguma coisa para você.                                                     | `conselho`, `fato-animal`, `meme`, `minecraft`, `traduzir`, `wiki` | `k!buscar`, `k!advice`, `k!animal-fact`, `k!animalfact`, `k!meme`, `k!minecraft`, `k!translate`, `k!wiki` | —                                       |
 | `/calcular`    | Avalia uma expressão matemática.                                                  | —                                                                  | `k!calcular`                                                                                              | —                                       |
-| `/convites`    | Mostra de quem vieram os convites dos membros e ativa o rastreamento.             | `ver`, `topo`                                                      | `k!convites`                                                                                              | Gerenciar servidor para `configuracoes` |
+| `/convites`    | Mostra de quem vieram os convites dos membros e ativa o rastreamento.             | `ver`, `top`                                                       | `k!convites`                                                                                              | Gerenciar servidor para `configuracoes` |
 | `/enquete`     | Publica uma votação.                                                              | —                                                                  | `k!enquete`                                                                                               | Criar enquetes                          |
 | `/ideia`       | Envia uma ideia para este servidor, para os membros votarem.                      | `enviar`                                                           | `k!ideia`                                                                                                 | Gerenciar servidor para `configuracoes` |
 | `/imitar`      | Envia uma mensagem através de um webhook que se parece com outro membro.          | —                                                                  | `k!imitar`                                                                                                | Gerenciar webhooks                      |
@@ -72,12 +73,12 @@
 
 ## <:kv_nivel:1587535788122312714> Níveis
 
-| Comando      | Descrição                                  | Subcomandos | Apelidos de prefixo          | Precisa de    |
-| ------------ | ------------------------------------------ | ----------- | ---------------------------- | ------------- |
-| `/dar`       | Concede XP a um membro.                    | `xp`        | `k!dar`                      | Administrador |
-| `/rank`      | Mostra seu nível e posição neste servidor. | —           | `k!level`, `k!xp`            | —             |
-| `/redefinir` | Redefine dados de nível.                   | `niveis`    | `k!redefinir`                | Administrador |
-| `/top`       | Mostra os dez primeiros por nível.         | `niveis`    | `k!top`, `k!lb`, `k!ranking` | —             |
+| Comando        | Descrição                                  | Subcomandos | Apelidos de prefixo | Precisa de    |
+| -------------- | ------------------------------------------ | ----------- | ------------------- | ------------- |
+| `/dar`         | Concede XP a um membro.                    | `xp`        | `k!dar`             | Administrador |
+| `/leaderboard` | Mostra os dez primeiros por nível.         | `niveis`    | `k!lb`, `k!ranking` | —             |
+| `/rank`        | Mostra seu nível e posição neste servidor. | —           | `k!level`, `k!xp`   | —             |
+| `/redefinir`   | Redefine dados de nível.                   | `niveis`    | `k!redefinir`       | Administrador |
 
 ## <:kv_moderacao:1587535766777757807> Moderação
 
@@ -112,6 +113,29 @@
 | Comando    | Descrição          | Subcomandos                                  | Apelidos de prefixo | Precisa de         |
 | ---------- | ------------------ | -------------------------------------------- | ------------------- | ------------------ |
 | `/sorteio` | Gerencia sorteios. | `iniciar`, `encerrar`, `resortear`, `apagar` | `k!sorteio`         | Gerenciar servidor |
+
+## <:kv_diamante:1587535632593584258> Economia
+
+| Comando       | Descrição                                         | Subcomandos | Apelidos de prefixo | Precisa de |
+| ------------- | ------------------------------------------------- | ----------- | ------------------- | ---------- |
+| `/cargopago`  | Compra um cargo pago ou configura um cargo pago.  | —           | —                   | —          |
+| `/carreira`   | Mostra sua carreira ou escolhe uma profissão.     | —           | —                   | —          |
+| `/coinscargo` | Mostra ou configura coins por cargo.              | —           | —                   | —          |
+| `/daily`      | Coleta sua recompensa diária de coins.            | —           | —                   | —          |
+| `/depositar`  | Deposita coins da carteira no banco.              | —           | —                   | —          |
+| `/drops`      | Mostra os drops de coins ativos.                  | —           | —                   | —          |
+| `/mensal`     | Coleta sua recompensa mensal de coins.            | —           | —                   | —          |
+| `/pay`        | Envia coins do seu banco para outro usuário.      | —           | —                   | —          |
+| `/resgatar`   | Resgata um código VIP.                            | —           | —                   | —          |
+| `/roubar`     | Tenta roubar metade da carteira de outro usuário. | —           | —                   | —          |
+| `/roubos`     | Mostra suas estatísticas de roubo.                | —           | —                   | —          |
+| `/saldo`      | Mostra sua carteira e seu banco.                  | —           | —                   | —          |
+| `/semanal`    | Coleta sua recompensa semanal de coins.           | —           | —                   | —          |
+| `/shop`       | Abre a loja da Kurova.                            | —           | —                   | —          |
+| `/top`        | Mostra o ranking de coins.                        | —           | —                   | —          |
+| `/transações` | Mostra suas últimas transações de coins.          | —           | —                   | —          |
+| `/vote`       | Vote na Kurova e receba coins.                    | —           | —                   | —          |
+| `/work`       | Trabalha e ganha coins.                           | —           | —                   | —          |
 
 ## <:kv_sugestao:1587535861342404789> Feedback
 

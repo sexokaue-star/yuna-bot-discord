@@ -11,6 +11,7 @@ export const CATEGORIES = {
 	settings: { label: "Configurações", emoji: KV_EMOJIS.engrenagem, colour: "Blue" },
 	tickets: { label: "Tickets", emoji: KV_EMOJIS.ticket, colour: "DarkAqua" },
 	giveaway: { label: "Sorteios", emoji: KV_EMOJIS.sorteio, colour: "Aqua" },
+	economy: { label: "Economia", emoji: KV_EMOJIS.diamante, colour: "DarkGrey" },
 	developer: { label: "Feedback", emoji: KV_EMOJIS.sugestao, colour: "Purple" },
 	owner: { label: "Dono", emoji: KV_EMOJIS.coroa, colour: "DarkGrey" },
 } as const;
