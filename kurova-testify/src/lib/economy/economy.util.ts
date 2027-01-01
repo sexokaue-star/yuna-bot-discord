@@ -99,3 +99,22 @@ export async function renderTopCard(rows: { name: string; total: number }[]): Pr
 	});
 	return toAttachment(canvas, "top.png");
 }
+
+export const SHOP_ITEMS = [
+	{ id: "cadeado", name: "Cadeado", price: 25000, description: "Protege sua carteira de roubos." },
+	{ id: "pe-de-cabra", name: "Pé de cabra", price: 50000, description: "Ajuda no /assalto." },
+	{ id: "mapa", name: "Mapa do tesouro", price: 75000, description: "Melhora o /tesouro." },
+	{ id: "racao", name: "Ração premium", price: 10000, description: "Alimenta seu /pet." },
+	{ id: "amuleto", name: "Amuleto da sorte", price: 100000, description: "Sorte no /cassino e na /loteria." },
+] as const;
+
+export const PET_SPECIES = ["cachorro", "gato", "raposa", "coruja", "dragão"] as const;
+
+export function inventoryQty(
+	inventory: Map<string, number> | Record<string, number> | undefined,
+	itemId: string,
+): number {
+	if (!inventory) return 0;
+	if (inventory instanceof Map) return inventory.get(itemId) ?? 0;
+	return inventory[itemId] ?? 0;
+}

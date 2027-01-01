@@ -25,7 +25,15 @@ export async function credit(userId: string, amount: number, label: string): Pro
 
 export async function claimReward(
 	userId: string,
-	field: "lastDailyAt" | "lastWeeklyAt" | "lastMonthlyAt" | "lastWorkAt" | "lastVoteAt",
+	field:
+		| "lastDailyAt"
+		| "lastWeeklyAt"
+		| "lastMonthlyAt"
+		| "lastWorkAt"
+		| "lastVoteAt"
+		| "lastBegAt"
+		| "lastHeistAt"
+		| "lastTreasureAt",
 	cooldownMs: number,
 	amount: number,
 	label: string,
@@ -161,4 +169,69 @@ export async function upsertRoleCoins(guildId: string, roleId: string, amount: n
 		{ $set: { amount } },
 		{ upsert: true, returnDocument: "after", lean: true },
 	);
+}
+
+export async function withdraw(userId: string, amount: number): Promise<EconomyAccount | null> {
+	const account = await Economy.findOneAndUpdate(
+		{ userId, bank: { $gte: amount } },
+		{
+			$inc: { bank: -amount, wallet: amount },
+			$push: {
+				transactions: { $each: [{ amount, label: "/sacar", at: new Date() }], $slice: -MAX_TRANSACTIONS },
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount | null;
+}
+
+export async function updateAccount(
+	userId: string,
+	set: Record<string, unknown>,
+	inc: Record<string, number> = {},
+): Promise<EconomyAccount> {
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId },
+		{ $set: set, ...(Object.keys(inc).length > 0 ? { $inc: inc } : {}) },
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount;
+}
+
+export async function buyItem(userId: string, itemId: string, price: number): Promise<EconomyAccount | null> {
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: price } },
+		{
+			$inc: { wallet: -price, [`inventory.${itemId}`]: 1 },
+			$push: {
+				transactions: { $each: [{ amount: -price, label: "/loja", at: new Date() }], $slice: -MAX_TRANSACTIONS },
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount | null;
+}
+
+export async function buyTickets(userId: string, count: number, price: number): Promise<EconomyAccount | null> {
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: price } },
+		{
+			$inc: { wallet: -price, lotteryTickets: count },
+			$push: {
+				transactions: { $each: [{ amount: -price, label: "/loteria", at: new Date() }], $slice: -MAX_TRANSACTIONS },
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount | null;
+}
+
+export async function spendTickets(userId: string, count: number): Promise<EconomyAccount | null> {
+	const account = await Economy.findOneAndUpdate(
+		{ userId, lotteryTickets: { $gte: count } },
+		{ $inc: { lotteryTickets: -count } },
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount | null;
 }

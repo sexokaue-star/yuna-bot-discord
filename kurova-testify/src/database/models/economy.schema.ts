@@ -22,6 +22,17 @@ export interface EconomyAccount {
 	robAttempts: number;
 	robSuccesses: number;
 	robbedTotal: number;
+	dailyStreak: number;
+	lastBegAt: Date | null;
+	lastHeistAt: Date | null;
+	lastTreasureAt: Date | null;
+	inventory: Map<string, number>;
+	lotteryTickets: number;
+	petName: string | null;
+	petSpecies: string | null;
+	petLevel: number;
+	petXp: number;
+	lastPetAt: Date | null;
 	transactions: EconomyTransaction[];
 	createdAt: Date;
 	updatedAt: Date;
@@ -53,6 +64,17 @@ const economySchema = new Schema<EconomyAccount>(
 		robAttempts: { type: Number, required: true, default: 0 },
 		robSuccesses: { type: Number, required: true, default: 0 },
 		robbedTotal: { type: Number, required: true, default: 0 },
+		dailyStreak: { type: Number, required: true, default: 0 },
+		lastBegAt: { type: Date, default: null },
+		lastHeistAt: { type: Date, default: null },
+		lastTreasureAt: { type: Date, default: null },
+		inventory: { type: Map, of: Number, required: true, default: {} },
+		lotteryTickets: { type: Number, required: true, default: 0 },
+		petName: { type: String, default: null },
+		petSpecies: { type: String, default: null },
+		petLevel: { type: Number, required: true, default: 1 },
+		petXp: { type: Number, required: true, default: 0 },
+		lastPetAt: { type: Date, default: null },
 		transactions: { type: [transactionSchema], required: true, default: [] },
 	},
 	{ timestamps: true },

@@ -14,7 +14,7 @@ export default defineCommand({
 	name: "leaderboard",
 	description: "Shows the top ten by level.",
 	category: "levelling",
-	aliases: ["lb", "ranking"],
+	aliases: ["lb"],
 	guildOnly: true,
 	subcommands: [
 		{
