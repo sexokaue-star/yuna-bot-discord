@@ -242,7 +242,6 @@ export function commandPage(command: Command, surface: Surface, prefix: string):
 
 /** The commands people reach for first, as buttons on the front page; `bans` is where `/banir` lives. */
 const MOST_USED: { name: string; label: string }[] = [
-	{ name: "userinfo", label: "/userinfo" },
 	{ name: "serverinfo", label: "/serverinfo" },
 	{ name: "bans", label: "/banir" },
 	{ name: "panel", label: "/painel" },

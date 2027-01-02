@@ -20,7 +20,7 @@ export function privacyEmbed(choice: AnalyticsChoice, policyUrl: string | null) 
 			? "**Você recusou**, então nada do que você faz é enviado. `/privacidade aceitar` liga de novo."
 			: "Recuse quando quiser com `/privacidade recusar`. `/privacidade apagar` também apaga o que já foi enviado.",
 		"",
-		"Isso vale só para a análise de uso. O histórico do `/userinfo` guarda nomes, fotos, banner, boost, servidores onde a Kurova te viu, visualizações e última mensagem/call (hora e canal, sem conteúdo) por até 1 ano; no seu próprio histórico dá para parar de registrar e apagar. O resto fica por conta de `/apagar-meus-dados`.",
+		"Isso vale só para a análise de uso. O histórico de perfil guarda nomes, fotos, banner, boost, servidores onde a Kurova te viu, visualizações e última mensagem/call (hora e canal, sem conteúdo) por até 1 ano.",
 	];
 	if (policyUrl !== null) lines.push("", `Aviso de privacidade: ${policyUrl}`);
 	return embed({ category: "info", title: "Análise de uso", description: lines.join("\n") });
