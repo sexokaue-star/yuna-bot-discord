@@ -12,7 +12,6 @@ import { handleProcessSignals, isShuttingDown } from "@core/shutdown";
 import { readByAPerson } from "@core/terminal";
 import { connectDatabase } from "@database/connection";
 import { buildIndexes } from "@database/indexes.util";
-import { resetRewardCooldowns } from "@database/repositories/economyRepository";
 import { dateUndatedDirectMessages } from "@database/repositories/profileRepository";
 import {
 	activityRecorder,
@@ -104,16 +103,6 @@ async function main(): Promise<void> {
 	await logArchive.start(client);
 	activityRecorder.start(client);
 	await dateOldDirectMessages(logger);
-	// One-time: the owner asked for his daily/weekly/monthly cooldowns back to test them.
-	try {
-		const reset = await resetRewardCooldowns("847486328383471647");
-		logger.info(
-			{ carteira: reset.wallet, banco: reset.bank },
-			"[ECONOMIA] Tempos do diário, semanal e mensal do dono resetados para teste.",
-		);
-	} catch (error) {
-		logger.warn({ err: toError(error) }, "[ECONOMIA] Não deu para resetar os tempos do dono.");
-	}
 
 	await report.step(
 		"Modules",
