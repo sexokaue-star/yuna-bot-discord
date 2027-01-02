@@ -168,11 +168,27 @@ export type UserInfoScreen =
 	| "views"
 	| "history";
 
+export interface BoostInfo {
+	level: number;
+	since: Date;
+}
+
+/** Months at which the boost badge rises, levels 1 to 9. */
+const MARCOS = [0, 2, 3, 6, 9, 12, 15, 18, 24];
+
+export function nivelBoost(desde: Date | null | undefined, agora = new Date()): BoostInfo | null {
+	if (!desde) return null;
+	let meses = (agora.getFullYear() - desde.getFullYear()) * 12 + agora.getMonth() - desde.getMonth();
+	if (agora.getDate() < desde.getDate()) meses--;
+	return { level: MARCOS.filter((m) => meses >= m).length || 1, since: desde };
+}
+
 export interface UserInfoContext {
 	user: User;
 	member: GuildMember | null;
 	/** Member record carrying the boost, possibly from another server Kurova is in. */
 	boostMember?: GuildMember | null;
+	boost: BoostInfo | null;
 	viewerId: string;
 	viewerName: string;
 	rows: ProfileHistoryRecord[];
@@ -265,13 +281,6 @@ function menus(ctx: UserInfoContext, current: UserInfoScreen) {
 		["nitro", "Evolução do Nitro", `Visualize o progresso do nitro de ${name}.`, nitroBadge(ctx)?.emoji ?? NITRO_EMOJI],
 		["servertag", "Tag de servidor", `Visualize a tag de servidor de ${name}.`, KV_EMOJIS.cargo],
 		["colors", "Cores do perfil", `Visualize os códigos HEX das cores do perfil de ${name}.`, KV_EMOJIS.lapis],
-		["names", "Nomes anteriores", `Visualize os nomes anteriores de ${name}.`, KV_EMOJIS.log],
-		["icons", "Ícones antigos", `Visualize os ícones antigos de ${name}.`, KV_EMOJIS.camera],
-		["banners", "Banners antigos", `Visualize os banners antigos de ${name}.`, KV_EMOJIS.camera],
-		["messages", "Últimas mensagens", `Visualize as últimas mensagens detectadas de ${name}.`, KV_EMOJIS.canal],
-		["call", "Última call", `Visualize a última call detectada de ${name}.`, KV_EMOJIS.fone],
-		["servers", "Servidores", `Visualize os servidores que ${name} já foi visto.`, KV_EMOJIS.servidor],
-		["views", "Histórico de visualizações", "Veja quem visualizou seu perfil. (Boosters & VIPs)", KV_EMOJIS.olho],
 	];
 	return [
 		row(
@@ -306,7 +315,6 @@ function shell(
 	fields: ShellField[] = [],
 	extraRows: RenderedScreen["components"] = [],
 ) {
-	const views = rowsOf(ctx, "view").length;
 	if (legacy) {
 		// A message already sent as Components V2 cannot be edited back into an embed.
 		const parts = [
@@ -317,9 +325,7 @@ function shell(
 			),
 			...media.slice(0, 4).map((url) => gallery(url)),
 			divider(),
-			text(
-				`-# Comando executado por: ${escapeMarkdown(ctx.viewerName)} | Visualizações: ${String(views)} • ${discordTime(new Date(), "t")}`,
-			),
+			text(`-# Comando executado por: ${escapeMarkdown(ctx.viewerName)} • ${discordTime(new Date(), "t")}`),
 			...menus(ctx, screen),
 			...extraRows,
 		];
@@ -333,7 +339,7 @@ function shell(
 		fields: fields.map((field) => ({ ...field, name: kvEmojiText(field.name), value: kvEmojiText(field.value) })),
 		thumbnail: ctx.user.displayAvatarURL({ size: 512 }),
 		...(image === undefined ? {} : { image }),
-		footer: `Comando executado por: ${ctx.viewerName} | Visualizações: ${String(views)}`,
+		footer: `Comando executado por: ${ctx.viewerName}`,
 	});
 	const extra = rest.map((url) => {
 		const picture = embed({ colour: "#000000", image: url, timestamp: false });
@@ -428,7 +434,11 @@ export function userInfoZanyCard(ctx: UserInfoContext, legacy = false) {
 			inline: true,
 		},
 	);
-	const body = `-# ${escapeMarkdown(ctx.user.displayName)}\n${KV_EMOJIS.perfil} **Menção:** <@${ctx.user.id}>`;
+	const boostLine =
+		ctx.boost === null
+			? ""
+			: `\nBoost: nível ${String(ctx.boost.level)}, desde <t:${String(Math.floor(ctx.boost.since.getTime() / 1000))}:D>`;
+	const body = `-# ${escapeMarkdown(ctx.user.displayName)}\n${KV_EMOJIS.perfil} **Menção:** <@${ctx.user.id}>${boostLine}`;
 	return shell(ctx, "info", body, [], legacy, fields);
 }
 function listText(rows: ProfileHistoryRecord[], format: (row: ProfileHistoryRecord) => string): string {
@@ -443,7 +453,7 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen,
 	let title: string;
 	let body: string;
 	let media: string[] = [];
-	let extra: RenderedScreen["components"] = [];
+	const extra: RenderedScreen["components"] = [];
 	if (screen === "avatar") {
 		title = "Avatar";
 		media = [ctx.user.displayAvatarURL({ size: 1024 })];
@@ -476,34 +486,7 @@ export function userInfoScreenCard(ctx: UserInfoContext, screen: UserInfoScreen,
 				? "O Discord não informa para bots quando o Nitro começou nem o tier do perfil, então a data real não é inventada."
 				: `**Observado pela Kurova desde**\n${dateLine(nitro.at)}\n-# Primeira observação com sinais de Nitro, não o início real.`,
 			tiers,
-			own
-				? ctx.optedOut === true
-					? "O registro do seu perfil está desligado, então não dá para guardar o tier declarado. Ligue de novo em Histórico de visualizações."
-					: "Seu perfil mostra o tier (bronze, prata, ouro...). Escolha o seu abaixo e a Kurova passa a usar esse emoji no seu `/userinfo` e na API."
-				: "-# Só a própria pessoa pode declarar o tier dela.",
 		].join("\n\n");
-		if (own && ctx.optedOut !== true) {
-			extra = [
-				row(
-					select({
-						id: customId("userinfo", "nitro-tier", ctx.user.id, ctx.viewerId),
-						placeholder: "Qual é o tier do seu Nitro?",
-						options: [
-							...[...NITRO_TIERS].reverse().map((tier) =>
-								option({
-									label: tier.name,
-									value: tier.id,
-									description: `${String(tier.months)} ${tier.months === 1 ? "mês" : "meses"} de Nitro`,
-									emoji: `<:${tier.emojiName}:${tier.emojiId}>`,
-									selected: current?.id === tier.id,
-								}),
-							),
-							option({ label: "Limpar declaração", value: "none", description: "Voltar ao emoji observado/genérico" }),
-						],
-					}),
-				),
-			];
-		}
 	} else if (screen === "servertag") {
 		title = "Tag de servidor";
 		const tag = ctx.user.primaryGuild?.tag;
