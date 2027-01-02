@@ -1,5 +1,5 @@
 import { Palette } from "lucide-react";
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { SkipLink } from "@/app/layout/SkipLink";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 
 const NAV_LINK = cn(
 	INLINE_TARGET,
-	"rounded-chip hover-slide px-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 sm:px-2",
+	"rounded-chip link-line hover-slide px-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 sm:px-2",
 	"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
 );
 
@@ -30,12 +30,28 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	const { pathname } = useLocation();
 	const goToLanguageHome = useGoToLanguageHome();
 	const atHome = pathname === "/" || languageOfAddress(pathname) !== null;
+	const [scrolled, setScrolled] = useState(false);
+	useEffect(() => {
+		const onScroll = (): void => {
+			setScrolled(window.scrollY > 24);
+		};
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+		};
+	}, []);
 
 	return (
-		<div className="flex min-h-dvh flex-col">
+		<div className="relative flex min-h-dvh flex-col">
+			<div aria-hidden="true" className="ambient">
+				<div className="ambient-grid" />
+			</div>
+			<div aria-hidden="true" className="scroll-progress" />
 			<SkipLink to="main" />
 			<header
-				className="rise relative z-[60] mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6"
+				data-scrolled={scrolled}
+				className="site-header rise relative z-[60] mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6"
 				style={{ "--rise-distance": "-8px", "--rise-duration": "500ms" } as React.CSSProperties}
 			>
 				<Link
@@ -43,7 +59,7 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 					aria-label={t("site.home")}
 					className={cn(INLINE_TARGET, "font-display mr-auto min-w-0 gap-2 text-lg font-bold tracking-tight")}
 				>
-					<BotMark src={look.avatarUrl} name={name} size={28} className="rounded-field hover-pop shrink-0" />
+					<BotMark src={look.avatarUrl} name={name} size={28} className="rounded-field logo-spin shrink-0" />
 					<span className="truncate">{name}</span>
 				</Link>
 
@@ -73,11 +89,12 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 			</header>
 
 			<main
+				key={pathname}
 				id="main"
 				tabIndex={-1}
 				className={cn(
 					// A page still loading fills the screen, so the footer is not drawn and then pushed away.
-					"flex-1 outline-none has-[.skeleton-sheen]:min-h-dvh",
+					"page-enter flex-1 outline-none has-[.skeleton-sheen]:min-h-dvh",
 					column && "mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pt-6 sm:px-6",
 				)}
 			>
@@ -144,10 +161,10 @@ function AccountLink({ pending, signedIn }: { pending: boolean; signedIn: boolea
 
 function SiteFooter({ version }: { version: string | undefined }): React.JSX.Element {
 	const { t } = useTranslation();
-	const quiet = cn(INLINE_TARGET, "text-muted-foreground hover:text-foreground text-sm");
+	const quiet = cn(INLINE_TARGET, "link-line text-muted-foreground hover:text-foreground text-sm");
 
 	return (
-		<footer className="border-border mt-16 border-t">
+		<footer className="border-border footer-rise mt-16 border-t">
 			<div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
 				<div className="flex flex-wrap items-center gap-x-6 gap-y-2">
 					<Link to="/docs" className={quiet}>

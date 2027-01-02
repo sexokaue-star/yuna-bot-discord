@@ -17,7 +17,7 @@ export function LanguageLinks(): React.JSX.Element {
 			<span className="flex h-6 shrink-0 items-center">
 				<Languages size={16} aria-hidden="true" className="text-muted-foreground" />
 			</span>
-			<ul className="flex flex-wrap gap-x-4 gap-y-2">
+			<ul className="stagger-children flex flex-wrap gap-x-4 gap-y-2">
 				{LOCALES.map((locale) => (
 					<li key={locale}>
 						<Link
@@ -28,7 +28,7 @@ export function LanguageLinks(): React.JSX.Element {
 							aria-current={locale === active ? "true" : undefined}
 							className={cn(
 								INLINE_TARGET,
-								"rounded-chip text-sm transition-colors duration-150",
+								"rounded-chip link-line text-sm transition-colors duration-150",
 								"focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
 								locale === active ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground",
 							)}

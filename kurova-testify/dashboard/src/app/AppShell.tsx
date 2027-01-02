@@ -78,7 +78,7 @@ export function AppShell(): React.JSX.Element {
 					key={location.pathname}
 					tabIndex={-1}
 					inert={menuOpen}
-					className="mx-auto flex w-full max-w-[1100px] min-w-0 flex-1 flex-col gap-4 p-3 outline-none sm:p-4"
+					className="page-enter mx-auto flex w-full max-w-[1100px] min-w-0 flex-1 flex-col gap-4 p-3 outline-none sm:p-4"
 				>
 					<NoticeBanner />
 					<Outlet />

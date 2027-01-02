@@ -2,7 +2,7 @@ import commandList from "@repo/docs/commands.md?raw";
 import commandListPt from "@repo/docs/commands.pt.md?raw";
 import { DEFAULT_PREFIX, inviteUrl } from "@testify/shared";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { Button, Card, CARD_HEADING, DividedList, SectionHeading, Skeleton } from "@/components/primitives";
@@ -66,15 +66,36 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 	const invite = bot.data === undefined ? null : inviteUrl(bot.data.id);
 	const state: unknown = useLocation().state;
 	const erased = typeof state === "object" && state !== null && "erased" in state && state.erased === true;
+	const shardsRef = useRef<HTMLDivElement | null>(null);
+	const composerRef = useRef<HTMLDivElement | null>(null);
+	const [glow, setGlow] = useState<{ x: number; y: number } | null>(null);
 	const analyticsLeft = erased && "analyticsLeft" in state && state.analyticsLeft === true;
 
 	return (
 		<div className="mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6">
 			<section
+				onPointerMove={(event) => {
+					const box = event.currentTarget.getBoundingClientRect();
+					const x = (event.clientX - box.left) / box.width - 0.5;
+					const y = (event.clientY - box.top) / box.height - 0.5;
+					setGlow({ x: event.clientX - box.left, y: event.clientY - box.top });
+					if (shardsRef.current !== null)
+						shardsRef.current.style.transform = `translate(${String(x * -22)}px, ${String(y * -16)}px)`;
+					if (composerRef.current !== null)
+						composerRef.current.style.transform = `perspective(1100px) rotateY(${String(x * 5)}deg) rotateX(${String(y * -5)}deg)`;
+				}}
+				onPointerLeave={() => {
+					setGlow(null);
+					if (shardsRef.current !== null) shardsRef.current.style.transform = "";
+					if (composerRef.current !== null) composerRef.current.style.transform = "";
+				}}
 				aria-labelledby="landing-title"
 				className="relative grid items-center gap-6 overflow-x-clip py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20 [&>*]:min-w-0"
 			>
-				<HeroShards />
+				<div ref={shardsRef} aria-hidden="true" className="parallax pointer-events-none absolute inset-0">
+					<HeroShards />
+				</div>
+				{glow !== null && <div aria-hidden="true" className="hero-glow" style={{ left: glow.x, top: glow.y }} />}
 				<div className="flex flex-col gap-6">
 					{erased && (
 						<p role="status" className="bg-card border-border rounded-card max-w-none border px-4 py-3 text-sm">
@@ -86,12 +107,26 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 					</div>
 					<h1
 						id="landing-title"
+						aria-label={t("landing.title")}
 						className="font-display rise text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
 						style={
 							{ "--rise-delay": "70ms", "--rise-distance": "16px", "--rise-duration": "650ms" } as React.CSSProperties
 						}
 					>
-						{t("landing.title")}
+						<span aria-hidden="true" className="title-sheen">
+							{t("landing.title")
+								.split(" ")
+								.map((word, index) => (
+									<span
+										key={`${word}-${String(index)}`}
+										className="word-rise"
+										style={{ animationDelay: `${String(70 + index * 85)}ms` }}
+									>
+										{word}
+										{index < t("landing.title").split(" ").length - 1 ? "\u00a0" : ""}
+									</span>
+								))}
+						</span>
 					</h1>
 					<p
 						className="text-muted-foreground rise max-w-xl text-lg text-pretty"
@@ -119,7 +154,8 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 				</div>
 
 				<div
-					className="rise"
+					ref={composerRef}
+					className="rise tilt"
 					style={
 						{ "--rise-delay": "180ms", "--rise-distance": "20px", "--rise-duration": "700ms" } as React.CSSProperties
 					}
@@ -128,9 +164,10 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 				</div>
 			</section>
 
+			<CommandMarquee palette={palette} />
 			<section aria-labelledby="landing-features" className="flex flex-col gap-6 py-10">
 				<Reveal>
-					<h2 id="landing-features" className={SECTION_TITLE}>
+					<h2 id="landing-features" className={`${SECTION_TITLE} title-line`}>
 						{t("landing.featuresTitle")}
 					</h2>
 				</Reveal>
@@ -140,7 +177,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 						const Icon = look.icon;
 						return (
 							<Reveal as="li" key={feature.look} delayMs={[0, 60, 110, 150][index] ?? 150}>
-								<Card className="flex h-full flex-col gap-3">
+								<Card className="spotlight flex h-full flex-col gap-3" onPointerMove={spotlight}>
 									<span className="rounded-field bg-muted hover-pop flex size-10 items-center justify-center">
 										<Icon size={20} aria-hidden="true" className={look.tint} />
 									</span>
@@ -171,6 +208,32 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 			<Questions dashboard={dashboard} />
 
 			<LanguageLinks />
+		</div>
+	);
+}
+
+function spotlight(event: React.PointerEvent<HTMLDivElement>): void {
+	const box = event.currentTarget.getBoundingClientRect();
+	event.currentTarget.style.setProperty("--spot-x", `${String(((event.clientX - box.left) / box.width) * 100)}%`);
+	event.currentTarget.style.setProperty("--spot-y", `${String(((event.clientY - box.top) / box.height) * 100)}%`);
+}
+
+/** Every command name drifting past, twice over so the loop never shows a seam. */
+function CommandMarquee({ palette }: { palette: readonly { name: string }[] }): React.JSX.Element | null {
+	if (palette.length === 0) return null;
+	const names = palette.slice(0, 28);
+	return (
+		<div aria-hidden="true" className="marquee border-border/60 border-y py-3">
+			<div className="marquee-track">
+				{[...names, ...names].map((command, index) => (
+					<span
+						key={`${command.name}-${String(index)}`}
+						className="marquee-chip bg-muted text-muted-foreground border-border rounded-chip border px-2.5 py-1 font-mono text-xs whitespace-nowrap"
+					>
+						/{command.name}
+					</span>
+				))}
+			</div>
 		</div>
 	);
 }
@@ -246,15 +309,19 @@ function GettingStarted({
 	return (
 		<section aria-labelledby="landing-start" className="flex flex-col gap-6 py-10">
 			<Reveal>
-				<h2 id="landing-start" className={SECTION_TITLE}>
+				<h2 id="landing-start" className={`${SECTION_TITLE} title-line`}>
 					{t("landing.start.title")}
 				</h2>
 			</Reveal>
-			<ol className="grid gap-4 md:grid-cols-3 [&>li]:min-w-0">
+			<ol className="steps-line grid gap-4 md:grid-cols-3 [&>li]:min-w-0">
 				{steps.map((step, index) => (
 					<Reveal as="li" key={step.title} delayMs={[0, 70, 130][index] ?? 130}>
-						<Card className="flex h-full flex-col gap-2">
-							<span aria-hidden="true" className="text-muted-foreground font-mono text-xs tabular-nums">
+						<Card className="spotlight flex h-full flex-col gap-2" onPointerMove={spotlight}>
+							<span
+								aria-hidden="true"
+								className="step-num text-muted-foreground font-mono text-xs tabular-nums"
+								style={{ animationDelay: `${String(index * 140)}ms` }}
+							>
 								{index + 1}
 							</span>
 							<h3 className={CARD_HEADING}>{step.title}</h3>
@@ -280,7 +347,7 @@ function Questions({ dashboard }: { dashboard: boolean }): React.JSX.Element {
 	return (
 		<section aria-labelledby="landing-questions" className="flex flex-col gap-6 py-10">
 			<Reveal>
-				<h2 id="landing-questions" className={SECTION_TITLE}>
+				<h2 id="landing-questions" className={`${SECTION_TITLE} title-line`}>
 					{t("landing.faq.title")}
 				</h2>
 			</Reveal>

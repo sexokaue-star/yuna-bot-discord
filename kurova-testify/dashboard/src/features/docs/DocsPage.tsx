@@ -129,7 +129,7 @@ function DocsIndex(): React.JSX.Element {
 					<h2 id={`docs-${group}`} className={CARD_HEADING}>
 						{t(GROUP_LABELS[group])}
 					</h2>
-					<ul className="grid gap-3 sm:grid-cols-2 [&>li]:min-w-0">
+					<ul className="stagger-children grid gap-3 sm:grid-cols-2 [&>li]:min-w-0">
 						{DOC_PAGES.filter((page) => page.group === group).map((page) => (
 							<li key={page.slug}>
 								<Link

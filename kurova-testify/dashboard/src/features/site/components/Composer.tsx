@@ -132,7 +132,7 @@ function slashLine(scene: ComposerScene): string {
 
 function History(): React.JSX.Element {
 	return (
-		<div className="flex flex-1 flex-col justify-end gap-4 overflow-hidden opacity-60">
+		<div className="history-float flex flex-1 flex-col justify-end gap-4 overflow-hidden opacity-60">
 			{[
 				["w-16", "w-48"],
 				["w-24", "w-56"],
@@ -152,7 +152,7 @@ function History(): React.JSX.Element {
 
 function Menu({ commands, typed }: { commands: readonly PaletteCommand[]; typed: string }): React.JSX.Element {
 	return (
-		<ul className="bg-popover border-border rounded-field motion-pop absolute inset-x-4 bottom-[4.5rem] flex origin-bottom-left flex-col overflow-hidden border py-1 text-sm shadow-lg">
+		<ul className="bg-popover border-border rounded-field motion-pop menu-stagger absolute inset-x-4 bottom-[4.5rem] flex origin-bottom-left flex-col overflow-hidden border py-1 text-sm shadow-lg">
 			{commands.map((command, index) => (
 				<li
 					key={command.name}
@@ -177,7 +177,9 @@ function Line({ frame, command, still }: { frame: ComposerFrame; command: string
 				<span className="text-foreground">/{frame.typing}</span>
 			) : (
 				<>
-					<span className="bg-accent-wash text-accent rounded-chip motion-pop px-1.5 py-0.5">/{command}</span>
+					<span key={command} className="bg-accent-wash text-accent rounded-chip chip-swap px-1.5 py-0.5">
+						/{command}
+					</span>
 					{frame.options.map((option) => (
 						<span key={option.name} className="flex items-center overflow-hidden">
 							<span className="bg-border/70 text-muted-foreground rounded-l-chip px-1.5 py-0.5">{option.name}</span>
