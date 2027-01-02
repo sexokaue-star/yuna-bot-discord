@@ -90,7 +90,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 					if (composerRef.current !== null) composerRef.current.style.transform = "";
 				}}
 				aria-labelledby="landing-title"
-				className="relative grid items-center gap-6 overflow-x-clip py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20 [&>*]:min-w-0"
+				className="relative grid items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20 [&>*]:min-w-0"
 			>
 				<div ref={shardsRef} aria-hidden="true" className="parallax pointer-events-none absolute inset-0">
 					<HeroShards />

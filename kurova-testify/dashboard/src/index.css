@@ -301,6 +301,7 @@
 	body {
 		@apply bg-background text-foreground font-sans antialiased;
 		overflow-wrap: break-word;
+		overflow-x: clip;
 	}
 
 	/* Japanese has no spaces to wrap at, so lines break between phrases and never start with ー or a small kana. */
@@ -1041,11 +1042,11 @@ details[open] > p {
 }
 .hero-glow {
 	position: absolute;
-	width: 340px;
-	height: 340px;
+	width: 560px;
+	height: 560px;
 	border-radius: 50%;
 	pointer-events: none;
-	background: radial-gradient(circle, --alpha(var(--color-foreground) / 10%), transparent 65%);
+	background: radial-gradient(circle, --alpha(var(--color-foreground) / 8%), transparent 70%);
 	transform: translate(-50%, -50%);
 	transition:
 		left 500ms var(--ease-out-soft),
