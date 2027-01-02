@@ -57,6 +57,8 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 		<div className="relative flex min-h-dvh flex-col">
 			<div aria-hidden="true" className="ambient">
 				<div className="ambient-grid" />
+				<AmbientParticles />
+				<div className="ambient-scan" />
 			</div>
 			<div aria-hidden="true" className="scroll-progress" />
 			<SkipLink to="main" />
@@ -117,6 +119,45 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	);
 }
 
+/** Silver dust motes rising behind every public page; fixed spots, staggered clocks. */
+function AmbientParticles(): React.JSX.Element {
+	const motes = [
+		{ left: "6%", size: 3, duration: "19s", delay: "-4s", sway: "34px", alpha: 0.4 },
+		{ left: "13%", size: 2, duration: "26s", delay: "-15s", sway: "-26px", alpha: 0.3 },
+		{ left: "21%", size: 4, duration: "22s", delay: "-9s", sway: "20px", alpha: 0.26 },
+		{ left: "30%", size: 2, duration: "17s", delay: "-2s", sway: "-38px", alpha: 0.45 },
+		{ left: "38%", size: 3, duration: "29s", delay: "-20s", sway: "28px", alpha: 0.3 },
+		{ left: "46%", size: 2, duration: "21s", delay: "-12s", sway: "-18px", alpha: 0.38 },
+		{ left: "54%", size: 4, duration: "25s", delay: "-6s", sway: "40px", alpha: 0.22 },
+		{ left: "62%", size: 2, duration: "18s", delay: "-16s", sway: "-30px", alpha: 0.42 },
+		{ left: "70%", size: 3, duration: "27s", delay: "-11s", sway: "24px", alpha: 0.3 },
+		{ left: "78%", size: 2, duration: "20s", delay: "-7s", sway: "-22px", alpha: 0.4 },
+		{ left: "85%", size: 3, duration: "24s", delay: "-18s", sway: "32px", alpha: 0.28 },
+		{ left: "92%", size: 2, duration: "16s", delay: "-3s", sway: "-28px", alpha: 0.46 },
+		{ left: "97%", size: 3, duration: "28s", delay: "-22s", sway: "18px", alpha: 0.3 },
+	];
+	return (
+		<div className="ambient-particles">
+			{motes.map((mote) => (
+				<span
+					key={mote.left}
+					style={
+						{
+							left: mote.left,
+							width: mote.size,
+							height: mote.size,
+							animationDuration: mote.duration,
+							animationDelay: mote.delay,
+							"--particle-sway": mote.sway,
+							"--particle-alpha": mote.alpha,
+						} as React.CSSProperties
+					}
+				/>
+			))}
+		</div>
+	);
+}
+
 function SiteLink({ to, children }: { to: string; children: ReactNode }): React.JSX.Element {
 	return (
 		<NavLink
@@ -161,7 +202,7 @@ function AccountLink({ pending, signedIn }: { pending: boolean; signedIn: boolea
 		<Link
 			to={signedIn ? "/guilds" : "/sign-in"}
 			className={cn(
-				"bg-primary text-primary-foreground hover:bg-primary-hover rounded-card inline-flex min-h-10 items-center px-4 text-sm font-medium",
+				"bg-primary text-primary-foreground hover:bg-primary-hover rounded-card shine-btn inline-flex min-h-10 items-center px-4 text-sm font-medium",
 				"focus-visible:outline-ring transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2",
 			)}
 		>

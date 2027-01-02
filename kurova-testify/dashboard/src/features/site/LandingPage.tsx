@@ -159,11 +159,15 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 
 				<div
 					ref={composerRef}
-					className="rise tilt"
+					className="rise tilt relative"
 					style={
 						{ "--rise-delay": "180ms", "--rise-distance": "20px", "--rise-duration": "700ms" } as React.CSSProperties
 					}
 				>
+					<div aria-hidden="true" className="composer-orbit">
+						<span />
+						<span />
+					</div>
 					<Composer palette={palette} featuresOff={featuresOff} prefix={prefix} />
 				</div>
 			</section>
@@ -182,7 +186,10 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 						return (
 							<Reveal as="li" key={feature.look} delayMs={[0, 60, 110, 150][index] ?? 150}>
 								<Card className="spotlight flex h-full flex-col gap-3" onPointerMove={spotlight}>
-									<span className="rounded-field bg-muted hover-pop flex size-10 items-center justify-center">
+									<span
+										className="rounded-field bg-muted hover-pop float-icon flex size-10 items-center justify-center"
+										style={{ animationDelay: `${String(index * -1.3)}s` }}
+									>
 										<Icon size={20} aria-hidden="true" className={look.tint} />
 									</span>
 									<h3 className={CARD_HEADING}>{t(feature.titleKey)}</h3>
@@ -222,22 +229,24 @@ function spotlight(event: React.PointerEvent<HTMLDivElement>): void {
 	event.currentTarget.style.setProperty("--spot-y", `${String(((event.clientY - box.top) / box.height) * 100)}%`);
 }
 
-/** Every command name drifting past, twice over so the loop never shows a seam. */
+/** Every command name drifting past in two counter-flowing rows, doubled so the loop never shows a seam. */
 function CommandMarquee({ palette }: { palette: readonly { name: string }[] }): React.JSX.Element | null {
 	if (palette.length === 0) return null;
-	const names = palette.slice(0, 28);
+	const rows = [palette.slice(0, 28), palette.slice(28, 56).length > 0 ? palette.slice(28, 56) : palette.slice(0, 28)];
 	return (
-		<div aria-hidden="true" className="marquee border-border/60 border-y py-3">
-			<div className="marquee-track">
-				{[...names, ...names].map((command, index) => (
-					<span
-						key={`${command.name}-${String(index)}`}
-						className="marquee-chip bg-muted text-muted-foreground border-border rounded-chip border px-2.5 py-1 font-mono text-xs whitespace-nowrap"
-					>
-						/{command.name}
-					</span>
-				))}
-			</div>
+		<div aria-hidden="true" className="marquee border-border/60 flex flex-col gap-2 border-y py-3">
+			{rows.map((names, row) => (
+				<div key={row} className="marquee-track" data-reverse={row === 1 ? "true" : undefined}>
+					{[...names, ...names].map((command, index) => (
+						<span
+							key={`${command.name}-${String(index)}`}
+							className="marquee-chip bg-muted text-muted-foreground border-border rounded-chip border px-2.5 py-1 font-mono text-xs whitespace-nowrap"
+						>
+							/{command.name}
+						</span>
+					))}
+				</div>
+			))}
 		</div>
 	);
 }
