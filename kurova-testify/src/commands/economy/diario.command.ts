@@ -3,15 +3,15 @@ import { KV_EMOJIS } from "@config/emojis";
 import { defineCommand } from "@core/command";
 import { claimReward, getAccount, updateAccount } from "@database/repositories/economyRepository";
 import { awardXp, getLevelSettings } from "@database/repositories/levelRepository";
-import { container, divider, replyAsBuilt, sectionWithThumbnail, text } from "@lib/discord";
+import { container, divider, replyAsBuilt, text } from "@lib/discord";
 import type { ContainerPart } from "@lib/discord";
-import { dailyThumbAttachment, formatOldCoins, lembreteRow, randomBetween, tempoRestante } from "@lib/economy";
+import { formatOldCoins, lembreteRow, randomBetween, tempoRestante } from "@lib/economy";
 import { applyLevelRewards, normaliseSettings } from "@lib/levelling";
 
 /**
  * The old /daily, exactly: fixed 100 moedas (100.000 at the current scale), +5% bonus
- * every 3rd streak day, 15–25 XP, 48h window to keep the streak, hourglass thumbnail
- * and the reminder button. /diario is the current name; /daily stays as the alias.
+ * every 3rd streak day, 15–25 XP, 48h window to keep the streak and the reminder
+ * button. /diario is the current name; /daily stays as the alias.
  */
 const DAILY_VALOR = 100_000;
 const DAILY_COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -111,12 +111,11 @@ export default defineCommand({
 			parts: [
 				cabecalhoDaily(),
 				divider({ spacer: true }),
-				sectionWithThumbnail(
+				text(
 					"Você coletou sua **recompensa diária** com sucesso!\n" +
 						`${recompensas}\n` +
 						"Você pode ver seu **saldo** utilizando o comando /saldo.\n" +
 						`${KV_EMOJIS.canal} moedas foram para sua **carteira** — use /depositar para guardar no banco!`,
-					"attachment://daily.png",
 				),
 				divider({ spacer: true }),
 				text(sequenciaTexto),
@@ -130,7 +129,6 @@ export default defineCommand({
 		});
 		await replyAsBuilt(interaction, {
 			components: [panel],
-			files: [dailyThumbAttachment()],
 			flags: MessageFlags.IsComponentsV2,
 		});
 	},
