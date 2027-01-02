@@ -21,13 +21,44 @@ import {
 
 const MAX_TRANSACTIONS = 50;
 
+/**
+ * Accounts created before a field existed come back without it (schema defaults
+ * only apply on insert), so every numeric/array field is normalised on read.
+ */
+function normaliseAccount(account: EconomyAccount): EconomyAccount {
+	const numero = (value: number | undefined, fallback: number) =>
+		typeof value === "number" && Number.isFinite(value) ? value : fallback;
+	account.wallet = numero(account.wallet, 0);
+	account.bank = numero(account.bank, 0);
+	account.careerLevel = numero(account.careerLevel, 1);
+	account.careerXp = numero(account.careerXp, 0);
+	account.robAttempts = numero(account.robAttempts, 0);
+	account.robSuccesses = numero(account.robSuccesses, 0);
+	account.robbedTotal = numero(account.robbedTotal, 0);
+	account.dailyStreak = numero(account.dailyStreak, 0);
+	account.lotteryTickets = numero(account.lotteryTickets, 0);
+	account.petLevel = numero(account.petLevel, 1);
+	account.petXp = numero(account.petXp, 0);
+	account.investShares = numero(account.investShares, 0);
+	account.investAvgPrice = numero(account.investAvgPrice, 0);
+	account.slotsPresetComprados = numero(account.slotsPresetComprados, 0);
+	account.transactions ??= [];
+	account.ownedThemes ??= [];
+	account.ownedBanners ??= [];
+	account.ownedDecoracoes ??= [];
+	account.ownedFundos ??= [];
+	account.presets ??= [];
+	account.equippedTheme ??= "padrao";
+	return account;
+}
+
 export async function getAccount(userId: string): Promise<EconomyAccount> {
 	const account = await Economy.findOneAndUpdate(
 		{ userId },
 		{ $setOnInsert: { userId } },
 		{ upsert: true, returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount;
+	return normaliseAccount(account as EconomyAccount);
 }
 
 export async function credit(userId: string, amount: number, label: string): Promise<EconomyAccount> {

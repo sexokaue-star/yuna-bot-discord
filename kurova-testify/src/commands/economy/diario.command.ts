@@ -52,7 +52,8 @@ export default defineCommand({
 			return;
 		}
 
-		const sequencia = ultimo !== 0 && agora - ultimo <= JANELA_SEQUENCIA_MS ? before.dailyStreak + 1 : 1;
+		const sequencia =
+			ultimo !== 0 && agora - ultimo <= JANELA_SEQUENCIA_MS ? (before.dailyStreak ?? 0) + 1 : 1;
 		const bonus = sequencia % DIAS_PARA_BONUS === 0;
 		const valor = bonus ? Math.round(DAILY_VALOR * 1.05) : DAILY_VALOR;
 		const result = await claimReward(userId, "lastDailyAt", DAILY_COOLDOWN_MS, valor, "/daily");
