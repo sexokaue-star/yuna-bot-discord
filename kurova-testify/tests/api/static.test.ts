@@ -188,6 +188,27 @@ describe("serveDashboard", () => {
 		}
 	});
 
+	/** A page kept from before a deploy names hashed files this build deleted; it gets today's file, not a naked page. */
+	it("answers a stale hashed asset with the current build's file, unstored", async () => {
+		writeFileSync(join(root, "assets", "app-newhash1.css"), "body{}");
+		const app = appFor();
+
+		const css = await app.request("/assets/app-oldhash1.css");
+		expect(css.status).toBe(200);
+		expect(css.headers.get("cache-control")).toBe("no-store");
+		expect(css.headers.get("content-type")).toContain("text/css");
+		expect(await css.text()).toBe("body{}");
+
+		const script = await app.request("/assets/index-oldhash1.js");
+		expect(script.status).toBe(200);
+		expect(await script.text()).toBe("console.log(1)");
+
+		// The owner console's chunk is never handed out this way, and an unknown name stays missing.
+		writeFileSync(join(root, "assets", "OwnerPage-newhash1.js"), "secret");
+		expect((await appFor().request("/assets/OwnerPage-oldhash1.js")).status).toBe(404);
+		expect((await app.request("/assets/nope-oldhash1.css")).status).toBe(404);
+	});
+
 	/** `extname("/.env")` is empty, so a scanner asking for one was handed the app with a 200, as if it had found it. */
 	it.each(["/.env", "/%2eenv", "/.git/config", "/guilds/1/.env", "/.well-known/nothing", "/wp-login.php/"])(
 		"answers a hidden file with a 404 rather than the page: %s",
@@ -212,7 +233,7 @@ describe("serveDashboard", () => {
 
 		expect(response.status).toBe(200);
 		expect(await response.text()).toContain("id=root");
-		expect(response.headers.get("cache-control")).toBe("no-cache");
+		expect(response.headers.get("cache-control")).toBe("no-store");
 	});
 
 	/** A source map left in a build once let anybody browse the dashboard's original source tree in DevTools. */
@@ -662,7 +683,7 @@ describe("the help articles as pages", () => {
 		const page = await response.text();
 
 		expect(response.status).toBe(200);
-		expect(response.headers.get("cache-control")).toBe("no-cache");
+		expect(response.headers.get("cache-control")).toBe("no-store");
 		expect(response.headers.get("x-robots-tag")).toBeNull();
 		expect(page).toContain("<title>Adding Helper to your server · Discord bot docs · Helper</title>");
 		expect(page).toContain(

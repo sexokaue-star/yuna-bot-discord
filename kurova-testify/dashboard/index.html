@@ -15,6 +15,15 @@
 		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/manifest.webmanifest" />
 		<title>Kurova</title>
+		<!-- Critical fallback, before the built stylesheet: if that file ever fails to load, the page
+		     still reads as Kurova instead of naked serif text. The built CSS overrides all of this. -->
+		<style>
+			html{background:#1c1c1c;color:#f5f5f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+			body{margin:0}
+			a{color:inherit}
+			#root,.boot{max-width:72rem;margin:0 auto;padding:1rem}
+			@media(prefers-color-scheme:light){html{background:#f5f5f5;color:#111}}
+		</style>
 	</head>
 	<body>
 		<div class="status-bar-edge md:hidden" aria-hidden="true"></div>

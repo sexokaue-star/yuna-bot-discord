@@ -99,6 +99,27 @@ export function resolveAsset(root: string, pathname: string, files = builtFiles(
 	return files.has(wanted) && extname(wanted) !== "" ? join(root, ...wanted.split("/")) : null;
 }
 
+/**
+ * The current build's file for a hashed name an older page still asks for, so a tab or cache holding
+ * yesterday's HTML gets today's stylesheet instead of a naked page after a deploy. Only script and
+ * style, only a name the build holds, and never the owner console's chunk.
+ */
+export function staleAsset(root: string, pathname: string, files = builtFiles(root)): string | null {
+	const match = /^\/assets\/([\w-]+)\.(css|js)$/.exec(pathname);
+	if (match === null) return null;
+	const [, stem, extension] = match;
+	// Every split of name and hash is tried; only an unambiguous single match is served.
+	const candidates = new Set<string>();
+	for (let at = stem!.indexOf("-"); at > 0; at = stem!.indexOf("-", at + 1)) {
+		const name = stem!.slice(0, at);
+		if (name === "OwnerPage") continue;
+		for (const file of files) {
+			if (file.startsWith(`assets/${name}-`) && file.endsWith(`.${extension}`)) candidates.add(file);
+		}
+	}
+	return candidates.size === 1 ? join(root, ...[...candidates][0]!.split("/")) : null;
+}
+
 function safeDecode(pathname: string): string | null {
 	try {
 		return decodeURIComponent(pathname);
@@ -336,12 +357,27 @@ export function serveDashboard(
 			return context.body(new Uint8Array(body));
 		}
 
+		// A page from before the last deploy asks for hashed names this build no longer holds; answer
+		// with the current file, unstored, rather than leaving that page unstyled.
+		const stale = staleAsset(root, context.req.path, files);
+		if (stale !== null) {
+			context.header("Cache-Control", "no-store");
+			const type = TYPES[extname(stale)] ?? "application/octet-stream";
+			context.header("Content-Type", type);
+			const body =
+				SHRINKS.test(type) && asGzip(context)
+					? await squeezed.get(stale, async () => gzipped(await readFile(stale)))
+					: await readFile(stale);
+			return context.body(new Uint8Array(body));
+		}
+
 		// A missing file is a 404: answering `/favicon.ico` with the page hands a home-screen icon an HTML document.
 		// `extname` finds nothing in `/.env` or `/.git/config`, so a dot file or folder is looked for by itself.
 		const isFile = context.req.path.includes("/.") || extname(context.req.path) !== "";
 		if (isFile) return missing(context);
 
-		context.header("Cache-Control", "no-cache");
+		// Never stored: a kept page names hashed files the next deploy deletes, and loads unstyled.
+		context.header("Cache-Control", "no-store");
 		const path = context.req.path.length > 1 ? context.req.path.replace(/\/+$/, "") : context.req.path;
 		const guide = guided === null ? null : guideAt(path, guided.source, guided.shell);
 		const page = guide?.kind === "page" ? guide.page : pages.get(path);
