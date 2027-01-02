@@ -1492,3 +1492,95 @@ h3 {
 	scrollbar-width: thin;
 	scrollbar-color: var(--color-border) transparent;
 }
+
+/* Dashboard motion: sidebar cascade, screen depth, rows and stats arrive */
+.dashboard-shell > nav {
+	animation: sidebar-in 520ms var(--ease-out-strong) backwards;
+}
+@keyframes sidebar-in {
+	from {
+		opacity: 0;
+		transform: translateX(-14px);
+	}
+}
+.dashboard-shell > nav ul > li {
+	animation: rise 420ms var(--ease-out-strong) backwards;
+	--rise-distance: 6px;
+}
+.dashboard-shell > nav ul > li:nth-child(2) {
+	animation-delay: 35ms;
+}
+.dashboard-shell > nav ul > li:nth-child(3) {
+	animation-delay: 65ms;
+}
+.dashboard-shell > nav ul > li:nth-child(4) {
+	animation-delay: 90ms;
+}
+.dashboard-shell > nav ul > li:nth-child(5) {
+	animation-delay: 115ms;
+}
+.dashboard-shell > nav ul > li:nth-child(n + 6) {
+	animation-delay: 140ms;
+}
+.dashboard-shell > nav a,
+.dashboard-shell > nav button {
+	transition:
+		transform 180ms var(--ease-out-strong),
+		background-color 150ms ease,
+		color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+	.dashboard-shell > nav a:hover,
+	.dashboard-shell > nav button:hover {
+		transform: translateX(2px);
+	}
+	.dashboard-shell main .hover-lift:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 12px 30px rgb(0 0 0 / 20%);
+	}
+}
+.dashboard-shell main .hover-lift {
+	transition:
+		transform 220ms var(--ease-out-strong),
+		box-shadow 220ms ease,
+		border-color 220ms ease;
+}
+.dashboard-shell main tbody > tr {
+	animation: rise 380ms var(--ease-out-strong) backwards;
+	--rise-distance: 5px;
+}
+.dashboard-shell main tbody > tr:nth-child(2) {
+	animation-delay: 30ms;
+}
+.dashboard-shell main tbody > tr:nth-child(3) {
+	animation-delay: 55ms;
+}
+.dashboard-shell main tbody > tr:nth-child(4) {
+	animation-delay: 80ms;
+}
+.dashboard-shell main tbody > tr:nth-child(n + 5) {
+	animation-delay: 105ms;
+}
+.dashboard-shell main tbody > tr {
+	transition: background-color 150ms ease;
+}
+.dashboard-shell [role="switch"] {
+	transition:
+		transform 180ms var(--ease-out-strong),
+		background-color 200ms ease;
+}
+.dashboard-shell [role="switch"]:active {
+	transform: scale(0.94);
+}
+@media (prefers-reduced-motion: reduce) {
+	:root:not([data-motion="full"]) .dashboard-shell > nav,
+	:root:not([data-motion="full"]) .dashboard-shell > nav ul > li,
+	:root:not([data-motion="full"]) .dashboard-shell main tbody > tr {
+		animation: none !important;
+	}
+}
+:root[data-motion="reduced"] .dashboard-shell > nav,
+:root[data-motion="reduced"] .dashboard-shell > nav ul > li,
+:root[data-motion="reduced"] .dashboard-shell main tbody > tr {
+	animation: none !important;
+}

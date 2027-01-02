@@ -58,7 +58,7 @@ export function AppShell(): React.JSX.Element {
 
 	return (
 		<UndoProvider>
-			<div className="flex min-h-dvh flex-col md:flex-row">
+			<div className="dashboard-shell flex min-h-dvh flex-col md:flex-row">
 				<SkipLink to="content" inert={menuOpen} />
 
 				<MobileNav
