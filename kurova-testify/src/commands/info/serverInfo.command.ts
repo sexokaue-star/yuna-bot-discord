@@ -1,5 +1,5 @@
 import { defineCommand, inGuild } from "@core/command";
-import { replyAsBuilt } from "@lib/discord";
+import { reply } from "@lib/discord";
 import { userInfoLoading } from "@lib/info";
 import { serverInfoCard } from "@lib/info/serverCards.util";
 
@@ -12,9 +12,9 @@ export default defineCommand({
 
 	async run(interaction) {
 		const guild = inGuild(interaction);
-		await replyAsBuilt(interaction, userInfoLoading());
+		await reply(interaction, userInfoLoading(true));
 		const owner = await interaction.client.users.fetch(guild.ownerId).catch(() => null);
-		await replyAsBuilt(
+		await reply(
 			interaction,
 			serverInfoCard({
 				guild,

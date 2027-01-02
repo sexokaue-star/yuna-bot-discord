@@ -12,7 +12,7 @@ export default defineButton({
 		if (!interaction.isStringSelectMenu() || !interaction.guild) return;
 		const guildId = args[0];
 		if (guildId !== interaction.guild.id) throw new UserFacingError("Esse menu não é mais válido.");
-		await interaction.update(userInfoLoading());
+		await interaction.update(userInfoLoading(true));
 		const guild = interaction.guild;
 		if (guild.members.cache.size < guild.memberCount) await guild.members.fetch().catch(() => null);
 		const owner = await client.users.fetch(guild.ownerId).catch(() => null);

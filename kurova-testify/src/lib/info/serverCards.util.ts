@@ -1,11 +1,19 @@
 import { ChannelType, type Guild } from "discord.js";
-import { KV_EMOJIS } from "@config/emojis";
-import { permissionNamesIn } from "@core/language";
-import { customId } from "@core/button";
-import { option, row, select } from "@lib/discord/components.util";
-import { embed } from "@lib/discord/embeds.util";
-import { escapeMarkdown, formatNumber, truncate } from "@lib/format/format.util";
 import { dateLine } from "./userCards.util";
+import { KV_EMOJIS } from "@config/emojis";
+import { customId } from "@core/button";
+import { permissionNamesIn } from "@core/language";
+import { option, row, select } from "@lib/discord/components.util";
+import {
+	container,
+	containerMessage,
+	divider,
+	gallery,
+	sectionWithThumbnail,
+	text,
+} from "@lib/discord/containers.util";
+import { type ContainerPart } from "@lib/discord/discord.types";
+import { escapeMarkdown, formatNumber, truncate } from "@lib/format/format.util";
 
 export type ServerInfoScreen =
 	"info" | "roles" | "channels" | "roleMembers" | "emojis" | "stickers" | "boosters" | "permissions";
@@ -17,8 +25,6 @@ export interface ServerInfoContext {
 	viewerName: string;
 	viewerAvatar: string;
 }
-
-const COLOUR = "#000000";
 
 const OPTIONS: [ServerInfoScreen, string, string, string][] = [
 	["roles", "Cargos", "Visualize os cargos do servidor.", KV_EMOJIS.cargo],
@@ -42,63 +48,43 @@ function menu(ctx: ServerInfoContext, current: ServerInfoScreen) {
 	);
 }
 
-function shell(
-	ctx: ServerInfoContext,
-	screen: ServerInfoScreen,
-	description: string,
-	fields: { name: string; value: string; inline?: boolean }[] = [],
-) {
+function shell(ctx: ServerInfoContext, screen: ServerInfoScreen, body: string) {
 	const { guild } = ctx;
 	const icon = guild.iconURL({ size: 1024 }) ?? undefined;
 	const banner = guild.bannerURL({ size: 1024 }) ?? undefined;
-	return {
-		content: "",
-		embeds: [
-			embed({
-				colour: COLOUR,
-				author: { name: guild.name, ...(icon === undefined ? {} : { iconURL: icon }) },
-				description,
-				fields,
-				...(icon === undefined ? {} : { thumbnail: icon }),
-				...(screen === "info" && banner !== undefined ? { image: banner } : {}),
-				footer: `Comando executado por: ${ctx.viewerName}`,
-				footerIcon: ctx.viewerAvatar,
-			}),
-		],
-		components: [menu(ctx, screen)],
-		allowedMentions: { parse: [] as never[] },
-	};
+	const head = [
+		`-# ${KV_EMOJIS.servidor} servidor  •  informações`,
+		`## ${escapeMarkdown(guild.name)}`,
+		`${KV_EMOJIS.info} **ID:** \`${guild.id}\``,
+	].join("\n");
+	const parts: ContainerPart[] = [
+		icon === undefined ? text(head) : sectionWithThumbnail(head, icon, guild.name),
+		divider(),
+		text(body),
+	];
+	if (screen === "info" && banner !== undefined) parts.push(gallery(banner, guild.name));
+	parts.push(divider(), text(`-# Comando executado por: ${escapeMarkdown(ctx.viewerName)}`), menu(ctx, screen));
+	return { ...containerMessage(container({ parts })), allowedMentions: { parse: [] as never[] } };
 }
-
-const code = (value: string): string => `\`\`\`\n${value}\n\`\`\``;
 
 export function serverInfoCard(ctx: ServerInfoContext) {
 	const { guild } = ctx;
-	return shell(ctx, "info", `${KV_EMOJIS.info} **ID:** \`${guild.id}\``, [
-		{
-			name: `${KV_EMOJIS.perfil} Posse`,
-			value: code(`${ctx.ownerName}\n(${guild.ownerId})`),
-			inline: true,
-		},
-		{ name: `${KV_EMOJIS.clan} Membros`, value: code(String(guild.memberCount)), inline: true },
-		{
-			name: `${KV_EMOJIS.diamante} Impulsos`,
-			value: code(`${String(guild.premiumSubscriptionCount ?? 0)} (Nível ${String(guild.premiumTier)})`),
-			inline: true,
-		},
-		{ name: `${KV_EMOJIS.calendario} Criado em`, value: dateLine(guild.createdAt) },
-	]);
+	const lines = [
+		`${KV_EMOJIS.perfil} **Posse** — ${escapeMarkdown(ctx.ownerName)} (${guild.ownerId})  •  ${KV_EMOJIS.clan} **Membros** — ${formatNumber(guild.memberCount)}  •  ${KV_EMOJIS.diamante} **Impulsos** — ${formatNumber(guild.premiumSubscriptionCount ?? 0)} (Nível ${String(guild.premiumTier)})`,
+		`${KV_EMOJIS.calendario} **Criado em** — ${dateLine(guild.createdAt)}`,
+	].join("\n");
+	return shell(ctx, "info", lines);
 }
 
 function list(values: string[], empty: string): string {
-	return values.length === 0 ? empty : truncate(values.join("\n"), 3_800);
+	return values.length === 0 ? empty : truncate(values.join("\n"), 3_200);
 }
 
 export function serverInfoScreenCard(ctx: ServerInfoContext, screen: ServerInfoScreen) {
 	if (screen === "info") return serverInfoCard(ctx);
 	const { guild } = ctx;
-	let title = "";
-	let body = "";
+	let title: string;
+	let body: string;
 
 	if (screen === "roles") {
 		title = "Cargos";
@@ -148,7 +134,7 @@ export function serverInfoScreenCard(ctx: ServerInfoContext, screen: ServerInfoS
 			.filter((member) => member.premiumSince !== null)
 			.sort((a, b) => (a.premiumSince?.getTime() ?? 0) - (b.premiumSince?.getTime() ?? 0));
 		body = list(
-			boosters.map((member) => `<@${member.id}> — ${dateLine(member.premiumSince as Date)}`),
+			boosters.map((member) => `<@${member.id}> — ${dateLine(member.premiumSince!)}`),
 			"Nenhum impulsionador.",
 		);
 	} else {
