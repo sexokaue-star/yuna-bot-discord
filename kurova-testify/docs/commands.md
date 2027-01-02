@@ -121,21 +121,21 @@
 | `/assalto`       | Assalta um banco. Alto risco, alta recompensa.      | —                                        | —              | —     |
 | `/cassino`       | Aposte seus coins no cassino.                       | `roleta`, `cara-ou-coroa`, `caca-niquel` | —              | —     |
 | `/depositar`     | Deposita coins da carteira no banco.                | —                                        | —              | —     |
-| `/diario`        | Coleta a recompensa diária com sequência de dias.   | —                                        | —              | —     |
+| `/diario`        | Resgate suas moedas do dia.                         | —                                        | —              | —     |
 | `/inventario`    | Mostra seus itens.                                  | —                                        | —              | —     |
 | `/loja`          | Abre a loja de itens da Kurova.                     | —                                        | —              | —     |
 | `/loteria`       | Compre bilhetes e tente a sorte na loteria.         | `comprar`, `sortear`                     | —              | —     |
 | `/mendigar`      | Pede coins na rua.                                  | —                                        | —              | —     |
-| `/mensal`        | Coleta sua recompensa mensal de coins.              | —                                        | —              | —     |
+| `/mensal`        | Resgate suas moedas do mês.                         | —                                        | —              | —     |
 | `/pet`           | Cuide do seu pet.                                   | `adotar`, `alimentar`, `ver`             | —              | —     |
-| `/ranking`       | Ranking dos mais ricos da Kurova.                   | —                                        | —              | —     |
+| `/ranking`       | Veja os membros com mais moedas.                    | —                                        | —              | —     |
 | `/roubar`        | Tenta roubar metade da carteira de outro usuário.   | —                                        | —              | —     |
 | `/sacar`         | Saca coins do banco para a carteira.                | —                                        | —              | —     |
-| `/saldo`         | Mostra sua carteira e seu banco.                    | —                                        | —              | —     |
-| `/semanal`       | Coleta sua recompensa semanal de coins.             | —                                        | —              | —     |
+| `/saldo`         | Veja suas moedas na carteira e no banco.            | —                                        | —              | —     |
+| `/semanal`       | Resgate suas moedas da semana.                      | —                                        | —              | —     |
 | `/tempos-espera` | Mostra quanto falta para cada recompensa.           | —                                        | —              | —     |
 | `/tesouro`       | Procura um tesouro escondido.                       | —                                        | —              | —     |
-| `/top`           | Mostra o ranking de coins.                          | —                                        | —              | —     |
+| `/top`           | Veja os membros com mais moedas.                    | —                                        | —              | —     |
 | `/trabalhar`     | Trabalha e ganha coins.                             | —                                        | —              | —     |
 | `/transferir`    | Transfere coins da sua carteira para outro usuário. | —                                        | —              | —     |
 

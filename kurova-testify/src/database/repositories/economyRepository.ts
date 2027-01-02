@@ -126,6 +126,13 @@ export async function topAccounts(limit: number): Promise<EconomyAccount[]> {
 	return accounts;
 }
 
+export async function listWalletAccounts(): Promise<EconomyAccount[]> {
+	const accounts = await Economy.find({ wallet: { $gt: 0 } })
+		.sort({ wallet: -1 })
+		.lean();
+	return accounts as EconomyAccount[];
+}
+
 export async function setProfession(userId: string, profession: string): Promise<EconomyAccount> {
 	await getAccount(userId);
 	const account = await Economy.findOneAndUpdate(

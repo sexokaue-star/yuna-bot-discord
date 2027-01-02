@@ -1,20 +1,15 @@
-import { defineCommand } from "@core/command";
-import { topAccounts } from "@database/repositories/economyRepository";
+import { defineCommand, inGuild } from "@core/command";
 import { replyAsBuilt } from "@lib/discord";
-import { economyEmbed, fmt } from "@lib/economy";
+import { buildTopMessage } from "@lib/economy";
 
 export default defineCommand({
 	name: "ranking",
-	description: "Ranking dos mais ricos da Kurova.",
+	description: "Veja os membros com mais moedas.",
 	category: "economy",
 	guildOnly: true,
 	async run(interaction) {
-		const accounts = await topAccounts(10);
-		const lines = accounts.map(
-			(account, index) => `**#${index + 1}** <@${account.userId}> — ${fmt(account.wallet + account.bank)} coins`,
-		);
-		await replyAsBuilt(interaction, {
-			embeds: [economyEmbed("Ranking de coins", lines.join("\n") || "Ninguém tem coins ainda.", "-# Carteira + banco")],
-		});
+		const guild = inGuild(interaction);
+		await interaction.deferReply();
+		await replyAsBuilt(interaction, await buildTopMessage(guild, 1));
 	},
 });

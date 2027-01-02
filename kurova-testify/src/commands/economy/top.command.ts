@@ -1,11 +1,10 @@
-import { defineCommand } from "@core/command";
-import { topAccounts } from "@database/repositories/economyRepository";
+import { defineCommand, inGuild } from "@core/command";
 import { replyAsBuilt } from "@lib/discord";
-import { renderTopCard } from "@lib/economy";
+import { buildTopMessage } from "@lib/economy";
 
 export default defineCommand({
 	name: "top",
-	description: "Mostra o ranking de coins.",
+	description: "Veja os membros com mais moedas.",
 	category: "economy",
 	guildOnly: true,
 	options: [
@@ -16,16 +15,9 @@ export default defineCommand({
 			choices: [{ name: "coins", value: "coins" }],
 		},
 	],
-	async run(interaction, client) {
+	async run(interaction) {
+		const guild = inGuild(interaction);
 		await interaction.deferReply();
-		const accounts = await topAccounts(10);
-		const rows = await Promise.all(
-			accounts.map(async (account) => {
-				const user = await client.users.fetch(account.userId).catch(() => null);
-				return { name: user?.username ?? account.userId, total: account.wallet + account.bank };
-			}),
-		);
-		const card = await renderTopCard(rows.length > 0 ? rows : [{ name: "ninguém ainda", total: 0 }]);
-		await replyAsBuilt(interaction, { files: [card] });
+		await replyAsBuilt(interaction, await buildTopMessage(guild, 1));
 	},
 });
