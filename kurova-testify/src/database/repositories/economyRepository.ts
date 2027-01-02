@@ -55,6 +55,26 @@ export async function claimReward(
 	return { account: null, nextAt: new Date((last?.getTime() ?? Date.now()) + cooldownMs) };
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+
+/** Puts the daily/weekly/monthly claims back in reach, keeping the daily streak window alive. */
+export async function resetRewardCooldowns(userId: string): Promise<EconomyAccount> {
+	await getAccount(userId);
+	const now = Date.now();
+	const account = await Economy.findOneAndUpdate(
+		{ userId },
+		{
+			$set: {
+				lastDailyAt: new Date(now - 25 * HOUR_MS),
+				lastWeeklyAt: new Date(now - (7 * 24 + 1) * HOUR_MS),
+				lastMonthlyAt: new Date(now - (30 * 24 + 1) * HOUR_MS),
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount;
+}
+
 export async function deposit(userId: string, amount: number): Promise<EconomyAccount | null> {
 	const account = await Economy.findOneAndUpdate(
 		{ userId, wallet: { $gte: amount } },
