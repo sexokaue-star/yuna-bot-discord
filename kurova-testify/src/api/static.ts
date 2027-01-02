@@ -194,6 +194,7 @@ function headed(
 		const described = {
 			...card,
 			description: page.description?.replaceAll("{bot}", () => card.name) ?? card.description,
+			...(page.lang === undefined ? {} : { locale: page.lang.replace("-", "_") }),
 		};
 		const shown = withPreview(
 			index,

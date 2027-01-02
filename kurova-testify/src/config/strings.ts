@@ -78,6 +78,6 @@ export const strings = {
 	site: {
 		/** The home page's description in a search result and a pasted link's card, kept under 160 characters. */
 		preview: (bot: string): string =>
-			`${bot} deixa seu servidor do seu jeito: moderação, níveis, tickets, sorteios e mais, com um painel web.`,
+			`${bot} deixa seu servidor do seu jeito: moderação, níveis, tickets, sorteios, economia e mais, com painel web em nove idiomas.`,
 	},
 } as const;

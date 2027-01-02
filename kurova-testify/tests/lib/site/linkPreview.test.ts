@@ -89,7 +89,7 @@ describe("withPreview", () => {
 		const description = strings.site.preview("Kurova");
 
 		expect(description.length).toBeLessThan(160);
-		expect(description).toMatch(/^Kurova deixa seu servidor do seu jeito: .*painel web\.$/);
+		expect(description).toMatch(/^Kurova deixa seu servidor do seu jeito: .*painel web em nove idiomas\.$/);
 	});
 
 	it("leaves a shell with no head alone", () => {
@@ -99,7 +99,7 @@ describe("withPreview", () => {
 
 describe("readLinkPreview", () => {
 	/** WebP is what the dashboard draws, but not every site that unfurls a link can read it. */
-	it("shows the bot's banner as a PNG across the card, at the page's own address", async () => {
+	it("shows the site's own banner across the card, at the page's own address", async () => {
 		const client = readyClient(BANNER);
 
 		const read = await readLinkPreview(client, ENV, "/docs");
@@ -107,10 +107,14 @@ describe("readLinkPreview", () => {
 		expect(read).toEqual({
 			name: "Helper",
 			description: expect.stringContaining("Helper deixa seu servidor do seu jeito") as unknown,
-			imageUrl: BANNER,
+			imageUrl: "https://bot.example/og.png",
 			wide: true,
 			url: "https://bot.example/docs",
 			clientId: "1",
+			imageWidth: 1200,
+			imageHeight: 630,
+			imageAlt: "Helper — Seu servidor, do seu jeito.",
+			locale: "pt_BR",
 		});
 		expect(bannerURL).toHaveBeenCalledWith({ extension: "png", size: 1024, forceStatic: true });
 	});
@@ -131,19 +135,20 @@ describe("readLinkPreview", () => {
 		]);
 	});
 
-	it("falls back to the bot's picture beside the text when it has no banner", async () => {
-		expect(await readLinkPreview(readyClient(null), ENV, "/")).toMatchObject({ imageUrl: PICTURE, wide: false });
+	it("falls back to the bot's picture beside the text when no public address is set", async () => {
+		const local = { ...ENV, DASHBOARD_BASE_URL: undefined } as Env;
+		expect(await readLinkPreview(readyClient(null), local, "/")).toMatchObject({ imageUrl: PICTURE, wide: false });
 	});
 
 	/** The page waits for the card, so a Discord that never answers must not keep anybody from the site. */
-	it("answers with the name alone when the bot's profile does not arrive in time", async () => {
+	it("still shows the site banner when the bot's profile does not arrive in time", async () => {
 		jest.useFakeTimers();
 		jest.mocked(botIdentity).mockReturnValue(new Promise(() => undefined));
 
 		const pending = readLinkPreview(readyClient(BANNER), ENV, "/");
 		await jest.advanceTimersByTimeAsync(PREVIEW_WAIT_MS);
 
-		await expect(pending).resolves.toMatchObject({ name: "Helper", imageUrl: null, wide: false });
+		await expect(pending).resolves.toMatchObject({ name: "Helper", imageUrl: "https://bot.example/og.png", wide: true });
 		jest.useRealTimers();
 	});
 });

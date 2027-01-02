@@ -16,6 +16,12 @@ export interface LinkPreview {
 	url: string | null;
 	/** The bot's application id, once Discord has said, for the invite link the home page offers. */
 	clientId: string | null;
+	/** The card image's size and words, when the site serves its own banner. */
+	imageWidth?: number;
+	imageHeight?: number;
+	imageAlt?: string;
+	/** The page's language as `pt_BR`, for the card's locale. */
+	locale?: string;
 }
 
 /** Long enough for a cached profile, short enough that a slow Discord never holds up the page. */
@@ -41,8 +47,16 @@ function previewTags(preview: LinkPreview, title = preview.name): string {
 		["name", "twitter:description", preview.description],
 	];
 	if (preview.url !== null) tags.push(["property", "og:url", preview.url]);
+	if (preview.locale !== undefined) tags.push(["property", "og:locale", preview.locale]);
 	if (preview.imageUrl !== null) {
 		tags.push(["property", "og:image", preview.imageUrl], ["name", "twitter:image", preview.imageUrl]);
+		if (preview.imageWidth !== undefined)
+			tags.push(["property", "og:image:width", String(preview.imageWidth)]);
+		if (preview.imageHeight !== undefined)
+			tags.push(["property", "og:image:height", String(preview.imageHeight)]);
+		if (preview.imageUrl.endsWith(".png")) tags.push(["property", "og:image:type", "image/png"]);
+		if (preview.imageAlt !== undefined)
+			tags.push(["property", "og:image:alt", preview.imageAlt], ["name", "twitter:image:alt", preview.imageAlt]);
 	}
 	return tags.map(([kind, key, value]) => `<meta ${kind}="${key}" content="${escapeHtml(value)}" />`).join("\n\t\t");
 }
@@ -89,13 +103,24 @@ export async function readLinkPreview(client: TestifyClient, env: Env, path: str
 			? (identity?.avatarUrl ?? null)
 			: user.displayAvatarURL({ extension: "png", size: 512, forceStatic: true });
 
+	// The site's own banner says what the bot is; the profile banner is only a fallback.
+	const own = env.DASHBOARD_BASE_URL === undefined ? null : pageUrl(env, "/og.png");
+
 	return {
 		name,
 		description: strings.site.preview(name),
-		imageUrl: banner ?? picture,
-		wide: banner !== null && banner !== undefined,
+		imageUrl: own ?? banner ?? picture,
+		wide: own !== null || (banner !== null && banner !== undefined),
 		url: pageUrl(env, path),
 		clientId: identity?.id ?? null,
+		...(own === null
+			? {}
+			: {
+					imageWidth: 1200,
+					imageHeight: 630,
+					imageAlt: `${name} — Seu servidor, do seu jeito.`,
+				}),
+		locale: "pt_BR",
 	};
 }
 
