@@ -12,6 +12,7 @@ import { useBot } from "@/features/auth/useBot";
 import { useMe } from "@/features/auth/useMe";
 import { commandTotal, withoutSwitchedOff } from "@/features/docs/commandList.utils";
 import { Composer } from "@/features/site/components/Composer";
+import { Reveal } from "@/features/site/components/Reveal";
 import { LanguageLinks } from "@/features/site/components/LanguageLinks";
 import { paletteFrom } from "@/features/site/composer.utils";
 import {
@@ -38,7 +39,7 @@ const SECONDARY = cn(
 );
 const SECTION_TITLE = "font-display text-2xl leading-tight font-bold tracking-tight";
 /** The chip the dashboard's Commands screen shows a command in, so a name reads the same on both. */
-const COMMAND_CHIP = "bg-muted text-muted-foreground rounded-chip px-2 py-0.5 font-mono text-xs";
+const COMMAND_CHIP = "bg-muted text-muted-foreground rounded-chip chip-lift px-2 py-0.5 font-mono text-xs";
 /** A command named inside a sentence, as the docs set inline code. */
 const INLINE_CODE = <code className="bg-muted rounded-chip px-1 py-0.5 font-mono text-[0.85em] whitespace-nowrap" />;
 const TEXT_LINK = cn(INLINE_TARGET, "hover:text-accent group gap-2 text-sm font-medium");
@@ -71,54 +72,76 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 		<div className="mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6">
 			<section
 				aria-labelledby="landing-title"
-				className="grid items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20 [&>*]:min-w-0"
+				className="relative grid items-center gap-6 overflow-x-clip py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-20 [&>*]:min-w-0"
 			>
+				<HeroShards />
 				<div className="flex flex-col gap-6">
 					{erased && (
 						<p role="status" className="bg-card border-border rounded-card max-w-none border px-4 py-3 text-sm">
 							{t(analyticsLeft ? "account.erasedAnalyticsLeft" : "account.erased")}
 						</p>
 					)}
-					<SectionHeading>{t("landing.eyebrow")}</SectionHeading>
+					<div className="rise" style={{ "--rise-distance": "8px", "--rise-duration": "500ms" } as React.CSSProperties}>
+						<SectionHeading>{t("landing.eyebrow")}</SectionHeading>
+					</div>
 					<h1
 						id="landing-title"
-						className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+						className="font-display rise text-4xl leading-[1.05] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+						style={
+							{ "--rise-delay": "70ms", "--rise-distance": "16px", "--rise-duration": "650ms" } as React.CSSProperties
+						}
 					>
 						{t("landing.title")}
 					</h1>
-					<p className="text-muted-foreground max-w-xl text-lg text-pretty">{t("landing.lede")}</p>
+					<p
+						className="text-muted-foreground rise max-w-xl text-lg text-pretty"
+						style={{ "--rise-delay": "150ms", "--rise-distance": "10px" } as React.CSSProperties}
+					>
+						{t("landing.lede")}
+					</p>
 
-					{site.isPending || site.data?.dashboard === true ? (
-						<SignedInAware invite={invite} name={name} />
-					) : (
-						<div className="flex flex-wrap gap-3">
-							{invite !== null && (
-								<a href={invite} className={PRIMARY_LINK}>
-									{t("landing.invite")}
-								</a>
-							)}
-							<Link to="/docs" className={SECONDARY}>
-								{t("site.docs")}
-							</Link>
-						</div>
-					)}
+					<div className="rise" style={{ "--rise-delay": "220ms", "--rise-distance": "8px" } as React.CSSProperties}>
+						{site.isPending || site.data?.dashboard === true ? (
+							<SignedInAware invite={invite} name={name} />
+						) : (
+							<div className="flex flex-wrap gap-3">
+								{invite !== null && (
+									<a href={invite} className={PRIMARY_LINK}>
+										{t("landing.invite")}
+									</a>
+								)}
+								<Link to="/docs" className={SECONDARY}>
+									{t("site.docs")}
+								</Link>
+							</div>
+						)}
+					</div>
 				</div>
 
-				<Composer palette={palette} featuresOff={featuresOff} prefix={prefix} />
+				<div
+					className="rise"
+					style={
+						{ "--rise-delay": "180ms", "--rise-distance": "20px", "--rise-duration": "700ms" } as React.CSSProperties
+					}
+				>
+					<Composer palette={palette} featuresOff={featuresOff} prefix={prefix} />
+				</div>
 			</section>
 
 			<section aria-labelledby="landing-features" className="flex flex-col gap-6 py-10">
-				<h2 id="landing-features" className={SECTION_TITLE}>
-					{t("landing.featuresTitle")}
-				</h2>
+				<Reveal>
+					<h2 id="landing-features" className={SECTION_TITLE}>
+						{t("landing.featuresTitle")}
+					</h2>
+				</Reveal>
 				<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [&>li]:min-w-0">
-					{features.map((feature) => {
+					{features.map((feature, index) => {
 						const look = featureLook(feature.look);
 						const Icon = look.icon;
 						return (
-							<li key={feature.look}>
+							<Reveal as="li" key={feature.look} delayMs={[0, 60, 110, 150][index] ?? 150}>
 								<Card className="flex h-full flex-col gap-3">
-									<span className="rounded-field bg-muted flex size-10 items-center justify-center">
+									<span className="rounded-field bg-muted hover-pop flex size-10 items-center justify-center">
 										<Icon size={20} aria-hidden="true" className={look.tint} />
 									</span>
 									<h3 className={CARD_HEADING}>{t(feature.titleKey)}</h3>
@@ -131,7 +154,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 										))}
 									</ul>
 								</Card>
-							</li>
+							</Reveal>
 						);
 					})}
 				</ul>
@@ -148,6 +171,38 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 			<Questions dashboard={dashboard} />
 
 			<LanguageLinks />
+		</div>
+	);
+}
+
+/** Silver shards behind the hero, drifting at different speeds so they never move as one. */
+function HeroShards(): React.JSX.Element {
+	const shards = [
+		{ left: "4%", top: "6%", size: 54, turn: "-18deg", duration: "9s" },
+		{ left: "42%", top: "2%", size: 30, turn: "24deg", duration: "7s" },
+		{ left: "88%", top: "12%", size: 72, turn: "12deg", duration: "11s" },
+		{ left: "70%", top: "78%", size: 40, turn: "-30deg", duration: "8s" },
+		{ left: "12%", top: "84%", size: 26, turn: "40deg", duration: "6.5s" },
+		{ left: "96%", top: "62%", size: 24, turn: "-8deg", duration: "7.5s" },
+	];
+	return (
+		<div aria-hidden="true" className="pointer-events-none absolute inset-0">
+			{shards.map((shard) => (
+				<span
+					key={shard.left + shard.top}
+					className="tri"
+					style={
+						{
+							left: shard.left,
+							top: shard.top,
+							width: shard.size,
+							height: shard.size,
+							"--tri-turn": shard.turn,
+							"--tri-duration": shard.duration,
+						} as React.CSSProperties
+					}
+				/>
+			))}
 		</div>
 	);
 }
@@ -190,12 +245,14 @@ function GettingStarted({
 
 	return (
 		<section aria-labelledby="landing-start" className="flex flex-col gap-6 py-10">
-			<h2 id="landing-start" className={SECTION_TITLE}>
-				{t("landing.start.title")}
-			</h2>
+			<Reveal>
+				<h2 id="landing-start" className={SECTION_TITLE}>
+					{t("landing.start.title")}
+				</h2>
+			</Reveal>
 			<ol className="grid gap-4 md:grid-cols-3 [&>li]:min-w-0">
 				{steps.map((step, index) => (
-					<li key={step.title}>
+					<Reveal as="li" key={step.title} delayMs={[0, 70, 130][index] ?? 130}>
 						<Card className="flex h-full flex-col gap-2">
 							<span aria-hidden="true" className="text-muted-foreground font-mono text-xs tabular-nums">
 								{index + 1}
@@ -209,7 +266,7 @@ function GettingStarted({
 								</a>
 							)}
 						</Card>
-					</li>
+					</Reveal>
 				))}
 			</ol>
 		</section>
@@ -222,39 +279,43 @@ function Questions({ dashboard }: { dashboard: boolean }): React.JSX.Element {
 
 	return (
 		<section aria-labelledby="landing-questions" className="flex flex-col gap-6 py-10">
-			<h2 id="landing-questions" className={SECTION_TITLE}>
-				{t("landing.faq.title")}
-			</h2>
-			<DividedList className="bg-card">
-				{questions.map((question) => (
-					<li key={question.questionKey}>
-						<details className="group">
-							<summary
-								className={cn(
-									"flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 marker:content-none",
-									"hover:bg-muted/60 rounded-field font-medium transition-colors duration-150",
-									"focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
-								)}
-							>
-								{t(question.questionKey)}
-								<ChevronDown
-									size={16}
-									aria-hidden="true"
-									className="text-muted-foreground shrink-0 transition-transform duration-200 ease-out group-open:rotate-180"
-								/>
-							</summary>
-							<p className="text-muted-foreground max-w-3xl px-4 pb-4 text-sm">
-								<Trans
-									i18nKey={question.answerKey}
-									components={{
-										privacy: <Link to="/privacy" className="hover:text-foreground underline" />,
-									}}
-								/>
-							</p>
-						</details>
-					</li>
-				))}
-			</DividedList>
+			<Reveal>
+				<h2 id="landing-questions" className={SECTION_TITLE}>
+					{t("landing.faq.title")}
+				</h2>
+			</Reveal>
+			<Reveal delayMs={60}>
+				<DividedList className="bg-card">
+					{questions.map((question) => (
+						<li key={question.questionKey}>
+							<details className="group">
+								<summary
+									className={cn(
+										"flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 marker:content-none",
+										"hover:bg-muted/60 rounded-field font-medium transition-colors duration-150",
+										"focus-visible:outline-ring focus-visible:outline-2 focus-visible:-outline-offset-2",
+									)}
+								>
+									{t(question.questionKey)}
+									<ChevronDown
+										size={16}
+										aria-hidden="true"
+										className="text-muted-foreground shrink-0 transition-transform duration-200 [transition-timing-function:var(--ease-out-strong)] group-open:rotate-180"
+									/>
+								</summary>
+								<p className="text-muted-foreground max-w-3xl px-4 pb-4 text-sm">
+									<Trans
+										i18nKey={question.answerKey}
+										components={{
+											privacy: <Link to="/privacy" className="hover:text-foreground underline" />,
+										}}
+									/>
+								</p>
+							</details>
+						</li>
+					))}
+				</DividedList>
+			</Reveal>
 			<Link to="/docs/faq" className={cn(TEXT_LINK, "self-start")}>
 				{t("landing.faq.more")}
 				<ArrowRight size={14} aria-hidden="true" className={ARROW} />

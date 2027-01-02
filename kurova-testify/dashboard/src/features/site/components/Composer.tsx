@@ -152,7 +152,7 @@ function History(): React.JSX.Element {
 
 function Menu({ commands, typed }: { commands: readonly PaletteCommand[]; typed: string }): React.JSX.Element {
 	return (
-		<ul className="bg-popover border-border rounded-field absolute inset-x-4 bottom-[4.5rem] flex flex-col overflow-hidden border py-1 text-sm">
+		<ul className="bg-popover border-border rounded-field motion-pop absolute inset-x-4 bottom-[4.5rem] flex origin-bottom-left flex-col overflow-hidden border py-1 text-sm shadow-lg">
 			{commands.map((command, index) => (
 				<li
 					key={command.name}
@@ -177,7 +177,7 @@ function Line({ frame, command, still }: { frame: ComposerFrame; command: string
 				<span className="text-foreground">/{frame.typing}</span>
 			) : (
 				<>
-					<span className="bg-accent-wash text-accent rounded-chip px-1.5 py-0.5">/{command}</span>
+					<span className="bg-accent-wash text-accent rounded-chip motion-pop px-1.5 py-0.5">/{command}</span>
 					{frame.options.map((option) => (
 						<span key={option.name} className="flex items-center overflow-hidden">
 							<span className="bg-border/70 text-muted-foreground rounded-l-chip px-1.5 py-0.5">{option.name}</span>

@@ -136,6 +136,9 @@
 	--spacing: 0.21rem;
 
 	--ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+	/* Strong curves for deliberate motion: entrances land fast, then settle. */
+	--ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 
 	--animate-fade: fade 200ms var(--ease-out-soft) both;
 	--animate-pop: pop 200ms var(--ease-out-soft) both;
@@ -447,6 +450,56 @@
 	animation: var(--animate-pop);
 }
 
+/** The landing hero's entrance: one wave, lead first, support overlapping behind it. */
+@utility rise {
+	animation: rise var(--rise-duration, 600ms) var(--ease-out-strong) var(--rise-delay, 0ms) backwards;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(var(--rise-distance, 14px));
+	}
+}
+
+/** Below the fold: rises once, when scrolled into view, then stays. */
+.reveal {
+	opacity: 0;
+	transform: translateY(18px);
+	transition:
+		opacity 550ms var(--ease-out-strong) var(--reveal-delay, 0ms),
+		transform 550ms var(--ease-out-strong) var(--reveal-delay, 0ms);
+}
+
+.reveal[data-shown="true"] {
+	opacity: 1;
+	transform: none;
+}
+
+/** Silver low-poly shards drifting behind the hero, in the logo's own shapes. */
+.tri {
+	position: absolute;
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	background: linear-gradient(160deg, --alpha(var(--color-foreground) / 22%), --alpha(var(--color-foreground) / 4%));
+	pointer-events: none;
+	animation: tri-drift var(--tri-duration, 9s) var(--ease-in-out-strong) infinite alternate;
+}
+
+@keyframes tri-drift {
+	from {
+		transform: translateY(0) rotate(var(--tri-turn, 0deg));
+	}
+	to {
+		transform: translateY(-16px) rotate(calc(var(--tri-turn, 0deg) + 9deg));
+	}
+}
+
+/** An answer opening under its question, and the composer's menu arriving. */
+details[open] > p {
+	animation: rise 280ms var(--ease-out-strong) backwards;
+	--rise-distance: 6px;
+}
+
 /* The pulse a skeleton uses is a brightness change; this is the highlight sweeping across it. */
 @utility skeleton-sheen {
 	position: relative;
@@ -612,10 +665,32 @@
 	:root:not([data-motion="reduced"]) .animate-caret {
 		animation: caret 1.1s steps(1) infinite !important;
 	}
-
 }
 
 :root[data-motion="reduced"] .flag-wave {
+	animation: none;
+}
+
+/** A staggered entrance under reduced motion appears together, and the shards hold still. */
+@media (prefers-reduced-motion: reduce) {
+	:root:not([data-motion="full"]) .rise,
+	:root:not([data-motion="full"]) .reveal {
+		animation-delay: 0ms !important;
+		transition-delay: 0ms !important;
+	}
+
+	:root:not([data-motion="full"]) .tri {
+		animation: none;
+	}
+}
+
+:root[data-motion="reduced"] .rise,
+:root[data-motion="reduced"] .reveal {
+	animation-delay: 0ms !important;
+	transition-delay: 0ms !important;
+}
+
+:root[data-motion="reduced"] .tri {
 	animation: none;
 }
 
@@ -776,6 +851,17 @@
 
 	.hover-slide:hover {
 		transform: translateX(3px);
+	}
+
+	.chip-lift {
+		transition:
+			transform 160ms var(--ease-out-strong),
+			color 150ms ease;
+	}
+
+	.chip-lift:hover {
+		transform: translateY(-2px);
+		color: var(--color-foreground);
 	}
 
 	input:hover,

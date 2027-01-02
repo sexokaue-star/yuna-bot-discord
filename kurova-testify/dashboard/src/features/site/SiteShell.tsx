@@ -34,7 +34,10 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 	return (
 		<div className="flex min-h-dvh flex-col">
 			<SkipLink to="main" />
-			<header className="relative z-[60] mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6">
+			<header
+				className="rise relative z-[60] mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-6"
+				style={{ "--rise-distance": "-8px", "--rise-duration": "500ms" } as React.CSSProperties}
+			>
 				<Link
 					to={homePath(isLocale(i18n.resolvedLanguage) ? i18n.resolvedLanguage : DEFAULT_LOCALE)}
 					aria-label={t("site.home")}
@@ -68,7 +71,6 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 					)
 				)}
 			</header>
-
 
 			<main
 				id="main"
