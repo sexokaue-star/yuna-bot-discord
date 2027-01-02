@@ -2,7 +2,7 @@ import commandList from "@repo/docs/commands.md?raw";
 import commandListPt from "@repo/docs/commands.pt.md?raw";
 import { DEFAULT_PREFIX, inviteUrl } from "@testify/shared";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 import { Button, Card, CARD_HEADING, DividedList, SectionHeading, Skeleton } from "@/components/primitives";
@@ -68,24 +68,28 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 	const erased = typeof state === "object" && state !== null && "erased" in state && state.erased === true;
 	const shardsRef = useRef<HTMLDivElement | null>(null);
 	const composerRef = useRef<HTMLDivElement | null>(null);
-	const [glow, setGlow] = useState<{ x: number; y: number } | null>(null);
+	const glowRef = useRef<HTMLDivElement | null>(null);
 	const analyticsLeft = erased && "analyticsLeft" in state && state.analyticsLeft === true;
 
 	return (
 		<div className="mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6">
 			<section
 				onPointerMove={(event) => {
+					if (event.pointerType !== "mouse") return;
 					const box = event.currentTarget.getBoundingClientRect();
 					const x = (event.clientX - box.left) / box.width - 0.5;
 					const y = (event.clientY - box.top) / box.height - 0.5;
-					setGlow({ x: event.clientX - box.left, y: event.clientY - box.top });
+					if (glowRef.current !== null) {
+						glowRef.current.style.opacity = "1";
+						glowRef.current.style.transform = `translate(${String(event.clientX - box.left)}px, ${String(event.clientY - box.top)}px) translate(-50%, -50%)`;
+					}
 					if (shardsRef.current !== null)
 						shardsRef.current.style.transform = `translate(${String(x * -22)}px, ${String(y * -16)}px)`;
 					if (composerRef.current !== null)
 						composerRef.current.style.transform = `perspective(1100px) rotateY(${String(x * 5)}deg) rotateX(${String(y * -5)}deg)`;
 				}}
 				onPointerLeave={() => {
-					setGlow(null);
+					if (glowRef.current !== null) glowRef.current.style.opacity = "0";
 					if (shardsRef.current !== null) shardsRef.current.style.transform = "";
 					if (composerRef.current !== null) composerRef.current.style.transform = "";
 				}}
@@ -95,7 +99,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 				<div ref={shardsRef} aria-hidden="true" className="parallax pointer-events-none absolute inset-0">
 					<HeroShards />
 				</div>
-				{glow !== null && <div aria-hidden="true" className="hero-glow" style={{ left: glow.x, top: glow.y }} />}
+				<div ref={glowRef} aria-hidden="true" className="hero-glow" />
 				<div className="flex flex-col gap-6">
 					{erased && (
 						<p role="status" className="bg-card border-border rounded-card max-w-none border px-4 py-3 text-sm">

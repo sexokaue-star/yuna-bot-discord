@@ -1048,10 +1048,11 @@ details[open] > p {
 	pointer-events: none;
 	background: radial-gradient(circle, --alpha(var(--color-foreground) / 8%), transparent 70%);
 	transform: translate(-50%, -50%);
-	transition:
-		left 500ms var(--ease-out-soft),
-		top 500ms var(--ease-out-soft),
-		opacity 300ms ease;
+	left: 0;
+	top: 0;
+	opacity: 0;
+	will-change: transform, opacity;
+	transition: opacity 300ms ease;
 }
 
 /* Command marquee between hero and features */
@@ -1425,4 +1426,69 @@ html {
 :root[data-motion="reduced"] .history-float > div,
 :root[data-motion="reduced"] .scroll-progress {
 	animation: none !important;
+}
+
+/* Taste/motion pass: native feel, focus parity, worst-case text, hidden-tab pause */
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+body {
+	-webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+summary,
+[role="button"] {
+	touch-action: manipulation;
+}
+button:active {
+	transform: scale(0.98);
+}
+@media (pointer: coarse) {
+	input,
+	select,
+	textarea {
+		font-size: max(16px, 1em);
+	}
+}
+h1,
+h2,
+h3 {
+	overflow-wrap: anywhere;
+}
+.spotlight {
+	transition:
+		transform 220ms var(--ease-out-strong),
+		box-shadow 220ms ease,
+		border-color 220ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+	.spotlight:hover {
+		transform: translateY(-3px);
+		box-shadow: 0 14px 34px rgb(0 0 0 / 22%);
+	}
+}
+.spotlight:focus-within {
+	transform: translateY(-2px);
+	border-color: var(--color-ring);
+}
+.spotlight:focus-within::before {
+	opacity: 1;
+}
+.marquee:focus-within .marquee-track {
+	animation-play-state: paused;
+}
+:root[data-page-hidden="true"] .ambient::before,
+:root[data-page-hidden="true"] .ambient::after,
+:root[data-page-hidden="true"] .ambient-grid,
+:root[data-page-hidden="true"] .marquee-track,
+:root[data-page-hidden="true"] .title-sheen,
+:root[data-page-hidden="true"] .history-float > div,
+:root[data-page-hidden="true"] .tri {
+	animation-play-state: paused !important;
+}
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-border) transparent;
 }

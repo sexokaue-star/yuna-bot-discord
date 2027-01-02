@@ -41,6 +41,17 @@ export function SiteShell({ column = false }: { column?: boolean }): React.JSX.E
 			window.removeEventListener("scroll", onScroll);
 		};
 	}, []);
+	useEffect(() => {
+		const onVisibility = (): void => {
+			document.documentElement.dataset.pageHidden = String(document.hidden);
+		};
+		onVisibility();
+		document.addEventListener("visibilitychange", onVisibility);
+		return () => {
+			document.removeEventListener("visibilitychange", onVisibility);
+			delete document.documentElement.dataset.pageHidden;
+		};
+	}, []);
 
 	return (
 		<div className="relative flex min-h-dvh flex-col">
