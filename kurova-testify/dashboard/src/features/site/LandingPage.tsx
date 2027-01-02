@@ -117,7 +117,7 @@ export function LandingPage({ locale }: { locale?: Locale }): React.JSX.Element 
 							{ "--rise-delay": "70ms", "--rise-distance": "16px", "--rise-duration": "650ms" } as React.CSSProperties
 						}
 					>
-						<span aria-hidden="true" className="title-sheen">
+						<span aria-hidden="true">
 							{t("landing.title")
 								.split(" ")
 								.map((word, index) => (

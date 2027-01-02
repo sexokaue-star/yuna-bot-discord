@@ -565,6 +565,12 @@ details[open] > p {
 		border: 1px solid;
 	}
 
+	.word-rise {
+		background: none;
+		color: CanvasText;
+		-webkit-text-fill-color: CanvasText;
+	}
+
 	[data-readout] {
 		forced-color-adjust: none;
 	}
@@ -999,19 +1005,13 @@ details[open] > p {
 	animation-delay: 180ms;
 }
 
-/* Hero title: words cascade, silver sheen sweeps through */
+/* Hero title: words cascade, silver sheen sweeps through each word.
+   The clip lives on the word itself: clipping on the parent while the words
+   transform and blur paints a stray strip along the baseline on load. */
 .word-rise {
 	display: inline-block;
-	animation: word-rise 700ms var(--ease-out-strong) backwards;
-}
-@keyframes word-rise {
-	from {
-		opacity: 0;
-		transform: translateY(0.55em) rotate(2deg);
-		filter: blur(6px);
-	}
-}
-.title-sheen {
+	padding-bottom: 0.12em;
+	margin-bottom: -0.12em;
 	background: linear-gradient(
 		105deg,
 		var(--color-foreground) 42%,
@@ -1019,10 +1019,21 @@ details[open] > p {
 		var(--color-foreground) 58%
 	);
 	background-size: 220% 100%;
+	background-position: 130% 0;
 	-webkit-background-clip: text;
 	background-clip: text;
 	color: transparent;
-	animation: sheen-sweep 5.5s var(--ease-in-out-strong) 1.2s infinite;
+	-webkit-text-fill-color: transparent;
+	animation:
+		word-rise 700ms var(--ease-out-strong) backwards,
+		sheen-sweep 5.5s var(--ease-in-out-strong) infinite;
+}
+@keyframes word-rise {
+	from {
+		opacity: 0;
+		transform: translateY(0.55em) rotate(2deg);
+		filter: blur(6px);
+	}
 }
 @keyframes sheen-sweep {
 	0%,
@@ -1403,7 +1414,7 @@ html {
 	:root:not([data-motion="full"]) .ambient::after,
 	:root:not([data-motion="full"]) .ambient-grid,
 	:root:not([data-motion="full"]) .marquee-track,
-	:root:not([data-motion="full"]) .title-sheen,
+	:root:not([data-motion="full"]) .word-rise,
 	:root:not([data-motion="full"]) .history-float > div,
 	:root:not([data-motion="full"]) .scroll-progress {
 		animation: none !important;
@@ -1422,7 +1433,7 @@ html {
 :root[data-motion="reduced"] .ambient::after,
 :root[data-motion="reduced"] .ambient-grid,
 :root[data-motion="reduced"] .marquee-track,
-:root[data-motion="reduced"] .title-sheen,
+:root[data-motion="reduced"] .word-rise,
 :root[data-motion="reduced"] .history-float > div,
 :root[data-motion="reduced"] .scroll-progress {
 	animation: none !important;
@@ -1483,7 +1494,7 @@ h3 {
 :root[data-page-hidden="true"] .ambient::after,
 :root[data-page-hidden="true"] .ambient-grid,
 :root[data-page-hidden="true"] .marquee-track,
-:root[data-page-hidden="true"] .title-sheen,
+:root[data-page-hidden="true"] .word-rise,
 :root[data-page-hidden="true"] .history-float > div,
 :root[data-page-hidden="true"] .tri {
 	animation-play-state: paused !important;
