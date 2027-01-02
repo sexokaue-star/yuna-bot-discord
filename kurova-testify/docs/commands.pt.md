@@ -4,7 +4,7 @@
 
 **Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**
 
-![comandos: 82](https://img.shields.io/badge/comandos-82-8b5cf6?style=for-the-badge) ![subcomandos: 88](https://img.shields.io/badge/subcomandos-88-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 83](https://img.shields.io/badge/apelidos%20de%20prefixo-83-16a34a?style=for-the-badge)
+![comandos: 70](https://img.shields.io/badge/comandos-70-8b5cf6?style=for-the-badge) ![subcomandos: 88](https://img.shields.io/badge/subcomandos-88-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 83](https://img.shields.io/badge/apelidos%20de%20prefixo-83-16a34a?style=for-the-badge)
 
 </div>
 
@@ -22,7 +22,7 @@
 | [<:kv_moderacao:1587535766777757807> Moderação](#kv_moderacao1587535766777757807-moderação)           |    17    |     26      |
 | [<:kv_engrenagem:1587535638104768522> Configurações](#kv_engrenagem1587535638104768522-configurações) |    1     |      0      |
 | [<:kv_sorteio:1587535848973533347> Sorteios](#kv_sorteio1587535848973533347-sorteios)                 |    1     |      4      |
-| [<:kv_diamante:1587535632593584258> Economia](#kv_diamante1587535632593584258-economia)               |    32    |      8      |
+| [<:kv_diamante:1587535632593584258> Economia](#kv_diamante1587535632593584258-economia)               |    20    |      8      |
 | [<:kv_sugestao:1587535861342404789> Feedback](#kv_sugestao1587535861342404789-feedback)               |    1     |      2      |
 
 ## <:kv_clan:1587535589777875004> Comunidade
@@ -119,37 +119,25 @@
 | Comando          | Descrição                                           | Subcomandos                              | Apelidos de prefixo | Precisa de |
 | ---------------- | --------------------------------------------------- | ---------------------------------------- | ------------------- | ---------- |
 | `/assalto`       | Assalta um banco. Alto risco, alta recompensa.      | —                                        | —                   | —          |
-| `/cargopago`     | Compra um cargo pago ou configura um cargo pago.    | —                                        | —                   | —          |
-| `/carreira`      | Mostra sua carreira ou escolhe uma profissão.       | —                                        | —                   | —          |
 | `/cassino`       | Aposte seus coins no cassino.                       | `roleta`, `cara-ou-coroa`, `caca-niquel` | —                   | —          |
-| `/coinscargo`    | Mostra ou configura coins por cargo.                | —                                        | —                   | —          |
-| `/daily`         | Coleta sua recompensa diária de coins.              | —                                        | —                   | —          |
 | `/depositar`     | Deposita coins da carteira no banco.                | —                                        | —                   | —          |
 | `/diario`        | Coleta a recompensa diária com sequência de dias.   | —                                        | —                   | —          |
-| `/drops`         | Mostra os drops de coins ativos.                    | —                                        | —                   | —          |
 | `/inventario`    | Mostra seus itens.                                  | —                                        | —                   | —          |
 | `/loja`          | Abre a loja de itens da Kurova.                     | —                                        | —                   | —          |
 | `/loteria`       | Compre bilhetes e tente a sorte na loteria.         | `comprar`, `sortear`                     | —                   | —          |
 | `/mendigar`      | Pede coins na rua.                                  | —                                        | —                   | —          |
 | `/mensal`        | Coleta sua recompensa mensal de coins.              | —                                        | —                   | —          |
-| `/pay`           | Envia coins do seu banco para outro usuário.        | —                                        | —                   | —          |
 | `/pet`           | Cuide do seu pet.                                   | `adotar`, `alimentar`, `ver`             | —                   | —          |
 | `/ranking`       | Ranking dos mais ricos da Kurova.                   | —                                        | —                   | —          |
-| `/resgatar`      | Resgata um código VIP.                              | —                                        | —                   | —          |
 | `/roubar`        | Tenta roubar metade da carteira de outro usuário.   | —                                        | —                   | —          |
-| `/roubos`        | Mostra suas estatísticas de roubo.                  | —                                        | —                   | —          |
 | `/sacar`         | Saca coins do banco para a carteira.                | —                                        | —                   | —          |
 | `/saldo`         | Mostra sua carteira e seu banco.                    | —                                        | —                   | —          |
 | `/semanal`       | Coleta sua recompensa semanal de coins.             | —                                        | —                   | —          |
-| `/shop`          | Abre a loja da Kurova.                              | —                                        | —                   | —          |
 | `/tempos-espera` | Mostra quanto falta para cada recompensa.           | —                                        | —                   | —          |
 | `/tesouro`       | Procura um tesouro escondido.                       | —                                        | —                   | —          |
 | `/top`           | Mostra o ranking de coins.                          | —                                        | —                   | —          |
 | `/trabalhar`     | Trabalha e ganha coins.                             | —                                        | —                   | —          |
-| `/transações`    | Mostra suas últimas transações de coins.            | —                                        | —                   | —          |
 | `/transferir`    | Transfere coins da sua carteira para outro usuário. | —                                        | —                   | —          |
-| `/vote`          | Vote na Kurova e receba coins.                      | —                                        | —                   | —          |
-| `/work`          | Trabalha e ganha coins.                             | —                                        | —                   | —          |
 
 ## <:kv_sugestao:1587535861342404789> Feedback
 
