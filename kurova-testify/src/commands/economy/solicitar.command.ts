@@ -3,7 +3,13 @@ import { MessageFlags } from "discord.js";
 import { KV_EMOJIS } from "@config/emojis";
 import { defineCommand } from "@core/command";
 import { container, replyAsBuilt, text } from "@lib/discord";
-import { buildSolicitacaoMessage, fmt, SOLICITAR_MAXIMO, SOLICITAR_MINIMO, type SolicitacaoState } from "@lib/economy";
+import {
+	buildSolicitacaoMessage,
+	formatOldCoins,
+	SOLICITAR_MAXIMO,
+	SOLICITAR_MINIMO,
+	type SolicitacaoState,
+} from "@lib/economy";
 
 export default defineCommand({
 	name: "solicitar",
@@ -42,11 +48,15 @@ export default defineCommand({
 			return;
 		}
 		if (valor < SOLICITAR_MINIMO) {
-			await recusar(`O valor mínimo por transferência neste servidor é **${fmt(SOLICITAR_MINIMO)} moedas**.`);
+			await recusar(
+				`O valor mínimo por transferência neste servidor é **${formatOldCoins(SOLICITAR_MINIMO)} moedas**.`,
+			);
 			return;
 		}
 		if (valor > SOLICITAR_MAXIMO) {
-			await recusar(`O valor máximo por transferência neste servidor é **${fmt(SOLICITAR_MAXIMO)} moedas**.`);
+			await recusar(
+				`O valor máximo por transferência neste servidor é **${formatOldCoins(SOLICITAR_MAXIMO)} moedas**.`,
+			);
 			return;
 		}
 
@@ -83,7 +93,7 @@ export default defineCommand({
 			return;
 		}
 		await replyAsBuilt(interaction, {
-			content: `${KV_EMOJIS.grafico} Solicitação de **${fmt(valor)} moedas** enviada para <@${destino.id}>. Você será avisado quando houver resposta.`,
+			content: `🪙 Solicitação de **${formatOldCoins(valor)} moedas** enviada para <@${destino.id}>. Você será avisado quando houver resposta.`,
 			flags: MessageFlags.Ephemeral,
 			allowedMentions: { parse: [] },
 		});

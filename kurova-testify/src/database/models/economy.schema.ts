@@ -1,5 +1,24 @@
 import { model, Schema } from "mongoose";
 
+export interface EconomyPresetVisual {
+	equippedTheme: string;
+	bannerEquipado: string | null;
+	bannerUrl: string | null;
+	bannerAtivo: boolean;
+	decoracaoEquipada: string | null;
+	corFundo: string | null;
+	corBarra: string | null;
+	corCirculo: string | null;
+	fundoAnimadoEquipado: string | null;
+	mostrarKurova: boolean;
+}
+
+export interface EconomyPreset {
+	id: string;
+	nome: string;
+	visual: EconomyPresetVisual;
+}
+
 export interface EconomyTransaction {
 	amount: number;
 	label: string;
@@ -42,6 +61,27 @@ export interface EconomyAccount {
 	transactions: EconomyTransaction[];
 	investShares: number;
 	investAvgPrice: number;
+	bio: string | null;
+	ownedThemes: string[];
+	equippedTheme: string;
+	ownedBanners: string[];
+	bannerEquipado: string | null;
+	bannerUrl: string | null;
+	bannerAtivo: boolean;
+	lastBannerChangeAt: Date | null;
+	ownedDecoracoes: string[];
+	decoracaoEquipada: string | null;
+	ownedFundos: string[];
+	fundoAnimadoEquipado: string | null;
+	corFundo: string | null;
+	lastCorFundoChangeAt: Date | null;
+	corBarra: string | null;
+	lastCorBarraChangeAt: Date | null;
+	corCirculo: string | null;
+	lastCorCirculoChangeAt: Date | null;
+	mostrarKurova: boolean;
+	presets: EconomyPreset[];
+	slotsPresetComprados: number;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -51,6 +91,31 @@ const transactionSchema = new Schema<EconomyTransaction>(
 		amount: { type: Number, required: true },
 		label: { type: String, required: true },
 		at: { type: Date, required: true, default: Date.now },
+	},
+	{ _id: false },
+);
+
+const presetVisualSchema = new Schema<EconomyPresetVisual>(
+	{
+		equippedTheme: { type: String, required: true, default: "padrao" },
+		bannerEquipado: { type: String, default: null },
+		bannerUrl: { type: String, default: null },
+		bannerAtivo: { type: Boolean, required: true, default: false },
+		decoracaoEquipada: { type: String, default: null },
+		corFundo: { type: String, default: null },
+		corBarra: { type: String, default: null },
+		corCirculo: { type: String, default: null },
+		fundoAnimadoEquipado: { type: String, default: null },
+		mostrarKurova: { type: Boolean, required: true, default: true },
+	},
+	{ _id: false },
+);
+
+const presetSchema = new Schema<EconomyPreset>(
+	{
+		id: { type: String, required: true },
+		nome: { type: String, required: true },
+		visual: { type: presetVisualSchema, required: true },
 	},
 	{ _id: false },
 );
@@ -92,6 +157,27 @@ const economySchema = new Schema<EconomyAccount>(
 		transactions: { type: [transactionSchema], required: true, default: [] },
 		investShares: { type: Number, required: true, default: 0 },
 		investAvgPrice: { type: Number, required: true, default: 0 },
+		bio: { type: String, default: null },
+		ownedThemes: { type: [String], required: true, default: [] },
+		equippedTheme: { type: String, required: true, default: "padrao" },
+		ownedBanners: { type: [String], required: true, default: [] },
+		bannerEquipado: { type: String, default: null },
+		bannerUrl: { type: String, default: null },
+		bannerAtivo: { type: Boolean, required: true, default: false },
+		lastBannerChangeAt: { type: Date, default: null },
+		ownedDecoracoes: { type: [String], required: true, default: [] },
+		decoracaoEquipada: { type: String, default: null },
+		ownedFundos: { type: [String], required: true, default: [] },
+		fundoAnimadoEquipado: { type: String, default: null },
+		corFundo: { type: String, default: null },
+		lastCorFundoChangeAt: { type: Date, default: null },
+		corBarra: { type: String, default: null },
+		lastCorBarraChangeAt: { type: Date, default: null },
+		corCirculo: { type: String, default: null },
+		lastCorCirculoChangeAt: { type: Date, default: null },
+		mostrarKurova: { type: Boolean, required: true, default: true },
+		presets: { type: [presetSchema], required: true, default: [] },
+		slotsPresetComprados: { type: Number, required: true, default: 0 },
 	},
 	{ timestamps: true },
 );

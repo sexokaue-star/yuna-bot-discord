@@ -1,4 +1,23 @@
 import { Economy, type EconomyAccount, PaidRoleModel, RoleCoinsModel } from "@database/models/economy.schema";
+import {
+	COOLDOWN_BANNER_MS,
+	COOLDOWN_COR_MS,
+	estadoItem,
+	getCorFundo,
+	getCorPerfil,
+	getFundoAnimado,
+	itemDaCategoria,
+	MAX_PRESETS,
+	PACOTES_RACAO,
+	PRECO_BANNER_PROPRIO,
+	PRECO_SLOT_PRESET,
+	PRESETS_GRATIS,
+	snapshotVisual,
+	validarNomePreset,
+	visualOf,
+	corFundoValida,
+	corPerfilValida,
+} from "@lib/economy/shopCatalog.util";
 
 const MAX_TRANSACTIONS = 50;
 
@@ -49,7 +68,7 @@ export async function claimReward(
 		},
 		{ returnDocument: "after", lean: true },
 	);
-	if (account) return { account: account as EconomyAccount, nextAt: new Date(Date.now() + cooldownMs) };
+	if (account) return { account, nextAt: new Date(Date.now() + cooldownMs) };
 	const current = await getAccount(userId);
 	const last = current[field];
 	return { account: null, nextAt: new Date((last?.getTime() ?? Date.now()) + cooldownMs) };
@@ -86,7 +105,7 @@ export async function deposit(userId: string, amount: number): Promise<EconomyAc
 		},
 		{ returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount | null;
+	return account;
 }
 
 export async function debitBank(userId: string, amount: number, label: string): Promise<EconomyAccount | null> {
@@ -100,7 +119,7 @@ export async function debitBank(userId: string, amount: number, label: string): 
 		},
 		{ returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount | null;
+	return account;
 }
 
 export async function debitWallet(userId: string, amount: number, label: string): Promise<EconomyAccount | null> {
@@ -114,7 +133,7 @@ export async function debitWallet(userId: string, amount: number, label: string)
 		},
 		{ returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount | null;
+	return account;
 }
 
 export async function topAccounts(limit: number): Promise<EconomyAccount[]> {
@@ -130,7 +149,7 @@ export async function listWalletAccounts(): Promise<EconomyAccount[]> {
 	const accounts = await Economy.find({ wallet: { $gt: 0 } })
 		.sort({ wallet: -1 })
 		.lean();
-	return accounts as EconomyAccount[];
+	return accounts;
 }
 
 export async function setProfession(userId: string, profession: string): Promise<EconomyAccount> {
@@ -209,7 +228,7 @@ export async function withdraw(userId: string, amount: number): Promise<EconomyA
 		},
 		{ returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount | null;
+	return account;
 }
 
 export async function updateAccount(
@@ -237,7 +256,7 @@ export async function buyItem(userId: string, itemId: string, price: number): Pr
 		},
 		{ returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount | null;
+	return account;
 }
 
 export async function buyTickets(userId: string, count: number, price: number): Promise<EconomyAccount | null> {
@@ -251,7 +270,7 @@ export async function buyTickets(userId: string, count: number, price: number): 
 		},
 		{ returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount | null;
+	return account;
 }
 
 export async function spendTickets(userId: string, count: number): Promise<EconomyAccount | null> {
@@ -260,7 +279,7 @@ export async function spendTickets(userId: string, count: number): Promise<Econo
 		{ $inc: { lotteryTickets: -count } },
 		{ returnDocument: "after", lean: true },
 	);
-	return account as EconomyAccount | null;
+	return account;
 }
 
 export type ActivityCooldownField = "lastHuntAt" | "lastFishAt" | "lastMineAt" | "lastCrimeAt" | "lastBoxAt";
@@ -352,11 +371,7 @@ function round4(value: number): number {
  * share count and the weighted average price land together, guarded on the
  * wallet still covering the price. Null when it does not.
  */
-export async function buyInvestShares(
-	userId: string,
-	valor: number,
-	preco: number,
-): Promise<EconomyAccount | null> {
+export async function buyInvestShares(userId: string, valor: number, preco: number): Promise<EconomyAccount | null> {
 	const cotas = round4(valor / preco);
 	if (cotas <= 0) return null;
 	await getAccount(userId);
@@ -369,10 +384,7 @@ export async function buyInvestShares(
 					investAvgPrice: {
 						$divide: [
 							{
-								$add: [
-									{ $multiply: [{ $ifNull: ["$investShares", 0] }, { $ifNull: ["$investAvgPrice", 0] }] },
-									valor,
-								],
+								$add: [{ $multiply: [{ $ifNull: ["$investShares", 0] }, { $ifNull: ["$investAvgPrice", 0] }] }, valor],
 							},
 							{ $add: [{ $ifNull: ["$investShares", 0] }, cotas] },
 						],
@@ -402,11 +414,7 @@ export async function buyInvestShares(
  * position still holding them; the average price of what remains is unchanged
  * and resets to zero when the position closes. Null when it no longer holds.
  */
-export async function sellInvestShares(
-	userId: string,
-	cotas: number,
-	credito: number,
-): Promise<EconomyAccount | null> {
+export async function sellInvestShares(userId: string, cotas: number, credito: number): Promise<EconomyAccount | null> {
 	const vendidas = round4(cotas);
 	if (vendidas <= 0 || credito <= 0) return null;
 	await getAccount(userId);
@@ -436,4 +444,336 @@ export async function sellInvestShares(
 		{ returnDocument: "after", lean: true },
 	);
 	return account;
+}
+
+// ---- Loja (temas, banners, decorações, fundos, presets, bio) ----
+// Every purchase debits the wallet and grants the goods in one update,
+// guarded on the wallet still covering the price and the item not being
+// owned yet, so a double confirm can neither charge nor grant twice.
+
+export type ShopBuyResult =
+	| { ok: true; account: EconomyAccount }
+	| { ok: false; motivo: "item_invalido" | "ja_possui" | "sem_saldo" | "limite_maximo"; preco: number; saldo: number };
+
+async function shopBuyFailure(userId: string, preco: number, jaPossui: boolean): Promise<ShopBuyResult> {
+	const account = await getAccount(userId);
+	return { ok: false, motivo: jaPossui ? "ja_possui" : "sem_saldo", preco, saldo: account.wallet };
+}
+
+export async function buyShopItem(
+	userId: string,
+	categoria: "temas" | "banners" | "decoracoes",
+	itemId: string,
+): Promise<ShopBuyResult> {
+	const item = itemDaCategoria(categoria, itemId);
+	if (!item || item.preco <= 0) return { ok: false, motivo: "item_invalido", preco: 0, saldo: 0 };
+	await getAccount(userId);
+	const campo = categoria === "temas" ? "ownedThemes" : categoria === "banners" ? "ownedBanners" : "ownedDecoracoes";
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: item.preco }, [campo]: { $ne: itemId } },
+		{
+			$inc: { wallet: -item.preco },
+			$addToSet: { [campo]: itemId },
+			$push: {
+				transactions: { $each: [{ amount: -item.preco, label: "/loja", at: new Date() }], $slice: -MAX_TRANSACTIONS },
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	if (account) return { ok: true, account };
+	const visual = visualOf(await getAccount(userId));
+	return shopBuyFailure(userId, item.preco, estadoItem(visual, categoria, item).possui);
+}
+
+export async function equipShopItem(
+	userId: string,
+	categoria: "temas" | "banners" | "decoracoes",
+	itemId: string,
+): Promise<{ ok: boolean; account: EconomyAccount }> {
+	const item = itemDaCategoria(categoria, itemId);
+	const before = await getAccount(userId);
+	if (!item || !estadoItem(visualOf(before), categoria, item).possui) return { ok: false, account: before };
+	const set: Record<string, unknown> =
+		categoria === "temas"
+			? { equippedTheme: itemId, corFundo: null, lastCorFundoChangeAt: null }
+			: categoria === "banners"
+				? { bannerEquipado: itemId }
+				: { decoracaoEquipada: itemId === "nenhuma" ? null : itemId };
+	const account = await Economy.findOneAndUpdate({ userId }, { $set: set }, { returnDocument: "after", lean: true });
+	return { ok: true, account: account as EconomyAccount };
+}
+
+export async function buyFundoAnimado(userId: string, fundoId: string): Promise<ShopBuyResult> {
+	const fundo = getFundoAnimado(fundoId);
+	if (!fundo) return { ok: false, motivo: "item_invalido", preco: 0, saldo: 0 };
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: fundo.preco }, ownedFundos: { $ne: fundoId } },
+		{
+			$inc: { wallet: -fundo.preco },
+			$addToSet: { ownedFundos: fundoId },
+			$push: {
+				transactions: {
+					$each: [{ amount: -fundo.preco, label: "/loja fundo", at: new Date() }],
+					$slice: -MAX_TRANSACTIONS,
+				},
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	if (account) return { ok: true, account };
+	const visual = visualOf(await getAccount(userId));
+	return shopBuyFailure(userId, fundo.preco, visual.ownedFundos.includes(fundoId));
+}
+
+export async function equipFundoAnimado(
+	userId: string,
+	fundoId: string | null,
+): Promise<{ ok: boolean; account: EconomyAccount }> {
+	const before = await getAccount(userId);
+	if (fundoId !== null && !visualOf(before).ownedFundos.includes(fundoId)) return { ok: false, account: before };
+	const account = await Economy.findOneAndUpdate(
+		{ userId },
+		{ $set: { fundoAnimadoEquipado: fundoId } },
+		{ returnDocument: "after", lean: true },
+	);
+	return { ok: true, account: account as EconomyAccount };
+}
+
+export async function buyRacaoPack(userId: string, pacoteId: string): Promise<ShopBuyResult> {
+	const pacote = PACOTES_RACAO.find((p) => p.id === pacoteId);
+	if (!pacote) return { ok: false, motivo: "item_invalido", preco: 0, saldo: 0 };
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: pacote.preco } },
+		{
+			$inc: { wallet: -pacote.preco, "inventory.racao": pacote.quantidade },
+			$push: {
+				transactions: {
+					$each: [{ amount: -pacote.preco, label: "/loja ração", at: new Date() }],
+					$slice: -MAX_TRANSACTIONS,
+				},
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	if (account) return { ok: true, account };
+	return shopBuyFailure(userId, pacote.preco, false);
+}
+
+export async function buyPresetSlot(userId: string): Promise<ShopBuyResult> {
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: PRECO_SLOT_PRESET }, slotsPresetComprados: { $lt: MAX_PRESETS - PRESETS_GRATIS } },
+		{
+			$inc: { wallet: -PRECO_SLOT_PRESET, slotsPresetComprados: 1 },
+			$push: {
+				transactions: {
+					$each: [{ amount: -PRECO_SLOT_PRESET, label: "/loja preset", at: new Date() }],
+					$slice: -MAX_TRANSACTIONS,
+				},
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	if (account) return { ok: true, account };
+	const visual = visualOf(await getAccount(userId));
+	if (visual.limitePresets >= MAX_PRESETS) {
+		const current = await getAccount(userId);
+		return { ok: false, motivo: "limite_maximo", preco: PRECO_SLOT_PRESET, saldo: current.wallet };
+	}
+	return shopBuyFailure(userId, PRECO_SLOT_PRESET, false);
+}
+
+export async function savePreset(
+	userId: string,
+	nome: string,
+): Promise<{ ok: boolean; motivo?: "nome_invalido" | "sem_slot"; account: EconomyAccount }> {
+	const nomeLimpo = validarNomePreset(nome);
+	const before = await getAccount(userId);
+	if (!nomeLimpo) return { ok: false, motivo: "nome_invalido", account: before };
+	const visual = visualOf(before);
+	const preset = {
+		id: `preset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+		nome: nomeLimpo,
+		visual: snapshotVisual(visual),
+	};
+	const account = await Economy.findOneAndUpdate(
+		{
+			userId,
+			$expr: { $lt: [{ $size: { $ifNull: ["$presets", []] } }, visual.limitePresets] },
+		},
+		{ $push: { presets: preset } },
+		{ returnDocument: "after", lean: true },
+	);
+	if (!account) return { ok: false, motivo: "sem_slot", account: before };
+	return { ok: true, account };
+}
+
+export async function applyPreset(
+	userId: string,
+	presetId: string,
+): Promise<{ ok: boolean; ignorados: string[]; account: EconomyAccount }> {
+	const before = await getAccount(userId);
+	const visual = visualOf(before);
+	const preset = visual.presets.find((p) => p.id === presetId);
+	if (!preset) return { ok: false, ignorados: [], account: before };
+	const v = preset.visual;
+	const ignorados: string[] = [];
+	const set: Record<string, unknown> = {
+		corFundo: corFundoValida(v.corFundo) ? v.corFundo.toLowerCase() : null,
+		corBarra: corPerfilValida(v.corBarra) ? v.corBarra.toLowerCase() : null,
+		corCirculo: corPerfilValida(v.corCirculo) ? v.corCirculo.toLowerCase() : null,
+		mostrarKurova: v.mostrarKurova !== false,
+	};
+	if (v.equippedTheme === "padrao" || visual.ownedThemes.includes(v.equippedTheme)) {
+		set.equippedTheme = v.equippedTheme;
+	} else ignorados.push("tema");
+	const bannerPossuido =
+		v.bannerEquipado === null ||
+		v.bannerEquipado === "tema" ||
+		v.bannerEquipado === "personalizado" ||
+		visual.ownedBanners.includes(v.bannerEquipado);
+	if (bannerPossuido) {
+		set.bannerEquipado = v.bannerEquipado;
+		set.bannerUrl = v.bannerUrl;
+		set.bannerAtivo = v.bannerAtivo;
+	} else ignorados.push("banner");
+	if (!v.decoracaoEquipada || visual.ownedDecoracoes.includes(v.decoracaoEquipada)) {
+		set.decoracaoEquipada = v.decoracaoEquipada;
+	} else ignorados.push("decoracao");
+	if (!v.fundoAnimadoEquipado || visual.ownedFundos.includes(v.fundoAnimadoEquipado)) {
+		set.fundoAnimadoEquipado = v.fundoAnimadoEquipado;
+	} else ignorados.push("fundoAnimado");
+	const account = await Economy.findOneAndUpdate({ userId }, { $set: set }, { returnDocument: "after", lean: true });
+	return { ok: true, ignorados, account: account as EconomyAccount };
+}
+
+export async function deletePreset(userId: string, presetId: string): Promise<EconomyAccount> {
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId },
+		{ $pull: { presets: { id: presetId } } },
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount;
+}
+
+export async function setBioAccount(userId: string, bio: string | null): Promise<EconomyAccount> {
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId },
+		{ $set: { bio } },
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount;
+}
+
+export async function toggleMostrarKurova(userId: string): Promise<EconomyAccount> {
+	const before = await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId },
+		{ $set: { mostrarKurova: visualOf(before).mostrarKurova === false } },
+		{ returnDocument: "after", lean: true },
+	);
+	return account as EconomyAccount;
+}
+
+export type CorCampo = "corFundo" | "corBarra" | "corCirculo";
+
+const COR_COOLDOWN_CAMPO: Record<CorCampo, string> = {
+	corFundo: "lastCorFundoChangeAt",
+	corBarra: "lastCorBarraChangeAt",
+	corCirculo: "lastCorCirculoChangeAt",
+};
+
+export async function setCorPerfilAccount(
+	userId: string,
+	campo: CorCampo,
+	corId: string,
+): Promise<{ ok: boolean; motivo?: "cor_invalida" | "cooldown"; faltaMs?: number; account: EconomyAccount }> {
+	const before = await getAccount(userId);
+	const cooldownCampo = COR_COOLDOWN_CAMPO[campo];
+	if (corId === "padrao") {
+		const account = await Economy.findOneAndUpdate(
+			{ userId },
+			{ $set: { [campo]: null, [cooldownCampo]: null } },
+			{ returnDocument: "after", lean: true },
+		);
+		return { ok: true, account: account as EconomyAccount };
+	}
+	const cor = campo === "corFundo" ? getCorFundo(corId) : getCorPerfil(corId);
+	if (!cor) return { ok: false, motivo: "cor_invalida", account: before };
+	if (before[campo] === cor.hex) return { ok: true, account: before };
+	const cutoff = new Date(Date.now() - COOLDOWN_COR_MS);
+	const account = await Economy.findOneAndUpdate(
+		{ userId, $or: [{ [cooldownCampo]: null }, { [cooldownCampo]: { $lte: cutoff } }] },
+		{ $set: { [campo]: cor.hex, [cooldownCampo]: new Date() } },
+		{ returnDocument: "after", lean: true },
+	);
+	if (account) return { ok: true, account };
+	const ultimo = before[cooldownCampo as keyof EconomyAccount] as Date | null;
+	return {
+		ok: false,
+		motivo: "cooldown",
+		faltaMs: Math.max(0, (ultimo?.getTime() ?? Date.now()) + COOLDOWN_COR_MS - Date.now()),
+		account: before,
+	};
+}
+
+export async function setBannerProprio(
+	userId: string,
+	url: string,
+): Promise<{ ok: boolean; motivo?: "sem_saldo" | "cooldown"; faltaMs?: number; account: EconomyAccount }> {
+	await getAccount(userId);
+	const cutoff = new Date(Date.now() - COOLDOWN_BANNER_MS);
+	const account = await Economy.findOneAndUpdate(
+		{
+			userId,
+			wallet: { $gte: PRECO_BANNER_PROPRIO },
+			$or: [{ lastBannerChangeAt: null }, { lastBannerChangeAt: { $lte: cutoff } }],
+		},
+		{
+			$inc: { wallet: -PRECO_BANNER_PROPRIO },
+			$set: {
+				bannerUrl: url,
+				bannerAtivo: true,
+				bannerEquipado: "personalizado",
+				lastBannerChangeAt: new Date(),
+			},
+			$push: {
+				transactions: {
+					$each: [{ amount: -PRECO_BANNER_PROPRIO, label: "/loja banner", at: new Date() }],
+					$slice: -MAX_TRANSACTIONS,
+				},
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	if (account) return { ok: true, account };
+	const before = await getAccount(userId);
+	const ultimo = before.lastBannerChangeAt?.getTime() ?? null;
+	if (ultimo !== null && Date.now() - ultimo < COOLDOWN_BANNER_MS) {
+		return { ok: false, motivo: "cooldown", faltaMs: ultimo + COOLDOWN_BANNER_MS - Date.now(), account: before };
+	}
+	return { ok: false, motivo: "sem_saldo", account: before };
+}
+
+export async function removerBannerProprio(userId: string): Promise<EconomyAccount> {
+	const before = await getAccount(userId);
+	const set: Record<string, unknown> = { bannerAtivo: false };
+	if (visualOf(before).bannerEquipado === "personalizado") set.bannerEquipado = "tema";
+	const account = await Economy.findOneAndUpdate({ userId }, { $set: set }, { returnDocument: "after", lean: true });
+	return account as EconomyAccount;
+}
+
+export async function usarBannerSalvo(userId: string): Promise<{ ok: boolean; account: EconomyAccount }> {
+	const before = await getAccount(userId);
+	if (!visualOf(before).bannerUrl) return { ok: false, account: before };
+	const account = await Economy.findOneAndUpdate(
+		{ userId },
+		{ $set: { bannerAtivo: true, bannerEquipado: "personalizado" } },
+		{ returnDocument: "after", lean: true },
+	);
+	return { ok: true, account: account as EconomyAccount };
 }

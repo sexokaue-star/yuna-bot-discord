@@ -4,7 +4,7 @@
 
 **Every command works as `/name` and as `k!name` — one implementation, two ways in.**
 
-![commands: 81](https://img.shields.io/badge/commands-81-8b5cf6?style=for-the-badge) ![subcommands: 92](https://img.shields.io/badge/subcommands-92-0ea5e9?style=for-the-badge) ![prefix aliases: 84](https://img.shields.io/badge/prefix%20aliases-84-16a34a?style=for-the-badge)
+![commands: 82](https://img.shields.io/badge/commands-82-8b5cf6?style=for-the-badge) ![subcommands: 94](https://img.shields.io/badge/subcommands-94-0ea5e9?style=for-the-badge) ![prefix aliases: 80](https://img.shields.io/badge/prefix%20aliases-80-16a34a?style=for-the-badge)
 
 </div>
 
@@ -17,12 +17,12 @@
 | [<:kv_clan:1587535589777875004> Community](#kv_clan1587535589777875004-community)             |    9     |     14      |
 | [<:kv_controle:1587535606299361437> Fun](#kv_controle1587535606299361437-fun)                 |    2     |     15      |
 | [<:kv_missao:1587535761903980617> Games](#kv_missao1587535761903980617-games)                 |    1     |      6      |
-| [<:kv_livro:1587535733969658007> Info](#kv_livro1587535733969658007-info)                     |    14    |     10      |
+| [<:kv_livro:1587535733969658007> Info](#kv_livro1587535733969658007-info)                     |    13    |     10      |
 | [<:kv_nivel:1587535788122312714> Levelling](#kv_nivel1587535788122312714-levelling)           |    4     |      3      |
 | [<:kv_moderacao:1587535766777757807> Moderation](#kv_moderacao1587535766777757807-moderation) |    17    |     26      |
 | [<:kv_engrenagem:1587535638104768522> Settings](#kv_engrenagem1587535638104768522-settings)   |    1     |      0      |
 | [<:kv_sorteio:1587535848973533347> Giveaways](#kv_sorteio1587535848973533347-giveaways)       |    1     |      4      |
-| [<:kv_diamante:1587535632593584258> Economy](#kv_diamante1587535632593584258-economy)         |    31    |     12      |
+| [<:kv_diamante:1587535632593584258> Economy](#kv_diamante1587535632593584258-economy)         |    33    |     14      |
 | [<:kv_sugestao:1587535861342404789> Feedback](#kv_sugestao1587535861342404789-feedback)       |    1     |      2      |
 
 ## <:kv_clan:1587535589777875004> Community
@@ -69,7 +69,6 @@
 | `/profile`           | Views and edits your public profile.                                              | `view`, `set`, `delete`              | —                                                             | —     |
 | `/roleinfo`          | Shows information about a role.                                                   | —                                    | `k!role-info`, `k!info-cargo`                                 | —     |
 | `/serverinfo`        | Displays information about this server.                                           | —                                    | `k!server`, `k!guildinfo`, `k!server-info`, `k!info-servidor` | —     |
-| `/userinfo`          | Shows information about a user.                                                   | —                                    | `k!whois`, `k!ui`, `k!user-info`, `k!info-usuario`            | —     |
 
 ## <:kv_nivel:1587535788122312714> Levelling
 
@@ -116,39 +115,41 @@
 
 ## <:kv_diamante:1587535632593584258> Economy
 
-| Command          | Description                                      | Subcommands                                    | Prefix aliases | Needs |
-| ---------------- | ------------------------------------------------ | ---------------------------------------------- | -------------- | ----- |
-| `/apostar`       | Duele na Arena e ganhe XP respondendo perguntas. | `duelo`, `ranking`, `campeonato`, `conquistas` | —              | —     |
-| `/assalto`       | Assalta um banco. Alto risco, alta recompensa.   | —                                              | —              | —     |
-| `/caçar`         | Cace um animal e venda por moedas                | —                                              | —              | —     |
-| `/caixa`         | Compre e abra uma caixa de prêmios               | —                                              | —              | —     |
-| `/cassino`       | Aposte seus coins no cassino.                    | `roleta`, `cara-ou-coroa`, `caca-niquel`       | —              | —     |
-| `/crime`         | Tente um golpe no jogo e ganhe moedas            | —                                              | —              | —     |
-| `/depositar`     | Guarde moedas no banco                           | —                                              | —              | —     |
-| `/diario`        | Resgate suas moedas do dia.                      | —                                              | `k!daily`      | —     |
-| `/extrato`       | Veja seu histórico de transações                 | —                                              | —              | —     |
-| `/inventario`    | Mostra seus itens.                               | —                                              | —              | —     |
-| `/investir`      | Invista suas moedas na bolsa da Kurova           | —                                              | —              | —     |
-| `/loja`          | Abre a loja de itens da Kurova.                  | —                                              | —              | —     |
-| `/loteria`       | Compre bilhetes e tente a sorte na loteria.      | `comprar`, `sortear`                           | —              | —     |
-| `/mendigar`      | Pede coins na rua.                               | —                                              | —              | —     |
-| `/mensal`        | Resgate suas moedas do mês.                      | —                                              | —              | —     |
-| `/minerar`       | Minere um minério e venda por moedas             | —                                              | —              | —     |
-| `/pescar`        | Pesque um peixe e venda por moedas               | —                                              | —              | —     |
-| `/pet`           | Cuide do seu pet.                                | `adotar`, `alimentar`, `ver`                   | —              | —     |
-| `/ranking`       | Veja os membros com mais moedas.                 | —                                              | —              | —     |
-| `/roleta`        | Aposte moedas no vermelho, preto ou verde        | —                                              | —              | —     |
-| `/roubar`        | Tente roubar moedas da carteira de alguém        | —                                              | —              | —     |
-| `/sacar`         | Tire moedas do banco para a carteira             | —                                              | —              | —     |
-| `/saldo`         | Veja suas moedas na carteira e no banco.         | —                                              | —              | —     |
-| `/semanal`       | Resgate suas moedas da semana.                   | —                                              | —              | —     |
-| `/solicitar`     | Peça moedas a outro membro                       | —                                              | —              | —     |
-| `/tempos-espera` | Mostra quanto falta para cada recompensa.        | —                                              | —              | —     |
-| `/tesouro`       | Procura um tesouro escondido.                    | —                                              | —              | —     |
-| `/top`           | Veja os membros com mais moedas.                 | —                                              | —              | —     |
-| `/trabalhar`     | Trabalhe na sua profissão e ganhe moedas         | —                                              | —              | —     |
-| `/trabalhos`     | Veja as profissões e escolha a sua               | —                                              | —              | —     |
-| `/transferir`    | Envie moedas para outro usuário                  | —                                              | —              | —     |
+| Command          | Description                                                 | Subcommands                                    | Prefix aliases | Needs |
+| ---------------- | ----------------------------------------------------------- | ---------------------------------------------- | -------------- | ----- |
+| `/apostar`       | Duele na Arena e ganhe XP respondendo perguntas             | `duelo`, `ranking`, `campeonato`, `conquistas` | —              | —     |
+| `/assalto`       | Assalta um banco. Alto risco, alta recompensa.              | —                                              | —              | —     |
+| `/bio`           | Defina ou remova a frase do seu perfil                      | `definir`, `remover`                           | —              | —     |
+| `/caçar`         | Cace um animal e venda por moedas                           | —                                              | —              | —     |
+| `/caixa`         | Compre e abra uma caixa de prêmios                          | —                                              | —              | —     |
+| `/cassino`       | Aposte seus coins no cassino.                               | `roleta`, `cara-ou-coroa`, `caca-niquel`       | —              | —     |
+| `/crime`         | Tente um golpe no jogo e ganhe moedas                       | —                                              | —              | —     |
+| `/depositar`     | Guarde moedas no banco                                      | —                                              | —              | —     |
+| `/diario`        | Resgate suas moedas e XP do dia                             | —                                              | `k!daily`      | —     |
+| `/extrato`       | Veja seu histórico de transferências                        | —                                              | —              | —     |
+| `/inventario`    | Mostra seus itens.                                          | —                                              | —              | —     |
+| `/investir`      | Invista suas moedas na bolsa da Kurova                      | —                                              | —              | —     |
+| `/loja`          | Compre temas, banners e decorações e personalize seu perfil | —                                              | —              | —     |
+| `/loteria`       | Compre bilhetes e tente a sorte na loteria.                 | `comprar`, `sortear`                           | —              | —     |
+| `/mendigar`      | Pede coins na rua.                                          | —                                              | —              | —     |
+| `/mensal`        | Resgate suas moedas do mês                                  | —                                              | —              | —     |
+| `/minerar`       | Minere um minério e venda por moedas                        | —                                              | —              | —     |
+| `/perfil`        | Veja o perfil de um usuário neste servidor                  | —                                              | —              | —     |
+| `/pescar`        | Pesque um peixe e venda por moedas                          | —                                              | —              | —     |
+| `/pet`           | Cuide do seu pet.                                           | `adotar`, `alimentar`, `ver`                   | —              | —     |
+| `/ranking`       | Veja os membros com mais moedas                             | —                                              | —              | —     |
+| `/roleta`        | Aposte moedas no vermelho, preto ou verde                   | —                                              | —              | —     |
+| `/roubar`        | Tente roubar moedas da carteira de alguém                   | —                                              | —              | —     |
+| `/sacar`         | Tire moedas do banco para a carteira                        | —                                              | —              | —     |
+| `/saldo`         | Veja suas moedas na carteira e no banco                     | —                                              | —              | —     |
+| `/semanal`       | Resgate suas moedas da semana                               | —                                              | —              | —     |
+| `/solicitar`     | Peça moedas a outro membro                                  | —                                              | —              | —     |
+| `/tempos-espera` | Mostra quanto falta para cada recompensa.                   | —                                              | —              | —     |
+| `/tesouro`       | Procura um tesouro escondido.                               | —                                              | —              | —     |
+| `/top`           | Veja os membros com mais moedas                             | —                                              | —              | —     |
+| `/trabalhar`     | Trabalhe na sua profissão e ganhe moedas                    | —                                              | —              | —     |
+| `/trabalhos`     | Veja as profissões e escolha a sua                          | —                                              | —              | —     |
+| `/transferir`    | Envie moedas para outro usuário                             | —                                              | —              | —     |
 
 ## <:kv_sugestao:1587535861342404789> Feedback
 

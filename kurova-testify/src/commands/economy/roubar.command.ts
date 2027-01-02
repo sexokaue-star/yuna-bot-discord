@@ -3,7 +3,7 @@ import { KV_EMOJIS } from "@config/emojis";
 import { defineCommand } from "@core/command";
 import { credit, debitWallet, getAccount, recordRob, updateAccount } from "@database/repositories/economyRepository";
 import { replyAsBuilt } from "@lib/discord";
-import { activityPanel, fmt, oldWalletLine, tempoRestanteLongo } from "@lib/economy";
+import { activityPanel, fmt, inventoryQty, oldWalletLine, tempoRestanteLongo } from "@lib/economy";
 
 const COOLDOWN_MS = 2 * 60 * 60 * 1000;
 const JAIL_MS = 15 * 60 * 1000;
@@ -19,12 +19,15 @@ export default defineCommand({
 	options: [{ name: "usuario", description: "Quem você quer roubar", type: "user", required: true }],
 	async run(interaction) {
 		const vitima = interaction.options.getUser("usuario", true);
-		const aviso = async (texto: string, rodape: string) => {
-			const panel = activityPanel({ emoji: KV_EMOJIS.diamante, titulo: "Roubar - Kurova", texto, rodape });
+		const aviso = async (texto: string, rodape: string, emoji: string = KV_EMOJIS.diamante) => {
+			const panel = activityPanel({ emoji, titulo: "Roubar - Kurova", texto, rodape });
 			await replyAsBuilt(interaction, { ...panel, flags: panel.flags | MessageFlags.Ephemeral });
 		};
 		if (vitima.id === interaction.user.id) {
-			return aviso("Você não pode roubar a si mesmo.", "Escolha outra vítima — ou guarde suas moedas no banco com /depositar.");
+			return aviso(
+				"Você não pode roubar a si mesmo.",
+				"Escolha outra vítima — ou guarde suas moedas no banco com /depositar.",
+			);
 		}
 		if (vitima.bot) return aviso("Bots não carregam moedas na carteira.", "Escolha um usuário de verdade como vítima.");
 		const mine = await getAccount(interaction.user.id);
@@ -42,6 +45,13 @@ export default defineCommand({
 			);
 		}
 		const theirs = await getAccount(vitima.id);
+		if (inventoryQty(theirs.inventory, "cadeado") > 0) {
+			return aviso(
+				`<@${vitima.id}> tem um **Cadeado** protegendo a carteira — o roubo foi bloqueado.`,
+				"Escolha outra vítima — ou guarde suas moedas no banco com /depositar.",
+				KV_EMOJIS.cadeado,
+			);
+		}
 		if (theirs.wallet < VICTIM_MIN) {
 			return aviso(
 				`<@${vitima.id}> tem só **${fmt(theirs.wallet)}** moedas na carteira — o roubo precisa de pelo menos **${fmt(VICTIM_MIN)}**.`,
@@ -52,7 +62,11 @@ export default defineCommand({
 			const percentual = 0.05 + Math.random() * 0.1;
 			const valor = Math.max(1, Math.min(CAP, Math.floor(theirs.wallet * percentual)));
 			const debited = await debitWallet(vitima.id, valor, "/roubar");
-			if (!debited) return aviso("A carteira da vítima mudou no meio do caminho. Tente de novo.", "Moedas no banco não podem ser roubadas.");
+			if (!debited)
+				return aviso(
+					"A carteira da vítima mudou no meio do caminho. Tente de novo.",
+					"Moedas no banco não podem ser roubadas.",
+				);
 			const credited = await credit(interaction.user.id, valor, "/roubar");
 			await recordRob(interaction.user.id, true, valor);
 			await replyAsBuilt(

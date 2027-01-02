@@ -11,6 +11,7 @@ import {
 	professionById,
 	randomBetween,
 	randomCenario,
+	lembreteRow,
 	tempoRestante,
 	WORK_COOLDOWN_MS,
 	WORK_SHIFT_MS,
@@ -45,7 +46,11 @@ export default defineCommand({
 
 		const faltaMs = (account.lastWorkAt?.getTime() ?? 0) + WORK_COOLDOWN_MS - Date.now();
 		if (faltaMs > 0) {
-			await replyAsBuilt(interaction, { content: cooldown(faltaMs), flags: MessageFlags.Ephemeral });
+			await replyAsBuilt(interaction, {
+				content: cooldown(faltaMs),
+				components: [lembreteRow({ comando: "trabalhar", ownerId: userId, liberaEmMs: Date.now() + faltaMs })],
+				flags: MessageFlags.Ephemeral,
+			});
 			return;
 		}
 
@@ -56,13 +61,20 @@ export default defineCommand({
 			await interaction.deleteReply?.().catch(() => null);
 			await interaction.followUp({
 				content: cooldown(claim.nextAt.getTime() - Date.now()),
+				components: [
+					lembreteRow({
+						comando: "trabalhar",
+						ownerId: userId,
+						liberaEmMs: claim.nextAt.getTime(),
+					}),
+				],
 				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
 
 		const cenario = randomCenario(profession);
-		const gifUrl = pickWorkGif(profession.id);
+		const gifUrl = pickWorkGif(profession.id, userId);
 		const avatarUrl = interaction.user.displayAvatarURL({ size: 128 });
 		const saldoDepois = claim.account.wallet;
 		const saldoAntes = saldoDepois - recompensa;
@@ -114,6 +126,13 @@ export default defineCommand({
 			await interaction
 				.followUp({
 					content: `${profession.icone} Você ${cenario} e ganhou **${formatOldCoins(recompensa)} moedas** 🪙! Saldo atual: **${formatOldCoins(saldoDepois)} moedas**.`,
+					components: [
+						lembreteRow({
+							comando: "trabalhar",
+							ownerId: userId,
+							liberaEmMs: Date.now() + WORK_COOLDOWN_MS,
+						}),
+					],
 				})
 				.catch(() => null);
 		}

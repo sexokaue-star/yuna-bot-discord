@@ -7,12 +7,11 @@ export default defineCommand({
 	name: "caixa",
 	description: "Compre e abra uma caixa de prêmios",
 	category: "economy",
-	guildOnly: true,
 	async run(interaction) {
 		const faltaMs = await faltaCaixa(interaction.user.id);
 		if (faltaMs > 0) {
 			await replyAsBuilt(interaction, {
-				...caixaCooldownPanel(faltaMs),
+				...caixaCooldownPanel(faltaMs, interaction.user.id),
 				flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,
 			});
 			return;

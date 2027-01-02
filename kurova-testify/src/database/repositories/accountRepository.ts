@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { ActivityLog } from "@database/models/activityLog.schema";
 import { AfkStatus } from "@database/models/afk.schema";
 import { Appeal, AppealSettingsConfig } from "@database/models/appeal.schema";
+import { ArenaProfileModel } from "@database/models/arena.schema";
 import { AutoResponderEntry } from "@database/models/autoResponder.schema";
 import { BirthdaySettingsConfig, SharedBirthday } from "@database/models/birthday.schema";
 import { BotSettingsConfig } from "@database/models/botSettings.schema";
@@ -11,6 +12,7 @@ import { Counting } from "@database/models/counting.schema";
 import { DashboardAccess } from "@database/models/dashboardAccess.schema";
 import { DashboardAudits } from "@database/models/dashboardAudit.schema";
 import { DashboardSessions } from "@database/models/dashboardSession.schema";
+import { Economy } from "@database/models/economy.schema";
 import { Giveaway } from "@database/models/giveaway.schema";
 import { GoodbyeSettingsConfig } from "@database/models/goodbye.schema";
 import { HoneypotConfig } from "@database/models/honeypot.schema";
@@ -90,8 +92,18 @@ export const ERASURE = {
 	starposts: { authorId: "anonymise" },
 	tempvoicechannels: { ownerId: "anonymise" },
 	tempvoicesettings: { updatedBy: "anonymise" },
-	Ticket: { ownerId: "anonymise", memberIds: "remove", claimedById: "anonymise" },
-	TicketTranscript: { ownerId: "anonymise", claimedById: "anonymise", closedById: "anonymise" },
+	Ticket: { ownerId: "anonymise", memberIds: "remove", claimedById: "anonymise", typeId: "keep" },
+	TicketHistory: { ownerId: "anonymise", claimedById: "anonymise", closedById: "anonymise", typeId: "keep" },
+	EconomyAccount: { userId: "delete" },
+	ArenaProfile: { userId: "delete" },
+	ArenaChampionship: {
+		criadorId: "anonymise",
+		campeaoId: "anonymise",
+		canalId: "keep",
+		mensagemId: "keep",
+		"rodadas.confrontos.dueloId": "keep",
+	},
+	TicketTranscript: { ownerId: "anonymise", claimedById: "anonymise", closedById: "anonymise", typeId: "keep" },
 	UserLevel: { userId: "delete" },
 	verify: { verifiedIds: "remove" },
 	verifyusers: { userId: "delete" },
@@ -141,6 +153,8 @@ export async function eraseUserData(userId: string): Promise<ErasedPost[]> {
 		ProfileHistory.deleteMany({ viewerId: userId }).exec(),
 		Reminder.deleteMany({ userId }).exec(),
 		UserLevel.deleteMany({ userId }).exec(),
+		Economy.deleteMany({ userId }).exec(),
+		ArenaProfileModel.deleteMany({ userId }).exec(),
 
 		Counting.updateMany({ lastUserId: userId }, { $set: { lastUserId: null } }).exec(),
 		Idea.updateMany(

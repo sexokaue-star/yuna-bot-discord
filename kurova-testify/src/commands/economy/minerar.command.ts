@@ -7,7 +7,6 @@ export default defineCommand({
 	name: "minerar",
 	description: "Minere um minério e venda por moedas",
 	category: "economy",
-	guildOnly: true,
 	async run(interaction) {
 		const result = await coletar("minerar", interaction.user.id);
 		const panel = gatherPanel("minerar", interaction.user.id, result);

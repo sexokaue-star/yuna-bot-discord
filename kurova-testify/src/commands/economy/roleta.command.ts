@@ -7,7 +7,6 @@ export default defineCommand({
 	name: "roleta",
 	description: "Aposte moedas no vermelho, preto ou verde",
 	category: "economy",
-	guildOnly: true,
 	options: [
 		{
 			name: "valor",

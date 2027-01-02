@@ -3,14 +3,15 @@ import { arrowEmoji } from "@config/emojis";
 import { customId } from "@core/button";
 import { listWalletAccounts } from "@database/repositories/economyRepository";
 import { button, row } from "@lib/discord/components.util";
-import { renderTopCard, type OldTopRow } from "@lib/economy/oldCanvas.util";
+import { formatOldCoins, renderTopCard, type OldTopRow } from "@lib/economy/oldCanvas.util";
 
 export const ECONOMY_TOP_ID = "economy-top";
 const PER_PAGE = 10;
 
 export interface TopMessage {
-	files: AttachmentBuilder[];
+	files?: AttachmentBuilder[];
 	components: ActionRowBuilder<MessageActionRowComponentBuilder>[];
+	content?: string;
 }
 
 /** The old /top: wallet ranking of this server's members only, ten to a page. */
@@ -34,7 +35,24 @@ export async function buildTopMessage(guild: Guild, requestedPage: number): Prom
 		wallet: account.wallet,
 	}));
 
-	const card = await renderTopCard({ guildName: guild.name, rows, page, totalPages, total });
+	let card: AttachmentBuilder;
+	try {
+		card = await renderTopCard({ guildName: guild.name, rows, page, totalPages, total });
+	} catch {
+		// The old fallback: if the image fails, a text list carries the ranking.
+		const medalhas = ["🥇", "🥈", "🥉"];
+		const texto =
+			members.length === 0
+				? "Ninguém tem moedas ainda. Use `/daily` para começar. 🪙"
+				: members
+						.slice(0, 10)
+						.map(
+							({ account }, index) =>
+								`${medalhas[index] ?? `${String(index + 1)}.`} <@${account.userId}> — **${formatOldCoins(account.wallet)} moedas**`,
+						)
+						.join("\n");
+		return { content: `🪙 **Top mais ricos — ${guild.name}**\n${texto}`, components: [] };
+	}
 	const components =
 		total > 0
 			? [

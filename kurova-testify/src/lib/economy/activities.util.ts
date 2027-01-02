@@ -12,14 +12,13 @@ import { option, row, select } from "@lib/discord/components.util";
 import { container, containerMessage, divider, text } from "@lib/discord/containers.util";
 import type { ContainerMessage, ContainerPart } from "@lib/discord/discord.types";
 import { formatOldCoins } from "@lib/economy/oldCanvas.util";
-import { oldWalletLine, tempoRestanteLongo } from "@lib/economy/oldPanel.util";
+import { lembreteRow, oldWalletLine, tempoRestanteLongo } from "@lib/economy/oldPanel.util";
 import { normaliseSettings } from "@lib/levelling/levelling.util";
 
 /**
  * The old bot's economy activities (/caçar, /pescar, /minerar, /crime, /caixa, /roleta), ported with
- * their tables, texts and panels. Money is rescaled to the current economy: gathering, crime and the
- * roulette limits are the old values ×1000, the box tiers (price and prize ranges) ×100 so the top
- * box stays reachable; the box XP is unchanged.
+ * their tables, texts and panels. Money is rescaled to the current economy: every old
+ * value ×1000, box tiers included; the box XP is unchanged.
  */
 
 const MIN_MS = 60 * 1000;
@@ -92,7 +91,7 @@ interface GatherConfig {
 export const GATHER: Record<GatherKind, GatherConfig> = {
 	cacar: {
 		field: "lastHuntAt",
-		emoji: KV_EMOJIS.espada,
+		emoji: "🐾",
 		titulo: "Caça - Kurova",
 		verbo: "caçou",
 		cooldownTexto: "A mata está quieta por enquanto. Cace de novo em",
@@ -108,7 +107,7 @@ export const GATHER: Record<GatherKind, GatherConfig> = {
 	},
 	pescar: {
 		field: "lastFishAt",
-		emoji: KV_EMOJIS.trabalho,
+		emoji: "🐟",
 		titulo: "Pesca - Kurova",
 		verbo: "pescou",
 		cooldownTexto: "Os peixes ainda estão assustados. Pesque de novo em",
@@ -124,7 +123,7 @@ export const GATHER: Record<GatherKind, GatherConfig> = {
 	},
 	minerar: {
 		field: "lastMineAt",
-		emoji: KV_EMOJIS.diamante,
+		emoji: "⛏️",
 		titulo: "Mineração - Kurova",
 		verbo: "minerou",
 		cooldownTexto: "A picareta ainda está esfriando. Minere de novo em",
@@ -181,6 +180,7 @@ export function gatherPanel(kind: GatherKind, userId: string, result: GatherResu
 			titulo: cfg.titulo,
 			texto: `${cfg.cooldownTexto} **${tempoRestanteLongo(result.faltaMs)}**.`,
 			rodape: cfg.rodapeCooldown,
+			extra: [lembreteRow({ comando: kind, ownerId: userId, liberaEmMs: Date.now() + result.faltaMs })],
 		});
 	}
 	return activityPanel({
@@ -193,6 +193,7 @@ export function gatherPanel(kind: GatherKind, userId: string, result: GatherResu
 			oldWalletLine(result.antes, result.depois),
 		],
 		rodape: cfg.rodapeSucesso,
+		extra: [lembreteRow({ comando: kind, ownerId: userId, liberaEmMs: Date.now() + GATHER_COOLDOWN_MS })],
 	});
 }
 
@@ -289,6 +290,7 @@ export function crimePanel(userId: string, result: CrimeResult): ContainerMessag
 					? `Você está preso! Saia da prisão em **${tempoRestanteLongo(result.faltaMs)}** para tentar outro golpe.`
 					: `A poeira ainda não baixou. Tente outro golpe em **${tempoRestanteLongo(result.faltaMs)}**.`,
 			rodape: "O banco guarda suas moedas a salvo de multas e roubos: use /depositar.",
+			extra: [lembreteRow({ comando: "crime", ownerId: userId, liberaEmMs: Date.now() + result.faltaMs })],
 		});
 	}
 	if (result.sucesso) {
@@ -298,6 +300,7 @@ export function crimePanel(userId: string, result: CrimeResult): ContainerMessag
 			texto: `<@${userId}> ${result.texto}`,
 			linhas: [`➕ **+${formatOldCoins(result.valor)}** 🪙 moedas`, oldWalletLine(result.antes, result.depois)],
 			rodape: "Próximo golpe em 1h • Guarde no banco para proteger do /roubar: use /depositar",
+			extra: [lembreteRow({ comando: "crime", ownerId: userId, liberaEmMs: Date.now() + CRIME_COOLDOWN_MS })],
 		});
 	}
 	return activityPanel({
@@ -305,10 +308,11 @@ export function crimePanel(userId: string, result: CrimeResult): ContainerMessag
 		titulo: "Crime - Kurova",
 		texto: `<@${userId}> ${result.texto}`,
 		linhas: [
-			`${KV_EMOJIS.diamante} **Multa:** -${formatOldCoins(result.valor)} moedas${result.clamp ? " (tudo que havia na carteira)" : ""}`,
+			`💸 **Multa:** -${formatOldCoins(result.valor)} moedas${result.clamp ? " (tudo que havia na carteira)" : ""}`,
 			oldWalletLine(result.antes, result.depois),
 		],
 		rodape: "Preso por 15 minutos: sem /crime e sem /roubar até sair.",
+		extra: [lembreteRow({ comando: "crime", ownerId: userId, liberaEmMs: Date.now() + CRIME_COOLDOWN_MS })],
 	});
 }
 
@@ -382,7 +386,7 @@ export function roletaPanel(userId: string, valor: number, result: RoletaResult)
 			rodape: "A aposta sai da carteira. Saque do banco com /sacar se precisar.",
 		});
 	}
-	const ponto = { vermelho: "🔴", preto: "⚫", verde: "🟢" }[result.corSorteada];
+	const ponto = { vermelho: "🔴", preto: KV_EMOJIS.missao, verde: "🟢" }[result.corSorteada];
 	return activityPanel({
 		emoji: KV_EMOJIS.missao,
 		titulo: "Roleta - Kurova",
@@ -393,7 +397,7 @@ export function roletaPanel(userId: string, valor: number, result: RoletaResult)
 			`${ponto} **Saiu:** ${result.numero} (${result.corSorteada})`,
 			result.ganhou
 				? `➕ **Pagamento:** +${formatOldCoins(result.pagamento)} moedas (lucro de ${formatOldCoins(result.delta)})`
-				: `${KV_EMOJIS.diamante} **Perda:** -${formatOldCoins(result.aposta)} moedas`,
+				: `💸 **Perda:** -${formatOldCoins(result.aposta)} moedas`,
 			oldWalletLine(result.antes, result.depois),
 		],
 		rodape: "Vermelho e preto pagam 2× • Verde (o zero) paga 14×",
@@ -417,33 +421,33 @@ export const CAIXAS: Record<string, CaixaConfig> = {
 	comum: {
 		chave: "comum",
 		rotulo: "Caixa Comum",
-		emoji: KV_EMOJIS.presente,
+		emoji: "📦",
 		emojiOpcao: "📦",
-		preco: 25_000,
+		preco: 250_000,
 		xpMin: 5,
 		xpMax: 15,
 		premios: [
-			{ peso: 55, min: 5_000, max: 15_000 },
-			{ peso: 28, min: 15_100, max: 30_000 },
-			{ peso: 10, min: 30_100, max: 60_000 },
-			{ peso: 5, min: 60_100, max: 120_000 },
-			{ peso: 2, min: 120_100, max: 200_000 },
+			{ peso: 55, min: 50_000, max: 150_000 },
+			{ peso: 28, min: 151_000, max: 300_000 },
+			{ peso: 10, min: 301_000, max: 600_000 },
+			{ peso: 5, min: 601_000, max: 1_200_000 },
+			{ peso: 2, min: 1_201_000, max: 2_000_000 },
 		],
 	},
 	rara: {
 		chave: "rara",
 		rotulo: "Caixa Rara",
 		emoji: KV_EMOJIS.presente,
-		emojiOpcao: "⭐",
-		preco: 100_000,
+		emojiOpcao: "🎁",
+		preco: 1_000_000,
 		xpMin: 15,
 		xpMax: 40,
 		premios: [
-			{ peso: 55, min: 30_000, max: 60_000 },
-			{ peso: 27, min: 60_100, max: 110_000 },
-			{ peso: 11, min: 110_100, max: 200_000 },
-			{ peso: 5, min: 200_100, max: 400_000 },
-			{ peso: 2, min: 400_100, max: 800_000 },
+			{ peso: 55, min: 300_000, max: 600_000 },
+			{ peso: 27, min: 601_000, max: 1_100_000 },
+			{ peso: 11, min: 1_101_000, max: 2_000_000 },
+			{ peso: 5, min: 2_001_000, max: 4_000_000 },
+			{ peso: 2, min: 4_001_000, max: 8_000_000 },
 		],
 	},
 	lendaria: {
@@ -451,15 +455,15 @@ export const CAIXAS: Record<string, CaixaConfig> = {
 		rotulo: "Caixa Lendária",
 		emoji: KV_EMOJIS.coroa,
 		emojiOpcao: "👑",
-		preco: 500_000,
+		preco: 5_000_000,
 		xpMin: 40,
 		xpMax: 100,
 		premios: [
-			{ peso: 55, min: 150_000, max: 300_000 },
-			{ peso: 27, min: 300_100, max: 550_000 },
-			{ peso: 11, min: 550_100, max: 1_000_000 },
-			{ peso: 5, min: 1_000_100, max: 1_800_000 },
-			{ peso: 2, min: 1_800_100, max: 3_000_000 },
+			{ peso: 55, min: 1_500_000, max: 3_000_000 },
+			{ peso: 27, min: 3_001_000, max: 5_500_000 },
+			{ peso: 11, min: 5_501_000, max: 10_000_000 },
+			{ peso: 5, min: 10_001_000, max: 18_000_000 },
+			{ peso: 2, min: 18_001_000, max: 30_000_000 },
 		],
 	},
 };
@@ -550,7 +554,7 @@ export async function caixaEscolhaPanel(userId: string): Promise<ContainerMessag
 			`-# prêmio de ${inteiroFormatado(min)} a ${inteiroFormatado(max)} moedas + ${cfg.xpMin}–${cfg.xpMax} XP`
 		);
 	});
-	linhas.push(`${KV_EMOJIS.diamante} **Carteira:** **${formatOldCoins(saldo)}** moedas`);
+	linhas.push(`🪙 **Carteira:** **${formatOldCoins(saldo)}** moedas`);
 	const menu = row(
 		select({
 			id: customId(ECONOMY_ACTIVITIES_ID, "caixa", userId),
@@ -576,18 +580,23 @@ export async function caixaEscolhaPanel(userId: string): Promise<ContainerMessag
 	});
 }
 
-export function caixaCooldownPanel(faltaMs: number): ContainerMessage {
+export function caixaCooldownPanel(faltaMs: number, ownerId?: string): ContainerMessage {
 	return activityPanel({
 		emoji: KV_EMOJIS.presente,
 		titulo: "Caixa - Kurova",
 		texto: `Você já comprou uma caixa! A próxima libera em **${tempoRestanteLongo(faltaMs)}**.`,
 		rodape: "O limite vale para qualquer nível de caixa.",
+		...(ownerId === undefined
+			? {}
+			: {
+					extra: [lembreteRow({ comando: "caixa", ownerId, liberaEmMs: Date.now() + faltaMs })],
+				}),
 	});
 }
 
 export function caixaResultPanel(userId: string, result: CaixaResult): ContainerMessage {
 	if (!result.ok) {
-		if (result.motivo === "cooldown") return caixaCooldownPanel(result.faltaMs);
+		if (result.motivo === "cooldown") return caixaCooldownPanel(result.faltaMs, userId);
 		const cfg = result.cfg;
 		return activityPanel({
 			emoji: KV_EMOJIS.presente,
@@ -597,13 +606,13 @@ export function caixaResultPanel(userId: string, result: CaixaResult): Container
 					? "Essa caixa não existe. Use /caixa de novo para escolher."
 					: `Saldo insuficiente: a ${cfg.rotulo.toLowerCase()} custa **${formatOldCoins(cfg.preco)}** moedas e você tem **${formatOldCoins(result.antes)}** na carteira.`,
 			rodape:
-				"Junte moedas com /diario, /trabalhar, /pescar, /caçar e /minerar — ou saque do banco com /sacar. O limite de 6h não foi consumido.",
+				"Junte moedas com /daily, /trabalhar, /pescar, /caçar e /minerar — ou saque do banco com /sacar. O limite de 6h não foi consumido.",
 		});
 	}
 	const { cfg } = result;
 	const [min, max] = faixaPremioCaixa(cfg);
 	const linhas = [
-		`${KV_EMOJIS.diamante} **Custo:** -${formatOldCoins(cfg.preco)} moedas`,
+		`💸 **Custo:** -${formatOldCoins(cfg.preco)} moedas`,
 		`➕ **Prêmio:** +${formatOldCoins(result.premio)} 🪙 moedas`,
 	];
 	if (result.xpGanho > 0) {
@@ -618,5 +627,6 @@ export function caixaResultPanel(userId: string, result: CaixaResult): Container
 		texto: `<@${userId}> abriu uma **${cfg.rotulo.toLowerCase()}** e ganhou **${formatOldCoins(result.premio)}** moedas!`,
 		linhas,
 		rodape: `A ${cfg.rotulo.toLowerCase()} custa ${inteiroFormatado(cfg.preco)} moedas e o prêmio vai de ${inteiroFormatado(min)} a ${inteiroFormatado(max)} • Próxima caixa em ${tempoRestanteLongo(BOX_COOLDOWN_MS)}`,
+		extra: [lembreteRow({ comando: "caixa", ownerId: userId, liberaEmMs: Date.now() + BOX_COOLDOWN_MS })],
 	});
 }

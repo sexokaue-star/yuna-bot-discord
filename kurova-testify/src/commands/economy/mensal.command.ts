@@ -2,22 +2,27 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "@core/command";
 import { claimReward, getAccount } from "@database/repositories/economyRepository";
 import { replyAsBuilt } from "@lib/discord";
-import { oldEconomyPanel, oldRewardLine, oldWalletLine, randomBetween, tempoRestanteLongo } from "@lib/economy";
+import { oldEconomyPanel, oldRewardLine, oldWalletLine, tempoRestanteLongo } from "@lib/economy";
+
+/** The old /mensal: fixed 3.000 moedas (3.000.000 at the current scale) every 30 days. */
+const VALOR = 3_000_000;
+const COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 
 export default defineCommand({
 	name: "mensal",
-	description: "Resgate suas moedas do mês.",
+	description: "Resgate suas moedas do mês",
 	category: "economy",
-	guildOnly: true,
 	async run(interaction) {
-		const before = await getAccount(interaction.user.id);
-		const amount = randomBetween(2000000, 3000000);
-		const result = await claimReward(interaction.user.id, "lastMonthlyAt", 30 * 24 * 60 * 60 * 1000, amount, "/mensal");
+		const userId = interaction.user.id;
+		const before = await getAccount(userId);
+		const result = await claimReward(userId, "lastMonthlyAt", COOLDOWN_MS, VALOR, "Recompensa mensal");
 		if (!result.account) {
+			const faltaMs = result.nextAt.getTime() - Date.now();
 			const panel = oldEconomyPanel({
 				titulo: "Mensal - Kurova",
-				texto: `Você já coletou sua recompensa mensal! Volte em **${tempoRestanteLongo(result.nextAt.getTime() - Date.now())}**.`,
-				rodape: "Enquanto isso, o /diario, o /semanal e o /trabalhar continuam rendendo.",
+				texto: `Você já coletou sua recompensa mensal! Volte em **${tempoRestanteLongo(faltaMs)}**.`,
+				rodape: "Enquanto isso, o /daily, o /semanal e o /trabalhar continuam rendendo.",
+				lembrete: { comando: "mensal", ownerId: userId, liberaEmMs: result.nextAt.getTime() },
 			});
 			await replyAsBuilt(interaction, {
 				...panel,
@@ -29,9 +34,10 @@ export default defineCommand({
 			interaction,
 			oldEconomyPanel({
 				titulo: "Mensal - Kurova",
-				texto: `Você coletou sua **recompensa mensal** com sucesso, <@${interaction.user.id}>!`,
-				linhas: [oldRewardLine(amount), oldWalletLine(before.wallet, result.account.wallet)],
-				rodape: "Próxima recompensa mensal em 30 dias • Guarde moedas comigo: use /depositar",
+				texto: `Você coletou sua **recompensa mensal** com sucesso, <@${userId}>!`,
+				linhas: [oldRewardLine(VALOR), oldWalletLine(before.wallet, result.account.wallet)],
+				rodape: `Próxima recompensa mensal em ${tempoRestanteLongo(COOLDOWN_MS)} • Guarde moedas comigo: use /depositar`,
+				lembrete: { comando: "mensal", ownerId: userId, liberaEmMs: Date.now() + COOLDOWN_MS },
 			}),
 		);
 	},

@@ -7,7 +7,6 @@ export default defineCommand({
 	name: "pescar",
 	description: "Pesque um peixe e venda por moedas",
 	category: "economy",
-	guildOnly: true,
 	async run(interaction) {
 		const result = await coletar("pescar", interaction.user.id);
 		const panel = gatherPanel("pescar", interaction.user.id, result);

@@ -199,7 +199,7 @@ export function buildInvestirMessage(
 					button({
 						id: customId(ECONOMY_BANK_ID, "investir-comprar-valor", ownerId),
 						label: "Comprar valor…",
-						emoji: KV_EMOJIS.estrela,
+						emoji: "➕",
 					}),
 				),
 				row(
@@ -211,7 +211,7 @@ export function buildInvestirMessage(
 					button({
 						id: customId(ECONOMY_BANK_ID, "investir-vender-valor", ownerId),
 						label: "Vender valor…",
-						emoji: KV_EMOJIS.estrela,
+						emoji: "➕",
 					}),
 				),
 				row(

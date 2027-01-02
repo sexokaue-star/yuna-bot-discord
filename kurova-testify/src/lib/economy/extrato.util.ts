@@ -5,7 +5,7 @@ import type { EconomyAccount, EconomyTransaction } from "@database/models/econom
 import { button, row } from "@lib/discord/components.util";
 import { container, divider, sectionWithButton, sectionWithThumbnail, text } from "@lib/discord/containers.util";
 import type { ContainerMessage, ContainerPart } from "@lib/discord/discord.types";
-import { fmt } from "@lib/economy/economy.util";
+import { formatOldCoins } from "@lib/economy/oldCanvas.util";
 
 /** One button handler (`src/buttons/economyBank.ts`) serves extrato, solicitar and investir; the authorised user is always the last custom-ID argument. */
 export const ECONOMY_BANK_ID = "economy-bank";
@@ -81,7 +81,7 @@ function celulaEsq(icone: string, valor: string, rotulo: string): string {
 }
 
 function cabecalho(avatarUrl: string | null, subtitulo: string): ContainerPart {
-	const titulo = `# ${KV_EMOJIS.grafico} EXTRATO\n${subtitulo}`;
+	const titulo = `# 💸 EXTRATO\n${subtitulo}`;
 	return avatarUrl === null ? text(titulo) : sectionWithThumbnail(titulo, avatarUrl);
 }
 
@@ -94,7 +94,7 @@ function botoesFiltroTipo(tipo: ExtratoTipo, periodo: ExtratoPeriodo, ownerId: s
 			style: valor === tipo ? ButtonStyle.Primary : ButtonStyle.Secondary,
 		});
 	return row(
-		botao("todas", "Todas", KV_EMOJIS.log),
+		botao("todas", "Todas", "📋"),
 		botao("enviadas", "Enviadas", arrowEmoji("next")),
 		botao("recebidas", "Recebidas", arrowEmoji("previous")),
 	);
@@ -112,7 +112,7 @@ function botoesFiltroPeriodo(tipo: ExtratoTipo, periodo: ExtratoPeriodo, ownerId
 		botao("hoje", "Hoje", KV_EMOJIS.calendario),
 		botao("7dias", "7 dias", KV_EMOJIS.calendario),
 		botao("30dias", "30 dias", KV_EMOJIS.calendario),
-		botao("tudo", "Tudo", KV_EMOJIS.log),
+		botao("tudo", "Tudo", "📋"),
 	);
 }
 
@@ -121,10 +121,10 @@ function secaoTransacao(
 	state: { tipo: ExtratoTipo; periodo: ExtratoPeriodo; pagina: number; ownerId: string },
 ): ContainerPart {
 	const enviou = t.amount < 0;
-	const icone = enviou ? KV_EMOJIS.erro : KV_EMOJIS.sucesso;
+	const icone = enviou ? "🔴" : "🟢";
 	const sinal = enviou ? "-" : "+";
 	const data = `<t:${String(Math.floor(new Date(t.at).getTime() / 1000))}:f>`;
-	const linha = `${icone} **${sinal}${fmt(Math.abs(t.amount))} moedas** — ${t.label}\n-# ${data} • Concluída`;
+	const linha = `${icone} **${sinal}${formatOldCoins(Math.abs(t.amount))} moedas** — ${t.label}\n-# ${data} • Concluída`;
 	return sectionWithButton(
 		linha,
 		button({
@@ -139,7 +139,7 @@ function secaoTransacao(
 				state.ownerId,
 			),
 			label: "Detalhes",
-			emoji: KV_EMOJIS.info,
+			emoji: "🪪",
 		}),
 	);
 }
@@ -161,8 +161,8 @@ export function buildExtratoMessage(
 
 	const resumo =
 		`## ${KV_EMOJIS.grafico} Resumo\n` +
-		`${celulaEsq(KV_EMOJIS.erro, `${fmt(enviado)} moedas`, "Enviado")}${cartao(KV_EMOJIS.sucesso, `${fmt(recebido)} moedas`, "Recebido")}\n` +
-		`${celulaEsq(KV_EMOJIS.log, String(total), "Transações")}${cartao(KV_EMOJIS.trabalho, `${fmt(saldoAtual)} moedas`, "Saldo total")}`;
+		`${celulaEsq("💸", `${formatOldCoins(enviado)} moedas`, "Enviado")}${cartao("🪙", `${formatOldCoins(recebido)} moedas`, "Recebido")}\n` +
+		`${celulaEsq("📋", String(total), "Transações")}${cartao("💼", `${formatOldCoins(saldoAtual)} moedas`, "Saldo total")}`;
 	const cartao1 = container({
 		parts: [
 			cabecalho(options.avatarUrl, `Extrato financeiro\n-# ${TIPOS[tipo]} • ${PERIODOS[periodo].rotulo}`),
@@ -176,7 +176,7 @@ export function buildExtratoMessage(
 
 	const partesLista: ContainerPart[] =
 		itens.length === 0
-			? [text(`## ${KV_EMOJIS.log} Histórico\nNenhuma transação nesse período. Use o /diario para começar.`)]
+			? [text(`## 📋 Histórico\nNenhuma transferência nesse período. Use o /transferir para começar.`)]
 			: itens.map((t) => secaoTransacao(t, { tipo, periodo, pagina, ownerId }));
 	partesLista.push(
 		divider(),
@@ -216,9 +216,9 @@ export function buildExtratoDetalhesMessage(
 	options: { tipo: ExtratoTipo; periodo: ExtratoPeriodo; pagina: number; ownerId: string; avatarUrl: string | null },
 ): ContainerMessage {
 	const enviou = t.amount < 0;
-	const icone = enviou ? KV_EMOJIS.erro : KV_EMOJIS.sucesso;
+	const icone = enviou ? "🔴" : "🟢";
 	const sinal = enviou ? "-" : "+";
-	const verbo = enviou ? "Saída" : "Entrada";
+	const verbo = enviou ? "Enviado" : "Recebido";
 	const linhas = [
 		`**Data:** <t:${String(Math.floor(new Date(t.at).getTime() / 1000))}:f>`,
 		"**Status:** Concluída",
@@ -226,16 +226,16 @@ export function buildExtratoDetalhesMessage(
 	];
 	const cartaoDetalhes = container({
 		parts: [
-			cabecalho(options.avatarUrl, "Detalhes da transação"),
+			cabecalho(options.avatarUrl, "Detalhes da transferência"),
 			divider(),
-			text(`## ${icone} ${sinal}${fmt(Math.abs(t.amount))} moedas\n${verbo} — ${t.label}`),
+			text(`## ${icone} ${sinal}${formatOldCoins(Math.abs(t.amount))} moedas\n${verbo} — ${t.label}`),
 			text(linhas.join("\n")),
 			divider(),
 			row(
 				button({
 					id: customId(ECONOMY_BANK_ID, "extrato-copiar", new Date(t.at).getTime(), t.amount, options.ownerId),
 					label: "Copiar ID",
-					emoji: KV_EMOJIS.info,
+					emoji: "🪪",
 				}),
 				button({
 					id: customId(

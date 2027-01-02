@@ -7,7 +7,6 @@ export default defineCommand({
 	name: "crime",
 	description: "Tente um golpe no jogo e ganhe moedas",
 	category: "economy",
-	guildOnly: true,
 	async run(interaction) {
 		const result = await cometerCrime(interaction.user.id);
 		const panel = crimePanel(interaction.user.id, result);

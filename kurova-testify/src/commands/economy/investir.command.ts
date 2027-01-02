@@ -7,7 +7,6 @@ export default defineCommand({
 	name: "investir",
 	description: "Invista suas moedas na bolsa da Kurova",
 	category: "economy",
-	guildOnly: true,
 	async run(interaction) {
 		const account = await getAccount(interaction.user.id);
 		await replyAsBuilt(

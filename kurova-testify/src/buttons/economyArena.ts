@@ -1,4 +1,12 @@
-import { ButtonStyle, type Guild, MessageFlags } from "discord.js";
+import type { Image, SKRSContext2D } from "@napi-rs/canvas";
+import {
+	type AttachmentBuilder,
+	ButtonStyle,
+	type ActionRowBuilder,
+	type Guild,
+	MessageFlags,
+	type MessageActionRowComponentBuilder,
+} from "discord.js";
 import { arrowEmoji, KV_EMOJIS } from "@config/emojis";
 import { customId, defineButton, type ComponentInteraction } from "@core/button";
 import { type TestifyClient } from "@core/client";
@@ -18,6 +26,7 @@ import {
 	type ArenaChampionshipRecord,
 } from "@database/repositories/arenaRepository";
 import { addXp, getLevelSettings } from "@database/repositories/levelRepository";
+import { createCanvas, globalFonts, loadAvatar, loadImage, toAttachment } from "@lib/canvas";
 import {
 	button,
 	container,
@@ -32,7 +41,9 @@ import {
 	text,
 	userSelect,
 	withoutPings,
+	gallery,
 	type ContainerMessage,
+	type ContainerMessageWithFiles,
 	type ContainerPart,
 } from "@lib/discord";
 import {
@@ -59,6 +70,8 @@ import {
 	type ArenaCategoryId,
 	type ArenaDifficultyId,
 	type ArenaDrawnQuestion,
+	OLD_CARD_FONT_WOFF2_BASE64,
+	OLD_KUROVA_MARK_PNG_BASE64,
 } from "@lib/economy";
 
 export const ECONOMY_ARENA_ID = "economy-arena";
@@ -132,6 +145,346 @@ async function notice(interaction: ComponentInteraction, content: string): Promi
 }
 
 // ---- Painéis ----
+// ---- Cards PNG antigos (ranking e resultado do duelo) ----
+
+const ARENA_FONT = '"Kurova Old", "DejaVu Sans", sans-serif';
+let arenaFontRegistered = false;
+let arenaMarkPromise: Promise<Image | null> | null = null;
+
+function ensureArenaFont(): void {
+	if (arenaFontRegistered) return;
+	arenaFontRegistered = true;
+	try {
+		globalFonts().register(Buffer.from(OLD_CARD_FONT_WOFF2_BASE64, "base64"), "Kurova Old");
+	} catch {
+		// The host font named in ARENA_FONT takes over.
+	}
+}
+
+function loadArenaMark(): Promise<Image | null> {
+	arenaMarkPromise ??= loadImage(Buffer.from(OLD_KUROVA_MARK_PNG_BASE64, "base64")).catch(() => null);
+	return arenaMarkPromise;
+}
+
+function arenaRr(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, r: number): void {
+	ctx.beginPath();
+	ctx.moveTo(x + r, y);
+	ctx.lineTo(x + w - r, y);
+	ctx.arcTo(x + w, y, x + w, y + r, r);
+	ctx.lineTo(x + w, y + h - r);
+	ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+	ctx.lineTo(x + r, y + h);
+	ctx.arcTo(x, y + h, x, y + h - r, r);
+	ctx.lineTo(x, y + r);
+	ctx.arcTo(x, y, x + r, y, r);
+	ctx.closePath();
+}
+
+function arenaFitText(
+	ctx: SKRSContext2D,
+	text: string,
+	maxWidth: number,
+	size: number,
+	minimum = 12,
+): { text: string; size: number } {
+	let current = size;
+	let fitted = String(text);
+	ctx.font = `700 ${String(current)}px ${ARENA_FONT}`;
+	while (current > minimum && ctx.measureText(fitted).width > maxWidth) {
+		current -= 2;
+		ctx.font = `700 ${String(current)}px ${ARENA_FONT}`;
+	}
+	if (ctx.measureText(fitted).width > maxWidth) {
+		while (fitted.length > 0 && ctx.measureText(`${fitted}…`).width > maxWidth) {
+			fitted = fitted.slice(0, -1);
+		}
+		fitted = `${fitted}…`;
+	}
+	ctx.font = `700 ${String(current)}px ${ARENA_FONT}`;
+	return { text: fitted, size: current };
+}
+
+function arenaDrawAvatar(
+	ctx: SKRSContext2D,
+	image: Image | null,
+	cx: number,
+	cy: number,
+	r: number,
+	name: string,
+): void {
+	ctx.save();
+	ctx.beginPath();
+	ctx.arc(cx, cy, r, 0, Math.PI * 2);
+	ctx.clip();
+	if (image !== null) {
+		ctx.drawImage(image, cx - r, cy - r, r * 2, r * 2);
+	} else {
+		ctx.fillStyle = "#262626";
+		ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+		ctx.fillStyle = "#ffffff";
+		ctx.font = `700 ${String(Math.round(r))}px ${ARENA_FONT}`;
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.fillText((name[0] ?? "?").toUpperCase(), cx, cy + Math.round(r * 0.04));
+	}
+	ctx.restore();
+}
+
+function arenaBase(ctx: SKRSContext2D, height: number): void {
+	ctx.fillStyle = "#000000";
+	ctx.fillRect(0, 0, 1000, height);
+	ctx.strokeStyle = "rgba(255, 255, 255, 0.10)";
+	ctx.lineWidth = 3;
+	arenaRr(ctx, 10, 10, 980, height - 20, 36);
+	ctx.stroke();
+}
+
+async function arenaHeader(ctx: SKRSContext2D, titulo: string, subtitulo: string, rotulo = "TOP 10"): Promise<void> {
+	const mark = await loadArenaMark();
+	let tituloX = 56;
+	if (mark !== null) {
+		arenaDrawAvatar(ctx, mark, 74, 66, 30, "K");
+		tituloX = 120;
+	}
+	ctx.fillStyle = "#ffffff";
+	ctx.font = `700 40px ${ARENA_FONT}`;
+	ctx.textAlign = "left";
+	ctx.textBaseline = "alphabetic";
+	ctx.fillText(titulo, tituloX, 62);
+	const sub = arenaFitText(ctx, subtitulo, 620, 24, 14);
+	ctx.fillStyle = "#a3a3a3";
+	ctx.fillText(sub.text, tituloX, 100);
+	ctx.font = `700 28px ${ARENA_FONT}`;
+	const larguraPill = ctx.measureText(rotulo).width + 44;
+	ctx.fillStyle = "#1c1c1c";
+	arenaRr(ctx, 1000 - 56 - larguraPill, 38, larguraPill, 56, 28);
+	ctx.fill();
+	ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+	ctx.lineWidth = 2;
+	arenaRr(ctx, 1000 - 56 - larguraPill, 38, larguraPill, 56, 28);
+	ctx.stroke();
+	ctx.fillStyle = "#ffffff";
+	ctx.textAlign = "center";
+	ctx.fillText(rotulo, 1000 - 56 - larguraPill / 2, 76);
+}
+
+const ARENA_MEDALS = [
+	{ cor: "#f5f5f5", fundo: "rgba(255, 255, 255, 0.12)", borda: "rgba(255, 255, 255, 0.45)" },
+	{ cor: "#a3a3a3", fundo: "rgba(163, 163, 163, 0.10)", borda: "rgba(163, 163, 163, 0.45)" },
+	{ cor: "#737373", fundo: "rgba(115, 115, 115, 0.10)", borda: "rgba(115, 115, 115, 0.40)" },
+] as const;
+
+interface ArenaRankingRow {
+	posicao: number;
+	nome: string;
+	avatarUrl: string | null;
+	vitorias: number;
+	derrotas: number;
+	pontos: number;
+	taxa: number;
+}
+
+export async function renderArenaRankingCard(data: {
+	guildName: string;
+	rows: ArenaRankingRow[];
+	page: number;
+	totalPages: number;
+	total: number;
+}): Promise<AttachmentBuilder> {
+	ensureArenaFont();
+	const headerH = 132;
+	const podiumH = 108;
+	const rowH = 68;
+	const footerH = 56;
+	const n = data.rows.length;
+	const nPodium = Math.min(n, 3);
+	const nCompact = Math.max(0, n - 3);
+	const height = n === 0 ? headerH + 140 + footerH : headerH + nPodium * podiumH + nCompact * rowH + footerH;
+	const canvas = createCanvas(1000, height);
+	const ctx = canvas.getContext("2d");
+	arenaBase(ctx, height);
+	await arenaHeader(ctx, "ARENA", `${data.guildName}  •  Top 10 por pontos`);
+
+	if (n === 0) {
+		ctx.fillStyle = "#ffffff";
+		ctx.font = `700 30px ${ARENA_FONT}`;
+		ctx.textAlign = "center";
+		ctx.fillText("Ninguém jogou na Arena ainda.", 500, headerH + 64);
+		ctx.fillStyle = "#a3a3a3";
+		ctx.font = `700 24px ${ARENA_FONT}`;
+		ctx.fillText("Use o /apostar e desafie alguém!", 500, headerH + 104);
+	} else {
+		const images = await Promise.all(data.rows.map((row) => loadAvatar(row.avatarUrl)));
+		for (let i = 0; i < nPodium; i++) {
+			const row = data.rows[i]!;
+			const medal = ARENA_MEDALS[row.posicao - 1] ?? ARENA_MEDALS[2];
+			const y = headerH + i * podiumH;
+			ctx.fillStyle = medal.fundo;
+			arenaRr(ctx, 48, y + 8, 904, 92, 24);
+			ctx.fill();
+			ctx.strokeStyle = medal.borda;
+			ctx.lineWidth = 2;
+			arenaRr(ctx, 48, y + 8, 904, 92, 24);
+			ctx.stroke();
+			ctx.fillStyle = medal.cor;
+			ctx.beginPath();
+			ctx.arc(112, y + 54, 27, 0, Math.PI * 2);
+			ctx.fill();
+			ctx.fillStyle = "#000000";
+			ctx.font = `700 30px ${ARENA_FONT}`;
+			ctx.textAlign = "center";
+			ctx.textBaseline = "middle";
+			ctx.fillText(String(row.posicao), 112, y + 56);
+			ctx.strokeStyle = medal.cor;
+			ctx.lineWidth = 4;
+			ctx.beginPath();
+			ctx.arc(198, y + 54, 43, 0, Math.PI * 2);
+			ctx.stroke();
+			arenaDrawAvatar(ctx, images[i] ?? null, 198, y + 54, 38, row.nome);
+			const nome = arenaFitText(ctx, row.nome, 470, 34, 16);
+			ctx.fillStyle = "#ffffff";
+			ctx.textAlign = "left";
+			ctx.textBaseline = "alphabetic";
+			ctx.fillText(nome.text, 258, y + 48);
+			ctx.fillStyle = "#a3a3a3";
+			ctx.font = `700 24px ${ARENA_FONT}`;
+			ctx.fillText(
+				`${String(row.vitorias)}V • ${String(row.derrotas)}D • ${String(row.taxa)}% de acertos`,
+				258,
+				y + 82,
+			);
+			ctx.font = `700 18px ${ARENA_FONT}`;
+			ctx.textAlign = "right";
+			ctx.fillText("PONTOS", 928, y + 38);
+			ctx.fillStyle = "#ffffff";
+			ctx.font = `700 32px ${ARENA_FONT}`;
+			ctx.fillText(String(row.pontos), 928, y + 76);
+		}
+		for (let j = 0; j < nCompact; j++) {
+			const row = data.rows[3 + j]!;
+			const y = headerH + nPodium * podiumH + j * rowH;
+			if (j > 0) {
+				ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+				ctx.fillRect(48, y, 904, 1);
+			}
+			ctx.fillStyle = "#a3a3a3";
+			ctx.font = `700 26px ${ARENA_FONT}`;
+			ctx.textAlign = "center";
+			ctx.textBaseline = "middle";
+			ctx.fillText(`#${String(row.posicao)}`, 76, y + 36);
+			ctx.strokeStyle = "#d4d4d4";
+			ctx.lineWidth = 3;
+			ctx.beginPath();
+			ctx.arc(140, y + 34, 27, 0, Math.PI * 2);
+			ctx.stroke();
+			arenaDrawAvatar(ctx, images[3 + j] ?? null, 140, y + 34, 24, row.nome);
+			const dir = `${String(row.pontos)} pts • ${String(row.vitorias)}V/${String(row.derrotas)}D`;
+			ctx.font = `700 26px ${ARENA_FONT}`;
+			const larguraDir = ctx.measureText(dir).width;
+			const nome = arenaFitText(ctx, row.nome, 952 - larguraDir - 180 - 24, 26, 14);
+			ctx.fillStyle = "#ffffff";
+			ctx.textAlign = "left";
+			ctx.textBaseline = "alphabetic";
+			ctx.fillText(nome.text, 180, y + 43);
+			ctx.textAlign = "right";
+			ctx.fillText(dir, 952, y + 43);
+		}
+	}
+
+	ctx.fillStyle = "#737373";
+	ctx.font = `700 22px ${ARENA_FONT}`;
+	ctx.textAlign = "center";
+	ctx.fillText(
+		`Página ${String(data.page)} de ${String(data.totalPages)}  •  ${String(data.total)} ${data.total === 1 ? "membro" : "membros"} no ranking`,
+		500,
+		height - 24,
+	);
+	return toAttachment(canvas, `arena-ranking-p${String(data.page)}.png`);
+}
+
+interface ArenaResultPlayer {
+	nome: string;
+	avatarUrl: string | null;
+	placar: number;
+	acertos: number;
+	xp: number;
+}
+
+export async function renderArenaResultCard(data: {
+	jogadorA: ArenaResultPlayer;
+	jogadorB: ArenaResultPlayer;
+	vencedorId: "A" | "B" | "empate";
+	categoriaNome: string;
+	dificuldadeNome: string;
+	duelId: string;
+}): Promise<AttachmentBuilder> {
+	ensureArenaFont();
+	const headerH = 132;
+	const height = 560;
+	const canvas = createCanvas(1000, height);
+	const ctx = canvas.getContext("2d");
+	arenaBase(ctx, height);
+	await arenaHeader(ctx, "RESULTADO DO DUELO", `${data.categoriaNome}  •  ${data.dificuldadeNome}`, "DUELO");
+	const jogadores = [data.jogadorA, data.jogadorB];
+	const images = await Promise.all(jogadores.map((jogador) => loadAvatar(jogador.avatarUrl)));
+	for (let i = 0; i < 2; i++) {
+		const jogador = jogadores[i]!;
+		const venceu = data.vencedorId === (i === 0 ? "A" : "B");
+		const y = headerH + 8 + i * 132;
+		ctx.fillStyle = venceu ? "rgba(255, 255, 255, 0.12)" : "rgba(255, 255, 255, 0.05)";
+		arenaRr(ctx, 48, y, 904, 116, 24);
+		ctx.fill();
+		ctx.strokeStyle = venceu ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0.12)";
+		ctx.lineWidth = 2;
+		arenaRr(ctx, 48, y, 904, 116, 24);
+		ctx.stroke();
+		ctx.strokeStyle = venceu ? "#f5f5f5" : "#737373";
+		ctx.lineWidth = 4;
+		ctx.beginPath();
+		ctx.arc(128, y + 58, 43, 0, Math.PI * 2);
+		ctx.stroke();
+		arenaDrawAvatar(ctx, images[i] ?? null, 128, y + 58, 38, jogador.nome);
+		const nome = arenaFitText(ctx, jogador.nome, 560, 34, 16);
+		ctx.fillStyle = "#ffffff";
+		ctx.textAlign = "left";
+		ctx.textBaseline = "alphabetic";
+		ctx.fillText(nome.text, 192, y + 52);
+		ctx.fillStyle = "#a3a3a3";
+		ctx.font = `700 24px ${ARENA_FONT}`;
+		ctx.fillText(
+			`${String(jogador.acertos)} ${jogador.acertos === 1 ? "acerto" : "acertos"}  •  +${String(jogador.xp)} XP`,
+			192,
+			y + 88,
+		);
+		ctx.fillStyle = "#ffffff";
+		ctx.font = `700 56px ${ARENA_FONT}`;
+		ctx.textAlign = "right";
+		ctx.fillText(String(jogador.placar), 928, y + 76);
+		if (venceu) {
+			ctx.font = `700 22px ${ARENA_FONT}`;
+			ctx.fillText("★ VENCEDOR", 928, y + 104);
+		}
+	}
+	ctx.fillStyle = "#737373";
+	ctx.font = `700 22px ${ARENA_FONT}`;
+	ctx.textAlign = "center";
+	const rodape =
+		data.vencedorId === "empate"
+			? data.jogadorA.xp > 0
+				? `Empate — os dois ganharam +${String(data.jogadorA.xp)} XP`
+				: "Empate"
+			: data.jogadorA.xp > 0 || data.jogadorB.xp > 0
+				? `Vencedor +${String(Math.max(data.jogadorA.xp, data.jogadorB.xp))} XP  •  Perdedor +${String(Math.min(data.jogadorA.xp, data.jogadorB.xp))} XP`
+				: "Sem XP neste servidor";
+	ctx.fillText(rodape, 500, height - 24);
+	return toAttachment(canvas, `arena-resultado-${data.duelId}.png`);
+}
+
+export interface ArenaRankingMessage {
+	files?: AttachmentBuilder[];
+	components: ActionRowBuilder<MessageActionRowComponentBuilder>[];
+	content?: string;
+}
 
 export function arenaHubPanel(botAvatarUrl: string): ContainerMessage {
 	return panel([
@@ -317,54 +670,86 @@ export async function arenaAchievementsPanel(
 	]);
 }
 
-export async function arenaRankingPanel(guild: Guild, requestedPage: number): Promise<ContainerMessage> {
+export async function arenaRankingPanel(guild: Guild, requestedPage: number): Promise<ArenaRankingMessage> {
 	const profiles = await arenaRanking(guild.id);
-	const members: { profile: ArenaProfile; nome: string }[] = [];
+	const members: { profile: ArenaProfile; nome: string; avatarUrl: string }[] = [];
 	for (const profile of profiles) {
 		const member =
 			guild.members.cache.get(profile.userId) ?? (await guild.members.fetch(profile.userId).catch(() => null));
-		if (member !== null) members.push({ profile, nome: member.displayName });
+		if (member !== null) {
+			members.push({
+				profile,
+				nome: member.displayName,
+				avatarUrl: member.user.displayAvatarURL({ extension: "png", size: 128 }),
+			});
+		}
 	}
-	const totalPages = Math.max(1, Math.ceil(members.length / RANKING_PER_PAGE));
+	const total = members.length;
+	const totalPages = Math.max(1, Math.ceil(total / RANKING_PER_PAGE));
 	const page = Math.min(Math.max(1, requestedPage), totalPages);
 	const start = (page - 1) * RANKING_PER_PAGE;
-	const medalhas = [KV_EMOJIS.trofeu, KV_EMOJIS.conquista, KV_EMOJIS.conquista];
-	const linhas = members.slice(start, start + RANKING_PER_PAGE).map(({ profile }, index) => {
-		const posicao = start + index;
-		const medalha = medalhas[posicao] ?? `${String(posicao + 1)}.`;
-		return `${medalha} <@${profile.userId}> — **${String(profile.pontos)} pontos** (${String(profile.vitorias)}V/${String(profile.derrotas)}D)`;
-	});
-	const parts: ContainerPart[] = [
-		text(`# ${KV_EMOJIS.trofeu} Ranking da Arena — ${guild.name}`),
-		divider(),
-		text(linhas.length === 0 ? "Ninguém jogou na Arena ainda. Use o /apostar e desafie alguém!" : linhas.join("\n")),
-	];
-	if (members.length > 0) {
-		parts.push(
-			divider(),
-			text(`-# Página ${String(page)} de ${String(totalPages)} • Vitória = 3 pontos • Empate = 1 ponto`),
-			row(
-				button({
-					id: customId(ECONOMY_ARENA_ID, "rank-pag", page - 1),
-					label: "Anterior",
-					emoji: arrowEmoji("previous"),
-					disabled: page <= 1,
-				}),
-				button({
-					id: customId(ECONOMY_ARENA_ID, "rank-atualizar", page),
-					label: "Atualizar",
-					emoji: "🔄",
-				}),
-				button({
-					id: customId(ECONOMY_ARENA_ID, "rank-pag", page + 1),
-					label: "Próximo",
-					emoji: arrowEmoji("next"),
-					disabled: page >= totalPages,
-				}),
-			),
-		);
+	const rows: ArenaRankingRow[] = members
+		.slice(start, start + RANKING_PER_PAGE)
+		.map(({ profile, nome, avatarUrl }, index) => ({
+			posicao: start + index + 1,
+			nome,
+			avatarUrl,
+			vitorias: profile.vitorias,
+			derrotas: profile.derrotas,
+			pontos: profile.pontos,
+			taxa: profile.totalPerguntas > 0 ? Math.round((profile.acertos / profile.totalPerguntas) * 100) : 0,
+		}));
+	try {
+		const card = await renderArenaRankingCard({
+			guildName: guild.name,
+			rows,
+			page,
+			totalPages,
+			total,
+		});
+		const components =
+			total > 0
+				? [
+						row(
+							button({
+								id: customId(ECONOMY_ARENA_ID, "rank-pag", page - 1),
+								label: "Anterior",
+								emoji: arrowEmoji("previous"),
+								disabled: page <= 1,
+							}),
+							button({
+								id: customId(ECONOMY_ARENA_ID, "rank-atualizar", page),
+								label: "Atualizar",
+								emoji: "🔄",
+							}),
+							button({
+								id: customId(ECONOMY_ARENA_ID, "rank-pag", page + 1),
+								label: "Próximo",
+								emoji: arrowEmoji("next"),
+								disabled: page >= totalPages,
+							}),
+						),
+					]
+				: [];
+		return { files: [card], components };
+	} catch {
+		// The old fallback: if the image fails, a text list carries the ranking.
+		const medalhas = ["🥇", "🥈", "🥉"];
+		const texto =
+			members.length === 0
+				? "Ninguém jogou na Arena ainda. Use o /apostar e desafie alguém!"
+				: members
+						.slice(0, 10)
+						.map(
+							({ profile }, index) =>
+								`${medalhas[index] ?? `${String(index + 1)}.`} <@${profile.userId}> — **${String(profile.pontos)} pontos** (${String(profile.vitorias)}V/${String(profile.derrotas)}D)`,
+						)
+						.join("\n");
+		return {
+			content: `${KV_EMOJIS.trofeu} **Ranking da Arena — ${guild.name}**\n${texto}`,
+			components: [],
+		};
 	}
-	return panel(parts);
 }
 
 // ---- Campeonatos ----
@@ -746,7 +1131,7 @@ async function finishDuel(
 	duel: ArenaDuel,
 	motivo: "concluido" | "abandonado",
 	abandonadores: readonly string[] = [],
-): Promise<ContainerMessage> {
+): Promise<ContainerMessageWithFiles> {
 	duel.estado = "finalizado";
 	duels.delete(duel.id);
 	client.timers.stop(`arena:${duel.id}`);
@@ -766,6 +1151,7 @@ async function finishDuel(
 	const nomes = await namesOf(guild, [a, b]);
 	const linhas: string[] = [];
 	const xpGanhos = new Map<string, number>();
+	const acertosPorJogador = new Map<string, number>();
 	for (const jogador of [a, b]) {
 		let acertos = 0;
 		let respondidas = 0;
@@ -787,6 +1173,7 @@ async function finishDuel(
 		});
 		const xp = await grantXp(guild.id, jogador, empatou ? ARENA_XP_DRAW : venceu ? ARENA_XP_WINNER : ARENA_XP_LOSER);
 		xpGanhos.set(jogador, xp);
+		acertosPorJogador.set(jogador, acertos);
 		linhas.push(...(await checkAchievements(guild.id, jogador, perfil)));
 	}
 	const categoria = arenaCategory(duel.categoria);
@@ -795,21 +1182,35 @@ async function finishDuel(
 		vencedor === "empate"
 			? `${KV_EMOJIS.trofeu} **Empate!**${(xpGanhos.get(a) ?? 0) > 0 ? ` Os dois ganharam +${String(xpGanhos.get(a))} XP.` : ""}`
 			: `${KV_EMOJIS.trofeu} **${nomes.get(vencedor) ?? vencedor}** venceu o duelo!${(xpGanhos.get(vencedor) ?? 0) > 0 ? ` (+${String(xpGanhos.get(vencedor))} XP)` : ""}`;
-	const parts: ContainerPart[] = [
-		text(`# ${KV_EMOJIS.espada} Resultado do duelo\n${cabecalho}`),
-		divider(),
-		text(
-			`**${nomes.get(a) ?? a}** ${String(placarA)} × ${String(placarB)} **${nomes.get(b) ?? b}**\n` +
-				`${categoria?.nome ?? duel.categoria} • ${dificuldade?.nome ?? duel.dificuldade} • ${String(duel.perguntas.length)} perguntas`,
-		),
-	];
-	if (linhas.length > 0) parts.push(divider(), text(linhas.join("\n")));
-	parts.push(
-		divider(),
-		text(
-			`-# ${nomes.get(a) ?? a} +${String(xpGanhos.get(a) ?? 0)} XP • ${nomes.get(b) ?? b} +${String(xpGanhos.get(b) ?? 0)} XP • Veja o ranking com /apostar ranking`,
-		),
-	);
+	const linhasResultado = [cabecalho, ...linhas];
+	const avatarOf = async (userId: string): Promise<string | null> => {
+		const member = guild.members.cache.get(userId) ?? (await guild.members.fetch(userId).catch(() => null));
+		if (member !== null) return member.user.displayAvatarURL({ extension: "png", size: 128 });
+		const user = await guild.client.users.fetch(userId).catch(() => null);
+		return user?.displayAvatarURL({ extension: "png", size: 128 }) ?? null;
+	};
+	const card = await renderArenaResultCard({
+		jogadorA: {
+			nome: nomes.get(a) ?? a,
+			avatarUrl: await avatarOf(a),
+			placar: placarA,
+			acertos: acertosPorJogador.get(a) ?? 0,
+			xp: xpGanhos.get(a) ?? 0,
+		},
+		jogadorB: {
+			nome: nomes.get(b) ?? b,
+			avatarUrl: await avatarOf(b),
+			placar: placarB,
+			acertos: acertosPorJogador.get(b) ?? 0,
+			xp: xpGanhos.get(b) ?? 0,
+		},
+		vencedorId: vencedor === a ? "A" : vencedor === b ? "B" : "empate",
+		categoriaNome: categoria?.nome ?? duel.categoria,
+		dificuldadeNome: dificuldade?.nome ?? duel.dificuldade,
+		duelId: duel.id,
+	}).catch(() => null);
+	const parts: ContainerPart[] = [text(linhasResultado.join("\n"))];
+	if (card !== null) parts.push(gallery(`attachment://arena-resultado-${duel.id}.png`));
 	if (duel.campeonatoId === null) {
 		parts.push(
 			row(
@@ -823,11 +1224,12 @@ async function finishDuel(
 		);
 	}
 	await registerChampionshipResult(client, guild, duel, vencedor);
-	return panel(parts);
+	const message = panel(parts);
+	return card === null ? message : { ...message, files: [card] };
 }
 
 /** Avança a pergunta; no fim, desempata ou fecha o duelo. Devolve o painel seguinte. */
-async function advanceDuel(client: TestifyClient, guild: Guild, duel: ArenaDuel): Promise<ContainerMessage> {
+async function advanceDuel(client: TestifyClient, guild: Guild, duel: ArenaDuel): Promise<ContainerMessageWithFiles> {
 	duel.perguntaAtual += 1;
 	duel.ultimaAtividade = Date.now();
 	if (duel.perguntaAtual >= duel.perguntas.length) {
@@ -865,7 +1267,11 @@ function scheduleQuestionTimeout(client: TestifyClient, guild: Guild, duel: Aren
 }
 
 /** Duelo parado além do limite (timer morto, mensagem apagada) é abandonado por quem não respondeu. */
-async function sweepStaleDuel(client: TestifyClient, guild: Guild, duel: ArenaDuel): Promise<ContainerMessage | null> {
+async function sweepStaleDuel(
+	client: TestifyClient,
+	guild: Guild,
+	duel: ArenaDuel,
+): Promise<ContainerMessageWithFiles | null> {
 	if (duel.estado !== "em_andamento") return null;
 	if (Date.now() - duel.ultimaAtividade <= ARENA_INACTIVITY_MAX_MS) return null;
 	const respostas = duel.respostas[duel.perguntaAtual] ?? {};
@@ -890,7 +1296,8 @@ export default defineButton({
 			return;
 		}
 		if (action === "hub-ranking" && interaction.isButton()) {
-			await interaction.reply(await arenaRankingPanel(guild, 1));
+			await interaction.deferReply();
+			await interaction.editReply(await arenaRankingPanel(guild, 1));
 			return;
 		}
 		if (action === "hub-camp" && interaction.isButton()) {

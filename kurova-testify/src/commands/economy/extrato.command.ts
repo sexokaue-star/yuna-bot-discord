@@ -6,13 +6,13 @@ import { buildExtratoMessage, parseExtratoPeriodo, parseExtratoTipo } from "@lib
 
 export default defineCommand({
 	name: "extrato",
-	description: "Veja seu histórico de transações",
+	description: "Veja seu histórico de transferências",
 	category: "economy",
 	guildOnly: true,
 	options: [
 		{
 			name: "tipo",
-			description: "Quais transações mostrar",
+			description: "Quais transferências mostrar",
 			type: "string",
 			choices: [
 				{ name: "Todas", value: "todas" },

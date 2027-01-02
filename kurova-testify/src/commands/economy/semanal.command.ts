@@ -2,22 +2,27 @@ import { MessageFlags } from "discord.js";
 import { defineCommand } from "@core/command";
 import { claimReward, getAccount } from "@database/repositories/economyRepository";
 import { replyAsBuilt } from "@lib/discord";
-import { oldEconomyPanel, oldRewardLine, oldWalletLine, randomBetween, tempoRestanteLongo } from "@lib/economy";
+import { oldEconomyPanel, oldRewardLine, oldWalletLine, tempoRestanteLongo } from "@lib/economy";
+
+/** The old /semanal: fixed 700 moedas (700.000 at the current scale) every 7 days. */
+const VALOR = 700_000;
+const COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 export default defineCommand({
 	name: "semanal",
-	description: "Resgate suas moedas da semana.",
+	description: "Resgate suas moedas da semana",
 	category: "economy",
-	guildOnly: true,
 	async run(interaction) {
-		const before = await getAccount(interaction.user.id);
-		const amount = randomBetween(1000000, 2000000);
-		const result = await claimReward(interaction.user.id, "lastWeeklyAt", 7 * 24 * 60 * 60 * 1000, amount, "/semanal");
+		const userId = interaction.user.id;
+		const before = await getAccount(userId);
+		const result = await claimReward(userId, "lastWeeklyAt", COOLDOWN_MS, VALOR, "Recompensa semanal");
 		if (!result.account) {
+			const faltaMs = result.nextAt.getTime() - Date.now();
 			const panel = oldEconomyPanel({
 				titulo: "Semanal - Kurova",
-				texto: `Você já coletou sua recompensa semanal! Volte em **${tempoRestanteLongo(result.nextAt.getTime() - Date.now())}**.`,
-				rodape: "Enquanto isso, o /diario e o /trabalhar continuam rendendo.",
+				texto: `Você já coletou sua recompensa semanal! Volte em **${tempoRestanteLongo(faltaMs)}**.`,
+				rodape: "Enquanto isso, o /daily e o /trabalhar continuam rendendo.",
+				lembrete: { comando: "semanal", ownerId: userId, liberaEmMs: result.nextAt.getTime() },
 			});
 			await replyAsBuilt(interaction, {
 				...panel,
@@ -29,9 +34,10 @@ export default defineCommand({
 			interaction,
 			oldEconomyPanel({
 				titulo: "Semanal - Kurova",
-				texto: `Você coletou sua **recompensa semanal** com sucesso, <@${interaction.user.id}>!`,
-				linhas: [oldRewardLine(amount), oldWalletLine(before.wallet, result.account.wallet)],
-				rodape: "Próxima recompensa semanal em 7 dias • Guarde moedas comigo: use /depositar",
+				texto: `Você coletou sua **recompensa semanal** com sucesso, <@${userId}>!`,
+				linhas: [oldRewardLine(VALOR), oldWalletLine(before.wallet, result.account.wallet)],
+				rodape: `Próxima recompensa semanal em ${tempoRestanteLongo(COOLDOWN_MS)} • Guarde moedas comigo: use /depositar`,
+				lembrete: { comando: "semanal", ownerId: userId, liberaEmMs: Date.now() + COOLDOWN_MS },
 			}),
 		);
 	},

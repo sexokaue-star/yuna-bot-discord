@@ -11,6 +11,7 @@ import {
 } from "@lib/discord/containers.util";
 import { type ContainerMessage, type ContainerPart } from "@lib/discord/discord.types";
 import { formatOldCoins } from "@lib/economy/oldCanvas.util";
+import { lembreteRow } from "@lib/economy/oldPanel.util";
 
 export const ECONOMY_JOBS_ID = "economy-jobs";
 
@@ -54,7 +55,7 @@ export const WORK_PROFESSIONS: Profession[] = [
 	{
 		id: "atendente",
 		nome: "Atendente",
-		icone: "🛎️",
+		icone: "😄",
 		descricao: "Atende os clientes, anota pedidos e resolve dúvidas.",
 		nivelMin: 5,
 		recompensaMin: 80_000,
@@ -69,7 +70,7 @@ export const WORK_PROFESSIONS: Profession[] = [
 	{
 		id: "cozinheiro",
 		nome: "Cozinheiro",
-		icone: "🍳",
+		icone: "👨‍🍳",
 		descricao: "Prepara os pratos do dia na cozinha do servidor.",
 		nivelMin: 10,
 		recompensaMin: 120_000,
@@ -84,7 +85,7 @@ export const WORK_PROFESSIONS: Profession[] = [
 	{
 		id: "mecanico",
 		nome: "Mecânico",
-		icone: "🔧",
+		icone: "🔨",
 		descricao: "Conserta veículos e deixa tudo funcionando.",
 		nivelMin: 15,
 		recompensaMin: 180_000,
@@ -129,7 +130,7 @@ export const WORK_PROFESSIONS: Profession[] = [
 	{
 		id: "empresario",
 		nome: "Empresário",
-		icone: KV_EMOJIS.trabalho,
+		icone: "💼",
 		descricao: "Administra a empresa, fecha negócios e expande o império.",
 		nivelMin: 50,
 		recompensaMin: 500_000,
@@ -166,9 +167,16 @@ const WORK_GIFS: Record<string, string[]> = {
 	empresario: ["https://media.giphy.com/media/3TmNJPfiOsn06ftihE/giphy.gif"],
 };
 
-export function pickWorkGif(professionId: string): string | null {
+const lastGifByUser = new Map<string, string>();
+
+/** The old pick: a GIF of the profession, never repeating the user's last one. */
+export function pickWorkGif(professionId: string, userId?: string): string | null {
 	const gifs = WORK_GIFS[professionId] ?? [];
-	return gifs[Math.floor(Math.random() * gifs.length)] ?? null;
+	const last = userId === undefined ? undefined : lastGifByUser.get(userId);
+	const candidates = gifs.length > 1 ? gifs.filter((gif) => gif !== last) : gifs;
+	const picked = candidates[Math.floor(Math.random() * candidates.length)] ?? null;
+	if (picked !== null && userId !== undefined) lastGifByUser.set(userId, picked);
+	return picked;
 }
 
 /** The old short cooldown wording: "1h 0min", "59min". */
@@ -240,6 +248,11 @@ export function workResultPanel(options: WorkResultPanelOptions): ContainerMessa
 		text(
 			`-# ${KV_EMOJIS.relogio} Próximo turno em ${tempoRestante(WORK_COOLDOWN_MS)} • Troque de profissão com /trabalhos`,
 		),
+		lembreteRow({
+			comando: "trabalhar",
+			ownerId: options.userId,
+			liberaEmMs: Date.now() + WORK_COOLDOWN_MS,
+		}),
 	);
 	return containerMessage(container({ parts }));
 }

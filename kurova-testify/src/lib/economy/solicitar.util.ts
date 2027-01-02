@@ -4,8 +4,8 @@ import { customId } from "@core/button";
 import { button, row } from "@lib/discord/components.util";
 import { container, containerMessage, divider, sectionWithThumbnail, text } from "@lib/discord/containers.util";
 import type { ContainerMessage } from "@lib/discord/discord.types";
-import { fmt } from "@lib/economy/economy.util";
 import { ECONOMY_BANK_ID } from "@lib/economy/extrato.util";
+import { formatOldCoins } from "@lib/economy/oldCanvas.util";
 
 export const SOLICITACAO_TTL_MS = 24 * 60 * 60 * 1000;
 /** The old per-transfer limits at the current scale (old máximo 100.000 × 1.000). */
@@ -45,12 +45,12 @@ export function buildSolicitacaoMessage(
 	motivo: string,
 	state: SolicitacaoState,
 ): ContainerMessage {
-	const linhas = [`**Valor:** ${fmt(valor)} moedas ${KV_EMOJIS.grafico}`];
+	const linhas = [`**Valor:** ${formatOldCoins(valor)} moedas 🪙`];
 	if (motivo !== "") linhas.push(`**Motivo:** ${motivo}`);
 	const painel = container({
 		parts: [
 			sectionWithThumbnail(
-				`# ${KV_EMOJIS.grafico} Solicitação de moedas\n<@${solicitante.id}> pediu **${fmt(valor)} moedas** para você.`,
+				`# 💸 Solicitação de moedas\n<@${solicitante.id}> pediu **${formatOldCoins(valor)} moedas** para você.`,
 				solicitante.displayAvatarURL({ size: 128 }),
 			),
 			divider(),
