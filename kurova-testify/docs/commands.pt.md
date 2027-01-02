@@ -4,7 +4,7 @@
 
 **Todo comando funciona como `/nome` e como `k!nome` — uma implementação, dois jeitos de usar.**
 
-![comandos: 70](https://img.shields.io/badge/comandos-70-8b5cf6?style=for-the-badge) ![subcomandos: 88](https://img.shields.io/badge/subcomandos-88-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 83](https://img.shields.io/badge/apelidos%20de%20prefixo-83-16a34a?style=for-the-badge)
+![comandos: 81](https://img.shields.io/badge/comandos-81-8b5cf6?style=for-the-badge) ![subcomandos: 92](https://img.shields.io/badge/subcomandos-92-0ea5e9?style=for-the-badge) ![apelidos de prefixo: 84](https://img.shields.io/badge/apelidos%20de%20prefixo-84-16a34a?style=for-the-badge)
 
 </div>
 
@@ -22,7 +22,7 @@
 | [<:kv_moderacao:1587535766777757807> Moderação](#kv_moderacao1587535766777757807-moderação)           |    17    |     26      |
 | [<:kv_engrenagem:1587535638104768522> Configurações](#kv_engrenagem1587535638104768522-configurações) |    1     |      0      |
 | [<:kv_sorteio:1587535848973533347> Sorteios](#kv_sorteio1587535848973533347-sorteios)                 |    1     |      4      |
-| [<:kv_diamante:1587535632593584258> Economia](#kv_diamante1587535632593584258-economia)               |    20    |      8      |
+| [<:kv_diamante:1587535632593584258> Economia](#kv_diamante1587535632593584258-economia)               |    31    |     12      |
 | [<:kv_sugestao:1587535861342404789> Feedback](#kv_sugestao1587535861342404789-feedback)               |    1     |      2      |
 
 ## <:kv_clan:1587535589777875004> Comunidade
@@ -116,28 +116,39 @@
 
 ## <:kv_diamante:1587535632593584258> Economia
 
-| Comando          | Descrição                                           | Subcomandos                              | Apelidos de prefixo | Precisa de |
-| ---------------- | --------------------------------------------------- | ---------------------------------------- | ------------------- | ---------- |
-| `/assalto`       | Assalta um banco. Alto risco, alta recompensa.      | —                                        | —                   | —          |
-| `/cassino`       | Aposte seus coins no cassino.                       | `roleta`, `cara-ou-coroa`, `caca-niquel` | —                   | —          |
-| `/depositar`     | Deposita coins da carteira no banco.                | —                                        | —                   | —          |
-| `/diario`        | Coleta a recompensa diária com sequência de dias.   | —                                        | —                   | —          |
-| `/inventario`    | Mostra seus itens.                                  | —                                        | —                   | —          |
-| `/loja`          | Abre a loja de itens da Kurova.                     | —                                        | —                   | —          |
-| `/loteria`       | Compre bilhetes e tente a sorte na loteria.         | `comprar`, `sortear`                     | —                   | —          |
-| `/mendigar`      | Pede coins na rua.                                  | —                                        | —                   | —          |
-| `/mensal`        | Coleta sua recompensa mensal de coins.              | —                                        | —                   | —          |
-| `/pet`           | Cuide do seu pet.                                   | `adotar`, `alimentar`, `ver`             | —                   | —          |
-| `/ranking`       | Ranking dos mais ricos da Kurova.                   | —                                        | —                   | —          |
-| `/roubar`        | Tenta roubar metade da carteira de outro usuário.   | —                                        | —                   | —          |
-| `/sacar`         | Saca coins do banco para a carteira.                | —                                        | —                   | —          |
-| `/saldo`         | Mostra sua carteira e seu banco.                    | —                                        | —                   | —          |
-| `/semanal`       | Coleta sua recompensa semanal de coins.             | —                                        | —                   | —          |
-| `/tempos-espera` | Mostra quanto falta para cada recompensa.           | —                                        | —                   | —          |
-| `/tesouro`       | Procura um tesouro escondido.                       | —                                        | —                   | —          |
-| `/top`           | Mostra o ranking de coins.                          | —                                        | —                   | —          |
-| `/trabalhar`     | Trabalha e ganha coins.                             | —                                        | —                   | —          |
-| `/transferir`    | Transfere coins da sua carteira para outro usuário. | —                                        | —                   | —          |
+| Comando          | Descrição                                           | Subcomandos                                    | Apelidos de prefixo | Precisa de |
+| ---------------- | --------------------------------------------------- | ---------------------------------------------- | ------------------- | ---------- |
+| `/apostar`       | Duele na Arena e ganhe XP respondendo perguntas.    | `duelo`, `ranking`, `campeonato`, `conquistas` | —                   | —          |
+| `/assalto`       | Assalta um banco. Alto risco, alta recompensa.      | —                                              | —                   | —          |
+| `/caçar`         | Cace um animal e venda por moedas                   | —                                              | —                   | —          |
+| `/caixa`         | Compre e abra uma caixa de prêmios                  | —                                              | —                   | —          |
+| `/cassino`       | Aposte seus coins no cassino.                       | `roleta`, `cara-ou-coroa`, `caca-niquel`       | —                   | —          |
+| `/crime`         | Tente um golpe no jogo e ganhe moedas               | —                                              | —                   | —          |
+| `/depositar`     | Deposita coins da carteira no banco.                | —                                              | —                   | —          |
+| `/diario`        | Resgate suas moedas do dia.                         | —                                              | `k!daily`           | —          |
+| `/extrato`       | Veja seu histórico de transações                    | —                                              | —                   | —          |
+| `/inventario`    | Mostra seus itens.                                  | —                                              | —                   | —          |
+| `/investir`      | Invista suas moedas na bolsa da Kurova              | —                                              | —                   | —          |
+| `/loja`          | Abre a loja de itens da Kurova.                     | —                                              | —                   | —          |
+| `/loteria`       | Compre bilhetes e tente a sorte na loteria.         | `comprar`, `sortear`                           | —                   | —          |
+| `/mendigar`      | Pede coins na rua.                                  | —                                              | —                   | —          |
+| `/mensal`        | Resgate suas moedas do mês.                         | —                                              | —                   | —          |
+| `/minerar`       | Minere um minério e venda por moedas                | —                                              | —                   | —          |
+| `/pescar`        | Pesque um peixe e venda por moedas                  | —                                              | —                   | —          |
+| `/pet`           | Cuide do seu pet.                                   | `adotar`, `alimentar`, `ver`                   | —                   | —          |
+| `/ranking`       | Veja os membros com mais moedas.                    | —                                              | —                   | —          |
+| `/roleta`        | Aposte moedas no vermelho, preto ou verde           | —                                              | —                   | —          |
+| `/roubar`        | Tenta roubar metade da carteira de outro usuário.   | —                                              | —                   | —          |
+| `/sacar`         | Saca coins do banco para a carteira.                | —                                              | —                   | —          |
+| `/saldo`         | Veja suas moedas na carteira e no banco.            | —                                              | —                   | —          |
+| `/semanal`       | Resgate suas moedas da semana.                      | —                                              | —                   | —          |
+| `/solicitar`     | Peça moedas a outro membro                          | —                                              | —                   | —          |
+| `/tempos-espera` | Mostra quanto falta para cada recompensa.           | —                                              | —                   | —          |
+| `/tesouro`       | Procura um tesouro escondido.                       | —                                              | —                   | —          |
+| `/top`           | Veja os membros com mais moedas.                    | —                                              | —                   | —          |
+| `/trabalhar`     | Trabalha e ganha coins.                             | —                                              | —                   | —          |
+| `/trabalhos`     | Veja as profissões e escolha a sua                  | —                                              | —                   | —          |
+| `/transferir`    | Transfere coins da sua carteira para outro usuário. | —                                              | —                   | —          |
 
 ## <:kv_sugestao:1587535861342404789> Feedback
 

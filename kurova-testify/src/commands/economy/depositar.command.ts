@@ -1,32 +1,35 @@
+import { MessageFlags } from "discord.js";
 import { defineCommand } from "@core/command";
 import { deposit, getAccount } from "@database/repositories/economyRepository";
 import { replyAsBuilt } from "@lib/discord";
-import { coins, economyEmbed, fmt } from "@lib/economy";
+import { fmt, oldBankPanel } from "@lib/economy";
 
 export default defineCommand({
 	name: "depositar",
-	description: "Deposita coins da carteira no banco.",
+	description: "Guarde moedas no banco",
 	category: "economy",
 	guildOnly: true,
-	options: [{ name: "quantia", description: "Quantos coins depositar.", type: "integer", required: true, min: 1 }],
+	options: [{ name: "valor", description: "Quanto guardar", type: "integer", required: true, min: 1 }],
 	async run(interaction) {
-		const amount = interaction.options.getInteger("quantia", true);
-		const account = await deposit(interaction.user.id, amount);
+		const valor = interaction.options.getInteger("valor", true);
+		const account = await deposit(interaction.user.id, valor);
 		if (!account) {
 			const current = await getAccount(interaction.user.id);
 			await replyAsBuilt(interaction, {
-				content: `-# Você só tem ${fmt(current.wallet)} coins na carteira.`,
+				content: `Você só tem **${fmt(current.wallet)} moedas** na carteira.`,
+				flags: MessageFlags.Ephemeral,
 			});
 			return;
 		}
-		await replyAsBuilt(interaction, {
-			embeds: [
-				economyEmbed(
-					"Depósito realizado",
-					`Você depositou ${coins(amount)} no banco.\nCarteira: ${fmt(account.wallet)} · Banco: ${fmt(account.bank)}`,
-					`-# Saldo total: ${fmt(account.wallet + account.bank)} coins`,
-				),
-			],
-		});
+		await replyAsBuilt(
+			interaction,
+			oldBankPanel({
+				operacao: "deposito",
+				valor,
+				carteira: account.wallet,
+				banco: account.bank,
+				avatarUrl: interaction.user.displayAvatarURL({ size: 128 }),
+			}),
+		);
 	},
 });

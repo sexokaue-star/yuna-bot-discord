@@ -26,6 +26,12 @@ export interface EconomyAccount {
 	lastBegAt: Date | null;
 	lastHeistAt: Date | null;
 	lastTreasureAt: Date | null;
+	lastHuntAt: Date | null;
+	lastFishAt: Date | null;
+	lastMineAt: Date | null;
+	lastCrimeAt: Date | null;
+	lastBoxAt: Date | null;
+	jailUntil: Date | null;
 	inventory: Map<string, number>;
 	lotteryTickets: number;
 	petName: string | null;
@@ -34,6 +40,8 @@ export interface EconomyAccount {
 	petXp: number;
 	lastPetAt: Date | null;
 	transactions: EconomyTransaction[];
+	investShares: number;
+	investAvgPrice: number;
 	createdAt: Date;
 	updatedAt: Date;
 }
@@ -68,6 +76,12 @@ const economySchema = new Schema<EconomyAccount>(
 		lastBegAt: { type: Date, default: null },
 		lastHeistAt: { type: Date, default: null },
 		lastTreasureAt: { type: Date, default: null },
+		lastHuntAt: { type: Date, default: null },
+		lastFishAt: { type: Date, default: null },
+		lastMineAt: { type: Date, default: null },
+		lastCrimeAt: { type: Date, default: null },
+		lastBoxAt: { type: Date, default: null },
+		jailUntil: { type: Date, default: null },
 		inventory: { type: Map, of: Number, required: true, default: {} },
 		lotteryTickets: { type: Number, required: true, default: 0 },
 		petName: { type: String, default: null },
@@ -76,6 +90,8 @@ const economySchema = new Schema<EconomyAccount>(
 		petXp: { type: Number, required: true, default: 0 },
 		lastPetAt: { type: Date, default: null },
 		transactions: { type: [transactionSchema], required: true, default: [] },
+		investShares: { type: Number, required: true, default: 0 },
+		investAvgPrice: { type: Number, required: true, default: 0 },
 	},
 	{ timestamps: true },
 );

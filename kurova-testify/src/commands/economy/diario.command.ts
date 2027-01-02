@@ -15,6 +15,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 export default defineCommand({
 	name: "diario",
+	aliases: ["daily"],
 	description: "Resgate suas moedas do dia.",
 	category: "economy",
 	guildOnly: true,

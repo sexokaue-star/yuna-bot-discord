@@ -9,10 +9,14 @@ const WAITS: [string, string, number][] = [
 	["Mensal", "lastMonthlyAt", 30 * 24 * 60 * 60 * 1000],
 	["Trabalho", "lastWorkAt", 60 * 60 * 1000],
 	["Mendigar", "lastBegAt", 30 * 60 * 1000],
-	["Roubar", "lastRobAt", 60 * 60 * 1000],
+	["Roubar", "lastRobAt", 2 * 60 * 60 * 1000],
+	["Caçar", "lastHuntAt", 30 * 60 * 1000],
+	["Pescar", "lastFishAt", 30 * 60 * 1000],
+	["Minerar", "lastMineAt", 30 * 60 * 1000],
+	["Crime", "lastCrimeAt", 60 * 60 * 1000],
+	["Caixa", "lastBoxAt", 6 * 60 * 60 * 1000],
 	["Assalto", "lastHeistAt", 4 * 60 * 60 * 1000],
 	["Tesouro", "lastTreasureAt", 6 * 60 * 60 * 1000],
-	["Voto", "lastVoteAt", 12 * 60 * 60 * 1000],
 ];
 
 export default defineCommand({

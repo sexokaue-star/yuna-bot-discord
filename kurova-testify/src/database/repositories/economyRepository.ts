@@ -262,3 +262,178 @@ export async function spendTickets(userId: string, count: number): Promise<Econo
 	);
 	return account as EconomyAccount | null;
 }
+
+export type ActivityCooldownField = "lastHuntAt" | "lastFishAt" | "lastMineAt" | "lastCrimeAt" | "lastBoxAt";
+
+export interface ActivityClaimOptions {
+	field: ActivityCooldownField;
+	cooldownMs: number;
+	/** Wallet movement applied in the same update that claims the cooldown; may be negative. */
+	delta: number;
+	label: string;
+	/** The claim only lands while the wallet holds at least this much, so a failed check never burns the cooldown. */
+	minWallet?: number;
+	/** Refuse the claim while jailed (crime), checked in the same filter. */
+	requireNotJailed?: boolean;
+	/** Jail sentence recorded in the same update that claims the cooldown. */
+	jailUntil?: Date;
+}
+
+/**
+ * Claims an activity cooldown and moves the wallet in one update, so a double click never pays twice.
+ * Returns the updated account, or null when the cooldown, the jail or the wallet check refused it.
+ */
+export async function claimActivity(userId: string, options: ActivityClaimOptions): Promise<EconomyAccount | null> {
+	await getAccount(userId);
+	const now = new Date();
+	const cutoff = new Date(now.getTime() - options.cooldownMs);
+	const filter: Record<string, unknown> = {
+		userId,
+		$or: [{ [options.field]: null }, { [options.field]: { $lte: cutoff } }],
+	};
+	if (options.minWallet !== undefined) filter.wallet = { $gte: options.minWallet };
+	if (options.requireNotJailed === true) {
+		filter.$and = [{ $or: [{ jailUntil: null }, { jailUntil: { $lte: now } }] }];
+	}
+	const account = await Economy.findOneAndUpdate(
+		filter,
+		{
+			$set: {
+				[options.field]: now,
+				...(options.jailUntil === undefined ? {} : { jailUntil: options.jailUntil }),
+			},
+			...(options.delta === 0
+				? {}
+				: {
+						$inc: { wallet: options.delta },
+						$push: {
+							transactions: {
+								$each: [{ amount: options.delta, label: options.label, at: now }],
+								$slice: -MAX_TRANSACTIONS,
+							},
+						},
+					}),
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	return account;
+}
+
+/**
+ * Moves the wallet by `delta` only while it holds at least `minWallet` (a bet, a box price),
+ * so the stake check and the movement are one update. Null when the wallet cannot cover it.
+ */
+export async function applyWalletDelta(
+	userId: string,
+	minWallet: number,
+	delta: number,
+	label: string,
+): Promise<EconomyAccount | null> {
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: minWallet } },
+		{
+			$inc: { wallet: delta },
+			$push: {
+				transactions: { $each: [{ amount: delta, label, at: new Date() }], $slice: -MAX_TRANSACTIONS },
+			},
+		},
+		{ returnDocument: "after", lean: true },
+	);
+	return account;
+}
+
+function round4(value: number): number {
+	return Math.round(value * 10000) / 10000;
+}
+
+/**
+ * Buys bolsa shares with wallet coins in one atomic update: the debit, the new
+ * share count and the weighted average price land together, guarded on the
+ * wallet still covering the price. Null when it does not.
+ */
+export async function buyInvestShares(
+	userId: string,
+	valor: number,
+	preco: number,
+): Promise<EconomyAccount | null> {
+	const cotas = round4(valor / preco);
+	if (cotas <= 0) return null;
+	await getAccount(userId);
+	const account = await Economy.findOneAndUpdate(
+		{ userId, wallet: { $gte: valor } },
+		[
+			{
+				$set: {
+					wallet: { $subtract: ["$wallet", valor] },
+					investAvgPrice: {
+						$divide: [
+							{
+								$add: [
+									{ $multiply: [{ $ifNull: ["$investShares", 0] }, { $ifNull: ["$investAvgPrice", 0] }] },
+									valor,
+								],
+							},
+							{ $add: [{ $ifNull: ["$investShares", 0] }, cotas] },
+						],
+					},
+					investShares: { $round: [{ $add: [{ $ifNull: ["$investShares", 0] }, cotas] }, 4] },
+					transactions: {
+						$slice: [
+							{
+								$concatArrays: [
+									{ $ifNull: ["$transactions", []] },
+									[{ amount: -valor, label: "/investir compra", at: new Date() }],
+								],
+							},
+							-MAX_TRANSACTIONS,
+						],
+					},
+				},
+			},
+		],
+		{ returnDocument: "after", lean: true },
+	);
+	return account;
+}
+
+/**
+ * Sells shares back into the wallet in one atomic update, guarded on the
+ * position still holding them; the average price of what remains is unchanged
+ * and resets to zero when the position closes. Null when it no longer holds.
+ */
+export async function sellInvestShares(
+	userId: string,
+	cotas: number,
+	credito: number,
+): Promise<EconomyAccount | null> {
+	const vendidas = round4(cotas);
+	if (vendidas <= 0 || credito <= 0) return null;
+	await getAccount(userId);
+	const restantes = { $round: [{ $subtract: [{ $ifNull: ["$investShares", 0] }, vendidas] }, 4] };
+	const account = await Economy.findOneAndUpdate(
+		{ userId, investShares: { $gte: vendidas } },
+		[
+			{
+				$set: {
+					wallet: { $add: ["$wallet", credito] },
+					investShares: { $max: [restantes, 0] },
+					investAvgPrice: { $cond: [{ $lte: [restantes, 0] }, 0, { $ifNull: ["$investAvgPrice", 0] }] },
+					transactions: {
+						$slice: [
+							{
+								$concatArrays: [
+									{ $ifNull: ["$transactions", []] },
+									[{ amount: credito, label: "/investir venda", at: new Date() }],
+								],
+							},
+							-MAX_TRANSACTIONS,
+						],
+					},
+				},
+			},
+		],
+		{ returnDocument: "after", lean: true },
+	);
+	return account;
+}
